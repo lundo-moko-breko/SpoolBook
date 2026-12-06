@@ -1207,6 +1207,21 @@ A library is **Personal** by default. Anyone who prints for others can add one o
 
 One library holds everything, with one exception: model files can live in a separate store (below).
 
+### Connecting a shop to a web store (future)
+
+A shop can take orders from outside SpoolBook and turn them into jobs:
+
+- **Web stores**: Shopify, WooCommerce and Etsy through their APIs and webhooks. A paid order becomes a job for that customer, with the product's artifact, variant, filament and color already picked. Status flows back (accepted, printing, shipped) so the store can tell the customer.
+- **Upload and quote**: a small public order page, hosted by the Sanctum (§7), where people upload STL, 3MF or STEP files, pick material and color from what's in stock, and get an instant quote from the shop's pricing. Payment through the store or a payment provider (Stripe), never handled by SpoolBook itself.
+- **Print marketplaces and farm tools**: later, the same import from services that pass print orders on (for example print-on-demand networks), and from farm tools (§6a).
+
+Rules for anything coming in from outside:
+
+- The home Hub is never opened to the internet. Orders arrive through the hosted Sanctum, or SpoolBook polls the store's API from inside the network.
+- Uploaded files are kept apart until checked (size, file type, mesh is sound and fits a printer) and a person accepts the job. Nothing prints automatically.
+- Each order's files go into that customer's folder in the model store (`Shops/<shop>/Clients/<client>/…`), owned by the customer, so they're never offered for other jobs.
+- Store keys and webhook secrets live in the OS keychain or the Sanctum's secret store, never in the library.
+
 ### Ownership and licenses
 
 Every artifact has an **owner** and a **license**:
