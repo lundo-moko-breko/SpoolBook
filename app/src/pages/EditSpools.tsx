@@ -5,6 +5,7 @@ import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { defaultShelf, placeIn, spoolPlace } from "../sites";
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
+import SpoolDetail from "../components/SpoolDetail";
 import { money, spoolPrice } from "../ledger";
 import { deleteSpool, feedOf, spoolColor, spoolNo, spoolState, storeSpool, today, updateSpool } from "../spools";
 
@@ -36,6 +37,7 @@ export default function EditSpoolsPage(props: { from?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ text: string; before: SpoolRecord[] } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<string | null>(null);
 
   const name = (s: SpoolRecord) => {
@@ -220,9 +222,9 @@ export default function EditSpoolsPage(props: { from?: string }) {
                     <td>
                       <span className="edit-spool">
                         <Spool color={spoolColor(ws.stash, r)} size={22} />
-                        <span>
+                        <button className="linkish" title="Open its details" onClick={(e) => { e.stopPropagation(); setDetail(r.id); }}>
                           {name(r)} <b>{r.color}</b> <span className="muted">#{spoolNo(r)}</span>
-                        </span>
+                        </button>
                       </span>
                     </td>
                     <td className="small">{r.emptied ? "Used up" : c ? `${c.nickname}, ${feedOf(c, r.location?.feed).name}` : spoolState(r, ws.companions, ws.places).split(" · ").pop()}</td>
@@ -298,6 +300,7 @@ export default function EditSpoolsPage(props: { from?: string }) {
           )}
         </div>
       </div>
+      {detail && <SpoolDetail id={detail} onClose={() => setDetail(null)} />}
     </>
   );
 }
