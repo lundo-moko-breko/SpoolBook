@@ -25,7 +25,7 @@ SpoolBook keeps track of your 3D printing filament: every spool you own, where i
 
 ## Getting started
 
-Download the latest preview from [Releases](https://github.com/lundo-moko-breko/SpoolBook/releases): a `.dmg` for Mac (Apple silicon and Intel), an installer for Windows, and an AppImage or `.deb` for Linux. Previews are early builds, so back up your library folder. You can also build it from source (below). The [getting started guide](docs/guide/getting-started.md) walks through the first library, filaments and spools.
+Download the latest preview from [Releases](https://github.com/lundo-moko-breko/SpoolBook/releases): a `.dmg` for Mac (Apple silicon; Intel Macs build from source for now), an installer for Windows, and an AppImage or `.deb` for Linux. Previews are early builds, so back up your library folder. You can also build it from source (below). The [getting started guide](docs/guide/getting-started.md) walks through the first library, filaments and spools.
 
 More guides:
 
