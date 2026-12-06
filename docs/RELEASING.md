@@ -1,8 +1,52 @@
 # Releasing SpoolBook
 
-Nothing secret goes in this repository. Certificates live in the keychain of the
-computer that builds, and CI reads them from GitHub Actions secrets that the
-maintainer adds.
+Releases are GitHub **pre-releases** for now (0.1.0, 0.2.0, …), made at
+milestones rather than for every change. GitHub Actions builds Windows and
+Linux; the Mac build is signed and notarized on the maintainer's Mac, so the
+Apple signing key never leaves it. Nothing secret goes in this repository.
+
+## Making a release
+
+1. **Set the version** everywhere it's written (root `Cargo.toml`,
+   `app/src-tauri/tauri.conf.json`, `app/package.json` and the lock files):
+
+   ```sh
+   scripts/set-version.sh 0.2.0
+   ```
+
+   Merge that through a pull request like any change. (`scripts/set-version.sh`
+   with no arguments shows what each file says.)
+2. **Tag main** and push the tag:
+
+   ```sh
+   git checkout main && git pull
+   git tag v0.2.0 && git push origin v0.2.0
+   ```
+
+   The **Release** workflow (`.github/workflows/release.yml`) checks that the
+   tag matches the version, builds the Windows installer (`-setup.exe` and
+   `.msi`) and the Linux `.AppImage` and `.deb`, and posts them as a pre-release
+   named after the tag. It can also be run by hand from the Actions tab for an
+   existing tag.
+3. **Add the Mac build** from the Mac, once the release exists:
+
+   ```sh
+   git checkout v0.2.0
+   RELEASE_TAG=v0.2.0 TARGET=universal-apple-darwin \
+     APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+     scripts/release-mac.sh
+   git checkout main
+   ```
+
+   This builds one app for Apple silicon and Intel, signs and notarizes it (see
+   below), and uploads the DMG to the release with `gh release upload`.
+4. **Check the release page**: every download is there, and the notes read
+   right. Edit the notes on GitHub to list what changed.
+
+The Mac signature carries the name on the Developer ID certificate. Windows
+builds are unsigned for now, so SmartScreen warns on first run; the release
+notes say how to get past it. The iPhone app is not released this way: it will
+go through TestFlight.
 
 ## macOS: signed and notarized
 
@@ -53,18 +97,12 @@ Entitlements and usage strings:
 The first signed and notarized build passed on 2026-12-02 (Apple silicon;
 Gatekeeper: "accepted, source = Notarized Developer ID").
 
-### GitHub Actions (later)
+### Signing in GitHub Actions (not used)
 
-Secrets the maintainer adds under Settings, Secrets and variables, Actions:
-
-| Secret | What |
-| --- | --- |
-| `APPLE_CERTIFICATE` | The Developer ID certificate and key exported as .p12, base64-encoded |
-| `APPLE_CERTIFICATE_PASSWORD` | The .p12 export password |
-| `APPLE_SIGNING_IDENTITY` | `Developer ID Application: Name (TEAMID)` |
-| `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8` | An App Store Connect API key for notarization (Users and Access, Integrations) |
-
-`tauri-apps/tauri-action` reads these names directly.
+Mac builds are not made in CI, so no Apple secrets are stored on GitHub. If that
+changes, `tauri-apps/tauri-action` reads `APPLE_CERTIFICATE` (.p12, base64),
+`APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` and an App Store Connect
+API key (`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8`).
 
 ## Windows (later)
 
