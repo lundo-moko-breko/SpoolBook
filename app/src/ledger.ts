@@ -148,3 +148,24 @@ export function issuesBy(entries: StoredRecord<JournalEntry>[], key: keyof Journ
   for (const j of entries) if (j.record.issue) m.set(j.record.links[key] ?? "", (m.get(j.record.links[key] ?? "") ?? 0) + 1);
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
+
+/**
+ * A warning when a price looks wrong, like 836 typed for 8.36: compared per kg with
+ * your other spools of the same filament, else with all your priced spools.
+ */
+export function priceCheck(ws: Pick<Workshop, "spools" | "currency">, price: number | undefined, grams: number | undefined, reagentId?: string, self?: string): string | undefined {
+  const kg = perKg(price, grams ?? 1000);
+  if (!kg || !Number.isFinite(kg)) return undefined;
+  const others = (same: boolean) =>
+    ws.spools
+      .filter((s) => s.record.id !== self && (!same || s.record.reagent_id === reagentId))
+      .map((s) => perKg(s.record.price, s.record.weight_g ?? 1000))
+      .filter((v): v is number => !!v && Number.isFinite(v))
+      .sort((a, b) => a - b);
+  const list = reagentId && others(true).length ? others(true) : others(false);
+  if (!list.length) return kg > 250 ? `${money(kg, ws.currency)} per kg is a lot for filament. Missing a decimal point?` : undefined;
+  const mid = list[Math.floor(list.length / 2)];
+  if (kg > mid * 5) return `That's ${money(kg, ws.currency)} per kg, far more than your other spools (about ${money(mid, ws.currency)}). Missing a decimal point?`;
+  if (kg < mid / 5) return `That's only ${money(kg, ws.currency)} per kg, far less than your other spools (about ${money(mid, ws.currency)}). Is it right?`;
+  return undefined;
+}

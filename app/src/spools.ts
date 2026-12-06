@@ -1,6 +1,6 @@
 import { dayOf, now, showWhen } from "./time";
 import { api } from "./api";
-import type { Catalog, CatalogPrinter, ColorPattern, Companion, Enclosure, Feed, OwnedColor, Place, Reagent, ResolvedReagent, SpoolRecord, StashFilament, Storage, StoredRecord } from "./types";
+import type { Catalog, CatalogPrinter, ColorPattern, Companion, Enclosure, Feed, LabelRecord, LabelTarget, OwnedColor, Place, Reagent, ResolvedReagent, SpoolRecord, StashFilament, Storage, StoredRecord } from "./types";
 import { slugify } from "./util";
 import { defaultShelf } from "./sites";
 
@@ -379,17 +379,44 @@ export async function setColorCount(
   reagentId: string,
   color: string,
   target: number,
+  fewer: "delete" | "used" = "delete",
 ): Promise<void> {
   const active = activeSpools(spools, reagentId, color);
   if (target > active.length) return addSpools(spools, reagent, reagentId, { name: color }, target - active.length);
   let extra = active.length - target;
-  // Newest first; sealed spools on the shelf were most likely added by mistake.
+  // Fewer spools: either they were added by mistake (deleted, as if never added) or
+  // finished (used up, kept with their history); the caller asks which. Newest first,
+  // and untouched ones (sealed, on the shelf) before ones with a history.
   const order = [...active].reverse().sort((a, b) => rank(a.record) - rank(b.record));
   for (const s of order) {
     if (extra-- <= 0) break;
-    if (rank(s.record) === 0) await api.deleteRecord(s.path, s.version);
+    if (fewer === "delete") await deleteSpool(s);
     else await useUpSpool(s);
   }
+}
+
+/**
+ * Deletes a spool as if it was never added (unlike Used up, which keeps a spool that
+ * really existed). Its QR label goes back to blank with no memory of it, and the
+ * link record of any NFC chip on it is removed.
+ */
+export async function deleteSpool(s: SpoolRec): Promise<void> {
+  const labels = (await api.listRecords<LabelRecord>("label")).records;
+  const mine = (t?: LabelTarget) => t?.kind === "spool" && t.id === s.record.id;
+  for (const l of labels) {
+    const on = mine(l.record.target);
+    const wasHere = l.record.was?.some((w) => mine(w.target));
+    if (!on && !wasHere) continue;
+    if (on && l.record.aliases?.some((a) => /^nfc:/i.test(a))) {
+      await api.deleteRecord(l.path, l.version);
+      continue;
+    }
+    const record: LabelRecord = { ...l.record, was: (l.record.was ?? []).filter((w) => !mine(w.target)) };
+    if (on) delete record.target;
+    if (!record.was?.length) delete record.was;
+    await api.saveRecord("label", record, l.path, l.version);
+  }
+  await api.deleteRecord(s.path, s.version);
 }
 const rank = (s: SpoolRecord) => (s.location ? 2 : s.opened ? 1 : 0);
 

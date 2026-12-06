@@ -6,9 +6,9 @@ import { useWorkshop } from "../workshop";
 import Spool from "./Spool";
 import LabelChip from "./LinkLabel";
 import { assignLabel, formerLabels, labelOf, showCode } from "../labels";
-import { feedOf, spoolColor, spoolNo, spoolState, updateSpool, useUpSpool, type SpoolRec } from "../spools";
+import { deleteSpool, feedOf, spoolColor, spoolNo, spoolState, updateSpool, useUpSpool, type SpoolRec } from "../spools";
 import type { JournalIssue } from "../types";
-import { addJournal, addWeighing, ISSUES, money, perKg, SEVERITY, spoolPrice } from "../ledger";
+import { addJournal, addWeighing, ISSUES, money, perKg, priceCheck, SEVERITY, spoolPrice } from "../ledger";
 import JournalPanel from "./Journal";
 import WeighDialog, { WeighHistory } from "./Weigh";
 import FilamentPicker from "./FilamentPicker";
@@ -35,6 +35,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usingUp, setUsingUp] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [weighing, setWeighing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [moveTo, setMoveTo] = useState<{ r: ResolvedReagent; color: string } | null>(null);
@@ -76,6 +77,20 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Added by mistake: removes the spool completely (Used up is for one that's finished). */
+  const remove = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteSpool(s);
+      await ws.reload();
+      props.onClose();
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
       setBusy(false);
     }
   };
@@ -248,6 +263,10 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
           {field("color", "Color")}
           {field("lot", "Lot or batch", "text", "Printed on the box or spool, if any")}
           {field("price", `Price paid (${ws.currency})`, "number", priceHint())}
+          {(() => {
+            const w = draft.price ? priceCheck(ws, Number(draft.price), Number(draft.weight_g) || r.weight_g, r.reagent_id, r.id) : undefined;
+            return w ? <div className="small warn-text">{w}</div> : null;
+          })()}
           {field("store", "Bought from")}
           {field("purchased", "Bought on", "date")}
           {field("weight_g", "Filament on a full spool (g)", "number")}
@@ -283,6 +302,15 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
             <button className="btn" disabled={busy || changed} onClick={() => setUsingUp(true)} title={changed ? "Save or undo your changes first" : undefined}>
               Used up…
             </button>
+          )}
+          {deleting ? (
+            <span className="labels-ask">
+              <span className="small">Delete it as if it was never added? (Finished with it? Use Used up instead.)</span>
+              <button className="btn danger" disabled={busy} onClick={remove}>Delete</button>
+              <button className="btn" onClick={() => setDeleting(false)}>Keep</button>
+            </span>
+          ) : (
+            <button className="btn" disabled={busy || changed} onClick={() => setDeleting(true)} title="Added by mistake: remove it completely. Its label goes back to blank.">Delete…</button>
           )}
           <span style={{ flex: 1 }} />
           <button className="btn" onClick={props.onClose}>{changed ? "Cancel" : "Close"}</button>
