@@ -5,8 +5,9 @@ import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { defaultShelf, placeIn, spoolPlace } from "../sites";
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
+import SpoolDetail from "../components/SpoolDetail";
 import { money, spoolPrice } from "../ledger";
-import { feedOf, spoolColor, spoolNo, spoolState, storeSpool, today, updateSpool } from "../spools";
+import { deleteSpool, feedOf, spoolColor, spoolNo, spoolState, storeSpool, today, updateSpool } from "../spools";
 
 type Change = {
   price: string;
@@ -35,6 +36,9 @@ export default function EditSpoolsPage(props: { from?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ text: string; before: SpoolRecord[] } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState<string | null>(null);
 
   const name = (s: SpoolRecord) => {
     const r = ws.reagentById.get(s.reagent_id)?.reagent;
@@ -107,6 +111,29 @@ export default function EditSpoolsPage(props: { from?: string }) {
       if (before.length > 1) setDone({ text: "Stopped part way.", before: before.slice(0, -1) });
       await ws.reload();
     } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Added by mistake: remove the picked spools completely, as if never added. */
+  const removePicked = async () => {
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    let n = 0;
+    try {
+      for (const s of targets) {
+        const cur = (await api.listRecords<SpoolRecord>("spool")).records.find((x) => x.record.id === s.record.id);
+        if (cur) await deleteSpool(cur);
+        n++;
+      }
+      setDeleted(`Deleted ${n} spool${n === 1 ? "" : "s"}.`);
+      setPicked(new Set());
+    } catch (e) {
+      setError(`${String(e).replace(/^Error: /, "")}${n ? ` (${n} deleted before this)` : ""}`);
+    } finally {
+      setDeleting(false);
+      await ws.reload();
       setBusy(false);
     }
   };
@@ -195,9 +222,9 @@ export default function EditSpoolsPage(props: { from?: string }) {
                     <td>
                       <span className="edit-spool">
                         <Spool color={spoolColor(ws.stash, r)} size={22} />
-                        <span>
+                        <button className="linkish" title="Open its details" onClick={(e) => { e.stopPropagation(); setDetail(r.id); }}>
                           {name(r)} <b>{r.color}</b> <span className="muted">#{spoolNo(r)}</span>
-                        </span>
+                        </button>
                       </span>
                     </td>
                     <td className="small">{r.emptied ? "Used up" : c ? `${c.nickname}, ${feedOf(c, r.location?.feed).name}` : spoolState(r, ws.companions, ws.places).split(" · ").pop()}</td>
@@ -248,17 +275,36 @@ export default function EditSpoolsPage(props: { from?: string }) {
             </label>
           </div>
           {error && <div className="notice error">{error}</div>}
+          {deleted && <div className="notice">{deleted}</div>}
           {done && (
             <div className="notice">
               {done.text}{" "}
               <button className="btn small-btn" disabled={busy} onClick={undo}>Undo</button>
             </div>
           )}
+          <div className="edit-actions">
           <button className="btn primary" disabled={busy || !picked.size || !anyChange || !ws.status?.library} onClick={apply}>
             {busy ? "Saving…" : `Apply to ${picked.size || ""} spool${picked.size === 1 ? "" : "s"}`}
           </button>
+          {deleting ? (
+            <div className="edit-delete-ask">
+              <span className="small">
+                Delete {picked.size === 1 ? "this spool" : `these ${picked.size} spools`} as if never added? Their labels go back to blank. This can't be undone. (Finished with them? Use Mark used up instead.)
+              </span>
+              <span className="edit-actions">
+                <button className="btn danger" disabled={busy} onClick={removePicked}>Delete</button>
+                <button className="btn" disabled={busy} onClick={() => setDeleting(false)}>Keep</button>
+              </span>
+            </div>
+          ) : (
+            <button className="btn danger edit-delete" disabled={busy || !picked.size || !ws.status?.library} onClick={() => { setDeleted(null); setDeleting(true); }} title="Added by mistake: remove them completely">
+              Delete selected…
+            </button>
+          )}
+          </div>
         </div>
       </div>
+      {detail && <SpoolDetail id={detail} onClose={() => setDetail(null)} />}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Spool from "../components/Spool";
 import LabelPrinter from "../components/LabelPrinter";
+import { priceCheck } from "../ledger";
 import { identify, type Candidate, type Identified } from "../identify";
 import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } from "../labels";
 import { native } from "../native";
@@ -486,6 +487,7 @@ function DetailsForm(props: { ws: Workshop; value: Sticky; onChange: (s: Sticky)
   return (
     <div className="flow-fields">
       <label>Price each ({props.ws.currency})<input type="number" inputMode="decimal" min={0} step="any" value={v.price} onChange={(e) => set("price", e.target.value)} placeholder="–" /></label>
+      {v.price && priceCheck(props.ws, Number(v.price), 1000) && <span className="small warn-text">{priceCheck(props.ws, Number(v.price), 1000)}</span>}
       <label>Bought from<input value={v.store} onChange={(e) => set("store", e.target.value)} placeholder="–" /></label>
       <label>Bought on<input type="date" value={v.purchased} onChange={(e) => set("purchased", e.target.value)} /></label>
       <label>Lot or batch<input value={v.lot} onChange={(e) => set("lot", e.target.value)} placeholder="–" /></label>

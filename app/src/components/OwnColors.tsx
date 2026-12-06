@@ -33,6 +33,13 @@ export default function OwnColors(props: {
   };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Fewer spools than now: added by mistake, or finished? Asked, never guessed.
+  const [fewer, setFewer] = useState<"delete" | "used">("delete");
+  const before = (name: string) => colorCount(ws.spools, reagent.id, existing?.record.colors.find((o) => o.name === name) ?? { name, spools: 0 });
+  const lowering = !ws.colorsOnly && (
+    colors.some((c) => c.spools < before(c.orig ?? c.name)) ||
+    (existing?.record.colors ?? []).some((o) => !colors.some((c) => c.orig === o.name) && before(o.name) > 0)
+  );
 
   const has = (name: string) => colors.some((c) => c.name.toLowerCase() === name.toLowerCase());
   const add = (name: string, hex?: string, more: Partial<OwnedColor> = {}) => {
@@ -62,7 +69,7 @@ export default function OwnColors(props: {
       const gone = (existing?.record.colors ?? []).filter((o) => !colors.some((c) => c.orig === o.name));
       // "Just brands and colors" leaves spool records alone, so switching back loses nothing.
       if (!ws.colorsOnly) for (const c of [...colors.map((c) => ({ name: c.name.trim(), n: c.spools })), ...gone.map((g) => ({ name: g.name, n: 0 }))]) {
-        await setColorCount(spools, reagent, reagent.id, c.name, c.n);
+        await setColorCount(spools, reagent, reagent.id, c.name, c.n, fewer);
       }
       const keep: OwnedColor[] = colors
         .filter((c) => ws.colorsOnly || c.spools > 0)
@@ -148,6 +155,13 @@ export default function OwnColors(props: {
           </div>
         ))}
 
+        {lowering && (
+          <div className="notice small" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <b>Fewer spools than before. Were the extra ones…</b>
+            <label className="check"><input type="radio" checked={fewer === "delete"} onChange={() => setFewer("delete")} /> Added by mistake: delete them, as if never added</label>
+            <label className="check"><input type="radio" checked={fewer === "used"} onChange={() => setFewer("used")} /> Finished: mark them used up and keep their history</label>
+          </div>
+        )}
         {error && <div className="notice error">{error}</div>}
         <div className="modal-foot">
           <button className="btn" onClick={onClose}>Cancel</button>

@@ -2,6 +2,7 @@ import { describeTag } from "../runeSpool";
 import { ChipDump, dumpTag } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { priceCheck } from "../ledger";
 import type { ColorPattern, Companion, LabelRecord, LabelTarget, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
@@ -601,6 +602,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
                   </summary>
                   <div className="sticky-fields">
                     <label>Price each ({ws.currency})<input type="number" min={0} step="any" value={sticky.price} onChange={(e) => setSticky("price", e.target.value)} placeholder="–" /></label>
+                    {sticky.price && priceCheck(ws, Number(sticky.price), 1000) && <span className="small warn-text">{priceCheck(ws, Number(sticky.price), 1000)}</span>}
                     <label>Bought from<input value={sticky.store} onChange={(e) => setSticky("store", e.target.value)} placeholder="–" /></label>
                     <label>
                       Bought on
