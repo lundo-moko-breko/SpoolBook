@@ -282,22 +282,26 @@ export default function EditSpoolsPage(props: { from?: string }) {
               <button className="btn small-btn" disabled={busy} onClick={undo}>Undo</button>
             </div>
           )}
+          <div className="edit-actions">
           <button className="btn primary" disabled={busy || !picked.size || !anyChange || !ws.status?.library} onClick={apply}>
             {busy ? "Saving…" : `Apply to ${picked.size || ""} spool${picked.size === 1 ? "" : "s"}`}
-          </button>{" "}
+          </button>
           {deleting ? (
-            <span className="labels-ask">
+            <div className="edit-delete-ask">
               <span className="small">
                 Delete {picked.size === 1 ? "this spool" : `these ${picked.size} spools`} as if never added? Their labels go back to blank. This can't be undone. (Finished with them? Use Mark used up instead.)
               </span>
-              <button className="btn danger" disabled={busy} onClick={removePicked}>Delete</button>
-              <button className="btn" disabled={busy} onClick={() => setDeleting(false)}>Keep</button>
-            </span>
+              <span className="edit-actions">
+                <button className="btn danger" disabled={busy} onClick={removePicked}>Delete</button>
+                <button className="btn" disabled={busy} onClick={() => setDeleting(false)}>Keep</button>
+              </span>
+            </div>
           ) : (
-            <button className="btn" disabled={busy || !picked.size || !ws.status?.library} onClick={() => { setDeleted(null); setDeleting(true); }} title="Added by mistake: remove them completely">
+            <button className="btn danger edit-delete" disabled={busy || !picked.size || !ws.status?.library} onClick={() => { setDeleted(null); setDeleting(true); }} title="Added by mistake: remove them completely">
               Delete selected…
             </button>
           )}
+          </div>
         </div>
       </div>
       {detail && <SpoolDetail id={detail} onClose={() => setDetail(null)} />}

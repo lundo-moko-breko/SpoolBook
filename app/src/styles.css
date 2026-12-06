@@ -785,6 +785,10 @@ label.flow-row input { width: 22px; height: 22px; accent-color: var(--accent); f
 .labels-row { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-top: 1px solid var(--line); }
 .labels-mid { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .labels-ask { display: inline-flex; gap: 4px; }
+.edit-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.edit-delete-ask { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.edit-delete-ask .edit-actions { margin-top: 0; }
+.edit-actions .edit-delete { margin-left: auto; }
 .labels-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .labels-filter input { flex: 1; min-width: 160px; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .labels-row:first-child { border-top: 0; }
