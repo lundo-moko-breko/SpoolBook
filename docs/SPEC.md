@@ -1199,7 +1199,7 @@ Grams used by a failed or cancelled print count as **waste** on the spool, so re
 
 ### Personal and shops
 
-**Personal mode is the default.** A new library is just for you: no shops, clients, jobs, pricing, portals or store connections appear anywhere in the app. The commercial features are opt-in, turned on in Settings › Library ("Turn on shops"), and can be turned off again without losing anything. Each part (shops, client portal, web store connections) also has its own switch, so someone selling a few prints to friends doesn't see order inboxes.
+**Personal mode is the default.** A new library is just for you: no shops, clients, jobs, pricing, portals or store connections appear anywhere in the app. They are opt-in: a **Commercial features** switch in Settings › Library adds the Shops UI, and turning it off hides it again without deleting any shop data. A personal user never sees business options or wording. Each part (shops, client portal, web store connections) also has its own switch, so someone selling a few prints to friends doesn't see order inboxes.
 
 Anyone who prints for others can turn on shops and add one or more:
 
