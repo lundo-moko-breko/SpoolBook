@@ -6,10 +6,22 @@
 #   APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)" scripts/release-mac.sh
 #
 # Optional: NOTARY_PROFILE (default spoolbook-notary), TARGET (e.g. universal-apple-darwin).
+# To add the DMG to a GitHub release (needs the gh CLI, signed in):
+#   RELEASE_TAG=v0.1.0 TARGET=universal-apple-darwin APPLE_SIGNING_IDENTITY="…" scripts/release-mac.sh
 set -eu
 : "${APPLE_SIGNING_IDENTITY:?Set APPLE_SIGNING_IDENTITY to your Developer ID Application identity (security find-identity -v -p codesigning)}"
 PROFILE="${NOTARY_PROFILE:-spoolbook-notary}"
 cd "$(dirname "$0")/../app"
+
+# Uploading to a release: check the version and the release first, before the long build.
+if [ -n "${RELEASE_TAG:-}" ]; then
+  VERSION=$(sed -n 's/^  "version": "\(.*\)",/\1/p' src-tauri/tauri.conf.json | head -1)
+  if [ "v$VERSION" != "$RELEASE_TAG" ]; then
+    echo "This build is $VERSION but RELEASE_TAG is $RELEASE_TAG. Check out the tag first: git checkout $RELEASE_TAG"
+    exit 1
+  fi
+  gh release view "$RELEASE_TAG" >/dev/null || { echo "No $RELEASE_TAG release on GitHub yet. Push the tag and wait for the Release workflow."; exit 1; }
+fi
 
 # Tauri signs the app and DMG with APPLE_SIGNING_IDENTITY (hardened runtime and
 # Entitlements.plist come from tauri.conf.json). We notarize below with the
@@ -35,3 +47,9 @@ xcrun stapler staple "$APP"
 spctl --assess --type open --context context:primary-signature --verbose "$DMG" || true
 spctl --assess --type execute --verbose "$APP"
 echo "Done: $DMG"
+
+if [ -n "${RELEASE_TAG:-}" ]; then
+  echo "Uploading to the $RELEASE_TAG release…"
+  gh release upload "$RELEASE_TAG" "$DMG" --clobber
+  echo "Uploaded. Check the release page: gh release view $RELEASE_TAG --web"
+fi

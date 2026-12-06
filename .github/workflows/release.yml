@@ -1,0 +1,84 @@
+name: Release
+
+# Push a tag like v0.1.0 to build Windows and Linux installers and post them as a
+# GitHub pre-release. The Mac build is signed and notarized on the maintainer's
+# Mac and uploaded to the same release (scripts/release-mac.sh). No Apple
+# secrets live in GitHub. See docs/RELEASING.md.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build and release, like v0.1.0 (it must exist)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    name: Tag matches the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - run: scripts/set-version.sh --check "${TAG#v}"
+
+  build:
+    name: Build on ${{ matrix.os }}
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis,msi
+          - os: ubuntu-22.04
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Linux packages for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ env.TAG }}
+          releaseName: SpoolBook ${{ env.TAG }}
+          prerelease: true
+          releaseDraft: false
+          args: --bundles ${{ matrix.bundles }}
+          releaseBody: |
+            **Early preview.** SpoolBook changes fast. Back up your library folder before trying a new version.
+
+            **Downloads**
+            - **Mac** (Apple silicon and Intel): the `.dmg`. It is signed and notarized by Apple, so it opens normally. It is added a little after the others.
+            - **Windows**: the `-setup.exe` (or the `.msi`). These builds are not signed yet, so Windows SmartScreen may say "Windows protected your PC" from an unknown publisher. Choose **More info**, then **Run anyway**.
+            - **Linux**: the `.AppImage` (make it executable, then run it) or the `.deb`.
+
+            The iPhone app is not available as a download yet.
