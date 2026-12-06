@@ -1,0 +1,16 @@
+{
+ "id": "cc3d-hips",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "cc3d-black-hips"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses HIPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-black-hips.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-black-hips.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

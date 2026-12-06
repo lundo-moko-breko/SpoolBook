@@ -1,0 +1,37 @@
+{
+ "id": "protopasta-matte-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [45, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/black", "spoolmandb": "protopasta_pla_mattefiberblack_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Black cMatte", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/black_cmatte"}},
+  {"name": "Gray", "hex": "#64676c", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/gray", "spoolmandb": "protopasta_pla_mattefibergray_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Gray cMatte", "hex": "#697272", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/gray_cmatte"}},
+  {"name": "White", "hex": "#f4f4f4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/white", "spoolmandb": "protopasta_pla_mattefiberwhite_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "White cMatte", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/matte_pla/white_cmatte"}},
+  {"name": "Daffodil", "hex": "#d5a76f", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_mattefiberdaffodil_500_175_c"}},
+  {"name": "Mahogany", "hex": "#905f51", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_mattefibermahogany_500_175_c"}},
+  {"name": "Walnut", "hex": "#78635a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_mattefiberwalnut_500_175_c"}},
+  {"name": "HTPLA - Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-black"}},
+  {"name": "HTPLA - Daffodil Wood", "hex": "#caac78", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-daffodil-wood"}},
+  {"name": "HTPLA - Gray", "hex": "#949a9e", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-gray"}},
+  {"name": "HTPLA - Mahogany Wood", "hex": "#a35a4b", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-mahogany-wood"}},
+  {"name": "HTPLA - Walnut Wood", "hex": "#6a5346", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-walnut-wood"}},
+  {"name": "HTPLA - White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "protopasta-matte-fiber-htpla-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Matte Fiber {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-matte-fiber-htpla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-matte-fiber-htpla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-matte-fiber-htpla-daffodil-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-matte-fiber-htpla-daffodil-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-matte-fiber-htpla-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-matte-fiber-htpla-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,14 @@
+{
+ "id": "esun-silk-petg",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "Silk PETG",
+ "family": "PETG",
+ "density": 1.27,
+ "colors": [
+  {"name": "Transparent Natural", "hex": "#d9d8de", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "esun_3d/PETG/petg_silk/transparent_natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg_silk", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "artillery-pla-basic-plus",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PLA Basic+",
+  "family": "PLA",
+  "material": "PLA Basic+",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 21,
+  "flow_ratio": 1.029,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PLA Basic+ @Artillery M1 Pro 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF4Nhggz",
+      "tuned_for": [
+        "Artillery M1 Pro"
+      ]
+    }
+  ]
+}

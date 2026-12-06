@@ -1,0 +1,28 @@
+{
+ "id": "filamentpm-abs-t",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "ABS-T -",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#27292b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640394", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-black"}},
+  {"name": "Copper", "hex": "#8d4931", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640387", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-copper"}},
+  {"name": "Gold", "hex": "#cb8e00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640363", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-gold"}},
+  {"name": "Orange", "hex": "#ff8e24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640301", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-orange"}},
+  {"name": "Silver", "hex": "#818fa0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640356", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-silver"}},
+  {"name": "Transparent", "hex": "#e4dad9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640288", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-transparent"}},
+  {"name": "White", "hex": "#ecece7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640295", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-white"}},
+  {"name": "Yellowgreen", "hex": "#78be20", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640349", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-abs-t-yellowgreen"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-abs-t-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-abs-t-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-abs-t-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-abs-t-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-abs-t-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-abs-t-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

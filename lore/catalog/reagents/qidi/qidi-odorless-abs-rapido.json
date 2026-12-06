@@ -1,0 +1,31 @@
+{
+ "id": "qidi-odorless-abs-rapido",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "Odorless ABS Rapido",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.05,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/black", "spoolmandb": "qiditech_abs_odorlessrapidoblack_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-black"}},
+  {"name": "Blue", "hex": "#3140b3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/blue", "spoolmandb": "qiditech_abs_odorlessrapidoblue_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-blue"}},
+  {"name": "Gray", "hex": "#b6b6b6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/gray", "spoolmandb": "qiditech_abs_odorlessrapidogray_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-gray"}},
+  {"name": "Green", "hex": "#6ac72f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/green", "spoolmandb": "qiditech_abs_odorlessrapidogreen_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-green"}},
+  {"name": "Purple", "hex": "#663197", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/purple", "spoolmandb": "qiditech_abs_odorlessrapidopurple_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-purple"}},
+  {"name": "Red", "hex": "#e92828", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/red", "spoolmandb": "qiditech_abs_odorlessrapidored_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-red"}},
+  {"name": "Silver", "hex": "#b9bcc1", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/silver", "spoolmandb": "qiditech_abs_odorlessrapidosilver_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/white", "spoolmandb": "qiditech_abs_odorlessrapidowhite_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-white"}},
+  {"name": "Yellow", "hex": "#ffec2d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/odorless_rapido/yellow", "spoolmandb": "qiditech_abs_odorlessrapidoyellow_1000_175_n", "openprinttag": "qidi-odorless-abs-rapido-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ABS/odorless_rapido", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ABS/odorless_rapido", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Odorless Rapido {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-odorless-abs-rapido-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-odorless-abs-rapido-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-odorless-abs-rapido-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-odorless-abs-rapido-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-odorless-abs-rapido-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-odorless-abs-rapido-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "extrudr-flex-hard-cf-tpu",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "FLEX Hard CF TPU",
+ "family": "TPU",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [50, 90]},
+ "density": 1.22,
+ "fan": {"min": 0, "max": 30},
+ "drying": {"temp": 60},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "9010241162970", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241161973", "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/TPU/flex_hard_cf_tpu/black", "spoolmandb": "extrudr_tpu-cf_flex-black-hard_500_175_p", "openprinttag": "extrudr-flex-hard-cf-black-ral-9017"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/TPU/flex_hard_cf_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/TPU/flex_hard_cf_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · FLEX - {color_name} - Hard", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/flex-hard-cf-TDS-en.pdf"},
+  {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/flex-hard-cf-MSDS-en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

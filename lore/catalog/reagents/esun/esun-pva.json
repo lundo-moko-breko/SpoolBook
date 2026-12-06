@@ -1,0 +1,16 @@
+{
+ "id": "esun-pva",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PVA",
+ "family": "PVA",
+ "density": 1.25,
+ "colors": [
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "traits": ["soluble"], "catalog": {"ofd": "esun_3d/PVA/pva/natural", "openprinttag": "esun-pva-natural"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6922572241015", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pva-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pva-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PVA/eSUN_PVA_Filament_TDS_V4.0.pdf"}
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "jayo-pla-classic",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PLA Classic",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.36,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 260,
+    "recommended": 210,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "engineering": 55,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "JAYO PLA Classic @System",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF4E0SLW",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab P2S",
+        "Creality K2 Pro"
+      ]
+    }
+  ]
+}

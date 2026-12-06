@@ -1,0 +1,21 @@
+{
+ "id": "snapmaker-pla-cf",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/black"}},
+  {"name": "Chestnut Brown", "hex": "#9b7c56", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/chestnut_brown"}},
+  {"name": "Denim Blue", "hex": "#49799d", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/denim_blue"}},
+  {"name": "Graphite Gray", "hex": "#54555b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/graphite_gray"}},
+  {"name": "Matcha Green", "hex": "#6f8653", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/matcha_green"}},
+  {"name": "Violet Purple", "hex": "#725e7c", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/violet_purple"}},
+  {"name": "Wine Red", "hex": "#823f2e", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/wine_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA-CF+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

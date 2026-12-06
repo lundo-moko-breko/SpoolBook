@@ -1,0 +1,27 @@
+{
+ "id": "dopro-3d-petg-matt",
+ "schema": 1,
+ "brand": "DoPro 3D",
+ "name": "PETG Matt",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.26,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Arctic White", "hex": "#ebebe4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170351", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-arctic-white"}},
+  {"name": "Forest Green", "hex": "#4fae18", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170368", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-forest-green"}},
+  {"name": "Graphite Grey", "hex": "#898a82", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170375", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-graphite-grey"}},
+  {"name": "Midnight Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170382", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-midnight-black"}},
+  {"name": "Ocean Blue", "hex": "#204cb5", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170399", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-ocean-blue"}},
+  {"name": "Signal Red", "hex": "#c22527", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170405", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-matt-signal-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-matt-arctic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-matt-arctic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-matt-forest-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-matt-forest-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-matt-graphite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-matt-graphite-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

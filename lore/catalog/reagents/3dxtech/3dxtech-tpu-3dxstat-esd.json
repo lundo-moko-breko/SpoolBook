@@ -1,0 +1,18 @@
+{
+ "id": "3dxtech-tpu-3dxstat-esd",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "TPU 3DXStat ESD",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.18,
+ "colors": [
+  {"name": "Flex 90A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/TPU/3dxstat_esd/flex_90a_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/TPU/3dxstat_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/TPU/3dxstat_esd", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

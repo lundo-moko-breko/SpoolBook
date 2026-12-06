@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-addlantis-pa",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Addlantis PA",
+ "family": "PA",
+ "diameter": 1.75,
+ "density": 1.18,
+ "nozzle_temp": {"recommended": 275},
+ "bed_temp": {"default": 90},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Pastel Green", "hex": "#c6e3c7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pa_addlantis-pastelgreen_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Addlantis - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

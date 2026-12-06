@@ -1,0 +1,26 @@
+{
+ "id": "sunlu-tpu-silk",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "TPU Silk",
+ "family": "TPU",
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309268", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/black", "spoolmandb": "sunlu_tpu_silkblack_1000_175_p", "openprinttag": "sunlu-tpu-silk-black"}},
+  {"name": "Burgundy", "hex": "#512a44", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu_silk/burgundy", "spoolmandb": "sunlu_tpu_silkburgundy_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Burgundy Red", "hex": "#861d2b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/burgundy_red", "openprinttag": "sunlu-tpu-silk-burgundy-red"}},
+  {"name": "Cream White", "hex": "#e6e2c7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309275", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/cream_white", "spoolmandb": "sunlu_tpu_silkcreamwhite_1000_175_p", "openprinttag": "sunlu-tpu-silk-cream-white"}},
+  {"name": "Dark Blue", "hex": "#273873", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309299", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/dark_blue", "spoolmandb": "sunlu_tpu_silkdarkblue_1000_175_p"}},
+  {"name": "Light Blue", "hex": "#a1e1ea", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309282", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/light_blue", "spoolmandb": "sunlu_tpu_silklightblue_1000_175_p"}},
+  {"name": "Pale Blue", "hex": "#63d6d6", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/pale_blue", "openprinttag": "sunlu-tpu-silk-pale-blue"}},
+  {"name": "Royal Blue", "hex": "#09048e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/royal_blue", "openprinttag": "sunlu-tpu-silk-royal-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/04545ebf-ef5c-4fd9-b425-42a06d39c7c0.pdf?filename=TDS"}
+ ]
+}

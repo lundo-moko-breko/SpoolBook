@@ -1,0 +1,31 @@
+{
+ "id": "coex-3d-pla-prime",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "PLA PRIME",
+ "family": "PLA",
+ "colors": [
+  {"name": "Army Green", "hex": "#515234", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-army-green-pla-prime"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-black-pla-prime"}},
+  {"name": "Cobalt Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-cobalt-blue-pla-prime"}},
+  {"name": "Construction Yellow", "hex": "#9c7320", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-construction-yellow-pla-prime"}},
+  {"name": "Desert Tan", "hex": "#a79e82", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-desert-tan-pla-prime"}},
+  {"name": "Green Bay Green", "hex": "#00773a", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-green-bay-green-pla-prime"}},
+  {"name": "Green Bay Yellow", "hex": "#f3b400", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-green-bay-yellow-pla-prime"}},
+  {"name": "Lilac Purple", "hex": "#ae96d4", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-lilac-purple-pla-prime"}},
+  {"name": "Metallic Gunmetal Silver", "hex": "#5a696c", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "coex-3d-metallic-gunmetal-silver-pla-prime"}},
+  {"name": "Metallic Silver", "hex": "#848484", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"openprinttag": "coex-3d-metallic-silver-pla-prime"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "coex-3d-natural-pla-prime"}},
+  {"name": "Pumpkin Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-pumpkin-orange-pla-prime"}},
+  {"name": "Scarlet Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-scarlet-red-pla-prime"}},
+  {"name": "Stone Gray", "hex": "#949a9e", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-stone-gray-pla-prime"}},
+  {"name": "Taxicab Yellow", "hex": "#ffd342", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-taxicab-yellow-pla-prime"}},
+  {"name": "Translucent Blood Red", "hex": "#641501", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "coex-3d-translucent-blood-red-pla-prime"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-white-pla-prime"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-army-green-pla-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-army-green-pla-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-pla-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-pla-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-cobalt-blue-pla-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-cobalt-blue-pla-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "creality-hyper-abs",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "Hyper ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.08,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 105
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 60,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 20,
+    "max": 20,
+    "overhang": 20
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Creality Hyper ABS @Ender-5Max-all",
+      "variants": 16,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFFP4ORR",
+      "tuned_for": [
+        "Creality CR-M4 SE",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V4",
+        "Creality Ender-5 Max",
+        "Creality Hi",
+        "Creality K1 Max_CFS-C",
+        "Creality K1 SE",
+        "Creality K1 SE_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality Sermoon M300"
+      ]
+    }
+  ]
+}

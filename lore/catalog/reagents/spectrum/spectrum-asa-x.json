@@ -1,0 +1,18 @@
+{
+ "id": "spectrum-asa-x",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ASA-X",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.11,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF10™", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "spectrum-asa-x-cf10"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-cf10.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-cf10.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

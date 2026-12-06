@@ -1,0 +1,26 @@
+{
+ "id": "azurefilm-pctg",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Black", "hex": "#3d3d3d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063546248", "source": "openprinttag"}, {"weight_g": 2100, "diameter": 1.75, "gtin": "3830063545043", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/PCTG/pctg/black", "spoolmandb": "azurefilm_pctg_black_1000_175_n", "openprinttag": "azurefilm-pctg-black"}},
+  {"name": "Grey", "hex": "#757470", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063544770", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/PCTG/pctg/grey", "spoolmandb": "azurefilm_pctg_grey_1000_175_n", "openprinttag": "azurefilm-pctg-grey"}},
+  {"name": "Transparent", "hex": "#d5d4da", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063542660", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/PCTG/pctg/transparent", "spoolmandb": "azurefilm_pctg_transparent_1000_175_n", "openprinttag": "azurefilm-pctg-transparent"}, "traits": ["translucent"]},
+  {"name": "White", "hex": "#e8e8e8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063543674", "source": "openprinttag"}, {"weight_g": 2100, "diameter": 1.75, "gtin": "3830063545050", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/PCTG/pctg/white", "spoolmandb": "azurefilm_pctg_white_1000_175_n", "openprinttag": "azurefilm-pctg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pctg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pctg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pctg-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pctg-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pctg-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pctg-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2026/03/PCTG_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,27 @@
+{
+ "id": "bambu-lab-abs-gf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "ABS-GF",
+ "family": "ABS",
+ "drying": {"temp": 80, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037293", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/black", "spoolmandb": "bambulab_abs-gf_black_1000_175_n", "openprinttag": "bambulab-abs-gf-black"}},
+  {"name": "Blue", "hex": "#0c3b95", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037972", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/blue", "spoolmandb": "bambulab_abs-gf_blue_1000_175_n", "openprinttag": "bambulab-abs-gf-blue"}},
+  {"name": "Gray", "hex": "#c6c6c6", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037255", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/gray", "spoolmandb": "bambulab_abs-gf_gray_1000_175_n", "openprinttag": "bambulab-abs-gf-gray"}},
+  {"name": "Green", "hex": "#61bf36", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037248", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/green", "spoolmandb": "bambulab_abs-gf_green_1000_175_n", "openprinttag": "bambulab-abs-gf-green"}},
+  {"name": "Orange", "hex": "#f48438", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037286", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/orange", "spoolmandb": "bambulab_abs-gf_orange_1000_175_n", "openprinttag": "bambulab-abs-gf-orange"}},
+  {"name": "Red", "hex": "#e83100", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037279", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/red", "spoolmandb": "bambulab_abs-gf_red_1000_175_n", "openprinttag": "bambulab-abs-gf-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337037309", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/white", "spoolmandb": "bambulab_abs-gf_white_1000_175_n", "openprinttag": "bambulab-abs-gf-white"}},
+  {"name": "Yellow", "hex": "#ffe133", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337037262", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/yellow", "spoolmandb": "bambulab_abs-gf_yellow_1000_175_n", "openprinttag": "bambulab-abs-gf-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/ABS/abs_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/ABS/abs_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0574/3116/2995/files/Bambu_ABS-GF_Technical_Data_Sheet.pdf?v=1713428682"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_ABS-GF.pdf?v=1713341648"}
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "azurefilm-tpu-flexible-95a",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "TPU Flexible 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063549492", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-tpu-flexible-95a-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063549515", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-tpu-flexible-95a-blue"}},
+  {"name": "Red", "hex": "#d32e1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063549522", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-tpu-flexible-95a-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063549508", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-tpu-flexible-95a-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-tpu-flexible-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-tpu-flexible-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-tpu-flexible-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-tpu-flexible-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-tpu-flexible-95a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-tpu-flexible-95a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

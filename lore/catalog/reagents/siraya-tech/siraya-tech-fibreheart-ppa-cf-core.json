@@ -1,0 +1,24 @@
+{
+ "id": "siraya-tech-fibreheart-ppa-cf-core",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart PPA-CF Core",
+ "family": "PPA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 320, "recommended": 300},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.23,
+ "drying": {"temp": 100, "hours": 6.0},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "siraya_tech/PPA/fibreheart_ppa_cf_core/black", "openprinttag": "siraya-tech-fibreheart-ppa-cf-core-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PPA/fibreheart_ppa_cf_core", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PPA/fibreheart_ppa_cf_core", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-core-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-core-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-fibreheart-ppa-cf-core-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

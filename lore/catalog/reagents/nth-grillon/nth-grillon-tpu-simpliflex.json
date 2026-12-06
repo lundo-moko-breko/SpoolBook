@@ -1,0 +1,25 @@
+{
+ "id": "nth-grillon-tpu-simpliflex",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "TPU Simpliflex",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "density": 1.22,
+ "colors": [
+  {"name": "Blanco", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653839", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-blanco"}},
+  {"name": "Celeste", "hex": "#3abbde", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653860", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-celeste"}},
+  {"name": "Naranja", "hex": "#ff9a40", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653877", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-naranja"}},
+  {"name": "Natural", "hex": "#f9fddd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653822", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-natural"}},
+  {"name": "Negro", "hex": "#020303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653846", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-negro"}},
+  {"name": "Nova", "hex": "#6a1b9a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653983", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-nova"}},
+  {"name": "Verde", "hex": "#00c26b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653853", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-simpliflex-verde"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-simpliflex-blanco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-simpliflex-blanco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-simpliflex-celeste.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-simpliflex-celeste.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-simpliflex-naranja.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-simpliflex-naranja.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

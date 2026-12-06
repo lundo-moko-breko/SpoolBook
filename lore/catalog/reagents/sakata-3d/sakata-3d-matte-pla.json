@@ -1,0 +1,24 @@
+{
+ "id": "sakata-3d-matte-pla",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.32,
+ "colors": [
+  {"name": "M Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_black"}},
+  {"name": "M Blue", "hex": "#6299df", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_blue"}},
+  {"name": "M Grey", "hex": "#b8bab8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_grey"}},
+  {"name": "M Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_red"}},
+  {"name": "M White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_white"}},
+  {"name": "M Yellow", "hex": "#fbe200", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "sakata_3d/PLA/matte_pla/m_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

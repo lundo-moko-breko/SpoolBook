@@ -1,0 +1,32 @@
+{
+ "id": "novtau-petg-multi-color",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Multi-Color",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 70},
+ "colors": [
+  {"name": "Autumn Blaze", "hex": "#f69154", "hex_source": "community", "hexes": ["#f69154", "#cc442b"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/autumn_blaze", "spoolmandb": "novtau_petg_multi-colorautumnblaze_1000_175_p"}},
+  {"name": "Candy Rainbow", "hex": "#5ba3bf", "hex_source": "community", "hexes": ["#5ba3bf", "#e9b777"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/candy_rainbow", "spoolmandb": "novtau_petg_multi-colorcandyrainbow_1000_175_p"}},
+  {"name": "Candy Rainbow Mix", "hex": "#d868af", "hex_source": "community", "hexes": ["#d868af", "#55c89e", "#e1d172"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/candy_rainbow_mix", "spoolmandb": "novtau_petg_multi-colorcandyrainbowmix_1000_175_p"}},
+  {"name": "Cosmic Rainbow", "hex": "#498cb6", "hex_source": "community", "hexes": ["#498cb6", "#c6a360", "#a25aad"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/cosmic_rainbow", "spoolmandb": "novtau_petg_multi-colorcosmicrainbow_1000_175_p"}},
+  {"name": "Macaron", "hex": "#e5cdae", "hex_source": "community", "hexes": ["#e5cdae", "#8fc4ba"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/macaron", "spoolmandb": "novtau_petg_multi-colormacaron_1000_175_p"}},
+  {"name": "Mini Rainbow", "hex": "#c1679f", "hex_source": "community", "hexes": ["#c1679f", "#51a2d0", "#d2c067"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/mini_rainbow", "spoolmandb": "novtau_petg_multi-colorminirainbow_1000_175_p"}},
+  {"name": "Rainbow Autumn", "hex": "#e565ad", "hex_source": "community", "hexes": ["#e565ad", "#f5a4ce"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/rainbow_autumn", "spoolmandb": "novtau_petg_multi-colorrainbowautumn_1000_175_p"}},
+  {"name": "Rainbow Ice Crystal", "hex": "#e890b4", "hex_source": "community", "hexes": ["#e890b4", "#fbaecf"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/rainbow_ice_crystal", "spoolmandb": "novtau_petg_multi-colorrainbowicecrystal_1000_175_p"}},
+  {"name": "Rainbow Mist", "hex": "#46a6cf", "hex_source": "community", "hexes": ["#46a6cf", "#8c9cdf", "#779eda"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/rainbow_mist", "spoolmandb": "novtau_petg_multi-colorrainbowmist_1000_175_p"}},
+  {"name": "Rainbow Star Sand", "hex": "#d4c33a", "hex_source": "community", "hexes": ["#d4c33a", "#3fcfa0", "#97cd76"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/rainbow_star_sand", "spoolmandb": "novtau_petg_multi-colorrainbowstarsand_1000_175_p"}},
+  {"name": "Rainbow Summer", "hex": "#59c996", "hex_source": "community", "hexes": ["#59c996", "#53bf86"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/rainbow_summer", "spoolmandb": "novtau_petg_multi-colorrainbowsummer_1000_175_p"}},
+  {"name": "Spring Bloom", "hex": "#b0dc73", "hex_source": "community", "hexes": ["#b0dc73", "#38b96c"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/spring_bloom", "spoolmandb": "novtau_petg_multi-colorspringbloom_1000_175_p"}},
+  {"name": "Summer Breeze", "hex": "#a9d3e2", "hex_source": "community", "hexes": ["#a9d3e2", "#64a8cc"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/summer_breeze", "spoolmandb": "novtau_petg_multi-colorsummerbreeze_1000_175_p"}},
+  {"name": "Winter Glow", "hex": "#a7b9ef", "hex_source": "community", "hexes": ["#a7b9ef", "#6886c3"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_multi_color/winter_glow", "spoolmandb": "novtau_petg_multi-colorwinterglow_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_multi_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Multi-Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

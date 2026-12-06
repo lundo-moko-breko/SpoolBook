@@ -1,0 +1,22 @@
+{
+ "id": "colorfabb-cpe-ht",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "CPE HT",
+ "family": "CPE",
+ "diameter": 1.75,
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ht-black"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "colorfabb-ht-clear"}},
+  {"name": "Dark Gray", "hex": "#5a696c", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ht-dark-gray"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ht-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses CPE family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ht-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ht-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ht-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ht-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

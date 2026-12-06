@@ -1,0 +1,48 @@
+{
+  "id": "anycubic-pla-special",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA Special",
+  "family": "PLA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      55,
+      65
+    ]
+  },
+  "colors": [
+    {
+      "name": "Tropical Turquoise"
+    },
+    {
+      "name": "Spring Leaf"
+    },
+    {
+      "name": "Interstellar Violet"
+    },
+    {
+      "name": "Peach Pink"
+    }
+  ],
+  "notes": "Special colors of PLA Basic. Anycubic says to dry it before printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Anycubic product page",
+      "url": "https://store.anycubic.com/collections/filaments",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

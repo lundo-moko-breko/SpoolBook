@@ -1,0 +1,25 @@
+{
+ "id": "esun-pet",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PET",
+ "family": "PET",
+ "density": 1.12,
+ "colors": [
+  {"name": "Natural", "hex": "#e0dee0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/natural"}},
+  {"name": "Solid Black", "hex": "#141416", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/solid_black", "openprinttag": "esun-pet-solid-black"}},
+  {"name": "Solid Orange", "hex": "#fda022", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/solid_orange"}},
+  {"name": "Solid Silver", "hex": "#9a9997", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/solid_silver", "openprinttag": "esun-pet-solid-silver"}},
+  {"name": "Solid White", "hex": "#e4e3e7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/solid_white", "openprinttag": "esun-pet-solid-white"}},
+  {"name": "Transparent Blue", "hex": "#1d1640", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/transparent_blue"}},
+  {"name": "Transparent Grey", "hex": "#8f95ac", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/transparent_grey"}},
+  {"name": "Transparent Natural", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "esun_3d/PET/pet/transparent_natural", "openprinttag": "esun-pet-transparent-natural"}},
+  {"name": "Transparent Orange", "hex": "#f77d50", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PET/pet/transparent_orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PET/pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PET/pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pet-solid-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pet-solid-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pet-solid-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pet-solid-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pet-solid-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pet-solid-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

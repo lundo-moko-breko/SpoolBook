@@ -1,0 +1,25 @@
+{
+ "id": "eryone-pla-burnt-titanium-triple-color",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Burnt Titanium Triple Color",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black & Green & Rose Red", "hex": "#a69cbd", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/black_green_rose_red"}},
+  {"name": "Black & Rose Red & Purple Blue", "hex": "#80759d", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/black_rose_red_purple_blue"}},
+  {"name": "Blue & Black & Rose Red", "hex": "#9c8fb8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/blue_black_rose_red"}},
+  {"name": "Blue & Gold & Green", "hex": "#958884", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/blue_gold_green"}},
+  {"name": "Blue & Green & Rose Red", "hex": "#687c83", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/blue_green_rose_red"}},
+  {"name": "Green & Rose Red & Purple Blue", "hex": "#829eb5", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/green_rose_red_purple_blue"}},
+  {"name": "Purple Blue & Gold & Green", "hex": "#8fa0a8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/purple_blue_gold_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium_triple_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium_triple_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Burnt_Titanium_PLA-TDS.pdf?v=1747276429"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

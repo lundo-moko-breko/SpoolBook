@@ -1,0 +1,27 @@
+{
+ "id": "primacreator-primaselect-pla-glossy",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PLA Glossy",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [20, 90]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118048", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/black"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118017", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/blue"}},
+  {"name": "Copper", "hex": "#dd8343", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002117980", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/copper"}},
+  {"name": "Gold", "hex": "#eebc51", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002117973", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/gold"}},
+  {"name": "Grey", "hex": "#9e9e9e", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118031", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/grey"}},
+  {"name": "Nuclear Green", "hex": "#4caf50", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118062", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/nuclear_green"}},
+  {"name": "Purple", "hex": "#9c27b0", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002117966", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/purple"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118000", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/red"}},
+  {"name": "Silver", "hex": "#d2d4d7", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002117997", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118055", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla_glossy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla_glossy", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

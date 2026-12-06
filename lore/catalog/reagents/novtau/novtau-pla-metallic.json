@@ -1,0 +1,25 @@
+{
+ "id": "novtau-pla-metallic",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Metallic",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Copper Brown Metallic", "hex": "#634738", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_metal/copper_brown_metallic"}},
+  {"name": "Iron Gray Metallic", "hex": "#4b4945", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_metal/iron_gray_metallic"}},
+  {"name": "Steel Gray Metallic", "hex": "#6c6b6b", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_metal/steel_gray_metallic"}},
+  {"name": "Copper Brown", "hex": "#634738", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_metalliccopperbrown_1000_175_p"}},
+  {"name": "Iron Gray", "hex": "#4b4945", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_metallicirongray_1000_175_p"}},
+  {"name": "Steel Gray", "hex": "#6c6b6b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_metallicsteelgray_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_metal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

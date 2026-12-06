@@ -1,0 +1,46 @@
+{
+  "id": "dremc-pa12-cf",
+  "schema": 1,
+  "brand": "DREMC",
+  "name": "PA12-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.06,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 290,
+    "first_layer": 290
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 0,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "DREMC PA12-CF @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFEhuUNq"
+    }
+  ]
+}

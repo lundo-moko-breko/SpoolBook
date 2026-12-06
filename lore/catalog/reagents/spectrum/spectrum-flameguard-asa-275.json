@@ -1,0 +1,24 @@
+{
+ "id": "spectrum-flameguard-asa-275",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "FlameGuard ASA 275",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Bloody Red", "hex": "#ec0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401462", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-flameguard-asa-275-bloody-red"}},
+  {"name": "Dark Grey", "hex": "#595959", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405573", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-flameguard-asa-275-dark-grey"}},
+  {"name": "Polar White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405566", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5905991405542", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-flameguard-asa-275-polar-white"}},
+  {"name": "Silver Star", "hex": "#595959", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405580", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-flameguard-asa-275-silver-star"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-asa-275-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-asa-275-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-asa-275-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-asa-275-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-asa-275-polar-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-asa-275-polar-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

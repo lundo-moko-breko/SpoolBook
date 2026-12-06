@@ -1,0 +1,24 @@
+{
+ "id": "sakata-3d-pla-m-matte",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "PLA-M Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-black"}},
+  {"name": "Blue", "hex": "#6299df", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-blue"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-grey"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-white"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "sakata-3d-pla-m-matte-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-m-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-m-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-m-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-m-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-m-matte-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-m-matte-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

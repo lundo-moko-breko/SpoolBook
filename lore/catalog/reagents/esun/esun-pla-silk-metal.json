@@ -1,0 +1,21 @@
+{
+ "id": "esun-pla-silk-metal",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Silk Metal",
+ "family": "PLA",
+ "density": 1.21,
+ "colors": [
+  {"name": "Bronze", "hex": "#a79e82", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "esun_3d/PLA/pla_silk_metal/bronze", "openprinttag": "esun-pla-silk-metal-bronze"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204300", "source": "openprinttag"}]},
+  {"name": "Copper", "hex": "#c74b0a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_metal/copper"}},
+  {"name": "Gold", "hex": "#fda90e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208667", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204263", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_metal/gold", "openprinttag": "esun-pla-silk-metal-gold"}},
+  {"name": "Silver", "hex": "#9da5ad", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_metal/silver"}},
+  {"name": "Rose Gold", "hex": "#ba9594", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208728", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204294", "source": "openprinttag"}], "catalog": {"openprinttag": "esun-pla-silk-metal-rose-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk_metal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-metal-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-metal-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-metal-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-metal-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-metal-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-metal-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

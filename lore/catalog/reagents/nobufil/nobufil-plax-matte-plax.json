@@ -1,0 +1,26 @@
+{
+ "id": "nobufil-plax-matte-plax",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "PLAX Matte PLAX",
+ "family": "PLA",
+ "material": "PLAX",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.19,
+ "nozzle_temp": {"recommended": 225},
+ "bed_temp": {"default": 65},
+ "drying": {"temp": 50, "hours": 3.0},
+ "colors": [
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 234, "source": "spoolmandb"}], "catalog": {"spoolmandb": "nobufil_plax_mattewhite_1000_175_n", "openprinttag": "nobufil-plax-matt-white"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 234, "source": "spoolmandb"}], "catalog": {"spoolmandb": "nobufil_plax_matteblack_1000_175_n", "openprinttag": "nobufil-plax-matt-black"}},
+  {"name": "Artist Grey", "hex": "#bac3cd", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 234, "source": "spoolmandb"}], "catalog": {"spoolmandb": "nobufil_plax_matteartistgrey_1000_175_n", "openprinttag": "nobufil-plax-matt-artist-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "nobufil.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/nobufil.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-matt-artist-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-matt-artist-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-matt-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-matt-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

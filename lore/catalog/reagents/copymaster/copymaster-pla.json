@@ -1,0 +1,24 @@
+{
+ "id": "copymaster-pla",
+ "schema": 1,
+ "brand": "Copymaster",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Beige", "hex": "#f5f5dc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213326", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/beige"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213401", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/blue"}},
+  {"name": "Dark Grey", "hex": "#454545", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213241", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/dark_grey"}},
+  {"name": "Khaki", "hex": "#c3b091", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213388", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/khaki"}},
+  {"name": "Light Green", "hex": "#8bc34a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213272", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/light_green"}},
+  {"name": "Light Grey", "hex": "#bfbfbf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213340", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/light_grey"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213456", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "copymaster/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/copymaster/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

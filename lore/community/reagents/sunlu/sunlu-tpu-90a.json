@@ -1,0 +1,64 @@
+{
+  "id": "sunlu-tpu-90a",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "TPU 90A",
+  "family": "TPU",
+  "traits": [
+    "90a"
+  ],
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 240,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 45,
+    "range": [
+      30,
+      60
+    ]
+  },
+  "drying": {
+    "temp": 60.0
+  },
+  "colors": [
+    {
+      "name": "White"
+    },
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Azure"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Green"
+    }
+  ],
+  "notes": "Maker lists up to 40 mm/s. Softer grade; keep it slow.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/collections/tpu/products/moq-3kg-tpu-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

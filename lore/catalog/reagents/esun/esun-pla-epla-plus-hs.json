@@ -1,0 +1,20 @@
+{
+ "id": "esun-pla-epla-plus-hs",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA ePLA+HS",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#272729", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/epla_hs/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/epla_hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/epla_hs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA_HS/ePLA_HS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

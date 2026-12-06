@@ -1,0 +1,46 @@
+{
+  "id": "colido-petg",
+  "schema": 1,
+  "brand": "CoLiDo",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 260,
+    "recommended": 210,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.9975,
+  "fan": {
+    "min": 40,
+    "max": 90,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "CoLiDo",
+      "preset": "CoLiDo PETG @CoLiDo SR1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF7lwj52",
+      "tuned_for": [
+        "CoLiDo SR1"
+      ]
+    }
+  ]
+}

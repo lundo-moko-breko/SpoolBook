@@ -1,0 +1,18 @@
+{
+ "id": "prusa-polymers-magnetite-40-nfc-petg",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Magnetite 40% (NFC) PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.82,
+ "nozzle_temp": {"min": 265, "max": 275, "recommended": 270},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "colors": [
+  {"name": "Grey", "hex": "#272e29", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_magnetite40%grey(nfc)_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Magnetite 40% {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

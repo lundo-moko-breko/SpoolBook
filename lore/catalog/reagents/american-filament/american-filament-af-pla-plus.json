@@ -1,0 +1,43 @@
+{
+ "id": "american-filament-af-pla-plus",
+ "schema": 1,
+ "brand": "American Filament",
+ "name": "AF PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Amethyst Purple", "hex": "#6c47b2", "hex_source": "community", "catalog": {"openprinttag": "american-filament-amethyst-purple-af-pla"}},
+  {"name": "Army Green", "hex": "#515234", "hex_source": "community", "catalog": {"openprinttag": "american-filament-army-green-af-pla"}},
+  {"name": "Chocolate Brown", "hex": "#503529", "hex_source": "community", "catalog": {"openprinttag": "american-filament-chocolate-brown-af-pla"}},
+  {"name": "Coyote Brown", "hex": "#c0894d", "hex_source": "community", "catalog": {"openprinttag": "american-filament-coyote-brown-af-pla"}},
+  {"name": "Coyote Tan", "hex": "#e2c077", "hex_source": "community", "catalog": {"openprinttag": "american-filament-coyote-tan-af-pla"}},
+  {"name": "Cyan", "hex": "#39b9db", "hex_source": "community", "catalog": {"openprinttag": "american-filament-cyan-af-pla"}},
+  {"name": "Dandelion Yellow", "hex": "#efdc4c", "hex_source": "community", "catalog": {"openprinttag": "american-filament-dandelion-yellow-af-pla"}},
+  {"name": "Dark Green", "hex": "#214327", "hex_source": "community", "catalog": {"openprinttag": "american-filament-dark-green-af-pla"}},
+  {"name": "Desert Tan FDE", "hex": "#a79e82", "hex_source": "community", "catalog": {"openprinttag": "american-filament-desert-tan-fde-af-pla"}},
+  {"name": "Forest Green", "hex": "#358b49", "hex_source": "community", "catalog": {"openprinttag": "american-filament-forest-green-af-pla"}},
+  {"name": "Gunmetal Gray", "hex": "#4c5051", "hex_source": "community", "catalog": {"openprinttag": "american-filament-gunmetal-gray-af-pla"}},
+  {"name": "Honey Gold", "hex": "#e3b145", "hex_source": "community", "catalog": {"openprinttag": "american-filament-honey-gold-af-pla"}},
+  {"name": "Ice White", "hex": "#efefef", "hex_source": "community", "catalog": {"openprinttag": "american-filament-ice-white-af-pla"}},
+  {"name": "Icy Blue", "hex": "#94a7b7", "hex_source": "community", "catalog": {"openprinttag": "american-filament-icy-blue-af-pla"}},
+  {"name": "Ivory White", "hex": "#fbe9b8", "hex_source": "community", "catalog": {"openprinttag": "american-filament-ivory-white-af-pla"}},
+  {"name": "Magenta", "hex": "#c80181", "hex_source": "community", "catalog": {"openprinttag": "american-filament-magenta-af-pla"}},
+  {"name": "Matte Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "american-filament-matte-black-af-pla"}},
+  {"name": "Neon Green", "hex": "#62e480", "hex_source": "community", "catalog": {"openprinttag": "american-filament-neon-green-af-pla"}},
+  {"name": "Neon Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "american-filament-neon-orange-af-pla"}},
+  {"name": "Neon Pink", "hex": "#eb0075", "hex_source": "community", "catalog": {"openprinttag": "american-filament-neon-pink-af-pla"}},
+  {"name": "Primer Gray", "hex": "#e0e0dc", "hex_source": "community", "catalog": {"openprinttag": "american-filament-primer-gray-af-pla"}},
+  {"name": "Purple", "hex": "#771b6b", "hex_source": "community", "catalog": {"openprinttag": "american-filament-purple-af-pla"}},
+  {"name": "Sky Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"openprinttag": "american-filament-sky-blue-af-pla"}},
+  {"name": "Teal", "hex": "#00b4bc", "hex_source": "community", "catalog": {"openprinttag": "american-filament-teal-af-pla"}},
+  {"name": "Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"openprinttag": "american-filament-yellow-af-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-amethyst-purple-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-amethyst-purple-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-army-green-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-army-green-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-chocolate-brown-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-chocolate-brown-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

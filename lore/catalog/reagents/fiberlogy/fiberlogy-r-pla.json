@@ -1,0 +1,21 @@
+{
+ "id": "fiberlogy-r-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "R PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "density": 1.24,
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Anthracite", "hex": "#0e100d", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991994", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/r_pla/anthracite", "openprinttag": "fiberlogy-rpla-anthracite"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/r_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/r_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_RPLA_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

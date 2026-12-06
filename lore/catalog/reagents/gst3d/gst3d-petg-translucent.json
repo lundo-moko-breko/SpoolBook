@@ -1,0 +1,21 @@
+{
+ "id": "gst3d-petg-translucent",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "PETG translucent",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Blue translucent", "hex": "#010464", "hex_source": "community", "catalog": {"ofd": "gst3d/PETG/petg_translucent/blue_translucent"}},
+  {"name": "Green translucent", "hex": "#038f45", "hex_source": "community", "catalog": {"ofd": "gst3d/PETG/petg_translucent/green_translucent"}},
+  {"name": "Red translucent", "hex": "#d23c43", "hex_source": "community", "catalog": {"ofd": "gst3d/PETG/petg_translucent/red_translucent"}},
+  {"name": "Yellow translucent", "hex": "#d87c11", "hex_source": "community", "catalog": {"ofd": "gst3d/PETG/petg_translucent/yellow_translucent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PETG/petg_translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PETG/petg_translucent", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

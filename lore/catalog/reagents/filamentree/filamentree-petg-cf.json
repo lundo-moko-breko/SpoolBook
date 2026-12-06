@@ -1,0 +1,21 @@
+{
+ "id": "filamentree-petg-cf",
+ "schema": 1,
+ "brand": "Filamentree",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentree/PETG/petg_cf/black", "openprinttag": "filamentree-petg-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

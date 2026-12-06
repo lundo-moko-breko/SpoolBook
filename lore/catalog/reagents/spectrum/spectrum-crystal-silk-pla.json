@@ -1,0 +1,24 @@
+{
+ "id": "spectrum-crystal-silk-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Crystal Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Horizon", "hex": "#0099e6", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/blue_horizon"}},
+  {"name": "Electric Yellow", "hex": "#fbf942", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/electric_yellow"}},
+  {"name": "Frozen Berry", "hex": "#b13566", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/frozen_berry"}},
+  {"name": "Neon Green", "hex": "#70fa00", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/neon_green"}},
+  {"name": "Neon Orange", "hex": "#fa8423", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/neon_orange"}},
+  {"name": "Raspberry Red", "hex": "#ff4f4d", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/raspberry_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/crystal_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/crystal_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

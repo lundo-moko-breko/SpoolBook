@@ -1,0 +1,55 @@
+{
+  "id": "meltingplot-pet-cf15",
+  "schema": 1,
+  "brand": "Meltingplot",
+  "name": "PET-CF15",
+  "family": "PET",
+  "material": "PET-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 2.85,
+  "density": 1.4,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 290,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 90,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 31,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Meltingplot PET-CF15",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJdf5nt",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

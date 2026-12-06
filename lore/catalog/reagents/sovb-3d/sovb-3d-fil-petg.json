@@ -1,0 +1,21 @@
+{
+ "id": "sovb-3d-fil-petg",
+ "schema": 1,
+ "brand": "SOVB 3D",
+ "name": "Fil PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.28,
+ "colors": [
+  {"name": "Blanc", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "sovb-3d-fil-petg-blanc"}},
+  {"name": "Noir", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "sovb-3d-fil-petg-noir"}},
+  {"name": "Rouge", "hex": "#ab2614", "hex_source": "community", "catalog": {"openprinttag": "sovb-3d-fil-petg-rouge"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

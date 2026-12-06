@@ -1,0 +1,48 @@
+{
+  "id": "cubicon-abs",
+  "schema": 1,
+  "brand": "Cubicon",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 115,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 15,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Cubicon",
+      "preset": "Cubicon ABS @Cubicon xCeler-I 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFpDo5Ix",
+      "tuned_for": [
+        "Cubicon xCeler-I",
+        "Cubicon xCeler-Mini",
+        "Cubicon xCeler-Plus"
+      ]
+    }
+  ]
+}

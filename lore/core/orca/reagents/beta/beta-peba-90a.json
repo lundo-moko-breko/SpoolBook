@@ -1,0 +1,61 @@
+{
+  "id": "beta-peba-90a",
+  "schema": 1,
+  "brand": "BETA",
+  "name": "PEBA 90A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "90a"
+  ],
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 45,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 2.8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "BETA PEBA 90A @BBL A1",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFI2MKy7",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab H2D",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

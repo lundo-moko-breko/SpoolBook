@@ -1,0 +1,47 @@
+{
+  "id": "pragostroj-pp",
+  "schema": 1,
+  "brand": "Pragostroj",
+  "name": "PP",
+  "family": "PP",
+  "material": "PP",
+  "diameter": 1.75,
+  "density": 0.9,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 240,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "smooth_pei": 40,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1.1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Pragostroj",
+      "preset": "Pragostroj PP @Pragostroj 0.5 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFp4bAZ8",
+      "tuned_for": [
+        "KINARB 1HB",
+        "KINARB 2HB"
+      ]
+    }
+  ]
+}

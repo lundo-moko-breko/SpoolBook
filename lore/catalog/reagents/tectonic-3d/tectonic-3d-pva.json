@@ -1,0 +1,21 @@
+{
+ "id": "tectonic-3d-pva",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 210, "recommended": 195},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "PROTEOS Nat - Water Soluble Support", "hex": "#dfdfd3", "hex_source": "community", "traits": ["soluble"], "catalog": {"ofd": "tectonic_3d/PVA/pva/proteos_nat_water_soluble_support", "spoolmandb": "tectonic3d_pva_proteosnat-watersolublesupport_1000_175_n"}},
+  {"name": "PROTEOS Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["soluble"], "catalog": {"openprinttag": "tectonic-3d-proteos-pva-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-proteos-pva-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-proteos-pva-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

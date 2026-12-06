@@ -1,0 +1,23 @@
+{
+ "id": "polymaker-panchroma-pla-marble",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Marble",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Brick", "hex": "#cf6646", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714798", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/marble_pla/brick", "spoolmandb": "polymaker_pla_panchromamarblebrick_1000_175_c", "openprinttag": "polymaker-panchroma-marble-pla-brick"}},
+  {"name": "Limestone", "hex": "#bfbfb3", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714781", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/marble_pla/limestone", "spoolmandb": "polymaker_pla_panchromamarblelimestone_1000_175_c", "openprinttag": "polymaker-panchroma-marble-pla-limestone"}},
+  {"name": "Sandstone", "hex": "#c5c680", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714804", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/marble_pla/sandstone", "spoolmandb": "polymaker_pla_panchromamarblesandstone_1000_175_c", "openprinttag": "polymaker-panchroma-marble-pla-sandstone"}},
+  {"name": "Slate Grey", "hex": "#91c2cc", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714811", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/marble_pla/slate_grey", "spoolmandb": "polymaker_pla_panchromamarbleslategrey_1000_175_c", "openprinttag": "polymaker-panchroma-marble-pla-slate-grey"}},
+  {"name": "White", "hex": "#cfccd6", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936717904", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714828", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/marble_pla/white", "spoolmandb": "polymaker_pla_panchromamarblewhite_1000_175_c", "openprinttag": "polymaker-panchroma-marble-pla-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Marble {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-marble-pla-brick.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-marble-pla-brick.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-marble-pla-limestone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-marble-pla-limestone.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-marble-pla-sandstone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-marble-pla-sandstone.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

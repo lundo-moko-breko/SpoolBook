@@ -1,0 +1,18 @@
+{
+ "id": "nth-grillon-pva",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Soluble Natural", "hex": "#f9fddd", "hex_source": "community", "traits": ["soluble"], "catalog": {"openprinttag": "nth-grillon-pva-soluble-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

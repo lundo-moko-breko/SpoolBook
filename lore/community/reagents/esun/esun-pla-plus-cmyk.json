@@ -1,0 +1,37 @@
+{
+  "id": "esun-pla-plus-cmyk",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA+ CMYK",
+  "family": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "notes": "Cyan, magenta, yellow and black set for full-color printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pla-plus-cmyk",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

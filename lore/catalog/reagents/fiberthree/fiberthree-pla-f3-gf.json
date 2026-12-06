@@ -1,0 +1,21 @@
+{
+ "id": "fiberthree-pla-f3-gf",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "PLA F3 GF",
+ "family": "PLA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [60, 75]},
+ "density": 1.18,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "fiberthree/PLA/f3_gf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PLA/f3_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PLA/f3_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PLA_GF_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

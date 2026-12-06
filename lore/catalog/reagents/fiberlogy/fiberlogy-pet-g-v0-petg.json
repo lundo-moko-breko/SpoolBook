@@ -1,0 +1,21 @@
+{
+ "id": "fiberlogy-pet-g-v0-petg",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PET-G V0 PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/pet_g_v0_petg/black"}},
+  {"name": "Grey", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/pet_g_v0_petg/grey"}},
+  {"name": "Natural", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/pet_g_v0_petg/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/pet_g_v0_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/pet_g_v0_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_PETGV0_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

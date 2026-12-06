@@ -1,0 +1,30 @@
+{
+ "id": "amolen-rainbow-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Rainbow Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.28,
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Apple", "hex": "#8ef97c", "hex_source": "community", "hexes": ["#8ef97c", "#f8ff8d", "#ff8778"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/apple", "openprinttag": "amolen-pla-silk-rainbow-apple"}},
+  {"name": "Bloom", "hex": "#f1eb9c", "hex_source": "community", "hexes": ["#f1eb9c", "#ff72b6", "#6c93b5", "#ee8881", "#ff0039"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/bloom", "openprinttag": "amolen-pla-silk-rainbow-bloom"}},
+  {"name": "Christmas", "hex": "#eb5274", "hex_source": "community", "hexes": ["#eb5274", "#4f60b9", "#4bb27a", "#f092b3", "#9684cb"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/christmas", "openprinttag": "amolen-pla-silk-rainbow-christmas"}},
+  {"name": "Fusion", "hex": "#ffc946", "hex_source": "community", "hexes": ["#ffc946", "#d41754", "#63d6d6", "#0ccf81"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/fusion", "openprinttag": "amolen-pla-silk-rainbow-fusion"}},
+  {"name": "Pink Blue", "hex": "#f6abd7", "hex_source": "community", "hexes": ["#f6abd7", "#cbe4ed"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/pink_blue", "openprinttag": "amolen-pla-silk-rainbow-pink-blue"}},
+  {"name": "Shiny Cosmic Rainbow", "hex": "#9d00b1", "hex_source": "community", "hexes": ["#9d00b1", "#b53e59", "#0e21ae", "#7f9c85"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/shiny_cosmic_rainbow", "openprinttag": "amolen-pla-silk-rainbow-shiny-cosmic-rainbow"}},
+  {"name": "Yellow Pink Blue", "hex": "#e5ff6d", "hex_source": "community", "hexes": ["#e5ff6d", "#00eddd", "#e8bedd"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/rainbow_silk_pla/yellow_pink_blue", "openprinttag": "amolen-pla-silk-rainbow-yellow-pink-blue"}},
+  {"name": "Kingfisher Blue Yellow Purple", "hex": "#ad69b2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ad69b2", "#95b6de", "#f5ec97", "#d2afb5"], "pattern": "gradient", "catalog": {"openprinttag": "amolen-pla-silk-rainbow-kingfisher-blue-yellow-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/rainbow_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/rainbow_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-rainbow-apple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-rainbow-apple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-rainbow-bloom.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-rainbow-bloom.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-rainbow-christmas.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-rainbow-christmas.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

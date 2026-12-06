@@ -1,0 +1,25 @@
+{
+ "id": "qidi-ppa-paht-gf",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PPA PAHT-GF",
+ "family": "PPA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 300, "max": 320, "recommended": 310},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Blue", "hex": "#7ca6de", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PPA/gf/blue", "spoolmandb": "qiditech_ppa-gf_pahtblue_1000_175_n", "openprinttag": "qidi-paht-gf-ppa-gf-blue"}},
+  {"name": "Gray", "hex": "#a2aaad", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PPA/gf/gray", "spoolmandb": "qiditech_ppa-gf_pahtgray_1000_175_n", "openprinttag": "qidi-paht-gf-ppa-gf-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PPA/gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PPA/gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · PAHT {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-paht-gf-ppa-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-paht-gf-ppa-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-paht-gf-ppa-gf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-paht-gf-ppa-gf-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

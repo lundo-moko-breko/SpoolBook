@@ -1,0 +1,30 @@
+{
+ "id": "ziro-3d-tri-color-silk-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Tri-color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Aurora", "hex": "#fcff66", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fcff66", "#ff0039", "#0266bb"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-aurora"}},
+  {"name": "Citrus Breeze", "hex": "#f6fb38", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6fb38", "#0378d0", "#00c424"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-citrus-breeze"}},
+  {"name": "Gold & Silver", "hex": "#efdc4c", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#efdc4c", "#b1b3c5"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-gold-silver"}},
+  {"name": "Golden Oasis", "hex": "#0000b3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0000b3", "#26a648", "#e39951"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-golden-oasis"}},
+  {"name": "Green & Blue & Purple", "hex": "#3555b7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#3555b7", "#c63dba", "#d0e68c"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-green-blue-purple"}},
+  {"name": "Indigo Satin", "hex": "#480199", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#480199", "#992f9f", "#1d1d1d"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-indigo-satin"}},
+  {"name": "Metal Blossom", "hex": "#ffb100", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffb100", "#00b1b7", "#fd3db5"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-metal-blossom"}},
+  {"name": "Moonlit Lake", "hex": "#ff7f01", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff7f01", "#c63dba", "#0266bb"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-moonlit-lake"}},
+  {"name": "Polar Sky", "hex": "#edfe00", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#edfe00", "#295ad9", "#d200a5"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-polar-sky"}},
+  {"name": "Red & Gold", "hex": "#f6fb38", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6fb38", "#fb0046"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-red-gold"}},
+  {"name": "Shimmer", "hex": "#8ef97c", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#8ef97c", "#fe00af", "#2fbabc"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-shimmer"}},
+  {"name": "Steam Punk", "hex": "#f6eb61", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6eb61", "#63646b", "#c60f3e"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-silk-pla-steam-punk"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-silk-pla-aurora.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-silk-pla-aurora.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-silk-pla-citrus-breeze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-silk-pla-citrus-breeze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-silk-pla-gold-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-silk-pla-gold-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

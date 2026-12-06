@@ -1,0 +1,17 @@
+{
+ "id": "eryone-pla-light-weight",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Light Weight",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#0e0e0e", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "eryone/PLA/pla_light_weight/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_light_weight", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_light_weight", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

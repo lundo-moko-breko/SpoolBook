@@ -1,0 +1,29 @@
+{
+ "id": "sunlu-silk-pla-plus-dual-color",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Silk PLA+ Dual-Color",
+ "family": "PLA",
+ "traits": ["silk", "plus", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black Blue", "hex": "#16085b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309350", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/black_blue"}},
+  {"name": "Black Gold", "hex": "#6b6d34", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309381", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/black_gold"}},
+  {"name": "Black Green", "hex": "#184635", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309367", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/black_green"}},
+  {"name": "Black Purple", "hex": "#390a57", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309374", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/black_purple"}},
+  {"name": "Black White", "hex": "#7f7f7f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315603", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/black_white"}},
+  {"name": "Blue Green", "hex": "#56c2c3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315610", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/blue_green"}},
+  {"name": "Green Purple", "hex": "#725f7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315597", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/green_purple"}},
+  {"name": "Pink Gold", "hex": "#fea781", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309398", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/pink_gold"}},
+  {"name": "Red Blue", "hex": "#6a2e8a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309411", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/red_blue"}},
+  {"name": "Red Gold", "hex": "#f97e49", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309404", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_dual_color/red_gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_dual_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/63d55fe5-d33b-47f2-8930-520f193ade51.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

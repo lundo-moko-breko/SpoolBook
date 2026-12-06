@@ -1,0 +1,37 @@
+{
+ "id": "filamentpm-flexfill-tpu",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Flexfill TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "92A \"Luminous Green\"", "hex": "#62e480", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_luminous_green"}},
+  {"name": "92A \"Metallic Grey\"", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_metallic_grey"}},
+  {"name": "92A \"Natural\"", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_natural"}},
+  {"name": "92A \"Signal Red\"", "hex": "#df3303", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_signal_red"}},
+  {"name": "92A \"Signal Yellow\"", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_signal_yellow"}},
+  {"name": "92A \"Sky Blue\"", "hex": "#abd5f3", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_sky_blue"}},
+  {"name": "92A \"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/92a_traffic_black"}},
+  {"name": "98A \"Blue Transparent\"", "hex": "#40b6e4", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_blue_transparent"}},
+  {"name": "98A \"Carrot Orange\"", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_carrot_orange"}},
+  {"name": "98A \"Luminous Green\"", "hex": "#62e480", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_luminous_green"}},
+  {"name": "98A \"Metallic Grey\"", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_metallic_grey"}},
+  {"name": "98A \"Natural\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_natural"}},
+  {"name": "98A \"Pistachio Green\"", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_pistachio_green"}},
+  {"name": "98A \"Powder Beige\"", "hex": "#e9cb9b", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_powder_beige"}},
+  {"name": "98A \"Signal Red\"", "hex": "#df3303", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_signal_red"}},
+  {"name": "98A \"Signal Yellow\"", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_signal_yellow"}},
+  {"name": "98A \"Sky Blue\"", "hex": "#abd5f3", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_sky_blue"}},
+  {"name": "98A \"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_traffic_black"}},
+  {"name": "98A \"Traffic White\"", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_traffic_white"}},
+  {"name": "98A \"Vertigo Grey\"", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPU/flexfill_tpu/98a_vertigo_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/TPU/flexfill_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/TPU/flexfill_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

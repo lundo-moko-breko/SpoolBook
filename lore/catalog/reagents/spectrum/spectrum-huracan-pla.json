@@ -1,0 +1,36 @@
+{
+ "id": "spectrum-huracan-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Huracan PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Aluminum Silver", "hex": "#9dafb8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659798", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/aluminum_silver", "openprinttag": "spectrum-huracan-pla-aluminium-silver"}, "traits": ["silk"]},
+  {"name": "Anthracite Grey", "hex": "#3c3f46", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659804", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/anthracite_grey", "openprinttag": "spectrum-huracan-pla-anthracite-grey"}, "traits": ["silk"]},
+  {"name": "Baby Blue", "hex": "#80b9cf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659811", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/baby_blue", "openprinttag": "spectrum-huracan-pla-baby-blue"}, "traits": ["silk"]},
+  {"name": "Banana Yellow", "hex": "#f6d469", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659828", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/banana_yellow", "openprinttag": "spectrum-huracan-pla-banana-yellow"}, "traits": ["silk"]},
+  {"name": "Cream Beige", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659835", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/cream_beige", "openprinttag": "spectrum-huracan-pla-cream-beige"}, "traits": ["silk"]},
+  {"name": "Fresh Green", "hex": "#00a031", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659842", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/fresh_green", "openprinttag": "spectrum-huracan-pla-fresh-green"}, "traits": ["silk"]},
+  {"name": "Light Grey", "hex": "#d8d5cf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659859", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/light_grey", "openprinttag": "spectrum-huracan-pla-light-grey"}, "traits": ["silk"]},
+  {"name": "Lion Orange", "hex": "#fa6d17", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659866", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/lion_orange", "openprinttag": "spectrum-huracan-pla-lion-orange"}, "traits": ["silk"]},
+  {"name": "!ola Pink", "hex": "#f4488c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659873", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/ola_pink", "openprinttag": "spectrum-huracan-pla-ola-pink"}, "traits": ["silk"]},
+  {"name": "Purple Grape", "hex": "#765a9f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659880", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/purple_grape", "openprinttag": "spectrum-huracan-pla-purple-grape"}, "traits": ["silk"]},
+  {"name": "Royal Blue", "hex": "#234872", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659897", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/royal_blue", "openprinttag": "spectrum-huracan-pla-royal-blue"}, "traits": ["silk"]},
+  {"name": "Signal White", "hex": "#f0f0f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659903", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/signal_white", "openprinttag": "spectrum-huracan-pla-signal-white"}, "traits": ["silk"]},
+  {"name": "Traffic Black", "hex": "#080a09", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659910", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/traffic_black", "openprinttag": "spectrum-huracan-pla-traffic-black"}, "traits": ["silk"]},
+  {"name": "True Red", "hex": "#e03b3d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659927", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/huracan_pla/true_red", "openprinttag": "spectrum-huracan-pla-true-red"}, "traits": ["silk"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/huracan_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/huracan_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-huracan-pla-aluminium-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-huracan-pla-aluminium-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-huracan-pla-anthracite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-huracan-pla-anthracite-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-huracan-pla-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-huracan-pla-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/11/en_tds_spectrum_pla_huracan.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_msds_spectrum_huracan_pla.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

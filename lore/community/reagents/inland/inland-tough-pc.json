@@ -1,0 +1,93 @@
+{
+  "id": "inland-tough-pc",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Tough PC",
+  "family": "PC",
+  "diameter": 1.75,
+  "notes": "Micro Center's page says it's made with Polymaker's nano-reinforcement technology, so Polymaker PC presets are a likely starting point.",
+  "colors": [
+    {
+      "name": "White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996742141",
+          "spool_diameter_mm": 199.89,
+          "spool_width_mm": 45,
+          "spool_hub_mm": 55
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "230706",
+          "item": "633302",
+          "part": "MCTOUPC175W1",
+          "price": {
+            "now": 29.99,
+            "regular": 34.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "230698",
+          "item": "633301",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Tough PC White, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/633302",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 250,
+    "max": 270
+  },
+  "bed_temp": {
+    "range": [
+      90,
+      105
+    ]
+  },
+  "tensile_mpa": 59.7,
+  "traits": [
+    "heat_resistant"
+  ]
+}

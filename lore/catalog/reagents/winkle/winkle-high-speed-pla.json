@@ -1,0 +1,28 @@
+{
+ "id": "winkle-high-speed-pla",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "High Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ash Gray", "hex": "#9f9f9f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/ash_gray", "spoolmandb": "winkle_pla_highspeedashgray_1000_175_n", "openprinttag": "winkle-pla-high-speed-ash-gray"}},
+  {"name": "Canary Yellow", "hex": "#fadb24", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/canary_yellow", "spoolmandb": "winkle_pla_highspeedcanaryyellow_1000_175_n", "openprinttag": "winkle-pla-high-speed-canary-yellow"}},
+  {"name": "Devil Red", "hex": "#bb2e33", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/devil_red", "spoolmandb": "winkle_pla_highspeeddevilred_1000_175_n", "openprinttag": "winkle-pla-high-speed-devil-red"}},
+  {"name": "Glacier White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/glacier_white", "spoolmandb": "winkle_pla_highspeedglacierwhite_1000_175_n", "openprinttag": "winkle-pla-high-speed-glacier-white"}},
+  {"name": "Jet Black", "hex": "#292824", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/jet_black", "spoolmandb": "winkle_pla_highspeedjetblack_1000_175_n", "openprinttag": "winkle-pla-high-speed-jet-black"}},
+  {"name": "Sky Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "winkle/PLA/high_speed_pla/sky_blue", "spoolmandb": "winkle_pla_highspeedskyblue_1000_175_n", "openprinttag": "winkle-pla-high-speed-sky-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · High Speed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-high-speed-ash-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-high-speed-ash-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-high-speed-canary-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-high-speed-canary-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-high-speed-devil-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-high-speed-devil-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

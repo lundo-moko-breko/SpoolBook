@@ -1,0 +1,17 @@
+{
+ "id": "prusa-polymers-pei",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 400, "max": 420, "recommended": 410},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "density": 1.27,
+ "chamber_temp": 90,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PEI/pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PEI/pei", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

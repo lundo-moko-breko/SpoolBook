@@ -1,0 +1,21 @@
+{
+ "id": "print-with-smile-abs",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "M- Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ABS/abs/m_black"}},
+  {"name": "M-ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-m-abs-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-m-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-m-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

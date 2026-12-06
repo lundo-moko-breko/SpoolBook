@@ -1,0 +1,28 @@
+{
+ "id": "3dxtech-pc",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 275, "recommended": 265},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ez Polycarbonate Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/pc/ez_polycarbonate_black"}},
+  {"name": "ez Polycarbonate Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/pc/ez_polycarbonate_dark_grey"}},
+  {"name": "ez Polycarbonate True Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/pc/ez_polycarbonate_true_red"}},
+  {"name": "ez Polycarbonate White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/pc/ez_polycarbonate_white"}},
+  {"name": "Firewire FR--ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/pc/firewire_fr_black"}},
+  {"name": "CarbonX ezPC+CF", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "3dxtech-carbonx-ezpccf"}},
+  {"name": "Firewire FR-PC-ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-firewire-fr-pc-abs-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/ezpc_tds_UN_ezPC_v01.pdf?v=1728334785"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

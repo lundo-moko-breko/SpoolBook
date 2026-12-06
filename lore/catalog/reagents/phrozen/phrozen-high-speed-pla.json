@@ -1,0 +1,26 @@
+{
+ "id": "phrozen-high-speed-pla",
+ "schema": 1,
+ "brand": "Phrozen",
+ "name": "High-Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-black"}},
+  {"name": "Blue", "hex": "#6d8dfd", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-blue"}},
+  {"name": "Gray", "hex": "#b2b8b8", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-gray"}},
+  {"name": "Green", "hex": "#67c993", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-green"}},
+  {"name": "Orange", "hex": "#f6a25c", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-orange"}},
+  {"name": "Red", "hex": "#e96a43", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-white"}},
+  {"name": "Yellow", "hex": "#efd00b", "hex_source": "community", "catalog": {"openprinttag": "phrozen-high-speed-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/phrozen/phrozen-high-speed-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/phrozen/phrozen-high-speed-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/phrozen/phrozen-high-speed-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/phrozen/phrozen-high-speed-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/phrozen/phrozen-high-speed-pla-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/phrozen/phrozen-high-speed-pla-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

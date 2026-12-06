@@ -1,0 +1,26 @@
+{
+ "id": "print-with-smile-silk-pla",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "GOLD", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "print_with_smile/PLA/silk_pla/gold", "openprinttag": "print-with-smile-silk-pla-gold"}},
+  {"name": "Metallic BLUE", "hex": "#0378d0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "print_with_smile/PLA/silk_pla/metallic_blue"}},
+  {"name": "Metallic GREEN", "hex": "#244852", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "print_with_smile/PLA/silk_pla/metallic_green"}},
+  {"name": "OLD GOLD", "hex": "#d0bd93", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "print_with_smile/PLA/silk_pla/old_gold", "openprinttag": "print-with-smile-silk-pla-old-gold"}},
+  {"name": "SILVER", "hex": "#c5c5bf", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "print_with_smile/PLA/silk_pla/silver", "openprinttag": "print-with-smile-silk-pla-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-silk-pla-old-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-silk-pla-old-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-silk-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-silk-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

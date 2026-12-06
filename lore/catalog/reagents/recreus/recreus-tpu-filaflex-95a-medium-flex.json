@@ -1,0 +1,29 @@
+{
+ "id": "recreus-tpu-filaflex-95a-medium-flex",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "TPU FilaFlex 95A Medium Flex",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 250, "recommended": 250},
+ "bed_temp": {"default": 30, "range": [0, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/black", "openprinttag": "recreus-filaflex-95a-medium-flex-black"}},
+  {"name": "Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/blue", "openprinttag": "recreus-filaflex-95a-medium-flex-blue"}},
+  {"name": "Fluoride", "hex": "#e4ff33", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/fluoride", "openprinttag": "recreus-filaflex-95a-medium-flex-fluoride"}},
+  {"name": "Green", "hex": "#7fe200", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/green", "openprinttag": "recreus-filaflex-95a-medium-flex-green"}},
+  {"name": "Nude", "hex": "#fec8a4", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/nude", "openprinttag": "recreus-filaflex-95a-medium-flex-nude"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/red", "openprinttag": "recreus-filaflex-95a-medium-flex-red"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/transparent", "openprinttag": "recreus-filaflex-95a-medium-flex-transparent"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_95a_medium_flex/white", "openprinttag": "recreus-filaflex-95a-medium-flex-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_95a_medium_flex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_95a_medium_flex", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-95a-medium-flex-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-95a-medium-flex-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-95a-medium-flex-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-95a-medium-flex-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-95a-medium-flex-fluoride.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-95a-medium-flex-fluoride.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

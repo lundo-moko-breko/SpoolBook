@@ -1,0 +1,20 @@
+{
+ "id": "epax-luminous-high-speed-glow-pla",
+ "schema": 1,
+ "brand": "EPAX",
+ "name": "Luminous High Speed Glow PLA",
+ "family": "PLA",
+ "traits": ["glow", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Green", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#dee2da"], "traits": ["glow", "high_speed", "multicolor"], "catalog": {"ofd": "epax/PLA/luminous_high_speed_glow_pla/green"}},
+  {"name": "Rainbow", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#00bfb3", "#fbe0b1", "#f5ec97"], "traits": ["glow", "high_speed", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "epax/PLA/luminous_high_speed_glow_pla/rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/luminous_high_speed_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/luminous_high_speed_glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

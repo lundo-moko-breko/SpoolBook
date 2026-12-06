@@ -1,0 +1,15 @@
+{
+ "id": "iboss-3d-petg-light-gray",
+ "schema": 1,
+ "brand": "iBOSS 3D",
+ "name": "PETG Light Gray",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [75, 80]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iboss_3d/PETG/light_gray", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iboss_3d/PETG/light_gray", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

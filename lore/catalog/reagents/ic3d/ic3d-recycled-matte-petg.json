@@ -1,0 +1,26 @@
+{
+ "id": "ic3d-recycled-matte-petg",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "Recycled Matte PETG",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 250, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Balanced Beige", "hex": "#eadac2", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "ic3d/PETG/recycled_matte_petg/balanced_beige", "openprinttag": "ic3d-matte-recycled-petg-balanced-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "ic3d/PETG/recycled_matte_petg/black", "openprinttag": "ic3d-matte-recycled-petg-black"}},
+  {"name": "Drifting Fog", "hex": "#b4bab0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "ic3d/PETG/recycled_matte_petg/drifting_fog", "openprinttag": "ic3d-matte-recycled-petg-drifting-fog"}},
+  {"name": "Graphite Grey", "hex": "#9fa4a8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "ic3d/PETG/recycled_matte_petg/graphite_grey", "openprinttag": "ic3d-matte-recycled-petg-graphite-grey"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "ic3d/PETG/recycled_matte_petg/white", "openprinttag": "ic3d-matte-recycled-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ic3d/PETG/recycled_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ic3d/PETG/recycled_matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-matte-recycled-petg-balanced-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-matte-recycled-petg-balanced-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-matte-recycled-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-matte-recycled-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-matte-recycled-petg-drifting-fog.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-matte-recycled-petg-drifting-fog.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

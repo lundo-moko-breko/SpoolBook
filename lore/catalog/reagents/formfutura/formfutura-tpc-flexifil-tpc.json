@@ -1,0 +1,27 @@
+{
+ "id": "formfutura-tpc-flexifil-tpc",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "TPC Flexifil Tpc",
+ "family": "PC",
+ "material": "TPC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.15,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "30D Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "formfutura/TPC/flexifil_tpc/30d_black", "openprinttag": "formfutura-flexifil-tpc-30d-black"}, "packages": [{"weight_g": 2300, "diameter": 1.75, "gtin": "8720847062819", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720847060990", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720847060648", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720847060624", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720847060655", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720847060631", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847060907", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8720847061003", "source": "openprinttag"}]},
+  {"name": "30D White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "formfutura/TPC/flexifil_tpc/30d_white", "openprinttag": "formfutura-flexifil-tpc-30d-white"}, "packages": [{"weight_g": 2300, "diameter": 1.75, "gtin": "8720847060600", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720847060709", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720847060815", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720847060662", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720847060693", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720847060679", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847060617", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8720847060129", "source": "openprinttag"}]},
+  {"name": "40D", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "formfutura/TPC/flexifil_tpc/40d"}},
+  {"name": "40D Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "formfutura/TPC/flexifil_tpc/40d_black", "openprinttag": "formfutura-flexifil-tpc-40d-black"}, "packages": [{"weight_g": 2300, "diameter": 1.75, "gtin": "8720847060389", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720847060471", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720847060259", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720847060563", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720847060150", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720847060457", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847060396", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8720847061027", "source": "openprinttag"}]},
+  {"name": "40D White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "formfutura/TPC/flexifil_tpc/40d_white", "openprinttag": "formfutura-flexifil-tpc-40d-white"}, "packages": [{"weight_g": 2300, "diameter": 1.75, "gtin": "8720847060549", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720847060525", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720847060303", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720847060280", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720847060310", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720847060297", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847060556", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8720847060532", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/TPC/flexifil_tpc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/TPC/flexifil_tpc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-flexifil-tpc-30d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-flexifil-tpc-30d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-flexifil-tpc-30d-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-flexifil-tpc-30d-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-flexifil-tpc-40d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-flexifil-tpc-40d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

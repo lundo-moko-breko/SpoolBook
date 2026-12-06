@@ -1,0 +1,32 @@
+{
+ "id": "xzn-silk-pla",
+ "schema": 1,
+ "brand": "XZN",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/black", "spoolmandb": "xzn_pla_silkblack_1000_175_n"}},
+  {"name": "Copper", "hex": "#863d2e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/copper", "spoolmandb": "xzn_pla_silkcopper_1000_175_n"}},
+  {"name": "Dark Green", "hex": "#263e0f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/dark_green", "spoolmandb": "xzn_pla_silkdarkgreen_1000_175_n"}},
+  {"name": "Gold", "hex": "#ceaf4c", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/gold", "spoolmandb": "xzn_pla_silkgold_1000_175_n"}},
+  {"name": "Magenta", "hex": "#e16b9a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/magenta", "spoolmandb": "xzn_pla_silkmagenta_1000_175_n"}},
+  {"name": "Purple", "hex": "#6f477e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/purple", "spoolmandb": "xzn_pla_silkpurple_1000_175_n"}},
+  {"name": "Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "xzn/PLA/silk_pla/rainbow", "spoolmandb": "xzn_pla_silkrainbow_1000_175_n"}},
+  {"name": "Royal Blue", "hex": "#002aff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/royal_blue", "spoolmandb": "xzn_pla_silkroyalblue_1000_175_n"}},
+  {"name": "Silver", "hex": "#838893", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/silver", "spoolmandb": "xzn_pla_silksilver_1000_175_n"}},
+  {"name": "Sky Blue", "hex": "#59fcff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/sky_blue", "spoolmandb": "xzn_pla_silkskyblue_1000_175_n"}},
+  {"name": "Tri Gold Silver Copper", "hex": "#ffd700", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "xzn/PLA/silk_pla/tri_gold_silver_copper", "spoolmandb": "xzn_pla_silktrigoldsilvercopper_1000_175_n"}},
+  {"name": "Tri Orange Blue Green", "hex": "#e38a0d", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "xzn/PLA/silk_pla/tri_orange_blue_green", "spoolmandb": "xzn_pla_silktriorangebluegreen_1000_175_n"}},
+  {"name": "White", "hex": "#f5f7f9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "xzn/PLA/silk_pla/white", "spoolmandb": "xzn_pla_silkwhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

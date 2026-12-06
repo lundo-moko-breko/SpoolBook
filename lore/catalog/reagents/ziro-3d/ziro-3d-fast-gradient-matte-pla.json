@@ -1,0 +1,43 @@
+{
+ "id": "ziro-3d-fast-gradient-matte-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Fast Gradient Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "high_speed", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Beach", "hex": "#cbb65a", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#cbb65a", "#00b6cd", "#7add94"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-beach"}},
+  {"name": "Castle Brick", "hex": "#cba954", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#cba954", "#876857", "#cb4726", "#dc9c43"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-castle-brick"}},
+  {"name": "Cool Daybreak", "hex": "#e1ba60", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e1ba60", "#b1cb8a", "#468e85"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-cool-daybreak"}},
+  {"name": "Dawn Whisper", "hex": "#8e14b9", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#8e14b9", "#b5cedb", "#a7b853"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-dawn-whisper"}},
+  {"name": "Dreamy Dusk", "hex": "#fe00af", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fe00af", "#4f03d7", "#e2d9f7", "#a000ca"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-dreamy-dusk"}},
+  {"name": "Fall Frost", "hex": "#e7d460", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e7d460", "#b9cad0", "#699494"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-fall-frost"}},
+  {"name": "Falling Leaves", "hex": "#fcec77", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fcec77", "#f7a30a", "#ed2602"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-falling-leaves"}},
+  {"name": "Glacier", "hex": "#354ae1", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#354ae1", "#eaecf5", "#61ccea"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-glacier"}},
+  {"name": "Gray Layer Rock", "hex": "#9fa0b4", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#9fa0b4", "#3c3c53", "#00688d", "#eaecf5"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-gray-layer-rock"}},
+  {"name": "Harvest Bliss", "hex": "#ff9f31", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ff9f31", "#ee8881", "#628f88"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-harvest-bliss"}},
+  {"name": "Meadow Mirage", "hex": "#6feedb", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#6feedb", "#e5ff6d", "#00fe74"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-meadow-mirage"}},
+  {"name": "Morandi", "hex": "#e8b0cd", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e8b0cd", "#a6c5bf", "#bf9c87", "#e2d9f7"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-morandi"}},
+  {"name": "Northern Lights", "hex": "#db3fa9", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#db3fa9", "#00e0b4", "#6c47b2", "#00a3d2", "#bba7c8"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-northern-lights"}},
+  {"name": "Ocean", "hex": "#0086d6", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0086d6", "#e6eaef", "#a1ffac"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-ocean"}},
+  {"name": "Paint Splash", "hex": "#ff0000", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ff0000", "#f67405", "#e6f050", "#75b9b6"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-paint-splash"}},
+  {"name": "Pastel Spectrum", "hex": "#bed9eb", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bed9eb", "#f0ddbc", "#a293cf", "#da9fce"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-pastel-spectrum"}},
+  {"name": "Peachy Sunrise", "hex": "#ff2c29", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ff2c29", "#eb0075", "#ffbe60"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-peachy-sunrise"}},
+  {"name": "Pink Hydrangea", "hex": "#ff0078", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ff0078", "#fd64b3", "#c63f98"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-pink-hydrangea"}},
+  {"name": "Purple Veil", "hex": "#992f9f", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#992f9f", "#e5badf"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-purple-veil"}},
+  {"name": "Rainbow Blaze", "hex": "#e6b535", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e6b535", "#ef3340", "#ec008c", "#6c47b2", "#60d469"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-rainbow-blaze"}},
+  {"name": "Sprout", "hex": "#a1ff99", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#a1ff99", "#efe165"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-sprout"}},
+  {"name": "Sunlit Petal", "hex": "#fcec77", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fcec77", "#ffa4cc", "#f59144"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-sunlit-petal"}},
+  {"name": "Tropical", "hex": "#57e845", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#57e845", "#f6fb38", "#ff0006", "#ff9a14"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-tropical"}},
+  {"name": "Twilight", "hex": "#0266bb", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0266bb", "#e5e0e3", "#976b62"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-twilight"}},
+  {"name": "Vibrant Coral", "hex": "#0078bf", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0078bf", "#94c48f", "#921888", "#f87fb5", "#efbe7d", "#d1e068"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-matte-pla-vibrant-coral"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-beach.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-beach.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-castle-brick.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-castle-brick.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-cool-daybreak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-matte-pla-cool-daybreak.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

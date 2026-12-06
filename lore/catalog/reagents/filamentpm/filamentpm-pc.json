@@ -1,0 +1,24 @@
+{
+ "id": "filamentpm-pc",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 300, "recommended": 280},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/PC/pc/black"}},
+  {"name": "Grey", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "filamentpm/PC/pc/grey"}},
+  {"name": "PC/ABS - Black", "hex": "#24292a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643340", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pc-abs-black"}},
+  {"name": "PC/ABS - Grey", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185640912", "source": "openprinttag"}, {"weight_g": 29, "diameter": 1.75, "gtin": "8594185642145", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pc-abs-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pc-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pc-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pc-abs-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pc-abs-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

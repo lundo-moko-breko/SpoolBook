@@ -1,0 +1,34 @@
+{
+ "id": "smart-materials-3d-abs",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Antracite", "hex": "#26272b", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/antracite", "openprinttag": "smart-materials-3d-abs-antracite"}},
+  {"name": "Chlorophyll", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/chlorophyll", "openprinttag": "smart-materials-3d-abs-chlorophyll"}},
+  {"name": "Cobalt", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/cobalt", "openprinttag": "smart-materials-3d-abs-cobalt"}},
+  {"name": "Fp Natural", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/fp_natural"}},
+  {"name": "Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/ivory_white", "openprinttag": "smart-materials-3d-abs-ivory-white"}},
+  {"name": "Medical Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/medical_natural"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/natural", "openprinttag": "smart-materials-3d-abs-natural"}},
+  {"name": "Orinoco", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/orinoco", "openprinttag": "smart-materials-3d-abs-orinoco"}},
+  {"name": "Ruby", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/ruby", "openprinttag": "smart-materials-3d-abs-ruby"}},
+  {"name": "Sapphire", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/sapphire", "openprinttag": "smart-materials-3d-abs-sapphire"}},
+  {"name": "Silver", "hex": "#818184", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/silver", "openprinttag": "smart-materials-3d-abs-silver"}},
+  {"name": "Sunset", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/sunset", "openprinttag": "smart-materials-3d-abs-sunset"}},
+  {"name": "True black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/ABS/abs/true_black", "openprinttag": "smart-materials-3d-abs-true-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-abs-antracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-abs-antracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-abs-chlorophyll.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-abs-chlorophyll.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-abs-cobalt.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-abs-cobalt.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

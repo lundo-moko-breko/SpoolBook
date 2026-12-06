@@ -1,0 +1,58 @@
+{
+  "id": "flashforge-hs-petg",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "HS PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 85,
+    "smooth_pei": 70,
+    "cool_plate": 85,
+    "engineering": 85,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 80,
+    "max": 100,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge HS PETG",
+      "variants": 22,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDxxTpW",
+      "tuned_for": [
+        "Flashforge AD5X",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro",
+        "Flashforge Adventurer A5",
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

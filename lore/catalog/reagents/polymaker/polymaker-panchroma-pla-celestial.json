@@ -1,0 +1,25 @@
+{
+ "id": "polymaker-panchroma-pla-celestial",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Celestial",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Blue", "hex": "#80def4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714491", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/celestial_pla/blue", "spoolmandb": "polymaker_pla_panchromacelestialblue_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-blue"}, "traits": ["glitter"]},
+  {"name": "Green", "hex": "#83e3d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714507", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/celestial_pla/green", "spoolmandb": "polymaker_pla_panchromacelestialgreen_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-green"}, "traits": ["glitter"]},
+  {"name": "Purple", "hex": "#a58ccd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714514", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/celestial_pla/purple", "spoolmandb": "polymaker_pla_panchromacelestialpurple_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-purple"}, "traits": ["glitter"]},
+  {"name": "Yellow", "hex": "#f4c76a", "hex_source": "community", "td": 7, "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716549", "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "panchroma/PLA/celestial_pla/yellow", "spoolmandb": "polymaker_pla_panchromacelestialyellow_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-yellow"}},
+  {"name": "White", "hex": "#dcdad0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716570", "source": "openprinttag"}], "catalog": {"spoolmandb": "polymaker_pla_panchromacelestialwhite_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-white"}, "traits": ["glitter"]},
+  {"name": "Light Yellow", "hex": "#d7ce89", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716587", "source": "openprinttag"}], "catalog": {"spoolmandb": "polymaker_pla_panchromacelestiallightyellow_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-light-yellow"}, "traits": ["glitter"]},
+  {"name": "Light Pink", "hex": "#c3adb8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716532", "source": "openprinttag"}], "catalog": {"spoolmandb": "polymaker_pla_panchromacelestiallightpink_1000_175_c", "openprinttag": "polymaker-panchroma-celestial-pla-light-pink"}, "traits": ["glitter"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/celestial_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/celestial_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Celestial {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-celestial-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-celestial-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-celestial-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-celestial-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-celestial-pla-light-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-celestial-pla-light-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

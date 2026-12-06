@@ -1,0 +1,56 @@
+{
+  "id": "qidi-pa6-cf",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "PA6-CF",
+  "family": "PA",
+  "material": "PA6-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 280,
+    "max": 300,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 20,
+    "max": 40,
+    "overhang": 40
+  },
+  "drying": {
+    "temp": 40,
+    "hours": 8
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI PA6-CF @Qidi X-Plus 5 0.4 nozzle",
+      "variants": 6,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFZ3K2cL",
+      "tuned_for": [
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "nobufil-pla-plax",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "PLA PLAx",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 235, "recommended": 225},
+ "bed_temp": {"default": 65, "range": [55, 75]},
+ "density": 1.19,
+ "drying": {"temp": 50, "hours": 3.0},
+ "colors": [
+  {"name": "Astro Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "nobufil-plax-astro-black"}},
+  {"name": "CF Anthracite", "hex": "#44494b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "nobufil-plax-cf-anthracite"}},
+  {"name": "CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "nobufil-plax-cf-black"}},
+  {"name": "GF White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "nobufil-plax-gf-white"}},
+  {"name": "LW Classic Grey", "hex": "#c6c0af", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "nobufil-plax-lw-classic-grey"}},
+  {"name": "LW Natural", "hex": "#e7cf8d", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "nobufil-plax-lw-natural"}},
+  {"name": "LW White", "hex": "#cfc4a8", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "nobufil-plax-lw-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-astro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-astro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

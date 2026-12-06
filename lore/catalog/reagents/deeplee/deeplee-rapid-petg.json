@@ -1,0 +1,30 @@
+{
+ "id": "deeplee-rapid-petg",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "Rapid PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Beige", "hex": "#e4cfbb", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-black"}},
+  {"name": "Blue", "hex": "#3466cb", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-blue"}},
+  {"name": "Brown", "hex": "#8e5850", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-brown"}},
+  {"name": "Gray", "hex": "#b6b9bd", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-gray"}},
+  {"name": "Green", "hex": "#00b475", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-green"}},
+  {"name": "Orange", "hex": "#f59144", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-orange"}},
+  {"name": "Red", "hex": "#e0493e", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-red"}},
+  {"name": "Space Grey", "hex": "#9fa4a8", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-space-grey"}},
+  {"name": "Transparent", "hex": "#f5f5f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "deeplee-rapid-petg-transparent"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-white"}},
+  {"name": "Yellow", "hex": "#f9e352", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-petg-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-petg-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-petg-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "atomic-filament-pla-uv-reactive",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PLA - UV REACTIVE",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Fluorescent Translucent Neon Hot Pink", "hex": "#e72f1d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-fluorescent-translucent-neon-hot-pink-pla-uv-reactive"}},
+  {"name": "Neon Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-neon-orange-uv-reactive-pla"}},
+  {"name": "Neon Yellow", "hex": "#ebff57", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-neon-yellow-uv-reactive-pla"}},
+  {"name": "Pearlescent Translucent Neon Green v2", "hex": "#83e665", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"openprinttag": "atomic-filament-pearlescent-translucent-neon-green-v2-pla-uv-reactive"}},
+  {"name": "Pearlescent Translucent Neon Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"openprinttag": "atomic-filament-pearlescent-translucent-neon-yellow-pla-uv-reactive"}},
+  {"name": "Silky Extreme Bright Neon Green", "hex": "#9fec41", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-extreme-bright-neon-green-uv-reactive-pla"}},
+  {"name": "Silky Extreme Bright Neon Pink", "hex": "#ff72b6", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-extreme-bright-neon-pink-uv-reactive-pla"}},
+  {"name": "Translucent Neon Green PLA v2", "hex": "#0bd10b", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-translucent-neon-green-pla-v2-uv-reactive"}},
+  {"name": "Translucent Neon Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-translucent-neon-yellow-pla-uv-reactive"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-fluorescent-translucent-neon-hot-pink-pla-uv-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-fluorescent-translucent-neon-hot-pink-pla-uv-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-neon-orange-uv-reactive-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-neon-orange-uv-reactive-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-neon-yellow-uv-reactive-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-neon-yellow-uv-reactive-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

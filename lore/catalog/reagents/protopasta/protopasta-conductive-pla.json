@@ -1,0 +1,19 @@
+{
+ "id": "protopasta-conductive-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Conductive PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#070707", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/conductive_pla/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/conductive_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/conductive_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/CDP1xxxx_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

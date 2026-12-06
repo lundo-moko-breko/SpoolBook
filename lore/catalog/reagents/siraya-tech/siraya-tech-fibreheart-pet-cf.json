@@ -1,0 +1,23 @@
+{
+ "id": "siraya-tech-fibreheart-pet-cf",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart PET-CF",
+ "family": "PET",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 320, "recommended": 300},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.3,
+ "drying": {"temp": 90, "hours": 6.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "siraya_tech/PET/fibreheart_pet_cf/black", "openprinttag": "siraya-tech-fibreheart-pet-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PET/fibreheart_pet_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PET/fibreheart_pet_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-pet-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-pet-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-fibreheart-pet-cf-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

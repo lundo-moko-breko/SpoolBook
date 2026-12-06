@@ -1,0 +1,90 @@
+{
+  "id": "inland-uv-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "UV Color Change PLA",
+  "family": "PLA",
+  "traits": [
+    "uv_color_change"
+  ],
+  "diameter": 1.75,
+  "notes": "Changes color in sunlight or UV light: the first color is how it looks indoors.",
+  "colors": [
+    {
+      "name": "Natural-Purple",
+      "hex": "#e8dcc4",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996732043",
+          "spool_diameter_mm": 206.5,
+          "spool_width_mm": 71.37,
+          "spool_hub_mm": 55.88
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "932210",
+          "item": "606546",
+          "part": "PLAUVWP175",
+          "price": {
+            "now": 14.99,
+            "regular": 22.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Natural-Red",
+      "hex": "#e8dcc4",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "932202",
+          "item": "606544",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland UV Color Change PLA Natural-Purple, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/606546",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 210,
+    "max": 225
+  },
+  "bed_temp": {
+    "default": 60
+  },
+  "diameter_tolerance": 0.03
+}

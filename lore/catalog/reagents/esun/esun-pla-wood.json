@@ -1,0 +1,23 @@
+{
+ "id": "esun-pla-wood",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Wood",
+ "family": "PLA",
+ "density": 1.1,
+ "colors": [
+  {"name": "Wood", "hex": "#e2c4a1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_wood/wood"}},
+  {"name": "Aspen", "hex": "#dfbf9f", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "esun-pla-wood-aspen"}},
+  {"name": "Birch", "hex": "#eadac2", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "esun-pla-wood-birch"}},
+  {"name": "Oak", "hex": "#bf9c87", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "esun-pla-wood-oak"}},
+  {"name": "Plain Wood", "hex": "#f5e3ac", "hex_source": "community", "traits": ["matte", "wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572241817", "source": "openprinttag"}], "catalog": {"openprinttag": "esun-pla-wood-plain-wood"}},
+  {"name": "Walnut", "hex": "#a39382", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "esun-pla-wood-walnut"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-wood-aspen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-wood-aspen.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-wood-birch.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-wood-birch.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-wood-oak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-wood-oak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Wood/eSUN_Wood_Filament_TDS_V4.0.pdf"}
+ ]
+}

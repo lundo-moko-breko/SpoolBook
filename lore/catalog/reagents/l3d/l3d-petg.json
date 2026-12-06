@@ -1,0 +1,22 @@
+{
+ "id": "l3d-petg",
+ "schema": 1,
+ "brand": "L3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Grey", "hex": "#a3a3a3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5744006030535", "spool_weight_g": 210, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 210, "source": "spoolmandb"}], "catalog": {"ofd": "l3d/PETG/petg/grey", "spoolmandb": "l3d_petg_grey_1000_175_n"}},
+  {"name": "Matt Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5744006030528", "spool_weight_g": 210, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 210, "source": "spoolmandb"}], "catalog": {"ofd": "l3d/PETG/petg/matt_black", "spoolmandb": "l3d_petg_mattblack_1000_175_n"}},
+  {"name": "Matt White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5744006030511", "spool_weight_g": 210, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 210, "source": "spoolmandb"}], "catalog": {"ofd": "l3d/PETG/petg/matt_white", "spoolmandb": "l3d_petg_mattwhite_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff810a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5744006030603", "spool_weight_g": 210, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 210, "source": "spoolmandb"}], "catalog": {"ofd": "l3d/PETG/petg/orange", "spoolmandb": "l3d_petg_orange_1000_175_n"}},
+  {"name": "Yellow", "hex": "#ffee00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5744006030542", "spool_weight_g": 210, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 210, "source": "spoolmandb"}], "catalog": {"ofd": "l3d/PETG/petg/yellow", "spoolmandb": "l3d_petg_yellow_1000_175_n"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "l3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/l3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "l3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/l3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

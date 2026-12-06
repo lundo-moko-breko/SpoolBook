@@ -1,0 +1,30 @@
+{
+ "id": "colorfabb-varioshore-tpu",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "varioShore TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.2,
+ "colors": [
+  {"name": "85A Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8721472190250", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8721472190380", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-85a-black"}},
+  {"name": "95A Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 2.85, "gtin": "8720039151345", "source": "openprinttag"}, {"weight_g": 700, "diameter": 2.85, "gtin": "8720039151321", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720039151338", "source": "openprinttag"}, {"weight_g": 4200, "diameter": 1.75, "gtin": "8720039151352", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039151314", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-95a-black"}},
+  {"name": "95A Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153141", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153127", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-95a-blue"}},
+  {"name": "95A Green", "hex": "#065b4a", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153202", "source": "openprinttag"}, {"weight_g": 4200, "diameter": 1.75, "gtin": "8720039159778", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153189", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-95a-green"}},
+  {"name": "95A Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 2.85, "gtin": "8720039151307", "source": "openprinttag"}, {"weight_g": 700, "diameter": 2.85, "gtin": "8720039150317", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720039151291", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039150300", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-95a-natural"}},
+  {"name": "95A Red", "hex": "#bb2e33", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153080", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153066", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-95a-red"}},
+  {"name": "Prosthetic Dark Brown", "hex": "#503529", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153455", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153431", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-prosthetic-dark-brown"}},
+  {"name": "Prosthetic Medium Brown", "hex": "#b38f6e", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153493", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153479", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-prosthetic-medium-brown"}},
+  {"name": "Prosthetic Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720039154964", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153394", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-prosthetic-natural"}},
+  {"name": "Prosthetic Pale Pink", "hex": "#d4b6a3", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 2000, "diameter": 2.85, "gtin": "8720039153547", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720039153530", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153516", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-varioshore-tpu-prosthetic-pale-pink"}},
+  {"name": "Prosthetic", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-varioshore-tpu-prosthetic"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-varioshore-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-varioshore-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-varioshore-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-varioshore-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-varioshore-tpu-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-varioshore-tpu-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

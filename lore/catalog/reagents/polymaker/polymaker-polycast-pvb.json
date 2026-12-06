@@ -1,0 +1,18 @@
+{
+ "id": "polymaker-polycast-pvb",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyCast™ PVB",
+ "family": "PVB",
+ "diameter": 1.75,
+ "density": 1.1,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "colors": [
+  {"name": "Natural", "hex": "#e8e6d0", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pvb_polycastnatural_750_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyCast™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,23 @@
+{
+ "id": "polar-filament-flexible-tpu-60d",
+ "schema": 1,
+ "brand": "Polar Filament",
+ "name": "Flexible TPU-60D",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Candy Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-candy-red-flexible-tpu-60d"}},
+  {"name": "Classic Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-classic-black-flexible-tpu-60d"}},
+  {"name": "Light Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-light-blue-flexible-tpu-60d"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "polar-filament-natural-flexible-tpu-60d"}},
+  {"name": "Shamrock", "hex": "#144f3b", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-shamrock-flexible-tpu-60d"}},
+  {"name": "Vivid Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-vivid-orange-flexible-tpu-60d"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-candy-red-flexible-tpu-60d.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-candy-red-flexible-tpu-60d.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-classic-black-flexible-tpu-60d.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-classic-black-flexible-tpu-60d.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-light-blue-flexible-tpu-60d.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-light-blue-flexible-tpu-60d.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

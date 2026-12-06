@@ -1,0 +1,22 @@
+{
+ "id": "ziro-3d-gradient-matte-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Gradient Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Camouflage", "hex": "#5c8534", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#5c8534", "#93a683", "#018e63"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-matte-pla-camouflage"}},
+  {"name": "Macaron", "hex": "#eeaeb9", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#eeaeb9", "#abbae5", "#82e3ec", "#efbe7d", "#b3f387"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-matte-pla-macaron"}},
+  {"name": "Matcha", "hex": "#b4e721", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#b4e721", "#90903b", "#4bb27a", "#00c424"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-matte-pla-matcha"}},
+  {"name": "Wood Grain", "hex": "#dde586", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#dde586", "#cca482", "#c5c5b0"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-matte-pla-wood-grain"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-matte-pla-camouflage.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-matte-pla-camouflage.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-matte-pla-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-matte-pla-macaron.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-matte-pla-matcha.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-matte-pla-matcha.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

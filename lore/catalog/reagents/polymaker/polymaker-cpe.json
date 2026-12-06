@@ -1,0 +1,15 @@
+{
+ "id": "polymaker-cpe",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "CPE",
+ "family": "CPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.25,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/CPE/cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/CPE/cpe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

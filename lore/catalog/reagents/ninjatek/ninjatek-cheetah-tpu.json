@@ -1,0 +1,32 @@
+{
+ "id": "ninjatek-cheetah-tpu",
+ "schema": 1,
+ "brand": "NinjaTek",
+ "name": "Cheetah TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 25, "range": [0, 50]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Fire Red", "hex": "#c00000", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/fire_red", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-fire-red"}},
+  {"name": "Flamingo Pink", "hex": "#f06e92", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/flamingo_pink", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-flamingo-pink"}},
+  {"name": "Grass Green", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/grass_green", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-grass-green"}},
+  {"name": "Lava Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/lava_orange", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-lava-orange"}},
+  {"name": "Midnight Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/midnight_black", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-midnight-black"}},
+  {"name": "Sapphire Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/sapphire_blue", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-sapphire-blue"}},
+  {"name": "Snow White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/snow_white", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-snow-white"}},
+  {"name": "Steel Gray", "hex": "#afaeab", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/steel_gray", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-steel-gray"}},
+  {"name": "Sun Yellow", "hex": "#ffe15b", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/sun_yellow", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-sun-yellow"}},
+  {"name": "Water Translucent", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "ninjatek/TPU/cheetah_tpu/water_translucent", "openprinttag": "ninjatek-tpu-ninjatek-cheetah-water-translucent"}},
+  {"name": "Neon Glow", "hex": "#f0ebe5", "hex_source": "community", "catalog": {"openprinttag": "ninjatek-tpu-ninjatek-cheetah-neon-glow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/cheetah_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/cheetah_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-fire-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-fire-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-flamingo-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-flamingo-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-cheetah-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "NinjaTek data sheet", "url": "https://ninjatek.com/wp-content/uploads/Cheetah-TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

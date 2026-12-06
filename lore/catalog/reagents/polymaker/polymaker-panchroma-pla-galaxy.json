@@ -1,0 +1,26 @@
+{
+ "id": "polymaker-panchroma-pla-galaxy",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Galaxy",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Galaxy Black", "hex": "#020203", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/galaxy_black"}},
+  {"name": "Galaxy Dark Blue", "hex": "#090c23", "hex_source": "community", "td": 0.4, "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714675", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/galaxy_dark_blue", "openprinttag": "polymaker-panchroma-galaxy-pla-dark-blue"}},
+  {"name": "Galaxy Dark Green", "hex": "#045c4d", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/galaxy_dark_green"}},
+  {"name": "Galaxy Dark Grey", "hex": "#4d5557", "hex_source": "community", "td": 0.4, "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714705", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/galaxy_dark_grey", "openprinttag": "polymaker-panchroma-galaxy-pla-dark-grey"}},
+  {"name": "Galaxy Dark Red", "hex": "#5e2d22", "hex_source": "community", "td": 0.2, "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714699", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/galaxy_dark_red", "openprinttag": "polymaker-panchroma-galaxy-pla-dark-red"}},
+  {"name": "Intergalactic Chocolate", "hex": "#090c23", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/galaxy_pla/intergalactic_chocolate"}},
+  {"name": "Black", "hex": "#161617", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714668", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-galaxy-pla-black"}},
+  {"name": "Dark Green", "hex": "#13484d", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714682", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-galaxy-pla-dark-green"}},
+  {"name": "Hedgehog Makes - Galaxy Red", "hex": "#ec0000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-panchroma-galaxy-pla-hedgehog-makes-galaxy-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/galaxy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/galaxy_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-galaxy-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-galaxy-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-galaxy-pla-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-galaxy-pla-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-galaxy-pla-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-galaxy-pla-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

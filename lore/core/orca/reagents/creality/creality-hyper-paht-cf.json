@@ -1,0 +1,57 @@
+{
+  "id": "creality-hyper-paht-cf",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "Hyper PAHT-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf",
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.06,
+  "nozzle_temp": {
+    "min": 280,
+    "max": 320,
+    "recommended": 300,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 80,
+    "engineering": 105
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 0.93,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 70
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Hyper PAHT-CF @K1 Max_CFS-C-all",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF4APyxe",
+      "tuned_for": [
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro"
+      ]
+    }
+  ]
+}

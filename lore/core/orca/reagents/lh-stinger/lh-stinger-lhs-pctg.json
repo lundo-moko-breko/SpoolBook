@@ -1,0 +1,48 @@
+{
+  "id": "lh-stinger-lhs-pctg",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS PCTG",
+  "family": "PCTG",
+  "material": "PCTG",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 300,
+    "recommended": 280,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 90,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 25,
+  "flow_ratio": 0.953,
+  "fan": {
+    "min": 20,
+    "max": 50,
+    "overhang": 50
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS PCTG",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFBJAdLw",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

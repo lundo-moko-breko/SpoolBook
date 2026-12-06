@@ -1,0 +1,38 @@
+{
+ "id": "rosa3d-filaments-rosa-flex-tpu",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Rosa Flex TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 80, "hours": 4.0},
+ "colors": [
+  {"name": "85A Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753131515", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/85a_black", "openprinttag": "rosa3d-filaments-rosa-flex-85a-black"}},
+  {"name": "85A Red", "hex": "#de1619", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753134820", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/85a_red", "openprinttag": "rosa3d-filaments-rosa-flex-85a-red"}},
+  {"name": "85A Transparent", "hex": "#f9f3e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753131492", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/85a_transparent", "openprinttag": "rosa3d-filaments-rosa-flex-85a-transparent"}},
+  {"name": "85A White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753131508", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/85a_white", "openprinttag": "rosa3d-filaments-rosa-flex-85a-white"}},
+  {"name": "85A Yellow", "hex": "#f8cc00", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753134837", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/85a_yellow", "openprinttag": "rosa3d-filaments-rosa-flex-85a-yellow"}},
+  {"name": "96A Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 300, "diameter": 1.75, "gtin": "5907753133755", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131119", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136435", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_black", "openprinttag": "rosa3d-filaments-rosa-flex-96a-black"}},
+  {"name": "96A Blue", "hex": "#0085ca", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753131171", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136428", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_blue", "openprinttag": "rosa3d-filaments-rosa-flex-96a-blue"}},
+  {"name": "96A Gray", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136411", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131157", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_gray", "openprinttag": "rosa3d-filaments-rosa-flex-96a-gray"}},
+  {"name": "96A Green", "hex": "#08d461", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136404", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131164", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_green", "openprinttag": "rosa3d-filaments-rosa-flex-96a-green"}},
+  {"name": "96A Ivory Skin", "hex": "#e3d99f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136398", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753136015", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_ivory_skin", "openprinttag": "rosa3d-filaments-rosa-flex-96a-ivory-skin"}},
+  {"name": "96A Neon Green", "hex": "#00ff6f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136381", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753136077", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_neon_green", "openprinttag": "rosa3d-filaments-rosa-flex-96a-neon-green"}},
+  {"name": "96A Neon Yellow", "hex": "#e4ff33", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136374", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753136022", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_neon_yellow", "openprinttag": "rosa3d-filaments-rosa-flex-96a-neon-yellow"}},
+  {"name": "96A Orange", "hex": "#fa8423", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136367", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131140", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_orange", "openprinttag": "rosa3d-filaments-rosa-flex-96a-orange"}},
+  {"name": "96A Pink", "hex": "#f2306e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136350", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131126", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_pink", "openprinttag": "rosa3d-filaments-rosa-flex-96a-pink"}},
+  {"name": "96A Red", "hex": "#ec0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136343", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131133", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_red", "openprinttag": "rosa3d-filaments-rosa-flex-96a-red"}},
+  {"name": "96A Transparent", "hex": "#f2ece9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136329", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131096", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_transparent", "openprinttag": "rosa3d-filaments-rosa-flex-96a-transparent"}},
+  {"name": "96A White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136336", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131102", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_tpu/96a_white", "openprinttag": "rosa3d-filaments-rosa-flex-96a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_flex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_flex_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-85a-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

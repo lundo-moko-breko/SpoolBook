@@ -1,0 +1,25 @@
+{
+ "id": "smartprint-pla-glow",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "density": 1.29,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "colors": [
+  {"name": "Blue", "hex": "#00fdff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919567", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_glow/blue", "openprinttag": "smart-print-pla-luminous-blue"}},
+  {"name": "Green", "hex": "#00f900", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919574", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_glow/green", "openprinttag": "smart-print-pla-luminous-green"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919550", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_glow/yellow", "openprinttag": "smart-print-pla-luminous-yellow"}},
+  {"name": "White", "hex": "#d8fae2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919536", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-pla-luminous-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-luminous-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-luminous-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-luminous-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-luminous-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-luminous-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-luminous-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

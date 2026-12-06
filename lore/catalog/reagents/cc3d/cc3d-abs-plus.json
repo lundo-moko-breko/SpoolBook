@@ -1,0 +1,27 @@
+{
+ "id": "cc3d-abs-plus",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "ABS+",
+ "family": "ABS",
+ "material": "ABS+",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.08,
+ "nozzle_temp": {"recommended": 250},
+ "bed_temp": {"default": 90},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_black_1000_175_p", "openprinttag": "cc3d-black-abs"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_white_1000_175_p"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_red_1000_175_p"}},
+  {"name": "Dark Blue", "hex": "#244197", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_darkblue_1000_175_p"}},
+  {"name": "Gray", "hex": "#bbbbbb", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_gray_1000_175_p"}},
+  {"name": "Pink", "hex": "#f0c4e3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "cc3d_abs+_pink_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "cc3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/cc3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-black-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-black-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

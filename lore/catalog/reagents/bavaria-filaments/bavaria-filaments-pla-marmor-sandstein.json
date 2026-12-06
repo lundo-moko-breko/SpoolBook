@@ -1,0 +1,19 @@
+{
+ "id": "bavaria-filaments-pla-marmor-sandstein",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA Marmor/Sandstein",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "density": 1.24,
+ "colors": [
+  {"name": "Grau", "hex": "#c8cbc8", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_marmor_sandstein/grau"}},
+  {"name": "Sandstein", "hex": "#cfac82", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_marmor_sandstein/sandstein"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_marmor_sandstein/weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_marmor_sandstein", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_marmor_sandstein", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

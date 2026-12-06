@@ -1,0 +1,24 @@
+{
+ "id": "snapmaker-tpu-95a-hf",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "TPU 95A HF",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/black", "spoolmandb": "snapmaker_tpu-95a_hfblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Bright Blue", "hex": "#0683ef", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/bright_blue", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)brightblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Brown", "hex": "#865b41", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/brown", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)brown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Dark Gray", "hex": "#595e69", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/dark_gray", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)darkgray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Green", "hex": "#33a15a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/green", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)green_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#ee2a20", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/red", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)red_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Silver Gray", "hex": "#9e9e9e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/silver_gray", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)silvergray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/white", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)white_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#ffc72c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/yellow", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)yellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/TPU/tpu_95a_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/TPU/tpu_95a_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · HF (RFID) {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+TPU+95A+HF+Technical+Data+Sheet+V1.0.2.pdf"}
+ ]
+}

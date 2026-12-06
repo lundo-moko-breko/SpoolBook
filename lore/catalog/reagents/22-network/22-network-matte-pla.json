@@ -1,0 +1,20 @@
+{
+ "id": "22-network-matte-pla",
+ "schema": 1,
+ "brand": "22 Network",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [22, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Matte Basic Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/matte_pla/matte_basic_rainbow"}},
+  {"name": "Matte Magic Rainbow", "hex": "#9400d3", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/matte_pla/matte_magic_rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "22_network/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/22_network/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "polymaker-polywood-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyWood™ PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 0.8,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Wood", "hex": "#d2a273", "hex_source": "community", "packages": [{"weight_g": 600, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_polywoodwood_600_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyWood™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

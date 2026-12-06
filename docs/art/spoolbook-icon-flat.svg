@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">SpoolBook app icon</title>
+  <desc id="desc">A violet wizard hat above an open golden spellbook, with three teal filament spools orbiting around it.</desc>
+  <!-- Rounded-square app tile -->
+  <rect x="24" y="24" width="976" height="976" rx="218" fill="#241044"/>
+  <rect x="44" y="44" width="936" height="936" rx="198" fill="none" stroke="#6D42A6" stroke-width="16"/>
+
+  <!-- Simple orbit ring, intentionally behind the symbols -->
+  <path d="M150 438 C205 180 818 142 884 438 C947 728 230 850 140 604" fill="none" stroke="#F4C64E" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Three filament spools -->
+  <g stroke="#160B2B" stroke-width="22" stroke-linejoin="round">
+    <g transform="translate(250 300) rotate(-28)">
+      <rect x="-82" y="-62" width="164" height="124" rx="32" fill="#24B8B0"/>
+      <path d="M-68 -43 C-32 -38 32 -38 68 -43 M-72 -28 C-34 -23 34 -23 72 -28 M-74 -13 C-35 -8 35 -8 74 -13 M-74 2 C-35 7 35 7 74 2 M-72 17 C-34 22 34 22 72 17 M-68 32 C-31 37 31 37 68 32 M-60 46 C-28 50 28 50 60 46" fill="none" stroke="#147C83" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-58 -47 C-24 -43 24 -43 58 -47 M-62 -2 C-28 2 28 2 62 -2 M-55 40 C-24 44 24 44 55 40" fill="none" stroke="#83E3D9" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+      <ellipse cx="0" cy="-62" rx="82" ry="30" fill="#E7DDF6"/>
+      <ellipse cx="0" cy="-62" rx="34" ry="13" fill="#241044"/>
+      <ellipse cx="0" cy="62" rx="82" ry="30" fill="#8D79B4"/>
+      <ellipse cx="0" cy="62" rx="34" ry="13" fill="#241044"/>
+    </g>
+    <g transform="translate(774 300) rotate(28)">
+      <rect x="-82" y="-62" width="164" height="124" rx="32" fill="#24B8B0"/>
+      <path d="M-68 -43 C-32 -38 32 -38 68 -43 M-72 -28 C-34 -23 34 -23 72 -28 M-74 -13 C-35 -8 35 -8 74 -13 M-74 2 C-35 7 35 7 74 2 M-72 17 C-34 22 34 22 72 17 M-68 32 C-31 37 31 37 68 32 M-60 46 C-28 50 28 50 60 46" fill="none" stroke="#147C83" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-58 -47 C-24 -43 24 -43 58 -47 M-62 -2 C-28 2 28 2 62 -2 M-55 40 C-24 44 24 44 55 40" fill="none" stroke="#83E3D9" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+      <ellipse cx="0" cy="-62" rx="82" ry="30" fill="#E7DDF6"/>
+      <ellipse cx="0" cy="-62" rx="34" ry="13" fill="#241044"/>
+      <ellipse cx="0" cy="62" rx="82" ry="30" fill="#8D79B4"/>
+      <ellipse cx="0" cy="62" rx="34" ry="13" fill="#241044"/>
+    </g>
+    <g transform="translate(512 185) rotate(90) scale(.72)">
+      <rect x="-82" y="-62" width="164" height="124" rx="32" fill="#24B8B0"/>
+      <path d="M-68 -43 C-32 -38 32 -38 68 -43 M-72 -28 C-34 -23 34 -23 72 -28 M-74 -13 C-35 -8 35 -8 74 -13 M-74 2 C-35 7 35 7 74 2 M-72 17 C-34 22 34 22 72 17 M-68 32 C-31 37 31 37 68 32 M-60 46 C-28 50 28 50 60 46" fill="none" stroke="#147C83" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-58 -47 C-24 -43 24 -43 58 -47 M-62 -2 C-28 2 28 2 62 -2 M-55 40 C-24 44 24 44 55 40" fill="none" stroke="#83E3D9" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+      <ellipse cx="0" cy="-62" rx="82" ry="30" fill="#E7DDF6"/>
+      <ellipse cx="0" cy="-62" rx="34" ry="13" fill="#241044"/>
+      <ellipse cx="0" cy="62" rx="82" ry="30" fill="#8D79B4"/>
+      <ellipse cx="0" cy="62" rx="34" ry="13" fill="#241044"/>
+    </g>
+  </g>
+
+  <!-- Wizard hat -->
+  <g stroke="#160B2B" stroke-width="26" stroke-linejoin="round">
+    <path d="M360 544 C400 400 437 266 545 198 C564 314 630 385 700 480 L742 548 Z" fill="#7546C8"/>
+    <path d="M545 198 C557 307 622 393 700 480 L642 467 C589 409 544 326 545 198 Z" fill="#5A31A8" stroke="none"/>
+    <path d="M295 548 C392 492 659 489 756 548 C707 614 360 635 295 548 Z" fill="#8A5BDD"/>
+    <path d="M324 548 C423 571 637 571 726 544" fill="none" stroke="#F4C64E" stroke-width="22" stroke-linecap="round"/>
+    <path d="M470 402 C506 421 548 413 571 384 C557 445 494 466 451 438 C434 426 431 408 437 392 C445 400 456 404 470 402 Z" fill="#F4C64E" stroke="none"/>
+  </g>
+
+  <!-- Open spellbook -->
+  <g stroke="#160B2B" stroke-width="26" stroke-linejoin="round">
+    <path d="M512 720 C420 650 290 644 171 678 L171 835 C303 801 420 820 512 893 Z" fill="#F4C64E"/>
+    <path d="M512 720 C604 650 734 644 853 678 L853 835 C721 801 604 820 512 893 Z" fill="#F4C64E"/>
+    <path d="M512 752 C414 692 302 687 211 712 L211 793 C318 773 417 790 512 854 Z" fill="#FFF0B0" stroke="none"/>
+    <path d="M512 752 C610 692 722 687 813 712 L813 793 C706 773 607 790 512 854 Z" fill="#FFF0B0" stroke="none"/>
+    <path d="M512 720 L512 893" fill="none" stroke="#B77A22" stroke-width="20"/>
+    <path d="M171 835 C305 800 419 820 512 893 C605 820 719 800 853 835 L853 884 C714 853 606 872 512 936 C418 872 310 853 171 884 Z" fill="#7546C8"/>
+    <path d="M171 835 C305 800 419 820 512 893 C605 820 719 800 853 835" fill="none" stroke="#F4C64E" stroke-width="18"/>
+    <path d="M211 712 C312 690 418 710 486 752 M813 712 C712 690 606 710 538 752" fill="none" stroke="#D6A83D" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <!-- A few bold magic sparks -->
+  <g fill="#F4C64E">
+    <path d="M164 492 L178 527 L213 541 L178 555 L164 590 L150 555 L115 541 L150 527 Z"/>
+    <path d="M860 492 L872 520 L900 532 L872 544 L860 572 L848 544 L820 532 L848 520 Z"/>
+    <path d="M512 626 L523 652 L549 663 L523 674 L512 700 L501 674 L475 663 L501 652 Z"/>
+  </g>
+</svg>

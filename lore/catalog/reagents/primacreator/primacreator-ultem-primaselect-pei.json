@@ -1,0 +1,22 @@
+{
+ "id": "primacreator-ultem-primaselect-pei",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Ultem Primaselect PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 340, "max": 380, "recommended": 360},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "1010 Natural", "hex": "#ce8d00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/PEI/ultem_primaselect_pei/1010_natural", "openprinttag": "primacreator-primaselect-pei-ultem-1010-natural"}},
+  {"name": "9085 Natural", "hex": "#d9d8de", "hex_source": "community", "catalog": {"ofd": "primacreator/PEI/ultem_primaselect_pei/9085_natural", "openprinttag": "primacreator-primaselect-pei-ultem-9085-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEI/ultem_primaselect_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEI/ultem_primaselect_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pei-ultem-1010-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pei-ultem-1010-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pei-ultem-9085-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pei-ultem-9085-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "primacreator-primaselect-pa12-cf",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PA12 CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.01,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Nylonpower Carbon Fibre Natural", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PA12/primaselect_cf_pa12/nylonpower_carbon_fibre_natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA12/primaselect_cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA12/primaselect_cf_pa12", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

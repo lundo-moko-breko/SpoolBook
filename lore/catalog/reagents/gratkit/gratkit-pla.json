@@ -1,0 +1,25 @@
+{
+ "id": "gratkit-pla",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#0696ef", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-blue"}},
+  {"name": "Green", "hex": "#08d461", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-green"}},
+  {"name": "Marble", "hex": "#efefef", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "gratkit-pla-marble"}},
+  {"name": "Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-orange"}},
+  {"name": "Proccess Magenta", "hex": "#fd3db5", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-proccess-magenta"}},
+  {"name": "Purple", "hex": "#7d00a2", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-purple"}},
+  {"name": "Red", "hex": "#d21b31", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-red"}},
+  {"name": "Yellow", "hex": "#e4ff33", "hex_source": "community", "catalog": {"openprinttag": "gratkit-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-pla-marble.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-pla-marble.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

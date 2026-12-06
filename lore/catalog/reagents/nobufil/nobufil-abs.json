@@ -1,0 +1,33 @@
+{
+ "id": "nobufil-abs",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "x Aluminum Gray", "hex": "#bcbfc2", "hex_source": "community", "catalog": {"ofd": "nobufil/ABS/abs/x_aluminum_gray"}},
+  {"name": "x Arctic White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"ofd": "nobufil/ABS/abs/x_arctic_white"}},
+  {"name": "x Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460146", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_black"}},
+  {"name": "x Bright Magenta", "hex": "#c80181", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010461150", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_bright_magenta"}},
+  {"name": "x Bronze", "hex": "#8c7354", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460351", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_bronze"}},
+  {"name": "x Copper", "hex": "#904029", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460597", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_copper"}},
+  {"name": "x Dark Purple", "hex": "#6802bc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010461488", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_dark_purple"}},
+  {"name": "x Lime Green", "hex": "#9aed51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460535", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_lime_green"}},
+  {"name": "x Marble White", "hex": "#edf0f2", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460559", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_marble_white"}},
+  {"name": "x Orchid Purple", "hex": "#c63dba", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460566", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_orchid_purple"}},
+  {"name": "x Pearl White", "hex": "#f0ebe5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460849", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_pearl_white"}},
+  {"name": "x Silver", "hex": "#818fa0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460344", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_silver"}},
+  {"name": "x Stainless Steel", "hex": "#55657c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460665", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/abs/x_stainless_steel"}},
+  {"name": "x White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "nobufil/ABS/abs/x_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_2108dd4236f84f0c867d0881177428ec.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "raise3d-pa12",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "density": 1.15,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Industrial CF Support Pink - RFID", "hex": "#d6a2a1", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-pa12-cf-support-pink-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pa12-cf-support-pink-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pa12-cf-support-pink-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

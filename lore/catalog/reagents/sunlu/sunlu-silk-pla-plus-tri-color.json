@@ -1,0 +1,24 @@
+{
+ "id": "sunlu-silk-pla-plus-tri-color",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Silk PLA+ Tri-Color",
+ "family": "PLA",
+ "traits": ["silk", "plus", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black Gold Purple", "hex": "#8e6676", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315733", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/black_gold_purple"}},
+  {"name": "Blue Green Purple", "hex": "#5b5e60", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309428", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/blue_green_purple"}},
+  {"name": "Orange Blue Green", "hex": "#667371", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315719", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/orange_blue_green"}},
+  {"name": "Red Yellow Blue", "hex": "#8e6676", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315726", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/red_yellow_blue"}},
+  {"name": "Red Yellow Green", "hex": "#c0ac7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309435", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/red_yellow_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_tri_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_tri_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/5644650b-5633-42fb-b06a-6d1e125c9114.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

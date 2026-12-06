@@ -1,0 +1,44 @@
+{
+  "id": "snapmaker-j1-tpe",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "J1 TPE",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "smooth_pei": 45
+  },
+  "max_volumetric_speed": 7.2,
+  "flow_ratio": 1.1,
+  "fan": {
+    "min": 65,
+    "max": 65,
+    "overhang": 65
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker J1 TPE",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFV5Q7j2",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

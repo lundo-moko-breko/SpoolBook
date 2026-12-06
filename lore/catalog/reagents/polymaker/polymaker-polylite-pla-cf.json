@@ -1,0 +1,24 @@
+{
+ "id": "polymaker-polylite-pla-cf",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite PLA-CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.29,
+ "drying": {"temp": 55, "hours": 6},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "polylite/PLA/pla_cf/black", "openprinttag": "polymaker-polylite-pla-cf-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936710264", "source": "ofd"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/polylite_cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/polylite_cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_PLA-CF_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

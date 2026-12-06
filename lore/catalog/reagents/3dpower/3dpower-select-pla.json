@@ -1,0 +1,28 @@
+{
+ "id": "3dpower-select-pla",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Select PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/black", "openprinttag": "3dpower-select-pla-black"}},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/blue", "openprinttag": "3dpower-select-pla-blue"}},
+  {"name": "Green", "hex": "#26a648", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/green", "openprinttag": "3dpower-select-pla-green"}},
+  {"name": "Grey", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/grey", "openprinttag": "3dpower-select-pla-grey"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/red", "openprinttag": "3dpower-select-pla-red"}},
+  {"name": "Silver", "hex": "#7b7b7b", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/silver", "openprinttag": "3dpower-select-pla-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/white", "openprinttag": "3dpower-select-pla-white"}},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/select_pla/yellow", "openprinttag": "3dpower-select-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PLA/select_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PLA/select_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "bavaria-filaments-pla-metallic",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA Metallic",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "density": 1.24,
+ "colors": [
+  {"name": "Darksilver", "hex": "#828383", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/darksilver"}},
+  {"name": "Fantasy Black", "hex": "#000000", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/fantasy_black"}},
+  {"name": "Fantasy Gold", "hex": "#61513b", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/fantasy_gold"}},
+  {"name": "Fantasy Silver", "hex": "#51585b", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/fantasy_silver"}},
+  {"name": "Gold", "hex": "#c39557", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/gold"}},
+  {"name": "Kupfer", "hex": "#9d4f32", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/kupfer"}},
+  {"name": "Messing", "hex": "#b2966e", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/messing"}},
+  {"name": "Metallic Apfelgrün", "hex": "#7bb42e", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/metallic_apfelgruen"}},
+  {"name": "Metallic Blau", "hex": "#026b9c", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/metallic_blau"}},
+  {"name": "Metallic Grün", "hex": "#006f38", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/metallic_gruen"}},
+  {"name": "Metallic Rosé", "hex": "#c98f9f", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/metallic_rose"}},
+  {"name": "Metallic Violett", "hex": "#776897", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/metallic_violett"}},
+  {"name": "Silber", "hex": "#98999b", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_metallic/silber"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_metallic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_metallic", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

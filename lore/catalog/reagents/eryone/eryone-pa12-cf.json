@@ -1,0 +1,23 @@
+{
+ "id": "eryone-pa12-cf",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PA12-CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PA12/pa12_cf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PA12/pa12_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PA12/pa12_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PA12-CF-TDS.pdf?v=1747275747"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

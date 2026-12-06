@@ -1,0 +1,36 @@
+{
+ "id": "atomic-filament-abs",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 115, "range": [105, 125]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Army Green", "hex": "#5e6345", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/army_green", "openprinttag": "atomic-filament-army-green-abs"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/black", "openprinttag": "atomic-filament-black-abs"}},
+  {"name": "Bright White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/bright_white", "openprinttag": "atomic-filament-bright-white-abs"}},
+  {"name": "Dark Cherry Red", "hex": "#520b0f", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/dark_cherry_red", "openprinttag": "atomic-filament-dark-cherry-red-abs"}},
+  {"name": "FLAME RETARDANT Sabic FR15U Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/flame_retardant_sabic_fr15u_black", "openprinttag": "atomic-filament-flame-retardant-sabic-fr15u-black-abs"}},
+  {"name": "Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/gray", "openprinttag": "atomic-filament-gray-abs"}},
+  {"name": "Gun Metal Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/gun_metal_gray", "openprinttag": "atomic-filament-gun-metal-gray-abs"}},
+  {"name": "Light Gray", "hex": "#afaeab", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/light_gray", "openprinttag": "atomic-filament-light-gray-abs"}},
+  {"name": "Natural", "hex": "#e8ebce", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "atomic_filament/ABS/abs/natural", "openprinttag": "atomic-filament-natural-abs"}},
+  {"name": "Neon Green UV Reactive", "hex": "#58c91b", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/neon_green_uv_reactive", "openprinttag": "atomic-filament-neon-green-uv-reactive-abs"}},
+  {"name": "Neon Yellow UV Reactive", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/neon_yellow_uv_reactive", "openprinttag": "atomic-filament-neon-yellow-uv-reactive-abs"}},
+  {"name": "Perfect Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/perfect_blue", "openprinttag": "atomic-filament-perfect-blue-abs"}},
+  {"name": "Perfect Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/perfect_orange", "openprinttag": "atomic-filament-perfect-orange-abs"}},
+  {"name": "Perfect Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/perfect_red", "openprinttag": "atomic-filament-perfect-red-abs"}},
+  {"name": "Royal Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ABS/abs/royal_blue", "openprinttag": "atomic-filament-royal-blue-abs"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-army-green-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-army-green-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-black-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-black-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-bright-white-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-bright-white-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

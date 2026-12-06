@@ -1,0 +1,55 @@
+{
+  "id": "beta-asa",
+  "schema": 1,
+  "brand": "BETA",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.05,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 35,
+    "overhang": 80
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "BETA ASA @BBL A1 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFZqZMuv",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab H2D",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon"
+      ]
+    }
+  ]
+}

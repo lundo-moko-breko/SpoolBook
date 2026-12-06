@@ -1,0 +1,25 @@
+{
+ "id": "fillamentum-petg-repetg-loopfill",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PETG rePETG Loopfill",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 275, "recommended": 250},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "drying": {"temp": 65},
+ "colors": [
+  {"name": "\"Luminous Yellow\"", "hex": "#eedc48", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632838340", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-repetg-loopfill-luminous-yellow"}},
+  {"name": "\"Sky Blue\"", "hex": "#295ad9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632838357", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-repetg-loopfill-sky-blue"}},
+  {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632838371", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-repetg-loopfill-traffic-black"}},
+  {"name": "\"Traffic Red\"", "hex": "#b81b0e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632838364", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-repetg-loopfill-traffic-red"}},
+  {"name": "\"Traffic White\"", "hex": "#f0f1ea", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632838333", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-repetg-loopfill-traffic-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-repetg-loopfill-luminous-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-repetg-loopfill-luminous-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-repetg-loopfill-sky-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-repetg-loopfill-sky-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-repetg-loopfill-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-repetg-loopfill-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

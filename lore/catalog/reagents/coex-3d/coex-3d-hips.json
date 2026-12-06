@@ -1,0 +1,16 @@
+{
+ "id": "coex-3d-hips",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Natural", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-natural-hips"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses HIPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-natural-hips.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-natural-hips.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

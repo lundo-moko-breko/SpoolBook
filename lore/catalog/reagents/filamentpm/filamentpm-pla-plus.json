@@ -1,0 +1,39 @@
+{
+ "id": "filamentpm-pla-plus",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#3f4444", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642343", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185642350", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-black"}},
+  {"name": "Grey", "hex": "#7c878e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642671", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-grey"}},
+  {"name": "Iron Grey", "hex": "#697272", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643432", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-iron-grey"}},
+  {"name": "Lithophane", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643135", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-lithophane"}},
+  {"name": "Navy Blue", "hex": "#002f6c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643760", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-navy-blue"}},
+  {"name": "pastel edition - Baby Blue", "hex": "#b1c9e8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642367", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-pastel-edition-baby-blue"}},
+  {"name": "pastel edition - Banana Yellow", "hex": "#eed484", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642268", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-pastel-edition-banana-yellow"}},
+  {"name": "pastel edition - Bubblegum Pink", "hex": "#fcaebb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642305", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185642312", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-pastel-edition-bubblegum-pink"}},
+  {"name": "pastel edition - Sweet Mint", "hex": "#9cdbd9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642282", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185642299", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-pastel-edition-sweet-mint"}},
+  {"name": "Race Red", "hex": "#9e2a2f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643746", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-race-red"}},
+  {"name": "Skin edition - Skin 477C", "hex": "#623b2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643050", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185642909", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-skin-edition-skin-477c"}},
+  {"name": "Skin edition - Skin 478C", "hex": "#703f2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643067", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-skin-edition-skin-478c"}},
+  {"name": "Skin edition - Skin 479C", "hex": "#aa8066", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643074", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-skin-edition-skin-479c"}},
+  {"name": "Skin edition - Skin 480C", "hex": "#c6a992", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643081", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-skin-edition-skin-480c"}},
+  {"name": "Summer edition - Fresh lime", "hex": "#e1d555", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642879", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-summer-edition-fresh-lime"}},
+  {"name": "Summer edition - Fresh Orange", "hex": "#f67828", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642862", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-summer-edition-fresh-orange"}},
+  {"name": "Viva Magenta", "hex": "#bb264d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643142", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185643159", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-viva-magenta"}},
+  {"name": "White", "hex": "#ebece9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185642329", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185642336", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-white"}},
+  {"name": "WOODJet - Natur", "hex": "#a39382", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 29, "diameter": 1.75, "gtin": "8594185642497", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185642480", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-pla-plus-woodjet-natur"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-plus-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-plus-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-plus-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-plus-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "siddament-pla-htpla",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PLA HTPLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#363331", "hex_source": "community", "catalog": {"openprinttag": "siddament-black-htpla"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"openprinttag": "siddament-grey-htpla"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "siddament-pure-white-htpla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-grey-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-grey-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pure-white-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pure-white-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "eumakers-iridescent-pla",
+ "schema": 1,
+ "brand": "EUMAKERS",
+ "name": "Iridescent PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Amber", "hex": "#eea061", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eumakers/PLA/iridescent_pla/amber", "openprinttag": "eumakers-pla-iridescent-amber"}},
+  {"name": "Green", "hex": "#1daf5e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eumakers/PLA/iridescent_pla/green", "openprinttag": "eumakers-pla-iridescent-green"}},
+  {"name": "Marsala", "hex": "#a05562", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eumakers/PLA/iridescent_pla/marsala", "openprinttag": "eumakers-pla-iridescent-marsala"}},
+  {"name": "Starry Sky", "hex": "#142b4b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eumakers/PLA/iridescent_pla/starry_sky", "openprinttag": "eumakers-pla-iridescent-starry-sky"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/iridescent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/iridescent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-iridescent-amber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-iridescent-amber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-iridescent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-iridescent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-iridescent-marsala.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-iridescent-marsala.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

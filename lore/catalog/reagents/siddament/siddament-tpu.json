@@ -1,0 +1,18 @@
+{
+ "id": "siddament-tpu",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Burnt Titanium 95A", "hex": "#041b3d", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "siddament-burnt-titanium-95a-tpu"}},
+  {"name": "Orange 95A HF (Bright", "hex": "#ff4d06", "hex_source": "community", "catalog": {"openprinttag": "siddament-orange-tpu-95a-hf-bright"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-burnt-titanium-95a-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-burnt-titanium-95a-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-orange-tpu-95a-hf-bright.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-orange-tpu-95a-hf-bright.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

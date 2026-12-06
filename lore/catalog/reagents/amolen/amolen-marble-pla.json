@@ -1,0 +1,30 @@
+{
+ "id": "amolen-marble-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Marble PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Brick Red", "hex": "#ed2602", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "amolen/PLA/marble_pla/brick_red", "openprinttag": "amolen-pla-marble-brick-red"}},
+  {"name": "Cement Grey", "hex": "#5c5b59", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "amolen/PLA/marble_pla/cement_grey", "openprinttag": "amolen-pla-marble-cement-grey"}},
+  {"name": "Fossil Gradient", "hex": "#7b6b57", "hex_source": "community", "hexes": ["#7b6b57", "#a38777", "#7c594a"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/fossil_gradient", "openprinttag": "amolen-pla-marble-fossil-gradient"}},
+  {"name": "Green Schist", "hex": "#e6b0a2", "hex_source": "community", "hexes": ["#e6b0a2", "#e2c077", "#c3ccd5", "#c4bcb3"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/green_schist", "openprinttag": "amolen-pla-marble-green-schist"}},
+  {"name": "Rainbow Rock", "hex": "#8b3a3a", "hex_source": "community", "hexes": ["#8b3a3a", "#423435", "#a45b27"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/rainbow_rock", "openprinttag": "amolen-pla-marble-rainbow-rock"}},
+  {"name": "Red Limestone", "hex": "#dd8131", "hex_source": "community", "hexes": ["#dd8131", "#8b3a3a", "#bf9c87"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/red_limestone", "openprinttag": "amolen-pla-marble-red-limestone"}},
+  {"name": "Sedimentary Rock", "hex": "#c3ccd5", "hex_source": "community", "hexes": ["#c3ccd5", "#5a696c"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/sedimentary_rock", "openprinttag": "amolen-pla-marble-sedimentary-rock"}},
+  {"name": "Turquoise", "hex": "#82e3ec", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "amolen/PLA/marble_pla/turquoise", "openprinttag": "amolen-pla-marble-turquoise"}},
+  {"name": "Yellow Feldspar Rock", "hex": "#c65e0a", "hex_source": "community", "hexes": ["#c65e0a", "#eccea7", "#e2c077"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/yellow_feldspar_rock", "openprinttag": "amolen-pla-marble-yellow-feldspar-rock"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-cement-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-cement-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

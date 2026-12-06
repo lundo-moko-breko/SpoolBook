@@ -1,0 +1,22 @@
+{
+ "id": "matter3d-inc-petg-cf",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "10% - Prototyping", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "matter3d_inc/PETG/high_speed_cf_petg/10_prototyping", "spoolmandb": "matter3dinc_petg-cf_10%-prototyping_1000_175_n"}},
+  {"name": "15% - Functional Use", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "matter3d_inc/PETG/high_speed_cf_petg/15_functional_use", "spoolmandb": "matter3dinc_petg-cf_15%-functionaluse_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PETG/high_speed_cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PETG/high_speed_cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

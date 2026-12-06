@@ -1,0 +1,31 @@
+{
+ "id": "filamentworld-matte-pla",
+ "schema": 1,
+ "brand": "Filamentworld",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.38,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentworld/PLA/matte_pla/black"}},
+  {"name": "Blue", "hex": "#40b6e4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentworld/PLA/matte_pla/blue"}},
+  {"name": "Gray", "hex": "#a9a8a0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentworld/PLA/matte_pla/gray"}},
+  {"name": "Red", "hex": "#ce5d4c", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentworld/PLA/matte_pla/red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentworld/PLA/matte_pla/white"}},
+  {"name": "Blau", "hex": "#40b6e4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601422", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849601439", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-matt-blau"}},
+  {"name": "Grau", "hex": "#a9a8a0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601446", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-matt-grau"}},
+  {"name": "Rot", "hex": "#ce5d4c", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601460", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-matt-rot"}},
+  {"name": "Schwarz", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601484", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849601491", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602221", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-matt-schwarz"}},
+  {"name": "Weiß", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601507", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849601514", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602238", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-matt-weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-matt-blau.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-matt-blau.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-matt-grau.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-matt-grau.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-matt-rot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-matt-rot.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

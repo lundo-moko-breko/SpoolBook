@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-addbor-n25-pa",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Addbor N25 PA",
+ "family": "PA",
+ "diameter": 1.75,
+ "density": 1.33,
+ "nozzle_temp": {"recommended": 265},
+ "bed_temp": {"default": 60},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Anthracite", "hex": "#555555", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pa_addborn25-anthracite_750_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Addbor N25 - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

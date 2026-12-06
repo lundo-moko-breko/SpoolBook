@@ -1,0 +1,17 @@
+{
+ "id": "bambu-lab-pps-cf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PPS-CF",
+ "family": "PPS",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6975337038283", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PPS/pps_cf/black", "spoolmandb": "bambulab_pps-cf_black_1000_175_n", "openprinttag": "bambulab-pps-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PPS/pps_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PPS/pps_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pps-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pps-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0574/3116/2995/files/Bambu_PPS-CF_Technical_Data_Sheet.pdf?v=1724381950"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0574/3116/2995/files/Bambu_PPS-CF_SDS.pdf?v=1724386933"}
+ ]
+}

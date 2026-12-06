@@ -1,0 +1,43 @@
+{
+  "id": "jayo-wood-pla",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "Wood PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "wood"
+  ],
+  "nozzle_temp": {
+    "min": 200,
+    "max": 220,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      50,
+      65
+    ]
+  },
+  "colors": [
+    {
+      "name": "Wood"
+    }
+  ],
+  "notes": "JAYO lists 50-100 mm/s. Wood fill can clog small nozzles: 0.6 mm is safer than 0.4 mm.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://jayo3d.com/products/jayo-wood-1-1kg-1kg-3d-printer-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "id": "bambu-lab-tpu-95a-hf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "TPU 95A HF",
+ "family": "TPU",
+ "drying": {"temp": 70, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337033493", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/black", "spoolmandb": "bambulab_tpu-95a_hfblack_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-black"}},
+  {"name": "Blue", "hex": "#0072ce", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337033486", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/blue", "spoolmandb": "bambulab_tpu-95a_hfblue_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-blue"}},
+  {"name": "Gray", "hex": "#898d8d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337033462", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/gray", "spoolmandb": "bambulab_tpu-95a_hfgray_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-gray"}},
+  {"name": "Red", "hex": "#c8102e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337034858", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/red", "spoolmandb": "bambulab_tpu-95a_hfred_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337034865", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/white", "spoolmandb": "bambulab_tpu-95a_hfwhite_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-white"}},
+  {"name": "Yellow", "hex": "#f3e600", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337033479", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/95a_hf/yellow", "spoolmandb": "bambulab_tpu-95a_hfyellow_1000_175_n", "openprinttag": "bambulab-tpu-95a-hf-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/95a_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/95a_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-95a-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-95a-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-95a-hf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-95a-hf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-95a-hf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-95a-hf-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_TPU_95A_HF_Technical_Data_Sheet.pdf?v=1700101819"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_TPU_95A_HF.pdf?v=1705372919"}
+ ]
+}

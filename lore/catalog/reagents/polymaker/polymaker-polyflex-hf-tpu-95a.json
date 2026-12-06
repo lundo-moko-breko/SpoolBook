@@ -1,0 +1,22 @@
+{
+ "id": "polymaker-polyflex-hf-tpu-95a",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyFlex™ HF TPU-95A",
+ "family": "TPU",
+ "material": "TPU-95A",
+ "traits": ["high_speed", "95a"],
+ "diameter": 1.75,
+ "density": 1.16,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 50]},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexhfblack_1000_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexhfwhite_1000_175_c"}},
+  {"name": "Clear", "hex": "#f4fafc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexhfclear_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyFlex™ HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

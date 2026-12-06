@@ -1,0 +1,29 @@
+{
+ "id": "kingroon-high-speed-petg",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "High Speed PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/blue", "openprinttag": "kingroon-hs-petg-blue"}},
+  {"name": "Brown", "hex": "#9a491a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/brown", "openprinttag": "kingroon-hs-petg-brown"}},
+  {"name": "Gray", "hex": "#bdc8c8", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/gray", "openprinttag": "kingroon-hs-petg-gray"}},
+  {"name": "Green", "hex": "#00af66", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/green", "openprinttag": "kingroon-hs-petg-green"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/orange", "openprinttag": "kingroon-hs-petg-orange"}},
+  {"name": "Red", "hex": "#b7293e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/red", "openprinttag": "kingroon-hs-petg-red"}},
+  {"name": "Silver", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/silver", "openprinttag": "kingroon-hs-petg-silver"}},
+  {"name": "Yellow", "hex": "#ffe15b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "kingroon/PETG/high_speed_petg/yellow", "openprinttag": "kingroon-hs-petg-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-hs-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-hs-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-hs-petg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-hs-petg-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-hs-petg-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-hs-petg-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

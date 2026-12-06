@@ -1,0 +1,31 @@
+{
+ "id": "soleyin-basic-petg",
+ "schema": 1,
+ "brand": "Soleyin",
+ "name": "Basic PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743926", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-black"}},
+  {"name": "Brick Red", "hex": "#9d4c4c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743988", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-brick-red"}},
+  {"name": "Chamomile", "hex": "#e68a51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905744015", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-chamomile"}},
+  {"name": "Fern Green", "hex": "#c9cb88", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743940", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-fern-green"}},
+  {"name": "Ginkgo Yellow", "hex": "#f0c038", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905744008", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-ginkgo-yellow"}},
+  {"name": "Glacier Gray", "hex": "#a7a9b5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743919", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-glacier-gray"}},
+  {"name": "Lavender", "hex": "#d6c3d9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743995", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-lavender"}},
+  {"name": "Mangosteen Purple", "hex": "#66324a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743971", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-mangosteen-purple"}},
+  {"name": "Milk Tea Brown", "hex": "#d5beaf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743957", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-milk-tea-brown"}},
+  {"name": "Snow Mountain Blue", "hex": "#9eadce", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743964", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-snow-mountain-blue"}},
+  {"name": "Sunset Blue", "hex": "#525db2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743933", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-sunset-blue"}},
+  {"name": "White", "hex": "#e0e0e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977905743902", "source": "openprinttag"}], "catalog": {"openprinttag": "soleyin-basic-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/soleyin/soleyin-basic-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/soleyin/soleyin-basic-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/soleyin/soleyin-basic-petg-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/soleyin/soleyin-basic-petg-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/soleyin/soleyin-basic-petg-chamomile.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/soleyin/soleyin-basic-petg-chamomile.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

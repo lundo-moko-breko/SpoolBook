@@ -1,0 +1,23 @@
+{
+ "id": "spectrum-abs-kevlar",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ABS Kevlar",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.05,
+ "fan": {"min": 0, "max": 25},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#414850", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5903175653451", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_kevlar/black", "openprinttag": "spectrum-abs-kevlar-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ABS/abs_kevlar", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ABS/abs_kevlar", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-abs-kevlar-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-abs-kevlar-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/12/en_tds_spectrum_abs_kevlar.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/12/en_msds_spectrum_abs_kevlar.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

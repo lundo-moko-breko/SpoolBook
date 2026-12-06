@@ -1,0 +1,25 @@
+{
+ "id": "zyltech-tpu",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 260, "recommended": 235},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "zyltech/TPU/tpu/black", "spoolmandb": "zyltech_tpu_black_1000_175_n", "openprinttag": "zyltech-black-tpu"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "zyltech/TPU/tpu/blue", "spoolmandb": "zyltech_tpu_blue_1000_175_n", "openprinttag": "zyltech-blue-tpu"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "zyltech/TPU/tpu/red", "spoolmandb": "zyltech_tpu_red_1000_175_n", "openprinttag": "zyltech-red-tpu"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-black-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-black-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-blue-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-blue-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-red-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-red-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

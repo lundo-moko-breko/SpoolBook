@@ -1,0 +1,27 @@
+{
+ "id": "francofil-98a-tpu",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "98A TPU",
+ "family": "TPU",
+ "traits": ["98a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/98a_tpu/black", "openprinttag": "francofil-tpu-98a-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/98a_tpu/blue", "openprinttag": "francofil-tpu-98a-blue"}},
+  {"name": "Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/98a_tpu/grey", "openprinttag": "francofil-tpu-98a-grey"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/98a_tpu/red", "openprinttag": "francofil-tpu-98a-red"}},
+  {"name": "Virgin", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "francofil/TPU/98a_tpu/virgin", "openprinttag": "francofil-tpu-98a-virgin"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/98a_tpu/white", "openprinttag": "francofil-tpu-98a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/TPU/98a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/TPU/98a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-98a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-98a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-98a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-98a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-98a-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-98a-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

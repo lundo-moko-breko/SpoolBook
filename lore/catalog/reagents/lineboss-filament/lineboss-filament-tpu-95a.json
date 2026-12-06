@@ -1,0 +1,29 @@
+{
+ "id": "lineboss-filament-tpu-95a",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "TPU 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 50},
+ "colors": [
+  {"name": "Black", "hex": "#1b1b1f", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/black"}},
+  {"name": "Blue", "hex": "#0092e9", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/blue"}},
+  {"name": "Green", "hex": "#00bf77", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/green"}},
+  {"name": "Grey", "hex": "#777b82", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/grey"}},
+  {"name": "Orange", "hex": "#ff441e", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/orange"}},
+  {"name": "Purple", "hex": "#a44ac6", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/purple"}},
+  {"name": "Red", "hex": "#ff0220", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/red"}},
+  {"name": "White", "hex": "#f4f2ea", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/white"}},
+  {"name": "Yellow", "hex": "#ffd930", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/TPU/tpu_95a/yellow"}}
+ ],
+ "notes": "Maker lists up to 80 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

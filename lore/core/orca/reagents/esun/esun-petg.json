@@ -1,0 +1,47 @@
+{
+  "id": "esun-petg",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 30,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "eSUN PETG @System",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF3kBrdA",
+      "tuned_for": [
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

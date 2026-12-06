@@ -1,0 +1,34 @@
+{
+ "id": "formfutura-refill-petg",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ReFill PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [75, 80]},
+ "density": 1.29,
+ "drying": {"temp": 45, "hours": 12.0},
+ "colors": [
+  {"name": "Clear", "hex": "#d5d3d3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629063393", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720847058881", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/clear", "openprinttag": "formfutura-petg-clear"}, "traits": ["translucent"]},
+  {"name": "Iron Grey", "hex": "#616161", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058812", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/iron_grey", "openprinttag": "formfutura-petg-iron-grey"}},
+  {"name": "Light Blue", "hex": "#009dff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058836", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/light_blue", "openprinttag": "formfutura-petg-light-blue"}},
+  {"name": "Light Grey", "hex": "#a1a1a1", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058805", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/light_grey", "openprinttag": "formfutura-petg-light-grey"}},
+  {"name": "Signal Blue", "hex": "#0049a8", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058843", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/signal_blue", "openprinttag": "formfutura-petg-signal-blue"}},
+  {"name": "Signal White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629063461", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720847058935", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/signal_white", "openprinttag": "formfutura-petg-signal-white"}},
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629063355", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720847058942", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/traffic_black", "openprinttag": "formfutura-petg-traffic-black"}},
+  {"name": "Traffic Green", "hex": "#70e177", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058867", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/traffic_green", "openprinttag": "formfutura-petg-traffic-green"}},
+  {"name": "Traffic Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058829", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/traffic_red", "openprinttag": "formfutura-petg-traffic-red"}},
+  {"name": "Yellow Green", "hex": "#a6ff00", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058850", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/yellow_green", "openprinttag": "formfutura-petg-yellow-green"}},
+  {"name": "Zinc Yellow", "hex": "#fff700", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720847058874", "spool_weight_g": 20, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/refill_petg/zinc_yellow", "openprinttag": "formfutura-petg-zinc-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PETG/refill_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PETG/refill_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-petg-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-petg-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-petg-light-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-petg-light-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256624?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256623?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "sainsmart-high-flowability-flexible-gt-3-pla",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "High Flowability Flexible Gt 3 PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sainsmart/PLA/high_flowability_flexible_gt_3_pla/black", "openprinttag": "sainsmart-gt-3-high-flowability-flexible-pla-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027264", "source": "openprinttag"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sainsmart/PLA/high_flowability_flexible_gt_3_pla/white", "openprinttag": "sainsmart-gt-3-high-flowability-flexible-pla-white"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027271", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PLA/high_flowability_flexible_gt_3_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PLA/high_flowability_flexible_gt_3_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-flowability-flexible-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-flowability-flexible-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-flowability-flexible-pla-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-flowability-flexible-pla-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

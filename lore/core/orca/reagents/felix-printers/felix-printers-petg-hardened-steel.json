@@ -1,0 +1,51 @@
+{
+  "id": "felix-printers-petg-hardened-steel",
+  "schema": 1,
+  "brand": "FELIX Printers",
+  "name": "PETG Hardened Steel",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 235,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 75,
+    "smooth_pei": 75,
+    "cool_plate": 75,
+    "engineering": 75
+  },
+  "chamber_temp": 28,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 60,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FELIX Printers",
+      "preset": "FELIX PETG Hardened Steel @ 0.25mm",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQo5ZHk",
+      "tuned_for": [
+        "FELIX Pro 3",
+        "FELIX Pro L 3.0",
+        "FELIX Pro XL 3.0",
+        "FELIX Tec 4"
+      ]
+    }
+  ]
+}

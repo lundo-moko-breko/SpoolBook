@@ -1,0 +1,110 @@
+{
+  "id": "sunlu-pla-meta",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Meta",
+  "family": "PLA",
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 185,
+    "max": 225,
+    "recommended": 205
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        185,
+        195
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        195,
+        225
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 50.0
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Cherry Red"
+    },
+    {
+      "name": "Sky Blue"
+    },
+    {
+      "name": "Lemon Yellow"
+    },
+    {
+      "name": "Mint Green"
+    },
+    {
+      "name": "Sakura Pink"
+    },
+    {
+      "name": "Chocolate"
+    },
+    {
+      "name": "Taro Purple"
+    },
+    {
+      "name": "Cream White"
+    },
+    {
+      "name": "Apple Green"
+    },
+    {
+      "name": "Ice Blue"
+    },
+    {
+      "name": "Teal"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Sunny Orange"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 185-195 °C at 50-100 mm/s, 195-225 °C at 100-200 mm/s. Maker says it prints about 10 °C cooler than standard PLA.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/collections/pla-meta/products/over-6kg-bundle-sales-1-75mm-sunlu-pla-metamacaron-colors-3d-printer-filament-1kg-roll",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

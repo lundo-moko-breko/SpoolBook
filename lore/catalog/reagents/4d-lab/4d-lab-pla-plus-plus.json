@@ -1,0 +1,22 @@
+{
+ "id": "4d-lab-pla-plus-plus",
+ "schema": 1,
+ "brand": "4D-Lab",
+ "name": "PLA+ Plus",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rosado Pastel", "hex": "#f4aaae", "hex_source": "community", "catalog": {"ofd": "4d_lab/PLA/pla+/rosado_pastel"}},
+  {"name": "Traslúcido Natural", "hex": "#d2cab7", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "4d_lab/PLA/pla+/traslucido_natural"}},
+  {"name": "Verde Petróleo Traslúcido", "hex": "#249d5b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "4d_lab/PLA/pla+/verde_petroleo_traslucido"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "4d_lab/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/4d_lab/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "4D-Lab data sheet", "url": "https://4dlab.co/pages/fichas-tecnicas"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

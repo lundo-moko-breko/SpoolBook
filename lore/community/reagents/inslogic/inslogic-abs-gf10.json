@@ -1,0 +1,46 @@
+{
+  "id": "inslogic-abs-gf10",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "ABS-GF10",
+  "family": "ABS",
+  "material": "ABS-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 270
+  },
+  "bed_temp": {
+    "default": 95,
+    "range": [
+      90,
+      100
+    ]
+  },
+  "needs_enclosure": true,
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Natural",
+      "hex": "#f7f1e6"
+    }
+  ],
+  "notes": "10% glass fiber: hardened nozzle. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/abs-gf10-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

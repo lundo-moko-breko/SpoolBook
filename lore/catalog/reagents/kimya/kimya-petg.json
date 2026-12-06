@@ -1,0 +1,20 @@
+{
+ "id": "kimya-petg",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "S White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "kimya/PETG/petg/s_white"}},
+  {"name": "Carbon Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "kimya-petg-carbon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kimya/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kimya/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-petg-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-petg-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

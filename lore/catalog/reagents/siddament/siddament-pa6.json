@@ -1,0 +1,20 @@
+{
+ "id": "siddament-pa6",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF (Nylon CF", "hex": "#373737", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-pa6-cf-nylon-cf"}},
+  {"name": "GF (Nylon GF", "hex": "#373737", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siddament-pa6-gf-nylon-gf"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pa6-cf-nylon-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pa6-cf-nylon-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pa6-gf-nylon-gf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pa6-gf-nylon-gf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

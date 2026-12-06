@@ -1,0 +1,21 @@
+{
+ "id": "ic3d-petg-cf",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 275, "recommended": 270},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "ic3d/PETG/cf_petg/black", "openprinttag": "ic3d-carbon-fiber-petg-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ic3d/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ic3d/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-carbon-fiber-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-carbon-fiber-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

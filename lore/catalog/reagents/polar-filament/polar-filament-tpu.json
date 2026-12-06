@@ -1,0 +1,24 @@
+{
+ "id": "polar-filament-tpu",
+ "schema": 1,
+ "brand": "Polar Filament",
+ "name": "TPU",
+ "family": "TPU",
+ "traits": ["60d"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 230, "recommended": 225},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Candy Red Flexible -60D", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/tpu/candy_red_flexible_60d"}},
+  {"name": "Classic Black Flexible -60D", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/tpu/classic_black_flexible_60d"}},
+  {"name": "Light Blue Flexible -60D", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/tpu/light_blue_flexible_60d"}},
+  {"name": "Natural Flexible -60D", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "polar_filament/TPU/tpu/natural_flexible_60d"}},
+  {"name": "Shamrock Flexible -60D", "hex": "#144f3b", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/tpu/shamrock_flexible_60d"}},
+  {"name": "Vivid Orange Flexible -60D", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/tpu/vivid_orange_flexible_60d"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

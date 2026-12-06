@@ -1,0 +1,20 @@
+{
+ "id": "epax-asa",
+ "schema": 1,
+ "brand": "EPAX",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "epax/ASA/asa/black", "openprinttag": "epax-asa-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

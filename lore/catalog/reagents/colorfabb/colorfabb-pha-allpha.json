@@ -1,0 +1,21 @@
+{
+ "id": "colorfabb-pha-allpha",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "PHA allPHA",
+ "family": "PHA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 200, "recommended": 195},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039153707", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039153585", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-allpha-black"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039153646", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039153561", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-allpha-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039153769", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039153608", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-allpha-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-allpha-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-allpha-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-allpha-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-allpha-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-allpha-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-allpha-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

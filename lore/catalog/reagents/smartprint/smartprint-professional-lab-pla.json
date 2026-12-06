@@ -1,0 +1,43 @@
+{
+ "id": "smartprint-professional-lab-pla",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Apple Green", "hex": "#00f900", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/apple_green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/black"}},
+  {"name": "Blue", "hex": "#3a88fe", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/blue"}},
+  {"name": "Brown", "hex": "#aa7942", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/brown"}},
+  {"name": "Chocolate", "hex": "#831100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/chocolate"}},
+  {"name": "Claret", "hex": "#7f1734", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/claret"}},
+  {"name": "Cyan", "hex": "#00fdff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/cyan"}},
+  {"name": "Gradient", "hex": "#00c7fc", "hex_source": "community", "hexes": ["#00c7fc", "#96d35f", "#fffc41", "#ffaa00"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/gradient"}},
+  {"name": "Grass Green", "hex": "#b1dd8c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/grass_green"}},
+  {"name": "Gray", "hex": "#aaaaaa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/gray"}},
+  {"name": "Green", "hex": "#669c35", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/green"}},
+  {"name": "Light brown", "hex": "#aa7942", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/light_brown"}},
+  {"name": "Magenta", "hex": "#ff40ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/magenta"}},
+  {"name": "Navy Blue", "hex": "#000080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/navy_blue"}},
+  {"name": "New Pink", "hex": "#f9d3e0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/new_pink"}},
+  {"name": "Olive Green", "hex": "#6f7608", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/olive_green"}},
+  {"name": "Orange", "hex": "#ffb43f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/orange"}},
+  {"name": "Pastel blue", "hex": "#aec6e8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/pastel_blue"}},
+  {"name": "Plum", "hex": "#8e4585", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/plum"}},
+  {"name": "Purple", "hex": "#9929bd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/purple"}},
+  {"name": "Raspberry", "hex": "#c72c48", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/raspberry"}},
+  {"name": "Red", "hex": "#ff2600", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/red"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/silver"}},
+  {"name": "Skin", "hex": "#f2c9ac", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/skin"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/white"}},
+  {"name": "Yellow", "hex": "#f5ec00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

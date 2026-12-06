@@ -1,0 +1,20 @@
+{
+ "id": "eolas-prints-abs",
+ "schema": 1,
+ "brand": "Eolas Prints",
+ "name": "ABS",
+ "family": "ABS",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "eolas_prints/ABS/abs/black", "openprinttag": "eolas-prints-abs-black"}, "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8436583684986", "source": "openprinttag"}, {"weight_g": 2200, "diameter": 2.85, "gtin": "8436583685075", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8436583685167", "source": "openprinttag"}, {"weight_g": 900, "diameter": 2.85, "gtin": "8436583685068", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8436583685143", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8436583684979", "source": "openprinttag"}]},
+  {"name": "Cyan", "hex": "#0078bf", "hex_source": "community", "catalog": {"ofd": "eolas_prints/ABS/abs/cyan", "openprinttag": "eolas-prints-abs-cyan"}, "packages": [{"weight_g": 900, "diameter": 2.85, "gtin": "8436583685136", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8436583685051", "source": "openprinttag"}]},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"ofd": "eolas_prints/ABS/abs/grey", "openprinttag": "eolas-prints-abs-grey"}, "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8436583685044", "source": "openprinttag"}, {"weight_g": 2200, "diameter": 2.85, "gtin": "8436583685129", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8436583685181", "source": "openprinttag"}, {"weight_g": 900, "diameter": 2.85, "gtin": "8436583685112", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8436583685150", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8436583685037", "source": "openprinttag"}]},
+  {"name": "Red", "hex": "#ff4f4d", "hex_source": "community", "catalog": {"ofd": "eolas_prints/ABS/abs/red", "openprinttag": "eolas-prints-abs-red"}, "packages": [{"weight_g": 900, "diameter": 2.85, "gtin": "8436583685082", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8436583684993", "source": "openprinttag"}]},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "eolas_prints/ABS/abs/white", "openprinttag": "eolas-prints-abs-white"}, "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8436583685020", "source": "openprinttag"}, {"weight_g": 2200, "diameter": 2.85, "gtin": "8436583685105", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8436583685174", "source": "openprinttag"}, {"weight_g": 900, "diameter": 2.85, "gtin": "8436583685099", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8436583685013", "source": "openprinttag"}, {"weight_g": 900, "diameter": 1.75, "gtin": "8436583685006", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-abs-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-abs-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-abs-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-abs-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

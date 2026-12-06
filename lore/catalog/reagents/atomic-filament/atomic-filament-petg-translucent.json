@@ -1,0 +1,19 @@
+{
+ "id": "atomic-filament-petg-translucent",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Neon Hot Pink PETG PRO - UV REACTIVE", "hex": "#ed1536", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-translucent-neon-hot-pink-petg-pro-uv-reactive"}},
+  {"name": "Neon Yellow PETG PRO - UV Reactive", "hex": "#e4ff33", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-translucent-neon-yellow-petg-pro-uv-reactive"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-translucent-neon-hot-pink-petg-pro-uv-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-translucent-neon-hot-pink-petg-pro-uv-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-translucent-neon-yellow-petg-pro-uv-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-translucent-neon-yellow-petg-pro-uv-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

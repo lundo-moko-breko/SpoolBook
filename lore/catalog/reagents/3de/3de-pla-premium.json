@@ -1,0 +1,23 @@
+{
+ "id": "3de-pla-premium",
+ "schema": 1,
+ "brand": "3DE",
+ "name": "PLA Premium",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Cold White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3deksperten/PLA/premium/cold_white"}},
+  {"name": "Flame Orange", "hex": "#fc8a17", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5711336017932", "spool_weight_g": 165, "source": "ofd"}], "catalog": {"ofd": "3deksperten/PLA/premium/flame_orange"}},
+  {"name": "Lether Brown", "hex": "#924b28", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3deksperten/PLA/premium/lether_brown"}},
+  {"name": "Normal Blue", "hex": "#00a3d7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 150, "source": "ofd"}], "catalog": {"ofd": "3deksperten/PLA/premium/normal_blue"}},
+  {"name": "Signal Yellow", "hex": "#f1dd61", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3deksperten/PLA/premium/signal_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/PLA/premium", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/PLA/premium", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "safety_sheet", "name": "3DE safety data sheet", "url": "https://3deksperten-my.sharepoint.com/personal/ems_3deksperten_dk/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fems%5F3deksperten%5Fdk%2FDocuments%2F3D%20Printer%20Manualer%202025%2FSikkerhedsdatablade%20%2D%20Datablade%2F3DE%20Premium%2FFilament%2FPLA&viewid=cb253b60%2D5b6a%2D4ad0%2Dbb55%2D17d9296630f9"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

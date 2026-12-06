@@ -1,0 +1,66 @@
+{
+  "id": "polymaker-polylite-abs",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "PolyLite ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.03,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "PolyLite ABS @System",
+      "variants": 45,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFOvv91M",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-CF Pro",
+        "Qidi X-Max",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

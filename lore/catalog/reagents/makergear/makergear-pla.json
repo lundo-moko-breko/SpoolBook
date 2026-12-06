@@ -1,0 +1,34 @@
+{
+ "id": "makergear-pla",
+ "schema": 1,
+ "brand": "MakerGear",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-black"}},
+  {"name": "Construction Orange", "hex": "#ff8b47", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-construction-orange"}},
+  {"name": "Gold", "hex": "#af7d00", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-gold"}},
+  {"name": "Gray", "hex": "#b1b3c5", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-gray"}},
+  {"name": "Green", "hex": "#01feb2", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-green"}},
+  {"name": "Light Yellow", "hex": "#f1ff6c", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-light-yellow"}},
+  {"name": "Merlot", "hex": "#bf0049", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-merlot"}},
+  {"name": "Natural", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "makergear-pla-natural"}},
+  {"name": "Pink", "hex": "#f600c7", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-pink"}},
+  {"name": "Purple", "hex": "#9d00b1", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-purple"}},
+  {"name": "Red", "hex": "#ed1536", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-red"}},
+  {"name": "Royal Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-royal-blue"}},
+  {"name": "Silver", "hex": "#818184", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-silver"}},
+  {"name": "Translucent Purple", "hex": "#900075", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "makergear-pla-translucent-purple"}},
+  {"name": "Translucent Red", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "makergear-pla-translucent-red"}},
+  {"name": "White", "hex": "#f9fdfe", "hex_source": "community", "catalog": {"openprinttag": "makergear-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/makergear/makergear-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/makergear/makergear-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/makergear/makergear-pla-construction-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/makergear/makergear-pla-construction-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/makergear/makergear-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/makergear/makergear-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

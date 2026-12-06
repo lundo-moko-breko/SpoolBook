@@ -1,0 +1,18 @@
+{
+ "id": "eryone-pla-plushs",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA+HS",
+ "family": "PLA",
+ "colors": [
+  {"name": "Agate Gray", "hex": "#6c7371", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/agate_gray"}},
+  {"name": "Black", "hex": "#292929", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/black"}},
+  {"name": "Gray", "hex": "#4a5352", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/gray"}},
+  {"name": "Signal Gray", "hex": "#aaafb0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/signal_gray"}},
+  {"name": "Skin Color", "hex": "#e5b8a7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/skin_color"}},
+  {"name": "White", "hex": "#cdd2d0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_high_speed/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "azurefilm-abs-plus",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "ABS Plus",
+ "family": "ABS",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 105, "range": [90, 120]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#3f3f3f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063545685", "source": "openprinttag"}, {"weight_g": 5000, "diameter": 1.75, "gtin": "3830063545258", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/black", "spoolmandb": "azurefilm_abs_plusblack_1000_175_n", "openprinttag": "azurefilm-abs-plus-black"}},
+  {"name": "Blue", "hex": "#457ab1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063540437", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/blue", "spoolmandb": "azurefilm_abs_plusblue_1000_175_n", "openprinttag": "azurefilm-abs-plus-blue"}},
+  {"name": "Glitter Black", "hex": "#3d3e39", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063544343", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/glitter_black", "spoolmandb": "azurefilm_abs_plusglitterblack_1000_175_n", "openprinttag": "azurefilm-abs-plus-glitter-black"}},
+  {"name": "Green", "hex": "#5ba96c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063542271", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/green", "spoolmandb": "azurefilm_abs_plusgreen_1000_175_n", "openprinttag": "azurefilm-abs-plus-green"}},
+  {"name": "Grey", "hex": "#979da4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063545319", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/grey", "spoolmandb": "azurefilm_abs_plusgrey_1000_175_n", "openprinttag": "azurefilm-abs-plus-grey"}},
+  {"name": "Nature", "hex": "#e4e3df", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063540390", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/nature", "spoolmandb": "azurefilm_abs_plusnature_1000_175_n", "openprinttag": "azurefilm-abs-plus-nature"}},
+  {"name": "Orange", "hex": "#de653d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063541335", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/orange", "spoolmandb": "azurefilm_abs_plusorange_1000_175_n", "openprinttag": "azurefilm-abs-plus-orange"}},
+  {"name": "Red", "hex": "#d94a41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063540420", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/red", "spoolmandb": "azurefilm_abs_plusred_1000_175_n", "openprinttag": "azurefilm-abs-plus-red"}},
+  {"name": "White", "hex": "#e6e8e7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063542875", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/white", "spoolmandb": "azurefilm_abs_pluswhite_1000_175_n", "openprinttag": "azurefilm-abs-plus-white"}},
+  {"name": "Yellow", "hex": "#eed75b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063540413", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ABS/plus/yellow", "spoolmandb": "azurefilm_abs_plusyellow_1000_175_n", "openprinttag": "azurefilm-abs-plus-yellow"}},
+  {"name": "Unset", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063543155", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-unset-abs-plus"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/ABS/plus", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/ABS/plus", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · Plus {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-abs-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-abs-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-abs-plus-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-abs-plus-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-abs-plus-glitter-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-abs-plus-glitter-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2023/10/TDS-ABS-plus.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,14 @@
+{
+ "id": "snapmaker-pva",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PVA",
+ "family": "PVA",
+ "colors": [
+  {"name": "Natural", "hex": "#f5f0dc", "hex_source": "community", "traits": ["soluble"], "catalog": {"ofd": "snapmaker/PVA/pva/natural", "spoolmandb": "snapmaker_pva_natural_500_175_n"}, "packages": [{"weight_g": 500, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

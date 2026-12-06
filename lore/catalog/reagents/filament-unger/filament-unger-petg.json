@@ -1,0 +1,39 @@
+{
+ "id": "filament-unger-petg",
+ "schema": 1,
+ "brand": "Filament Unger",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.29,
+ "nozzle_temp": {"recommended": 230},
+ "bed_temp": {"default": 80},
+ "colors": [
+  {"name": "Anthrazitsilber", "hex": "#393b3e", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_anthrazitsilber_1000_175_n"}},
+  {"name": "Bronze", "hex": "#af8b5d", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_bronze_1000_175_n"}},
+  {"name": "Edelstahl", "hex": "#7d7e7c", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_edelstahl_1000_175_n"}},
+  {"name": "Elfenbein", "hex": "#e6d3b5", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_elfenbein_1000_175_n"}},
+  {"name": "Himmelblau", "hex": "#4097db", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_himmelblau_1000_175_n"}},
+  {"name": "Leuchtblau", "hex": "#0095ff", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_leuchtblau_1000_175_n"}},
+  {"name": "Leuchtgelb", "hex": "#fff600", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_leuchtgelb_1000_175_n"}},
+  {"name": "Leuchtgrün", "hex": "#00ab32", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_leuchtgrn_1000_175_n"}},
+  {"name": "Leuchthellrot", "hex": "#ff3730", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_leuchthellrot_1000_175_n"}},
+  {"name": "Limette", "hex": "#a4ff00", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_limette_1000_175_n"}},
+  {"name": "Magenta", "hex": "#bb3f76", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_magenta_1000_175_n"}},
+  {"name": "Marmor", "hex": "#bac1c6", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_marmor_1000_175_n"}},
+  {"name": "Oliv", "hex": "#50533c", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_oliv_1000_175_n"}},
+  {"name": "Orange", "hex": "#e65300", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_orange_1000_175_n"}},
+  {"name": "Perlgold", "hex": "#b39013", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_perlgold_1000_175_n"}},
+  {"name": "Rapunzelsilber", "hex": "#999b9b", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_rapunzelsilber_1000_175_n"}},
+  {"name": "Signalgrau ", "hex": "#9a9a9b", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_signalgrau_1000_175_n"}},
+  {"name": "Signalweiß", "hex": "#ecece8", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_signalwei_1000_175_n"}},
+  {"name": "Tiefschwarz", "hex": "#0a0c10", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_tiefschwarz_1000_175_n"}},
+  {"name": "Ultramarinblau", "hex": "#314e82", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_ultramarinblau_1000_175_n"}},
+  {"name": "Verkehrsrot", "hex": "#b81b0e", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_verkehrsrot_1000_175_n"}},
+  {"name": "Wasserblau", "hex": "#007475", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_petg_wasserblau_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "filamentunger.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/filamentunger.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

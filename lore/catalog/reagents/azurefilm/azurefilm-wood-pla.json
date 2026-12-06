@@ -1,0 +1,23 @@
+{
+ "id": "azurefilm-wood-pla",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 0.97,
+ "colors": [
+  {"name": "Bamboo", "hex": "#b59073", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "azurefilm/PLA/wood_pla/bamboo"}},
+  {"name": "Cork", "hex": "#6a4f3e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "azurefilm/PLA/wood_pla/cork"}},
+  {"name": "Cork glitter", "hex": "#8e7d61", "hex_source": "community", "traits": ["glitter", "wood"], "catalog": {"ofd": "azurefilm/PLA/wood_pla/cork_glitter"}},
+  {"name": "Pine", "hex": "#c2a085", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "azurefilm/PLA/wood_pla/pine"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2023/10/EN_TDS-LumberLay.pptx.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "3dea-petg-translucent",
+ "schema": 1,
+ "brand": "3DEA",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PETG/petg_translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PETG/petg_translucent", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

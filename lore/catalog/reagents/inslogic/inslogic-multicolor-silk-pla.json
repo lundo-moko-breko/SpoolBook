@@ -1,0 +1,17 @@
+{
+ "id": "inslogic-multicolor-silk-pla",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "Multicolor Silk PLA",
+ "family": "PLA",
+ "density": 1.25,
+ "colors": [
+  {"name": "Blue Green", "hex": "#0d9488", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "inslogic/PLA/multicolor_silk_pla/blue_green"}},
+  {"name": "Pink Gold", "hex": "#ff69b4", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "inslogic/PLA/multicolor_silk_pla/pink_gold"}},
+  {"name": "Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "inslogic/PLA/multicolor_silk_pla/rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/multicolor_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/multicolor_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_PLA_Multicolor_Silk_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

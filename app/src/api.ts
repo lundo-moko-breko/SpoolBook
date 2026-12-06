@@ -1,0 +1,527 @@
+import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord } from "./types";
+
+// Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
+// without Tauri) we fall back to a preview that keeps your records in memory,
+// so the UI can be worked on quickly; see vite.config.ts.
+// On a phone or tablet the page comes from a Hub (spec §6e), which marks it,
+// and the same commands go over HTTPS with this device's pairing token.
+const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+// A built app outside the desktop window can only have come from a Hub; the
+// browser preview is always the dev server.
+export const inHub = !inTauri && (import.meta.env.PROD || (typeof document !== "undefined" && !!document.querySelector('meta[name="spoolbook-hub"]')));
+
+const TOKEN_KEY = "spoolbook.hub.token";
+export function hubToken(): string | null {
+  try {
+    const t = localStorage.getItem(TOKEN_KEY);
+    if (t) return t;
+  } catch {
+    /* private window */
+  }
+  // The iPhone app keeps the token in the keychain, so it works at any of the Hub's addresses.
+  return (window as unknown as { spoolbookNative?: { token?: string } }).spoolbookNative?.token ?? null;
+}
+
+/** Thrown when this phone isn't paired, so the app can show the pairing page. */
+export class NotPaired extends Error {}
+
+/** Whether this phone can reach its Hub right now, from every call and a light ping. */
+export type HubLinkState = { state: "checking" | "online" | "offline"; at?: number; error?: string };
+let link: HubLinkState = { state: "checking" };
+const linkListeners = new Set<(l: HubLinkState) => void>();
+export const hubLink = () => link;
+export function onHubLink(f: (l: HubLinkState) => void): () => void {
+  linkListeners.add(f);
+  return () => linkListeners.delete(f);
+}
+function setLink(l: HubLinkState) {
+  if (l.state === link.state && l.error === link.error && l.state !== "online") return;
+  link = l;
+  for (const f of linkListeners) f(l);
+}
+/** Asks the Hub if it's there (a tiny request), and updates the link state. */
+export async function pingHub(): Promise<boolean> {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const res = await fetch("/api/hub", { headers: { Authorization: `Bearer ${hubToken() ?? ""}` }, cache: "no-store", signal: ctl.signal });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(`The Hub said ${res.status}`);
+    setLink({ state: "online", at: Date.now() });
+    return true;
+  } catch (e) {
+    setLink({ state: "offline", at: link.at, error: e instanceof Error && e.name === "AbortError" ? "No answer" : String(e).replace(/^\w*Error: /, "") });
+    return false;
+  }
+}
+
+async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (inHub) {
+    let res: Response;
+    try {
+      res = await fetch(`/api/call/${cmd}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${hubToken() ?? ""}` },
+        body: JSON.stringify(args ?? {}),
+      });
+    } catch (e) {
+      setLink({ state: "offline", at: link.at, error: String(e).replace(/^\w*Error: /, "") });
+      throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this phone is on the same network.");
+    }
+    setLink({ state: "online", at: Date.now() });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new NotPaired(body.error ?? "This device isn't paired with the Hub.");
+    if (!res.ok) throw new Error(body.error ?? `The Hub said ${res.status}`);
+    return body as T;
+  }
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<T>(cmd, args);
+}
+
+const remote = inTauri || inHub;
+
+async function preview<T>(file: string, fallback?: T): Promise<T> {
+  const res = await fetch(`/__preview/${file}`);
+  if (!res.ok) {
+    if (fallback !== undefined) return fallback;
+    throw new Error(`Preview data missing (${file}). Run the app with \`npm run tauri dev\`.`);
+  }
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new Error(`Preview data ${file} isn't readable. If you opened this on a phone, reload the page from the Hub's address.`);
+  }
+}
+
+// ---- browser preview: records kept in memory -----------------------------
+const mem = new Map<string, StoredRecord<unknown>>();
+let memLoading: Promise<void> | null = null;
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/" })[k];
+function loadMem(): Promise<void> {
+  // One shared load, so calls made in parallel all wait for the seed data.
+  memLoading ??= seedMem();
+  return memLoading;
+}
+async function seedMem() {
+  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"]] as const) {
+    const recs = await preview<{ id: string }[]>(file, []);
+    for (const r of recs) mem.set(`${dirOf(kind)}${r.id}.json`, { path: `${dirOf(kind)}${r.id}.json`, version: "1", record: r });
+  }
+}
+
+export const isPreview = !remote;
+/** On the computer (the desktop app, or the browser preview), not a phone. */
+export const onComputer = !inHub;
+let previewHb: HomebridgeStatus["settings"] = null;
+const PREVIEW_SENSORS: SensorNow[] = [
+  { id: "homebridge:0E:AA:7", name: "Garage Sensor", maker: "Meross", model: "MS100", temperature_c: 18.4, humidity_pct: 41, battery_low: false },
+  { id: "homebridge:0E:AA:12", name: "Dry Box Hygrometer", maker: "Xiaomi", model: "LYWSD03MMC", temperature_c: 20.1, humidity_pct: 16 },
+];
+let previewNetwork: NetworkSettings = { enabled: false, sweep: false, hidden: [] };
+let previewSeen = false;
+const previewFinds: NetFind[] = [
+  { ip: "10.0.0.45", mac: "0c:8b:95:12:34:56", kind: "bambu", maker: "Bambu Lab", model_code: "N2S", name: "Shop A1", serial: "03919A0000000000", firmware: "01.04.00.00", ports: [], how: ["announced"], sure: true, key: "mac:0c:8b:95:12:34:56", t: "2026-12-05T03:00:00Z", by: ["This Mac"], hidden: false },
+  { ip: "10.0.0.61", mac: "a4:c1:38:65:43:21", kind: "anycubic", maker: "Anycubic", ports: [9883, 18910], how: ["port check"], sure: false, key: "mac:a4:c1:38:65:43:21", t: "2026-12-05T03:00:00Z", by: ["This Mac"], hidden: false },
+  { ip: "10.0.0.77", mac: "d8:3a:dd:11:22:33", kind: "moonraker", host: "sparkx-i8", ports: [7125, 4408], how: ["port check"], sure: true, key: "mac:d8:3a:dd:11:22:33", t: "2026-12-05T03:00:00Z", by: ["Garage Familiar"], hidden: false },
+];
+let previewFamiliars: FamiliarReport[] = [
+  {
+    id: "fam1",
+    name: "Wall mini",
+    t: new Date(Date.now() - 3 * 60_000).toISOString().replace(/\.\d+Z$/, "Z"),
+    version: "0.1.0",
+    os: "macos",
+    modules: ["apple-home"],
+    sensors: [{ id: "apple-home:5f1c-garage", name: "Garage · Meross Sensor", maker: "Meross", model: "MS100", temperature_c: 17.9, humidity_pct: 43 }],
+    notes: [],
+  },
+];
+const std = (slicer: string, kind: PresetKind, name: string, vendor: string, printer: string, extra: Partial<StandardPreset> = {}) => ({ slicer, kind, name, vendor, layer_height: null, nozzle: 0.4, printers: [printer], filament_type: null, filament_vendor: null, quality: null, ...extra });
+const A1 = "Bambu Lab A1 0.4 nozzle";
+const S1 = "Anycubic Kobra S1 Max 0.4 nozzle";
+const previewStandards: (StandardPreset & { slicer: string })[] = [
+  std("bambu-studio", "process", "0.08mm Extra Fine @BBL A1", "BBL", A1, { layer_height: 0.08, quality: "extra fine" }),
+  std("bambu-studio", "process", "0.12mm Fine @BBL A1", "BBL", A1, { layer_height: 0.12, quality: "fine" }),
+  std("bambu-studio", "process", "0.20mm Standard @BBL A1", "BBL", A1, { layer_height: 0.2, quality: "standard" }),
+  std("bambu-studio", "process", "0.20mm Strength @BBL A1", "BBL", A1, { layer_height: 0.2, quality: "strength" }),
+  std("bambu-studio", "process", "0.28mm Extra Draft @BBL A1", "BBL", A1, { layer_height: 0.28, quality: "extra draft" }),
+  std("bambu-studio", "filament", "Bambu PLA Basic @BBL A1", "BBL", A1, { filament_type: "PLA", filament_vendor: "Bambu Lab" }),
+  std("bambu-studio", "filament", "Generic PETG @BBL A1", "BBL", A1, { filament_type: "PETG", filament_vendor: "Generic" }),
+  std("bambu-studio", "filament", "Generic PLA @BBL A1", "BBL", A1, { filament_type: "PLA", filament_vendor: "Generic" }),
+  std("anycubic-slicer-next", "filament", "Anycubic PLA @Anycubic Kobra S1 Max", "Anycubic", S1, { filament_type: "PLA", filament_vendor: "Anycubic" }),
+  std("bambu-studio", "filament", "SUNLU PETG @BBL A1", "BBL", A1, { filament_type: "PETG", filament_vendor: "SUNLU" }),
+  std("bambu-studio", "machine", A1, "BBL", A1, { printers: [] }),
+  std("anycubic-slicer-next", "process", "0.12mm Fine @Anycubic Kobra S1 Max", "Anycubic", S1, { layer_height: 0.12, quality: "fine" }),
+  std("anycubic-slicer-next", "process", "0.20mm Standard @Anycubic Kobra S1 Max", "Anycubic", S1, { layer_height: 0.2, quality: "standard" }),
+  std("anycubic-slicer-next", "process", "0.28mm Draft @Anycubic Kobra S1 Max", "Anycubic", S1, { layer_height: 0.28, quality: "draft" }),
+  std("anycubic-slicer-next", "filament", "Anycubic PETG @Anycubic Kobra S1 Max", "Anycubic", S1, { filament_type: "PETG", filament_vendor: "Anycubic" }),
+  std("anycubic-slicer-next", "filament", "Generic PETG @Anycubic Kobra S1 Max", "Anycubic", S1, { filament_type: "PETG", filament_vendor: "Generic" }),
+  std("anycubic-slicer-next", "machine", S1, "Anycubic", S1, { printers: [] }),
+];
+const previewCast = new Set<string>();
+const previewFound: { slicer: string; account: string; kind: PresetKind; name: string; file: string; inherits: string; hash: string; values: Record<string, unknown> }[] = [
+  { slicer: "bambu-studio", account: "default", kind: "filament" as PresetKind, name: "Inland PLA @BBL A1", file: "Inland PLA @BBL A1.json", inherits: "Generic PLA @BBL A1", hash: "a1", values: { filament_max_volumetric_speed: ["24"], textured_plate_temp: ["60"], filament_cost: ["18"] } },
+  { slicer: "bambu-studio", account: "default", kind: "filament" as PresetKind, name: "SUNLU PETG @BBL A1", file: "SUNLU PETG @BBL A1.json", inherits: "Generic PETG @BBL A1", hash: "b2", values: { nozzle_temperature: ["245"], filament_max_volumetric_speed: ["12"] } },
+  { slicer: "bambu-studio", account: "default", kind: "process", name: "0.20 Fast @BBL A1", file: "0.20 Fast @BBL A1.json", inherits: "0.20mm Standard @BBL A1", hash: "c3", values: { outer_wall_speed: ["250"], sparse_infill_density: ["12%"] } },
+  { slicer: "anycubic-slicer-next", account: "default", kind: "filament" as PresetKind, name: "Inland PLA Galaxy Frosty", file: "Inland PLA Galaxy Frosty.json", inherits: "Anycubic PLA @Anycubic Kobra S1 0.4 nozzle", hash: "d4", values: { nozzle_temperature: ["215"] } },
+];
+function previewPresetScan(): SlicerPresets[] {
+  return previewSlicers
+    .filter((s) => s.watch && s.family === "orca")
+    .map((s) => {
+      const found = previewFound
+        .filter((f) => f.slicer === s.id)
+        .map((f) => {
+          const spec = [...mem.values()].find((r) => r.path.startsWith("presets/") && (r.record as { source?: { file?: string } }).source?.file === f.file);
+          return { ...f, account_key: "default", updated: 1780000000, status: (spec ? "imported" : "new") as "imported" | "new", spec_path: spec?.path ?? null, changes: [] };
+        });
+      return { slicer: s.id, name: s.name, running: s.id === "bambu-studio", accounts: [{ folder: "default", key: "default", signed_in: false, presets: found.length, newest: 1780000000 }, { folder: "1234567890", key: "9f3a1c2b7d40", signed_in: true, presets: 0, newest: null }], found, skipped: 0, error: null };
+    });
+}
+let previewSlicers: SlicerInfo[] = [
+  { id: "bambu-studio", name: "Bambu Studio", family: "orca", path: "/Applications/BambuStudio.app", custom: false, missing: false, version: "2.4.0.70", presets: "~/Library/Application Support/BambuStudio" },
+  { id: "orcaslicer", name: "OrcaSlicer", family: "orca", path: "/Applications/OrcaSlicer.app", custom: false, missing: false, version: "2.3.1", presets: "~/Library/Application Support/OrcaSlicer" },
+  { id: "anycubic-slicer-next", name: "Anycubic Slicer Next", family: "orca", path: "/Applications/AnycubicSlicerNext.app", custom: false, missing: false, version: "1.3.7", presets: "~/Library/Application Support/AnycubicSlicerNext" },
+  { id: "creality-print", name: "Creality Print", family: "orca", path: "/Applications/CrealityPrint.app", custom: false, missing: false, version: "7.3.0", presets: null },
+  { id: "elegoo-slicer", name: "ElegooSlicer", family: "orca", path: null, custom: false, missing: false, version: null, presets: null },
+  { id: "prusaslicer", name: "PrusaSlicer", family: "prusa", path: null, custom: false, missing: false, version: null, presets: null },
+  { id: "cura", name: "UltiMaker Cura", family: "cura", path: null, custom: false, missing: false, version: null, presets: null },
+];
+let previewName = "Preview";
+
+export const api = {
+  status: (): Promise<Status> =>
+    remote
+      ? call("get_status")
+      : Promise.resolve({
+          library: { path: "(browser preview)", name: previewName, id: "preview" },
+          library_error: null,
+          lore_dir: "(preview)",
+          device_id: "preview",
+        }),
+
+  setLibrary: (path: string): Promise<Status> => call("set_library", { path }),
+
+  /** Renames the library everywhere (its library.json); the folder keeps its name. */
+  async renameLibrary(name: string): Promise<Status> {
+    if (inTauri) return call("rename_library", { name });
+    const s = await api.status();
+    previewName = name.trim();
+    return s;
+  },
+
+  async reagents(): Promise<Loaded> {
+    if (remote) return call("load_reagents_cmd");
+    const loaded = await preview<Loaded>("reagents.json");
+    // Overlay in-memory personal reagents (preview only, no variant inheritance).
+    for (const rec of mem.values()) {
+      if (!rec.path.startsWith("reagents/")) continue;
+      const r = rec.record as Loaded["reagents"][number]["reagent"];
+      const base = r.variant_of ? loaded.reagents.find((x) => x.id === r.variant_of) : undefined;
+      const merged = { ...(base?.reagent ?? {}), ...r };
+      const field_layers = Object.fromEntries(Object.keys(merged).map((k) => [k, k in r ? "personal" : "core"])) as Record<string, "personal" | "core">;
+      const entry = { id: r.id, reagent: merged, hits: [{ layer: "personal" as const, path: rec.path, version: rec.version }], field_layers, inherited: Object.keys(base?.reagent ?? {}).filter((k) => !(k in r)) };
+      const i = loaded.reagents.findIndex((x) => x.id === r.id);
+      if (i >= 0) loaded.reagents[i] = entry;
+      else loaded.reagents.push(entry);
+    }
+    return loaded;
+  },
+
+  printers: (): Promise<Catalog> => (remote ? call("load_printers") : preview("printers.json")),
+
+  async listRecords<T>(kind: RecordKind): Promise<{ records: StoredRecord<T>[]; problems: string[] }> {
+    if (remote) return call("list_records", { kind });
+    await loadMem();
+    const records = [...mem.values()].filter((r) => r.path.startsWith(dirOf(kind))) as StoredRecord<T>[];
+    return { records, problems: [] };
+  },
+
+  async saveRecord(kind: RecordKind, record: { id: string; brand?: unknown }, path?: string, version?: string): Promise<{ path: string; version: string }> {
+    if (remote) return call("save_record", { kind, record, path: path ?? null, version: version ?? null });
+    await loadMem();
+    const p = path ?? `${dirOf(kind)}${record.id}.json`;
+    if (!path && mem.has(p)) throw new Error(`${p} already exists`);
+    const v = String(Number(mem.get(p)?.version ?? 0) + 1);
+    mem.set(p, { path: p, version: v, record });
+    return { path: p, version: v };
+  },
+
+  async deleteRecord(path: string, version: string): Promise<void> {
+    if (remote) return call("delete_record", { path, version });
+    mem.delete(path);
+  },
+
+  /** Asks where to save, then writes the file. In the browser preview it downloads instead. */
+  async saveFile(defaultName: string, data: Uint8Array, filter?: { name: string; extensions: string[] }): Promise<string | null> {
+    if (!inTauri) {
+      const url = URL.createObjectURL(new Blob([data as BlobPart]));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = defaultName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      return defaultName;
+    }
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const path = await save({ defaultPath: defaultName, filters: filter ? [filter] : undefined });
+    if (!path) return null;
+    await call("save_file", { path, data: Array.from(data) });
+    return path;
+  },
+  /** Whether this app can read label text from photos (the computer's own reader, or the Hub's). */
+  canReadLabels: remote,
+  /** Reads barcodes and printed text from a photo, on the computer (Apple Vision on a Mac). */
+  async readLabel(image: Blob): Promise<{ codes: { text: string; format: string }[]; lines: string[] }> {
+    if (!remote) throw new Error("Reading label text works in the desktop app, or on a phone paired with it.");
+    const b64 = await new Promise<string>((ok, bad) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result));
+      r.onerror = () => bad(r.error);
+      r.readAsDataURL(image);
+    });
+    return call("read_label", { image: b64 });
+  },
+  // ---- sensors (Homebridge), on the computer; readings anywhere ----
+  async homebridgeStatus(): Promise<HomebridgeStatus> {
+    if (remote) return call("homebridge_status");
+    return { settings: previewHb, login_here: !!previewHb?.has_login };
+  },
+  async homebridgeConnect(url: string, username: string, password: string, everyMin: number): Promise<SensorNow[]> {
+    if (remote) return call("homebridge_connect", { url, username, password, everyMin });
+    if (!url.trim()) throw new Error("Type Homebridge's address, like http://homebridge.local:8581");
+    previewHb = { url: url.includes("://") ? url : `http://${url}:8581`, enabled: true, every_min: everyMin, has_login: !!username };
+    return PREVIEW_SENSORS;
+  },
+  async homebridgeDisconnect(): Promise<void> {
+    if (remote) return call("homebridge_disconnect");
+    if (previewHb) previewHb = { ...previewHb, enabled: false, has_login: false };
+  },
+  async sensorList(): Promise<SensorNow[]> {
+    if (remote) return call("sensor_list");
+    return PREVIEW_SENSORS;
+  },
+  async sensorReadings(days = 7): Promise<SensorReading[]> {
+    if (remote) return call("sensor_readings", { days });
+    // A made-up week: a dry box creeping up as its desiccant gives out, a room going up and down.
+    const out: SensorReading[] = [];
+    const now = Date.now();
+    for (let i = days * 48; i >= 0; i--) {
+      const t = new Date(now - i * 30 * 60_000).toISOString().replace(/\.\d+Z$/, "Z");
+      const day = (now - i * 30 * 60_000) / 86_400_000;
+      out.push({ t, id: PREVIEW_SENSORS[0].id, c: 19 + 3 * Math.sin(day * 2 * Math.PI), rh: 42 + 6 * Math.sin(day * 2 * Math.PI + 1) });
+      out.push({ t, id: PREVIEW_SENSORS[1].id, c: 20, rh: 9 + (days * 48 - i) / (days * 48) * 8 });
+      out.push({ t, id: "apple-home:5f1c-garage", c: 17 + 2 * Math.sin(day * 2 * Math.PI), rh: 44 + 5 * Math.sin(day * 2 * Math.PI + 2) });
+    }
+    return out;
+  },
+  /** Familiars that have reported, with what they hear. */
+  async familiarList(): Promise<FamiliarReport[]> {
+    if (remote && !inHub) return call("familiar_list");
+    if (remote) return [];
+    return previewFamiliars;
+  },
+  async familiarForget(id: string): Promise<void> {
+    if (remote) return call("familiar_forget", { id });
+    previewFamiliars = previewFamiliars.filter((f) => f.id !== id);
+  },
+  // ---- find printers on my network (computer only, opt-in) ----
+  async networkSettings(): Promise<NetworkSettings> {
+    if (remote && !inHub) return call("network_settings");
+    return previewNetwork;
+  },
+  async networkSettingsSave(settings: NetworkSettings): Promise<NetworkSettings> {
+    if (remote && !inHub) return call("network_settings_save", { settings });
+    previewNetwork = settings;
+    return settings;
+  },
+  async networkScan(): Promise<{ finds: Omit<NetFind, "key" | "t" | "by" | "hidden">[]; notes: string[]; checked: number }> {
+    if (remote && !inHub) return call("network_scan");
+    if (!previewNetwork.enabled) throw new Error("Turn on “Find printers on my network” first.");
+    await new Promise((r) => setTimeout(r, 600));
+    previewSeen = true;
+    return { finds: previewFinds, notes: [], checked: 53 };
+  },
+  async networkFinds(): Promise<NetFind[]> {
+    if (remote && !inHub) return call("network_finds");
+    if (remote || !previewSeen) return [];
+    return previewFinds.map((f) => ({ ...f, hidden: previewNetwork.hidden.includes(f.key) }));
+  },
+  sensorError: (): Promise<string | null> => (remote && !inHub ? call("sensor_error") : Promise.resolve(null)),
+
+  // ---- the Hub: run on the computer ----
+  hubStatus: (): Promise<HubStatus> => call("hub_status"),
+  hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
+  hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
+  hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
+
+  // ---- the Hub: on a phone ----
+  /** Pairs this phone with the code from the computer's QR, and remembers its token. */
+  async pair(secret: string, name: string): Promise<void> {
+    const res = await fetch("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, name }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error ?? `Pairing failed (${res.status})`);
+    localStorage.setItem(TOKEN_KEY, body.token);
+    (window as unknown as { spoolbookNative?: { saveToken?(t: string): Promise<boolean> } }).spoolbookNative?.saveToken?.(body.token).catch(() => {});
+  },
+  async hubInfo(): Promise<{ name: string; id: string; paired: boolean }> {
+    const res = await fetch("/api/hub", { headers: { Authorization: `Bearer ${hubToken() ?? ""}` } });
+    try {
+      return await res.json();
+    } catch {
+      throw new Error("This page isn't coming from a SpoolBook Hub.");
+    }
+  },
+  forgetHub() {
+    // In the iPhone app, go back to its own pairing screen.
+    (window as unknown as { spoolbookNative?: { forget(): Promise<boolean> } }).spoolbookNative?.forget().catch(() => {});
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* nothing saved */
+    }
+  },
+
+  /** Slicers on this computer: found, or set by hand. */
+  async slicerList(): Promise<SlicerInfo[]> {
+    if (remote) return call("slicer_list");
+    return previewSlicers;
+  },
+  async slicerSetPath(id: string, path: string): Promise<SlicerInfo[]> {
+    if (remote) return call("slicer_set_path", { id, path });
+    previewSlicers = previewSlicers.map((s) => (s.id === id ? { ...s, path: path || (s.id === "bambu-studio" ? "/Applications/BambuStudio.app" : null), custom: !!path, missing: false } : s));
+    return previewSlicers;
+  },
+  async slicerSetSwitches(id: string, watch: boolean, cast: boolean): Promise<SlicerInfo[]> {
+    if (remote) return call("slicer_set_switches", { id, watch, cast });
+    previewSlicers = previewSlicers.map((s) => (s.id === id ? { ...s, watch, cast } : s));
+    return previewSlicers;
+  },
+  /** User presets in every watched slicer, matched to the library. */
+  async presetsScan(): Promise<SlicerPresets[]> {
+    if (remote) return call("presets_scan");
+    await loadMem();
+    return previewPresetScan();
+  },
+  /** Pulls a slicer preset into the library (new, or onto `specPath`). Returns the spec's path. */
+  async presetPull(slicer: string, account: string, kind: PresetKind, file: string, specPath?: string | null): Promise<string> {
+    if (remote) return call("preset_pull", { slicer, account, kind, file, specPath: specPath ?? null });
+    await loadMem();
+    const f = previewFound.find((x) => x.slicer === slicer && x.file === file)!;
+    const id = f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const p = specPath ?? `presets/${id}.json`;
+    const old = mem.get(p);
+    const rec = { id, kind: f.kind, name: f.name, base: f.inherits, values: f.values, source: { slicer, account_key: "default", file, hash: f.hash }, history: [...((old?.record as { history?: unknown[] })?.history ?? []), { at: new Date().toISOString(), slicer, note: old ? "Brought back from the slicer" : "Pulled from the slicer", changes: [] }] };
+    mem.set(p, { path: p, version: String(Number(old?.version ?? 0) + 1), record: rec });
+    return p;
+  },
+  /** A slicer's built-in presets of one kind, read where the slicer keeps them. */
+  async slicerStandards(slicer: string, kind: PresetKind): Promise<SlicerStandards> {
+    if (remote) return call("slicer_standards", { slicer, kind });
+    const all = previewStandards.filter((s) => s.slicer === slicer);
+    return { slicer, name: previewSlicers.find((s) => s.id === slicer)?.name ?? slicer, printers: [...new Set(all.flatMap((s) => s.printers))], presets: all.filter((s) => s.kind === kind) };
+  },
+  /** The standard in another slicer that does the same job on `printer`. */
+  async standardPair(fromSlicer: string, kind: PresetKind, name: string, toSlicer: string, printer: string): Promise<string | null> {
+    if (remote) return call("standard_pair", { fromSlicer, kind, name, toSlicer, printer });
+    const from = previewStandards.find((s) => s.slicer === fromSlicer && s.name === name);
+    const hit = previewStandards.find((s) => s.slicer === toSlicer && s.kind === kind && s.printers.includes(printer) && (kind !== "process" || (s.layer_height === from?.layer_height && s.quality === from?.quality)) && (kind !== "filament" || s.filament_type === from?.filament_type));
+    return hit?.name ?? null;
+  },
+  /** The preset SpoolBook would cast for each filament on a printer. */
+  async filamentPresets(slicer: string, account: string, printer: string, filaments: FilamentIn[]): Promise<FilamentPresetRow[]> {
+    if (remote) return call("filament_presets", { slicer, account, printer, filaments });
+    return filaments.map((f) => {
+      const mat = f.facts.material.toUpperCase();
+      const own = previewStandards.find((s) => s.slicer === slicer && s.kind === "filament" && s.printers.includes(printer) && s.filament_type === mat && s.filament_vendor?.toLowerCase() === f.facts.brand.toLowerCase());
+      const gen = previewStandards.find((s) => s.slicer === slicer && s.kind === "filament" && s.printers.includes(printer) && s.filament_type === mat && s.filament_vendor === "Generic");
+      const base = f.base || own?.name || gen?.name || null;
+      const label = f.facts.name.toLowerCase().startsWith(f.facts.brand.toLowerCase()) ? f.facts.name : `${f.facts.brand} ${f.facts.name}`;
+      const name = `SB · ${label}${f.variant ? ` · ${f.variant}` : ""} @${printer}`;
+      const values: Record<string, unknown> = {};
+      const sources: Record<string, ValueSource> = {};
+      const put = (k: string, v: unknown, src: ValueSource) => { if (v !== null && v !== undefined) { values[k] = [String(v)]; sources[k] = src; } };
+      put("nozzle_temperature", f.facts.nozzle, "library");
+      put("filament_max_volumetric_speed", f.facts.max_volumetric_speed, "library");
+      put("filament_density", f.facts.density, "library");
+      put("filament_cost", f.facts.cost_per_kg && Math.round(f.facts.cost_per_kg), "library");
+      if (f.facts.color) { values.default_filament_colour = [f.facts.color]; sources.default_filament_colour = "library"; }
+      // A rough stand-in for the slicers crate's tuning styles.
+      const t = f.facts.nozzle ?? 220, mvs = f.facts.max_volumetric_speed ?? 12;
+      const style: Record<string, [number, number]> = { quality: [-5, 0.7], fast: [10, 1.3], strong: [10, 0.85], draft: [15, 1.5] };
+      if (f.style && style[f.style]) { put("nozzle_temperature", t + style[f.style][0], "style"); put("filament_max_volumetric_speed", Math.round(mvs * style[f.style][1] * 10) / 10, "style"); }
+      if (f.style === "large") { values.filament_shrink = ["99.7%"]; sources.filament_shrink = "style"; put("fan_max_speed", 50, "style"); }
+      const a = f.attuned ?? {};
+      put("filament_flow_ratio", a.flow_ratio, "attuned");
+      if (a.pressure_advance !== undefined) { put("enable_pressure_advance", 1, "attuned"); put("pressure_advance", a.pressure_advance, "attuned"); }
+      put("filament_max_volumetric_speed", a.max_volumetric_speed, "attuned");
+      put("nozzle_temperature", a.nozzle_temp, "attuned");
+      put("filament_retraction_length", a.retraction_length, "attuned");
+      put("filament_retraction_speed", a.retraction_speed, "attuned");
+      for (const [k, v] of Object.entries(f.inherited ?? {})) { values[k] = v; sources[k] = "main"; }
+      for (const [k, v] of Object.entries(f.overrides ?? {})) { values[k] = v; sources[k] = "yours"; }
+      const donor = !own && slicer === "bambu-studio" && f.facts.brand === "Anycubic" ? { slicer: "anycubic-slicer-next", slicer_name: "Anycubic Slicer Next", preset: `Anycubic ${mat} @Anycubic Kobra S1 Max` } : null;
+      if (donor) { values.fan_max_speed = ["60"]; sources.fan_max_speed = "brand"; values.slow_down_layer_time = ["8"]; sources.slow_down_layer_time = "brand"; }
+      const how = f.base ? "picked" : own ? "brand" : gen ? "generic" : "none";
+      return { reagent_id: f.reagent_id, variant: f.variant ?? "", style: f.style ?? "", donor, values, sources, name, file: `${name}.json`, base, how, state: !base ? "none" : previewCast.has(`${slicer}|${name}`) ? "current" : "new", unknown_keys: [] } as FilamentPresetRow;
+    });
+  },
+  async filamentPresetDetail(slicer: string, account: string, printer: string, filament: FilamentIn): Promise<FilamentPresetDetail> {
+    if (remote) return call("filament_preset_detail", { slicer, account, printer, filament });
+    const [row] = await this.filamentPresets(slicer, account, printer, [filament]);
+    return { row, base_values: { nozzle_temperature: ["240"], nozzle_temperature_initial_layer: ["240"], nozzle_temperature_range_low: ["220"], nozzle_temperature_range_high: ["260"], textured_plate_temp: ["70"], hot_plate_temp: ["70"], cool_plate_temp: ["0"], filament_flow_ratio: ["0.95"], filament_max_volumetric_speed: ["12"], pressure_advance: ["0.02"], fan_min_speed: ["10"], fan_max_speed: ["40"], slow_down_layer_time: ["12"], filament_density: ["1.27"], filament_diameter: ["1.75"], filament_cost: ["20"], filament_retraction_length: ["nil"], filament_start_gcode: ["; filament start gcode"], default_filament_colour: [""] } };
+  },
+  async filamentPresetsCast(slicer: string, account: string, printer: string, filaments: FilamentIn[]): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
+    if (remote) return call("filament_presets_cast", { slicer, account, printer, filaments });
+    const rows = await this.filamentPresets(slicer, account, printer, filaments);
+    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
+    todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
+    return { cast: todo.length, skipped: rows.filter((r) => r.state === "none").map((r) => r.name), running: slicer === "bambu-studio", backup: todo.length ? "slicer-backups/…" : null };
+  },
+  /** Opens a slicer on its own. */
+  async slicerOpen(id: string): Promise<void> {
+    if (remote) return call("slicer_open", { id });
+  },
+  /** Writes a blank project set to a printer, process and the loaded filaments, and opens it in the slicer. */
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string): Promise<{ file: string; skipped: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title });
+    return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
+  },
+  /** Makes a calibration test project (flow1, flow2) and opens it in the slicer. */
+  async calibrationProject(slicer: string, account: string, printer: string, process: string, filament: FilamentIn, color: string, test: string): Promise<{ file: string; flow_ratio: number | null }> {
+    if (remote) return call("calibration_project", { slicer, account, printer, process, filament, color, test });
+    return { file: `projects/${test}.3mf`, flow_ratio: filament.attuned?.flow_ratio ?? 0.98 };
+  },
+  async slicerAccounts(slicer: string): Promise<SlicerAccount[]> {
+    if (remote) return call("slicer_accounts", { slicer });
+    return [{ folder: "default", key: "default", signed_in: false, presets: 3, newest: 1780000000 }, { folder: "1234567890", key: "9f3a1c2b7d40", signed_in: true, presets: 0, newest: null }];
+  },
+  async slicerBases(slicer: string, kind: PresetKind, account?: string): Promise<{ name: string; concrete: boolean }[]> {
+    if (remote) return call("slicer_bases", { slicer, kind, account: account ?? null });
+    return ["Generic PLA @BBL A1", "Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1", "Generic PLA @Anycubic Kobra S1 0.4 nozzle", "fdm_filament_pla"].map((name) => ({ name, concrete: !name.startsWith("fdm_") }));
+  },
+  async presetCastPlan(path: string, slicer: string, account: string, name: string, base?: string | null): Promise<CastPlan> {
+    if (remote) return call("preset_cast_plan", { path, slicer, account, name, base: base ?? null });
+    await loadMem();
+    const spec = mem.get(path)!.record as { kind: PresetKind; base?: string; values: Record<string, unknown> };
+    const b = base || (slicer === "anycubic-slicer-next" ? null : spec.base ?? null);
+    return { kind: spec.kind, name, file: `${name}.json`, account, base: b, base_found: !!b, exists: name.includes("Inland"), unknown_keys: slicer === "anycubic-slicer-next" ? ["filament_cooling_final_speed"] : [], unknown_printers: [], foreign: name.includes("Inland"), running: slicer === "bambu-studio", slicer_name: previewSlicers.find((s) => s.id === slicer)?.name ?? slicer, suggested_base: slicer === "anycubic-slicer-next" ? null : spec.base ?? null };
+  },
+  async presetCast(path: string, slicer: string, account: string, name: string, base: string | null, replace: boolean): Promise<{ file: string; running: boolean; backup: string }> {
+    if (remote) return call("preset_cast", { path, slicer, account, name, base, replace });
+    const plan = await this.presetCastPlan(path, slicer, account, name, base);
+    if (plan.foreign && !replace) throw new Error(`${plan.slicer_name} already has a preset called ${name}, and SpoolBook didn't make it. Choose another name, or replace it.`);
+    return { file: plan.file, running: plan.running, backup: "~/Library/Application Support/app.spoolbook/slicer-backups/…" };
+  },
+  async pickFile(title: string): Promise<string | null> {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: false, multiple: false, title });
+    return typeof picked === "string" ? picked : null;
+  },
+
+  async pickFolder(): Promise<string | null> {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: true, multiple: false, title: "Choose your SpoolBook library folder" });
+    return typeof picked === "string" ? picked : null;
+  },
+};

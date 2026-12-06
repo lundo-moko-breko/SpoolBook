@@ -1,0 +1,44 @@
+{
+  "id": "snapmaker-abs-benchy",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "ABS Benchy",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 250,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "smooth_pei": 100
+  },
+  "max_volumetric_speed": 31,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 35,
+    "max": 50,
+    "overhang": 35
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker ABS Benchy @U1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJrvXth",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

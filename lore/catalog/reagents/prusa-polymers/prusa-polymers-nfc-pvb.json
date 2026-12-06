@@ -1,0 +1,23 @@
+{
+ "id": "prusa-polymers-nfc-pvb",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "(NFC) PVB",
+ "family": "PVB",
+ "diameter": 1.75,
+ "density": 1.09,
+ "nozzle_temp": {"min": 205, "max": 225, "recommended": 215},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "colors": [
+  {"name": "Bright Green Transparent", "hex": "#96d35f", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_brightgreentransparent(nfc)_500_175_p"}},
+  {"name": "Dark Blue Transparent", "hex": "#0a4da5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_darkbluetransparent(nfc)_500_175_p"}},
+  {"name": "Light Yellow Transparent", "hex": "#ffffec", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_lightyellowtransparent(nfc)_500_175_p"}},
+  {"name": "Natural Transparent", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_naturaltransparent(nfc)_500_175_p"}},
+  {"name": "Prusa Orange Transparent", "hex": "#fff38a", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_prusaorangetransparent(nfc)_500_175_p"}},
+  {"name": "Smoky Black Transparent", "hex": "#adadad", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_smokyblacktransparent(nfc)_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

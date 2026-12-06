@@ -1,0 +1,22 @@
+{
+ "id": "coex-3d-abs-plus",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "ABS+",
+ "family": "ABS",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Inferno Orange", "hex": "#e03f26", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-inferno-orange-abs"}},
+  {"name": "Lemon Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-lemon-yellow-abs"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "coex-3d-natural-abs"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-inferno-orange-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-inferno-orange-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-lemon-yellow-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-lemon-yellow-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-natural-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-natural-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

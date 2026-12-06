@@ -1,0 +1,52 @@
+{
+  "id": "generic-petg-gf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PETG-GF",
+  "family": "PETG",
+  "material": "PETG-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.28,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 60,
+    "max": 90,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic PETG-GF @K2 Plus-all",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyLWVF3",
+      "tuned_for": [
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro"
+      ]
+    }
+  ]
+}

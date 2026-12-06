@@ -1,0 +1,49 @@
+{
+  "id": "flashforge-tpu-65d",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "TPU 65D",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 250,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 50,
+    "smooth_pei": 50,
+    "cool_plate": 40,
+    "engineering": 50,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge TPU 65D @FF G4 0.6 HF nozzle",
+      "variants": 6,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFSDfduA",
+      "tuned_for": [
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

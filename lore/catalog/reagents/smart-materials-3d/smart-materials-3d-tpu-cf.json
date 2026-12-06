@@ -1,0 +1,20 @@
+{
+ "id": "smart-materials-3d-tpu-cf",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "TPU CF",
+ "family": "TPU",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 245, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [45, 70]},
+ "density": 1.21,
+ "abrasive": true,
+ "colors": [
+  {"name": "INNOVATEFIL® CF Natural (Black)", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "smart_materials_3d/TPU/cf_tpu/natural_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/TPU/cf_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/TPU/cf_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

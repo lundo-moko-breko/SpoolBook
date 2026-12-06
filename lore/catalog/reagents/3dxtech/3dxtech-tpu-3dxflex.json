@@ -1,0 +1,23 @@
+{
+ "id": "3dxtech-tpu-3dxflex",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "TPU 3DXFlex",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 40, "range": [30, 50]},
+ "density": 1.21,
+ "colors": [
+  {"name": "85A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/TPU/3dxflex/85a_black"}},
+  {"name": "95A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/TPU/3dxflex/95a_black"}},
+  {"name": "85A) Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-3dxflex-tpu-85a-black"}},
+  {"name": "95A", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-3dxflex-tpu-95a"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/TPU/3dxflex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/TPU/3dxflex", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxflex-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxflex-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxflex-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxflex-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

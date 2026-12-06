@@ -1,0 +1,23 @@
+{
+ "id": "rosa3d-filaments-refill-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "ReFill PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Rainbow Army Forest", "hex": "#674b42", "hex_source": "community", "hexes": ["#674b42", "#a45b27", "#6e8451"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135568", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/refill_pla/rainbow_army_forest", "openprinttag": "rosa3d-filaments-pla-rainbow-army-forest"}},
+  {"name": "Starter Coral Pastel", "hex": "#ff9b7d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133175", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/refill_pla/starter_coral_pastel", "openprinttag": "rosa3d-filaments-refill-pla-starter-coral-pastel"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/refill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/refill_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-army-forest.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-army-forest.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-refill-pla-rainbow-army-forest.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-refill-pla-rainbow-army-forest.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-refill-pla-starter-coral-pastel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-refill-pla-starter-coral-pastel.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

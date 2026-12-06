@@ -1,0 +1,34 @@
+{
+ "id": "fillamentum-abs-extrafill",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "ABS Extrafill",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 90, "range": [80, 105]},
+ "density": 1.04,
+ "drying": {"temp": 80, "hours": 2.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "\"Cobalt Blue\"", "hex": "#1f2761", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812074", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811077", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-cobalt-blue"}},
+  {"name": "\"Concrete Grey\"", "hex": "#c5c5bf", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812128", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811121", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-concrete-grey"}},
+  {"name": "\"Luminous Orange\"", "hex": "#f47d59", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812159", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811145", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-luminous-orange"}},
+  {"name": "\"Metallic Grey\"", "hex": "#acb1ba", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812173", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811176", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-metallic-grey"}},
+  {"name": "\"Natural\"", "hex": "#eadac2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812005", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811008", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-natural"}},
+  {"name": "\"Signal Brown\"", "hex": "#a6662e", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812142", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811152", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-signal-brown"}},
+  {"name": "\"Sky Blue\"", "hex": "#40b6e4", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812050", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811053", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-sky-blue"}},
+  {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "8595632811183", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 2.85, "gtin": "8595632812180", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8595632812029", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811022", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-traffic-black"}},
+  {"name": "\"Traffic Red\"", "hex": "#df3303", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812104", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811107", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-traffic-red"}},
+  {"name": "\"Traffic White\"", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "8595632811190", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 2.85, "gtin": "8595632812197", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8595632812012", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811015", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-traffic-white"}},
+  {"name": "\"Traffic Yellow\"", "hex": "#fbe200", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812036", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811039", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-traffic-yellow"}},
+  {"name": "\"Transparent\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812166", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811169", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-transparent"}},
+  {"name": "\"Turquoise Green\"", "hex": "#267f67", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632812111", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632811114", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-abs-extrafill-turquoise-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-abs-extrafill-cobalt-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-abs-extrafill-cobalt-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-abs-extrafill-concrete-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-abs-extrafill-concrete-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-abs-extrafill-luminous-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-abs-extrafill-luminous-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,52 @@
+{
+  "id": "coex-3d-nylex-pa6-cf",
+  "schema": 1,
+  "brand": "COEX 3D",
+  "name": "NYLEX PA6-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 285,
+    "first_layer": 285
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 11,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 30,
+    "overhang": 30
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "COEX NYLEX PA6-CF @System",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0NgY1y",
+      "tuned_for": [
+        "Bambu Lab P1S",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

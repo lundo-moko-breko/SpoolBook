@@ -1,0 +1,482 @@
+import { useEffect, useMemo, useState } from "react";
+import type { OwnedColor, ResolvedReagent, StashFilament, StoredRecord } from "../types";
+import { familyColor } from "../util";
+import { COLOR_GROUPS, colorGroup, colorGroups, GROUP_SWATCH, hueKey, type ColorGroup } from "../colors";
+import Spool from "../components/Spool";
+import { money, shelfValue } from "../ledger";
+import { AreaFilter, useAreaFilter } from "../components/HerePicker";
+import { defaultShelf, placeIn, spoolPlace } from "../sites";
+import { useWorkshop } from "../workshop";
+import { activeSpools, exposure, feedsOf, kindLabel, slotLabel, spoolColor, } from "../spools";
+import PlacesEditor from "../components/PlacesEditor";
+import ReagentDetail from "../components/ReagentDetail";
+import FilamentPicker from "../components/FilamentPicker";
+import OwnColors from "../components/OwnColors";
+import ReagentEditor from "../components/ReagentEditor";
+import ProductPageDialog from "../components/ProductPage";
+
+type View = "material" | "brand" | "color" | "where";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "material", label: "Material" },
+  { id: "brand", label: "Brand" },
+  { id: "color", label: "Color" },
+  { id: "where", label: "Where" },
+];
+const VIEW_KEY = "spoolbook.myFilaments.view";
+const ORDER_KEY = "spoolbook.myFilaments.whereOrder";
+
+/** Order of the groups in the Where view. */
+const WHERE_ORDERS = {
+  printers: { label: "Printers first", order: ["printers", "places", "shelf"] },
+  places: { label: "Locations first", order: ["places", "shelf", "printers"] },
+  shelf: { label: "Shelf first", order: ["shelf", "places", "printers"] },
+} as const;
+type WhereOrder = keyof typeof WHERE_ORDERS;
+
+function savedOrder(): WhereOrder {
+  try {
+    const v = localStorage.getItem(ORDER_KEY);
+    if (v && v in WHERE_ORDERS) return v as WhereOrder;
+  } catch {
+    /* storage unavailable */
+  }
+  return "printers";
+}
+
+function savedView(): View {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    if (v === "material" || v === "brand" || v === "color" || v === "where") return v;
+  } catch {
+    /* storage unavailable */
+  }
+  return "material";
+}
+
+type Owned = { s: StoredRecord<StashFilament>; r: ResolvedReagent | undefined };
+
+const plural = (n: number, w: string) => `${n} ${n === 1 ? w : w + "s"}`;
+
+function groupBy<T>(items: T[], key: (t: T) => string): [string, T[]][] {
+  const m = new Map<string, T[]>();
+  for (const it of items) {
+    const k = key(it);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k)!.push(it);
+  }
+  return [...m.entries()];
+}
+
+export default function MyFilamentsPage(props: { focus?: string }) {
+  const ws = useWorkshop();
+  const shelf = shelfValue(ws);
+  const [selected, setSelected] = useState<string | undefined>(props.focus);
+  const [picking, setPicking] = useState(false);
+  const [fromPage, setFromPage] = useState(false);
+  const [owning, setOwning] = useState<ResolvedReagent | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [placesOpen, setPlacesOpen] = useState(false);
+  const [colorPick, setColorPick] = useState<ColorGroup | null>(null);
+  const [colorQuery, setColorQuery] = useState("");
+  const [whereOrder, setWhereOrderState] = useState<WhereOrder>(savedOrder);
+  const setWhereOrder = (o: WhereOrder) => {
+    setWhereOrderState(o);
+    try {
+      localStorage.setItem(ORDER_KEY, o);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  const [family, setFamily] = useState<string | null>(null);
+  const [savedViewState, setViewState] = useState<View>(savedView);
+  // "Just brands and colors": every color you list is simply something you have.
+  const co = ws.colorsOnly;
+  const view: View = co && savedViewState === "where" ? "material" : savedViewState;
+  // Show what's at one site or room (on a phone, where you are).
+  const [area, setArea] = useAreaFilter();
+  const home = defaultShelf(ws.places);
+  const shelfHere = !area || placeIn(ws.places, home?.id, area);
+  const spools = useMemo(
+    () => (area ? ws.spools.filter((s) => placeIn(ws.places, spoolPlace(ws.places, ws.companions, s.record), area)) : ws.spools),
+    [area, ws.spools, ws.places, ws.companions],
+  );
+  const colorN = (id: string, c: OwnedColor) => (shelfHere ? c.spools || 0 : 0) + activeSpools(spools, id, c.name).length;
+  const filN = (r: { reagent_id: string; colors: OwnedColor[] }) => r.colors.reduce((n, c) => n + colorN(r.reagent_id, c), 0);
+  const count = (id: string, c: OwnedColor) => (co ? 1 : colorN(id, c));
+  const amount = (o: Owned) => (co ? plural(o.s.record.colors.length, "color") : plural(filN(o.s.record), "spool"));
+  const setView = (v: View) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  const noLibrary = !ws.status?.library;
+  // A filament just created here: ask for its colors once it has loaded.
+  const [pendingOwn, setPendingOwn] = useState<string | null>(null);
+  useEffect(() => {
+    const r = pendingOwn ? ws.reagentById.get(pendingOwn) : undefined;
+    if (r) {
+      setPendingOwn(null);
+      setOwning(r);
+    }
+  }, [pendingOwn, ws.reagentById]);
+
+  const owned: Owned[] = useMemo(
+    () => ws.stash.map((s) => ({ s, r: ws.reagentById.get(s.record.reagent_id) })),
+    [ws.stash, ws.reagentById],
+  );
+  const families = [...new Set(owned.map((o) => o.r?.reagent.family ?? "?"))].sort();
+  const shown = owned.filter((o) => (!family || o.r?.reagent.family === family) && (co || !area || filN(o.s.record) > 0));
+  const brandOf = (o: Owned) => o.r?.reagent.brand ?? "Not in the catalog";
+  const famOf = (o: Owned) => o.r?.reagent.family ?? "?";
+  const nameOf = (o: Owned) => o.r?.reagent.name ?? o.s.record.reagent_id;
+  const groups: [string, Owned[]][] = useMemo(() => {
+    const byFirst = (a: string, b: string) => a.localeCompare(b);
+    if (view === "brand") {
+      const sorted = [...shown].sort((a, b) => byFirst(brandOf(a), brandOf(b)) || byFirst(famOf(a), famOf(b)) || byFirst(nameOf(a), nameOf(b)));
+      return groupBy(sorted, brandOf);
+    }
+    const sorted = [...shown].sort((a, b) => byFirst(famOf(a), famOf(b)) || byFirst(brandOf(a), brandOf(b)) || byFirst(nameOf(a), nameOf(b)));
+    return groupBy(sorted, famOf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, view]);
+  // Color view: one tile per color you own, shelved by color.
+  const shelves = useMemo(() => {
+    const tiles = shown.flatMap((o) => o.s.record.colors.map((c) => ({ o, c, n: count(o.s.record.reagent_id, c) }))).filter((t) => t.n > 0);
+    tiles.sort((a, b) => hueKey(a.c) - hueKey(b.c) || a.c.name.localeCompare(b.c.name));
+    const words = colorQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    const m = groupBy(
+      tiles.filter((t) => words.every((w) => `${t.c.name} ${brandOf(t.o)} ${nameOf(t.o)}`.toLowerCase().includes(w))),
+      (t) => (colorPick && colorGroups(t.c).includes(colorPick) ? colorPick : colorGroup(t.c)),
+    );
+    return COLOR_GROUPS.filter((g) => (!colorPick || g === colorPick) && m.some(([k]) => k === g)).map((g) => [g, m.find(([k]) => k === g)![1]] as const);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, spools, colorPick, colorQuery, co]);
+  // Color groups you own, for the filter chips.
+  const ownedGroups = useMemo(() => {
+    const have = new Set(shown.flatMap((o) => o.s.record.colors.filter((c) => count(o.s.record.reagent_id, c) > 0).flatMap((c) => colorGroups(c))));
+    return COLOR_GROUPS.filter((g) => have.has(g));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, spools, co]);
+  // Where view: spools by where they are. Older counted spools sit on the shelf.
+  const locations = useMemo(() => {
+    type Tile = { o: Owned; color: { name: string; hex?: string }; n: number; key: string; sub?: string };
+    const groups: { key: string; title: string; sub?: string; tiles: Tile[] }[] = [{ key: "", title: "On the shelf", tiles: [] }];
+    for (const p of ws.places) {
+      const r = p.record;
+      groups.push({ key: `place:${r.id}`, title: r.name, sub: kindLabel(r.kind) + (r.humidity_pct !== undefined ? ` · ${r.humidity_pct}% RH` : ""), tiles: [] });
+    }
+    for (const c of ws.companions) groups.push({ key: `printer:${c.record.id}`, title: c.record.nickname, sub: "Loaded", tiles: [] });
+    const byKey = new Map(groups.map((g) => [g.key, g]));
+    for (const o of shown) {
+      for (const c of o.s.record.colors) {
+        if (c.spools > 0 && shelfHere) (byKey.get(home ? `place:${home.id}` : "") ?? byKey.get("")!).tiles.push({ o, color: c, n: c.spools, key: `${o.s.record.id}-${c.name}-old` });
+        for (const sp of activeSpools(spools, o.s.record.reagent_id, c.name)) {
+          const l = sp.record.location;
+          const k = l?.place ? `place:${l.place}` : l?.companion ? `printer:${l.companion}` : home ? `place:${home.id}` : "";
+          const g = byKey.get(k) ?? byKey.get("")!;
+          const comp = l?.companion ? ws.companions.find((x) => x.record.id === l.companion)?.record : undefined;
+          g.tiles.push({
+            o,
+            color: spoolColor(ws.stash, sp.record),
+            n: 1,
+            key: sp.record.id,
+            sub: comp && slotLabel(comp, l?.feed, l?.slot) ? slotLabel(comp, l?.feed, l?.slot) : sp.record.remaining_g !== undefined ? `${Math.round(sp.record.remaining_g)} g` : undefined,
+          });
+        }
+      }
+    }
+    // Group same filament and color on the shelf and in places into one tile with a count.
+    for (const g of groups) {
+      if (g.key.startsWith("printer:")) continue;
+      const m = new Map<string, Tile>();
+      for (const t of g.tiles) {
+        const k = `${t.o.s.record.id}|${t.color.name.toLowerCase()}`;
+        const had = m.get(k);
+        if (had) had.n += t.n;
+        else m.set(k, { ...t, sub: undefined });
+      }
+      g.tiles = [...m.values()];
+    }
+    const rank = (k: string) => {
+      const type = k.startsWith("printer:") ? "printers" : k.startsWith("place:") ? "places" : "shelf";
+      return WHERE_ORDERS[whereOrder].order.indexOf(type);
+    };
+    const inArea = (k: string) => {
+      if (!area) return true;
+      if (k.startsWith("place:")) return placeIn(ws.places, k.slice(6), area);
+      if (k.startsWith("printer:")) {
+        const c = ws.companions.find((x) => x.record.id === k.slice(8))?.record;
+        return !!c && (placeIn(ws.places, c.in, area) || feedsOf(c).some((f) => placeIn(ws.places, f.in, area)));
+      }
+      return shelfHere;
+    };
+    return groups
+      .filter((g) => (g.tiles.length || g.key !== "") && inArea(g.key))
+      .map((g, i) => ({ g, i }))
+      .sort((a, b) => rank(a.g.key) - rank(b.g.key) || a.i - b.i)
+      .map((x) => x.g);
+  }, [shown, spools, ws.places, ws.companions, ws.stash, whereOrder, home, shelfHere]);
+  const exposed = co ? [] : ws.spools.filter((s) => exposure(s.record, ws.reagentById.get(s.record.reagent_id)?.reagent, ws.companions, ws.places));
+  const current = shown.find((o) => o.s.record.id === selected) ?? shown[0];
+  const totalSpools = shown.reduce((n, o) => n + filN(o.s.record), 0);
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>My filaments</h1>
+        <span className="muted small">
+          {plural(owned.length, "filament")} · {co ? plural(owned.reduce((n, o) => n + o.s.record.colors.length, 0), "color") : plural(totalSpools, "spool")}
+          {!co && shelf.priced > 0 && <> · {money(shelf.value, ws.currency)} on the shelf</>}
+        </span>
+        {!co && <AreaFilter value={area} onChange={setArea} />}
+        <button className="btn primary" disabled={noLibrary} onClick={() => setPicking(true)}>
+          + Add filament
+        </button>
+        <button className="btn" disabled={noLibrary} onClick={() => setFromPage(true)} title="Paste a store's product page: SpoolBook keeps its codes, temperatures and spool size">
+          From a product page…
+        </button>
+        <button className="btn" disabled={noLibrary} onClick={() => ws.go("bulk-add")} title="Scan barcodes to add many spools at once, with or without QR labels">
+          Bulk add…
+        </button>
+        {!co && (
+          <button className="btn" disabled={noLibrary} onClick={() => ws.go("edit-spools", "my-filaments")} title="Pick several spools and change them together">
+            Edit several…
+          </button>
+        )}
+        {!co && (
+          <button className="btn" disabled={noLibrary} onClick={() => setPlacesOpen(true)} title="Shelves, dry boxes, dryers and bins where you keep spools">
+            Locations
+          </button>
+        )}
+        {owned.length > 0 && (
+          <div className="seg" role="tablist" aria-label="Group by">
+            {VIEWS.filter((v) => !co || v.id !== "where").map((v) => (
+              <button key={v.id} role="tab" aria-selected={view === v.id} className={view === v.id ? "on" : ""} onClick={() => setView(v.id)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {owned.length > 0 && view === "where" && (
+          <label className="where-order small muted">
+            Order
+            <select value={whereOrder} onChange={(e) => setWhereOrder(e.target.value as WhereOrder)}>
+              {Object.entries(WHERE_ORDERS).map(([k, v]) => (
+                <option key={k} value={k}>{v.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {exposed.length > 0 && (
+          <div className="notice small exposure-notice" style={{ width: "100%" }}>
+            💧 {exposed.length === 1 ? "1 open spool has" : `${exposed.length} open spools have`} been out of dry storage longer than usual for
+            their material:{" "}
+            {exposed.slice(0, 4).map((s, i) => {
+              const r = ws.reagentById.get(s.record.reagent_id)?.reagent;
+              return (
+                <span key={s.record.id}>
+                  {i > 0 && ", "}
+                  <button className="linkish" onClick={() => setSelected(s.record.reagent_id)}>
+                    {r ? `${r.brand} ${r.name}` : s.record.reagent_id} {s.record.color}
+                  </button>
+                </span>
+              );
+            })}
+            {exposed.length > 4 ? ` and ${exposed.length - 4} more` : ""}. Just so you know; nothing is blocked.
+          </div>
+        )}
+        {owned.length > 0 && view === "color" && (
+          <div className="chips color-filter" style={{ width: "100%" }}>
+            <input className="search" placeholder="Find a color, e.g. galaxy" value={colorQuery} onChange={(e) => setColorQuery(e.target.value)} />
+            {ownedGroups.map((g) => (
+              <button key={g} className={`chip color-chip ${colorPick === g ? "on" : ""}`} onClick={() => setColorPick(colorPick === g ? null : g)}>
+                <span className="cdot" style={{ background: GROUP_SWATCH[g] }} />
+                {g}
+              </button>
+            ))}
+            {(colorPick || colorQuery) && (
+              <button className="linkish small" onClick={() => { setColorPick(null); setColorQuery(""); }}>Clear</button>
+            )}
+          </div>
+        )}
+        {families.length > 1 && (
+          <div className="chips" style={{ width: "100%" }}>
+            {families.map((f) => (
+              <button key={f} className={`chip ${family === f ? "on" : ""}`} onClick={() => setFamily(family === f ? null : f)}>
+                {f}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {owned.length === 0 ? (
+        <div className="grid-wrap">
+          {noLibrary ? (
+            <div className="notice">
+              First choose where SpoolBook keeps your things.{" "}
+              <button className="linkish" onClick={() => ws.go("library")}>Choose a library folder</button>
+            </div>
+          ) : (
+            <div className="hero">
+              <div className="hero-title">What's on your shelf?</div>
+              <div className="muted">
+                Find a filament, like SUNLU PETG, then tick the colors you have: Black, White, Light Green, Red… SpoolBook already knows its settings.
+              </div>
+              <button className="btn primary" onClick={() => setPicking(true)}>+ Add filament</button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="page-body">
+          {view === "where" ? (
+            <div className="list wide">
+              {locations.map((g) => (
+                <div key={g.key}>
+                  <div className="group-head">
+                    {g.title}{" "}
+                    <span className="muted">
+                      {g.sub ? `· ${g.sub} ` : ""}· {plural(g.tiles.reduce((n, t) => n + t.n, 0), "spool")}
+                    </span>
+                  </div>
+                  <div className="shelf">
+                    {g.tiles.length === 0 && (
+                      <div className="muted small" style={{ padding: "8px 4px" }}>
+                        {g.key.startsWith("printer:") ? "Nothing loaded." : "Nothing here yet. Move a spool here from its filament."}
+                      </div>
+                    )}
+                    {g.tiles.map((t) => (
+                      <button
+                        key={t.key}
+                        className={`shelf-tile ${current?.s.record.id === t.o.s.record.id ? "sel" : ""}`}
+                        onClick={() => setSelected(t.o.s.record.id)}
+                        title={`${brandOf(t.o)} ${nameOf(t.o)}: ${t.color.name}`}
+                      >
+                        <Spool color={t.color} size={64} traits={t.o.r?.reagent.traits} />
+                        {t.n > 1 && <span className="spool-count">×{t.n}</span>}
+                        <span className="tile-name">{t.color.name}</span>
+                        <span className="tile-sub">{brandOf(t.o)} {nameOf(t.o)}{t.sub ? ` · ${t.sub}` : ""}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : view === "color" ? (
+            <div className="list wide">
+              {shelves.length === 0 && <div className="empty">No color matches. Try another word or clear the filter.</div>}
+              {shelves.map(([g, tiles]) => (
+                <div key={g}>
+                  <div className="group-head">
+                    {g} <span className="muted">· {co ? plural(tiles.length, "color") : plural(tiles.reduce((n, t) => n + t.n, 0), "spool")}</span>
+                  </div>
+                  <div className="shelf">
+                    {tiles.map(({ o, c, n }) => (
+                      <button
+                        key={o.s.record.id + c.name}
+                        className={`shelf-tile ${current?.s.record.id === o.s.record.id ? "sel" : ""}`}
+                        onClick={() => setSelected(o.s.record.id)}
+                        title={`${brandOf(o)} ${nameOf(o)}: ${c.name}`}
+                      >
+                        <Spool color={c} size={64} traits={o.r?.reagent.traits} />
+                        {n > 1 && <span className="spool-count">×{n}</span>}
+                        <span className="tile-name">{c.name}</span>
+                        <span className="tile-sub">{brandOf(o)} {nameOf(o)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="list">
+              {groups.map(([g, items]) => (
+                <div key={g}>
+                  <div className="group-head">
+                    {view === "material" && <span className="swatch-dot" style={{ background: familyColor(g) }} />}
+                    {g}{" "}
+                    <span className="muted">
+                      · {plural(items.length, "filament")} ·{" "}
+                      {co
+                        ? plural(items.reduce((n, o) => n + o.s.record.colors.length, 0), "color")
+                        : plural(items.reduce((n, o) => n + filN(o.s.record), 0), "spool")}
+                    </span>
+                  </div>
+                  {items.map(({ s, r }) => (
+                    <div
+                      key={s.record.id}
+                      className={`list-row owned ${current?.s.record.id === s.record.id ? "sel" : ""}`}
+                      onClick={() => setSelected(s.record.id)}
+                    >
+                      <span className="swatch" style={{ background: familyColor(r?.reagent.family ?? "") }} />
+                      <div style={{ minWidth: 0 }}>
+                        <div className="row-title">{r ? r.reagent.name : s.record.reagent_id}</div>
+                        <div className="row-sub">
+                          {view === "brand" ? r?.reagent.material ?? r?.reagent.family : r?.reagent.brand ?? "Not in the catalog any more"}
+                          {view === "material" && r?.reagent.material && r.reagent.material !== r.reagent.family ? ` · ${r.reagent.material}` : ""}
+                        </div>
+                        <div className="spool-row">
+                          {s.record.colors.map((c) => (
+                            <Spool key={c.name} color={c} size={24} traits={r?.reagent.traits} title={co ? c.name : `${c.name} ×${colorN(s.record.reagent_id, c)}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <div className="row-right">
+                        {amount({ s, r })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="detail">
+            {current?.r ? (
+              <ReagentDetail item={current.r} />
+            ) : (
+              current && <div className="notice">This filament ({current.s.record.reagent_id}) isn't in the catalog any more.</div>
+            )}
+          </div>
+        </div>
+      )}
+      {fromPage && <ProductPageDialog onClose={() => setFromPage(false)} onDone={(id) => setSelected(id)} />}
+      {picking && (
+        <FilamentPicker
+          title="Add a filament you own"
+          onClose={() => setPicking(false)}
+          onPick={(r) => {
+            setPicking(false);
+            setOwning(r);
+          }}
+          onCreate={() => {
+            setPicking(false);
+            setCreating(true);
+          }}
+        />
+      )}
+      {owning && (
+        <OwnColors
+          reagent={owning}
+          existing={ws.stashById.get(owning.id)}
+          onClose={() => setOwning(null)}
+          onSaved={() => setSelected(owning.id)}
+        />
+      )}
+      {placesOpen && <PlacesEditor onClose={() => setPlacesOpen(false)} />}
+      {creating && (
+        <ReagentEditor
+          editor={{ mode: "new" }}
+          existingIds={new Set(ws.reagentById.keys())}
+          onClose={() => setCreating(false)}
+          onSaved={async (id) => {
+            setCreating(false);
+            await ws.reload();
+            setPendingOwn(id);
+          }}
+        />
+      )}
+    </>
+  );
+}

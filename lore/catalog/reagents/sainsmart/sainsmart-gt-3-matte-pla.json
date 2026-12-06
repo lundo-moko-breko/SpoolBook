@@ -1,0 +1,24 @@
+{
+ "id": "sainsmart-gt-3-matte-pla",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Gt 3 Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/black"}},
+  {"name": "Grey", "hex": "#9f9f9f", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/grey"}},
+  {"name": "Mint Green", "hex": "#98fbcb", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/mint_green"}},
+  {"name": "Rose Red", "hex": "#ff2c29", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/rose_red"}},
+  {"name": "Teal Blue", "hex": "#c6f3fd", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/teal_blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "sainsmart/PLA/gt_3_matte_high_speed_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PLA/gt_3_matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PLA/gt_3_matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

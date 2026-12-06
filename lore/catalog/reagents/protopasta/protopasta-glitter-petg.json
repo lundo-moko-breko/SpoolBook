@@ -1,0 +1,21 @@
+{
+ "id": "protopasta-glitter-petg",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Glitter PETG",
+ "family": "PETG",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Stardust Silver", "hex": "#d4d4d2", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "protopasta/PETG/glitter_petg/stardust_silver", "spoolmandb": "protopasta_petg_stardustsilverglitter_500_175_c", "openprinttag": "protopasta-stardust-silver-glitter-petg"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/glitter_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Glitter", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-stardust-silver-glitter-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-stardust-silver-glitter-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "tectonic-3d-petg",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.31,
+ "drying": {"temp": 60},
+ "colors": [
+  {"name": "KRATIR CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-petg-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

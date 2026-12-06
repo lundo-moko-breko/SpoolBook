@@ -1,0 +1,57 @@
+{
+  "id": "volumic-pp-ultra",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PP Ultra",
+  "family": "PP",
+  "material": "PP",
+  "diameter": 1.75,
+  "density": 0.92,
+  "nozzle_temp": {
+    "recommended": 225,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 22,
+  "flow_ratio": 1.24,
+  "fan": {
+    "min": 80,
+    "max": 100,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PP Ultra",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFsFo7ms",
+      "tuned_for": [
+        "EXO42",
+        "EXO42 Stage 2",
+        "EXO65",
+        "EXO65 Stage 2",
+        "SH65",
+        "SH65 Stage 2",
+        "VS20MK2",
+        "VS30MK2",
+        "VS30MK3",
+        "VS30MK3 Stage 2",
+        "VS30SC",
+        "VS30SC2",
+        "VS30SC2 Stage 2",
+        "VS30ULTRA"
+      ]
+    }
+  ]
+}

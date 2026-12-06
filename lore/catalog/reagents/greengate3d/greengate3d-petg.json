@@ -1,0 +1,13 @@
+{
+ "id": "greengate3d-petg",
+ "schema": 1,
+ "brand": "GreenGate3D",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Spartan Armor Green: Recycled PET-G with Sparkles Michigan State University custom color!!!", "hex": "#065b4a", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "greengate3d-spartan-armor-green-recycled-pet-g-with-sparkles-michigan-state-university-custom-color"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-spartan-armor-green-recycled-pet-g-with-sparkles-michigan-state-university-custom-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-spartan-armor-green-recycled-pet-g-with-sparkles-michigan-state-university-custom-color.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

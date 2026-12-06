@@ -1,0 +1,50 @@
+{
+  "id": "snapmaker-pla-translucent",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "PLA Translucent",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "translucent"
+  ],
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 1.6,
+  "flow_ratio": 1.02,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker PLA Translucent @U1 0.2 nozzle",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFLTYJW0",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

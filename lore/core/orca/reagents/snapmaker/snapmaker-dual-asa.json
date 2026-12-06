@@ -1,0 +1,55 @@
+{
+  "id": "snapmaker-dual-asa",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Dual ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "traits": [
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "smooth_pei": 110
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 0,
+    "max": 15,
+    "overhang": 15
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Dual ASA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFKUEXPA",
+      "tuned_for": [
+        "Snapmaker A250 Dual",
+        "Snapmaker A250 Dual BKit",
+        "Snapmaker A250 Dual QS+B Kit",
+        "Snapmaker A250 Dual QSKit",
+        "Snapmaker A350 Dual",
+        "Snapmaker A350 Dual BKit",
+        "Snapmaker A350 Dual QS+B Kit",
+        "Snapmaker A350 Dual QSKit",
+        "Snapmaker Artisan"
+      ]
+    }
+  ]
+}

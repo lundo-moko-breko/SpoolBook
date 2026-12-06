@@ -1,0 +1,51 @@
+{
+  "id": "generic-pa6-gf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PA6-GF",
+  "family": "PA",
+  "material": "PA-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.2,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100,
+    "engineering": 45
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.88,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 60
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic PA6-GF @K2 Plus-all",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFh9u9c0",
+      "tuned_for": [
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

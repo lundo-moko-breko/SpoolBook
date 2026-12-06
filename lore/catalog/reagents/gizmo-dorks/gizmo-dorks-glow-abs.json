@@ -1,0 +1,23 @@
+{
+ "id": "gizmo-dorks-glow-abs",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Glow ABS",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "In the Dark", "hex": "#58c91b", "hex_source": "community", "hexes": ["#58c91b", "#eadac2"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/glow_abs/in_the_dark"}},
+  {"name": "Low Odor Glow in the Dark (Blue)", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#0095ff"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/glow_abs/low_odor_glow_in_the_dark_blue"}},
+  {"name": "Dark", "hex": "#58c91b", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#58c91b", "#eadac2"], "catalog": {"openprinttag": "gizmo-dorks-abs-glow-in-the-dark"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

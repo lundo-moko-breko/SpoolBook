@@ -1,0 +1,21 @@
+{
+ "id": "filamentpm-extrafill-hips",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Extrafill HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "colors": [
+  {"name": "\"Metallic Grey\"", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "filamentpm/HIPS/extrafill_hips/metallic_grey"}},
+  {"name": "\"Signal Red\"", "hex": "#f00c00", "hex_source": "community", "catalog": {"ofd": "filamentpm/HIPS/extrafill_hips/signal_red"}},
+  {"name": "\"Sky Blue\"", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "filamentpm/HIPS/extrafill_hips/sky_blue"}},
+  {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/HIPS/extrafill_hips/traffic_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/HIPS/extrafill_hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/HIPS/extrafill_hips", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

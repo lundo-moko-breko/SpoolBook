@@ -1,0 +1,19 @@
+{
+ "id": "prusa-polymers-mystic-premium-pla",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Mystic Premium PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 215, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Brown", "hex": "#482e31", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/mystic_premium_pla/brown"}},
+  {"name": "Green", "hex": "#555846", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/mystic_premium_pla/green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/mystic_premium_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/mystic_premium_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

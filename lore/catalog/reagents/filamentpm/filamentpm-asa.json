@@ -1,0 +1,41 @@
+{
+ "id": "filamentpm-asa",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/black", "openprinttag": "filamentpm-asa-black"}, "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8594185642701", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8594185641766", "source": "openprinttag"}]},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/blue", "openprinttag": "filamentpm-asa-blue"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594185641759", "source": "openprinttag"}]},
+  {"name": "Brown", "hex": "#8e5850", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/brown", "openprinttag": "filamentpm-asa-brown"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594185641834", "source": "openprinttag"}]},
+  {"name": "Extrafill \"Anthracite Grey\"", "hex": "#3f4647", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_anthracite_grey"}},
+  {"name": "Extrafill \"Dijon Mustard\"", "hex": "#c3b626", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_dijon_mustard"}},
+  {"name": "Extrafill \"Green Grass\"", "hex": "#91cb67", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_green_grass"}},
+  {"name": "Extrafill \"Grey Blue\"", "hex": "#4d6383", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_grey_blue"}},
+  {"name": "Extrafill \"Metallic Grey\"", "hex": "#c5c7c4", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_metallic_grey"}},
+  {"name": "Extrafill \"Natural\"", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_natural"}},
+  {"name": "Extrafill \"Sky Blue\"", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_sky_blue"}},
+  {"name": "Extrafill \"Snow White\"", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_snow_white"}},
+  {"name": "Extrafill \"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_traffic_black"}},
+  {"name": "Extrafill \"Traffic Red\"", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_traffic_red"}},
+  {"name": "Extrafill \"Traffic White\"", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_traffic_white"}},
+  {"name": "Extrafill \"Traffic Yellow\"", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_traffic_yellow"}},
+  {"name": "Extrafill \"Vertigo Grey\"", "hex": "#727376", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_vertigo_grey"}},
+  {"name": "Extrafill \"Vivid Pink\"", "hex": "#da445a", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_vivid_pink"}},
+  {"name": "Extrafill \"White Aluminium\"", "hex": "#bfc3c2", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/extrafill_white_aluminium"}},
+  {"name": "Natur", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/natur", "openprinttag": "filamentpm-asa-natur"}, "packages": [{"weight_g": 26, "diameter": 1.75, "gtin": "8594185642084", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8594185642695", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8594185641742", "source": "openprinttag"}]},
+  {"name": "Silver", "hex": "#999aa0", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/silver", "openprinttag": "filamentpm-asa-silver"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594185641773", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

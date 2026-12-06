@@ -1,0 +1,24 @@
+{
+ "id": "3dxtech-asa-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "ASA CF",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.11,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "CarbonX +CF", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/ASA/cf_asa/carbonx_cf"}},
+  {"name": "CarbonX", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "3dxtech-carbonx-asacf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-asacf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-asacf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/CarbonX_CF_ASA_TDS_v1.pdf?v=1723942767"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

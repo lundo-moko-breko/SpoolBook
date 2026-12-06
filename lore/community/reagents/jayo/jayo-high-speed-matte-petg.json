@@ -1,0 +1,71 @@
+{
+  "id": "jayo-high-speed-matte-petg",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "High Speed Matte PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "matte",
+    "high_speed"
+  ],
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 250
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      70,
+      80
+    ]
+  },
+  "density": 1.27,
+  "max_volumetric_speed": 18,
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Gray"
+    }
+  ],
+  "speed_temps": [
+    {
+      "nozzle": [
+        240,
+        250
+      ],
+      "speed": [
+        100,
+        300
+      ]
+    },
+    {
+      "nozzle": [
+        260,
+        270
+      ],
+      "speed": [
+        300,
+        600
+      ]
+    }
+  ],
+  "notes": "JAYO pairs temperature with speed: 240-250 °C for 100-300 mm/s, 260-270 °C for 300-600 mm/s (the page also lists 205-215 °C for 50-100 mm/s, which is unusually low for PETG). Bed 70-80 °C without glue. Max flow 18 mm³/s and density are estimates from typical high-speed PETG, not from JAYO.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://jayo3d.com/products/jayo-high-speed-matte-petg-1-1kg-5-rolls-3d-printing-filament-bundle",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

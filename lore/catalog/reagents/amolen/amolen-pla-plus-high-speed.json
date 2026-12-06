@@ -1,0 +1,27 @@
+{
+ "id": "amolen-pla-plus-high-speed",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "PLA+ High Speed",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "density": 1.28,
+ "colors": [
+  {"name": "Apple Red", "hex": "#f35b5c", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-apple-red"}},
+  {"name": "Chameleon Green", "hex": "#06924d", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-chameleon-green"}},
+  {"name": "Charcoal Black", "hex": "#2c2c2c", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-charcoal-black"}},
+  {"name": "Koala Grey", "hex": "#8a7b8e", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-koala-grey"}},
+  {"name": "Lemon Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-lemon-yellow"}},
+  {"name": "Paper White", "hex": "#efefef", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-paper-white"}},
+  {"name": "Peach Fuzz", "hex": "#fbd1a7", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-peach-fuzz"}},
+  {"name": "Sea Blue", "hex": "#4921c1", "hex_source": "community", "catalog": {"openprinttag": "amolen-pla-high-speed-sea-blue"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-high-speed-apple-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-high-speed-apple-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-high-speed-chameleon-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-high-speed-chameleon-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-high-speed-charcoal-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-high-speed-charcoal-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

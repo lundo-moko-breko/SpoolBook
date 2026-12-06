@@ -1,0 +1,26 @@
+{
+ "id": "spectrum-the-filament-tpu-87a",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "The Filament TPU-87A",
+ "family": "TPU",
+ "traits": ["87a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 60, "range": [40, 80]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#1b1b1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402063", "source": "ofd"}], "catalog": {"ofd": "the_filament/TPU/tpu_87a/black", "openprinttag": "spectrum-the-filament-tpu-87a-black"}},
+  {"name": "Blue", "hex": "#3888d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402056", "source": "ofd"}], "catalog": {"ofd": "the_filament/TPU/tpu_87a/blue", "openprinttag": "spectrum-the-filament-tpu-87a-blue"}},
+  {"name": "Green", "hex": "#00bc61", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402049", "source": "ofd"}], "catalog": {"ofd": "the_filament/TPU/tpu_87a/green", "openprinttag": "spectrum-the-filament-tpu-87a-green"}},
+  {"name": "Red", "hex": "#790b15", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402032", "source": "ofd"}], "catalog": {"ofd": "the_filament/TPU/tpu_87a/red", "openprinttag": "spectrum-the-filament-tpu-87a-red"}},
+  {"name": "White", "hex": "#dce0e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402001", "source": "ofd"}], "catalog": {"ofd": "the_filament/TPU/tpu_87a/white", "openprinttag": "spectrum-the-filament-tpu-87a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/TPU/tpu_87a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/TPU/tpu_87a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-tpu-87a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-tpu-87a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-tpu-87a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-tpu-87a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-tpu-87a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-tpu-87a-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

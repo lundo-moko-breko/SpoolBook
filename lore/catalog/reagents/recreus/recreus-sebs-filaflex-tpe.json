@@ -1,0 +1,22 @@
+{
+ "id": "recreus-sebs-filaflex-tpe",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "Sebs Filaflex TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 245, "recommended": 245},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/TPE/sebs_filaflex_tpe/black", "openprinttag": "recreus-filaflex-sebs-black"}},
+  {"name": "Natural", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "recreus/TPE/sebs_filaflex_tpe/natural", "openprinttag": "recreus-filaflex-sebs-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPE/sebs_filaflex_tpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPE/sebs_filaflex_tpe", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-sebs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-sebs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-sebs-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-sebs-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

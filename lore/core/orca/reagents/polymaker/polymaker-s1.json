@@ -1,0 +1,51 @@
+{
+  "id": "polymaker-s1",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "S1",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.2,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 50,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 50,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Polymaker S1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFaDsTE0",
+      "tuned_for": [
+        "Flashforge Guider 2s",
+        "Flashforge Guider 3 Ultra"
+      ]
+    }
+  ]
+}

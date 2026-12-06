@@ -1,0 +1,23 @@
+{
+ "id": "atomic-filament-abs-cf",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "ABS CF",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 115, "range": [105, 125]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Ultra Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/ABS/cf_abs/ultra_black"}},
+  {"name": "Ultra Black ABS", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "atomic-filament-carbon-fiber-ultra-black-abs"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/ABS/cf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/ABS/cf_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-carbon-fiber-ultra-black-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-carbon-fiber-ultra-black-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

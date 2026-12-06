@@ -1,0 +1,25 @@
+{
+ "id": "nobufil-x-matt-matte-abs",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "X Matt Matte ABS",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460450", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/black"}},
+  {"name": "Desert Sand", "hex": "#e2c077", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460689", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/desert_sand"}},
+  {"name": "Navy Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460702", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/navy_blue"}},
+  {"name": "Olive Green", "hex": "#5d6844", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460672", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/olive_green"}},
+  {"name": "Stone Grey", "hex": "#88899d", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460696", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/stone_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/x_matt_matte_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/x_matt_matte_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_2108dd4236f84f0c867d0881177428ec.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

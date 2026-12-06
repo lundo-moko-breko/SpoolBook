@@ -1,0 +1,30 @@
+{
+ "id": "sunlu-high-speed-abs",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "High Speed ABS",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.046,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Beige", "hex": "#f3dfd6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316914", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316891", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/black"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316921", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/grey"}},
+  {"name": "Klein Blue", "hex": "#282099", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316952", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/klein_blue"}},
+  {"name": "Midnight", "hex": "#273248", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316907", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/midnight"}},
+  {"name": "Olive Green", "hex": "#66813b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316976", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/olive_green"}},
+  {"name": "Red", "hex": "#cb0018", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316945", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/red"}},
+  {"name": "Roasted Chestnut", "hex": "#3d2b2c", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316969", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/roasted_chestnut"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315405", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/white"}},
+  {"name": "Yellow", "hex": "#f7e500", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316938", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/ABS/high_speed_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/ABS/high_speed_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260416/ef443c43-b15b-4242-8884-dcce385e8f02.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

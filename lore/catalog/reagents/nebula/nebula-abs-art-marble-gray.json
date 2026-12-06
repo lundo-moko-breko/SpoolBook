@@ -1,0 +1,22 @@
+{
+ "id": "nebula-abs-art-marble-gray",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "ABS Art Marble Gray",
+ "family": "ABS",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Marble Gray", "hex": "#d0d8da", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_art_marble_gray/marble_gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/ABS/abs_art_marble_gray", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/ABS/abs_art_marble_gray", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-ABS-MARBLE-GRAY.pdf"},
+  {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-ABS-MARBLE-GRAY-Nebula.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

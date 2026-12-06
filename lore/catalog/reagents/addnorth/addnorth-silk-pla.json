@@ -1,0 +1,23 @@
+{
+ "id": "addnorth-silk-pla",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Premium", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "add_north/PLA/silk_pla/premium"}},
+  {"name": "Premium Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "add_north/PLA/silk_pla/premium_blue"}},
+  {"name": "Premium Green", "hex": "#018e63", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "add_north/PLA/silk_pla/premium_green"}},
+  {"name": "Premium Red", "hex": "#ed1536", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "add_north/PLA/silk_pla/premium_red"}},
+  {"name": "Premium Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "add_north/PLA/silk_pla/premium_silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

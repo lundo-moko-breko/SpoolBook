@@ -1,0 +1,24 @@
+{
+ "id": "arianeplast-silk-pla",
+ "schema": 1,
+ "brand": "Arianeplast",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#545252", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/black"}},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/blue"}},
+  {"name": "Gray", "hex": "#a9a8a0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/gray"}},
+  {"name": "Rose", "hex": "#f79dbc", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/rose"}},
+  {"name": "White", "hex": "#f2efe9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Arianeplast data sheet", "url": "https://www.arianeplast.com/en/index.php?controller=attachment&id_attachment=160"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

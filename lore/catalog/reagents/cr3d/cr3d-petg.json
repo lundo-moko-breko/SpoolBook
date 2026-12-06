@@ -1,0 +1,40 @@
+{
+ "id": "cr3d-petg",
+ "schema": 1,
+ "brand": "CR3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 80},
+ "colors": [
+  {"name": "Carbon", "hex": "#515151", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_carbon_1000_175_n"}},
+  {"name": "Schwarz", "hex": "#1a1a1a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_schwarz_1000_175_n"}},
+  {"name": "Wasserblau", "hex": "#046b7a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_wasserblau_1000_175_n"}},
+  {"name": "Leuchtgrün", "hex": "#418c00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_leuchtgrn_1000_175_n"}},
+  {"name": "Signalweiss", "hex": "#e0e0e0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_signalweiss_1000_175_n"}},
+  {"name": "Reinorange", "hex": "#ea5b2e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_reinorange_1000_175_n"}},
+  {"name": "Neon Grün", "hex": "#84d449", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_neongrn_1000_175_n"}},
+  {"name": "Perlhellgrau", "hex": "#a3a3a5", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_perlhellgrau_1000_175_n"}},
+  {"name": "Black Magic", "hex": "#2c2827", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_blackmagic_1000_175_n"}},
+  {"name": "Rot", "hex": "#cf0b21", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_rot_1000_175_n"}},
+  {"name": "Blau", "hex": "#0079d8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_blau_1000_175_n"}},
+  {"name": "HevORT Green", "hex": "#88a018", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_hevortgreen_1000_175_n"}},
+  {"name": "Violett", "hex": "#5f5c86", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_violett_1000_175_n"}},
+  {"name": "Gelb", "hex": "#f3d635", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_gelb_1000_175_n"}},
+  {"name": "Seidenweiß", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_seidenwei_1000_175_n"}},
+  {"name": "Anthrazitgrau", "hex": "#4e5059", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_anthrazitgrau_1000_175_n"}},
+  {"name": "Bronze", "hex": "#4e382b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_bronze_1000_175_n"}},
+  {"name": "Pink", "hex": "#b9485a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_pink_1000_175_n"}},
+  {"name": "Neonorange", "hex": "#ff4d2b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_neonorange_1000_175_n"}},
+  {"name": "Wasserblau Magic", "hex": "#046b7a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_wasserblaumagic_1000_175_n"}},
+  {"name": "Green Magic", "hex": "#4f7946", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_greenmagic_1000_175_n"}},
+  {"name": "Blue Magic", "hex": "#4b79cd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_bluemagic_1000_175_n"}},
+  {"name": "Red Magic", "hex": "#9b3036", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 248, "source": "spoolmandb"}], "catalog": {"spoolmandb": "cr3d_petg_redmagic_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "cr3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/cr3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

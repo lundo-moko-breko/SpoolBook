@@ -1,0 +1,29 @@
+{
+ "id": "miailuy-silk-pla",
+ "schema": 1,
+ "brand": "Miailuy",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "colors": [
+  {"name": "Black", "hex": "#020303", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-black"}},
+  {"name": "Brass", "hex": "#bc911e", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-brass"}},
+  {"name": "Christmas Green", "hex": "#165b33", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-christmas-green"}},
+  {"name": "Orange", "hex": "#ff9a40", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-orange"}},
+  {"name": "Pink", "hex": "#ffa3c6", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-pink"}},
+  {"name": "Purple", "hex": "#a100eb", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-purple"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-red"}},
+  {"name": "Silver", "hex": "#818fa0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-silver"}},
+  {"name": "Skin", "hex": "#f3e2d7", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-skin"}},
+  {"name": "White", "hex": "#fffefa", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-white"}},
+  {"name": "Yellow", "hex": "#ffe802", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

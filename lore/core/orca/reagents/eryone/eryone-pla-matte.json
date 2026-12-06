@@ -1,0 +1,50 @@
+{
+  "id": "eryone-pla-matte",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "PLA-Matte",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 260,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 55,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 21,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 80,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone PLA-Matte @Thinker X400 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFFMWFWL",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

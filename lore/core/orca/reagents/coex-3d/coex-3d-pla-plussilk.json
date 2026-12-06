@@ -1,0 +1,56 @@
+{
+  "id": "coex-3d-pla-plussilk",
+  "schema": 1,
+  "brand": "COEX 3D",
+  "name": "PLA+Silk",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 240,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 15,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "COEX PLA+Silk @System",
+      "variants": 11,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0pzFLc",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

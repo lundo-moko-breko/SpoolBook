@@ -1,0 +1,287 @@
+import { useState } from "react";
+import LabelChip from "../components/LinkLabel";
+import JournalPanel from "../components/Journal";
+import { api, inHub } from "../api";
+import type { Companion, StoredRecord } from "../types";
+import { controlTier, fmt } from "../util";
+import { useWorkshop } from "../workshop";
+import PrinterForm from "../components/PrinterForm";
+import LoadedSpools, { LoadedStrip } from "../components/LoadedSpools";
+import LabelPrinter from "../components/LabelPrinter";
+import PrinterPicture, { PictureControls } from "../components/PrinterPicture";
+import GearCard from "../components/GearCard";
+import PrinterSlicersCard from "../components/PrinterSlicers";
+import AttunementCard from "../components/Attunement";
+import { gearLabel, gearOf, installedNozzles, installedPlate } from "../gear";
+import { enclosureLabel, enclosureOf, feedsOf, placeParents } from "../spools";
+import { AreaFilter, useAreaFilter } from "../components/HerePicker";
+import { placeIn } from "../sites";
+import { isLinked, useNetworkFinds } from "../components/NetworkFinds";
+
+type PrinterView = "tiles" | "list" | "tree";
+const VIEW_KEY = "spoolbook.printersView";
+const GROUP_KEY = "spoolbook.printersGroup";
+const BRAND_KEY = "spoolbook.printersBrand";
+function lsGet(k: string): string { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } }
+function lsSet(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
+
+const FRAMES: Record<string, string> = { i3: "Bed slinger", corexy: "CoreXY", hbot: "H-bot", delta: "Delta" };
+
+export default function MyPrintersPage(props: { focus?: string }) {
+  const ws = useWorkshop();
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<StoredRecord<Companion> | null>(null);
+  const [openId, setOpenId] = useState<string | undefined>(props.focus);
+  const [labelsFor, setLabelsFor] = useState<string | null>(null);
+  const net = useNetworkFinds();
+  const finds = net.finds;
+  const [addFromNetwork, setAddFromNetwork] = useState(false);
+  const byCatalog = new Map((ws.catalog?.printers ?? []).map((p) => [p.id, p]));
+  const open = ws.companions.find((c) => c.record.id === openId);
+  const noLibrary = !ws.status?.library;
+  const [area, setArea] = useAreaFilter();
+  const [brand, setBrandRaw] = useState(() => lsGet(BRAND_KEY));
+  const setBrand = (b: string) => { setBrandRaw(b); lsSet(BRAND_KEY, b); };
+  const [view, setViewRaw] = useState<PrinterView>(() => (["tiles", "list", "tree"].includes(lsGet(VIEW_KEY)) ? (lsGet(VIEW_KEY) as PrinterView) : "tiles"));
+  const setView = (v: PrinterView) => { setViewRaw(v); lsSet(VIEW_KEY, v); };
+  const [groupBy, setGroupByRaw] = useState<"location" | "brand">(() => (lsGet(GROUP_KEY) === "brand" ? "brand" : "location"));
+  const setGroupBy = (g: "location" | "brand") => { setGroupByRaw(g); lsSet(GROUP_KEY, g); };
+  const brands = [...new Set(ws.companions.map((c) => c.record.brand).filter(Boolean))].sort();
+  const listed = ws.companions
+    .filter(({ record: c }) => !area || placeIn(ws.places, c.in, area) || feedsOf(c).some((f) => placeIn(ws.places, f.in, area)))
+    .filter(({ record: c }) => !brand || !brands.includes(brand) || c.brand === brand)
+    .sort((a, b) => a.record.nickname.localeCompare(b.record.nickname));
+  /** "0.4 mm hardened steel · Textured PEI": what's on it now, else the nozzle sizes it has. */
+  const onNow = (c: Companion) => {
+    const g = gearOf(c, byCatalog.get(c.catalog_id ?? ""));
+    const n = installedNozzles(c, g).map((id) => g.find((x) => x.id === id)).filter((x) => !!x).map((x) => gearLabel(x!));
+    const p = g.find((x) => x.id === installedPlate(c, g));
+    const bits = [...new Set(n), p ? gearLabel(p) : ""].filter(Boolean);
+    return bits.length ? bits.join(" · ") : (c.nozzles ?? []).map((x) => `${x} mm`).join(", ");
+  };
+  /** "Garage › Rack", or Not in a location. */
+  const whereOf = (c: Companion) => {
+    const p = c.in ? ws.places.find((x) => x.record.id === c.in) : undefined;
+    if (!p) return "Not in a location";
+    return [...placeParents(ws.places, p.record.id).map((x) => x.name), p.record.name].join(" › ");
+  };
+  const groups = (list: Companion[]): [string, Companion[]][] => {
+    const m = new Map<string, Companion[]>();
+    for (const c of list) {
+      const k = groupBy === "brand" ? c.brand || "Other" : whereOf(c);
+      m.set(k, [...(m.get(k) ?? []), c]);
+    }
+    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+  };
+  // On a phone the details replace the list, so opening one is plain to see.
+  const openOne = (id: string | undefined) => {
+    setOpenId(id);
+    document.querySelector(".main")?.scrollTo({ top: 0 });
+  };
+
+  return (
+    <>
+      <div className={`page-head ${open ? "has-open" : ""}`}>
+        <h1>My printers</h1>
+        <AreaFilter value={area} onChange={setArea} />
+        {brands.length > 1 && (
+          <select className="area-filter" aria-label="Brand" value={brands.includes(brand) ? brand : ""} onChange={(e) => setBrand(e.target.value)}>
+            <option value="">All brands</option>
+            {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+          </select>
+        )}
+        <div className="seg printer-views" role="tablist" aria-label="View">
+          {([["tiles", "Tiles"], ["list", "List"], ["tree", "Tree"]] as const).map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={view === id} className={view === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>
+          ))}
+        </div>
+        <button className="btn primary" disabled={noLibrary} onClick={() => { setAddFromNetwork(net.fresh.length > 0); setAdding(true); }}>
+          + Add printer
+          {net.fresh.length > 0 && <span className="btn-badge" title={`${net.fresh.length} printer${net.fresh.length === 1 ? "" : "s"} found on your network`}>{net.fresh.length}</span>}
+        </button>
+      </div>
+      <div className={`grid-wrap ${open ? "has-open" : ""}`}>
+        {noLibrary && (
+          <div className="notice">
+            First choose where SpoolBook keeps your things.{" "}
+            <button className="linkish" onClick={() => ws.go("library")}>Choose a library folder</button>
+          </div>
+        )}
+        {!noLibrary && ws.companions.length === 0 && (
+          <div className="hero">
+            <div className="hero-title">Add your first printer</div>
+            <div className="muted">Pick it from the catalog, give it a nickname, and tell SpoolBook which nozzles you have.</div>
+            <button className="btn primary" onClick={() => setAdding(true)}>+ Add printer</button>
+          </div>
+        )}
+        {(area || brand) && !listed.length && ws.companions.length > 0 && <div className="muted small">No printers match. <button className="linkish" onClick={() => { setArea(""); setBrand(""); }}>Show all</button></div>}
+        {view === "list" && listed.length > 0 && (
+          <table className="printer-list">
+            <thead><tr><th /><th>Printer</th><th>Model</th><th>Where</th><th>Nozzle and plate</th><th>Feeds</th><th>Loaded</th></tr></thead>
+            <tbody>
+              {listed.map(({ record: c }) => (
+                <tr key={c.id} className={openId === c.id ? "sel" : ""} onClick={() => openOne(c.id)}>
+                  <td><PrinterPicture c={c} size={36} /></td>
+                  <td><b>{c.nickname}</b></td>
+                  <td className="muted">{c.model}</td>
+                  <td className="muted">{whereOf(c)}</td>
+                  <td>{onNow(c)}</td>
+                  <td className="muted">{feedsOf(c).map((f) => f.name).join(", ")}</td>
+                  <td>{!ws.colorsOnly && <LoadedStrip companion={c.id} />}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {view === "tree" && listed.length > 0 && (
+          <div className="printer-tree">
+            <div className="seg" style={{ marginBottom: 8 }}>
+              <button className={groupBy === "location" ? "on" : ""} onClick={() => setGroupBy("location")}>By location</button>
+              <button className={groupBy === "brand" ? "on" : ""} onClick={() => setGroupBy("brand")}>By brand</button>
+            </div>
+            {groups(listed.map((x) => x.record)).map(([g, list]) => (
+              <details key={g} open className="printer-group">
+                <summary><b>{g}</b> <span className="muted small">{list.length}</span></summary>
+                {list.map((c) => (
+                  <button key={c.id} className={`printer-tree-row ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
+                    <PrinterPicture c={c} size={28} />
+                    <b>{c.nickname}</b>
+                    <span className="muted small">{c.model}</span>
+                    {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
+                  </button>
+                ))}
+              </details>
+            ))}
+          </div>
+        )}
+        <div className="pgrid" hidden={view !== "tiles"}>
+          {listed.map(({ record: c }) => {
+            const cat = c.catalog_id ? byCatalog.get(c.catalog_id) : undefined;
+            return (
+              <button key={c.id} className={`pcard companion ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
+                <PrinterPicture c={c} size={88} className="pcard-pic" />
+                <span className="pm big-name">{c.nickname}</span>
+                <span className="pb">{c.model}</span>
+                <span className="small muted">
+                  {cat?.build_volume ? `${cat.build_volume.x} × ${cat.build_volume.y} × ${cat.build_volume.z} mm` : ""}
+                </span>
+                <span className="chips">
+                  {(c.nozzles ?? []).map((n) => (
+                    <span key={n} className="tag">{n} mm</span>
+                  ))}
+                  {c.unit && <span className="tag">{c.unit}</span>}
+                </span>
+                {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
+              </button>
+            );
+          })}
+        </div>
+
+        {open && (() => {
+          const c = open.record;
+          const cat = c.catalog_id ? byCatalog.get(c.catalog_id) : undefined;
+          return (
+            <div className="panel">
+              <button className="btn phone-back" onClick={() => openOne(undefined)}>‹ All printers</button>
+              <div className="panel-head">
+                <div className="printer-head">
+                  <PrinterPicture c={c} size={120} />
+                  <div>
+                    <h2 style={{ margin: 0 }}>{c.nickname} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
+                    <div className="muted">{c.brand} · {c.model}</div>
+                    <PictureControls rec={open} onSaved={() => ws.reload()} />
+                  </div>
+                </div>
+                <div className="actions" style={{ margin: 0 }}>
+                  <button className="btn" onClick={() => setEditing(open)}>Edit</button>
+                  <button className="btn" onClick={() => setLabelsFor(c.id)} title="QR labels for this printer's slots">Slot labels…</button>
+                  <button
+                    className="btn danger"
+                    onClick={async () => {
+                      await api.deleteRecord(open.path, open.version);
+                      setOpenId(undefined);
+                      await ws.reload();
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <div className="cards">
+                <div className="card">
+                  <h3>Build volume</h3>
+                  <div className="big">{cat?.build_volume ? `${cat.build_volume.x}×${cat.build_volume.y}×${cat.build_volume.z}` : "–"}</div>
+                  <div className="muted small">mm</div>
+                </div>
+                <div className="card">
+                  <h3>Machine</h3>
+                  <div className="kv"><span className="k">Firmware</span><span className="v">{cat?.firmware ?? "–"}</span></div>
+                  <div className="kv"><span className="k">Max speed</span><span className="v">{fmt(cat?.max_speed, "mm/s")}</span></div>
+                  <div className="kv"><span className="k">Multi-material</span><span className="v">{c.unit ?? "None"}</span></div>
+                  <div className="kv"><span className="k">Enclosure</span><span className="v">{enclosureOf(c, ws.catalog) ? enclosureLabel(enclosureOf(c, ws.catalog)!).split(" (")[0] : "Not set"}</span></div>
+                  {cat?.structure && <div className="kv"><span className="k">Frame</span><span className="v">{FRAMES[cat.structure] ?? cat.structure}</span></div>}
+                  {(c.heads ?? 1) > 1 && <div className="kv"><span className="k">Nozzles that print</span><span className="v">{c.heads}</span></div>}
+                </div>
+                <div className="card">
+                  <h3>Network</h3>
+                  {(() => {
+                    const n = c.network;
+                    const seen = finds.find((f) => isLinked(c, f));
+                    if (!n) return <div className="muted small">Not linked. Use Add printer, Find on my network to link it and follow its address.</div>;
+                    return (
+                      <>
+                        <div className="kv"><span className="k">Address</span><span className="v">{seen?.ip ?? n.ip ?? "–"}</span></div>
+                        {n.mac && <div className="kv"><span className="k">MAC</span><span className="v">{n.mac}</span></div>}
+                        {n.serial && <div className="kv"><span className="k">Serial</span><span className="v">{n.serial}</span></div>}
+                        {n.name && <div className="kv"><span className="k">Calls itself</span><span className="v">{n.name}</span></div>}
+                        <div className="kv"><span className="k">Last seen</span><span className="v">{seen ? new Date(seen.t).toLocaleString() : n.last_seen ? new Date(n.last_seen).toLocaleString() : "–"}</span></div>
+                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; await api.saveRecord("companion", rest as Companion, open.path, open.version); await ws.reload(); }}>Unlink</button>
+                      </>
+                    );
+                  })()}
+                </div>
+                <div className="card">
+                  <h3>Connect (later)</h3>
+                  {(cat?.control ?? []).map((r) => (
+                    <div key={r} className="small" style={{ marginBottom: 4 }}>
+                      <span className={`tier ${controlTier(r)}`}>{controlTier(r)}</span> {r.split(":")[0]}
+                    </div>
+                  ))}
+                  {!cat?.control?.length && <div className="muted small">Not researched yet</div>}
+                </div>
+              </div>
+              <GearCard rec={open} cat={cat} onSaved={() => ws.reload()} />
+              <PrinterSlicersCard rec={open} onSaved={() => ws.reload()} />
+              <AttunementCard companion={c.id} />
+              {!ws.colorsOnly && <LoadedSpools companion={c} />}
+              <div className="card">
+                <JournalPanel title="Journal for this printer" filter={{ companion: c.id }} links={{ companion: c.id }} askPrinter={false} />
+              </div>
+              {c.notes && <div className="notice">{c.notes}</div>}
+              <div className="muted small">Coming next for each printer: status and service log, and its character sheet.</div>
+            </div>
+          );
+        })()}
+      </div>
+      {labelsFor && <LabelPrinter job={{ kind: "printer", companion: labelsFor }} onClose={() => setLabelsFor(null)} />}
+      {(adding || editing) && (
+        <PrinterForm
+          existing={editing ?? undefined}
+          network={inHub ? undefined : net}
+          startOnNetwork={addFromNetwork}
+          onClose={() => {
+            setAdding(false);
+            setEditing(null);
+            net.refresh();
+          }}
+          onSaved={(id) => {
+            setAdding(false);
+            setEditing(null);
+            setOpenId(id);
+            net.refresh();
+          }}
+        />
+      )}
+    </>
+  );
+}

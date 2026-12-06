@@ -1,0 +1,20 @@
+{
+ "id": "ziro-3d-gradiant-matte-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Gradiant Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rainbow Blaze", "hex": "#41a479", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "ziro_3d/PLA/gradiant_matte_pla/rainbow_blaze", "spoolmandb": "ziro3d_pla_gradiantmatterainbowblaze_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ziro_3d/PLA/gradiant_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ziro_3d/PLA/gradiant_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ziro3d.json · Gradiant Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ziro3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

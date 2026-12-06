@@ -1,0 +1,16 @@
+{
+ "id": "addnorth-pc-blend-ht-lcf",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PC BLend HT LCF",
+ "family": "PC",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901409", "spool_weight_g": 238, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PC/pc_blend_ht_lcf/black", "spoolmandb": "add:north_pc_blendhtlcf-black_500_175_p", "openprinttag": "addnorth-pc-blend-ht-lcf-black"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PC/pc_blend_ht_lcf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PC/pc_blend_ht_lcf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Blend HT LCF - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-pc-blend-ht-lcf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-pc-blend-ht-lcf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/TDS_pcblendhtlcf_utXzD2.pdf"}
+ ]
+}

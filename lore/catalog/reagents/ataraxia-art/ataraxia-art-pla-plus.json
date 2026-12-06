@@ -1,0 +1,28 @@
+{
+ "id": "ataraxia-art-pla-plus",
+ "schema": 1,
+ "brand": "ATARAXIA ART",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-black"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-green"}},
+  {"name": "Ivory White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-ivory-white"}},
+  {"name": "Light Brown", "hex": "#c6ad74", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-light-brown"}},
+  {"name": "Metallic Gold", "hex": "#aca078", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-metallic-gold"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-orange"}},
+  {"name": "Sky Blue", "hex": "#39b9db", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-sky-blue"}},
+  {"name": "Violet Grape Purple", "hex": "#f300ea", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-violet-grape-purple"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-white"}},
+  {"name": "Yellow", "hex": "#fad61b", "hex_source": "community", "catalog": {"openprinttag": "ataraxia-art-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

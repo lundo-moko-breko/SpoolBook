@@ -1,0 +1,121 @@
+{
+  "id": "sunlu-high-speed-pla",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "High Speed PLA",
+  "family": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 260,
+    "recommended": 225
+  },
+  "bed_temp": {
+    "default": 70,
+    "range": [
+      65,
+      75
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        190,
+        210
+      ],
+      "speed": [
+        50,
+        150
+      ]
+    },
+    {
+      "nozzle": [
+        210,
+        230
+      ],
+      "speed": [
+        150,
+        300
+      ]
+    },
+    {
+      "nozzle": [
+        230,
+        260
+      ],
+      "speed": [
+        300,
+        600
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 65.0,
+    "hours": 8.0
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Klein Blue"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Orange"
+    },
+    {
+      "name": "Pink"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Coral Pink"
+    },
+    {
+      "name": "Mocha Mousse"
+    },
+    {
+      "name": "Sky Blue"
+    },
+    {
+      "name": "Jelly Green"
+    },
+    {
+      "name": "Lavender Purple"
+    }
+  ],
+  "notes": "Maker lists up to 600 mm/s. Maker pairs temperature with speed: 190-210 °C at 50-150 mm/s, 210-230 °C at 150-300 mm/s, 230-260 °C at 300-600 mm/s. Bed: the settings table says 65-75 °C with glue, the feature list says 50-60 °C.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/collections/hs_plahigh-speed-pla/products/moq-6-rolls-high-speed-pla-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "ziro-3d-gradient-translucent-pla-cristal-series-crystal",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Gradient Translucent PLA Cristal Series Crystal",
+ "family": "PLA",
+ "traits": ["translucent", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Nectar", "hex": "#ff6600", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ff6600", "#ff0000", "#00f03c", "#e4ff33"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-cristal-series-crystal-nectar"}},
+  {"name": "Prism", "hex": "#005da4", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#005da4", "#00d5b2", "#e39951", "#c4299d", "#c8102e", "#8e14b9"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-cristal-series-crystal-prism"}},
+  {"name": "Sunshine", "hex": "#ff9100", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ff9100", "#d60212", "#e34a94", "#4589ba", "#00f03c"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-cristal-series-crystal-sunshine"}},
+  {"name": "Wave", "hex": "#0082ad", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#0082ad", "#e6b535", "#38c04e"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-cristal-series-crystal-wave"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-nectar.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-nectar.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-prism.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-prism.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-sunshine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-cristal-series-crystal-sunshine.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

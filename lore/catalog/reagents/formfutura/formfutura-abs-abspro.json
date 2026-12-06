@@ -1,0 +1,25 @@
+{
+ "id": "formfutura-abs-abspro",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ABS ABSpro",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.05,
+ "drying": {"temp": 60, "hours": 12.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8719956555350", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574297799", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574297768", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8718924475027", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8718924475966", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8718924471425", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8718924476871", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8718924475003", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8718924471401", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8718924475010", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ABS/abs/black", "openprinttag": "formfutura-abspro-black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8718924471418", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8718924476888", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8718924471432", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574297782", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574297775", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8718924478264", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8718924478271", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8718924478288", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8718924476895", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8718924478257", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ABS/abs/white", "openprinttag": "formfutura-abspro-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-abspro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-abspro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-abspro-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-abspro-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/254657?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/254658?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

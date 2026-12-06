@@ -1,0 +1,22 @@
+{
+ "id": "raise3d-industrial-ppa",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "Industrial PPA",
+ "family": "PPA",
+ "diameter": 1.75,
+ "density": 1.16,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "GF Natural", "hex": "#f5f0e8", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-ppa-gf-natural"}},
+  {"name": "GF Orange", "hex": "#fd9106", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-ppa-gf-orange"}},
+  {"name": "Support Purple - RFID", "hex": "#d7a9e3", "hex_source": "community", "catalog": {"openprinttag": "raise3d-industrial-ppa-support-purple-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

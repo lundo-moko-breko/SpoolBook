@@ -1,0 +1,21 @@
+{
+ "id": "gizmo-dorks-pc-polycarbonate",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "PC Polycarbonate",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-polycarbonate-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "gizmo-dorks-polycarbonate-blue"}},
+  {"name": "Transparent", "hex": "#efe8d8", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "gizmo-dorks-polycarbonate-transparent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-polycarbonate-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-polycarbonate-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-polycarbonate-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-polycarbonate-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-polycarbonate-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-polycarbonate-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

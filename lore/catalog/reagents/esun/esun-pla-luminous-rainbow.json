@@ -1,0 +1,14 @@
+{
+ "id": "esun-pla-luminous-rainbow",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Luminous Rainbow",
+ "family": "PLA",
+ "density": 1.2,
+ "colors": [
+  {"name": "Luminous Rainbow", "hex": "#52dde6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_luminous_rainbow/luminous_rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_luminous_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_luminous_rainbow", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

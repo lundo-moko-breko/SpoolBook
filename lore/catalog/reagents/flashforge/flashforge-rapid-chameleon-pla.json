@@ -1,0 +1,27 @@
+{
+ "id": "flashforge-rapid-chameleon-pla",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "Rapid Chameleon PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Abyssal Purple", "hex": "#332120", "hex_source": "community", "hexes": ["#332120", "#663d7e"], "traits": ["high_speed", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/abyssal_purple", "openprinttag": "flashforge-chameleon-rapid-pla-abyssal-purple"}},
+  {"name": "Abyssal Rede", "hex": "#771b6b", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/abyssal_rede", "openprinttag": "flashforge-chameleon-rapid-pla-abyssal-rede"}},
+  {"name": "Burnt Titanium", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#003287"], "traits": ["high_speed", "multicolor", "silk"], "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/burnt_titanium", "openprinttag": "flashforge-chameleon-rapid-pla-burnt-titanium"}},
+  {"name": "Burnt Titanium Abyssal Rede", "hex": "#771b6b", "hex_source": "community", "hexes": ["#771b6b", "#1e2f5a"], "traits": ["high_speed", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/burnt_titanium_abyssal_rede"}},
+  {"name": "Burnt Titanium Nebula Purple", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#003287"], "traits": ["high_speed", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/burnt_titanium_nebula_purple"}},
+  {"name": "Nebula Purple", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#09048e"], "traits": ["high_speed", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/nebula_purple", "openprinttag": "flashforge-chameleon-rapid-pla-nebula-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/rapid_chameleon_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/rapid_chameleon_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

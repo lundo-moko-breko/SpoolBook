@@ -1,0 +1,60 @@
+{
+  "id": "prusa-polymers-prusament-petg",
+  "schema": 1,
+  "brand": "Prusa Polymers",
+  "name": "Prusament PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "smooth_pei": 85,
+    "cool_plate": 60
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 30,
+    "max": 60,
+    "overhang": 60
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Prusament PETG @CORE One",
+      "variants": 19,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFkR8E2c",
+      "tuned_for": [
+        "Prusa CORE One",
+        "Prusa CORE One HF",
+        "Prusa CORE One INDX 4T",
+        "Prusa CORE One INDX 8T",
+        "Prusa CORE One MMU3",
+        "Prusa MK3S",
+        "Prusa MK4",
+        "Prusa MK4 MMU3",
+        "Prusa MK4 MMU3 HF",
+        "Prusa MK4S",
+        "Prusa MK4S HF",
+        "Prusa MK4S MMU3",
+        "Prusa MK4S MMU3 HF",
+        "Prusa XL",
+        "Prusa XL 5T"
+      ]
+    }
+  ]
+}

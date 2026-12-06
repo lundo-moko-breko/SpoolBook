@@ -1,0 +1,39 @@
+{
+ "id": "fiberlogy-pctg",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.23,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996623", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999938", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/black", "openprinttag": "fiberlogy-pctg-black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996647", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999556", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/blue", "openprinttag": "fiberlogy-pctg-blue"}},
+  {"name": "Burgundy Transparent", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996814", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999907", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/burgundy_transparent", "openprinttag": "fiberlogy-pctg-burgundy-transparent"}, "traits": ["translucent"]},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996630", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999921", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/graphite", "openprinttag": "fiberlogy-pctg-graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996678", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999914", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/gray", "openprinttag": "fiberlogy-pctg-grey"}},
+  {"name": "Inox", "hex": "#969aa3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996845", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999945", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/inox", "openprinttag": "fiberlogy-pctg-inox"}},
+  {"name": "Light Green Transparent", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996692", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/light_green_transparent", "openprinttag": "fiberlogy-pctg-light-green-transparent"}, "traits": ["translucent"]},
+  {"name": "Navy Blue Transparent", "hex": "#10069f", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996661", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999891", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/navy_blue_transparent", "openprinttag": "fiberlogy-pctg-navy-blue-transparent"}, "traits": ["translucent"]},
+  {"name": "Onyx", "hex": "#262626", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996838", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5902560999952", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/onyx", "openprinttag": "fiberlogy-pctg-onyx"}, "traits": ["glitter"]},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996654", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999884", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/orange", "openprinttag": "fiberlogy-pctg-orange"}},
+  {"name": "Orange Transparent", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996807", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999877", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/orange_transparent", "openprinttag": "fiberlogy-pctg-orange-transparent"}, "traits": ["translucent"]},
+  {"name": "Pure Transparent", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996609", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992052", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/pure_transparent", "openprinttag": "fiberlogy-pctg-pure-transparent"}, "traits": ["translucent"]},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996685", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/red", "openprinttag": "fiberlogy-pctg-red"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996821", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/vertigo", "openprinttag": "fiberlogy-pctg-vertigo"}, "traits": ["glitter"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996616", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999860", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PCTG/pctg/white", "openprinttag": "fiberlogy-pctg-white"}},
+  {"name": "PCTG+GF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996876", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-pctg-gf-black"}},
+  {"name": "PCTG+GF Natural", "hex": "#efe8d8", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996869", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-pctg-gf-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pctg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pctg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pctg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pctg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pctg-burgundy-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pctg-burgundy-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_PCTG_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

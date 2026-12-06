@@ -1,0 +1,181 @@
+{
+  "id": "inland-glass-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Glass PLA",
+  "family": "PLA",
+  "traits": [
+    "translucent"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 230,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      60,
+      80
+    ]
+  },
+  "max_volumetric_speed": 15.0,
+  "fan": {
+    "min": 100,
+    "max": 100
+  },
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Clearer at the upper temperature range. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland Glass PLA.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Glass Light Blue",
+      "hex": "#1f5fd6",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "120774",
+          "item": "624403",
+          "price": {
+            "now": 18.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Watermelon Red",
+      "hex": "#e8252e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "120741",
+          "item": "624400",
+          "price": {
+            "now": 18.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glass Purple",
+      "hex": "#a0125e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "120782",
+          "item": "624404",
+          "price": {
+            "now": 18.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Glass Yellow",
+      "hex": "#e8b81e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "120766",
+          "item": "624402",
+          "price": {
+            "now": 18.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "hex": "#f27a0c",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "120758",
+          "item": "624401",
+          "price": {
+            "now": 18.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

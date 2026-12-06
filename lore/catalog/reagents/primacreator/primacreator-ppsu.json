@@ -1,0 +1,14 @@
+{
+ "id": "primacreator-ppsu",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PPSU",
+ "family": "PPSU",
+ "diameter": 1.75,
+ "density": 1.24,
+ "notes": "The open databases list this line but no print settings; uses PPSU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PPSU/ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PPSU/ppsu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

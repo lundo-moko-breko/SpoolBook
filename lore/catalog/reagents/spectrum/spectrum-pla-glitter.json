@@ -1,0 +1,32 @@
+{
+ "id": "spectrum-pla-glitter",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA Glitter",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Aurora Gold", "hex": "#030201", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651396", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651402", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175657978", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/aurora_gold", "openprinttag": "spectrum-pla-glitter-aurora-gold"}, "traits": ["glitter"]},
+  {"name": "Aztec Gold", "hex": "#815a23", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651570", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651587", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175651655", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/aztec_gold", "openprinttag": "spectrum-pla-glitter-aztec-gold"}, "traits": ["glitter"]},
+  {"name": "Clear Gold", "hex": "#a58e6f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650818", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175650870", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/clear_gold", "openprinttag": "spectrum-pla-glitter-clear-gold"}, "traits": ["glitter"]},
+  {"name": "Emerald Green", "hex": "#1a3b1e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651556", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651563", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175651631", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/emerald_green", "openprinttag": "spectrum-pla-glitter-emerald-green"}, "traits": ["glitter"]},
+  {"name": "Silver Metallic", "hex": "#929395", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651471", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651488", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175658814", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/silver_metallic", "openprinttag": "spectrum-pla-glitter-metallic-silver"}, "traits": ["glitter"]},
+  {"name": "Sparkle Red", "hex": "#721118", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650801", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175650849", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/sparkle_red", "openprinttag": "spectrum-pla-glitter-red-sparkle"}, "traits": ["glitter"]},
+  {"name": "Stardust Blue", "hex": "#40566d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651594", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651600", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175651648", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/stardust_blue", "openprinttag": "spectrum-pla-glitter-stardust-blue"}, "traits": ["glitter"]},
+  {"name": "Violet", "hex": "#532f49", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659583", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175659590", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/violet"}},
+  {"name": "Volcano Grey", "hex": "#474644", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651372", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651389", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175658821", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glitter/volcano_grey", "openprinttag": "spectrum-pla-glitter-volcano-grey"}, "traits": ["glitter"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_glitter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_glitter", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-glitter-aurora-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-glitter-aurora-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-glitter-aztec-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-glitter-aztec-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-glitter-clear-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-glitter-clear-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pla_glitter.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pla_glitter.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

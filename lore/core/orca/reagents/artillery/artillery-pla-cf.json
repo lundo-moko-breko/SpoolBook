@@ -1,0 +1,49 @@
+{
+  "id": "artillery-pla-cf",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PLA-CF",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 50,
+    "smooth_pei": 50,
+    "cool_plate": 50
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 1.04,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PLA-CF @Artillery M1 Pro 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFAZllAN",
+      "tuned_for": [
+        "Artillery M1 Pro"
+      ]
+    }
+  ]
+}

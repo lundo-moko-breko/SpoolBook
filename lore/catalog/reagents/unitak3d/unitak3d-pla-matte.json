@@ -1,0 +1,21 @@
+{
+ "id": "unitak3d-pla-matte",
+ "schema": 1,
+ "brand": "UniTak3D",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 65]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Charcoal", "hex": "#36454f", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 217, "source": "ofd"}], "catalog": {"ofd": "unitak3d/PLA/pla_matte/charcoal", "spoolmandb": "unitak3d_pla_mattecharcoal_1000_175_n"}},
+  {"name": "Ivory White", "hex": "#fffff0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 217, "source": "ofd"}], "catalog": {"ofd": "unitak3d/PLA/pla_matte/ivory_white", "spoolmandb": "unitak3d_pla_matteivorywhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "unitak3d/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/unitak3d/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "unitak3d.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/unitak3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

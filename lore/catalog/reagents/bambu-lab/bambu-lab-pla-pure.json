@@ -1,0 +1,25 @@
+{
+ "id": "bambu-lab-pla-pure",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Pure",
+ "family": "PLA",
+ "drying": {"temp": 50, "hours": 8},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Absolute Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512543", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512550", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_pure/absolute_black", "spoolmandb": "bambulab_pla_pureabsoluteblack_1000_175_n"}},
+  {"name": "Apricot", "hex": "#ffb673", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512604", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512611", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_pure/apricot", "spoolmandb": "bambulab_pla_pureapricot_1000_175_n", "openprinttag": "bambulab-pla-pure-apricot"}},
+  {"name": "Baby Blue", "hex": "#a4dbe8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512581", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512598", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_pure/baby_blue", "spoolmandb": "bambulab_pla_purebabyblue_1000_175_n", "openprinttag": "bambulab-pla-pure-baby-blue"}},
+  {"name": "Milky Pink", "hex": "#f7ced7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512567", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512574", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_pure/milky_pink", "spoolmandb": "bambulab_pla_puremilkypink_1000_175_n", "openprinttag": "bambulab-pla-pure-milky-pink"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512529", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285512536", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/pla_pure/pure_white"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_purewhite_1000_175_n", "openprinttag": "bambulab-pla-pure-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/pla_pure", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/pla_pure", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Pure {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-pure-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-pure-apricot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-pure-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-pure-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-pure-milky-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-pure-milky-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/s7/default/0e7400b878d84516a1ae605c1edaeab0/pla_pure_-TDS.pdf"}
+ ]
+}

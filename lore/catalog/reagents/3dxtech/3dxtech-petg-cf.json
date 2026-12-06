@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-petg-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.34,
+ "abrasive": true,
+ "colors": [
+  {"name": "CarbonX +CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PETG/cf_petg/carbonx_cf_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/CarbonX_CF_PETG_TDS_v3.pdf?v=1723942765"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

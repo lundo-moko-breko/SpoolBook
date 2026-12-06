@@ -1,0 +1,26 @@
+{
+ "id": "nebula-pla-art-glitter",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "PLA Art Glitter",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Galaxy Cobalt", "hex": "#2c2e61", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/galaxy_cobalt"}},
+  {"name": "Glamour Rose", "hex": "#bb4158", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/glamour_rose"}},
+  {"name": "Glorious Anthracite", "hex": "#5e6766", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/glorious_anthracite"}},
+  {"name": "Latte Beige", "hex": "#e7cdb2", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/latte_beige"}},
+  {"name": "Nautical Blue", "hex": "#15758b", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/nautical_blue"}},
+  {"name": "Starlight Black", "hex": "#323325", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/starlight_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_glitter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_glitter", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-PLA-GLITTER.pdf"},
+  {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-PLA-GLITTER-Nebula.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

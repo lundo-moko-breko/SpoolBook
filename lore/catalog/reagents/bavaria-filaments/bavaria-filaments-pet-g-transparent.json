@@ -1,0 +1,24 @@
+{
+ "id": "bavaria-filaments-pet-g-transparent",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PET-G Transparent",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "fan": {"min": 30, "max": 100},
+ "colors": [
+  {"name": "Dunkelblau", "hex": "#3f4367", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_transparent/dunkelblau"}},
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_transparent/gelb"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_transparent/gruen"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_transparent/rot"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PETG/pet_g_transparent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PETG/pet_g_transparent", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

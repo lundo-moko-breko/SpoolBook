@@ -1,0 +1,25 @@
+{
+ "id": "geeetech-pla-marble",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "PLA Marble",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Grey", "hex": "#b0b0b0", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "geeetech/PLA/marble_pla/grey"}},
+  {"name": "Marble White-Blue Stone", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "geeetech/PLA/marble_pla/marble_white_blue_stone"}},
+  {"name": "Marble White-Brown Stone", "hex": "#efe8d8", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "geeetech/PLA/marble_pla/marble_white_brown_stone"}},
+  {"name": "White-Blue Stone", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "geeetech-marble-pla-white-blue-stone"}},
+  {"name": "White-Brown Stone", "hex": "#efe8d8", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "geeetech-marble-pla-white-brown-stone"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-marble-pla-white-blue-stone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-marble-pla-white-blue-stone.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-marble-pla-white-brown-stone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-marble-pla-white-brown-stone.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

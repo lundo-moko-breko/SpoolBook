@@ -1,0 +1,22 @@
+{
+ "id": "gizmo-dorks-flexible-tpu",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Flexible TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-flexible-tpu-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-flexible-tpu-blue"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-flexible-tpu-red"}},
+  {"name": "White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-flexible-tpu-white"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-flexible-tpu-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-flexible-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-flexible-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-flexible-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-flexible-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-flexible-tpu-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-flexible-tpu-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

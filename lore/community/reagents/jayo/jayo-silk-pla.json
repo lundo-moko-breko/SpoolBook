@@ -1,0 +1,37 @@
+{
+  "id": "jayo-silk-pla",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "Silk PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "silk"
+  ],
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      60,
+      80
+    ]
+  },
+  "sources": [
+    {
+      "kind": "community_db",
+      "name": "SimplyPrint filament database (JAYO)",
+      "url": "https://simplyprint.io/filaments/jayo",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

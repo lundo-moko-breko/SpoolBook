@@ -1,0 +1,49 @@
+{
+  "id": "jayo-petg",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "JAYO PETG @System",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF63bToB",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab P2S",
+        "Creality K2 Pro"
+      ]
+    }
+  ]
+}

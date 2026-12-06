@@ -1,0 +1,17 @@
+name: Printer, filament or label data
+description: A missing printer, a wrong filament value, or a label sheet that prints off
+labels: [data]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's missing or wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where does the right value come from?
+      description: A label on the spool or box, a maker's data sheet or manual, your own measurement… Links welcome.
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+{
+ "id": "kimya-asa",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ASA-S Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"openprinttag": "kimya-asa-s-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-asa-s-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-asa-s-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

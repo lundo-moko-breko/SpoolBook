@@ -1,0 +1,26 @@
+{
+ "id": "eryone-abs-plus",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "ABS+",
+ "family": "ABS",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.05,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#0a0b08", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/black"}},
+  {"name": "Blue", "hex": "#4f76e2", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/blue"}},
+  {"name": "Green", "hex": "#1d8d60", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/green"}},
+  {"name": "Grey", "hex": "#535353", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/grey"}},
+  {"name": "Red", "hex": "#c81c22", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/red"}},
+  {"name": "White", "hex": "#dddddf", "hex_source": "community", "catalog": {"ofd": "eryone/ABS/abs+/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ABS/abs+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ABS/abs+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/EYRONE-ABS-Plus_TDS.pdf?v=1747275540"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,29 @@
+{
+ "id": "tinmorry-metallic-petg",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Metallic PETG",
+ "family": "PETG",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue", "hex": "#375680", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/blue", "spoolmandb": "tinmorry_petg_metallicblue_1000_175_n", "openprinttag": "tinmorry-metallic-petg-blue"}},
+  {"name": "Champagne Gold", "hex": "#8d754a", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/champagne_gold", "spoolmandb": "tinmorry_petg_metallicchampagnegold_1000_175_n", "openprinttag": "tinmorry-metallic-petg-champagne-gold"}},
+  {"name": "Chrome/Metal Silver", "hex": "#c9d0d4", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/chromemetal_silver", "spoolmandb": "tinmorry_petg_metallicchrome/metalsilver_1000_175_n", "openprinttag": "tinmorry-metallic-petg-chromemetal-silver"}},
+  {"name": "Green", "hex": "#90903b", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/green", "spoolmandb": "tinmorry_petg_metallicgreen_1000_175_n", "openprinttag": "tinmorry-metallic-petg-green"}},
+  {"name": "Purple", "hex": "#835476", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/purple", "spoolmandb": "tinmorry_petg_metallicpurple_1000_175_n", "openprinttag": "tinmorry-metallic-petg-purple"}},
+  {"name": "Rose Gold", "hex": "#9a8066", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/rose_gold", "spoolmandb": "tinmorry_petg_metallicrosegold_1000_175_n", "openprinttag": "tinmorry-metallic-petg-rose-gold"}},
+  {"name": "Space Grey", "hex": "#76797d", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/space_grey", "spoolmandb": "tinmorry_petg_metallicspacegrey_1000_175_n", "openprinttag": "tinmorry-metallic-petg-space-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/metallic_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/metallic_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

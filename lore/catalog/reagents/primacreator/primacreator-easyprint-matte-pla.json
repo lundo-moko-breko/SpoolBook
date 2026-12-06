@@ -1,0 +1,21 @@
+{
+ "id": "primacreator-easyprint-matte-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Easyprint Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.32,
+ "colors": [
+  {"name": "Matt Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "primacreator/PLA/easyprint_matte_pla/matt_black"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "primacreator-easyprint-pla-matt-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/easyprint_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/easyprint_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-pla-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-pla-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

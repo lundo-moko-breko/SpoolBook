@@ -1,0 +1,16 @@
+{
+ "id": "locyfens-pla",
+ "schema": 1,
+ "brand": "LOCYFENS",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Shiny Color Change Rainbow", "hex": "#0e21ae", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0e21ae", "#ae00ff", "#15817b"], "pattern": "gradient", "catalog": {"openprinttag": "locyfens-shiny-color-change-rainbow-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-shiny-color-change-rainbow-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-shiny-color-change-rainbow-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

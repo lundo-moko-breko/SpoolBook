@@ -1,0 +1,28 @@
+{
+ "id": "protopasta-stainless-steel-metal-composite-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Stainless Steel Metal Composite PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 200, "recommended": 200},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 2.3,
+ "colors": [
+  {"name": "Blue", "hex": "#23668c", "hex_source": "community", "traits": ["abrasive", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157982674", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157981318", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/stainless_steel_metal_composite_pla/blue"}},
+  {"name": "Burgundy", "hex": "#863938", "hex_source": "community", "traits": ["abrasive", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157982681", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157981332", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/stainless_steel_metal_composite_pla/burgundy"}},
+  {"name": "Gold", "hex": "#aca078", "hex_source": "community", "traits": ["abrasive", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157982698", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157981356", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/stainless_steel_metal_composite_pla/gold"}},
+  {"name": "Blue color", "hex": "#23668c", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "protopasta-stainless-steel-metal-composite-pla-blue-color"}},
+  {"name": "Burgundy color", "hex": "#863938", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "protopasta-stainless-steel-metal-composite-pla-burgundy-color"}},
+  {"name": "Gold color", "hex": "#aca078", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "protopasta-stainless-steel-metal-composite-pla-gold-color"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/stainless_steel_metal_composite_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/stainless_steel_metal_composite_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-stainless-steel-metal-composite-pla-blue-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-stainless-steel-metal-composite-pla-blue-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-stainless-steel-metal-composite-pla-burgundy-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-stainless-steel-metal-composite-pla-burgundy-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-stainless-steel-metal-composite-pla-gold-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-stainless-steel-metal-composite-pla-gold-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Stainless_Steel_PLA_1.0.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

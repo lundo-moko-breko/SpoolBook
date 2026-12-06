@@ -1,0 +1,22 @@
+{
+ "id": "formfutura-luvocom-3f-peek-9581",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "LUVOCOM 3F PEEK 9581",
+ "family": "PEEK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 370, "max": 420, "recommended": 395},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.31,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8719956556357", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "formfutura/PEEK/peek/luvocom_3f_9581_natural", "openprinttag": "formfutura-luvocom-3f-peek-9581-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PEEK/peek", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PEEK/peek", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-luvocom-3f-peek-9581-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-luvocom-3f-peek-9581-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256577?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256578?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

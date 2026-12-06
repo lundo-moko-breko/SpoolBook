@@ -1,0 +1,35 @@
+{
+ "id": "r3d-pla-magic-silk",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "PLA Magic Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Blue-Green-Orange", "hex": "#4f03d7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#4f03d7", "#ff4f4d", "#0ccf81"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-blue-green-orange"}},
+  {"name": "Blue-Red", "hex": "#d41754", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d41754", "#0086d6"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-blue-red"}},
+  {"name": "Blue-Yellow", "hex": "#38e953", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#38e953", "#009cde"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-blue-yellow"}},
+  {"name": "Cherry Blossom", "hex": "#e87191", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e87191", "#f5d3d6"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-cherry-blossom"}},
+  {"name": "Gold-Silver", "hex": "#ddb95d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ddb95d", "#8c9bb8"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-gold-silver"}},
+  {"name": "Green-White", "hex": "#eaecf5", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#eaecf5", "#018e63"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-green-white"}},
+  {"name": "Purple-Blue", "hex": "#c00698", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c00698", "#2657af"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-purple-blue"}},
+  {"name": "Rainbow One", "hex": "#089a45", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#089a45", "#bf3922", "#2fbabc", "#743063", "#d1e36c"], "pattern": "gradient", "catalog": {"openprinttag": "r3d-pla-magic-silk-rainbow-one"}},
+  {"name": "Red-Green", "hex": "#e31a1f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e31a1f", "#2d9e59"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-red-green"}},
+  {"name": "Rose Red-Green", "hex": "#ed0092", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ed0092", "#2d9473"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-rose-red-green"}},
+  {"name": "Rose Red-Jade", "hex": "#267f67", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#267f67", "#c90d6e"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-rose-red-jade"}},
+  {"name": "Spring", "hex": "#44ca6b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#44ca6b", "#e2f8eb"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-spring"}},
+  {"name": "Summer", "hex": "#a9dfe3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#a9dfe3", "#00ad80"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-summer"}},
+  {"name": "Sunflower", "hex": "#46383b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#46383b", "#c5af63"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-sunflower"}},
+  {"name": "Winter", "hex": "#f6f3f7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6f3f7", "#b585b3"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-winter"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

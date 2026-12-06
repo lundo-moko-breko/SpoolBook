@@ -1,0 +1,16 @@
+{
+ "id": "rosa3d-filaments-glow-tpu",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Glow TPU",
+ "family": "TPU",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/glow_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/glow_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "eryone-pla-galaxy",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Galaxy",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Bipolar Nebula (dark green)", "hex": "#293437", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/bipolar_nebula_dark_green"}},
+  {"name": "Black", "hex": "#101012", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/black"}},
+  {"name": "Blue", "hex": "#1c3e96", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/blue"}},
+  {"name": "Omega Nebula (Green Gold)", "hex": "#212421", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/omega_nebula_green_gold"}},
+  {"name": "Owl Nebula (Dark Purple)", "hex": "#120c17", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/owl_nebula_dark_purple"}},
+  {"name": "Purple", "hex": "#3d336f", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/purple"}},
+  {"name": "Red", "hex": "#8e3333", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/red"}},
+  {"name": "Silver", "hex": "#50555f", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/silver"}},
+  {"name": "Sirius Nebula (dark blue)", "hex": "#132f38", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_galaxy/sirius_nebula_dark_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PLA_Galaxy-TDS.pdf?v=1747276803"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

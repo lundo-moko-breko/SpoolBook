@@ -1,0 +1,22 @@
+{
+ "id": "teqstone-glow-pla",
+ "schema": 1,
+ "brand": "TEQStone",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#00bfff", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "teqstone/PLA/glow_pla/blue", "spoolmandb": "teqstone_pla_glowblue_1000_175_n"}},
+  {"name": "Green", "hex": "#39ff14", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "teqstone/PLA/glow_pla/green", "spoolmandb": "teqstone_pla_glowgreen_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff4500", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "teqstone/PLA/glow_pla/orange", "spoolmandb": "teqstone_pla_gloworange_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "push-plastic-pc-polycarbonate",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "PC Polycarbonate",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-polycarbonate-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-polycarbonate-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-polycarbonate-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-polycarbonate-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-polycarbonate-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-polycarbonate-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-polycarbonate-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-polycarbonate-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-polycarbonate-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,55 @@
+{
+  "id": "snapmaker-dual-pet",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Dual PET",
+  "family": "PET",
+  "material": "PET",
+  "traits": [
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "density": 1.29,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": 278,
+    "first_layer": 275
+  },
+  "bed_temp": {
+    "smooth_pei": 65
+  },
+  "max_volumetric_speed": 6.8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 26,
+    "max": 50,
+    "overhang": 40
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Dual PET",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFUIfGoh",
+      "tuned_for": [
+        "Snapmaker A250 Dual",
+        "Snapmaker A250 Dual BKit",
+        "Snapmaker A250 Dual QS+B Kit",
+        "Snapmaker A250 Dual QSKit",
+        "Snapmaker A350 Dual",
+        "Snapmaker A350 Dual BKit",
+        "Snapmaker A350 Dual QS+B Kit",
+        "Snapmaker A350 Dual QSKit",
+        "Snapmaker Artisan"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+ "id": "xzn-pla",
+ "schema": 1,
+ "brand": "XZN",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Apple Green", "hex": "#c8fd77", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/apple_green", "spoolmandb": "xzn_pla_applegreen_1000_175_n"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/black", "spoolmandb": "xzn_pla_black_1000_175_n"}},
+  {"name": "Blue", "hex": "#0000cc", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/blue", "spoolmandb": "xzn_pla_blue_1000_175_n"}},
+  {"name": "Brown", "hex": "#8b4513", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/brown", "spoolmandb": "xzn_pla_brown_1000_175_n"}},
+  {"name": "Green", "hex": "#00aa00", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/green", "spoolmandb": "xzn_pla_green_1000_175_n"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/grey", "spoolmandb": "xzn_pla_grey_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff6600", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/orange", "spoolmandb": "xzn_pla_orange_1000_175_n"}},
+  {"name": "Pink", "hex": "#ff69b4", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/pink", "spoolmandb": "xzn_pla_pink_1000_175_n"}},
+  {"name": "Purple", "hex": "#800080", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/purple", "spoolmandb": "xzn_pla_purple_1000_175_n"}},
+  {"name": "Red", "hex": "#cc0000", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/red", "spoolmandb": "xzn_pla_red_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/white", "spoolmandb": "xzn_pla_white_1000_175_n"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "catalog": {"ofd": "xzn/PLA/pla/yellow", "spoolmandb": "xzn_pla_yellow_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

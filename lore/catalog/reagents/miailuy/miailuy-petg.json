@@ -1,0 +1,33 @@
+{
+ "id": "miailuy-petg",
+ "schema": 1,
+ "brand": "Miailuy",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 65, "range": [60, 70]},
+ "colors": [
+  {"name": "Army Green", "hex": "#466037", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-army-green"}},
+  {"name": "Black", "hex": "#020303", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-black"}},
+  {"name": "Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-blue"}},
+  {"name": "Bright Silver", "hex": "#e0e0e0", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-bright-silver"}},
+  {"name": "Brown", "hex": "#785f53", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-brown"}},
+  {"name": "Dark Green", "hex": "#13484d", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-dark-green"}},
+  {"name": "Grass Green", "hex": "#3ab916", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-grass-green"}},
+  {"name": "Grey", "hex": "#75787b", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-grey"}},
+  {"name": "Orange", "hex": "#ff9a40", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-orange"}},
+  {"name": "Orchid", "hex": "#52d2bc", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-orchid"}},
+  {"name": "Purple", "hex": "#8d078c", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-purple"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-red"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "miailuy-petg-transparent"}},
+  {"name": "White", "hex": "#fffefa", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-white"}},
+  {"name": "Wood", "hex": "#c19a6b", "hex_source": "community", "catalog": {"openprinttag": "miailuy-petg-wood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

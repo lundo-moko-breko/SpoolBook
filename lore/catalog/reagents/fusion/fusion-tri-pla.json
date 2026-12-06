@@ -1,0 +1,27 @@
+{
+ "id": "fusion-tri-pla",
+ "schema": 1,
+ "brand": "Fusion",
+ "name": "Tri-PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Streak", "hex": "#4f03d7", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#4f03d7", "#c8c8c8", "#33007b"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-blue-streak"}},
+  {"name": "Event Horizon", "hex": "#3a0a8c", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#3a0a8c", "#cd00d7", "#303635"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-event-horizon"}},
+  {"name": "Hot Rod", "hex": "#f8cc00", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f8cc00", "#ff2c29", "#2a292a"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-hot-rod"}},
+  {"name": "Jungle Horizon", "hex": "#2c3294", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#2c3294", "#38b837", "#ff9725"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-jungle-horizon"}},
+  {"name": "Rocket Pop", "hex": "#ff2c29", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ff2c29", "#efefef", "#2c01a0"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-rocket-pop"}},
+  {"name": "Tropic Rave", "hex": "#fe016d", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#fe016d", "#39c3a7", "#ff6244"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-tropic-rave"}},
+  {"name": "UV Taffy", "hex": "#cc00e3", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#cc00e3", "#fe0193", "#9bff2e"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-uv-taffy"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

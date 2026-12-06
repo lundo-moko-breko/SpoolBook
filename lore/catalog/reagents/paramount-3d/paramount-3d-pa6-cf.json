@@ -1,0 +1,24 @@
+{
+ "id": "paramount-3d-pa6-cf",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "PA6 CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Nylon Carbon Fiber", "hex": "#6a6c6e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "paramount_3d/PA6/cf_pa6/nylon_carbon_fiber"}},
+  {"name": "Nylon", "hex": "#6a6c6e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "paramount-3d-nylon-carbon-fiber"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-nylon-carbon-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-nylon-carbon-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

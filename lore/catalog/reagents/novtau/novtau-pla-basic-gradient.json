@@ -1,0 +1,28 @@
+{
+ "id": "novtau-pla-basic-gradient",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Basic Gradient",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Arctic Whisper", "hex": "#acb4e3", "hex_source": "community", "hexes": ["#acb4e3", "#49a9d6"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/arctic_whisper", "spoolmandb": "novtau_pla_basicgradientarcticwhisper_1000_175_p"}},
+  {"name": "Blueberry Bubblegum", "hex": "#e1b79b", "hex_source": "community", "hexes": ["#e1b79b", "#ab8385"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/blueberry_bubblegum", "spoolmandb": "novtau_pla_basicgradientblueberrybubblegum_1000_175_p"}},
+  {"name": "Classic Rainbow", "hex": "#4299a4", "hex_source": "community", "hexes": ["#4299a4", "#ea8577", "#9d77b2"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/classic_rainbow", "spoolmandb": "novtau_pla_basicgradientclassicrainbow_1000_175_p"}},
+  {"name": "Cotton Candy Cloud", "hex": "#f2bdc8", "hex_source": "community", "hexes": ["#f2bdc8", "#a3dff3"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/cotton_candy_cloud"}, "discontinued": true},
+  {"name": "Dusk Glare", "hex": "#f49b67", "hex_source": "community", "hexes": ["#f49b67", "#c76140"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/dusk_glare", "spoolmandb": "novtau_pla_basicgradientduskglare_1000_175_p"}},
+  {"name": "Mint Lime", "hex": "#dcc592", "hex_source": "community", "hexes": ["#dcc592", "#74c4b2"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/mint_lime", "spoolmandb": "novtau_pla_basicgradientmintlime_1000_175_p"}},
+  {"name": "Ocean to Meadow", "hex": "#2a9fd1", "hex_source": "community", "hexes": ["#2a9fd1", "#2fc2a9"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/ocean_to_meadow"}, "discontinued": true},
+  {"name": "Pink Citrus", "hex": "#1fc78a", "hex_source": "community", "hexes": ["#1fc78a", "#a0df63"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/pink_citrus", "spoolmandb": "novtau_pla_basicgradientpinkcitrus_1000_175_p"}},
+  {"name": "Solar Breeze", "hex": "#5cbdd2", "hex_source": "community", "hexes": ["#5cbdd2", "#cfbfcd"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_basic_gradient/solar_breeze", "spoolmandb": "novtau_pla_basicgradientsolarbreeze_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_basic_gradient", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_basic_gradient", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Basic Gradient {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,76 @@
+{
+  "id": "sunlu-tpu-silk",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "TPU Silk",
+  "family": "TPU",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 240,
+    "recommended": 225
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        210,
+        220
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        220,
+        240
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Cream White"
+    },
+    {
+      "name": "Burgundy"
+    },
+    {
+      "name": "Dark Blue"
+    },
+    {
+      "name": "Light Blue"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 210-220 °C at 50-100 mm/s, 220-240 °C at 100-200 mm/s. Shore 98A. Maker suggests 50-60 mm/s on direct drive and 20-30 mm/s on Bowden, which is far below the table's tiers.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/collections/tpu-silk/products/1-75mm-sunlu-tpu-silk-3d-printer-filament-1kg-roll",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+ "id": "novtau-petg-marble",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Marble",
+ "family": "PETG",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 70},
+ "colors": [
+  {"name": "Marble", "hex": "#b0b0b2", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_marble/marble"}},
+  {"name": "Light Gray", "hex": "#b0b0b2", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_petg_marblelightgray_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_marble", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Marble {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

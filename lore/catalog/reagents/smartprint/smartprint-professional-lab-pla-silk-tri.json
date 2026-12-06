@@ -1,0 +1,27 @@
+{
+ "id": "smartprint-professional-lab-pla-silk-tri",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PLA Silk Tri",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Army", "hex": "#9aa60e", "hex_source": "community", "hexes": ["#9aa60e", "#e4ef65", "#fffc41"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/army"}},
+  {"name": "Black Gold Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d4af37", "#800080"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/black_gold_purple"}},
+  {"name": "Blue Green Purple", "hex": "#0433ff", "hex_source": "community", "hexes": ["#0433ff", "#00f900", "#942192"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/blue_green_purple"}},
+  {"name": "Blue Purple Black", "hex": "#371a94", "hex_source": "community", "hexes": ["#371a94", "#942192", "#000000"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/blue_purple_black"}},
+  {"name": "Orange Blue Green", "hex": "#fec700", "hex_source": "community", "hexes": ["#fec700", "#0061ff", "#77bb41"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/orange_blue_green"}},
+  {"name": "Red Blue Green", "hex": "#ff2600", "hex_source": "community", "hexes": ["#ff2600", "#00fdff", "#00f900"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/red_blue_green"}},
+  {"name": "Red Yellow Green", "hex": "#ff2600", "hex_source": "community", "hexes": ["#ff2600", "#fffb00", "#00f900"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/red_yellow_green"}},
+  {"name": "Royal Blossom", "hex": "#38571a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/royal_blossom"}},
+  {"name": "Storms Whisper", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#371a94", "#3a88fe"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/storms_whisper"}},
+  {"name": "Sunset Horizon", "hex": "#c4bc00", "hex_source": "community", "hexes": ["#c4bc00", "#669c35"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_tri/sunset_horizon"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_silk_tri", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_silk_tri", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

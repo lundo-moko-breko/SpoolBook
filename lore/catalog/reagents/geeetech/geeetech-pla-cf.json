@@ -1,0 +1,25 @@
+{
+ "id": "geeetech-pla-cf",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Blue", "hex": "#232834", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "geeetech/PLA/pla_cf/blue", "openprinttag": "geeetech-pla-carbon-fiber-blue"}},
+  {"name": "Brick Red", "hex": "#462b2e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "geeetech/PLA/pla_cf/brick_red", "openprinttag": "geeetech-pla-cf-brick-red"}},
+  {"name": "Matcha Green", "hex": "#363c32", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "geeetech/PLA/pla_cf/matcha_green", "openprinttag": "geeetech-pla-cf-matcha-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-pla-carbon-fiber-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-pla-carbon-fiber-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-pla-cf-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-pla-cf-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-pla-cf-matcha-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-pla-cf-matcha-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

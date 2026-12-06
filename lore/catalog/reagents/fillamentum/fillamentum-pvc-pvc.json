@@ -1,0 +1,21 @@
+{
+ "id": "fillamentum-pvc-pvc",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PVC PVC",
+ "family": "PVC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.35,
+ "drying": {"temp": 70, "hours": 2.0},
+ "colors": [
+  {"name": "Vinyl 303 \"Black\"", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632833017", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632832010", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-vinyl-303-black"}},
+  {"name": "Vinyl 303 \"Natural\"", "hex": "#f1e6b2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632833000", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632832003", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-vinyl-303-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-vinyl-303-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-vinyl-303-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-vinyl-303-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-vinyl-303-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

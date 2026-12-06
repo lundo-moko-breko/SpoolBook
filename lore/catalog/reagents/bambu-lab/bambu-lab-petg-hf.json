@@ -1,0 +1,33 @@
+{
+ "id": "bambu-lab-petg-hf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PETG HF",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337038221", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337038221", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337038580", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/hf/black", "spoolmandb": "bambulab_petg_hfblack_1000_175_n", "openprinttag": "bambulab-petg-hf-black"}, "discontinued": true},
+  {"name": "Blue", "hex": "#002e96", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/blue", "spoolmandb": "bambulab_petg_hfblue_1000_175_n", "openprinttag": "bambulab-petg-hf-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Cream", "hex": "#f9dfb9", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/cream", "spoolmandb": "bambulab_petg_hfcream_1000_175_n", "openprinttag": "bambulab-petg-hf-cream"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Dark Gray", "hex": "#515151", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/dark_gray", "spoolmandb": "bambulab_petg_hfdarkgray_1000_175_n", "openprinttag": "bambulab-petg-hf-dark-gray"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Forest Green", "hex": "#39541a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/forest_green", "spoolmandb": "bambulab_petg_hfforestgreen_1000_175_n", "openprinttag": "bambulab-petg-hf-forest-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Gray", "hex": "#adb1b2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/gray", "spoolmandb": "bambulab_petg_hfgray_1000_175_n", "openprinttag": "bambulab-petg-hf-gray"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Green", "hex": "#00ae42", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/green", "spoolmandb": "bambulab_petg_hfgreen_1000_175_n", "openprinttag": "bambulab-petg-hf-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Lake Blue", "hex": "#1f79e5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/lake_blue", "spoolmandb": "bambulab_petg_hflakeblue_1000_175_n", "openprinttag": "bambulab-petg-hf-lake-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Lime Green", "hex": "#6ee53c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/lime_green", "spoolmandb": "bambulab_petg_hflimegreen_1000_175_n", "openprinttag": "bambulab-petg-hf-lime-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Orange", "hex": "#f75403", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/orange", "spoolmandb": "bambulab_petg_hforange_1000_175_n", "openprinttag": "bambulab-petg-hf-orange"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Peanut Brown", "hex": "#875718", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/peanut_brown", "spoolmandb": "bambulab_petg_hfpeanutbrown_1000_175_n", "openprinttag": "bambulab-petg-hf-peanut-brown"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#eb3a3a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/red", "spoolmandb": "bambulab_petg_hfred_1000_175_n", "openprinttag": "bambulab-petg-hf-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337038207", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/hf/white", "spoolmandb": "bambulab_petg_hfwhite_1000_175_n", "openprinttag": "bambulab-petg-hf-white"}},
+  {"name": "Yellow", "hex": "#ffd00b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/yellow", "spoolmandb": "bambulab_petg_hfyellow_1000_175_n", "openprinttag": "bambulab-petg-hf-yellow"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-cream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-cream.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/ce12d65176a94f1086e6aefa238e62e2.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://store.bblcdn.com/84de0227cd6c44389be1dfccb5280dcb.pdf"}
+ ]
+}

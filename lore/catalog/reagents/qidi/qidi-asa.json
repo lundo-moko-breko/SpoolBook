@@ -1,0 +1,24 @@
+{
+ "id": "qidi-asa",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "ASA",
+ "family": "ASA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/black", "spoolmandb": "qiditech_asa_black_1000_175_p", "openprinttag": "qidi-asa-black"}},
+  {"name": "Blue", "hex": "#0f55c6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/blue", "spoolmandb": "qiditech_asa_blue_1000_175_p", "openprinttag": "qidi-asa-blue"}},
+  {"name": "Brown", "hex": "#593729", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/brown", "spoolmandb": "qiditech_asa_brown_1000_175_p", "openprinttag": "qidi-asa-brown"}},
+  {"name": "Gray", "hex": "#bebfc2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/gray", "spoolmandb": "qiditech_asa_gray_1000_175_p", "openprinttag": "qidi-asa-gray"}},
+  {"name": "Green", "hex": "#7fc61b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/green", "spoolmandb": "qiditech_asa_green_1000_175_p", "openprinttag": "qidi-asa-green"}},
+  {"name": "Red", "hex": "#c51223", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/red", "spoolmandb": "qiditech_asa_red_1000_175_p", "openprinttag": "qidi-asa-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/white", "spoolmandb": "qiditech_asa_white_1000_175_p", "openprinttag": "qidi-asa-white"}},
+  {"name": "Yellow", "hex": "#f4db67", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/ASA/asa/yellow", "spoolmandb": "qiditech_asa_yellow_1000_175_p", "openprinttag": "qidi-asa-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

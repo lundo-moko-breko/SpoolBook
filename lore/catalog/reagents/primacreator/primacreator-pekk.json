@@ -1,0 +1,15 @@
+{
+ "id": "primacreator-pekk",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PEKK",
+ "family": "PEKK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 350, "max": 400, "recommended": 375},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.3,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEKK/pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEKK/pekk", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

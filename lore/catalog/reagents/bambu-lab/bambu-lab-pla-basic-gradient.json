@@ -1,0 +1,33 @@
+{
+ "id": "bambu-lab-pla-basic-gradient",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Basic Gradient",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [35, 45]},
+ "density": 1.24,
+ "fan": {"min": 100, "max": 100},
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Arctic Whisper", "hex": "#9cdbd9", "hex_source": "community", "hexes": ["#9cdbd9", "#ffffff"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/arctic_whisper", "openprinttag": "bambulab-pla-basic-gradient-arctic-whisper"}},
+  {"name": "Blueberry Bubblegum", "hex": "#6fcaef", "hex_source": "community", "hexes": ["#6fcaef", "#8573dd"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252425339", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/blueberry_bubblegum", "openprinttag": "bambulab-pla-basic-gradient-blueberry-bubblegum"}},
+  {"name": "Cotton Candy Cloud", "hex": "#e7c1d5", "hex_source": "community", "hexes": ["#e7c1d5", "#8ec9e9"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252427111", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/cotton_candy_cloud", "openprinttag": "bambulab-pla-basic-gradient-cotton-candy-cloud"}},
+  {"name": "Dusk Glare", "hex": "#ed9558", "hex_source": "community", "hexes": ["#ed9558", "#ce4406"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252426268", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/dusk_glare", "openprinttag": "bambulab-pla-basic-gradient-dusk-glare"}},
+  {"name": "Mint Lime", "hex": "#b6ff43", "hex_source": "community", "hexes": ["#b6ff43", "#4ec939"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337036517", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/mint_lime", "openprinttag": "bambulab-pla-basic-gradient-mint-lime"}},
+  {"name": "Ocean to Meadow", "hex": "#307fe2", "hex_source": "community", "hexes": ["#307fe2", "#54ff9b"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032083", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/ocean_to_meadow", "openprinttag": "bambulab-pla-basic-gradient-ocean-to-meadow"}},
+  {"name": "Pink Citrus", "hex": "#f78f77", "hex_source": "community", "hexes": ["#f78f77", "#e4505a"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337036500", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/pink_citrus", "openprinttag": "bambulab-pla-basic-gradient-pink-citrus"}},
+  {"name": "Solar Breeze", "hex": "#e94b3c", "hex_source": "community", "hexes": ["#e94b3c", "#ffffff"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032076", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/basic_gradient/solar_breeze", "openprinttag": "bambulab-pla-basic-gradient-solar-breeze"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/basic_gradient", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/basic_gradient", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-basic-gradient-arctic-whisper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-basic-gradient-arctic-whisper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-basic-gradient-blueberry-bubblegum.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-basic-gradient-blueberry-bubblegum.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-basic-gradient-cotton-candy-cloud.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-basic-gradient-cotton-candy-cloud.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Basic_Gradient_Technical_Data_Sheet.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Basic_MSDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

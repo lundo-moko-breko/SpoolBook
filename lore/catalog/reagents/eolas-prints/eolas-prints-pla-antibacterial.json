@@ -1,0 +1,15 @@
+{
+ "id": "eolas-prints-pla-antibacterial",
+ "schema": 1,
+ "brand": "Eolas Prints",
+ "name": "PLA Antibacterial",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436583685709", "source": "openprinttag"}], "catalog": {"openprinttag": "eolas-prints-pla-antibacterial-black"}},
+  {"name": "White", "hex": "#f6f3f7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436583685716", "source": "openprinttag"}], "catalog": {"openprinttag": "eolas-prints-pla-antibacterial-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-antibacterial-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-antibacterial-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-antibacterial-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-antibacterial-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

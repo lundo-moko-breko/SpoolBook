@@ -1,0 +1,24 @@
+{
+ "id": "extrudr-greentec-greentec",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "GREENTEC GREENTEC",
+ "family": "GREENTEC",
+ "diameter": 1.75,
+ "density": 1.3,
+ "nozzle_temp": {"recommended": 230},
+ "bed_temp": {"default": 90},
+ "colors": [
+  {"name": "White", "hex": "#f4f4f4", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_white_1100_175_p"}},
+  {"name": "Black", "hex": "#1e1e1e", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_black_1100_175_p"}},
+  {"name": "Anthracite", "hex": "#293133", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_anthracite_1100_175_p"}},
+  {"name": "Silver", "hex": "#a5a5a5", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_silver_1100_175_p"}},
+  {"name": "Navy Blue", "hex": "#1d1e33", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_navyblue_1100_175_p"}},
+  {"name": "Red", "hex": "#a52019", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_red_1100_175_p"}},
+  {"name": "Nature", "hex": "#eae6ca", "hex_source": "community", "packages": [{"weight_g": 1100, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec_nature_1100_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

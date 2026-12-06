@@ -1,0 +1,36 @@
+{
+ "id": "deeplee-silk-pla",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black Purple", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#663197"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-black-purple"}},
+  {"name": "Black Red", "hex": "#b02455", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#b02455", "#000000"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-black-red"}},
+  {"name": "Blue Green Orange", "hex": "#d18136", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d18136", "#00af66", "#0084d4"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-blue-green-orange"}},
+  {"name": "Blue Green", "hex": "#02a76b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#02a76b", "#0074bc"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-blue-green"}},
+  {"name": "Blue Purple Black", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#7142a3", "#0378d0"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-blue-purple-black"}},
+  {"name": "Blue Purple", "hex": "#581d80", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#581d80", "#0066d9"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-blue-purple"}},
+  {"name": "Blueish Purple", "hex": "#6c5bb1", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-blueish-purple"}},
+  {"name": "Copper", "hex": "#c9774b", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-copper"}},
+  {"name": "Coral Pink", "hex": "#f1859a", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-coral-pink"}},
+  {"name": "Gold", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-gold"}},
+  {"name": "Green Red", "hex": "#02a76b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#02a76b", "#cf4f80"], "pattern": "split", "catalog": {"openprinttag": "deeplee-silk-pla-green-red"}},
+  {"name": "Holly Green", "hex": "#32a584", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-holly-green"}},
+  {"name": "Mint Green", "hex": "#7be0d0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-mint-green"}},
+  {"name": "Peach Pink", "hex": "#ee8881", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-peach-pink"}},
+  {"name": "Red", "hex": "#cf4042", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-red"}},
+  {"name": "Sky Blue", "hex": "#4fa3de", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-sky-blue"}},
+  {"name": "True Red", "hex": "#d33d3d", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-true-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "deeplee-silk-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-silk-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-silk-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-silk-pla-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-silk-pla-black-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-silk-pla-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-silk-pla-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

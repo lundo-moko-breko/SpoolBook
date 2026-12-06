@@ -1,0 +1,22 @@
+{
+ "id": "overture-air-pla",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "Air PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/black", "openprinttag": "overture-air-pla-black"}},
+  {"name": "Light Gray", "hex": "#bdc8c8", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/light_gray", "openprinttag": "overture-air-pla-light-gray"}},
+  {"name": "Neon Green", "hex": "#9fec41", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/neon_green", "openprinttag": "overture-air-pla-neon-green"}},
+  {"name": "Orange", "hex": "#fd9106", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/orange", "openprinttag": "overture-air-pla-orange"}},
+  {"name": "White", "hex": "#f0ebe5", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/white", "openprinttag": "overture-air-pla-white"}},
+  {"name": "Wood", "hex": "#caac78", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/wood", "openprinttag": "overture-air-pla-wood"}},
+  {"name": "Yellow", "hex": "#f3c102", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "overture/PLA/air/yellow", "openprinttag": "overture-air-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/air", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/air", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-air-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-air-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-air-pla-light-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-air-pla-light-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-air-pla-neon-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-air-pla-neon-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

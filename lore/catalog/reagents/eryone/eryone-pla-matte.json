@@ -1,0 +1,30 @@
+{
+ "id": "eryone-pla-matte",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA-Matte",
+ "family": "PLA",
+ "colors": [
+  {"name": "Aqua Blue", "hex": "#4cc2de", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/aqua_blue"}},
+  {"name": "Army Green", "hex": "#787d67", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/army_green"}},
+  {"name": "Black", "hex": "#2a2a2a", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/black"}},
+  {"name": "Black forest green", "hex": "#385146", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/black_forest_green"}},
+  {"name": "Blue Lilac", "hex": "#9075ac", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/blue_lilac"}},
+  {"name": "Gray", "hex": "#9d9f9e", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/gray"}},
+  {"name": "Mint green", "hex": "#98f1ee", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/mint_green"}},
+  {"name": "Navy Blue", "hex": "#2f4c6b", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/navy_blue"}},
+  {"name": "Olive Green", "hex": "#485638", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/olive_green"}},
+  {"name": "Pink", "hex": "#f5acc9", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/pink"}},
+  {"name": "Pottery Red", "hex": "#c88484", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/pottery_red"}},
+  {"name": "Red", "hex": "#e32e42", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/red"}},
+  {"name": "Red Wax", "hex": "#e3ab93", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/red_wax"}},
+  {"name": "Ruby red", "hex": "#5c3738", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/ruby_red"}},
+  {"name": "Skin", "hex": "#dda58f", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/skin"}},
+  {"name": "White", "hex": "#dfdbd8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/white"}},
+  {"name": "Yellow", "hex": "#d4c43a", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Matte_PLA-TDS.pdf?v=1747277166"}
+ ]
+}

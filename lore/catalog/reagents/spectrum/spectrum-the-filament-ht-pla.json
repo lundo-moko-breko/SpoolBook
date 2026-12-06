@@ -1,0 +1,31 @@
+{
+ "id": "spectrum-the-filament-ht-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "The Filament HT-PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Camel Beige", "hex": "#f9dfb1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403268", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401820", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/camel_beige"}},
+  {"name": "Cobalt Blue", "hex": "#1c8efc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403206", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401769", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/cobalt_blue"}},
+  {"name": "Dark Grey", "hex": "#848f91", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403220", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401783", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/dark_grey"}},
+  {"name": "Jet Black", "hex": "#121212", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403299", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401851", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907138402018", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/jet_black"}},
+  {"name": "Light Grey", "hex": "#c4c6c2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403237", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401790", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/light_grey"}},
+  {"name": "Tooling Dark Green", "hex": "#164032", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5904433781718", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5904433781701", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_dark_green"}},
+  {"name": "Tooling Green", "hex": "#0a3732", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403367", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402605", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_green"}},
+  {"name": "Tooling Lime", "hex": "#f0ea63", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403329", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402568", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_lime"}},
+  {"name": "Tooling Red", "hex": "#fc565b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5904433781725", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5904433781695", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_red"}},
+  {"name": "Tooling Turquoise", "hex": "#62a6ad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403343", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402582", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_turquoise"}},
+  {"name": "Tooling Yellow", "hex": "#fcda63", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403305", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401868", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/tooling_yellow"}},
+  {"name": "Vivid Red", "hex": "#fc4c5a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403213", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401776", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/vivid_red"}},
+  {"name": "Warm White", "hex": "#f2f1ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402643", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401752", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907138402025", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/warm_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/ht_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/ht_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_tds_the_filament_ht_pla.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

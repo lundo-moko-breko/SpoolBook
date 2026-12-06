@@ -1,0 +1,22 @@
+{
+ "id": "kimya-pei",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PEI-1010 Amber Yellow", "hex": "#6e4325", "hex_source": "community", "catalog": {"openprinttag": "kimya-pei-1010-amber-yellow"}},
+  {"name": "PEI-9085 Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-pei-9085-black"}},
+  {"name": "PEI-9085 Natural", "hex": "#e9cb9b", "hex_source": "community", "catalog": {"openprinttag": "kimya-pei-9085-natural"}},
+  {"name": "Support Natural", "hex": "#d9d4c6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-pei-support-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PEI family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pei-1010-amber-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pei-1010-amber-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pei-9085-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pei-9085-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pei-9085-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pei-9085-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

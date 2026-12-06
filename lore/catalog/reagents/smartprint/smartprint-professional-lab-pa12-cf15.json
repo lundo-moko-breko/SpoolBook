@@ -1,0 +1,21 @@
+{
+ "id": "smartprint-professional-lab-pa12-cf15",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PA12-CF15",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PA12/pa12_cf15/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PA12/pa12_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PA12/pa12_cf15", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

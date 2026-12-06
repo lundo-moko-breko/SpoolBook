@@ -1,0 +1,21 @@
+{
+ "id": "fillamentum-pp",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 100, "range": [90, 105]},
+ "density": 0.96,
+ "drying": {"temp": 80, "hours": 2.0},
+ "colors": [
+  {"name": "Polypropylene 2320 Black", "hex": "#1d1d1d", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-polypropylene-pp-2320-black"}},
+  {"name": "Polypropylene 2320 Natural", "hex": "#f4f8f4", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-polypropylene-pp-2320-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-polypropylene-pp-2320-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-polypropylene-pp-2320-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-polypropylene-pp-2320-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-polypropylene-pp-2320-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

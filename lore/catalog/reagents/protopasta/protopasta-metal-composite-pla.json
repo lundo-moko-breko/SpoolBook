@@ -1,0 +1,26 @@
+{
+ "id": "protopasta-metal-composite-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Metal Composite PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 200, "recommended": 200},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 2.3,
+ "colors": [
+  {"name": "Brass", "hex": "#8f7846", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/metal_composite_pla/brass"}},
+  {"name": "Bronze", "hex": "#624c3e", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/metal_composite_pla/bronze"}},
+  {"name": "Copper", "hex": "#995a49", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/metal_composite_pla/copper"}},
+  {"name": "Iron-filled", "hex": "#000000", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "protopasta-iron-filled-metal-composite-pla"}},
+  {"name": "Steel-filled", "hex": "#6f727e", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "protopasta-steel-filled-metal-composite-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/metal_composite_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/metal_composite_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-iron-filled-metal-composite-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-iron-filled-metal-composite-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-steel-filled-metal-composite-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-steel-filled-metal-composite-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__BrassBronzeCopper_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

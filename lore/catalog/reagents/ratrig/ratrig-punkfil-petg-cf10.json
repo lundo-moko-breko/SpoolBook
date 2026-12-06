@@ -1,0 +1,21 @@
+{
+ "id": "ratrig-punkfil-petg-cf10",
+ "schema": 1,
+ "brand": "RatRig",
+ "name": "Punkfil PETG-CF10",
+ "family": "PETG",
+ "material": "PETG-CF10",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.29,
+ "nozzle_temp": {"recommended": 240},
+ "bed_temp": {"default": 80},
+ "abrasive": true,
+ "colors": [
+  {"name": "Brute Black", "hex": "#131718", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 219.2, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "ratrig_petg-cf10_punkfilbruteblack_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ratrig.json · Punkfil {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ratrig.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

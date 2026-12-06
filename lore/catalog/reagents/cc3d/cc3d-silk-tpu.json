@@ -1,0 +1,23 @@
+{
+ "id": "cc3d-silk-tpu",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "Silk TPU",
+ "family": "TPU",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 225, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "57D Purple", "hex": "#6000b0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "cc3d/TPU/silk_tpu/57d_purple"}},
+  {"name": "98A Golden Yellow", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "cc3d/TPU/silk_tpu/98a_golden_yellow", "openprinttag": "cc3d-silk-tpu-98a-golden-yellow"}},
+  {"name": "57D TPU Purple", "hex": "#6000b0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "cc3d-silky-57d-tpu-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/TPU/silk_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/TPU/silk_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-silk-tpu-98a-golden-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-silk-tpu-98a-golden-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-silky-57d-tpu-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-silky-57d-tpu-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

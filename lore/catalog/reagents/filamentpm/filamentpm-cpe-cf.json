@@ -1,0 +1,20 @@
+{
+ "id": "filamentpm-cpe-cf",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "CPE CF",
+ "family": "CPE",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.25,
+ "abrasive": true,
+ "colors": [
+  {"name": "CF112 Carbon", "hex": "#4c4e56", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentpm/CPE/cf_cpe/cf112_carbon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/CPE/cf_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/CPE/cf_cpe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

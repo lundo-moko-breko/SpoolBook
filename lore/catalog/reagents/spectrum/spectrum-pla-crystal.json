@@ -1,0 +1,28 @@
+{
+ "id": "spectrum-pla-crystal",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA Crystal",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Horizon", "hex": "#9bbcd6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659491", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/blue_horizon", "openprinttag": "spectrum-pla-crystal-blue-horizon"}, "traits": ["translucent"]},
+  {"name": "Electric Yellow", "hex": "#f8e314", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659453", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/electric_yellow", "openprinttag": "spectrum-pla-crystal-electric-yellow"}, "traits": ["translucent"]},
+  {"name": "Frozen Berry", "hex": "#c50f59", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659484", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/frozen_berry", "openprinttag": "spectrum-pla-crystal-frozen-berry"}, "traits": ["translucent"]},
+  {"name": "Neon Green", "hex": "#7ce655", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659507", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/neon_green", "openprinttag": "spectrum-pla-crystal-neon-green"}, "traits": ["translucent"]},
+  {"name": "Neon Orange", "hex": "#fd6c0f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659460", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/neon_orange", "openprinttag": "spectrum-pla-crystal-neon-orange"}, "traits": ["translucent"]},
+  {"name": "Raspberry Red", "hex": "#fd6c0f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659477", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_crystal/raspberry_red", "openprinttag": "spectrum-pla-crystal-raspberry-red"}, "traits": ["translucent"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_crystal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_crystal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-crystal-blue-horizon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-crystal-blue-horizon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-crystal-electric-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-crystal-electric-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-crystal-frozen-berry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-crystal-frozen-berry.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_tds_spectrum_pla_crystal.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_msds_spectrum_pla_cristal.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

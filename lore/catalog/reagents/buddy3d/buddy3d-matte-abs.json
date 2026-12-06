@@ -1,0 +1,21 @@
+{
+ "id": "buddy3d-matte-abs",
+ "schema": 1,
+ "brand": "Buddy3D",
+ "name": "Matte ABS",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Matt BLACK", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594173673205", "source": "ofd"}], "catalog": {"ofd": "buddy3d/ABS/matte_abs/matt_black", "openprinttag": "buddy3d-abs-matt-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/ABS/matte_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/ABS/matte_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-abs-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-abs-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

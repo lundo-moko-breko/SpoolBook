@@ -1,0 +1,30 @@
+{
+ "id": "esun-pla-silk",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "Blue", "hex": "#0544d3", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204195", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208681", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/blue", "openprinttag": "esun-pla-silk-blue"}},
+  {"name": "Copper", "hex": "#c9774b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204287", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208636", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/copper", "openprinttag": "esun-pla-silk-metal-copper"}},
+  {"name": "Cyan", "hex": "#1c74e0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204096", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208735", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/cyan", "openprinttag": "esun-pla-silk-cyan"}},
+  {"name": "Dark Yellow", "hex": "#fea83b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204102", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/dark_yellow", "openprinttag": "esun-pla-silk-dark-yellow"}},
+  {"name": "Green", "hex": "#00f33b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204164", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/green", "openprinttag": "esun-pla-silk-green"}},
+  {"name": "Jacinth", "hex": "#e03f26", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204119", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/jacinth"}},
+  {"name": "Lime", "hex": "#a3e60b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204133", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/lime", "openprinttag": "esun-pla-silk-lime"}},
+  {"name": "Purple", "hex": "#6120ac", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204171", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208766", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/purple", "openprinttag": "esun-pla-silk-purple"}},
+  {"name": "Rainbow", "hex": "#fbe200", "hex_source": "community", "hexes": ["#fbe200", "#d18136", "#adebb3"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk/rainbow"}},
+  {"name": "Red", "hex": "#fc2922", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204188", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208629", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/red", "openprinttag": "esun-pla-silk-red"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572210363", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208759", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204270", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/silver", "openprinttag": "esun-pla-silk-metal-silver"}},
+  {"name": "Violet", "hex": "#e856a2", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204126", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/violet", "openprinttag": "esun-pla-silk-violet"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572210196", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208582", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/white", "openprinttag": "esun-pla-silk-white"}},
+  {"name": "Yellow", "hex": "#efc614", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204140", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/yellow", "openprinttag": "esun-pla-silk-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-dark-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-dark-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Silk/PLA-Silk_TDS_2025.06.19.pdf"}
+ ]
+}

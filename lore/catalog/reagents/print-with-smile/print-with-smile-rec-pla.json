@@ -1,0 +1,31 @@
+{
+ "id": "print-with-smile-rec-pla",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "REC-PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Eco TYRKYS", "hex": "#40e0d0", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-eco-tyrkys"}},
+  {"name": "Hunter GREEN", "hex": "#a1ac21", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-hunter-green"}},
+  {"name": "Just BLACK", "hex": "#321702", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-black"}},
+  {"name": "Just BLUE", "hex": "#0066d9", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-blue"}},
+  {"name": "Just BROWN", "hex": "#be6730", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-brown"}},
+  {"name": "Just GREY", "hex": "#8e8d71", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-grey"}},
+  {"name": "Just PURPLE", "hex": "#8d65c7", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-purple"}},
+  {"name": "Just RED", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-red"}},
+  {"name": "Just WHITE", "hex": "#efefef", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-white"}},
+  {"name": "Just YELLOW", "hex": "#f2de00", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-just-yellow"}},
+  {"name": "Low GREY", "hex": "#c4bcb3", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-low-grey"}},
+  {"name": "May GREEN", "hex": "#5aeb90", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-may-green"}},
+  {"name": "Maya BLUE", "hex": "#82e3ec", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-maya-blue"}},
+  {"name": "Pumkin ORANGE", "hex": "#ffb031", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-rec-pla-pumkin-orange"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-rec-pla-eco-tyrkys.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-rec-pla-eco-tyrkys.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-rec-pla-hunter-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-rec-pla-hunter-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-rec-pla-just-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-rec-pla-just-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

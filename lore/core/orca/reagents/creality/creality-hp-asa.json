@@ -1,0 +1,60 @@
+{
+  "id": "creality-hp-asa",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "HP-ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.9,
+  "fan": {
+    "min": 20,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "HP-ASA @CR-M4 SE-all",
+      "variants": 14,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFPHLnoe",
+      "tuned_for": [
+        "Creality CR-M4 SE",
+        "Creality Ender-3 V3 KE",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-5 S1",
+        "Creality Ender-5 S1 Sonic",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality Sermoon M300"
+      ]
+    }
+  ]
+}

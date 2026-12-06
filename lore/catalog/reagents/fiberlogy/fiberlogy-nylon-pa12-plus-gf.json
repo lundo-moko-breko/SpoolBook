@@ -1,0 +1,25 @@
+{
+ "id": "fiberlogy-nylon-pa12-plus-gf",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Nylon PA12+GF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.13,
+ "drying": {"temp": 80, "hours": 4.0},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Light Green", "hex": "#b3df3a", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560993356", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-nylon-pa12-gf-light-green"}},
+  {"name": "Red", "hex": "#c01616", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560993363", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-nylon-pa12-gf-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

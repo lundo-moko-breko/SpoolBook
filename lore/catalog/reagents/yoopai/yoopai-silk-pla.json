@@ -1,0 +1,20 @@
+{
+ "id": "yoopai-silk-pla",
+ "schema": 1,
+ "brand": "YooPai",
+ "name": "SILK PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [35, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "CANDY RED", "hex": "#ff0000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "yoopai/PLA/silk_pla/candy_red"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yoopai/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yoopai/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

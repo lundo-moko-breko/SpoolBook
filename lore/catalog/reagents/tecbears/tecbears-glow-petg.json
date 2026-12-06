@@ -1,0 +1,25 @@
+{
+ "id": "tecbears-glow-petg",
+ "schema": 1,
+ "brand": "TECBEARS",
+ "name": "Glow PETG",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue", "hex": "#1adafb", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "tecbears/PETG/glow_petg/blue", "spoolmandb": "tecbears_petg_glowblue_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-petg-blue"}},
+  {"name": "White to Glow Blue", "hex": "#1adafb", "hex_source": "community", "hexes": ["#1adafb", "#ffffff"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "tecbears/PETG/glow_petg/white_to_glow_blue", "spoolmandb": "tecbears_petg_glowwhitetoglowblue_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-petg-white-to-glow-blue"}},
+  {"name": "Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "tecbears/PETG/glow_petg/yellow", "spoolmandb": "tecbears_petg_glowyellow_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-petg-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tecbears.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tecbears.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-petg-white-to-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-petg-white-to-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-petg-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-petg-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

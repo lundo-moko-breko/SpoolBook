@@ -1,0 +1,62 @@
+{
+  "id": "bambu-lab-pla-aero",
+  "schema": 1,
+  "brand": "Bambu Lab",
+  "name": "PLA Aero",
+  "family": "PLA",
+  "material": "PLA-AERO",
+  "traits": [
+    "foaming"
+  ],
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 260,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.6,
+  "fan": {
+    "min": 30,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Bambu PLA Aero @System",
+      "variants": 17,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFBSW57R",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sainsmart-pa6-cf",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PA6 CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Nylon+ Carbon Fiber Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "sainsmart/PA6/cf_pa6/nylon_carbon_fiber_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

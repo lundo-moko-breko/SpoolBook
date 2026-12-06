@@ -1,0 +1,51 @@
+{
+  "id": "anycubic-peba-95a",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PEBA 95A",
+  "family": "PEBA",
+  "material": "PEBA",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "density": 1.08,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 60,
+    "cool_plate": 35,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PEBA 95A @Anycubic Kobra 3 Max 0.4 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFUaHEO9",
+      "tuned_for": [
+        "Anycubic Kobra 3 Max",
+        "Anycubic Kobra 3 Max V2"
+      ]
+    }
+  ]
+}

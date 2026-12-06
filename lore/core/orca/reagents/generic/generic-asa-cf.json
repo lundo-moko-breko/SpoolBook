@@ -1,0 +1,54 @@
+{
+  "id": "generic-asa-cf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "ASA-CF",
+  "family": "ASA",
+  "material": "ASA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 105,
+    "cool_plate": 105,
+    "engineering": 105
+  },
+  "max_volumetric_speed": 9,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic ASA-CF @Creality Hi-all",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF53eLVD",
+      "tuned_for": [
+        "Creality Hi",
+        "Creality K2 Plus",
+        "Elegoo Centauri",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2"
+      ]
+    }
+  ]
+}

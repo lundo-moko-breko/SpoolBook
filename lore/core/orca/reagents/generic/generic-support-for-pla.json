@@ -1,0 +1,54 @@
+{
+  "id": "generic-support-for-pla",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "Support for PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "support"
+  ],
+  "diameter": 1.75,
+  "density": 1.28,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 50,
+    "smooth_pei": 50,
+    "cool_plate": 50,
+    "engineering": 50
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic Support for PLA @K2 Plus-all",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFin64Qg",
+      "tuned_for": [
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

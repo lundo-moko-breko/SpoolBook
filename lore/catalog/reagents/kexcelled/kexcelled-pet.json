@@ -1,0 +1,17 @@
+{
+ "id": "kexcelled-pet",
+ "schema": 1,
+ "brand": "Kexcelled",
+ "name": "PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "density": 1.33,
+ "colors": [
+  {"name": "THE K7™ CF10 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "kexcelled-the-k7-pet-cf10-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kexcelled/kexcelled-the-k7-pet-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kexcelled/kexcelled-the-k7-pet-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

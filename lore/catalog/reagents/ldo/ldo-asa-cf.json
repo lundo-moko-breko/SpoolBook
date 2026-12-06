@@ -1,0 +1,22 @@
+{
+ "id": "ldo-asa-cf",
+ "schema": 1,
+ "brand": "LDO",
+ "name": "ASA-CF",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 260, "recommended": 260},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.1,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#2d2926", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "ldo/ASA/asa_cf/black", "spoolmandb": "ldo_asa-cf_black_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ldo/ASA/asa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ldo/ASA/asa_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ldo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ldo.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

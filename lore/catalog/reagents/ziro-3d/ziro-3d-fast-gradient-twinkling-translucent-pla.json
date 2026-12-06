@@ -1,0 +1,29 @@
+{
+ "id": "ziro-3d-fast-gradient-twinkling-translucent-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Fast Gradient Twinkling Translucent PLA",
+ "family": "PLA",
+ "traits": ["glitter", "translucent", "high_speed", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Amber", "hex": "#331c34", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#331c34", "#918358", "#751300"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-amber"}},
+  {"name": "Chromatic Glitter", "hex": "#089a45", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#089a45", "#0079a7", "#800080", "#e31a1f", "#f2b70a"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-chromatic-glitter"}},
+  {"name": "Flower Series - Lavender", "hex": "#ea27c2", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#ea27c2", "#3a00b9", "#c20078", "#b4a3f3"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-lavender"}},
+  {"name": "Flower Series - Rose", "hex": "#ff0000", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#ff0000", "#e400be"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-rose"}},
+  {"name": "Flower Series - Sunflower", "hex": "#ffe900", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#ffe900", "#e60000"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-sunflower"}},
+  {"name": "Flower Series - White Lily", "hex": "#00f12e", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#00f12e", "#f3f6f4", "#f6fb38"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-white-lily"}},
+  {"name": "Galaxy", "hex": "#f600c7", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#f600c7", "#1d1d1d", "#09048e"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-galaxy"}},
+  {"name": "Gemstone Mix", "hex": "#990303", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#990303", "#370033", "#09048e", "#5c8534", "#a5661b"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-gemstone-mix"}},
+  {"name": "Luxury Nightfall", "hex": "#adc463", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#adc463", "#5cadbf", "#8516ac", "#360f23"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-luxury-nightfall"}},
+  {"name": "Nebula", "hex": "#358b49", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#358b49", "#0e21ae", "#6c0030", "#900075"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-nebula"}},
+  {"name": "Starry Sky", "hex": "#c00698", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#c00698", "#3a00b9", "#3f235d"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-twinkling-translucent-pla-starry-sky"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-amber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-amber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-chromatic-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-chromatic-glitter.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-twinkling-translucent-pla-flower-series-lavender.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

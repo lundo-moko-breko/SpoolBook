@@ -1,0 +1,23 @@
+{
+ "id": "colorfabb-stonefill-pla",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "StoneFill PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Light Gray", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/stonefill_pla/light_gray", "openprinttag": "colorfabb-stonefill-light-gray"}, "traits": ["speckle"], "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039152892", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039152885", "source": "openprinttag"}]},
+  {"name": "Moss Green", "hex": "#707126", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/stonefill_pla/moss_green", "openprinttag": "colorfabb-stonefill-moss-green"}, "traits": ["speckle"], "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039153417", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153400", "source": "openprinttag"}]},
+  {"name": "Red Brick", "hex": "#b47d6c", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/stonefill_pla/red_brick", "openprinttag": "colorfabb-stonefill-red-brick"}, "traits": ["speckle"], "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039153349", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039153332", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PLA/stonefill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PLA/stonefill_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-stonefill-light-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-stonefill-light-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-stonefill-moss-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-stonefill-moss-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-stonefill-red-brick.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-stonefill-red-brick.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

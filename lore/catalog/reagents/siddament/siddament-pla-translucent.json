@@ -1,0 +1,23 @@
+{
+ "id": "siddament-pla-translucent",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PLA Translucent",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Green PLA (DARKER", "hex": "#81b36d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-green-pla-darker"}},
+  {"name": "Orange PLA", "hex": "#ff4d06", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-orange-pla"}},
+  {"name": "Purple PLA", "hex": "#694482", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-purple-pla"}},
+  {"name": "Storm Grey PLA", "hex": "#a1a1a0", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-storm-grey-pla"}},
+  {"name": "Yellow PLA", "hex": "#ffff00", "hex_source": "community", "catalog": {"openprinttag": "siddament-translucent-yellow-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-green-pla-darker.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-green-pla-darker.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-orange-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-orange-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-purple-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-purple-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

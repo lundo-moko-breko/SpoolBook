@@ -1,0 +1,23 @@
+{
+ "id": "rosa3d-filaments-rainbow-silk-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Rainbow Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 235, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Fire", "hex": "#ec0000", "hex_source": "community", "hexes": ["#ec0000", "#f8cc00", "#fa8423"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 350, "diameter": 1.75, "gtin": "5907753135506", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133793", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/rainbow_silk_pla/fire", "openprinttag": "rosa3d-filaments-pla-rainbow-silk-fire"}},
+  {"name": "Tropical", "hex": "#e8bd00", "hex_source": "community", "hexes": ["#e8bd00", "#0085ca", "#6c47b2", "#963877", "#ce5d4c"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133786", "source": "ofd"}, {"weight_g": 350, "diameter": 1.75, "gtin": "5907753135513", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/rainbow_silk_pla/tropical", "openprinttag": "rosa3d-filaments-pla-rainbow-silk-tropical"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/rainbow_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/rainbow_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-fire.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-fire.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-tropical.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-tropical.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

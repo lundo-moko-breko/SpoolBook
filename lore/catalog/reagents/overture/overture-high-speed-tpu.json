@@ -1,0 +1,40 @@
+{
+ "id": "overture-high-speed-tpu",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "High Speed TPU",
+ "family": "TPU",
+ "traits": ["high_speed", "95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.19,
+ "drying": {"temp": 70, "hours": 7.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/black", "openprinttag": "overture-tpu-high-speed-black", "spoolmandb": "overture_tpu-95a_highspeedblack_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Clear", "hex": "#f5f5f4", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/clear", "openprinttag": "overture-tpu-high-speed-clear", "spoolmandb": "overture_tpu-95a_highspeedclear_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Grass Green", "hex": "#61c680", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/grass_green", "openprinttag": "overture-tpu-high-speed-grass-green", "spoolmandb": "overture_tpu-95a_highspeedgrassgreen_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Gray", "hex": "#959fa1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/gray", "openprinttag": "overture-tpu-high-speed-gray", "spoolmandb": "overture_tpu-95a_highspeedgray_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Luminous Pink", "hex": "#e65fe2", "hex_source": "community", "hexes": ["#e65fe2", "#eaecf5"], "traits": ["high_speed", "multicolor"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/luminous_pink"}},
+  {"name": "Neon Magenta", "hex": "#fd3db5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/neon_magenta", "openprinttag": "overture-tpu-high-speed-neon-magenta"}},
+  {"name": "Neon Yellow", "hex": "#e2ff4d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/neon_yellow", "openprinttag": "overture-tpu-high-speed-neon-yellow"}},
+  {"name": "Orange", "hex": "#ff8b47", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/orange", "openprinttag": "overture-tpu-high-speed-orange", "spoolmandb": "overture_tpu-95a_highspeedorange_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Pastel Rose", "hex": "#cd9f8b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/pastel_rose", "openprinttag": "overture-tpu-high-speed-pastel-rose"}},
+  {"name": "Pink", "hex": "#f092b3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/pink", "openprinttag": "overture-tpu-high-speed-pink", "spoolmandb": "overture_tpu-95a_highspeedpink_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Translucent Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/translucent_blue", "openprinttag": "overture-tpu-high-speed-translucent-blue", "spoolmandb": "overture_tpu-95a_highspeedtranslucentblue_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Translucent Green", "hex": "#089a45", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/translucent_green", "openprinttag": "overture-tpu-high-speed-translucent-green"}},
+  {"name": "Translucent Orange", "hex": "#e0493e", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/translucent_orange", "openprinttag": "overture-tpu-high-speed-translucent-orange"}},
+  {"name": "Translucent Purple", "hex": "#583061", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/translucent_purple", "openprinttag": "overture-tpu-high-speed-translucent-purple"}},
+  {"name": "Translucent Red", "hex": "#c00000", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/translucent_red", "openprinttag": "overture-tpu-high-speed-translucent-red", "spoolmandb": "overture_tpu-95a_highspeedtranslucentred_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "overture/TPU/high_speed_tpu/white", "openprinttag": "overture-tpu-high-speed-white", "spoolmandb": "overture_tpu-95a_highspeedwhite_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 174, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/TPU/high_speed_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/TPU/high_speed_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "overture.json · High Speed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/overture.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE__HIGH_SPEED_TPU_TDS_EN_V5.1_112e83e3-da49-495b-bd52-96b491f2fc64.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,15 @@
+{
+ "id": "dremel-petg",
+ "schema": 1,
+ "brand": "Dremel",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

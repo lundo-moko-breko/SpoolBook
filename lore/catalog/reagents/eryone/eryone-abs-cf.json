@@ -1,0 +1,14 @@
+{
+ "id": "eryone-abs-cf",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "ABS-CF",
+ "family": "ABS",
+ "colors": [
+  {"name": "Black", "hex": "#131313", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/ABS/abs_cf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ABS/abs_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ABS/abs_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-ABS_CF-TDS.pdf?v=1747275649"}
+ ]
+}

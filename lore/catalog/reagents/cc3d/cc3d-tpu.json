@@ -1,0 +1,16 @@
+{
+ "id": "cc3d-tpu",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "White 72D", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "cc3d-tpu-white-72d"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-tpu-white-72d.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-tpu-white-72d.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

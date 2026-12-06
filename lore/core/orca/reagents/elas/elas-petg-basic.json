@@ -1,0 +1,45 @@
+{
+  "id": "elas-petg-basic",
+  "schema": 1,
+  "brand": "Elas",
+  "name": "PETG Basic",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 13,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 20,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elas PETG Basic @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFXTPuqV"
+    }
+  ]
+}

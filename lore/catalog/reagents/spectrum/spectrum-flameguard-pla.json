@@ -1,0 +1,29 @@
+{
+ "id": "spectrum-flameguard-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "FlameGuard PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Industrial Grey", "hex": "#2f3237", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405498", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/industrial_grey", "openprinttag": "spectrum-flameguard-pla-industrial-grey"}, "traits": ["silk"]},
+  {"name": "Light Grey", "hex": "#d3d3d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405504", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/light_grey", "openprinttag": "spectrum-flameguard-pla-light-grey"}},
+  {"name": "Midnight Black", "hex": "#1c1e21", "hex_source": "community", "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "5905991405450", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405474", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/midnight_black"}},
+  {"name": "Performance Blue", "hex": "#5574b2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405511", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/performance_blue", "openprinttag": "spectrum-flameguard-pla-performance-blue"}},
+  {"name": "Polar White", "hex": "#f2f2f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405481", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5905991405467", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/polar_white", "openprinttag": "spectrum-flameguard-pla-polar-white"}},
+  {"name": "Technical Red", "hex": "#fc474b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991405528", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/flameguard_pla/technical_red", "openprinttag": "spectrum-flameguard-pla-technical-red"}},
+  {"name": "Deep Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "spectrum-flameguard-pla-deep-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/flameguard_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/flameguard_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-pla-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-pla-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-pla-industrial-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-pla-industrial-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-flameguard-pla-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-flameguard-pla-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_tds_spectrum_flameguard_pla.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_msds_spectrum_flameguard_pla.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

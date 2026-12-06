@@ -1,0 +1,31 @@
+{
+ "id": "polymaker-panchroma-gradient-matte-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma Gradient Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.37,
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Cappuccino", "hex": "#a59181", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716075", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/cappuccino", "openprinttag": "polymaker-panchroma-gradient-matte-pla-cappuccino"}, "hexes": ["#9f563e", "#cca897", "#c6ad74"]},
+  {"name": "Fall", "hex": "#e58363", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/fall", "openprinttag": "polymaker-panchroma-gradient-matte-pla-fall"}, "hexes": ["#f00c00", "#f4ac23"]},
+  {"name": "Matte Lavender Fizz", "hex": "#f4d1ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/matte_lavender_fizz"}},
+  {"name": "Pastel Rainbow", "hex": "#a7b5c6", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/pastel_rainbow", "openprinttag": "polymaker-panchroma-gradient-matte-pla-pastel-rainbow"}, "hexes": ["#bba0da", "#ce92ce", "#fef49c", "#f2b67a", "#95c5d3"]},
+  {"name": "Spring", "hex": "#e391a6", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/spring", "openprinttag": "polymaker-panchroma-gradient-matte-pla-spring"}, "hexes": ["#ff5786", "#e6b0a2", "#ee8881"]},
+  {"name": "Summer", "hex": "#7cd268", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/summer", "openprinttag": "polymaker-panchroma-gradient-matte-pla-summer"}, "hexes": ["#9aee6c", "#60ab61"]},
+  {"name": "Winter", "hex": "#88b1d9", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/winter", "openprinttag": "polymaker-panchroma-gradient-matte-pla-winter"}, "hexes": ["#9ef9ff", "#d3c6ff"]},
+  {"name": "Wood", "hex": "#d6c7be", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716006", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_matte_pla/wood", "openprinttag": "polymaker-panchroma-gradient-matte-pla-wood"}, "hexes": ["#875117", "#b38f6e"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/gradient_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/gradient_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-matte-pla-cappuccino.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-matte-pla-cappuccino.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-matte-pla-fall.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-matte-pla-fall.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-matte-pla-pastel-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-matte-pla-pastel-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

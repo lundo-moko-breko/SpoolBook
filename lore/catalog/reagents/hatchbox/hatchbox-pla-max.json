@@ -1,0 +1,29 @@
+{
+ "id": "hatchbox-pla-max",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA Max",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "density": 1.25,
+ "colors": [
+  {"name": "Dark Blue", "hex": "#313b51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314044603", "spool_weight_g": 282, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/max/dark_blue", "openprinttag": "hatchbox-dark-blue-pla-max"}},
+  {"name": "Green", "hex": "#007b39", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314044528", "spool_weight_g": 282, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/max/green"}},
+  {"name": "Mustard", "hex": "#c9a460", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314044658", "spool_weight_g": 282, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/max/mustard", "openprinttag": "hatchbox-mustard-pla-max"}},
+  {"name": "Dark Raspberry", "hex": "#b13566", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-dark-raspberry-pla-max"}},
+  {"name": "Flesh", "hex": "#ba8960", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-flesh-pla-max"}},
+  {"name": "Laker Gold", "hex": "#f6c500", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-laker-gold-pla-max"}},
+  {"name": "Mint Green", "hex": "#adebb3", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-mint-green-pla-max"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-orange-pla-max"}},
+  {"name": "Pink", "hex": "#f54053", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-pink-pla-max"}},
+  {"name": "Sea Breeze", "hex": "#a4d3c7", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-sea-breeze-pla-max"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/max", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/max", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-dark-blue-pla-max.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-dark-blue-pla-max.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-dark-raspberry-pla-max.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-dark-raspberry-pla-max.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-flesh-pla-max.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-flesh-pla-max.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

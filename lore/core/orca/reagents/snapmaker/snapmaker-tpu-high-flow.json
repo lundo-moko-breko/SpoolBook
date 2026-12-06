@@ -1,0 +1,44 @@
+{
+  "id": "snapmaker-tpu-high-flow",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "TPU High-Flow",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "smooth_pei": 40
+  },
+  "max_volumetric_speed": 7.6,
+  "flow_ratio": 0.983,
+  "fan": {
+    "min": 70,
+    "max": 70,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker TPU High-Flow @U1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFgyPlwU",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

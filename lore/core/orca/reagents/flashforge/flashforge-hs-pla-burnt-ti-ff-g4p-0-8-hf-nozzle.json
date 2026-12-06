@@ -1,0 +1,50 @@
+{
+  "id": "flashforge-hs-pla-burnt-ti-ff-g4p-0-8-hf-nozzle",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "HS PLA Burnt Ti@FF G4P 0.8 HF nozzle",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 200,
+    "first_layer": 205
+  },
+  "bed_temp": {
+    "textured_pei": 50,
+    "smooth_pei": 50,
+    "cool_plate": 40,
+    "engineering": 50
+  },
+  "max_volumetric_speed": 28,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge HS PLA Burnt Ti@FF G4P 0.8 HF nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF8O09RG",
+      "tuned_for": [
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "id": "plast-spaw-pla-plus",
+ "schema": 1,
+ "brand": "Plast Spaw",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "plast_spaw/PLA/pla_white/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "plast_spaw/PLA/pla_white", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/plast_spaw/PLA/pla_white", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

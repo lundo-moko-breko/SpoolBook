@@ -1,0 +1,25 @@
+{
+ "id": "formfutura-easyfil-pla-glow-in-the-dark",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "EasyFil PLA - Glow in the Dark",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Green", "hex": "#00c26b", "hex_source": "community", "traits": ["abrasive", "glow"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "spool_weight_g": 625, "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/easyfil_pla_glow_in_the_dark/easyfil_glow_in_the_dark"}},
+  {"name": "EasyFil PLA – Glow in the Dark", "hex": "#00c26b", "hex_source": "community", "traits": ["abrasive", "glow"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "spool_weight_g": 625, "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/glow_pla/easyfil_glow_in_the_dark"}},
+  {"name": "Dark", "hex": "#00c26b", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#00c26b", "#e5f1ea"], "packages": [{"weight_g": 2300, "diameter": 1.75, "gtin": "8719956557934", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8718924471005", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-easyfil-pla-glow-in-the-dark"}},
+  {"name": "Yellow", "hex": "#e4ff33", "hex_source": "community", "catalog": {"openprinttag": "formfutura-easyfil-pla-luminous-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/easyfil_pla_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/easyfil_pla_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-easyfil-pla-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-easyfil-pla-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-easyfil-pla-luminous-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-easyfil-pla-luminous-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

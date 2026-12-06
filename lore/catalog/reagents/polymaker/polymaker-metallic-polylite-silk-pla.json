@@ -1,0 +1,20 @@
+{
+ "id": "polymaker-metallic-polylite-silk-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Metallic Polylite Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Magenta", "hex": "#771b6b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_silk_pla/magenta"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_silk_pla/silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/metallic_polylite_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/metallic_polylite_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

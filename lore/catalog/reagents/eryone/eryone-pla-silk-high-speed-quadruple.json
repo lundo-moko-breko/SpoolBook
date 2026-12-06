@@ -1,0 +1,30 @@
+{
+ "id": "eryone-pla-silk-high-speed-quadruple",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Silk High-Speed Quadruple",
+ "family": "PLA",
+ "traits": ["silk", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.32,
+ "colors": [
+  {"name": "Aurora Dream", "hex": "#344161", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/aurora_dream"}},
+  {"name": "Cold Flame Night Attack", "hex": "#9b5082", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/cold_flame_night_attack"}},
+  {"name": "Dark Green & Midnight Blue & Black", "hex": "#162252", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/dark_green_midnight_blue_black"}},
+  {"name": "Electric Night", "hex": "#9a4942", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/electric_night"}},
+  {"name": "Emerald Athens", "hex": "#8c6081", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/emerald_athens"}},
+  {"name": "Gorgeous Harmony (Black & Gold & Red & Green)", "hex": "#96859b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/gorgeous_harmony_black_gold_red_green"}},
+  {"name": "Gorgeous Quartet (Red & Yellow & Blue & Green)", "hex": "#563d2c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/gorgeous_quartet_red_yellow_blue_green"}},
+  {"name": "Metallic Frenzy", "hex": "#8e899d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/metallic_frenzy"}},
+  {"name": "Pond of the Underworld", "hex": "#b1e4de", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/pond_of_the_underworld"}},
+  {"name": "Royal Essence", "hex": "#3a6663", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/royal_essence"}},
+  {"name": "Twilight Glow (Black & Red & Dark Purple & Gold)", "hex": "#9e3e33", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/twilight_glow_black_red_dark_purple_gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_quadruple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_quadruple", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Silk_PLA-TDS.pdf?v=1747277768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

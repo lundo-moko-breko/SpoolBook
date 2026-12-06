@@ -1,0 +1,35 @@
+{
+  "id": "esun-etwinkling",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "eTwinkling",
+  "family": "PLA",
+  "diameter": 1.75,
+  "density": 1.41,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "notes": "Maker lists up to 100 mm/s. Fan: 100%. eSUN recommends 210 °C, 40-100 mm/s. Glitter PLA; rigid, avoid sharp bends while feeding.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://www.esun3d.com/etwinkling-product",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

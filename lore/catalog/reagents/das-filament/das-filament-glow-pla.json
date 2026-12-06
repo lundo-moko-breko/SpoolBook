@@ -1,0 +1,19 @@
+{
+ "id": "das-filament-glow-pla",
+ "schema": 1,
+ "brand": "Das Filament",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Glow-Grün V2", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#dfdfd3"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "das_filament/PLA/glow_pla/grn_v2"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

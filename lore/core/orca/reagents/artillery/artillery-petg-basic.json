@@ -1,0 +1,46 @@
+{
+  "id": "artillery-petg-basic",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PETG Basic",
+  "family": "PETG",
+  "material": "PETG Basic",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70
+  },
+  "max_volumetric_speed": 1,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PETG Basic @Artillery M1 Pro 0.2 nozzle",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF8wE5l7",
+      "tuned_for": [
+        "Artillery M1 Pro"
+      ]
+    }
+  ]
+}

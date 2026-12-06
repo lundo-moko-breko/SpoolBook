@@ -1,0 +1,37 @@
+{
+ "id": "smart-materials-3d-tpu",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "FLEX 77A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_77a_ivory_white"}},
+  {"name": "FLEX 77A True black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_77a_true_black"}},
+  {"name": "FLEX 85A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_85a_ivory_white"}},
+  {"name": "FLEX 85A True black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_85a_true_black"}},
+  {"name": "FLEX 93A Caribbean", "hex": "#91c500", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_caribbean"}},
+  {"name": "FLEX 93A GLITTER", "hex": "#006272", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_glitter"}},
+  {"name": "FLEX 93A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_ivory_white"}},
+  {"name": "FLEX 93A Medium skin", "hex": "#fec8a4", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_medium_skin"}},
+  {"name": "FLEX 93A Orinoco", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_orinoco"}},
+  {"name": "FLEX 93A Pale skin", "hex": "#f0ddc2", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_pale_skin"}},
+  {"name": "FLEX 93A Ruby", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_ruby"}},
+  {"name": "FLEX 93A Sapphire", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_sapphire"}},
+  {"name": "FLEX 93A Tan skin", "hex": "#b58971", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_tan_skin"}},
+  {"name": "FLEX 93A True black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_true_black"}},
+  {"name": "FLEX 93A Wisteria", "hex": "#7659b5", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_93a_wisteria"}},
+  {"name": "FLEX 98A Ivory White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_98a_ivory_white"}},
+  {"name": "FLEX 98A True black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/flex_98a_true_black"}},
+  {"name": "Fp White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/fp_white"}},
+  {"name": "Hardness", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/hardness"}},
+  {"name": "INNOVATEFIL® HARDNESS+ Natural", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/TPU/tpu/hardness_natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

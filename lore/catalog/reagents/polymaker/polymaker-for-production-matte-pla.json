@@ -1,0 +1,22 @@
+{
+ "id": "polymaker-for-production-matte-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "For Production Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.31,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "6938936700043", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/for_production_matte_pla/black", "openprinttag": "polymaker-matte-pla-for-production-black"}},
+  {"name": "White", "hex": "#f5f5f4", "hex_source": "community", "td": 4.1, "traits": ["matte"], "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "6938936713739", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/for_production_matte_pla/white", "openprinttag": "polymaker-matte-pla-for-production-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/for_production_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/for_production_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-matte-pla-for-production-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-matte-pla-for-production-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-matte-pla-for-production-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-matte-pla-for-production-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

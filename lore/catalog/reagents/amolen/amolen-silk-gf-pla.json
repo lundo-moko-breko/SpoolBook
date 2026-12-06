@@ -1,0 +1,20 @@
+{
+ "id": "amolen-silk-gf-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Silk GF PLA",
+ "family": "PLA",
+ "traits": ["silk", "gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.28,
+ "abrasive": true,
+ "colors": [
+  {"name": "Rainbow Kingfisher Blue Yellow Purple", "hex": "#ad69b2", "hex_source": "community", "hexes": ["#ad69b2", "#95b6de", "#f5ec97", "#d2afb5"], "traits": ["abrasive", "gf", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/silk_gf_pla/rainbow_kingfisher_blue_yellow_purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/silk_gf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/silk_gf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

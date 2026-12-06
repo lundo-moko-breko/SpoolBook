@@ -1,0 +1,60 @@
+{
+  "id": "sunlu-petg-cf",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PETG-CF",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 250,
+    "recommended": 245
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      70,
+      80
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        240,
+        250
+      ],
+      "speed": [
+        50,
+        150
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 70.0
+  },
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black"
+    }
+  ],
+  "notes": "Maker lists up to 150 mm/s. Maker pairs temperature with speed: 240-250 °C at 50-150 mm/s. 10% carbon fiber.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/petg-cfpetg-carbon-fiber-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

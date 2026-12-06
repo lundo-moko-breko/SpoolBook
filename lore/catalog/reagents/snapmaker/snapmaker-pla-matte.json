@@ -1,0 +1,36 @@
+{
+ "id": "snapmaker-pla-matte",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "colors": [
+  {"name": "Ash Grey", "hex": "#485155", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/ash_grey", "spoolmandb": "snapmaker_pla_matteashgrey_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Butter Cream", "hex": "#fee5a5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/butter_cream", "spoolmandb": "snapmaker_pla_mattebuttercream_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Carbon Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/carbon_black", "spoolmandb": "snapmaker_pla_mattecarbonblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Celestial Blue", "hex": "#8bd5ee", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/celestial_blue", "spoolmandb": "snapmaker_pla_mattecelestialblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Engine Red", "hex": "#de1619", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/engine_red", "spoolmandb": "snapmaker_pla_matteenginered_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Ivory White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/ivory_white", "spoolmandb": "snapmaker_pla_matteivorywhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Latte Brown", "hex": "#d3b7a7", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/latte_brown", "spoolmandb": "snapmaker_pla_mattelattebrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Lava Orange", "hex": "#f78e0e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/lava_orange", "spoolmandb": "snapmaker_pla_mattelavaorange_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Lavender Purple", "hex": "#ae96d4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/lavender_purple", "spoolmandb": "snapmaker_pla_mattelavenderpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Lime Green", "hex": "#d4e458", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/lime_green", "spoolmandb": "snapmaker_pla_mattelimegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Marine Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/marine_blue", "spoolmandb": "snapmaker_pla_mattemarineblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Mocha Brown", "hex": "#775c50", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/mocha_brown", "spoolmandb": "snapmaker_pla_mattemochabrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Moss Mist", "hex": "#bec9a5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/moss_mist", "spoolmandb": "snapmaker_pla_mattemossmist_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Olive Green", "hex": "#68724d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/olive_green", "spoolmandb": "snapmaker_pla_matteolivegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Periwinkle", "hex": "#adb4e6", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/periwinkle", "spoolmandb": "snapmaker_pla_matteperiwinkle_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Pine Green", "hex": "#519f61", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/pine_green", "spoolmandb": "snapmaker_pla_mattepinegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sakura Pink", "hex": "#f3d6e5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/sakura_pink", "spoolmandb": "snapmaker_pla_mattesakurapink_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sky Blue", "hex": "#56b7e6", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/sky_blue", "spoolmandb": "snapmaker_pla_matteskyblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Steel Blue", "hex": "#2e4462", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/steel_blue", "spoolmandb": "snapmaker_pla_mattesteelblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sunburst Yellow", "hex": "#f0be02", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/sunburst_yellow", "spoolmandb": "snapmaker_pla_mattesunburstyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Terracotta Red", "hex": "#d84b2e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/terracotta_red", "spoolmandb": "snapmaker_pla_matteterracottared_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Violet Purple", "hex": "#6600cc", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/violet_purple", "spoolmandb": "snapmaker_pla_mattevioletpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Watermelon Red", "hex": "#fc6371", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/watermelon_red", "spoolmandb": "snapmaker_pla_mattewatermelonred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

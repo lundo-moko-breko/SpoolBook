@@ -1,0 +1,61 @@
+{
+  "id": "generic-pla-bignozzle",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PLA BigNozzle",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 260,
+    "recommended": 235,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Ratrig",
+      "preset": "Generic PLA BigNozzle @RatRig",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFqFRiLb",
+      "tuned_for": [
+        "RatRig V-Cast",
+        "RatRig V-Core 3 200",
+        "RatRig V-Core 3 300",
+        "RatRig V-Core 3 400",
+        "RatRig V-Core 3 500",
+        "RatRig V-Core 4 300",
+        "RatRig V-Core 4 400",
+        "RatRig V-Core 4 500",
+        "RatRig V-Core 4 HYBRID 300",
+        "RatRig V-Core 4 HYBRID 400",
+        "RatRig V-Core 4 HYBRID 500",
+        "RatRig V-Core 4 IDEX 300",
+        "RatRig V-Core 4 IDEX 400",
+        "RatRig V-Core 4 IDEX 500",
+        "RatRig V-Minion"
+      ]
+    }
+  ]
+}

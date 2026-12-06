@@ -1,0 +1,21 @@
+{
+ "id": "smart-materials-3d-glow-pla",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "GLOW", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#f0ebe5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "smart_materials_3d/PLA/glow_pla/glow"}},
+  {"name": "Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#39b9db", "#f0ebe5"], "catalog": {"openprinttag": "smart-materials-3d-pla-glow-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

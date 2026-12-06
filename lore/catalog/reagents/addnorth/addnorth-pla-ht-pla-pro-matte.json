@@ -1,0 +1,18 @@
+{
+ "id": "addnorth-pla-ht-pla-pro-matte",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PLA HT-PLA PRO Matte",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 2300, "spool_weight_g": 600, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PLA/ht_pla_pro_matte/black", "spoolmandb": "add:north_pla_htpromatte-black_750_175_p", "openprinttag": "addnorth-ht-pla-pro-matte-black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 2300, "diameter": 1.75, "spool_weight_g": 600, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PLA/ht_pla_pro_matte/white", "spoolmandb": "add:north_pla_htpromatte-white_750_175_p", "openprinttag": "addnorth-ht-pla-pro-matte-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/ht_pla_pro_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/ht_pla_pro_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · HT Pro Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-ht-pla-pro-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-ht-pla-pro-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-ht-pla-pro-matte-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-ht-pla-pro-matte-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/TDS_htplapromatte_-qP4pe.pdf"}
+ ]
+}

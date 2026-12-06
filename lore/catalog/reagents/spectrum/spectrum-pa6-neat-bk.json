@@ -1,0 +1,25 @@
+{
+ "id": "spectrum-pa6-neat-bk",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PA6 Neat BK",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.25,
+ "fan": {"min": 0, "max": 10},
+ "drying": {"temp": 80, "hours": 12},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#403f3b", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5903175653697", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA6/pa6_neat_bk/black", "openprinttag": "spectrum-pa6-neat-bk"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_neat_bk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_neat_bk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-neat-bk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-neat-bk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pa6_neat_bk.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pa6_neat_bk.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

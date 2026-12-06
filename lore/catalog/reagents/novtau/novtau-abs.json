@@ -1,0 +1,35 @@
+{
+ "id": "novtau-abs",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.04,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 90},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Azure", "hex": "#1b3596", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/ABS/abs/azure"}, "discontinued": true},
+  {"name": "Black", "hex": "#313130", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/black", "spoolmandb": "novtau_abs_black_1000_175_p"}},
+  {"name": "Blue", "hex": "#1b3595", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/blue", "spoolmandb": "novtau_abs_blue_1000_175_p"}},
+  {"name": "Bronze", "hex": "#706747", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/bronze", "spoolmandb": "novtau_abs_bronze_1000_175_p"}},
+  {"name": "Brown", "hex": "#5d2f2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/brown", "spoolmandb": "novtau_abs_brown_1000_175_p"}},
+  {"name": "Gold", "hex": "#ca872e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/gold", "spoolmandb": "novtau_abs_gold_1000_175_p"}},
+  {"name": "Gray", "hex": "#999c9b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/gray", "spoolmandb": "novtau_abs_gray_1000_175_p"}},
+  {"name": "Green", "hex": "#067940", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/green", "spoolmandb": "novtau_abs_green_1000_175_p"}},
+  {"name": "Natural", "hex": "#c8bca1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/natural", "spoolmandb": "novtau_abs_natural_1000_175_p"}},
+  {"name": "Pale Blue", "hex": "#6cc1b3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/pale_blue", "spoolmandb": "novtau_abs_paleblue_1000_175_p"}},
+  {"name": "Red", "hex": "#d91527", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/red", "spoolmandb": "novtau_abs_red_1000_175_p"}},
+  {"name": "Skin Tone", "hex": "#dcb289", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/skin_tone", "spoolmandb": "novtau_abs_skintone_1000_175_p"}},
+  {"name": "Sky Blue", "hex": "#24a7d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/sky_blue", "spoolmandb": "novtau_abs_skyblue_1000_175_p"}},
+  {"name": "Tangerine Yellow", "hex": "#e8b20b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/tangerine_yellow", "spoolmandb": "novtau_abs_tangerineyellow_1000_175_p"}},
+  {"name": "White", "hex": "#e3e1d5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/white", "spoolmandb": "novtau_abs_white_1000_175_p"}},
+  {"name": "Wood Tone", "hex": "#ae9170", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ABS/abs/wood_tone", "spoolmandb": "novtau_abs_woodtone_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

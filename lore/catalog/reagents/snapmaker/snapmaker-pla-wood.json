@@ -1,0 +1,21 @@
+{
+ "id": "snapmaker-pla-wood",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Maple", "hex": "#f2c6a2", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/maple", "spoolmandb": "snapmaker_pla_woodmaple_750_175_n"}, "packages": [{"weight_g": 750, "spool_weight_g": 154, "source": "spoolmandb"}, {"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Oak", "hex": "#c0a086", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/oak", "spoolmandb": "snapmaker_pla_woodoak_750_175_n"}, "packages": [{"weight_g": 750, "spool_weight_g": 154, "source": "spoolmandb"}, {"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Rosewood", "hex": "#ae7575", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/rosewood", "spoolmandb": "snapmaker_pla_woodrosewood_750_175_n"}, "packages": [{"weight_g": 750, "spool_weight_g": 154, "source": "spoolmandb"}, {"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Walnut", "hex": "#775c50", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/walnut", "spoolmandb": "snapmaker_pla_woodwalnut_750_175_n"}, "packages": [{"weight_g": 750, "spool_weight_g": 154, "source": "spoolmandb"}, {"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Wood", "hex": "#ba8c63", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/wood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Wood {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Wood (RFID) {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Wood+PLA+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "addnorth-pla-premium-silk",
+  "schema": 1,
+  "brand": "addnorth",
+  "name": "PLA Premium Silk",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 235,
+    "max": 255,
+    "recommended": 250,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 60,
+    "cool_plate": 55,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 70,
+    "max": 90,
+    "overhang": 80
+  },
+  "drying": {
+    "temp": 45,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "addnorth PLA Premium Silk",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFOQCfVa",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D"
+      ]
+    }
+  ]
+}

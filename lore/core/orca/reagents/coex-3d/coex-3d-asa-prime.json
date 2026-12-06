@@ -1,0 +1,49 @@
+{
+  "id": "coex-3d-asa-prime",
+  "schema": 1,
+  "brand": "COEX 3D",
+  "name": "ASA PRIME",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.07,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 265,
+    "first_layer": 265
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 0,
+    "max": 30,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "COEX ASA PRIME @System",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFtpXCCv",
+      "tuned_for": [
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

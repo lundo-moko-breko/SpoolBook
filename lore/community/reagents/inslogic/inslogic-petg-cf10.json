@@ -1,0 +1,49 @@
+{
+  "id": "inslogic-petg-cf10",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PETG-CF10",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 215,
+    "max": 245,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 80,
+    "range": [
+      70,
+      90
+    ]
+  },
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    },
+    {
+      "name": "Grey",
+      "hex": "#494d53"
+    }
+  ],
+  "notes": "10% carbon fiber: hardened nozzle, 0.6 mm recommended. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/petg-cf10-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

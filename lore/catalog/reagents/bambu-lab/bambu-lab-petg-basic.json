@@ -1,0 +1,32 @@
+{
+ "id": "bambu-lab-petg-basic",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PETG Basic",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509888", "spool_weight_g": 250, "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509710", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/black", "openprinttag": "bambulab-petg-basic-black"}},
+  {"name": "Dark Beige", "hex": "#dbc8b6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/dark_beige", "openprinttag": "bambulab-petg-basic-dark-beige"}},
+  {"name": "Dark Brown", "hex": "#502c1e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510044", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510181", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/dark_brown", "openprinttag": "bambulab-petg-basic-dark-brown"}},
+  {"name": "Gray", "hex": "#7f7e83", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509734", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509901", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/gray", "openprinttag": "bambulab-petg-basic-gray"}},
+  {"name": "Green", "hex": "#009639", "hex_source": "community", "catalog": {"ofd": "bambu_lab/PETG/petg_basic/green", "openprinttag": "bambulab-petg-basic-green"}},
+  {"name": "Lime Green", "hex": "#62af41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032847", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/lime_green"}, "discontinued": true},
+  {"name": "Misty Blue", "hex": "#688197", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/misty_blue", "openprinttag": "bambulab-petg-basic-misty-blue"}},
+  {"name": "Navy Blue", "hex": "#0086d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/navy_blue", "openprinttag": "bambulab-petg-basic-navy-blue"}},
+  {"name": "Orange", "hex": "#ff671f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/orange", "openprinttag": "bambulab-petg-basic-orange"}},
+  {"name": "Pine Green", "hex": "#034638", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/pine_green", "openprinttag": "bambulab-petg-basic-pine-green"}},
+  {"name": "Purple", "hex": "#990e95", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032830", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/purple"}, "discontinued": true},
+  {"name": "Red", "hex": "#d6001c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509741", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510143", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/red", "openprinttag": "bambulab-petg-basic-red"}},
+  {"name": "Reflex Blue", "hex": "#001489", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509765", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510167", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/reflex_blue", "openprinttag": "bambulab-petg-basic-reflex-blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509727", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509895", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/white", "openprinttag": "bambulab-petg-basic-white"}},
+  {"name": "Yellow", "hex": "#fce300", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509758", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510150", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/yellow", "openprinttag": "bambulab-petg-basic-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/s1/default/cb94589bf7994fdcbfa833badefae9cd/Bambu_PETG_Basic_Technical_Data_Sheet.pdf"}
+ ]
+}

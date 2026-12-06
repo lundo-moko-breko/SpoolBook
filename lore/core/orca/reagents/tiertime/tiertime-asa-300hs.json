@@ -1,0 +1,47 @@
+{
+  "id": "tiertime-asa-300hs",
+  "schema": 1,
+  "brand": "Tiertime",
+  "name": "ASA@300HS",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.05,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 25,
+    "max": 35,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Tiertime",
+      "preset": "Tiertime ASA@300HS",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFdrYBmI",
+      "tuned_for": [
+        "Tiertime UP300 HS",
+        "Tiertime UP600 HS"
+      ]
+    }
+  ]
+}

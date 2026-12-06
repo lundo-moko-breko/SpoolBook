@@ -1,0 +1,24 @@
+{
+ "id": "tectonic-3d-pa11-cf",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PA11 CF",
+ "family": "PA",
+ "material": "PA11",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.12,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "KRATIR CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tectonic_3d/PA11/cf_pa11/kratir_cf_black", "spoolmandb": "tectonic3d_pa11-cf_kratircfblack_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PA11/cf_pa11", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PA11/cf_pa11", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Tectonic 3D data sheet", "url": "https://cdn.prod.website-files.com/68a2e0ec473c03217f7e1bb9/6968e61997d491d567c8fdcf_KRATIR%20PA11%20CF%20(02-2025).pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

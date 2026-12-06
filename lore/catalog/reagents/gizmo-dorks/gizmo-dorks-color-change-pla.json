@@ -1,0 +1,28 @@
+{
+ "id": "gizmo-dorks-color-change-pla",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Color Change PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue to White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#0378d0"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/PLA/color_change_pla/blue_to_white"}},
+  {"name": "Green to Yellow", "hex": "#fbe200", "hex_source": "community", "hexes": ["#fbe200", "#91c500"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/PLA/color_change_pla/green_to_yellow"}},
+  {"name": "Grey to White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#9fa4a8"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/PLA/color_change_pla/grey_to_white"}},
+  {"name": "Purple to Pink", "hex": "#6c47b2", "hex_source": "community", "hexes": ["#6c47b2", "#c80181"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/PLA/color_change_pla/purple_to_pink"}},
+  {"name": "Blue to White (Heat Activated", "hex": "#ffffff", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#ffffff", "#0378d0"], "catalog": {"openprinttag": "gizmo-dorks-pla-color-change-blue-to-white-heat-activated"}},
+  {"name": "Green to Yellow (Heat Activated", "hex": "#fbe200", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#fbe200", "#91c500"], "catalog": {"openprinttag": "gizmo-dorks-pla-color-change-green-to-yellow-heat-activated"}},
+  {"name": "Grey to White (Heat Activated", "hex": "#ffffff", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#ffffff", "#9fa4a8"], "catalog": {"openprinttag": "gizmo-dorks-pla-color-change-grey-to-white-heat-activated"}},
+  {"name": "Purple to Pink (Heat Activated", "hex": "#6c47b2", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#6c47b2", "#c80181"], "catalog": {"openprinttag": "gizmo-dorks-pla-color-change-purple-to-pink-heat-activated"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PLA/color_change_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PLA/color_change_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-color-change-blue-to-white-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-color-change-blue-to-white-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-color-change-green-to-yellow-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-color-change-green-to-yellow-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-color-change-grey-to-white-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-color-change-grey-to-white-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

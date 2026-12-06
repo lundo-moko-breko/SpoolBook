@@ -1,0 +1,43 @@
+{
+  "id": "fill3d-ppcf",
+  "schema": 1,
+  "brand": "FILL3D",
+  "name": "PPCF",
+  "family": "PP",
+  "material": "PP",
+  "diameter": 1.75,
+  "density": 0.97,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 300,
+    "first_layer": 295
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 80,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 17,
+  "flow_ratio": 1.015,
+  "fan": {
+    "min": 0,
+    "max": 80,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "FILL3D PPCF @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFg8hMzT"
+    }
+  ]
+}

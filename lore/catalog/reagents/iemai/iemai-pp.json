@@ -1,0 +1,18 @@
+{
+ "id": "iemai-pp",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 65, "range": [50, 80]},
+ "density": 0.9,
+ "colors": [
+  {"name": "Natural", "hex": "#f5e6c8", "hex_source": "community", "catalog": {"ofd": "iemai/PP/pp/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PP/pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PP/pp", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

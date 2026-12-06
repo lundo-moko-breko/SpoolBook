@@ -1,0 +1,56 @@
+{
+  "id": "snapmaker-dual-pa-cf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Dual PA-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf",
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 260,
+    "recommended": 250,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "smooth_pei": 100
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 15,
+    "max": 50,
+    "overhang": 50
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Dual PA-CF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRooa0F",
+      "tuned_for": [
+        "Snapmaker A250 Dual",
+        "Snapmaker A250 Dual BKit",
+        "Snapmaker A250 Dual QS+B Kit",
+        "Snapmaker A250 Dual QSKit",
+        "Snapmaker A350 Dual",
+        "Snapmaker A350 Dual BKit",
+        "Snapmaker A350 Dual QS+B Kit",
+        "Snapmaker A350 Dual QSKit",
+        "Snapmaker Artisan"
+      ]
+    }
+  ]
+}

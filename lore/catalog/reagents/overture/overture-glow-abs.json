@@ -1,0 +1,22 @@
+{
+ "id": "overture-glow-abs",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "Glow ABS",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 265, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.04,
+ "drying": {"temp": 75, "hours": 7.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Green", "hex": "#4dff64", "hex_source": "community", "hexes": ["#4dff64", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "overture/ABS/abs_glow/green", "openprinttag": "overture-abs-glow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/ABS/abs_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/ABS/abs_glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

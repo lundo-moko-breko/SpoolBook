@@ -1,0 +1,20 @@
+{
+ "id": "formfutura-pctg-cf",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PCTG CF",
+ "family": "PCTG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.23,
+ "abrasive": true,
+ "colors": [
+  {"name": "AthenaX CF10 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "formfutura/PCTG/cf_pctg/athenax_cf10_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PCTG/cf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PCTG/cf_pctg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

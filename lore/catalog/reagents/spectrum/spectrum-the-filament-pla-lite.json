@@ -1,0 +1,30 @@
+{
+ "id": "spectrum-the-filament-pla-lite",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "The Filament PLA Lite",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#151515", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403800", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403732", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/black", "openprinttag": "spectrum-the-filament-pla-lite-black"}},
+  {"name": "Blue", "hex": "#1865e0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403763", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403695", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/blue", "openprinttag": "spectrum-the-filament-pla-lite-blue"}},
+  {"name": "Green", "hex": "#59d160", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403787", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403718", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/green", "openprinttag": "spectrum-the-filament-pla-lite-green"}},
+  {"name": "Grey", "hex": "#7e8386", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403794", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403725", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/grey", "openprinttag": "spectrum-the-filament-pla-lite-grey"}},
+  {"name": "Magenta", "hex": "#ee3a95", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413632", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413601", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/magenta", "openprinttag": "spectrum-the-filament-pla-lite-magenta"}},
+  {"name": "Orange", "hex": "#feda00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413625", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413595", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/orange", "openprinttag": "spectrum-the-filament-pla-lite-orange"}},
+  {"name": "Red", "hex": "#ed4d48", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403756", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403688", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/red", "openprinttag": "spectrum-the-filament-pla-lite-red"}},
+  {"name": "Silver", "hex": "#999fa3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413649", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138413618", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/silver", "openprinttag": "spectrum-the-filament-pla-lite-silver"}},
+  {"name": "White", "hex": "#e6e5e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403749", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403671", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/white", "openprinttag": "spectrum-the-filament-pla-lite-white"}},
+  {"name": "Yellow", "hex": "#feda00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403770", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138403701", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/pla_lite/yellow", "openprinttag": "spectrum-the-filament-pla-lite-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/pla_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/pla_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-pla-lite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-pla-lite-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-pla-lite-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-pla-lite-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-pla-lite-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-pla-lite-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

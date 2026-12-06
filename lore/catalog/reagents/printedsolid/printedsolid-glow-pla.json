@@ -1,0 +1,19 @@
+{
+ "id": "printedsolid-glow-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rainbow Luminous Rainbow-Colorful", "hex": "#40e0d0", "hex_source": "community", "hexes": ["#40e0d0", "#cf4042", "#ff8e24", "#fce575", "#6c47b2"], "traits": ["glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/glow_pla/rainbow_luminous_rainbow_colorful"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

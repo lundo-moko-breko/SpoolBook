@@ -1,0 +1,25 @@
+{
+ "id": "eryone-pla-matte-gradient",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Matte Gradient",
+ "family": "PLA",
+ "traits": ["matte", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Blue Green & Purple", "hex": "#005487", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/blue_green_purple"}},
+  {"name": "Pink & Green & Blue", "hex": "#f4ead2", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/pink_green_blue"}},
+  {"name": "Pink & Yellow Green", "hex": "#fdca7e", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/pink_yellow_green"}},
+  {"name": "Red & Yellow", "hex": "#ff8408", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/red_yellow"}},
+  {"name": "Yellow & Green", "hex": "#73c80e", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/yellow_green"}},
+  {"name": "Yellow & Purple", "hex": "#a99c97", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_matte_gradient/yellow_purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_gradient", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_gradient", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Matte_PLA-TDS.pdf?v=1747277166"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

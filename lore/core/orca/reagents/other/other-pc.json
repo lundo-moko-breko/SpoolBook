@@ -1,0 +1,48 @@
+{
+  "id": "other-pc",
+  "schema": 1,
+  "brand": "Other",
+  "name": "PC",
+  "family": "PC",
+  "material": "PC",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 10,
+    "max": 20,
+    "overhang": 60
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "InfiMech",
+      "preset": "Other PC",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyRCIMh",
+      "tuned_for": [
+        "FlyingBear S1",
+        "InfiMech TX",
+        "InfiMech TX Hardened Steel Nozzle"
+      ]
+    }
+  ]
+}

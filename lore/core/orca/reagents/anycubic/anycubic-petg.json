@@ -1,0 +1,53 @@
+{
+  "id": "anycubic-petg",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 70,
+    "cool_plate": 35,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 15,
+    "max": 80,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PETG @Anycubic Kobra 3 0.4 nozzle",
+      "variants": 17,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFo6n2pB",
+      "tuned_for": [
+        "Anycubic Kobra 3",
+        "Anycubic Kobra 3 Max",
+        "Anycubic Kobra 3 Max V2",
+        "Anycubic Kobra 3 V2",
+        "Anycubic Kobra S1",
+        "Anycubic Kobra S1 Max",
+        "Anycubic Kobra X"
+      ]
+    }
+  ]
+}

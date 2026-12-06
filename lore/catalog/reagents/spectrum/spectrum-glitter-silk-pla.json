@@ -1,0 +1,26 @@
+{
+ "id": "spectrum-glitter-silk-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Glitter Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Aurora Gold", "hex": "#686751", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/aurora_gold"}},
+  {"name": "Aztec Gold", "hex": "#bca463", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/aztec_gold"}},
+  {"name": "Clear Gold", "hex": "#d0bd93", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/clear_gold"}},
+  {"name": "Emerald Green", "hex": "#446b20", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/emerald_green"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/metallic_silver"}},
+  {"name": "Red Sparkle", "hex": "#ac1a17", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/red_sparkle"}},
+  {"name": "Stardust Blue", "hex": "#375680", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/stardust_blue"}},
+  {"name": "Volcano Grey", "hex": "#3f4647", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/volcano_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

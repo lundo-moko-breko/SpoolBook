@@ -1,0 +1,42 @@
+{
+ "id": "sunlu-pla-meta",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PLA Meta",
+ "family": "PLA",
+ "colors": [
+  {"name": "Apple Green", "hex": "#79d97c", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/apple_green", "spoolmandb": "sunlu_pla_metaapplegreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582308995", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/black", "spoolmandb": "sunlu_pla_metablack_1000_175_p", "openprinttag": "sunlu-pla-meta-black"}},
+  {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/blue"}},
+  {"name": "Bright Yellow", "hex": "#c4d600", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/bright_yellow"}},
+  {"name": "Cherry Red", "hex": "#f4364c", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/cherry_red", "spoolmandb": "sunlu_pla_metacherryred_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Chocolate", "hex": "#7d4016", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309077", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/chocolate", "spoolmandb": "sunlu_pla_metachocolate_1000_175_p"}},
+  {"name": "Clay", "hex": "#8b8372", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/clay"}},
+  {"name": "Coffee", "hex": "#9b8058", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/coffee"}},
+  {"name": "Cream White", "hex": "#e6e2c7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309091", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/cream_white", "spoolmandb": "sunlu_pla_metacreamwhite_1000_175_p"}},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/green"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309008", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/grey", "spoolmandb": "sunlu_pla_metagrey_1000_175_p"}},
+  {"name": "Ice Blue", "hex": "#67d2df", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309114", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/ice_blue", "spoolmandb": "sunlu_pla_metaiceblue_1000_175_p"}},
+  {"name": "Lemon Yellow", "hex": "#f0ec74", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/lemon_yellow", "spoolmandb": "sunlu_pla_metalemonyellow_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Light Blue", "hex": "#a1e1ea", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/light_blue"}},
+  {"name": "Mint Green", "hex": "#a8d5ba", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/mint_green", "spoolmandb": "sunlu_pla_metamintgreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Olive Green", "hex": "#bab86c", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/olive_green", "spoolmandb": "sunlu_pla_metaolivegreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Orange", "hex": "#ff8a00", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/orange"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/pink"}},
+  {"name": "Powder Blue", "hex": "#bae6e6", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/powder_blue"}},
+  {"name": "Purple", "hex": "#a54dcf", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/purple"}},
+  {"name": "Red", "hex": "#f61f1f", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/red"}},
+  {"name": "Sakura Pink", "hex": "#f2d4d7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309022", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/sakura_pink", "spoolmandb": "sunlu_pla_metasakurapink_1000_175_p"}},
+  {"name": "Sky Blue", "hex": "#00b5e2", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_meta/sky_blue", "spoolmandb": "sunlu_pla_metaskyblue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Sunny Orange", "hex": "#ff8a00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309060", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/sunny_orange", "spoolmandb": "sunlu_pla_metasunnyorange_1000_175_p"}},
+  {"name": "Taro Purple", "hex": "#a54dcf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309084", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/taro_purple", "spoolmandb": "sunlu_pla_metataropurple_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582308988", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/white", "spoolmandb": "sunlu_pla_metawhite_1000_175_p"}},
+  {"name": "Yellow", "hex": "#e2bd65", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309046", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_meta/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_meta", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_meta", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Meta {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-meta-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-meta-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/2bb3a5ff-6427-4a96-9bad-636abcd2c883.pdf?filename=TDS"}
+ ]
+}

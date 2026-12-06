@@ -1,0 +1,38 @@
+{
+ "id": "anycubic-pla-high-speed",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA High Speed",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#212721", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/black", "spoolmandb": "anycubic_pla_highspeedblack_1000_175_c"}},
+  {"name": "Blue", "hex": "#3e55ab", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/blue", "spoolmandb": "anycubic_pla_highspeedblue_1000_175_c"}},
+  {"name": "Green", "hex": "#3db24e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/green", "spoolmandb": "anycubic_pla_highspeedgreen_1000_175_c"}},
+  {"name": "Grey", "hex": "#75787b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352064", "spool_weight_g": 125, "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/grey", "spoolmandb": "anycubic_pla_highspeedgrey_1000_175_c"}},
+  {"name": "Orange", "hex": "#ff7338", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/orange", "spoolmandb": "anycubic_pla_highspeedorange_1000_175_c"}},
+  {"name": "Pink", "hex": "#f88192", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/pink"}},
+  {"name": "Purple", "hex": "#695fa2", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/purple"}},
+  {"name": "Red", "hex": "#e10600", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/red", "spoolmandb": "anycubic_pla_highspeedred_1000_175_c"}},
+  {"name": "White", "hex": "#f1f0ed", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/white", "spoolmandb": "anycubic_pla_highspeedwhite_1000_175_c"}},
+  {"name": "Yellow", "hex": "#fddb27", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/yellow"}},
+  {"name": "Bright Red", "hex": "#e10600", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-bright-red"}},
+  {"name": "Bright White", "hex": "#f1f0ed", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-bright-white"}},
+  {"name": "Classic Green", "hex": "#00b140", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-classic-green"}},
+  {"name": "Dazzling Blue", "hex": "#3e55ab", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-dazzling-blue"}},
+  {"name": "Pearl Black", "hex": "#212322", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-pearl-black"}},
+  {"name": "Purple Opulence", "hex": "#695fa2", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-purple-opulence"}},
+  {"name": "Strawberry Pink", "hex": "#f88192", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-strawberry-pink"}},
+  {"name": "Texture Grey", "hex": "#75787b", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-texture-grey"}},
+  {"name": "Vibrant Orange", "hex": "#ff7338", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-vibrant-orange"}},
+  {"name": "Vibrant Yellow", "hex": "#fddb27", "hex_source": "community", "catalog": {"openprinttag": "anycubic-pla-high-speed-vibrant-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "anycubic.json · High Speed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/anycubic.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-bright-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-bright-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-bright-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-bright-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-classic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-classic-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_HS_V3.0.pdf?v=1757558773"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_ANYCUBIC_High_Speed_PLA__SDS_SGS_GHS_ANNEXII_CLP_2024516_SGS-SHENZHEN-33_Shenzhen_Anycubic_Technology_Co._Ltd.pdf?v=1757558681"}
+ ]
+}

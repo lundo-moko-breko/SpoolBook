@@ -1,0 +1,13 @@
+{
+ "id": "creality-cr-pla-carbon",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "CR-PLA Carbon",
+ "family": "PLA",
+ "colors": [
+  {"name": "CR-PLA Carbon", "hex": "#232323", "hex_source": "community", "catalog": {"ofd": "creality/PLA/cr_pla_carbon/cr_pla_carbon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/cr_pla_carbon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/cr_pla_carbon", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "smartprint-professional-lab-pla-pastel",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PLA Pastel",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#51b6e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923021", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/blue"}},
+  {"name": "Green", "hex": "#a7eb88", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923038", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/green"}},
+  {"name": "Orange", "hex": "#fcc351", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923069", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/orange"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923014", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/pink"}},
+  {"name": "Purple", "hex": "#d599eb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923052", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/purple"}},
+  {"name": "Raspberry", "hex": "#ff8a92", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923076", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/raspberry"}},
+  {"name": "Yellow", "hex": "#faf181", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923045", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_pastel/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_pastel", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_pastel", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

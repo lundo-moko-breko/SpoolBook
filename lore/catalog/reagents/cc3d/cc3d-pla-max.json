@@ -1,0 +1,28 @@
+{
+ "id": "cc3d-pla-max",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "PLA Max",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/black", "openprinttag": "cc3d-pla-max-black"}},
+  {"name": "Bone White", "hex": "#e3e0d3", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/bone_white", "openprinttag": "cc3d-pla-max-bone-white"}},
+  {"name": "Egg Brown", "hex": "#f7a7a1", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/egg_brown", "openprinttag": "cc3d-pla-max-egg-brown"}},
+  {"name": "Flame Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/flame_orange", "openprinttag": "cc3d-pla-max-flame-orange"}},
+  {"name": "Glory Blue", "hex": "#0266bb", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/glory_blue", "openprinttag": "cc3d-pla-max-glory-blue"}},
+  {"name": "Glory Red", "hex": "#b22234", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "cc3d/PLA/max/glory_red"}},
+  {"name": "Grey", "hex": "#697272", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/grey", "openprinttag": "cc3d-pla-max-grey"}},
+  {"name": "Ocean Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "cc3d/PLA/max/ocean_blue", "openprinttag": "cc3d-pla-max-ocean-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PLA/max", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PLA/max", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pla-max-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pla-max-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pla-max-bone-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pla-max-bone-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pla-max-egg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pla-max-egg-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

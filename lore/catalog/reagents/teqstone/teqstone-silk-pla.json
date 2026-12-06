@@ -1,0 +1,27 @@
+{
+ "id": "teqstone-silk-pla",
+ "schema": 1,
+ "brand": "TEQStone",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bronze", "hex": "#cd7f32", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "teqstone/PLA/silk_pla/bronze", "spoolmandb": "teqstone_pla_silkbronze_1000_175_n"}},
+  {"name": "Copper", "hex": "#b87333", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "teqstone/PLA/silk_pla/copper", "spoolmandb": "teqstone_pla_silkcopper_1000_175_n"}},
+  {"name": "Dual Gold Silver", "hex": "#ffd700", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "teqstone/PLA/silk_pla/dual_gold_silver", "spoolmandb": "teqstone_pla_silkdualgoldsilver_1000_175_n"}},
+  {"name": "Gold", "hex": "#d4a017", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "teqstone/PLA/silk_pla/gold", "spoolmandb": "teqstone_pla_silkgold_1000_175_n"}},
+  {"name": "Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "teqstone/PLA/silk_pla/rainbow", "spoolmandb": "teqstone_pla_silkrainbow_1000_175_n"}},
+  {"name": "Royal Blue", "hex": "#002aff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "teqstone/PLA/silk_pla/royal_blue", "spoolmandb": "teqstone_pla_silkroyalblue_1000_175_n"}},
+  {"name": "Tri Red Blue Green", "hex": "#cc0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "teqstone/PLA/silk_pla/tri_red_blue_green", "spoolmandb": "teqstone_pla_silktriredbluegreen_1000_175_n"}},
+  {"name": "White", "hex": "#f5f7f9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "teqstone/PLA/silk_pla/white", "spoolmandb": "teqstone_pla_silkwhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

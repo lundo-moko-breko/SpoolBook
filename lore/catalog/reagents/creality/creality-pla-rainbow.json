@@ -1,0 +1,19 @@
+{
+ "id": "creality-pla-rainbow",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "PLA Rainbow",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Matte PLA", "hex": "#fce575", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#fce575", "#f4d9de", "#cac2da", "#b4c8a2"], "pattern": "gradient", "catalog": {"openprinttag": "creality-matte-pla-rainbow"}},
+  {"name": "Upgrade PLA+", "hex": "#36dbe7", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#36dbe7", "#f7a7a1", "#f297da", "#8846ae"], "pattern": "gradient", "catalog": {"openprinttag": "creality-rainbow-upgrade-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-matte-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-matte-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-rainbow-upgrade-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-rainbow-upgrade-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

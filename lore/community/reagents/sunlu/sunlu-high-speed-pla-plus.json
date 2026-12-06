@@ -1,0 +1,102 @@
+{
+  "id": "sunlu-high-speed-pla-plus",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "High Speed PLA+",
+  "family": "PLA",
+  "traits": [
+    "high_speed",
+    "plus"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 260,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        200,
+        215
+      ],
+      "speed": [
+        50,
+        150
+      ]
+    },
+    {
+      "nozzle": [
+        215,
+        230
+      ],
+      "speed": [
+        150,
+        300
+      ]
+    },
+    {
+      "nozzle": [
+        230,
+        260
+      ],
+      "speed": [
+        300,
+        600
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Blue"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Orange"
+    },
+    {
+      "name": "Pink"
+    },
+    {
+      "name": "Olive Green"
+    }
+  ],
+  "notes": "Maker lists up to 600 mm/s. Maker pairs temperature with speed: 200-215 °C at 50-150 mm/s, 215-230 °C at 150-300 mm/s, 230-260 °C at 300-600 mm/s.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/moq-6kg-high-speed-pla-pla-plus-hs_pla-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

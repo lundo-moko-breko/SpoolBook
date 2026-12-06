@@ -1,0 +1,40 @@
+{
+ "id": "recreus-tpu-filaflex-82a",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "TPU FilaFlex 82A",
+ "family": "TPU",
+ "traits": ["82a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 248, "recommended": 245},
+ "bed_temp": {"default": 25, "range": [0, 50]},
+ "density": 1.12,
+ "colors": [
+  {"name": "Aqua", "hex": "#5aeb90", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/aqua", "openprinttag": "recreus-filaflex-82a-tpu-aqua"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/black", "openprinttag": "recreus-filaflex-82a-tpu-black"}},
+  {"name": "Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/blue", "openprinttag": "recreus-filaflex-82a-tpu-blue"}},
+  {"name": "Brown", "hex": "#9f563e", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/brown", "openprinttag": "recreus-filaflex-82a-tpu-brown"}},
+  {"name": "Fluor", "hex": "#e4ff33", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/fluor", "openprinttag": "recreus-filaflex-82a-tpu-fluor"}},
+  {"name": "Footwearology Edition Azure", "hex": "#d3e5e2", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/footwearology_edition_azure", "openprinttag": "recreus-filaflex-82a-footwearology-edition-azure"}},
+  {"name": "Footwearology Edition Dusk", "hex": "#cebbcf", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/footwearology_edition_dusk", "openprinttag": "recreus-filaflex-82a-footwearology-edition-dusk"}},
+  {"name": "Footwearology Edition Lavender", "hex": "#dabcc8", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/footwearology_edition_lavender", "openprinttag": "recreus-filaflex-82a-footwearology-edition-lavender"}},
+  {"name": "Footwearology Edition Oat", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/footwearology_edition_oat", "openprinttag": "recreus-filaflex-82a-footwearology-edition-oat"}},
+  {"name": "Gold", "hex": "#f4ac23", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/gold", "openprinttag": "recreus-filaflex-82a-tpu-gold"}},
+  {"name": "Green", "hex": "#91db01", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/green", "openprinttag": "recreus-filaflex-82a-tpu-green"}},
+  {"name": "Grey", "hex": "#a2aaad", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/grey", "openprinttag": "recreus-filaflex-82a-tpu-grey"}},
+  {"name": "Magenta", "hex": "#e23288", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/magenta", "openprinttag": "recreus-filaflex-82a-tpu-magenta"}},
+  {"name": "Nude", "hex": "#fec8a4", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/nude", "openprinttag": "recreus-filaflex-82a-tpu-nude"}},
+  {"name": "Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/orange", "openprinttag": "recreus-filaflex-82a-tpu-orange"}},
+  {"name": "Red", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/red", "openprinttag": "recreus-filaflex-82a-tpu-red"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "recreus/TPU/filaflex_82a/transparent", "openprinttag": "recreus-filaflex-82a-tpu-transparent"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/white", "openprinttag": "recreus-filaflex-82a-tpu-white"}},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/yellow", "openprinttag": "recreus-filaflex-82a-tpu-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_82a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_82a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

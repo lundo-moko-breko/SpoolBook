@@ -1,0 +1,30 @@
+{
+ "id": "3dxtech-petg",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "ECOMAX® R- Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/ecomax_r_black"}},
+  {"name": "ECOMAX® R- Blue Frost", "hex": "#6299df", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/ecomax_r_blue_frost"}},
+  {"name": "ECOMAX® R- Dark Grey", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/ecomax_r_dark_grey"}},
+  {"name": "Filament", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/filament", "openprinttag": "3dxtech-filament"}},
+  {"name": "MAX-G Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_black"}},
+  {"name": "MAX-G Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_dark_grey"}},
+  {"name": "MAX-G Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_natural"}},
+  {"name": "MAX-G Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_orange"}},
+  {"name": "MAX-G Red", "hex": "#aa0101", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_red"}},
+  {"name": "MAX-G Reflex Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_reflex_blue"}},
+  {"name": "MAX-G White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_white"}},
+  {"name": "MAX-G Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "3dxtech/PETG/petg/max_g_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

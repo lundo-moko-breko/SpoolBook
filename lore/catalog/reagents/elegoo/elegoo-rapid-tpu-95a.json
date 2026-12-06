@@ -1,0 +1,15 @@
+{
+ "id": "elegoo-rapid-tpu-95a",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "Rapid TPU 95A",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/TPU/rapid_tpu_95a/black"}},
+  {"name": "Red", "hex": "#ea140e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/TPU/rapid_tpu_95a/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/TPU/rapid_tpu_95a/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/TPU/rapid_tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/TPU/rapid_tpu_95a", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

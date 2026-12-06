@@ -1,0 +1,22 @@
+{
+ "id": "primacreator-tpu",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "95A", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/TPU/tpu/95a"}},
+  {"name": "95A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "primacreator/TPU/tpu/95a_black"}},
+  {"name": "95A Grey", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "primacreator/TPU/tpu/95a_grey"}},
+  {"name": "95A White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "primacreator/TPU/tpu/95a_white"}},
+  {"name": "95A Yellow", "hex": "#e6b535", "hex_source": "community", "catalog": {"ofd": "primacreator/TPU/tpu/95a_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

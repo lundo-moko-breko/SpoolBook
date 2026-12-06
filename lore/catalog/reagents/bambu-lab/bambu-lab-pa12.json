@@ -1,0 +1,20 @@
+{
+ "id": "bambu-lab-pa12",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PAHT-CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "bambulab-paht-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-paht-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-paht-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

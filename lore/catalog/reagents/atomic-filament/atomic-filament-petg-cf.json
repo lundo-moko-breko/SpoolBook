@@ -1,0 +1,26 @@
+{
+ "id": "atomic-filament-petg-cf",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Dark Blue CARBON FIBER Extreme", "hex": "#3b3f6b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PETG/cf_petg/dark_blue_carbon_fiber_extreme"}},
+  {"name": "Dark Cherry CARBON FIBER Extreme", "hex": "#520b0f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PETG/cf_petg/dark_cherry_carbon_fiber_extreme"}},
+  {"name": "Extreme Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PETG/cf_petg/extreme_black"}},
+  {"name": "Smoke Blue CARBON FIBER Extreme", "hex": "#4d6383", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PETG/cf_petg/smoke_blue_carbon_fiber_extreme"}},
+  {"name": "Stone Gray CARBON FIBER Extreme", "hex": "#9fa4a8", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PETG/cf_petg/stone_gray_carbon_fiber_extreme"}},
+  {"name": "Extreme Black PETG PRO", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "atomic-filament-carbon-fiber-extreme-black-petg-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-carbon-fiber-extreme-black-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-carbon-fiber-extreme-black-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

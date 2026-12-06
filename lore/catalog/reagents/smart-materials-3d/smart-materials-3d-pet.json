@@ -1,0 +1,20 @@
+{
+ "id": "smart-materials-3d-pet",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.38,
+ "colors": [
+  {"name": "R", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "smart_materials_3d/PET/pet/r"}},
+  {"name": "R-PET", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "smart-materials-3d-r-pet"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PET/pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PET/pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-r-pet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-r-pet.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

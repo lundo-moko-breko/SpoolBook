@@ -1,0 +1,24 @@
+{
+ "id": "sainsmart-cyberpunk-color-tpu",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Cyberpunk Color TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Neon Cyan,", "hex": "#00e3e2", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550023952", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-neon-cyan-cyberpunk-color-tpu"}},
+  {"name": "Neon Green,", "hex": "#4dff64", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550025062", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-neon-green-cyberpunk-color-tpu"}},
+  {"name": "Neon Magenta,", "hex": "#db3fa9", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550023969", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-neon-magenta-cyberpunk-color-tpu"}},
+  {"name": "Neon Scarlet,", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550023938", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-neon-scarlet-cyberpunk-color-tpu"}},
+  {"name": "Neon Yellow,", "hex": "#efd00b", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550023945", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-neon-yellow-cyberpunk-color-tpu"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-neon-cyan-cyberpunk-color-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-neon-cyan-cyberpunk-color-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-neon-green-cyberpunk-color-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-neon-green-cyberpunk-color-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-neon-magenta-cyberpunk-color-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-neon-magenta-cyberpunk-color-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "3d-fuel-pro-petg",
+ "schema": 1,
+ "brand": "3D-Fuel",
+ "name": "Pro PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Brightest White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3d_fuel/PETG/pro_petg/brightest_white", "openprinttag": "3d-fuel-pro-petg-brightest-white"}},
+  {"name": "Charcoal Gray", "hex": "#4c5975", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897792676", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/charcoal_gray", "openprinttag": "3d-fuel-pro-petg-charcoal-gray"}},
+  {"name": "Clearly Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/clearly_natural"}},
+  {"name": "Fjord Blue", "hex": "#386dff", "hex_source": "community", "catalog": {"ofd": "3d_fuel/PETG/pro_petg/fjord_blue", "openprinttag": "3d-fuel-pro-petg-fjord-blue"}},
+  {"name": "Forest Green", "hex": "#267f67", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897624953", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/forest_green", "openprinttag": "3d-fuel-pro-petg-forest-green"}},
+  {"name": "Glow-in-the-Dark", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/glow_in_the_dark", "openprinttag": "3d-fuel-pro-petg-glow-in-the-dark"}},
+  {"name": "Harvest Gold", "hex": "#f6c500", "hex_source": "community", "catalog": {"ofd": "3d_fuel/PETG/pro_petg/harvest_gold", "openprinttag": "3d-fuel-pro-petg-harvest-gold"}},
+  {"name": "LulzBot Green", "hex": "#bbdb4b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897712544", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/lulzbot_green", "openprinttag": "3d-fuel-pro-petg-lulzbot-green"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"ofd": "3d_fuel/PETG/pro_petg/metallic_silver", "openprinttag": "3d-fuel-pro-petg-metallic-silver"}},
+  {"name": "Midnight Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "639302730508", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "639302730966", "source": "ofd"}, {"weight_g": 4000, "diameter": 1.75, "gtin": "639302731024", "source": "ofd"}, {"weight_g": 4000, "diameter": 2.85, "gtin": "639302731819", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/midnight_black", "openprinttag": "3d-fuel-pro-petg-midnight-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 2.85, "gtin": "639302731017", "source": "ofd"}, {"weight_g": 4000, "diameter": 1.75, "gtin": "639302731031", "source": "ofd"}, {"weight_g": 4000, "diameter": 2.85, "gtin": "639302731116", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "639302730492", "source": "openprinttag"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/natural", "openprinttag": "3d-fuel-pro-petg-clearly-natural"}},
+  {"name": "Olive Green", "hex": "#4d5d4c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897679472", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/olive_green", "openprinttag": "3d-fuel-pro-petg-olive-green"}},
+  {"name": "Snow White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "639302731864", "source": "ofd"}, {"weight_g": 4000, "diameter": 1.75, "gtin": "793897685305", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PETG/pro_petg/snow_white", "openprinttag": "3d-fuel-pro-petg-snow-white"}},
+  {"name": "Industrial Gray", "hex": "#91a0b6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "639302731857", "source": "openprinttag"}], "catalog": {"openprinttag": "3d-fuel-pro-petg-industrial-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PETG/pro_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PETG/pro_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-petg-brightest-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-petg-brightest-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-petg-charcoal-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-petg-charcoal-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-petg-clearly-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-petg-clearly-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3D-Fuel data sheet", "url": "https://cdn.shopify.com/s/files/1/0027/5339/6848/files/3D_Fuel_Pro_PETG_9-22-25.pdf?v=1758582495"}
+ ]
+}

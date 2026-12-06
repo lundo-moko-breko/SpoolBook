@@ -1,0 +1,50 @@
+{
+  "id": "polymaker-silk-pla-family",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "Silk PLA Family",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "density": 1.34,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Polymaker Silk PLA Family @U1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFH57ibH",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

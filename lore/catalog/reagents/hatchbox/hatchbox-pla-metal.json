@@ -1,0 +1,18 @@
+{
+ "id": "hatchbox-pla-metal",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA Metal",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "density": 1.25,
+ "colors": [
+  {"name": "Gold", "hex": "#d8a14b", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "191314034451", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/metal/gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/metal", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

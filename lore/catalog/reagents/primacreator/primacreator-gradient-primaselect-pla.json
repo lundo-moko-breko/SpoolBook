@@ -1,0 +1,32 @@
+{
+ "id": "primacreator-gradient-primaselect-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Gradient PrimaSelect PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bluegreen", "hex": "#32a584", "hex_source": "community", "hexes": ["#32a584", "#3292b2"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "primacreator/PLA/gradient_primaselect_pla/bluegreen"}},
+  {"name": "Bluewhite", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#9ae0dd"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "primacreator/PLA/gradient_primaselect_pla/bluewhite"}},
+  {"name": "Gold Green Blue Purple Copper Red", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#3c5415", "#15817b", "#5c50e0", "#904029"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "primacreator/PLA/gradient_primaselect_pla/gold_green_blue_purple_copper_red"}},
+  {"name": "Redwhite", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#ff5f2e"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "primacreator/PLA/gradient_primaselect_pla/redwhite"}},
+  {"name": "Yellow Green Blue Purple Red Gold", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#77a54b", "#9761b5", "#f06e92", "#c6f3fd"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "primacreator/PLA/gradient_primaselect_pla/yellow_green_blue_purple_red_gold"}},
+  {"name": "Blue/Green", "hex": "#32a584", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#32a584", "#3292b2"], "pattern": "gradient", "catalog": {"openprinttag": "primacreator-primaselect-pla-gradient-bluegreen"}},
+  {"name": "Blue/White", "hex": "#ffffff", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ffffff", "#9ae0dd"], "pattern": "gradient", "catalog": {"openprinttag": "primacreator-primaselect-pla-gradient-bluewhite"}},
+  {"name": "Gold/Deep Green/Deep Blue/Blue Purple/Copper/Red", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e3b145", "#3c5415", "#15817b", "#5c50e0", "#904029"], "pattern": "gradient", "catalog": {"openprinttag": "primacreator-primaselect-pla-gradient-golddeep-greendeep-blueblue-purplecopperred"}},
+  {"name": "Red/White", "hex": "#ffffff", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ffffff", "#ff5f2e"], "pattern": "gradient", "catalog": {"openprinttag": "primacreator-primaselect-pla-gradient-redwhite"}},
+  {"name": "Yellow/Green/Sky Blue/Purple/Rose Red/Kashmir Gold", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e3b145", "#77a54b", "#9761b5", "#f06e92", "#c6f3fd"], "pattern": "gradient", "catalog": {"openprinttag": "primacreator-primaselect-pla-gradient-yellowgreensky-bluepurplerose-redkashmir-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/gradient_primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/gradient_primaselect_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-gradient-bluegreen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-gradient-bluegreen.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-gradient-bluewhite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-gradient-bluewhite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-gradient-golddeep-greendeep-blueblue-purplecopperred.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-gradient-golddeep-greendeep-blueblue-purplecopperred.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PLA_Gradient.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

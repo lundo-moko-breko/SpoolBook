@@ -1,0 +1,47 @@
+{
+  "id": "artillery-asa",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100
+  },
+  "chamber_temp": 50,
+  "max_volumetric_speed": 2,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery ASA @Artillery M1 Pro 0.2 nozzle",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF5YVJXH",
+      "tuned_for": [
+        "Artillery M1 Pro"
+      ]
+    }
+  ]
+}

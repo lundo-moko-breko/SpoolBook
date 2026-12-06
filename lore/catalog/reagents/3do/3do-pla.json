@@ -1,0 +1,27 @@
+{
+ "id": "3do-pla",
+ "schema": 1,
+ "brand": "3DO",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.3,
+ "colors": [
+  {"name": "Anthracite", "hex": "#373f43", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011012", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/anthracite", "spoolmandb": "3do_pla_anthracite_1000_175_n"}},
+  {"name": "Army Green", "hex": "#4b573e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011016", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/army_green", "spoolmandb": "3do_pla_armygreen_1000_175_n"}},
+  {"name": "Black", "hex": "#0a0a0a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011010", "spool_weight_g": 220, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/black", "spoolmandb": "3do_pla_black_1000_175_n"}},
+  {"name": "Brown", "hex": "#6f4a2f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011019", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/brown", "spoolmandb": "3do_pla_brown_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff2300", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011017", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/orange", "spoolmandb": "3do_pla_orange_1000_175_n"}},
+  {"name": "Red", "hex": "#a02128", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011014", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/red", "spoolmandb": "3do_pla_red_1000_175_n"}},
+  {"name": "Silver", "hex": "#8f999f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011018", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/silver", "spoolmandb": "3do_pla_silver_1000_175_n"}},
+  {"name": "Steel Blue", "hex": "#232d53", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011015", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/steel_blue", "spoolmandb": "3do_pla_steelblue_1000_175_n"}},
+  {"name": "Stone Grey", "hex": "#939388", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011013", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/stone_grey", "spoolmandb": "3do_pla_stonegrey_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203011011", "spool_weight_g": 220, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb"}], "catalog": {"ofd": "3do/PLA/pla/white", "spoolmandb": "3do_pla_white_1000_175_n"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3do/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3do/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3do.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3do.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

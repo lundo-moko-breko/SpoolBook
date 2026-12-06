@@ -1,0 +1,25 @@
+{
+ "id": "professional-lab-glow-pla",
+ "schema": 1,
+ "brand": "Professional LAB",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "density": 1.29,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Blue", "hex": "#00fdff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918669", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_pla_glowblue_1000_175_n", "openprinttag": "professional-lab-pla-luminous-blue"}},
+  {"name": "Green", "hex": "#00f900", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918676", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_pla_glowgreen_1000_175_n", "openprinttag": "professional-lab-pla-luminous-green"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918652", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_pla_glowyellow_1000_175_n", "openprinttag": "professional-lab-pla-luminous-yellow"}},
+  {"name": "White", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918638", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-pla-luminous-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-luminous-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-luminous-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-luminous-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-luminous-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-luminous-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-luminous-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

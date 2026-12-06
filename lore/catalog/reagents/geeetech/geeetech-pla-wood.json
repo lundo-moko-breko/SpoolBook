@@ -1,0 +1,26 @@
+{
+ "id": "geeetech-pla-wood",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black Walnut", "hex": "#5c4033", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170299", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/wood_pla/black_walnut"}},
+  {"name": "Ebony", "hex": "#3b2f2f", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "geeetech/PLA/wood_pla/ebony", "openprinttag": "geeetech-wood-pla-ebony"}},
+  {"name": "Poplar", "hex": "#e8d5b7", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "geeetech/PLA/wood_pla/poplar", "openprinttag": "geeetech-wood-pla-poplar"}},
+  {"name": "Wood", "hex": "#c4a882", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "geeetech/PLA/wood_pla/wood"}},
+  {"name": "Wood Ebony", "hex": "#000000", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994171906", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/wood_pla/wood_ebony"}},
+  {"name": "Wood Por", "hex": "#efe8d8", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "geeetech/PLA/wood_pla/wood_por"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-wood-pla-ebony.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-wood-pla-ebony.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-wood-pla-poplar.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-wood-pla-poplar.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

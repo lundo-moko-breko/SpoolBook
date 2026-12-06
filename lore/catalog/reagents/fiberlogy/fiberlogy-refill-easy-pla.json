@@ -1,0 +1,26 @@
+{
+ "id": "fiberlogy-refill-easy-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Refill Easy PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992205", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992243", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/blue"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992212", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992229", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/gray"}},
+  {"name": "Inox", "hex": "#969aa3", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992274", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/inox"}},
+  {"name": "Light Green", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992250", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/light_green"}},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992267", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/orange"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992281", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/vertigo"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992236", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/refill_easy_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/refill_easy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/refill_easy_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

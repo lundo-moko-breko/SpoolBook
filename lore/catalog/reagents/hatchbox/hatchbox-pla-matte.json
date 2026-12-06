@@ -1,0 +1,35 @@
+{
+ "id": "hatchbox-pla-matte",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Ash Gray", "hex": "#404549", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314034284", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/ash_gray"}},
+  {"name": "Brown", "hex": "#876e58", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314034291", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/brown", "openprinttag": "hatchbox-brown-matte-pla"}},
+  {"name": "Cherry Red", "hex": "#8f2637", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314042708", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/cherry_red"}},
+  {"name": "Cool Mint", "hex": "#bec9b4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314042654", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/cool_mint"}},
+  {"name": "Kraft", "hex": "#bca07a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314034338", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/kraft"}},
+  {"name": "Seafoam Blue", "hex": "#b9cfcb", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314042623", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/seafoam_blue", "openprinttag": "hatchbox-seafoam-blue-matte-pla"}},
+  {"name": "Terracotta", "hex": "#a46a62", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "191314034277", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/matte/terracotta"}},
+  {"name": "Gray", "hex": "#bac4c4", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-gray-matte-pla"}},
+  {"name": "Lemon Yellow", "hex": "#eeea44", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-lemon-yellow-matte-pla"}},
+  {"name": "Lemonade", "hex": "#d0dcaa", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-lemonade-matte-pla"}},
+  {"name": "Navy", "hex": "#324485", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-navy-matte-pla-filament"}},
+  {"name": "Orange", "hex": "#ff8b47", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-orange-matte-pla"}},
+  {"name": "Soft Purple", "hex": "#a38496", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-soft-purple-matte-pla"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "hatchbox-white-matte-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-brown-matte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-brown-matte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-gray-matte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-gray-matte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-lemon-yellow-matte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-lemon-yellow-matte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

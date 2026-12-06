@@ -1,0 +1,33 @@
+{
+ "id": "fusion-silk-satin-pla",
+ "schema": 1,
+ "brand": "Fusion",
+ "name": "Silk/Satin PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "drying": {"temp": 55, "hours": 6.0},
+ "colors": [
+  {"name": "Black Stainless", "hex": "#0e0e10", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-black-stainless"}},
+  {"name": "Blue Jay", "hex": "#2c01a0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-blue-jay"}},
+  {"name": "Breakfast Blue", "hex": "#40e0d0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-breakfast-blue"}},
+  {"name": "Cotton Candy", "hex": "#f600c7", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-cotton-candy"}},
+  {"name": "Creamsicle", "hex": "#ff9100", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-creamsicle"}},
+  {"name": "Jade", "hex": "#54a474", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-jade"}},
+  {"name": "Pistachio", "hex": "#9dba53", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-pistachio"}},
+  {"name": "Titanium", "hex": "#949597", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-titanium"}},
+  {"name": "Venetian Gold", "hex": "#c4b376", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-venetian-gold"}},
+  {"name": "Whipped Cream", "hex": "#fafafa", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-whipped-cream"}},
+  {"name": "Wine 2.0", "hex": "#d87694", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-wine-20"}},
+  {"name": "Wine", "hex": "#cf4f80", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-wine"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

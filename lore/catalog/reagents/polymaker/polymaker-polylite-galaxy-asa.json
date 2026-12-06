@@ -1,0 +1,25 @@
+{
+ "id": "polymaker-polylite-galaxy-asa",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite Galaxy ASA",
+ "family": "ASA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "density": 1.13,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#474648", "hex_source": "community", "catalog": {"ofd": "polylite/ASA/galaxy_asa/black", "openprinttag": "polymaker-polylite-galaxy-asa-black"}, "traits": ["glitter"]},
+  {"name": "Blue", "hex": "#012c61", "hex_source": "community", "catalog": {"ofd": "polylite/ASA/galaxy_asa/blue", "openprinttag": "polymaker-polylite-galaxy-asa-blue"}, "traits": ["glitter"]},
+  {"name": "Green", "hex": "#2e764c", "hex_source": "community", "catalog": {"ofd": "polylite/ASA/galaxy_asa/green", "openprinttag": "polymaker-polylite-galaxy-asa-green"}, "traits": ["glitter"]},
+  {"name": "Red", "hex": "#bf1a11", "hex_source": "community", "catalog": {"ofd": "polylite/ASA/galaxy_asa/red", "openprinttag": "polymaker-polylite-galaxy-asa-red"}, "traits": ["glitter"]}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/ASA/galaxy_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/ASA/galaxy_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-galaxy-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-galaxy-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-galaxy-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-galaxy-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-galaxy-asa-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-galaxy-asa-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

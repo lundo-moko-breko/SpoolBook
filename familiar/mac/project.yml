@@ -1,0 +1,43 @@
+# SpoolBook Home: reads temperature and humidity from Apple Home for the
+# Familiar on a Mac. Apple only lets Mac apps built with Mac Catalyst use
+# HomeKit, so this is a tiny Catalyst app with no Dock icon.
+#   brew install xcodegen && cd familiar/mac && xcodegen
+# Then build (see ../README.md).
+name: SpoolBookHome
+options:
+  bundleIdPrefix: app.spoolbook
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: ${SPOOLBOOK_TEAM}  # your Apple team ID: export SPOOLBOOK_TEAM=XXXXXXXXXX before xcodegen
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.10"
+targets:
+  SpoolBookHome:
+    type: application
+    platform: iOS
+    # iOS is listed only so Apple can create the HomeKit app id; it runs on Macs.
+    supportedDestinations: [iOS, macCatalyst]
+    attributes:
+      SystemCapabilities:
+        com.apple.HomeKit:
+          enabled: 1
+    sources:
+      - path: SpoolBookHome
+    settings:
+      base:
+        PRODUCT_NAME: SpoolBook Home
+        PRODUCT_BUNDLE_IDENTIFIER: app.spoolbook.home
+        INFOPLIST_FILE: SpoolBookHome/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SpoolBookHome/SpoolBookHome.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: YES
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        ENABLE_HARDENED_RUNTIME: YES

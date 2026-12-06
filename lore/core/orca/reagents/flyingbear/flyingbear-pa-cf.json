@@ -1,0 +1,50 @@
+{
+  "id": "flyingbear-pa-cf",
+  "schema": 1,
+  "brand": "FlyingBear",
+  "name": "PA-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 100,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FlyingBear",
+      "preset": "FlyingBear PA-CF @Ghost7",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQEGL7z",
+      "tuned_for": [
+        "FlyingBear Ghost7",
+        "FlyingBear S1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "dremc-ppa-cf",
+  "schema": 1,
+  "brand": "DREMC",
+  "name": "PPA-CF",
+  "family": "PPA",
+  "material": "PPA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.17,
+  "nozzle_temp": {
+    "min": 280,
+    "max": 320,
+    "recommended": 290,
+    "first_layer": 290
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "DREMC PPA-CF @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFiWaoqD"
+    }
+  ]
+}

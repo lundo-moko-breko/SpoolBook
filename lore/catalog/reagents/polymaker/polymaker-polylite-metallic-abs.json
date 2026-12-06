@@ -1,0 +1,24 @@
+{
+ "id": "polymaker-polylite-metallic-abs",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite Metallic ABS",
+ "family": "ABS",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "density": 1.12,
+ "nozzle_temp": {"min": 245, "max": 265, "recommended": 255},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "drying": {"temp": 70, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Blue", "hex": "#0d2441", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/metallic_abs/blue", "openprinttag": "polymaker-polylite-metallic-abs-blue"}, "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936691736", "source": "openprinttag"}]},
+  {"name": "Green", "hex": "#3d441e", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/metallic_abs/green", "openprinttag": "polymaker-polylite-metallic-abs-green"}, "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936696945", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/ABS/metallic_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/ABS/metallic_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-metallic-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-metallic-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-metallic-abs-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-metallic-abs-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

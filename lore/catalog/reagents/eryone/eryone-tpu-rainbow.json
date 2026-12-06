@@ -1,0 +1,20 @@
+{
+ "id": "eryone-tpu-rainbow",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "TPU Rainbow",
+ "family": "TPU",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Aurora Rainbow", "hex": "#f3d8ac", "hex_source": "community", "catalog": {"ofd": "eryone/TPU/tpu_rainbow/aurora_rainbow"}},
+  {"name": "Sea Glass Rainbow", "hex": "#22b1cc", "hex_source": "community", "catalog": {"ofd": "eryone/TPU/tpu_rainbow/sea_glass_rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu_rainbow", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

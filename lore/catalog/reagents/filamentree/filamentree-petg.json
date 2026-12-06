@@ -1,0 +1,40 @@
+{
+ "id": "filamentree-petg",
+ "schema": 1,
+ "brand": "Filamentree",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Lagoon", "hex": "#0378d0", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/blue_lagoon", "openprinttag": "filamentree-petg-blue-lagoon"}},
+  {"name": "Bright red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/bright_red", "openprinttag": "filamentree-petg-bright-red"}},
+  {"name": "Flame Red T", "hex": "#ab2614", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/flame_red_t", "openprinttag": "filamentree-petg-flame-red-t"}},
+  {"name": "Heather Violet", "hex": "#ff72b6", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/heather_violet", "openprinttag": "filamentree-petg-heather-violet"}},
+  {"name": "Jet Black", "hex": "#24292a", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/jet_black", "openprinttag": "filamentree-petg-jet-black"}},
+  {"name": "Light Green", "hex": "#a7b853", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/light_green", "openprinttag": "filamentree-petg-light-green"}},
+  {"name": "Luminous Green", "hex": "#3d9441", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/luminous_green", "openprinttag": "filamentree-petg-luminous-green"}},
+  {"name": "Luminous Red", "hex": "#cf4520", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/luminous_red", "openprinttag": "filamentree-petg-luminous-red"}},
+  {"name": "Luminous Yellow", "hex": "#fffc25", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/luminous_yellow", "openprinttag": "filamentree-petg-luminous-yellow"}},
+  {"name": "Natural", "hex": "#efefef", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/natural", "openprinttag": "filamentree-petg-natural"}},
+  {"name": "Orange", "hex": "#ffb031", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/orange", "openprinttag": "filamentree-petg-orange"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/pure_white", "openprinttag": "filamentree-petg-pure-white"}},
+  {"name": "Sky Blue", "hex": "#0066d9", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/sky_blue", "openprinttag": "filamentree-petg-sky-blue"}},
+  {"name": "Sky Blue T", "hex": "#0066d9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/sky_blue_t", "openprinttag": "filamentree-petg-sky-blue-t"}},
+  {"name": "Turquoise Green Transparent", "hex": "#267f67", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/turquoise_green_transparent", "openprinttag": "filamentree-petg-turquoise-green-transparent"}},
+  {"name": "Violet Glass", "hex": "#7659b5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/violet_glass", "openprinttag": "filamentree-petg-violet-glass"}},
+  {"name": "Water Blue", "hex": "#488d94", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/water_blue", "openprinttag": "filamentree-petg-water-blue"}},
+  {"name": "Window Grey", "hex": "#bdc8c8", "hex_source": "community", "catalog": {"ofd": "filamentree/PETG/petg/window_grey", "openprinttag": "filamentree-petg-window-grey"}},
+  {"name": "Yellow", "hex": "#fffc6a", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/yellow", "openprinttag": "filamentree-petg-yellow"}},
+  {"name": "Zinc Yellow", "hex": "#e8bd00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/zinc_yellow", "openprinttag": "filamentree-petg-zinc-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-blue-lagoon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-blue-lagoon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-bright-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-bright-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-flame-red-t.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-flame-red-t.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

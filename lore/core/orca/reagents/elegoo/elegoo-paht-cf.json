@@ -1,0 +1,52 @@
+{
+  "id": "elegoo-paht-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "PAHT-CF",
+  "family": "PA",
+  "material": "PA",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 290,
+    "recommended": 290,
+    "first_layer": 290
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo PAHT-CF @System",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF20kXr5",
+      "tuned_for": [
+        "Elegoo Centauri",
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2"
+      ]
+    }
+  ]
+}

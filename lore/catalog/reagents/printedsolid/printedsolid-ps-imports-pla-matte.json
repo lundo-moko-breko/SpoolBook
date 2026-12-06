@@ -1,0 +1,24 @@
+{
+ "id": "printedsolid-ps-imports-pla-matte",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "PS Imports PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-blue"}},
+  {"name": "Green", "hex": "#206233", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-green"}},
+  {"name": "Pink", "hex": "#ff5786", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-pink"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-white"}},
+  {"name": "Yellow", "hex": "#ea9e3f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-matte-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-matte-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-matte-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

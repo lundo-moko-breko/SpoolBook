@@ -1,0 +1,50 @@
+{
+  "id": "eryone-pp-cf",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "PP-CF",
+  "family": "PP",
+  "material": "PP-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 260,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 100,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 20,
+    "max": 35,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone PP-CF",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFbh7HcA",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

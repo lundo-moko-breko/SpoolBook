@@ -1,0 +1,23 @@
+{
+ "id": "snapmaker-petg",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Blue", "hex": "#0066ff", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg/blue", "spoolmandb": "snapmaker_petg_blue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg/red", "spoolmandb": "snapmaker_petg_red_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Translucent Teal", "hex": "#3dd1ce", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentteal_1000_175_n"}},
+  {"name": "Translucent Blue", "hex": "#338cc4", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentblue_1000_175_n"}},
+  {"name": "Translucent Gray", "hex": "#7f8896", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentgray_1000_175_n"}},
+  {"name": "Translucent Green", "hex": "#537a37", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentgreen_1000_175_n"}},
+  {"name": "Translucent Brown", "hex": "#92713f", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentbrown_1000_175_n"}},
+  {"name": "Translucent Orange", "hex": "#fb8d02", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentorange_1000_175_n"}},
+  {"name": "Translucent Pink", "hex": "#e68fbd", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentpink_1000_175_n"}},
+  {"name": "Translucent Purple", "hex": "#d480ef", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentpurple_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

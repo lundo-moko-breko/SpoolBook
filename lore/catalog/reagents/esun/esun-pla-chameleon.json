@@ -1,0 +1,21 @@
+{
+ "id": "esun-pla-chameleon",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Chameleon",
+ "family": "PLA",
+ "density": 1.24,
+ "colors": [
+  {"name": "Galaxy Blue", "hex": "#3c5cab", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205598", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_chameleon/galaxy_blue", "openprinttag": "esun-pla-chameleon-galaxy-blue"}, "traits": ["glitter", "multicolor", "silk"], "hexes": ["#8846ae", "#0353ba"]},
+  {"name": "Nebula Purple", "hex": "#785ac7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205581", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_chameleon/nebula_purple", "openprinttag": "esun-pla-chameleon-nebula-purple"}, "traits": ["glitter", "silk"]},
+  {"name": "Polaris", "hex": "#509483", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205550", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_chameleon/polaris", "openprinttag": "esun-pla-chameleon-polaris"}, "traits": ["glitter", "multicolor", "silk"], "hexes": ["#8846ae", "#15817b"]},
+  {"name": "Raspberry Red", "hex": "#f7574f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205574", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_chameleon/raspberry_red", "openprinttag": "esun-pla-chameleon-raspberry-red"}, "traits": ["glitter", "silk"]},
+  {"name": "Tech Black", "hex": "#374248", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205567", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_chameleon/tech_black", "openprinttag": "esun-pla-chameleon-tech-black"}, "traits": ["glitter", "multicolor", "silk"], "hexes": ["#8846ae", "#000000"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-chameleon-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-chameleon-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-chameleon-nebula-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-chameleon-nebula-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-chameleon-polaris.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-chameleon-polaris.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

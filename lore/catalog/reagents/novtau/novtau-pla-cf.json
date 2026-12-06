@@ -1,0 +1,28 @@
+{
+ "id": "novtau-pla-cf",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#323a3e", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/black", "spoolmandb": "novtau_pla-cf_black_1000_175_p"}},
+  {"name": "Brick Red", "hex": "#a94030", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/brick_red", "spoolmandb": "novtau_pla-cf_brickred_1000_175_p"}},
+  {"name": "Gray", "hex": "#6a6a6a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/gray", "spoolmandb": "novtau_pla-cf_gray_1000_175_p"}},
+  {"name": "Iris Purple", "hex": "#874caf", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/iris_purple", "spoolmandb": "novtau_pla-cf_irispurple_1000_175_p"}},
+  {"name": "Jeans Blue", "hex": "#224683", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/jeans_blue", "spoolmandb": "novtau_pla-cf_jeansblue_1000_175_p"}},
+  {"name": "Lava Gray", "hex": "#797d81", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/lava_gray", "spoolmandb": "novtau_pla-cf_lavagray_1000_175_p"}},
+  {"name": "Matcha Green", "hex": "#186a4e", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_cf/matcha_green", "spoolmandb": "novtau_pla-cf_matchagreen_1000_175_p"}},
+  {"name": "Royal Blue", "hex": "#2550af", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_cf/royal_blue"}, "discontinued": true}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

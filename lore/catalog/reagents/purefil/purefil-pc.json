@@ -1,0 +1,22 @@
+{
+ "id": "purefil-pc",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 290, "max": 320, "recommended": 305},
+ "bed_temp": {"default": 135, "range": [120, 150]},
+ "density": 1.28,
+ "drying": {"temp": 100},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "GF10 Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187194456", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pc-gf10-jet-black-ral-9005"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187191325", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pc-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pc-gf10-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pc-gf10-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pc-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pc-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

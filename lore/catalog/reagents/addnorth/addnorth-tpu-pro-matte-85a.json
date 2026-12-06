@@ -1,0 +1,21 @@
+{
+ "id": "addnorth-tpu-pro-matte-85a",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "TPU Pro Matte 85A",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901010", "spool_weight_g": 207, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/TPU/tpu_pro_matte_85a/black", "spoolmandb": "add:north_tpu-85a_promatte-black_1000_175_p", "openprinttag": "addnorth-tpu-pro-matte-85a-black"}},
+  {"name": "Brown Leather", "hex": "#624a2e", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901362", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/tpu_pro_matte_85a/brown_leather", "spoolmandb": "add:north_tpu-85a_promatte-brownleather_500_175_p", "openprinttag": "addnorth-tpu-pro-matte-85a-brown-leather"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340182900075", "spool_weight_g": 207, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/TPU/tpu_pro_matte_85a/white", "spoolmandb": "add:north_tpu-85a_promatte-white_1000_175_p", "openprinttag": "addnorth-tpu-pro-matte-85a-white"}},
+  {"name": "Yellow", "hex": "#ffea00", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901539", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/tpu_pro_matte_85a/yellow", "spoolmandb": "add:north_tpu-85a_promatte-yellow_500_175_p", "openprinttag": "addnorth-tpu-pro-matte-85a-yellow"}},
+  {"name": "Light Grey", "hex": "#c1c1c1", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "addnorth-tpu-pro-matte-85a-light-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/tpu_pro_matte_85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/tpu_pro_matte_85a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Pro Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "print-with-smile-satin-pla",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "SATIN PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Peach RED", "hex": "#fc496d", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-peach-red"}},
+  {"name": "Princess PINK", "hex": "#ff67f5", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-princess-pink"}},
+  {"name": "Sky BLUE", "hex": "#0099e6", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-sky-blue"}},
+  {"name": "Spring GREEN", "hex": "#26a648", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-spring-green"}},
+  {"name": "Violet", "hex": "#0353ba", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-violet"}},
+  {"name": "Yellow", "hex": "#f3b400", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-satin-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-satin-pla-peach-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-satin-pla-peach-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-satin-pla-princess-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-satin-pla-princess-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-satin-pla-sky-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-satin-pla-sky-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

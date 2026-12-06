@@ -1,0 +1,154 @@
+{
+  "id": "esun-pla-plus-hs",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA+HS",
+  "family": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Milky White"
+    },
+    {
+      "name": "Cold White"
+    },
+    {
+      "name": "Bone White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Concrete Grey"
+    },
+    {
+      "name": "Silver"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Fire Engine Red"
+    },
+    {
+      "name": "Brick Red"
+    },
+    {
+      "name": "Orange"
+    },
+    {
+      "name": "Coral Orange"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Almond Yellow"
+    },
+    {
+      "name": "Apricot"
+    },
+    {
+      "name": "Beige"
+    },
+    {
+      "name": "Light Khaki"
+    },
+    {
+      "name": "Brown"
+    },
+    {
+      "name": "Light Brown"
+    },
+    {
+      "name": "Blue"
+    },
+    {
+      "name": "Light Blue"
+    },
+    {
+      "name": "Soft Blue"
+    },
+    {
+      "name": "Haze Blue"
+    },
+    {
+      "name": "Purple"
+    },
+    {
+      "name": "Lilac"
+    },
+    {
+      "name": "Pink"
+    },
+    {
+      "name": "Soft Pink"
+    },
+    {
+      "name": "Peach Pink"
+    },
+    {
+      "name": "Grass Green"
+    },
+    {
+      "name": "Mint Green"
+    },
+    {
+      "name": "Mustard Green"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Peak Green"
+    },
+    {
+      "name": "Pine Green"
+    },
+    {
+      "name": "Holly Green"
+    },
+    {
+      "name": "Jade Green"
+    },
+    {
+      "name": "Matcha Green"
+    }
+  ],
+  "notes": "Maker lists up to 350 mm/s. Fan: 100%. Heated bed required.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://www.esun3d.com/eplahs-product",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

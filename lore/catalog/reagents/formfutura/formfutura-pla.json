@@ -1,0 +1,42 @@
+{
+ "id": "formfutura-pla",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "drying": {"temp": 40, "hours": 12.0},
+ "colors": [
+  {"name": "Army Green", "hex": "#3d441e", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847058997", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063010", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-army-green"}},
+  {"name": "Basalt Grey", "hex": "#4e5658", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059000", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063126", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-basalt-grey"}},
+  {"name": "Dark Blue", "hex": "#0266bb", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059017", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063089", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-dark-blue"}},
+  {"name": "Grey Beige", "hex": "#9e9764", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059024", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063225", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-grey-beige"}},
+  {"name": "Light Blue", "hex": "#0074bc", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059031", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063034", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-light-blue"}},
+  {"name": "Natural", "hex": "#f5f3d1", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059048", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063164", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-natural"}},
+  {"name": "Pastel Blue", "hex": "#92c1e9", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059055", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063041", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-pastel-blue"}},
+  {"name": "Pastel Orange", "hex": "#f67405", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059062", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063218", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-pastel-orange"}},
+  {"name": "Salmon Orange", "hex": "#e55137", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059079", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063072", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-salmon-orange"}},
+  {"name": "Signal Black", "hex": "#292929", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059086", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063027", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-signal-black"}},
+  {"name": "Signal Violet", "hex": "#924e7d", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059093", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063294", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-signal-violet"}},
+  {"name": "Traffic Red", "hex": "#cc0201", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720629063249", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063249", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-traffic-red"}},
+  {"name": "Traffic White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720629063324", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063324", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-traffic-white"}},
+  {"name": "Yellow Green", "hex": "#57a639", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059123", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063133", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-yellow-green"}},
+  {"name": "Zinc Yellow", "hex": "#f4ee2a", "hex_source": "community", "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8720847059130", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629063331", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-pla-zinc-yellow"}},
+  {"name": "Transparent Arctic Blue", "hex": "#7894f2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067463", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-arctic-blue"}},
+  {"name": "Transparent Clear", "hex": "#e9e7e7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067487", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-clear"}},
+  {"name": "Transparent Grapefruit", "hex": "#ef6063", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067456", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-grapefruit"}},
+  {"name": "Transparent Lime", "hex": "#82e392", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067432", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-lime"}},
+  {"name": "Transparent Orange", "hex": "#fe602b", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067418", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-orange"}},
+  {"name": "Transparent Pineapple", "hex": "#f1ff6c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067425", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-pineapple"}},
+  {"name": "Transparent Raspberry", "hex": "#c4618c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067449", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-transparent-pla-raspberry"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-pla-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-pla-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-pla-basalt-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-pla-basalt-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-pla-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-pla-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

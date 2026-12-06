@@ -1,0 +1,23 @@
+{
+ "id": "qidi-abs-rapido",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "ABS Rapido",
+ "family": "ABS",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/black", "spoolmandb": "qiditech_abs_rapidoblack_1000_175_n", "openprinttag": "qidi-abs-rapido-black"}},
+  {"name": "Blue", "hex": "#00358e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/blue", "spoolmandb": "qiditech_abs_rapidoblue_1000_175_n", "openprinttag": "qidi-abs-rapido-blue"}},
+  {"name": "Gray", "hex": "#a0a0a0", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/gray", "spoolmandb": "qiditech_abs_rapidogray_1000_175_n", "openprinttag": "qidi-abs-rapido-gray"}},
+  {"name": "Green", "hex": "#098c3e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/green", "spoolmandb": "qiditech_abs_rapidogreen_1000_175_n", "openprinttag": "qidi-abs-rapido-green"}},
+  {"name": "Red", "hex": "#8e0422", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/red", "spoolmandb": "qiditech_abs_rapidored_1000_175_n", "openprinttag": "qidi-abs-rapido-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/white", "spoolmandb": "qiditech_abs_rapidowhite_1000_175_n", "openprinttag": "qidi-abs-rapido-white"}},
+  {"name": "Yellow", "hex": "#fce300", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/rapido/yellow", "spoolmandb": "qiditech_abs_rapidoyellow_1000_175_n", "openprinttag": "qidi-abs-rapido-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ABS/rapido", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ABS/rapido", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Rapido {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

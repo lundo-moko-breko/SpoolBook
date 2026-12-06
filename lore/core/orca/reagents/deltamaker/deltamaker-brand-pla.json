@@ -1,0 +1,43 @@
+{
+  "id": "deltamaker-brand-pla",
+  "schema": 1,
+  "brand": "DeltaMaker",
+  "name": "Brand PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 235,
+    "recommended": 230,
+    "first_layer": 235
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.987,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "DeltaMaker",
+      "preset": "DeltaMaker Brand PLA",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRpAZ1P",
+      "tuned_for": [
+        "DeltaMaker 2",
+        "DeltaMaker 2T",
+        "DeltaMaker 2XT"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "colorfabb-matte-pla",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "LW- Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_black"}},
+  {"name": "LW- Gray Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_gray_silver"}},
+  {"name": "LW- Green", "hex": "#91c500", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_green"}},
+  {"name": "LW- Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_natural"}},
+  {"name": "LW- Red", "hex": "#e20010", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_red"}},
+  {"name": "LW- Yellow", "hex": "#f3c102", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/lw_yellow"}},
+  {"name": "VIBERS Pastel Green", "hex": "#9eb59b", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/vibers_pastel_green"}},
+  {"name": "Vibers Pastel Orange", "hex": "#ff9c66", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/vibers_pastel_orange"}},
+  {"name": "Vibers Pastel Purple", "hex": "#bba0da", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/vibers_pastel_purple"}},
+  {"name": "Vibers White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "colorfabb/PLA/matte_pla/vibers_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

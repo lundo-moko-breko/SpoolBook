@@ -1,0 +1,31 @@
+{
+ "id": "zyltech-matte-asa",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "Matte ASA",
+ "family": "ASA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Eggshell", "hex": "#e6dddb", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "zyltech/ASA/matte_asa/eggshell", "spoolmandb": "zyltech_asa_matteeggshell_1000_175_n", "openprinttag": "zyltech-eggshell-asa-matte"}},
+  {"name": "Gray", "hex": "#a9a8a0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "zyltech/ASA/matte_asa/gray", "spoolmandb": "zyltech_asa_mattegray_1000_175_n"}},
+  {"name": "Green", "hex": "#4dff64", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "zyltech/ASA/matte_asa/green", "spoolmandb": "zyltech_asa_mattegreen_1000_175_n"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "zyltech/ASA/matte_asa/red", "spoolmandb": "zyltech_asa_mattered_1000_175_n"}},
+  {"name": "Black ASA", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "zyltech-matte-black-asa"}},
+  {"name": "Gray ASA", "hex": "#a9a8a0", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "zyltech-matte-gray-asa"}},
+  {"name": "Green ASA", "hex": "#4dff64", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "zyltech-matte-green-asa"}},
+  {"name": "Red ASA", "hex": "#e60000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "zyltech-matte-red-asa"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/ASA/matte_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/ASA/matte_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-eggshell-asa-matte.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-eggshell-asa-matte.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-matte-black-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-matte-black-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-matte-gray-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-matte-gray-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

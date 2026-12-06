@@ -1,0 +1,19 @@
+{
+ "id": "das-filament-pla-toms3d",
+ "schema": 1,
+ "brand": "Das Filament",
+ "name": "PLA Toms3D",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Infinity Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "das_filament/PLA/toms3d/infinity_blue", "openprinttag": "das-filament-pla-toms3d-infinity-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/toms3d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/toms3d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-toms3d-infinity-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-toms3d-infinity-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

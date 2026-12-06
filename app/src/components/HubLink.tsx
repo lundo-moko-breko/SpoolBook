@@ -1,0 +1,64 @@
+import { useEffect, useState } from "react";
+import { hubLink, inHub, onHubLink, pingHub, type HubLinkState } from "../api";
+import { useWorkshop } from "../workshop";
+
+/** How long ago, in words: "just now", "2 min ago". */
+const ago = (t?: number) => {
+  if (!t) return "never";
+  const s = Math.round((Date.now() - t) / 1000);
+  return s < 20 ? "just now" : s < 90 ? `${s} s ago` : `${Math.round(s / 60)} min ago`;
+};
+
+/**
+ * On a phone using a Hub: a dot that says whether the Hub is reachable right
+ * now (green), being checked (grey), or not (red), with details on tap. It
+ * checks every 20 seconds while the app is open, and reloads when the Hub
+ * comes back.
+ */
+export default function HubLink(props: { compact?: boolean }) {
+  const ws = useWorkshop();
+  const [l, setL] = useState<HubLinkState>(hubLink);
+  const [open, setOpen] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!inHub) return;
+    let was = hubLink().state;
+    const off = onHubLink((n) => {
+      setL(n);
+      if (n.state === "online" && was === "offline") ws.reload().catch(() => {});
+      was = n.state;
+    });
+    const check = () => document.visibilityState === "visible" && pingHub();
+    check();
+    const t = setInterval(() => { check(); tick((x) => x + 1); }, 20000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    return () => {
+      off();
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
+    };
+  }, [ws]);
+  if (!inHub) return null;
+  const name = ws.status?.library?.name ?? "the Hub";
+  const label = l.state === "online" ? "Connected" : l.state === "offline" ? "Offline" : "Checking…";
+  return (
+    <span className="hub-link-wrap">
+      <button className={`hub-link ${l.state}`} onClick={() => setOpen(!open)} aria-label={`Hub: ${label}`} title={`Hub: ${label}`}>
+        <span className="hub-dot" />
+        {!props.compact && <span>{label}</span>}
+      </button>
+      {open && (
+        <div className="hub-pop" role="dialog">
+          <b>{l.state === "online" ? `Connected to ${name}` : l.state === "offline" ? `Can't reach ${name}` : "Checking the Hub…"}</b>
+          <span className="small muted">Last heard from it {ago(l.at)}.</span>
+          {l.state === "offline" && (
+            <span className="small">Changes can't be saved until it's back. Check that the computer running the Hub is on and this phone is on the same network.{l.error ? ` (${l.error})` : ""}</span>
+          )}
+          <button className="btn" onClick={() => pingHub()}>Check now</button>
+        </div>
+      )}
+    </span>
+  );
+}

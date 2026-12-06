@@ -1,0 +1,24 @@
+{
+ "id": "stlflix-pla",
+ "schema": 1,
+ "brand": "STLFLIX",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Beige", "hex": "#f2d4c0", "hex_source": "community", "catalog": {"openprinttag": "stlflix-pla-beige"}},
+  {"name": "Light Blue", "hex": "#00c7fc", "hex_source": "community", "catalog": {"openprinttag": "stlflix-pla-light-blue"}},
+  {"name": "Light Pink", "hex": "#f7bbd5", "hex_source": "community", "catalog": {"openprinttag": "stlflix-pla-light-pink"}},
+  {"name": "Purple", "hex": "#862b7f", "hex_source": "community", "catalog": {"openprinttag": "stlflix-pla-purple"}},
+  {"name": "Silk Purple Blue", "hex": "#5e01bc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#5e01bc", "#030ad8"], "pattern": "split", "catalog": {"openprinttag": "stlflix-pla-silk-purple-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stlflix/stlflix-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stlflix/stlflix-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stlflix/stlflix-pla-light-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stlflix/stlflix-pla-light-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stlflix/stlflix-pla-light-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stlflix/stlflix-pla-light-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

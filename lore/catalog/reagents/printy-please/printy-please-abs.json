@@ -1,0 +1,25 @@
+{
+ "id": "printy-please-abs",
+ "schema": 1,
+ "brand": "Printy Please",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.09,
+ "nozzle_temp": {"recommended": 260},
+ "bed_temp": {"default": 105},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Cheshire Purple", "hex": "#984983", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_cheshirepurple_1000_175_n"}},
+  {"name": "Jungle Prowler Green", "hex": "#005737", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_jungleprowlergreen_1000_175_n"}},
+  {"name": "Mouse Blood Red", "hex": "#d94a3e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_mousebloodred_1000_175_n"}},
+  {"name": "Nebelung Grey", "hex": "#908f8d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_nebelunggrey_1000_175_n"}},
+  {"name": "Persian Pink", "hex": "#cc669a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_persianpink_1000_175_n"}},
+  {"name": "Salem Black", "hex": "#4c473f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_salemblack_1000_175_n"}},
+  {"name": "Void Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 190, "source": "spoolmandb"}], "catalog": {"spoolmandb": "printyplease_abs_voidblack_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "catyarn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/catyarn.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

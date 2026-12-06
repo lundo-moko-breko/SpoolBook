@@ -1,0 +1,61 @@
+{
+  "id": "volumic-pva",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PVA",
+  "family": "PVA",
+  "material": "PVA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "recommended": 210,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 70,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PVA",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFGdP6Na",
+      "tuned_for": [
+        "EXO42",
+        "EXO42 Stage 2",
+        "EXO65",
+        "EXO65 Stage 2",
+        "SH65",
+        "SH65 Stage 2",
+        "VS20MK2",
+        "VS30MK2",
+        "VS30MK3",
+        "VS30MK3 Stage 2",
+        "VS30SC",
+        "VS30SC2",
+        "VS30SC2 Stage 2",
+        "VS30ULTRA"
+      ]
+    }
+  ]
+}

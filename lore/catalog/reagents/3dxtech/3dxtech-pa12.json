@@ -1,0 +1,26 @@
+{
+ "id": "3dxtech-pa12",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 275, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "density": 1.01,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "AMIDEX™ Nylon 12 Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PA12/pa12/amidex_nylon_12_black", "openprinttag": "3dxtech-amidex-nylon-12-black"}},
+  {"name": "3DXSTAT ESD-Nylon 12 Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-3dxstat-esd-nylon-12-black"}},
+  {"name": "CarbonX Nylon 12+CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "3dxtech-carbonx-nylon-12cf-black"}},
+  {"name": "FibreX Nylon 12+GF30 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-12gf30-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PA12/pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxstat-esd-nylon-12-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxstat-esd-nylon-12-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-amidex-nylon-12-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-amidex-nylon-12-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-nylon-12cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-nylon-12cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,35 @@
+{
+ "id": "protopasta-silk-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Artobot Electric Lemonade HT", "hex": "#fbe200", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "protopasta/PLA/silk_pla/artobot_electric_lemonade_ht"}},
+  {"name": "Candy Apple Metallic Red HT", "hex": "#e72f1d", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865034", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863405", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/candy_apple_metallic_red_ht"}},
+  {"name": "Cloverleaf Metallic Green HT", "hex": "#1e5a4f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865874", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863528", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/cloverleaf_metallic_green_ht"}},
+  {"name": "Cupid's Crush Metallic Pink HT", "hex": "#ff72b6", "hex_source": "community", "traits": ["glitter", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850039562815", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863443", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/cupids_crush_metallic_pink_ht"}},
+  {"name": "Double Espresso Metallic Brown HT", "hex": "#724e3d", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850039562907", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863962", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/double_espresso_metallic_brown_ht"}},
+  {"name": "For the Lulz Metallic Green HT", "hex": "#fbe200", "hex_source": "community", "traits": ["glitter", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970863832", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863801", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/for_the_lulz_metallic_green_ht"}},
+  {"name": "Galactic Empire Metallic Purple HT", "hex": "#6c47b2", "hex_source": "community", "traits": ["glitter", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865881", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863535", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/galactic_empire_metallic_purple_ht"}},
+  {"name": "Good as Gold HT", "hex": "#e3b145", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "protopasta/PLA/silk_pla/good_as_gold_ht"}},
+  {"name": "Heartthrob Metallic Red HT", "hex": "#8b3a3a", "hex_source": "community", "traits": ["glitter", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865973", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970864631", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/heartthrob_metallic_red_ht"}},
+  {"name": "Joel's Highfive Blue HT Metallic Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "protopasta/PLA/silk_pla/joels_highfive_blue_ht_metallic_blue"}},
+  {"name": "Luke's Proton Purple HT", "hex": "#7b4d64", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "protopasta/PLA/silk_pla/lukes_proton_purple_ht"}},
+  {"name": "Mermaid's Tale Metallic Teal HT", "hex": "#3292b2", "hex_source": "community", "traits": ["glitter", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865805", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863689", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/mermaids_tale_metallic_teal_ht"}},
+  {"name": "Nebula Silver Multicolor HT", "hex": "#c75072", "hex_source": "community", "hexes": ["#c75072", "#a38496", "#0078bf"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970866239", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970866222", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/nebula_silver_multicolor_ht"}},
+  {"name": "Second to None Silver HT", "hex": "#a8b0bd", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "protopasta/PLA/silk_pla/second_to_none_silver_ht"}},
+  {"name": "Tom's Tangerine Orange Metallic Gold HT", "hex": "#f67405", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865867", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863764", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/toms_tangerine_orange_metallic_gold_ht"}},
+  {"name": "Wonder Blue Rainbow Glitter HT", "hex": "#0378d0", "hex_source": "community", "traits": ["glitter", "silk", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850039562785", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970863863", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/silk_pla/wonder_blue_rainbow_glitter_ht"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

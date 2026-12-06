@@ -1,0 +1,28 @@
+{
+ "id": "verbatim-pla",
+ "schema": 1,
+ "brand": "Verbatim",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Aluminium Grey", "hex": "#9f9f9f", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/aluminium_grey", "spoolmandb": "verbatim_pla_aluminiumgrey_1000_175_n", "openprinttag": "verbatim-pla-aluminium-grey"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/black", "spoolmandb": "verbatim_pla_black_1000_175_n", "openprinttag": "verbatim-pla-black"}},
+  {"name": "Blue", "hex": "#2c3294", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/blue", "spoolmandb": "verbatim_pla_blue_1000_175_n", "openprinttag": "verbatim-pla-blue"}},
+  {"name": "Green", "hex": "#739549", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/green", "spoolmandb": "verbatim_pla_green_1000_175_n", "openprinttag": "verbatim-pla-green"}},
+  {"name": "Natural/Transparent", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/naturaltransparent", "spoolmandb": "verbatim_pla_natural/transparent_1000_175_n", "openprinttag": "verbatim-pla-naturaltransparent"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/red", "spoolmandb": "verbatim_pla_red_1000_175_n", "openprinttag": "verbatim-pla-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "verbatim/PLA/pla/white", "spoolmandb": "verbatim_pla_white_1000_175_n", "openprinttag": "verbatim-pla-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "verbatim/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/verbatim/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "verbatim.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/verbatim.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pla-aluminium-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pla-aluminium-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

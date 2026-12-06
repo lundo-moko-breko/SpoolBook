@@ -1,0 +1,33 @@
+{
+  "id": "esun-pet",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PET",
+  "family": "PET",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 235
+  },
+  "bed_temp": {
+    "default": 80,
+    "range": [
+      70,
+      90
+    ]
+  },
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pet",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

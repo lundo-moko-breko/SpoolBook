@@ -1,0 +1,37 @@
+{
+ "id": "primacreator-easyprint-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "EasyPrint PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113128", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/black", "openprinttag": "primacreator-easyprint-pla-black"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114194", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/blue", "openprinttag": "primacreator-easyprint-pla-blue"}},
+  {"name": "Bronze", "hex": "#cd7f32", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113111", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/bronze", "openprinttag": "primacreator-easyprint-pla-bronze"}},
+  {"name": "Dark Grey", "hex": "#545454", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113173", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/dark_grey", "openprinttag": "primacreator-easyprint-pla-dark-grey"}},
+  {"name": "Gold", "hex": "#eebc51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113074", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/gold", "openprinttag": "primacreator-easyprint-pla-gold"}},
+  {"name": "Green", "hex": "#4caf50", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113050", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/green", "openprinttag": "primacreator-easyprint-pla-green"}},
+  {"name": "Light Grey", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113166", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/light_grey", "openprinttag": "primacreator-easyprint-pla-light-grey"}},
+  {"name": "Natural", "hex": "#f8f3e8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113029", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/natural", "openprinttag": "primacreator-easyprint-pla-natural"}},
+  {"name": "Rainbow", "hex": "#b31b38", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113081", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/rainbow", "openprinttag": "primacreator-easyprint-pla-rainbow"}, "hexes": ["#ce5d4c", "#f5cf6f", "#9dbd8b", "#9ef9ff"], "traits": ["multicolor"], "pattern": "gradient"},
+  {"name": "Rainbow Neon", "hex": "#b31b38", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002114231", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/rainbow_neon"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113142", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/red", "openprinttag": "primacreator-easyprint-pla-red"}},
+  {"name": "Silver", "hex": "#d2d4d7", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113180", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/silver", "openprinttag": "primacreator-easyprint-pla-silver"}},
+  {"name": "Transparent", "hex": "#fcfde7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113098", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113135", "source": "ofd"}], "catalog": {"ofd": "easyprint/PLA/pla/white", "openprinttag": "primacreator-easyprint-pla-white"}},
+  {"name": "Transparent Clear", "hex": "#efe8d8", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/PLA/easyprint_pla/transparent_clear", "openprinttag": "primacreator-easyprint-pla-transparent-clear"}},
+  {"name": "PLA", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "primacreator-easyprint-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "easyprint/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/easyprint/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/easyprint_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/easyprint_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "isanmate-petg-clear-glitter",
+ "schema": 1,
+ "brand": "iSANMATE",
+ "name": "PETG Clear Glitter",
+ "family": "PETG",
+ "traits": ["glitter", "translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Strawberry Sweetie", "hex": "#f0ede6", "hex_source": "community", "hexes": ["#f0ede6", "#3d5a4a", "#6e2e2c", "#c98a8f", "#c9b37a"], "traits": ["glitter", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 143, "source": "ofd"}], "catalog": {"ofd": "isanmate/PETG/clear_glitter_petg/strawberry_sweetie"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanmate/PETG/clear_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanmate/PETG/clear_glitter_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

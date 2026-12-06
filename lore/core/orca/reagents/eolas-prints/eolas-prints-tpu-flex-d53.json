@@ -1,0 +1,44 @@
+{
+  "id": "eolas-prints-tpu-flex-d53",
+  "schema": 1,
+  "brand": "Eolas Prints",
+  "name": "TPU Flex D53",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.17,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 235,
+    "recommended": 220,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 45,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Eolas Prints TPU Flex D53 @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFIegjmD"
+    }
+  ]
+}

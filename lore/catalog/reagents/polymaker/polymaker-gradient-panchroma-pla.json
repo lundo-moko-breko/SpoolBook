@@ -1,0 +1,41 @@
+{
+ "id": "polymaker-gradient-panchroma-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Gradient Panchroma PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Satin Rainbow", "hex": "#f5cf6f", "hex_source": "community", "hexes": ["#f5cf6f", "#f5b797", "#ce92ce", "#9ef9ff"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "polymaker/PLA/gradient_panchroma_pla/satin_rainbow"}},
+  {"name": "Translucent Rainbow", "hex": "#0095ff", "hex_source": "community", "hexes": ["#0095ff", "#f00c00", "#f3c102", "#60ab61", "#f67405"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "polymaker/PLA/gradient_panchroma_pla/translucent_rainbow"}},
+  {"name": "Celestial Blue-Purple", "hex": "#b645a9", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#b645a9", "#8ed9f9"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-celestial-blue-purple"}},
+  {"name": "Celestial Blue-White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#f5f5f5", "#39b9db"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-celestial-blue-white"}},
+  {"name": "Celestial Purple-Pink", "hex": "#ffbdd1", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#ffbdd1", "#e65fe2"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-celestial-purple-pink"}},
+  {"name": "Celestial Rainbow", "hex": "#faeaac", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#faeaac", "#8ed9f9", "#a1ffac", "#dd76c0"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-celestial-rainbow"}},
+  {"name": "Halloween Neon", "hex": "#ffd342", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ffd342", "#fb0046", "#cd00d7"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-halloween-neon"}},
+  {"name": "Luminous Rainbow PLA", "hex": "#bbdb4b", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#bbdb4b", "#ff67f5", "#7659b5", "#fbe200", "#0095ff"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716013", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-luminous-rainbow-pla"}},
+  {"name": "Silk Air", "hex": "#3e413f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#3e413f", "#d6d7d8"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716655", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-silk-air"}},
+  {"name": "Silk Earth", "hex": "#b84a1b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#b84a1b", "#7fc61b"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716662", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-silk-earth"}},
+  {"name": "Silk Fire", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffcb47", "#ff2c29"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716631", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-silk-fire"}},
+  {"name": "Silk Rainbow", "hex": "#5aeb90", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#5aeb90", "#e94e64", "#2fbabc", "#cd00d7", "#7fc61b"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716624", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-silk-rainbow"}},
+  {"name": "Silk Water", "hex": "#4921c1", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#4921c1", "#8ad8ed"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716648", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-gradient-silk-water"}},
+  {"name": "Starlight Blue-Green", "hex": "#4a674f", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#4a674f", "#178b9f"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-starlight-blue-green"}},
+  {"name": "Starlight Blue-Purple", "hex": "#2d889e", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#2d889e", "#771b6b"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-starlight-blue-purple"}},
+  {"name": "Starlight Purple-Red", "hex": "#c01616", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#c01616", "#771b6b"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-starlight-purple-red"}},
+  {"name": "Starlight Purple", "hex": "#9537cb", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#9537cb", "#771b6b"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-starlight-purple"}},
+  {"name": "Starlight Rainbow", "hex": "#c00000", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#c00000", "#37823f", "#00688d", "#583061", "#683660", "#ff6a13"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-starlight-rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/gradient_panchroma_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/gradient_panchroma_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-celestial-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-celestial-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-celestial-blue-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-celestial-blue-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-celestial-purple-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-celestial-purple-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

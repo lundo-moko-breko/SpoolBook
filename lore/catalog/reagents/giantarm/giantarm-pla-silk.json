@@ -1,0 +1,19 @@
+{
+ "id": "giantarm-pla-silk",
+ "schema": 1,
+ "brand": "GIANTARM",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue + Purale + Black", "hex": "#0000ff", "hex_source": "community", "hexes": ["#0000ff", "#800080", "#000000"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "giantarm/PLA/giantarm/blue_purale_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "giantarm/PLA/giantarm", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/giantarm/PLA/giantarm", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

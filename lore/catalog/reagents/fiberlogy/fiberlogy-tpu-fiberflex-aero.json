@@ -1,0 +1,22 @@
+{
+ "id": "fiberlogy-tpu-fiberflex-aero",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "TPU FiberFlex Aero",
+ "family": "TPU",
+ "traits": ["foaming"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "fiberlogy-fiberflex-aero-black"}},
+  {"name": "Gray", "hex": "#9f9f9f", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "fiberlogy-fiberflex-aero-gray"}},
+  {"name": "Natural", "hex": "#d6d2c4", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "fiberlogy-fiberflex-aero-natural"}},
+  {"name": "White", "hex": "#fafafa", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "fiberlogy-fiberflex-aero-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-aero-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-aero-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-aero-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-aero-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-aero-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-aero-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

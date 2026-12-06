@@ -1,0 +1,19 @@
+{
+ "id": "sunlu-tpu-90a",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "TPU 90A",
+ "family": "TPU",
+ "colors": [
+  {"name": "Grey", "hex": "#75787b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_grey_1000_175_p"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_black_1000_175_p"}},
+  {"name": "Red", "hex": "#bc2726", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_red_1000_175_p"}},
+  {"name": "Green", "hex": "#1daa27", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_green_1000_175_p"}},
+  {"name": "Sunny Orange", "hex": "#ed7334", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_sunnyorange_1000_175_p"}},
+  {"name": "Azure", "hex": "#008be4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_azure_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_tpu-90a_white_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

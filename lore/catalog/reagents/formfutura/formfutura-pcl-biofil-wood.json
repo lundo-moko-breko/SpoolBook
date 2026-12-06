@@ -1,0 +1,29 @@
+{
+ "id": "formfutura-pcl-biofil-wood",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PCL BioFil - Wood",
+ "family": "PC",
+ "material": "PCL",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 200, "recommended": 190},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.26,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black Washed", "hex": "#404040", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065816", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629065823", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/biofil_wood/black_washed", "openprinttag": "formfutura-biofil-wood-black-washed"}},
+  {"name": "Brown Washed", "hex": "#ae875b", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065793", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629065809", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/biofil_wood/brown_washed", "openprinttag": "formfutura-biofil-wood-brown-washed"}},
+  {"name": "Natural", "hex": "#ffe09e", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065755", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629065762", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/biofil_wood/natural", "openprinttag": "formfutura-biofil-wood-natural"}},
+  {"name": "Ochre Washed", "hex": "#78582b", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065830", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629065847", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/biofil_wood/ochre_washed", "openprinttag": "formfutura-biofil-wood-ochre-washed"}},
+  {"name": "White Washed", "hex": "#ffffe5", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065779", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629065786", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/biofil_wood/white_washed", "openprinttag": "formfutura-biofil-wood-white-washed"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PCL/biofil_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PCL/biofil_wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-biofil-wood-black-washed.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-biofil-wood-black-washed.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-biofil-wood-brown-washed.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-biofil-wood-brown-washed.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-biofil-wood-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-biofil-wood-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256491?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

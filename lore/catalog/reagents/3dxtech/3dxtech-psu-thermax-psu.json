@@ -1,0 +1,22 @@
+{
+ "id": "3dxtech-psu-thermax-psu",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PSU Thermax Psu",
+ "family": "PSU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 350, "max": 380, "recommended": 365},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PSU/thermax_psu/black", "openprinttag": "3dxtech-thermax-psu-black"}},
+  {"name": "Natural", "hex": "#fadca4", "hex_source": "community", "catalog": {"ofd": "3dxtech/PSU/thermax_psu/natural", "openprinttag": "3dxtech-thermax-psu-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PSU/thermax_psu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PSU/thermax_psu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-psu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-psu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-psu-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-psu-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/THERMAX_PSU_TDS_v3.pdf?v=1723942768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

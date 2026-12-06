@@ -1,0 +1,26 @@
+{
+ "id": "ambrosia-asa-cf",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "ASA-CF",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.09,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/black", "spoolmandb": "ambrosia_asa-cf_black_1000_175_c"}},
+  {"name": "Dark Blue", "hex": "#454a56", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/dark_blue", "spoolmandb": "ambrosia_asa-cf_darkblue_1000_175_c"}},
+  {"name": "Dark Red", "hex": "#4c3b3b", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/dark_red", "spoolmandb": "ambrosia_asa-cf_darkred_1000_175_c"}},
+  {"name": "Grey", "hex": "#5b6670", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/grey", "spoolmandb": "ambrosia_asa-cf_grey_1000_175_c"}},
+  {"name": "Purple", "hex": "#5e4690", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/purple", "spoolmandb": "ambrosia_asa-cf_purple_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

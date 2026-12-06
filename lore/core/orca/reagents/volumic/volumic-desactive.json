@@ -1,0 +1,42 @@
+{
+  "id": "volumic-desactive",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "Désactivé",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {},
+  "bed_temp": {
+    "textured_pei": 50,
+    "cool_plate": 50,
+    "engineering": 50
+  },
+  "max_volumetric_speed": 1,
+  "flow_ratio": 0.1,
+  "fan": {
+    "min": 0,
+    "max": 0,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Désactivé",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFCuaCer",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO65 IDRE",
+        "SH65 IDRE"
+      ]
+    }
+  ]
+}

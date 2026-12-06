@@ -1,0 +1,25 @@
+{
+ "id": "atomic-filament-translucent-petg-pro",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "Translucent PETG PRO",
+ "family": "PETG",
+ "traits": ["translucent", "plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Aqua", "hex": "#36dbe7", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-aqua-translucent-petg-pro"}},
+  {"name": "Emerald Green", "hex": "#34695a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-emerald-green-translucent-petg-pro"}},
+  {"name": "Gemstone Ruby Red", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-gemstone-ruby-red-translucent-petg-pro"}},
+  {"name": "Golden Blood Diamond", "hex": "#c01616", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-golden-blood-diamond-translucent-petg-pro"}},
+  {"name": "Indigo Golden Sparkle v3", "hex": "#6c47b2", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "atomic-filament-indigo-golden-sparkle-v3-translucent-petg-pro"}},
+  {"name": "Rose Gold Metallic", "hex": "#da929f", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-rose-gold-metallic-translucent-petg-pro"}},
+  {"name": "Tropical Sea Iridescent", "hex": "#00b4bc", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"openprinttag": "atomic-filament-tropical-sea-iridescent-translucent-petg-pro"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-aqua-translucent-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-aqua-translucent-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-emerald-green-translucent-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-emerald-green-translucent-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-gemstone-ruby-red-translucent-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-gemstone-ruby-red-translucent-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

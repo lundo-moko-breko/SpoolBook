@@ -1,0 +1,25 @@
+{
+ "id": "formfutura-reform-r-pla",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ReForm r PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/black"}},
+  {"name": "Caramel", "hex": "#dc9c43", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/caramel"}},
+  {"name": "Elephant Grey", "hex": "#9f9f9f", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/elephant_grey"}},
+  {"name": "Moss Grey", "hex": "#8e8d71", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/moss_grey"}},
+  {"name": "Sangria Red", "hex": "#98282f", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/sangria_red"}},
+  {"name": "Turkish Blue", "hex": "#40719a", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/turkish_blue"}},
+  {"name": "Venom Green", "hex": "#9cbf60", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/venom_green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "formfutura/PLA/reform_r_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/reform_r_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/reform_r_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

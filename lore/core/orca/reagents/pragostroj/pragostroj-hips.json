@@ -1,0 +1,50 @@
+{
+  "id": "pragostroj-hips",
+  "schema": 1,
+  "brand": "Pragostroj",
+  "name": "hips",
+  "family": "HIPS",
+  "material": "HIPS",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "smooth_pei": 90,
+    "cool_plate": 60
+  },
+  "chamber_temp": 80,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 20,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Pragostroj",
+      "preset": "Pragostroj hips @Pragostroj",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0g2qrF",
+      "tuned_for": [
+        "KINARB 1HB",
+        "KINARB 2HB"
+      ]
+    }
+  ]
+}

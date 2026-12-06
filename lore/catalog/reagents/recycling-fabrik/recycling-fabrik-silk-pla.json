@@ -1,0 +1,19 @@
+{
+ "id": "recycling-fabrik-silk-pla",
+ "schema": 1,
+ "brand": "Recycling Fabrik",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Polished Glass (Transparent)", "hex": "#e4e7e5", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "recyclingfabrik/PLA/silk_pla/polished_glass_transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recyclingfabrik/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recyclingfabrik/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

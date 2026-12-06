@@ -1,0 +1,20 @@
+{
+ "id": "tinmorry-pa6",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 290, "recommended": 280},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "drying": {"temp": 80, "hours": 8.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PA6-GF Glass Fiber Nylon Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-pa6-gf-glass-fiber-nylon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-pa6-gf-glass-fiber-nylon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-pa6-gf-glass-fiber-nylon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

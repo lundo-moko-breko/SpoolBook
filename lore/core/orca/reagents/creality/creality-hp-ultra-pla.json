@@ -1,0 +1,54 @@
+{
+  "id": "creality-hp-ultra-pla",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "HP Ultra PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 65,
+    "engineering": 65
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "HP Ultra PLA @Ender-3 V3 Plus-all",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFCJpR7a",
+      "tuned_for": [
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

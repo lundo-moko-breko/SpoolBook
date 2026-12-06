@@ -1,0 +1,20 @@
+{
+ "id": "print-with-smile-pla-cf",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "UVHT-C15", "hex": "#2a3940", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "print_with_smile/PLA/cf_pla/uvht_c15"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

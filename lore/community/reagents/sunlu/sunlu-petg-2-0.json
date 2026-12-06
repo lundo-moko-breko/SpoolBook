@@ -1,0 +1,115 @@
+{
+  "id": "sunlu-petg-2-0",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PETG 2.0",
+  "family": "PETG",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 250
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      70,
+      80
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        230,
+        240
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        240,
+        270
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Klein Blue"
+    },
+    {
+      "name": "Magenta"
+    },
+    {
+      "name": "Lavender Purple"
+    },
+    {
+      "name": "Aqua Blue"
+    },
+    {
+      "name": "Cyan"
+    },
+    {
+      "name": "Peach Pink"
+    },
+    {
+      "name": "Blush Pink"
+    },
+    {
+      "name": "Yellow Green"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Vivid Yellow"
+    },
+    {
+      "name": "Beige"
+    },
+    {
+      "name": "Bone White"
+    },
+    {
+      "name": "Coffee Brown"
+    },
+    {
+      "name": "Oak"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 230-240 °C at 50-100 mm/s, 240-270 °C at 100-200 mm/s.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/petg-v2-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

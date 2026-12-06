@@ -1,0 +1,43 @@
+{
+ "id": "fiberlogy-tpu-fiberflex-40d",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "TPU FiberFlex 40D",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.16,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Beige", "hex": "#e0c6ad", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991222", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/beige", "openprinttag": "fiberlogy-fiberflex-40d-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991239", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/black", "openprinttag": "fiberlogy-fiberflex-40d-black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991246", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/blue", "openprinttag": "fiberlogy-fiberflex-40d-blue"}},
+  {"name": "Brown", "hex": "#915905", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991277", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/brown", "openprinttag": "fiberlogy-fiberflex-40d-brown"}},
+  {"name": "Burgundy", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991291", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/burgundy", "openprinttag": "fiberlogy-fiberflex-40d-burgundy"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991284", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/graphite", "openprinttag": "fiberlogy-fiberflex-40d-graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991215", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/gray", "openprinttag": "fiberlogy-fiberflex-40d-grey"}},
+  {"name": "Green", "hex": "#6cbc3a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991376", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/green", "openprinttag": "fiberlogy-fiberflex-40d-green"}},
+  {"name": "Light Green", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991321", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/light_green", "openprinttag": "fiberlogy-fiberflex-40d-light-green"}},
+  {"name": "Navy Blue", "hex": "#10069f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991307", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/navy_blue", "openprinttag": "fiberlogy-fiberflex-40d-navy-blue"}},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991338", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/orange", "openprinttag": "fiberlogy-fiberflex-40d-orange"}},
+  {"name": "Pink", "hex": "#e80ba2", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991352", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/pink", "openprinttag": "fiberlogy-fiberflex-40d-pink"}},
+  {"name": "Purple", "hex": "#6f1aaf", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991345", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/purple", "openprinttag": "fiberlogy-fiberflex-40d-purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991260", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/red", "openprinttag": "fiberlogy-fiberflex-40d-red"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991390", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/vertigo", "openprinttag": "fiberlogy-fiberflex-40d-vertigo"}, "traits": ["glitter"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991208", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/white", "openprinttag": "fiberlogy-fiberflex-40d-white"}},
+  {"name": "Yellow", "hex": "#ffd700", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991253", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/fiberflex_40d/yellow", "openprinttag": "fiberlogy-fiberflex-40d-yellow"}},
+  {"name": "Neon Yellow", "hex": "#c3f929", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998689", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberflex-40d-neon-yellow"}},
+  {"name": "Skin 1", "hex": "#e5c7bb", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998627", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberflex-40d-skin-1"}},
+  {"name": "Skin 2", "hex": "#e6ba83", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998634", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberflex-40d-skin-2"}},
+  {"name": "Skin 3", "hex": "#b58971", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998641", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberflex-40d-skin-3"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/fiberflex_40d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/fiberflex_40d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-40d-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-40d-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-40d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-40d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-40d-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-40d-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_FIBERFLEX40D_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

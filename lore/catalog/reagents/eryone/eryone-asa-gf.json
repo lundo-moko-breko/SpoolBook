@@ -1,0 +1,23 @@
+{
+ "id": "eryone-asa-gf",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "ASA-GF",
+ "family": "ASA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.17,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#363538", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "eryone/ASA/asa_gf/black"}},
+  {"name": "White", "hex": "#ede9e6", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "eryone/ASA/asa_gf/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-ASA-GF-TDS.pdf?v=1747275157"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

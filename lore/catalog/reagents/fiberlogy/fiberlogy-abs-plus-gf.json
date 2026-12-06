@@ -1,0 +1,28 @@
+{
+ "id": "fiberlogy-abs-plus-gf",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "ABS+GF",
+ "family": "ABS",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 295, "recommended": 280},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.12,
+ "drying": {"temp": 60, "hours": 4.0},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902560990546", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-abs-gf-black"}},
+  {"name": "Gray", "hex": "#bcbebe", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902560990539", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-abs-gf-gray"}},
+  {"name": "Light Green", "hex": "#b4e657", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560990263", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-abs-gf-light-green"}},
+  {"name": "Natural", "hex": "#eeeae6", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560990256", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-abs-gf-natural"}},
+  {"name": "Red", "hex": "#d21b31", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560990270", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-abs-gf-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-abs-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-abs-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-abs-gf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-abs-gf-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-abs-gf-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-abs-gf-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

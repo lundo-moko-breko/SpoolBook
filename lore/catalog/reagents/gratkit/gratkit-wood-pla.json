@@ -1,0 +1,23 @@
+{
+ "id": "gratkit-wood-pla",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Rose", "hex": "#5d4546", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "gratkit-wood-pla-rose"}},
+  {"name": "Teak", "hex": "#a96d49", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "gratkit-wood-pla-teak"}},
+  {"name": "Walnut", "hex": "#7c4d48", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "gratkit-wood-pla-walnut"}},
+  {"name": "White Oak", "hex": "#ccc495", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "gratkit-wood-pla-white-oak"}},
+  {"name": "White Wax", "hex": "#b59c7d", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "gratkit-wood-pla-white-wax"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-rose.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-teak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-teak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-walnut.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

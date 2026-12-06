@@ -1,0 +1,31 @@
+{
+ "id": "stronghero3d-petg",
+ "schema": 1,
+ "brand": "StrongHero3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.26,
+ "colors": [
+  {"name": "Aurora Blue Purple Pink", "hex": "#0e21ae", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#0e21ae", "#7142a3", "#ce0058"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-aurora-blue-purple-pink"}},
+  {"name": "Blue Gradient", "hex": "#bfdfef", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#bfdfef", "#0066d9"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-blue-gradient"}},
+  {"name": "Chamaleon Green-blue-purple", "hex": "#7b49a2", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#7b49a2", "#005da4"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-chamaleon-green-blue-purple"}},
+  {"name": "Crimson Rainbow", "hex": "#f87fb5", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f87fb5", "#5cadbf", "#5e1490"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-crimson-rainbow"}},
+  {"name": "High Speed Green Blue", "hex": "#7b49a2", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#7b49a2", "#e2ff4d", "#0378d0", "#509f45"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-high-speed-green-blue"}},
+  {"name": "Purple Gradient", "hex": "#453a72", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#453a72", "#7701b2", "#09048e", "#4fa3de"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-purple-gradient"}},
+  {"name": "Rainbow Gem", "hex": "#2d889e", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#2d889e", "#1d1161", "#f6a25c", "#db3fa9"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-rainbow-gem"}},
+  {"name": "Red Black", "hex": "#000000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#000000", "#e60000"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-red-black"}},
+  {"name": "Silk Rainbow", "hex": "#7b49a2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#7b49a2", "#7ab352", "#005da4", "#eeea44", "#d55d8c"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-silk-rainbow"}},
+  {"name": "Snow Blue", "hex": "#05c3de", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#05c3de", "#00bfb3"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-snow-blue"}},
+  {"name": "Translucent Black Blue Green", "hex": "#000000", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#000000", "#033877", "#094932"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-translucent-black-blue-green"}},
+  {"name": "Translucent Rainbow", "hex": "#ff8133", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ff8133", "#7701b2", "#ffe900", "#e60000", "#0378d0", "#58c91b", "#e34a94"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-translucent-rainbow"}},
+  {"name": "Venom Green", "hex": "#000000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#000000", "#39c3a7"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-petg-venom-green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stronghero3d/stronghero3d-petg-aurora-blue-purple-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stronghero3d/stronghero3d-petg-aurora-blue-purple-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stronghero3d/stronghero3d-petg-blue-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stronghero3d/stronghero3d-petg-blue-gradient.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stronghero3d/stronghero3d-petg-chamaleon-green-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stronghero3d/stronghero3d-petg-chamaleon-green-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

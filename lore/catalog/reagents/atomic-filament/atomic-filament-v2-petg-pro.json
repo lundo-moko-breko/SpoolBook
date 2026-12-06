@@ -1,0 +1,25 @@
+{
+ "id": "atomic-filament-v2-petg-pro",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "v2 PETG PRO",
+ "family": "PETG",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Amethyst Violet Gemstone Translucent", "hex": "#b1407f", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-amethyst-violet-gemstone-translucent-v2-petg-pro"}},
+  {"name": "Baby Blue", "hex": "#5fbcdd", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-baby-blue-v2-petg-pro"}},
+  {"name": "Cosmic Graphite", "hex": "#26272b", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-cosmic-graphite-petg-pro-v2"}},
+  {"name": "Marble", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "atomic-filament-marble-v2-petg-pro"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "atomic-filament-metallic-silver-v2-petg-pro"}},
+  {"name": "Pine Green", "hex": "#214327", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-pine-green-v2-petg-pro"}},
+  {"name": "True Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-true-gold-v2-petg-pro"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-amethyst-violet-gemstone-translucent-v2-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-amethyst-violet-gemstone-translucent-v2-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-baby-blue-v2-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-baby-blue-v2-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-cosmic-graphite-petg-pro-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-cosmic-graphite-petg-pro-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

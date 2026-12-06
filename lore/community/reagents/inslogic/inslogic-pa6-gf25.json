@@ -1,0 +1,46 @@
+{
+  "id": "inslogic-pa6-gf25",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PA6-GF25",
+  "family": "PA",
+  "material": "PA6-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 270,
+    "max": 290,
+    "recommended": 280
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      50,
+      70
+    ]
+  },
+  "needs_enclosure": true,
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    }
+  ],
+  "notes": "Anneal parts at 110 °C for 6 h for peak heat resistance. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/pa6-gf25-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

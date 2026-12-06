@@ -1,0 +1,19 @@
+{
+ "id": "primacreator-primaselect-pla-metal",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PLA METAL",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "density": 7.23,
+ "colors": [
+  {"name": "Bronze", "hex": "#cd7f32", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102337", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/metal/bronze"}},
+  {"name": "Copper", "hex": "#dd8343", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102375", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/metal/copper"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/metal", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

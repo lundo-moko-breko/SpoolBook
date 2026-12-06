@@ -1,0 +1,41 @@
+{
+ "id": "bavaria-filaments-pla-standard",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA Standard",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Anthrazitgrau", "hex": "#383e42", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/anthrazitgrau"}},
+  {"name": "Beere", "hex": "#8a4c67", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/beere"}},
+  {"name": "Beige", "hex": "#cfac82", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/beige"}},
+  {"name": "Braun", "hex": "#735747", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/braun"}},
+  {"name": "Bübchenblau", "hex": "#009fd7", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/buebchenblau"}},
+  {"name": "Dunkelblau", "hex": "#3f4367", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/dunkelblau"}},
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/gelb"}},
+  {"name": "Gelbgrün", "hex": "#699e4b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/gelbgruen"}},
+  {"name": "Grau", "hex": "#c8cbc8", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/grau"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/gruen"}},
+  {"name": "Hellblau", "hex": "#0077bb", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/hellblau"}},
+  {"name": "Melone", "hex": "#c76e6f", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/melone"}},
+  {"name": "Oliv", "hex": "#51533e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/oliv"}},
+  {"name": "Orange", "hex": "#e9651d", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/orange"}},
+  {"name": "Petrol", "hex": "#518999", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/petrol"}},
+  {"name": "Rosa", "hex": "#d49ca2", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/rosa"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/rot"}},
+  {"name": "Rubinrot", "hex": "#721422", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/rubinrot"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/schwarz"}},
+  {"name": "Skin", "hex": "#e9ada5", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/skin"}},
+  {"name": "Testgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/testgrau"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/transparent"}},
+  {"name": "Violett", "hex": "#8b5989", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/violett"}},
+  {"name": "Wasserblau", "hex": "#256d7b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/wasserblau"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_standard/weiss"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_standard", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

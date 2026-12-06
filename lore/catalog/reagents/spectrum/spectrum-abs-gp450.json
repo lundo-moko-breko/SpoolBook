@@ -1,0 +1,31 @@
+{
+ "id": "spectrum-abs-gp450",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ABS GP450",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.04,
+ "fan": {"min": 0, "max": 25},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Dark Blue", "hex": "#3e4f7d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650610", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/dark_blue", "openprinttag": "spectrum-abs-gp450-dark-blue"}},
+  {"name": "Natural", "hex": "#f1e9d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650474", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/natural", "openprinttag": "spectrum-abs-gp450-natural"}},
+  {"name": "Obsidian Black", "hex": "#111419", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650580", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/obsidian_black", "openprinttag": "spectrum-abs-gp450-obsidian-black"}},
+  {"name": "Pure Green", "hex": "#6ab012", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650634", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/pure_green", "openprinttag": "spectrum-abs-gp450-pure-green"}},
+  {"name": "Pure White", "hex": "#dcd9d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650597", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/pure_white", "openprinttag": "spectrum-abs-gp450-pure-white"}},
+  {"name": "Silver", "hex": "#a7a3a0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650627", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/silver", "openprinttag": "spectrum-abs-gp450-silver"}},
+  {"name": "Traffic Red", "hex": "#e23235", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650603", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_gp450/traffic_red", "openprinttag": "spectrum-abs-gp450-traffic-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ABS/abs_gp450", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ABS/abs_gp450", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-abs-gp450-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-abs-gp450-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-abs-gp450-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-abs-gp450-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-abs-gp450-obsidian-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-abs-gp450-obsidian-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_tds_spectrum_abs_gp450.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_abs_gp450.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "deeplee-matte-pla",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ice Blue", "hex": "#a8d8e8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "deeplee/PLA/matte_pla/ice_blue"}},
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-black"}},
+  {"name": "Earth Brown", "hex": "#a96d49", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-earth-brown"}},
+  {"name": "Lavender Purple", "hex": "#9678c8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-lavender-purple"}},
+  {"name": "Navy Blue", "hex": "#3b3f6b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-navy-blue"}},
+  {"name": "Orange", "hex": "#f07821", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-orange"}},
+  {"name": "Ruby Red", "hex": "#ef6063", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-ruby-red"}},
+  {"name": "Sakura Pink", "hex": "#f3cad8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-sakura-pink"}},
+  {"name": "Slate Grey", "hex": "#b2b2b2", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-slate-grey"}},
+  {"name": "Sunshine Yellow", "hex": "#f4db67", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-sunshine-yellow"}},
+  {"name": "Teal Green", "hex": "#5fc7cf", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-teal-green"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "deeplee-matte-pla-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "deeplee/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/deeplee/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-matte-pla-earth-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-matte-pla-earth-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-matte-pla-lavender-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-matte-pla-lavender-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

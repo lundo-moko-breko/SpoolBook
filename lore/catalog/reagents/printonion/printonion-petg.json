@@ -1,0 +1,39 @@
+{
+ "id": "printonion-petg",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-black"}},
+  {"name": "Blue", "hex": "#0f57ff", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-blue"}},
+  {"name": "Coffee", "hex": "#652e1a", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-coffee"}},
+  {"name": "Dark Blue", "hex": "#0f1768", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-dark-blue"}},
+  {"name": "Gray", "hex": "#595962", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-gray"}},
+  {"name": "Green", "hex": "#25d047", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-green"}},
+  {"name": "Khaki Green", "hex": "#656c61", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-khaki-green"}},
+  {"name": "Light Blue", "hex": "#b6f0fb", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-light-blue"}},
+  {"name": "Light Gray", "hex": "#a6a6a6", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-light-gray"}},
+  {"name": "Light Green", "hex": "#6bb560", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-light-green"}},
+  {"name": "Military Green", "hex": "#355031", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-military-green"}},
+  {"name": "Mint Green", "hex": "#5eb5ad", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-mint-green"}},
+  {"name": "Orange", "hex": "#ffb514", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-orange"}},
+  {"name": "Pink", "hex": "#ff9ee0", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-pink"}},
+  {"name": "Purple", "hex": "#c524ff", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-purple"}},
+  {"name": "Red", "hex": "#f71818", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-red"}},
+  {"name": "Silver", "hex": "#626262", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-silver"}},
+  {"name": "Taro Purple", "hex": "#dea0ee", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-taro-purple"}},
+  {"name": "White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-white"}},
+  {"name": "Yellow", "hex": "#e5fb3c", "hex_source": "community", "catalog": {"openprinttag": "printonion-petg-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-petg-coffee.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-petg-coffee.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

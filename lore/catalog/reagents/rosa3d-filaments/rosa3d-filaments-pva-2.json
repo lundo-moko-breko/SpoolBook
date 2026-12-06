@@ -1,0 +1,20 @@
+{
+ "id": "rosa3d-filaments-pva-2",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PVA 2",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.25,
+ "drying": {"temp": 45, "hours": 4.0},
+ "colors": [
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 300, "diameter": 1.75, "gtin": "5907753134899", "source": "ofd"}, {"weight_g": 50, "diameter": 1.75, "gtin": "5907753132208", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753132710", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PVA/2/natural", "openprinttag": "rosa3d-filaments-pva-2-natural"}, "traits": ["soluble"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PVA/2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PVA/2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pva-2-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pva-2-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

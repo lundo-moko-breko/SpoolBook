@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-pp-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PP GF",
+ "family": "PP",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.12,
+ "abrasive": true,
+ "colors": [
+  {"name": "FibreX +GF30 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PP/gf_pp/fibrex_gf30_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PP/gf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PP/gf_pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/FIBREX_GF_PP_TDS_v1.pdf?v=1723942768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

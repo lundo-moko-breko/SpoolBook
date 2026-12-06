@@ -1,0 +1,20 @@
+{
+ "id": "amolen-pla-metal",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "PLA Metal",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Iron", "hex": "#272e29", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "amolen-pla-metal-iron"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/pla_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/pla_metal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-metal-iron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-metal-iron.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

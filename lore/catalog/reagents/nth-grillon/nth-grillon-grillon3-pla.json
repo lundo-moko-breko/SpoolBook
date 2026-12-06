@@ -1,0 +1,40 @@
+{
+ "id": "nth-grillon-grillon3-pla",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "grillon3 PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Amarillo (PANTONE Yellow)", "hex": "#fedf00", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3amarillo(pantoneyellow)_1000_175_p"}},
+  {"name": "Amarillo Flúo (PANTONE 388)", "hex": "#e0e721", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3amarilloflo(pantone388)_1000_175_p"}},
+  {"name": "Azul (PANTONE 286)", "hex": "#0033ab", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3azul(pantone286)_1000_175_p"}},
+  {"name": "Azul Prusia (PANTONE 3015)", "hex": "#00629b", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3azulprusia(pantone3015)_1000_175_p"}},
+  {"name": "Blanco", "hex": "#ffffff", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3blanco_1000_175_p"}},
+  {"name": "Bordó (PANTONE 201)", "hex": "#9d2235", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3bord(pantone201)_1000_175_p"}},
+  {"name": "Bronce (PANTONE 4505)", "hex": "#998542", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3bronce(pantone4505)_1000_175_p"}},
+  {"name": "Celeste (PANTONE 2925)", "hex": "#009cde", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3celeste(pantone2925)_1000_175_p"}},
+  {"name": "Cobre (PANTONE 160)", "hex": "#a1561c", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3cobre(pantone160)_1000_175_p"}},
+  {"name": "Fucsia (PANTONE 232)", "hex": "#e93cac", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3fucsia(pantone232)_1000_175_p"}},
+  {"name": "Grís Espacial (PANTONE Cool Gray 3)", "hex": "#c8c9c7", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3grsespacial(pantonecoolgray3)_1000_175_p"}},
+  {"name": "Grís Plata (PANTONE Cool Gray 9)", "hex": "#75787b", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3grsplata(pantonecoolgray9)_1000_175_p"}},
+  {"name": "Naranja Flúo (PANTONE 172)", "hex": "#fa4616", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3naranjaflo(pantone172)_1000_175_p"}},
+  {"name": "Natural", "hex": "#fcf5d2", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3natural_1000_175_p"}},
+  {"name": "Negro (PANTONE Black)", "hex": "#2d2926", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3negro(pantoneblack)_1000_175_p"}},
+  {"name": "Piel 162 (PANTONE 162)", "hex": "#ffbe9f", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3piel162(pantone162)_1000_175_p"}},
+  {"name": "Piel 720 (PANTONE 720)", "hex": "#e7b78a", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3piel720(pantone720)_1000_175_p"}},
+  {"name": "Rojo (PANTONE 485)", "hex": "#da291c", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3rojo(pantone485)_1000_175_p"}},
+  {"name": "Rosa (PANTONE 211)", "hex": "#f57eb6", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3rosa(pantone211)_1000_175_p"}},
+  {"name": "Turquesa (PANTONE 313)", "hex": "#0092bc", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3turquesa(pantone313)_1000_175_p"}},
+  {"name": "Verde (PANTONE 347)", "hex": "#009959", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3verde(pantone347)_1000_175_p"}},
+  {"name": "Verde Flúo", "hex": "#0df111", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3verdeflo_1000_175_p"}},
+  {"name": "Verde Manzana (PANTONE 375)", "hex": "#97d700", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3verdemanzana(pantone375)_1000_175_p"}},
+  {"name": "Violeta (PANTONE 2603)", "hex": "#702082", "hex_source": "community", "catalog": {"spoolmandb": "nthgrillon_pla_grillon3violeta(pantone2603)_1000_175_p"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "NTHGrillon.json · grillon3 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/NTHGrillon.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "inland-translucent-pla",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 215},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Autumn Orange Grey", "hex": "#73521e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentautumnorangegrey_1000_175_n"}},
+  {"name": "Blue / Purple", "hex": "#311bda", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentblue/purple_1000_175_n"}},
+  {"name": "Blue/Green", "hex": "#00ffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentblue/green_1000_175_n"}},
+  {"name": "Glass Light Blue", "hex": "#1056c6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglasslightblue_1000_175_n"}},
+  {"name": "Glass Orange", "hex": "#ff9500", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglassorange_1000_175_n"}},
+  {"name": "Glass Purple", "hex": "#800080", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglasspurple_1000_175_n"}},
+  {"name": "Glass Watermelon", "hex": "#ed333b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglasswatermelon_1000_175_n"}},
+  {"name": "Glass watermelon red", "hex": "#dc1e70", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglasswatermelonred_1000_175_n"}},
+  {"name": "Glass Yellow", "hex": "#fff824", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentglassyellow_1000_175_n"}},
+  {"name": "Winter", "hex": "#00fdff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentwinter_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inland.json · Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inland.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

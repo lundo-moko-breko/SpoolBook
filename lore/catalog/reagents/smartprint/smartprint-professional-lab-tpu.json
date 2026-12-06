@@ -1,0 +1,24 @@
+{
+ "id": "smartprint-professional-lab-tpu",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/black"}},
+  {"name": "Blue", "hex": "#0056d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/blue"}},
+  {"name": "Gray", "hex": "#7a7a7a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/gray"}},
+  {"name": "Green", "hex": "#00f900", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/green"}},
+  {"name": "Orange", "hex": "#ff9300", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/orange"}},
+  {"name": "Red", "hex": "#ff2600", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/red"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/TPU/tpu/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

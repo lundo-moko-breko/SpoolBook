@@ -1,0 +1,27 @@
+{
+ "id": "hatchbox-pla-pro",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA Pro",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "density": 1.25,
+ "colors": [
+  {"name": "Purple", "hex": "#8f1c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "849344042501", "spool_weight_g": 244, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/pro/purple"}},
+  {"name": "Baby Blue", "hex": "#8ed9f9", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-baby-blue-pla-pro"}},
+  {"name": "Brown", "hex": "#332120", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-brown-pla-pro-filament"}},
+  {"name": "Iron Red", "hex": "#de1619", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-iron-red-pla-pro"}},
+  {"name": "Orange", "hex": "#de6300", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-orange-pla-pro"}},
+  {"name": "Pink", "hex": "#fd4e6f", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-pink-pla-pro"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-white-pla-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-baby-blue-pla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-baby-blue-pla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-brown-pla-pro-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-brown-pla-pro-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-iron-red-pla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-iron-red-pla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "bambu-lab-pla-metal",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Metal",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Cobalt Blue", "hex": "#39699e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337030317", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/metal/cobalt_blue"}},
+  {"name": "Copper Brown", "hex": "#aa6443", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032106", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/metal/copper_brown"}},
+  {"name": "Iridium Gold", "hex": "#b39b84", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337030294", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/metal/iridium_gold"}},
+  {"name": "Iron Gray", "hex": "#43403d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032090", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/metal/iron_gray"}},
+  {"name": "Oxide Green", "hex": "#1d7c6a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337030324", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/metal/oxide_green"}},
+  {"name": "Cobalt Blue Metallic", "hex": "#39699e", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "bambulab-pla-metal-cobalt-blue-metallic"}},
+  {"name": "Copper Brown Metallic", "hex": "#aa6443", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "bambulab-pla-metal-copper-brown-metallic"}},
+  {"name": "Iridium Gold Metallic", "hex": "#b39b84", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "bambulab-pla-metal-iridium-gold-metallic"}},
+  {"name": "Iron Gray Metallic", "hex": "#43403d", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "bambulab-pla-metal-iron-gray-metallic"}},
+  {"name": "Oxide Green Metallic", "hex": "#1d7c6a", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "bambulab-pla-metal-oxide-green-metallic"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/metal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-metal-cobalt-blue-metallic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-metal-cobalt-blue-metallic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-metal-copper-brown-metallic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-metal-copper-brown-metallic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-metal-iridium-gold-metallic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-metal-iridium-gold-metallic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PLA_Metal_Technical_Data_Sheet.pdf?v=1695182427"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Metal_MSDS.pdf"}
+ ]
+}

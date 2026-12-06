@@ -1,0 +1,22 @@
+{
+ "id": "coex-3d-pctg-prime",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "PCTG PRIME",
+ "family": "PCTG",
+ "colors": [
+  {"name": "Banana Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-banana-yellow-pctg-prime"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-black-pctg-prime"}},
+  {"name": "Cobalt Blue", "hex": "#3a00b9", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-cobalt-blue-pctg-prime"}},
+  {"name": "Forest Green", "hex": "#418155", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-forest-green-pctg-prime"}},
+  {"name": "Natural", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "coex-3d-natural-pctg-prime"}},
+  {"name": "Stealth Gray", "hex": "#545f67", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-stealth-gray-pctg-prime"}},
+  {"name": "Stone Gray", "hex": "#c5c7c4", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-stone-gray-pctg-prime"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-white-pctg-prime"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-banana-yellow-pctg-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-banana-yellow-pctg-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-pctg-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-pctg-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-cobalt-blue-pctg-prime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-cobalt-blue-pctg-prime.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

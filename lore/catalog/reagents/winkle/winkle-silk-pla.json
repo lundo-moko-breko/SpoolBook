@@ -1,0 +1,33 @@
+{
+ "id": "winkle-silk-pla",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Antique Copper", "hex": "#c06341", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/antique_copper", "spoolmandb": "winkle_pla_silkantiquecopper_1000_175_n", "openprinttag": "winkle-pla-silk-antique-copper"}},
+  {"name": "Irish Green", "hex": "#3d9441", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/irish_green", "spoolmandb": "winkle_pla_silkirishgreen_1000_175_n", "openprinttag": "winkle-pla-silk-irish-green"}},
+  {"name": "King Gold", "hex": "#f4ac23", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/king_gold", "spoolmandb": "winkle_pla_silkkinggold_1000_175_n", "openprinttag": "winkle-pla-silk-king-gold"}},
+  {"name": "Maria’s Smile", "hex": "#8ed9f9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/marias_smile", "spoolmandb": "winkle_pla_silkmariassmile_1000_175_n", "openprinttag": "winkle-pla-silk-marias-smile"}},
+  {"name": "Mercury Silver", "hex": "#949597", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/mercury_silver", "spoolmandb": "winkle_pla_silkmercurysilver_1000_175_n", "openprinttag": "winkle-pla-silk-mercury-silver"}},
+  {"name": "Ruby Pink", "hex": "#c60f3e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/ruby_pink", "spoolmandb": "winkle_pla_silkrubypink_1000_175_n", "openprinttag": "winkle-pla-silk-ruby-pink"}},
+  {"name": "Ruby Red", "hex": "#f14147", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/ruby_red", "spoolmandb": "winkle_pla_silkrubyred_1000_175_n", "openprinttag": "winkle-pla-silk-ruby-red"}},
+  {"name": "Snow White", "hex": "#edf0f2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/snow_white", "spoolmandb": "winkle_pla_silksnowwhite_1000_175_n", "openprinttag": "winkle-pla-silk-snow-white"}},
+  {"name": "Steel Blue", "hex": "#0066d9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/steel_blue", "spoolmandb": "winkle_pla_silksteelblue_1000_175_n", "openprinttag": "winkle-pla-silk-steel-blue"}},
+  {"name": "Tricolor Dubai Chocolate", "hex": "#26a648", "hex_source": "community", "hexes": ["#26a648", "#f6c500", "#a45b27"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "winkle/PLA/silk_pla/tricolor_dubai_chocolate", "spoolmandb": "winkle_pla_silktricolordubaichocolate_1000_175_n", "openprinttag": "winkle-pla-silk-tricolor-dubai-chocolate"}},
+  {"name": "White Gold", "hex": "#d6d7d8", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "winkle/PLA/silk_pla/white_gold", "spoolmandb": "winkle_pla_silkwhitegold_1000_175_n", "openprinttag": "winkle-pla-silk-white-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-silk-antique-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-silk-antique-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-silk-irish-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-silk-irish-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-silk-king-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-silk-king-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

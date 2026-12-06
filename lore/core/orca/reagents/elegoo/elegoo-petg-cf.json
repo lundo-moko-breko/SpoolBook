@@ -1,0 +1,67 @@
+{
+  "id": "elegoo-petg-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "PETG-CF",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 5,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo PETG-CF @System",
+      "variants": 9,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFuUuIhR",
+      "tuned_for": [
+        "Elegoo Centauri",
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2",
+        "Elegoo Neptune",
+        "Elegoo Neptune 2",
+        "Elegoo Neptune 2D",
+        "Elegoo Neptune 2S",
+        "Elegoo Neptune 3",
+        "Elegoo Neptune 3 Max",
+        "Elegoo Neptune 3 Plus",
+        "Elegoo Neptune 3 Pro",
+        "Elegoo Neptune 4",
+        "Elegoo Neptune 4 Max",
+        "Elegoo Neptune 4 Plus",
+        "Elegoo Neptune 4 Pro",
+        "Elegoo Neptune X",
+        "Elegoo OrangeStorm Giga"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "ambrosia-asa-dolos-color-shifting",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "ASA Dolos Color Shifting",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 110, "range": [100, 115]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Banana Rama", "hex": "#f2c987", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/dolos/banana_rama", "spoolmandb": "ambrosia_asa_doloscolorshiftingbananarama_1000_175_c"}},
+  {"name": "Cool Grey Pearl", "hex": "#b9b3b5", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/dolos/cool_grey_pearl", "spoolmandb": "ambrosia_asa_doloscolorshiftingcoolgreypearl_1000_175_c"}},
+  {"name": "Prince of Purple", "hex": "#a368d5", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/dolos/prince_of_purple", "spoolmandb": "ambrosia_asa_doloscolorshiftingprinceofpurple_1000_175_c"}},
+  {"name": "Titanium Anno", "hex": "#2b3e63", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/dolos/titanium_anno", "spoolmandb": "ambrosia_asa_doloscolorshiftingtitaniumanno_1000_175_c"}},
+  {"name": "Violet Void", "hex": "#502747", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/dolos/violet_void", "spoolmandb": "ambrosia_asa_doloscolorshiftingvioletvoid_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/dolos", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/dolos", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Dolos Color Shifting {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

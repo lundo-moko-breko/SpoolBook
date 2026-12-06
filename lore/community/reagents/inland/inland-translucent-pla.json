@@ -1,0 +1,265 @@
+{
+  "id": "inland-translucent-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Translucent PLA",
+  "family": "PLA",
+  "colors": [
+    {
+      "name": "Spring Yellow-Green-Blue",
+      "hex": "#c8c83a",
+      "hexes": [
+        "#c8c83a",
+        "#3a8a3a",
+        "#3a6ab0"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646141",
+          "item": "674666",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autumn Orange Grey",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646133",
+          "item": "674665",
+          "part": "PLA175GOH",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#c8602a",
+      "hexes": [
+        "#c8602a",
+        "#5a5a5a"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "spool_weight_g": 150,
+          "source": "spoolmandb",
+          "diameter": 1.75,
+          "gtin": "618996772346",
+          "spool_diameter_mm": 203.2,
+          "spool_width_mm": 50.8,
+          "spool_hub_mm": 50.8
+        }
+      ]
+    },
+    {
+      "name": "Blue / Purple",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646158",
+          "item": "674667",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#2a3ab0",
+      "hexes": [
+        "#2a3ab0",
+        "#7a3ab0"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated"
+    },
+    {
+      "name": "Rainbow Style 1",
+      "hex": "#2a8a5a",
+      "hexes": [
+        "#2a8a5a",
+        "#c83a3a",
+        "#d8a02a"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646166",
+          "item": "674668",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rainbow Style 2",
+      "hex": "#2a6a3a",
+      "hexes": [
+        "#2a6a3a",
+        "#a02a2a",
+        "#3a2a22"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646174",
+          "item": "674669",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Summer Blue-Green",
+      "hex": "#2ab05a",
+      "hexes": [
+        "#2ab05a",
+        "#2a8ad0"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646125",
+          "item": "674664",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Winter Blue-White",
+      "hex": "#2a9ae0",
+      "hexes": [
+        "#2a9ae0",
+        "#e8f4f8"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "646182",
+          "item": "674663",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Translucent PLA Autumn Orange Grey, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/674665",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "range": [
+      25,
+      60
+    ],
+    "default": 60
+  },
+  "print_speed": {
+    "min": 30,
+    "max": 50
+  },
+  "diameter_tolerance": 0.03
+}

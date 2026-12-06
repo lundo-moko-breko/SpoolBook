@@ -1,0 +1,20 @@
+{
+ "id": "iemai-cf-pla",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "CF-PLA",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.22,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "iemai/PLA/cf_pla/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

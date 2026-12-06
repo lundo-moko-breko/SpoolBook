@@ -1,0 +1,30 @@
+{
+ "id": "sunlu-petg-glow-in-the-dark",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PETG Glow in the Dark",
+ "family": "PETG",
+ "colors": [
+  {"name": "Blue To Glow Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/blue_to_glow_blue", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-blue-to-glow-blue"}},
+  {"name": "Green To Glow Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/green_to_glow_green", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-green-to-glow-green"}},
+  {"name": "Red To Glow Red", "hex": "#f00c00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/red_to_glow_red", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-red-to-glow-red"}},
+  {"name": "White To Glow Blue", "hex": "#1adafb", "hex_source": "community", "hexes": ["#1adafb", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/white_to_glow_blue", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-white-to-glow-blue"}},
+  {"name": "White To Glow Green", "hex": "#46df55", "hex_source": "community", "hexes": ["#46df55", "#ffffff"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/white_to_glow_green", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-white-to-glow-green"}},
+  {"name": "Yellow To Glow Yellow", "hex": "#e4ff33", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg/yellow_to_glow_yellow", "openprinttag": "sunlu-luminous-petg-glow-in-the-dark-yellow-to-glow-yellow"}},
+  {"name": "Blue", "hex": "#44c6f5", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/blue"}},
+  {"name": "Green", "hex": "#2df856", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/green"}},
+  {"name": "Red", "hex": "#d22d4c", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/red"}},
+  {"name": "White (White to Blue)", "hex": "#e9ebd6", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/white_white_to_blue"}},
+  {"name": "White (White to Green)", "hex": "#e9ebd6", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/white_white_to_green"}},
+  {"name": "Yellow", "hex": "#d1e308", "hex_source": "community", "catalog": {"ofd": "sunlu/PETG/petg_glow_in_the_dark_filament/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/luminous_glow_in_the_dark_glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/luminous_glow_in_the_dark_glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/petg_glow_in_the_dark_filament", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/petg_glow_in_the_dark_filament", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-blue-to-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-blue-to-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-green-to-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-green-to-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-red-to-glow-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-luminous-petg-glow-in-the-dark-red-to-glow-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260422/52217877-b2d6-44ab-b8f6-d0cc638de94f.pdf?filename=TDS"}
+ ]
+}

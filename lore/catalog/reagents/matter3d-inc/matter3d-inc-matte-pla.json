@@ -1,0 +1,26 @@
+{
+ "id": "matter3d-inc-matte-pla",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/black", "spoolmandb": "matter3dinc_pla_matteblack_1000_175_n"}},
+  {"name": "Dark/Forest Green", "hex": "#44693d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/darkforest_green", "spoolmandb": "matter3dinc_pla_mattedark/forestgreen_1000_175_n"}},
+  {"name": "Gunmetal Grey", "hex": "#545252", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/gunmetal_grey", "spoolmandb": "matter3dinc_pla_mattegunmetalgrey_1000_175_n"}},
+  {"name": "Ocean Blue", "hex": "#0000b3", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/ocean_blue", "spoolmandb": "matter3dinc_pla_matteoceanblue_1000_175_n"}},
+  {"name": "Red", "hex": "#e31a1f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/red", "spoolmandb": "matter3dinc_pla_mattered_1000_175_n"}},
+  {"name": "Slate Grey", "hex": "#7b7b7b", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/slate_grey", "spoolmandb": "matter3dinc_pla_matteslategrey_1000_175_n"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PLA/matte_pla/white", "spoolmandb": "matter3dinc_pla_mattewhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

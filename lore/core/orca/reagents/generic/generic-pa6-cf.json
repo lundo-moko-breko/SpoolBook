@@ -1,0 +1,63 @@
+{
+  "id": "generic-pa6-cf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PA6-CF",
+  "family": "PA",
+  "material": "PA6-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Elegoo",
+      "preset": "Generic PA6-CF @Elegoo",
+      "variants": 8,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFhTPf6L",
+      "tuned_for": [
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Elegoo Centauri",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2",
+        "Elegoo Neptune 4",
+        "Elegoo Neptune 4 Max",
+        "Elegoo Neptune 4 Plus",
+        "Elegoo Neptune 4 Pro",
+        "Elegoo OrangeStorm Giga"
+      ]
+    }
+  ]
+}

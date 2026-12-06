@@ -1,0 +1,35 @@
+{
+ "id": "rosa3d-filaments-matte-pla-cf",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Matte PLA CF",
+ "family": "PLA",
+ "traits": ["matte", "cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 250, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.27,
+ "drying": {"temp": 50, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Avocado Guacamole", "hex": "#70a641", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137371", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/avocado_guacamole", "openprinttag": "rosa3d-filaments-pla-cf-matt-avocado-guacamole"}},
+  {"name": "Blue Jeans", "hex": "#9db6d4", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137340", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/blue_jeans", "openprinttag": "rosa3d-filaments-pla-cf-matt-blue-jeans"}},
+  {"name": "Carbon Black", "hex": "#3e413f", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137654", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/carbon_black", "openprinttag": "rosa3d-filaments-pla-cf-matt-carbon-black"}},
+  {"name": "Fired Brick", "hex": "#8b3a3a", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137425", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/fired_brick", "openprinttag": "rosa3d-filaments-pla-cf-matt-fired-brick"}},
+  {"name": "Grape Violet", "hex": "#8d5984", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137418", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/grape_violet", "openprinttag": "rosa3d-filaments-pla-cf-matt-grape-violet"}},
+  {"name": "Hibiscus Pink", "hex": "#bf5a6b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137395", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/hibiscus_pink", "openprinttag": "rosa3d-filaments-pla-cf-matt-hibiscus-pink"}},
+  {"name": "Lava Gray", "hex": "#595959", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137234", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/lava_gray", "openprinttag": "rosa3d-filaments-pla-cf-matt-lava-gray"}},
+  {"name": "Matcha Green", "hex": "#3d9441", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137364", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/matcha_green"}},
+  {"name": "Olive Brown", "hex": "#837e68", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137357", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/olive_brown", "openprinttag": "rosa3d-filaments-pla-cf-matt-olive-brown"}},
+  {"name": "Olive Green", "hex": "#748c45", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137388", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/olive_green", "openprinttag": "rosa3d-filaments-pla-cf-matt-olive-green"}},
+  {"name": "Stone Cold Gray", "hex": "#a2aaad", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137227", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/stone_cold_gray", "openprinttag": "rosa3d-filaments-pla-cf-matt-stone-cold-gray"}},
+  {"name": "Stone warm gray", "hex": "#a8b39b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137241", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/stone_warm_gray", "openprinttag": "rosa3d-filaments-pla-cf-matt-stone-warm-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/matte_cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/matte_cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-avocado-guacamole.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-avocado-guacamole.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-blue-jeans.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-blue-jeans.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "redline-filament-asa-x",
+ "schema": 1,
+ "brand": "REDLINE FILAMENT",
+ "name": "ASA-X",
+ "family": "ASA",
+ "material": "ASA-X",
+ "diameter": 1.75,
+ "density": 1.11,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 255},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Schwarz", "hex": "#1e1e1e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_schwarz_1000_175_c"}},
+  {"name": "Weiß", "hex": "#f4f4f4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_wei_1000_175_c"}},
+  {"name": "Rot", "hex": "#cc2529", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_rot_1000_175_c"}},
+  {"name": "Dunkelblau", "hex": "#20214f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_dunkelblau_1000_175_c"}},
+  {"name": "Eisengrau", "hex": "#4e5965", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_eisengrau_1000_175_c"}},
+  {"name": "Hellgrau", "hex": "#d7d7d7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_hellgrau_1000_175_c"}},
+  {"name": "Verkehrsblau", "hex": "#2271b3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_verkehrsblau_1000_175_c"}},
+  {"name": "Apfelgrün", "hex": "#57a639", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_apfelgrn_1000_175_c"}},
+  {"name": "Blattgrün", "hex": "#4d7c43", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_blattgrn_1000_175_c"}},
+  {"name": "Dunkelsilber", "hex": "#9a9697", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_dunkelsilber_1000_175_c"}},
+  {"name": "Orange", "hex": "#f3752b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_orange_1000_175_c"}},
+  {"name": "Gelb", "hex": "#fad201", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_gelb_1000_175_c"}},
+  {"name": "Glitzer Eisengau", "hex": "#535a5e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_glitzereisengau_1000_175_c"}},
+  {"name": "Glitzer Oxidrot", "hex": "#911e1e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "redlinefilament_asa-x_glitzeroxidrot_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "redlinefilament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/redlinefilament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

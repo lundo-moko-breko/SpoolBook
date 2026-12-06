@@ -1,0 +1,20 @@
+{
+ "id": "creality-cr-petg",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "CR-PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Brown", "hex": "#6b3e26", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/cr_petg/brown"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crwhite_1000_175_p"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crblack_1000_175_p"}},
+  {"name": "Transparent", "hex": "#00ffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crtransparent_1000_175_p"}},
+  {"name": "Red", "hex": "#de3530", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crred_1000_175_p"}},
+  {"name": "Blue", "hex": "#0000ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crblue_1000_175_p"}},
+  {"name": "Grey", "hex": "#aaa9a8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 225, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "creality_petg_crgrey_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/cr_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/cr_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "creality.json · CR {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/creality.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

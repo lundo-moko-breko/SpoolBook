@@ -1,0 +1,28 @@
+{
+ "id": "tinmorry-glass-fiber-reinforced-petg-frosted",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Glass Fiber Reinforced PETG Frosted",
+ "family": "PETG",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "abrasive": true,
+ "colors": [
+  {"name": "Beige", "hex": "#d8cf8c", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-beige"}},
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-black"}},
+  {"name": "Blue", "hex": "#6299df", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-blue"}},
+  {"name": "Carter Yellow", "hex": "#f8cc00", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-carter-yellow"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-green"}},
+  {"name": "Grey", "hex": "#7a838e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-grey"}},
+  {"name": "Orange", "hex": "#f78e0e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-orange"}},
+  {"name": "Red", "hex": "#d33d3d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-red"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "tinmorry-glass-fiber-reinforced-petg-frosted-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-glass-fiber-reinforced-petg-frosted-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

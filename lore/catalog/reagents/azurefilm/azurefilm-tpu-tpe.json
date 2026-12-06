@@ -1,0 +1,26 @@
+{
+ "id": "azurefilm-tpu-tpe",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "TPU/TPE",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.2,
+ "colors": [
+  {"name": "Black 85A", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/black_85a"}},
+  {"name": "Black 98A", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/black_98a"}},
+  {"name": "Blue 98A", "hex": "#0e62d4", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/blue_98a"}},
+  {"name": "Neon orange 98A", "hex": "#ff9800", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/neon_orange_98a"}},
+  {"name": "Neon yellow 98A", "hex": "#cddc39", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/neon_yellow_98a"}},
+  {"name": "Red 98A", "hex": "#d50000", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/red_98a"}},
+  {"name": "Transparent 85A", "hex": "#fcfde7", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/transparent_85a"}},
+  {"name": "Transparent 98A", "hex": "#fcfde7", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/transparent_98a"}},
+  {"name": "White 85A", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/white_85a"}},
+  {"name": "White 98A", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "azurefilm/TPU/tpu_tpe/white_98a"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/TPU/tpu_tpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/TPU/tpu_tpe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

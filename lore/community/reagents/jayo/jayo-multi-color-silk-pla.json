@@ -1,0 +1,54 @@
+{
+  "id": "jayo-multi-color-silk-pla",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "Multi-Color Silk PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "silk",
+    "multicolor",
+    "plus"
+  ],
+  "nozzle_temp": {
+    "min": 205,
+    "max": 215,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      50,
+      65
+    ]
+  },
+  "colors": [
+    {
+      "name": "Pink+Gold"
+    },
+    {
+      "name": "Red+Gold"
+    },
+    {
+      "name": "Blue+Green"
+    },
+    {
+      "name": "Red+Blue"
+    }
+  ],
+  "notes": "Sold as dual, tri and four color silk (\"Silk PLA Plus\"). 13 color combinations; only some are named here.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/eu-only-jayo-multi-color-silk-dual-color-tri-color-four-color-filament-1-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

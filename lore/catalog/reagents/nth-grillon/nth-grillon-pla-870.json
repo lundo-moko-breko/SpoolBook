@@ -1,0 +1,25 @@
+{
+ "id": "nth-grillon-pla-870",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA 870",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 215, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Blanco", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653464", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-blanco"}},
+  {"name": "Bordó", "hex": "#8e0422", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653501", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-bordo"}},
+  {"name": "Gris Plata", "hex": "#bcbabb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653488", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-gris-plata"}},
+  {"name": "Natural", "hex": "#f9fddd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653945", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-natural"}},
+  {"name": "Negro", "hex": "#020303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653471", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-negro"}},
+  {"name": "Turquesa", "hex": "#058b8c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653495", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-870-turquesa"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-870-blanco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-870-blanco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-870-bordo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-870-bordo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-870-gris-plata.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-870-gris-plata.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

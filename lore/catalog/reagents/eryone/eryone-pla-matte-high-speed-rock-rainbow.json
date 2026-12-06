@@ -1,0 +1,27 @@
+{
+ "id": "eryone-pla-matte-high-speed-rock-rainbow",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Matte High Speed Rock Rainbow",
+ "family": "PLA",
+ "traits": ["matte", "speckle", "high_speed", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Arctic Blue", "hex": "#5dccf6", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/arctic_blue"}},
+  {"name": "Frost Mint", "hex": "#6cb6bb", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/frost_mint"}},
+  {"name": "Grand Canyon Red", "hex": "#cfb4cb", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/grand_canyon_red"}},
+  {"name": "Maple Syrup Amber", "hex": "#e8c3b7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/maple_syrup_amber"}},
+  {"name": "Navajo Pottery Red", "hex": "#e9beb1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/navajo_pottery_red"}},
+  {"name": "Salt Flat Veins", "hex": "#596682", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/salt_flat_veins"}},
+  {"name": "Totem Engraving", "hex": "#ad907c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/totem_engraving"}},
+  {"name": "Zebra Stone", "hex": "#828697", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_rock_rainbow/zebra_stone"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_high_speed_rock_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_high_speed_rock_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Matte_PLA-TDS.pdf?v=1747276290"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

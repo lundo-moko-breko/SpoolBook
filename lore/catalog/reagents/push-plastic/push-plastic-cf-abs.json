@@ -1,0 +1,22 @@
+{
+ "id": "push-plastic-cf-abs",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "CF ABS",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.02,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "push_plastic/ABS/cf_abs/black", "openprinttag": "push-plastic-carbon-fiber-abs-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/ABS/cf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/ABS/cf_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-carbon-fiber-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-carbon-fiber-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

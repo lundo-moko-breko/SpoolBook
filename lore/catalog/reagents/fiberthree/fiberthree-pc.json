@@ -1,0 +1,17 @@
+{
+ "id": "fiberthree-pc",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "F3 CF 150", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "fiberthree-f3-pc-cf-150"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pc-cf-150.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pc-cf-150.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

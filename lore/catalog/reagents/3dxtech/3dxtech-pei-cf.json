@@ -1,0 +1,22 @@
+{
+ "id": "3dxtech-pei-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PEI CF",
+ "family": "PEI",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 365, "max": 390, "recommended": 380},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "density": 1.39,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "CarbonX™ 9085 + CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PEI/cf_pei/carbonx_9085_cf_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/cf_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/cf_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/carbonx_tds_CF_Ultem_9085_1.pdf?v=1728334784"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

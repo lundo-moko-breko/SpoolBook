@@ -1,0 +1,22 @@
+{
+ "id": "tinmorry-pet-gf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PET GF",
+ "family": "PET",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.38,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PET/gf_pet/black", "spoolmandb": "tinmorry_pet-gf_black_1000_175_n", "openprinttag": "tinmorry-glass-fiber-pet-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PET/gf_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PET/gf_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-glass-fiber-pet-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-glass-fiber-pet-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

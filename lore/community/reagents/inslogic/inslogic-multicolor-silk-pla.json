@@ -1,0 +1,55 @@
+{
+  "id": "inslogic-multicolor-silk-pla",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "Multicolor Silk PLA",
+  "family": "PLA",
+  "traits": [
+    "silk",
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 235,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Iceland Aurora"
+    },
+    {
+      "name": "Fantasy Cyber"
+    },
+    {
+      "name": "California Sunset"
+    },
+    {
+      "name": "Fuchsia Blue"
+    },
+    {
+      "name": "Pink Gold"
+    }
+  ],
+  "notes": "Dual and tri-color silk.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/multicolor-silk-pla-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

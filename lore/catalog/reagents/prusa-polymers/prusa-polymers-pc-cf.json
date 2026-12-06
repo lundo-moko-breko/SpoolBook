@@ -1,0 +1,26 @@
+{
+ "id": "prusa-polymers-pc-cf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PC-CF",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 275, "max": 295, "recommended": 285},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.22,
+ "chamber_temp": 90,
+ "drying": {"temp": 90, "hours": 4.0},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#2b2b2b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "prusament/PC/pc_cf/black"}},
+  {"name": "Blend Carbon Fiber Black", "hex": "#262727", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "8594173676213", "source": "ofd"}, {"weight_g": 800, "diameter": 1.75, "gtin": "8594173675551", "source": "ofd"}], "catalog": {"ofd": "prusament/PC/pc_cf/blend_carbon_fiber_black", "openprinttag": "prusament-pc-blend-carbon-fiber-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pc-blend-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pc-blend-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://prusament.com/wp-content/uploads/2023/04/TDS_Prusament-PCCF_2023_EN.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

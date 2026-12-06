@@ -1,0 +1,23 @@
+{
+ "id": "sunlu-pla-transparent-rainbow",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PLA Transparent Rainbow",
+ "family": "PLA",
+ "traits": ["translucent", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.22,
+ "colors": [
+  {"name": "01", "hex": "#aca4a5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315498", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_transparent_rainbow/01"}},
+  {"name": "02", "hex": "#a8a1b9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315504", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_transparent_rainbow/02"}},
+  {"name": "03", "hex": "#b8a8c2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315511", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_transparent_rainbow/03"}},
+  {"name": "04", "hex": "#aaaab0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315528", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_transparent_rainbow/04"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_transparent_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_transparent_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260422/a0dfae00-c521-4292-a3e8-c4525a415d35.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "gst3d-petg-cf",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 240},
+ "bed_temp": {"default": 70},
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon fiber", "hex": "#010406", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "gst3d/PETG/petg_cf/carbon_fiber"}},
+  {"name": "Black Carbon Fiber", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_petg-cf_blackcarbonfiber_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "gst3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/gst3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

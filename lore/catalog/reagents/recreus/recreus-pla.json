@@ -1,0 +1,28 @@
+{
+ "id": "recreus-pla",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/PLA/pla/black", "openprinttag": "recreus-pla-black"}},
+  {"name": "LW Black", "hex": "#545252", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/PLA/pla/lw_black"}},
+  {"name": "LW Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/PLA/pla/lw_natural"}},
+  {"name": "Purifier", "hex": "#dbd8d1", "hex_source": "community", "catalog": {"ofd": "recreus/PLA/pla/purifier", "openprinttag": "recreus-pla-purifier"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "recreus/PLA/pla/red", "openprinttag": "recreus-pla-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "recreus/PLA/pla/white", "openprinttag": "recreus-pla-white"}},
+  {"name": "PLA-LW Black", "hex": "#545252", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "recreus-pla-lw-black"}},
+  {"name": "PLA-LW Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "recreus-pla-lw-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-pla-lw-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-pla-lw-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-pla-lw-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-pla-lw-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

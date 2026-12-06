@@ -1,0 +1,43 @@
+{
+ "id": "polymaker-abs",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 265, "recommended": 255},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.04,
+ "drying": {"temp": 70, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Max Black", "hex": "#040403", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-black"}},
+  {"name": "Max Blue", "hex": "#1b3373", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-blue"}},
+  {"name": "Max Green", "hex": "#50a260", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-green"}},
+  {"name": "Max Grey", "hex": "#c6cdd3", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-grey"}},
+  {"name": "Max Red", "hex": "#f53649", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-red"}},
+  {"name": "Max White", "hex": "#ebece9", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-max-white"}},
+  {"name": "Pro Black", "hex": "#040403", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-black"}},
+  {"name": "Pro Blue", "hex": "#1b3373", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-blue"}},
+  {"name": "Pro Fire", "hex": "#ff2c29", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ff2c29", "#f4c032"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-abs-pro-fire"}},
+  {"name": "Pro Galaxy Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-abs-pro-galaxy-black"}},
+  {"name": "Pro Galaxy Dark Grey", "hex": "#575b54", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-abs-pro-galaxy-dark-grey"}},
+  {"name": "Pro Green", "hex": "#50a260", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-green"}},
+  {"name": "Pro Grey", "hex": "#c6cdd3", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-grey"}},
+  {"name": "Pro Ice", "hex": "#0a2ca5", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0a2ca5", "#9ec3dd"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-abs-pro-ice"}},
+  {"name": "Pro Orange", "hex": "#fe9b42", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-orange"}},
+  {"name": "Pro Red", "hex": "#f53649", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-red"}},
+  {"name": "Pro Teal", "hex": "#46dbd1", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-teal"}},
+  {"name": "Pro Voron Red", "hex": "#ad2723", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-voron-red"}},
+  {"name": "Pro White", "hex": "#ebece9", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-white"}},
+  {"name": "Pro Yellow", "hex": "#fad341", "hex_source": "community", "catalog": {"openprinttag": "polymaker-abs-pro-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-abs-max-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-abs-max-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-abs-max-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-abs-max-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-abs-max-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-abs-max-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "safety_sheet", "name": "Polymaker safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_ABS_SDS_US_EN_V1.pdf?v=1640833042"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

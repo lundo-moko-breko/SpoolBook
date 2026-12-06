@@ -1,0 +1,26 @@
+{
+ "id": "geeetech-asa",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#242424", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-black"}},
+  {"name": "Blue", "hex": "#4973d8", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-blue"}},
+  {"name": "Green", "hex": "#43cb73", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-green"}},
+  {"name": "Grey", "hex": "#626571", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-grey"}},
+  {"name": "Orange", "hex": "#ea8f4e", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-orange"}},
+  {"name": "Purple", "hex": "#7a45c6", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-purple"}},
+  {"name": "White", "hex": "#e6e5e3", "hex_source": "community", "catalog": {"openprinttag": "geeetech-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-asa-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-asa-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "spectrum-pet-g-matt-matte-petg",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PET G Matt Matte PETG",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.35,
+ "colors": [
+  {"name": "Bloody Red", "hex": "#ff4f4d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/bloody_red"}},
+  {"name": "Brown Uniform", "hex": "#8e7b63", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/brown_uniform"}},
+  {"name": "Dark Grey", "hex": "#808080", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/dark_grey"}},
+  {"name": "Deep Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/deep_black"}},
+  {"name": "Desert Storm", "hex": "#ccb2a1", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/desert_storm"}},
+  {"name": "Lion Orange", "hex": "#ff9a14", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/lion_orange"}},
+  {"name": "Navy Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/navy_blue"}},
+  {"name": "Olive Green", "hex": "#737254", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/olive_green"}},
+  {"name": "Polar White", "hex": "#efefef", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/polar_white"}},
+  {"name": "Sand Khaki", "hex": "#e2c077", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/sand_khaki"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_matt_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_matt_matte_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

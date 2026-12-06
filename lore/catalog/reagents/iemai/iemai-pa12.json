@@ -1,0 +1,21 @@
+{
+ "id": "iemai-pa12",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.13,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "iemai/PA12/pa12/black"}},
+  {"name": "Natural", "hex": "#f5e6c8", "hex_source": "community", "catalog": {"ofd": "iemai/PA12/pa12/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PA12/pa12", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,40 @@
+{
+ "id": "123-3d-petg",
+ "schema": 1,
+ "brand": "123-3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "density": 1.27,
+ "colors": [
+  {"name": "Antraciet", "hex": "#293133", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-antraciet"}},
+  {"name": "CF10 Zwart", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "123-3d-petg-cf10-zwart"}},
+  {"name": "Groen", "hex": "#14525f", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-groen"}},
+  {"name": "Hemelsblauw", "hex": "#0080ff", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-hemelsblauw"}},
+  {"name": "Mat Beige", "hex": "#f4e0b8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-beige"}},
+  {"name": "Mat Blauw", "hex": "#051585", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-blauw"}},
+  {"name": "Mat Bruin", "hex": "#422d00", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-bruin"}},
+  {"name": "Mat Grijs", "hex": "#4f4f4f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-grijs"}},
+  {"name": "Mat Groen", "hex": "#14525f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-groen"}},
+  {"name": "Mat Oranje", "hex": "#f99201", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-oranje"}},
+  {"name": "Mat Rood", "hex": "#ff0000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-rood"}},
+  {"name": "Mat Wit", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-wit"}},
+  {"name": "Mat Zand", "hex": "#f9f0dd", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-zand"}},
+  {"name": "Mat Zwart", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "123-3d-petg-mat-zwart"}},
+  {"name": "Oranje", "hex": "#ff9920", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-oranje"}},
+  {"name": "Rood", "hex": "#ff0000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-rood"}},
+  {"name": "Transparant Blauw", "hex": "#05158f", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "123-3d-petg-transparant-blauw"}},
+  {"name": "Transparant Geel", "hex": "#f99201", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "123-3d-petg-transparant-geel"}},
+  {"name": "Transparant Rood", "hex": "#ff0000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "123-3d-petg-transparant-rood"}},
+  {"name": "Transparant", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "123-3d-petg-transparant"}},
+  {"name": "Wit", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-wit"}},
+  {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-zwart"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-antraciet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-antraciet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-groen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-groen.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

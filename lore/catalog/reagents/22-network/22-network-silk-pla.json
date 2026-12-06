@@ -1,0 +1,28 @@
+{
+ "id": "22-network-silk-pla",
+ "schema": 1,
+ "brand": "22 Network",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [22, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bronze", "hex": "#cd7f32", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "22_network/PLA/silk_pla/bronze"}},
+  {"name": "Dual Blue Green", "hex": "#0000ff", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/dual_blue_green"}},
+  {"name": "Dual Purple Gold", "hex": "#800080", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/dual_purple_gold"}},
+  {"name": "Dual Red Gold", "hex": "#cc0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/dual_red_gold"}},
+  {"name": "Gold", "hex": "#d4a017", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "22_network/PLA/silk_pla/gold"}},
+  {"name": "Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/rainbow"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "22_network/PLA/silk_pla/silver"}},
+  {"name": "Tri Candy Rainbow", "hex": "#ff69b4", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/tri_candy_rainbow"}},
+  {"name": "Tri Rose Red Light Blue", "hex": "#ff007f", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/tri_rose_red_light_blue"}},
+  {"name": "Universe Rainbow", "hex": "#4b0082", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/silk_pla/universe_rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "22_network/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/22_network/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "dancyn-3d-prints-pla-plus-high-speed",
+ "schema": 1,
+ "brand": "Dancyn 3D Prints",
+ "name": "PLA+ High Speed",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

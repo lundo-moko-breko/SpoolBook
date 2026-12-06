@@ -1,0 +1,29 @@
+{
+ "id": "lineboss-filament-abs",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 280, "recommended": 255},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.04,
+ "drying": {"temp": 90},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#1b1b1f", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/black"}},
+  {"name": "Blue", "hex": "#0092e9", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/blue"}},
+  {"name": "Green", "hex": "#00bf77", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/green"}},
+  {"name": "Orange", "hex": "#ff441e", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/orange"}},
+  {"name": "Pink", "hex": "#ff8fbd", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/pink"}},
+  {"name": "Purple", "hex": "#a44ac6", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/purple"}},
+  {"name": "Red", "hex": "#ff0220", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/red"}},
+  {"name": "White", "hex": "#f4f2ea", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/white"}},
+  {"name": "Yellow", "hex": "#ffd930", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/ABS/abs/yellow"}}
+ ],
+ "notes": "Maker lists up to 150 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

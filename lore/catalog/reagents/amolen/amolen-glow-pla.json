@@ -1,0 +1,37 @@
+{
+ "id": "amolen-glow-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0022ff", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/blue", "openprinttag": "amolen-pla-glow-in-the-dark-glow-blue"}},
+  {"name": "Blue Purple", "hex": "#ae00ff", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/blue_purple", "openprinttag": "amolen-pla-glow-in-the-dark-glow-blue-purple"}},
+  {"name": "Firefly Blue", "hex": "#0095ff", "hex_source": "community", "traits": ["abrasive", "glitter", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/firefly_blue", "openprinttag": "amolen-pla-glow-in-the-dark-glow-firefly-blue"}},
+  {"name": "Firefly Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glitter", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/firefly_green", "openprinttag": "amolen-pla-glow-in-the-dark-glow-firefly-green"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/green", "openprinttag": "amolen-pla-glow-in-the-dark-glow-green"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/orange", "openprinttag": "amolen-pla-glow-in-the-dark-glow-orange"}},
+  {"name": "Purple", "hex": "#ae00ff", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/purple", "openprinttag": "amolen-pla-glow-in-the-dark-glow-purple"}},
+  {"name": "Rainbow 10M", "hex": "#be2ed6", "hex_source": "community", "hexes": ["#be2ed6", "#6459eb"], "traits": ["glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/glow_pla/rainbow_10m", "openprinttag": "amolen-pla-glow-in-the-dark-glow-rainbow-10m"}},
+  {"name": "Rainbow 10m -Neon Nightfall", "hex": "#0095ff", "hex_source": "community", "hexes": ["#0095ff", "#ff67f5", "#1adafb", "#ae00ff", "#70fa00"], "traits": ["abrasive", "glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/glow_pla/rainbow_10m_neon_nightfall", "openprinttag": "amolen-pla-glow-in-the-dark-glow-rainbow-10m-neon-nightfall"}},
+  {"name": "Rainbow 5m", "hex": "#ff67f5", "hex_source": "community", "hexes": ["#ff67f5", "#ae00ff", "#1adafb", "#0095ff"], "traits": ["abrasive", "glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/glow_pla/rainbow_5m", "openprinttag": "amolen-pla-glow-in-the-dark-glow-rainbow-5m"}},
+  {"name": "Rainbow Flux", "hex": "#40b6e4", "hex_source": "community", "hexes": ["#40b6e4", "#f884e2", "#be2ed6"], "traits": ["glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/glow_pla/rainbow_flux", "openprinttag": "amolen-pla-glow-in-the-dark-rainbow-flux"}},
+  {"name": "Red", "hex": "#ed2602", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/red", "openprinttag": "amolen-pla-glow-in-the-dark-glow-red"}},
+  {"name": "Starry Sky Blue", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#545252"], "traits": ["abrasive", "glitter", "glow", "multicolor"], "catalog": {"ofd": "amolen/PLA/glow_pla/starry_sky_blue", "openprinttag": "amolen-pla-glow-in-the-dark-glow-starry-sky-blue"}},
+  {"name": "Starry Sky Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glitter", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/starry_sky_green", "openprinttag": "amolen-pla-glow-in-the-dark-glow-starry-sky-green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/white", "openprinttag": "amolen-pla-glow-in-the-dark-glow-white"}},
+  {"name": "Yellow", "hex": "#ffbf00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/PLA/glow_pla/yellow", "openprinttag": "amolen-pla-glow-in-the-dark-glow-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-glow-in-the-dark-glow-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-glow-in-the-dark-glow-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-glow-in-the-dark-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-glow-in-the-dark-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-glow-in-the-dark-glow-firefly-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-glow-in-the-dark-glow-firefly-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

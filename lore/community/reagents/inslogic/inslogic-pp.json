@@ -1,0 +1,39 @@
+{
+  "id": "inslogic-pp",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PP",
+  "family": "PP",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Transparent"
+    }
+  ],
+  "notes": "Polypropylene: sticks to almost nothing, use PP tape or a PP sheet on the bed. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/pp-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

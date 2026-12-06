@@ -1,0 +1,34 @@
+{
+ "id": "amolen-crystal-transparent-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Crystal Transparent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Amber Yellow", "hex": "#fadb24", "hex_source": "community", "hexes": ["#fadb24", "#ffb356"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/amber_yellow", "openprinttag": "amolen-pla-crystal-transparent-amber-yellow"}},
+  {"name": "Aurora Purple", "hex": "#fd3db5", "hex_source": "community", "hexes": ["#fd3db5", "#c63dba"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/aurora_purple", "openprinttag": "amolen-pla-crystal-transparent-aurora-purple"}},
+  {"name": "Blue", "hex": "#617fcc", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/blue", "openprinttag": "amolen-pla-crystal-transparent-blue"}},
+  {"name": "Blue Green", "hex": "#5aeb90", "hex_source": "community", "hexes": ["#5aeb90", "#5feff9"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/blue_green", "openprinttag": "amolen-pla-crystal-transparent-blue-green"}},
+  {"name": "Blue Purple", "hex": "#ae00ff", "hex_source": "community", "hexes": ["#ae00ff", "#0353ba"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/blue_purple", "openprinttag": "amolen-pla-crystal-transparent-blue-purple"}},
+  {"name": "Blue White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#1adafb"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/blue_white", "openprinttag": "amolen-pla-crystal-transparent-blue-white"}},
+  {"name": "Green", "hex": "#00e0b4", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/green", "openprinttag": "amolen-pla-crystal-transparent-green"}},
+  {"name": "Haze Blue", "hex": "#b5a7aa", "hex_source": "community", "hexes": ["#b5a7aa", "#b9cad0", "#caaac2"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/haze_blue", "openprinttag": "amolen-pla-crystal-transparent-haze-blue"}},
+  {"name": "Orange", "hex": "#f17231", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/orange", "openprinttag": "amolen-pla-crystal-transparent-orange"}},
+  {"name": "Phantom Blue", "hex": "#c1a7e2", "hex_source": "community", "hexes": ["#c1a7e2", "#81a4d5"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/phantom_blue", "openprinttag": "amolen-pla-crystal-transparent-phantom-blue"}},
+  {"name": "Pink", "hex": "#fe488b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/pink", "openprinttag": "amolen-pla-crystal-transparent-pink"}},
+  {"name": "Rainbow Nebula Glaze", "hex": "#fd3db5", "hex_source": "community", "hexes": ["#fd3db5", "#40b6e4", "#f8b9a6"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/rainbow_nebula_glaze", "openprinttag": "amolen-pla-crystal-transparent-rainbow-nebula-glaze"}},
+  {"name": "Yellow Green Red", "hex": "#00a594", "hex_source": "community", "hexes": ["#00a594", "#00cc00", "#ed2602", "#ffbf00", "#611a1f"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/crystal_transparent_pla/yellow_green_red", "openprinttag": "amolen-pla-crystal-transparent-yellow-green-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/crystal_transparent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/crystal_transparent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-crystal-transparent-amber-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-crystal-transparent-amber-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-crystal-transparent-aurora-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-crystal-transparent-aurora-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-crystal-transparent-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-crystal-transparent-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

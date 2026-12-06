@@ -1,0 +1,49 @@
+{
+  "id": "felix-printers-flex-hardened-steel",
+  "schema": 1,
+  "brand": "FELIX Printers",
+  "name": "FLEX Hardened Steel",
+  "family": "FLEX",
+  "material": "FLEX",
+  "diameter": 1.75,
+  "density": 1.38,
+  "nozzle_temp": {
+    "recommended": 225,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 40,
+    "smooth_pei": 40,
+    "cool_plate": 40,
+    "engineering": 40
+  },
+  "chamber_temp": 28,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 60,
+    "max": 60,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FELIX Printers",
+      "preset": "FELIX FLEX Hardened Steel @ 0.25mm",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFSOY4F3",
+      "tuned_for": [
+        "FELIX Pro 3",
+        "FELIX Pro L 3.0",
+        "FELIX Pro XL 3.0",
+        "FELIX Tec 4"
+      ]
+    }
+  ]
+}

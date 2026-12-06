@@ -1,0 +1,22 @@
+{
+ "id": "3dxtech-pei-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PEI GF",
+ "family": "PEI",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 370, "max": 390, "recommended": 380},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.51,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "FIBREX +GF30 Natural", "hex": "#fadca4", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PEI/gf_pei/fibrex_gf30_natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/gf_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/gf_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/FIBREX_GF30_ULTEM_PEI_v1.pdf?v=1723992647"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

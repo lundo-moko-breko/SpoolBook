@@ -1,0 +1,109 @@
+{
+  "id": "inland-nylon",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Nylon",
+  "family": "PA",
+  "traits": [
+    "standard"
+  ],
+  "diameter": 1.75,
+  "density": 1.12,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 260
+  },
+  "bed_temp": {
+    "default": 90,
+    "range": [
+      80,
+      110
+    ]
+  },
+  "max_volumetric_speed": 6.0,
+  "fan": {
+    "min": 0,
+    "max": 0
+  },
+  "abrasive": false,
+  "needs_enclosure": true,
+  "per_spool_overrides": true,
+  "notes": "Very hygroscopic: dry before and during printing. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland NYLON.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "518399",
+          "item": "660574",
+          "price": {
+            "now": 34.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Natural",
+      "hex": "#ece6d2",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "973248",
+          "item": "610044",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "snapmaker-j1-petg",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "J1 PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "smooth_pei": 70
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 35
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker J1 PETG",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQMTRc8",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

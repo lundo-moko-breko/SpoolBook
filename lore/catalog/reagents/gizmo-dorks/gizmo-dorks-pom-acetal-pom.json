@@ -1,0 +1,21 @@
+{
+ "id": "gizmo-dorks-pom-acetal-pom",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "POM Acetal POM",
+ "family": "POM",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 220, "recommended": 215},
+ "bed_temp": {"default": 115, "range": [100, 130]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/POM/acetal_pom/black", "openprinttag": "gizmo-dorks-acetal-black"}},
+  {"name": "White", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/POM/acetal_pom/white", "openprinttag": "gizmo-dorks-acetal-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/POM/acetal_pom", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/POM/acetal_pom", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-acetal-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-acetal-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-acetal-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-acetal-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

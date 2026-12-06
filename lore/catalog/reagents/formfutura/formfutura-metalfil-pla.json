@@ -1,0 +1,24 @@
+{
+ "id": "formfutura-metalfil-pla",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "MetalFil PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ancient Bronze", "hex": "#8c7354", "hex_source": "community", "traits": ["abrasive"], "catalog": {"ofd": "formfutura/PLA/metalfil_pla/ancient_bronze", "openprinttag": "formfutura-metalfil-ancient-bronze"}},
+  {"name": "Brass", "hex": "#998d58", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"ofd": "formfutura/PLA/metalfil_pla/brass", "openprinttag": "formfutura-metalfil-brass"}},
+  {"name": "Classic Copper Natural", "hex": "#8d5d4f", "hex_source": "community", "traits": ["abrasive"], "catalog": {"ofd": "formfutura/PLA/metalfil_pla/classic_copper_natural", "openprinttag": "formfutura-metalfil-classic-copper-natural"}},
+  {"name": "Classic Copper", "hex": "#8d5d4f", "hex_source": "community", "traits": ["abrasive", "metal"], "packages": [{"weight_g": 1500, "diameter": 1.75, "gtin": "8718924477083", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574299823", "source": "openprinttag"}, {"weight_g": 1500, "diameter": 2.85, "gtin": "8718924477090", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574299830", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8718924477076", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8718924477069", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-metalfil-classic-copper"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/metalfil_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/metalfil_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-metalfil-ancient-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-metalfil-ancient-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-metalfil-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-metalfil-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-metalfil-classic-copper-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-metalfil-classic-copper-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

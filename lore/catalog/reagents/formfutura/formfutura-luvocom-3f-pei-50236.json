@@ -1,0 +1,21 @@
+{
+ "id": "formfutura-luvocom-3f-pei-50236",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "LUVOCOM 3F PEI 50236",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 400, "max": 450, "recommended": 425},
+ "bed_temp": {"default": 140, "range": [130, 150]},
+ "density": 1.38,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Grey", "hex": "#5e5e5e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629068237", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "formfutura/PEI/luvocom_3f_pei_50236/grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PEI/luvocom_3f_pei_50236", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PEI/luvocom_3f_pei_50236", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256581?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256582?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

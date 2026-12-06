@@ -1,0 +1,31 @@
+{
+ "id": "hatchbox-pla-pro-plus",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA Pro+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Beige", "hex": "#f4e0dc", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-beige-pla-pro"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-black-pla-pro"}},
+  {"name": "Bronze", "hex": "#a18d5a", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-bronze-pla-pro"}},
+  {"name": "Brown", "hex": "#4f3638", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-brown-pla-pro"}},
+  {"name": "Cool Gray", "hex": "#a9a8a0", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-cool-gray-pla-pro"}},
+  {"name": "Copper", "hex": "#af784d", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-copper-pla-pro"}},
+  {"name": "Dark Yellow", "hex": "#ffb031", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-dark-yellow-pla-pro"}},
+  {"name": "Light Orange", "hex": "#fd9106", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-light-orange-pla-pro"}},
+  {"name": "Light Purple", "hex": "#ae00ff", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-light-purple-pla-pro"}},
+  {"name": "Mint", "hex": "#adebb3", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-mint-pla-pro"}},
+  {"name": "Neon Green", "hex": "#83e665", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-neon-green-pla-pro"}},
+  {"name": "Pastel Green", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-pastel-green-pla-pro"}},
+  {"name": "Peacock Blue", "hex": "#0095ff", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-peacock-blue-pla-pro"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-beige-pla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-beige-pla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-black-pla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-black-pla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-bronze-pla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-bronze-pla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

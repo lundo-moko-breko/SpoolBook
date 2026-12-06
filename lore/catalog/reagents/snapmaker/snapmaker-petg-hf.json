@@ -1,0 +1,25 @@
+{
+ "id": "snapmaker-petg-hf",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PETG HF",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#16171b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/black", "spoolmandb": "snapmaker_petg_hfblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Cobalt Blue", "hex": "#0049b8", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/cobalt_blue", "spoolmandb": "snapmaker_petg_hfcobaltblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Cocoa Brown", "hex": "#6b504c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/cocoa_brown", "spoolmandb": "snapmaker_petg_hfcocoabrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Deep Purple", "hex": "#473378", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/deep_purple", "spoolmandb": "snapmaker_petg_hfdeeppurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Light Gray", "hex": "#acb8c5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/light_gray", "spoolmandb": "snapmaker_petg_hflightgray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Orange", "hex": "#fb7e1b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/orange", "spoolmandb": "snapmaker_petg_hforange_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#ff1523", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/red", "spoolmandb": "snapmaker_petg_hfred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Silver Gray", "hex": "#7c818e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/silver_gray", "spoolmandb": "snapmaker_petg_hfsilvergray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Violet", "hex": "#493ab2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/violet", "spoolmandb": "snapmaker_petg_hfviolet_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#f4f9ff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/PETG/petg_hf/white", "spoolmandb": "snapmaker_petg_hfwhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#fbe95c", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 148, "source": "ofd"}], "catalog": {"ofd": "snapmaker/PETG/petg_hf/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PETG/petg_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PETG/petg_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PETG+HF+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

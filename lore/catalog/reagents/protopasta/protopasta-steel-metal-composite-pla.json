@@ -1,0 +1,21 @@
+{
+ "id": "protopasta-steel-metal-composite-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Steel Metal Composite PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 200, "recommended": 200},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 2.3,
+ "colors": [
+  {"name": "CGray", "hex": "#7e7e7c", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/steel_metal_composite_pla/cgray"}},
+  {"name": "Gray", "hex": "#7e7e7c", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/steel_metal_composite_pla/gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/steel_metal_composite_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/steel_metal_composite_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Stainless_Steel_PLA_1.0.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

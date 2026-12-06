@@ -1,0 +1,30 @@
+{
+ "id": "matter3d-inc-matte-petg",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "Matte PETG",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/black", "spoolmandb": "matter3dinc_petg_matteblack_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/blue", "spoolmandb": "matter3dinc_petg_matteblue_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-blue"}},
+  {"name": "Dark/Forest Green", "hex": "#44693d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/darkforest_green", "spoolmandb": "matter3dinc_petg_mattedark/forestgreen_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-darkforest-green"}},
+  {"name": "Gunmetal Grey", "hex": "#545252", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/gunmetal_grey", "spoolmandb": "matter3dinc_petg_mattegunmetalgrey_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-gunmetal-grey"}},
+  {"name": "Red", "hex": "#ff2c29", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/red", "spoolmandb": "matter3dinc_petg_mattered_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-red"}},
+  {"name": "Slate Grey", "hex": "#7b7b7b", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/slate_grey", "spoolmandb": "matter3dinc_petg_matteslategrey_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-slate-grey"}},
+  {"name": "Sunshine Yellow", "hex": "#ffe900", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/sunshine_yellow", "spoolmandb": "matter3dinc_petg_mattesunshineyellow_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-sunshine-yellow"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/white", "spoolmandb": "matter3dinc_petg_mattewhite_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

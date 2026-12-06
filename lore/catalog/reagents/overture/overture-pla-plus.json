@@ -1,0 +1,17 @@
+{
+ "id": "overture-pla-plus",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "PLA Plus",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.23,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/pla_plus", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/pla_plus", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_PLA___TDS_EN_5.2.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

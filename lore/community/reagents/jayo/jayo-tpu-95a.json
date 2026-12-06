@@ -1,0 +1,75 @@
+{
+  "id": "jayo-tpu-95a",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "TPU 95A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "95a"
+  ],
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "drying": {
+    "temp": 55
+  },
+  "fan": {
+    "min": 100,
+    "max": 100
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    }
+  ],
+  "speed_temps": [
+    {
+      "nozzle": [
+        190,
+        210
+      ],
+      "speed": [
+        50,
+        80
+      ]
+    },
+    {
+      "nozzle": [
+        210,
+        230
+      ],
+      "speed": [
+        80,
+        120
+      ]
+    }
+  ],
+  "notes": "JAYO: 190-210 °C at 50-80 mm/s, 210-230 °C at 80-120 mm/s. Dry at 50-60 °C. Check whether your AMS or ACE accepts TPU before loading it there.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/jayo-tpu-95a-flexible-3d-printer-filament-black-white",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

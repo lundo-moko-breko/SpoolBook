@@ -1,0 +1,20 @@
+{
+ "id": "primacreator-asa",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PrimaSelect", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "primacreator/ASA/asa/primaselect", "openprinttag": "primacreator-primaselect-asa"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

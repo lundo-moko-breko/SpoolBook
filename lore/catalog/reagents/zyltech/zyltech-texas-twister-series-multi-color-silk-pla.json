@@ -1,0 +1,28 @@
+{
+ "id": "zyltech-texas-twister-series-multi-color-silk-pla",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "Texas Twister Series Multi Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Lime Ripple", "hex": "#06b100", "hex_source": "community", "hexes": ["#06b100", "#0353ba", "#eeea44"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_silk_pla/lime_ripple", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolorsilklimeripple_1000_175_n", "openprinttag": "zyltech-lime-ripple-texas-twister-series-multi-color-silk-pla"}},
+  {"name": "Sapphire Moon", "hex": "#e0e0dc", "hex_source": "community", "hexes": ["#e0e0dc", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_silk_pla/sapphire_moon", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolorsilksapphiremoon_1000_175_n", "openprinttag": "zyltech-sapphire-moon-texas-twister-series-multi-color-silk"}},
+  {"name": "Sterling Wave", "hex": "#4c5051", "hex_source": "community", "hexes": ["#4c5051", "#e0e0dc"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_silk_pla/sterling_wave", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolorsilksterlingwave_1000_175_n", "openprinttag": "zyltech-sterling-wave-texas-twister-series-multi-color-silk-pla"}},
+  {"name": "Twisted Carnival", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#0353ba", "#f3c102"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_silk_pla/twisted_carnival", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolorsilktwistedcarnival_1000_175_n", "openprinttag": "zyltech-twisted-carnival-texas-twister-series-multi-color-silk-pla"}},
+  {"name": "Everglade Essence", "hex": "#06b100", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#06b100", "#0099e6"], "pattern": "gradient", "catalog": {"openprinttag": "zyltech-everglade-essence-texas-twister-series-multi-color-silk-pla"}},
+  {"name": "Midnight Marble (matte", "hex": "#000000", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#000000", "#ffffff"], "pattern": "gradient", "catalog": {"openprinttag": "zyltech-midnight-marble-matte-texas-twister-series-multi-color-silk"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/texas_twister_series_multi_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/texas_twister_series_multi_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · Texas Twister Series Multi Color Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-everglade-essence-texas-twister-series-multi-color-silk-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-everglade-essence-texas-twister-series-multi-color-silk-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-lime-ripple-texas-twister-series-multi-color-silk-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-lime-ripple-texas-twister-series-multi-color-silk-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-midnight-marble-matte-texas-twister-series-multi-color-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-midnight-marble-matte-texas-twister-series-multi-color-silk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

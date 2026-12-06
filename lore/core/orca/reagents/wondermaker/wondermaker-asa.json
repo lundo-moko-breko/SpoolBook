@@ -1,0 +1,48 @@
+{
+  "id": "wondermaker-asa",
+  "schema": 1,
+  "brand": "WonderMaker",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.05,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 35,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "WonderMaker",
+      "preset": "WonderMaker ASA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFy3sW6j",
+      "tuned_for": [
+        "WonderMaker ZR",
+        "WonderMaker ZR Ultra",
+        "WonderMaker ZR Ultra S"
+      ]
+    }
+  ]
+}

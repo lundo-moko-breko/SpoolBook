@@ -1,0 +1,54 @@
+{
+  "id": "seemecnc-abs",
+  "schema": 1,
+  "brand": "SeeMeCNC",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100,
+    "engineering": 100,
+    "supertack": 100
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 30,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "SeeMeCNC",
+      "preset": "SeeMeCNC ABS",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFR0gODA",
+      "tuned_for": [
+        "SeeMeCNC Artemis 300",
+        "SeeMeCNC BOSSdelta 300",
+        "SeeMeCNC BOSSdelta 500 0505",
+        "SeeMeCNC BOSSdelta 500 0510",
+        "SeeMeCNC BOSSdelta 500 0521",
+        "SeeMeCNC RostockMAX v3.2",
+        "SeeMeCNC RostockMAX v4"
+      ]
+    }
+  ]
+}

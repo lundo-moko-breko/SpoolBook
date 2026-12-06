@@ -1,0 +1,26 @@
+{
+ "id": "formfutura-pctg-athenax-gf10",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PCTG AthenaX GF10",
+ "family": "PCTG",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 90, "range": [85, 100]},
+ "density": 1.31,
+ "drying": {"temp": 75, "hours": 24},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629067919", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067902", "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067926", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629067933", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCTG/athena_gf10_gf_pctg/black", "openprinttag": "formfutura-athenax-gf10-black"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629067957", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067940", "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067964", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720629067971", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCTG/athena_gf10_gf_pctg/natural", "openprinttag": "formfutura-athenax-gf10-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PCTG/athena_gf10_gf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PCTG/athena_gf10_gf_pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-athenax-gf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-athenax-gf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-athenax-gf10-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-athenax-gf10-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256483?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256484?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

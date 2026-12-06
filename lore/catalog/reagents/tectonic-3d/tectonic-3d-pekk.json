@@ -1,0 +1,20 @@
+{
+ "id": "tectonic-3d-pekk",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PEKK",
+ "family": "PEKK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 350, "max": 400, "recommended": 375},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.3,
+ "drying": {"temp": 120},
+ "colors": [
+  {"name": "VULCAN PEKK-SC", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-vulcan-pekk-sc"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PEKK/pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PEKK/pekk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-vulcan-pekk-sc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-vulcan-pekk-sc.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

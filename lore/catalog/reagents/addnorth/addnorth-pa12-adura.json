@@ -1,0 +1,25 @@
+{
+ "id": "addnorth-pa12-adura",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PA12 Adura",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 270, "recommended": 260},
+ "density": 1.1,
+ "drying": {"temp": 65, "hours": 6},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901850", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/adura/black"}},
+  {"name": "Cold White", "hex": "#e3e4ed", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901867", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/adura/cold_white"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901874", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/adura/grey"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901898", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/adura/red"}},
+  {"name": "Traffic Blue", "hex": "#005b8a", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901966", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/adura/traffic_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PA12/adura", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PA12/adura", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/Adura_TDS_KRM71m.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "amolen-pla-cf",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Aquamarine Blue", "hex": "#2a4552", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/aquamarine_blue", "openprinttag": "amolen-pla-carbon-fiber-aquamarine-blue"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/black", "openprinttag": "amolen-pla-carbon-fiber-black"}},
+  {"name": "Brown", "hex": "#ae9d7e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/brown", "openprinttag": "amolen-pla-carbon-fiber-brown"}},
+  {"name": "Burgundy", "hex": "#833f4d", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/burgundy", "openprinttag": "amolen-pla-carbon-fiber-burgundy"}},
+  {"name": "Dark Grey", "hex": "#5a696c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/dark_grey", "openprinttag": "amolen-pla-carbon-fiber-dark-grey"}},
+  {"name": "Green", "hex": "#656d60", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/green", "openprinttag": "amolen-pla-carbon-fiber-green"}},
+  {"name": "Light Grey", "hex": "#a2aaad", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/light_grey", "openprinttag": "amolen-pla-carbon-fiber-light-grey"}},
+  {"name": "Sapphire Blue", "hex": "#375680", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "amolen/PLA/cf_pla/sapphire_blue", "openprinttag": "amolen-pla-carbon-fiber-sapphire-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-carbon-fiber-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-carbon-fiber-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-carbon-fiber-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-carbon-fiber-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

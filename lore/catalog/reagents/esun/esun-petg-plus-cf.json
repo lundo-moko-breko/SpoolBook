@@ -1,0 +1,26 @@
+{
+ "id": "esun-petg-plus-cf",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PETG+CF",
+ "family": "PETG",
+ "density": 1.26,
+ "drying": {"temp": 65, "hours": 8.0},
+ "colors": [
+  {"name": "Antique Brass", "hex": "#a38273", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572206496", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+cf/antique_brass", "spoolmandb": "esun_petg-cf_antiquebrass_1000_175_p", "openprinttag": "esun-petg-cf-antique-brass"}},
+  {"name": "Black Red", "hex": "#2a1e20", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572206472", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+cf/black_red", "spoolmandb": "esun_petg-cf_blackred_1000_175_p", "openprinttag": "esun-petg-cf-black-red"}},
+  {"name": "Blackish Green", "hex": "#424c4b", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572206489", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+cf/blackish_green", "openprinttag": "esun-petg-cf-blackish-green"}},
+  {"name": "Dark Grey", "hex": "#111419", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572206465", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+cf/dark_grey", "spoolmandb": "esun_petg-cf_darkgrey_1000_175_p", "openprinttag": "esun-petg-cf-dark-grey"}},
+  {"name": "Deep Blue", "hex": "#3c4354", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572206458", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+cf/deep_blue", "openprinttag": "esun-petg-cf-deep-blue"}},
+  {"name": "Dark Green", "hex": "#60706f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "esun_petg-cf_darkgreen_1000_175_p", "openprinttag": "esun-petg-cf-dark-green"}, "traits": ["abrasive", "cf"]},
+  {"name": "Black", "hex": "#2c2c2a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "esun_petg-cf_black_1000_175_p", "openprinttag": "esun-petg-cf-black"}, "traits": ["abrasive", "cf"]},
+  {"name": "Dark Blue", "hex": "#5c626e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 220, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "esun_petg-cf_darkblue_1000_175_p", "openprinttag": "esun-petg-cf-dark-blue"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg+cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg+cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-cf-antique-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-cf-antique-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-cf-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-cf-black-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

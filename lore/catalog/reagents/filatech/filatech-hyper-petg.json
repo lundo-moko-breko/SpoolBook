@@ -1,0 +1,23 @@
+{
+ "id": "filatech-hyper-petg",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "Hyper PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 255, "recommended": 250},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162271", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-petg-black"}},
+  {"name": "Natural Clear", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162257", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-petg-natural-clear"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162264", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-petg-natural-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-petg-natural-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-petg-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-petg-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "inslogic-high-speed-pla-pro",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "High-Speed PLA Pro",
+ "family": "PLA",
+ "density": 1.26,
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/black", "spoolmandb": "inslogic_pla_high-speedproblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Blue", "hex": "#0032a0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/blue", "spoolmandb": "inslogic_pla_high-speedproblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Green", "hex": "#00aa13", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/green", "spoolmandb": "inslogic_pla_high-speedprogreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Grey", "hex": "#a7a8a9", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/grey", "spoolmandb": "inslogic_pla_high-speedprogrey_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#cd001a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/red", "spoolmandb": "inslogic_pla_high-speedprored_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/white", "spoolmandb": "inslogic_pla_high-speedprowhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#f8e600", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inslogic/PLA/high_speed_pla_pro/yellow", "spoolmandb": "inslogic_pla_high-speedproyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/high_speed_pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/high_speed_pla_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inslogic.json · High-Speed Pro {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inslogic.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_High_Speed_PLA_Pro_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

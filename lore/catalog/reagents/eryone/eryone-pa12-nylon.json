@@ -1,0 +1,21 @@
+{
+ "id": "eryone-pa12-nylon",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PA12 Nylon",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "eryone/PA12/nylon/black"}},
+  {"name": "Transparent", "hex": "#bfbcaf", "hex_source": "community", "catalog": {"ofd": "eryone/PA12/nylon/transparent"}},
+  {"name": "White", "hex": "#dadada", "hex_source": "community", "catalog": {"ofd": "eryone/PA12/nylon/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PA12/nylon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PA12/nylon", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "siraya-tech-rebound-peba-95a",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Rebound PEBA 95A",
+ "family": "PEBA",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "density": 1.0,
+ "drying": {"temp": 60, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "siraya_tech/PEBA/rebound_peba_95a/black", "openprinttag": "siraya-tech-rebound-peba-95a-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PEBA/rebound_peba_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PEBA/rebound_peba_95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-rebound-peba-95a-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "spectrum-the-filament-petg-lite",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "The Filament PETG Lite",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Black", "hex": "#191a1c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404401", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404326", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/black", "openprinttag": "spectrum-the-filament-petg-lite-black"}},
+  {"name": "Blue", "hex": "#2fbce9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404364", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404289", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/blue", "openprinttag": "spectrum-the-filament-petg-lite-blue"}},
+  {"name": "Green", "hex": "#b1d743", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404388", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404302", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/green", "openprinttag": "spectrum-the-filament-petg-lite-green"}},
+  {"name": "Grey", "hex": "#575c5f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404395", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404319", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/grey", "openprinttag": "spectrum-the-filament-petg-lite-grey"}},
+  {"name": "Red", "hex": "#f44727", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404357", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404272", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/red", "openprinttag": "spectrum-the-filament-petg-lite-red"}},
+  {"name": "Silver", "hex": "#c0cacb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404333", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404258", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/silver", "openprinttag": "spectrum-the-filament-petg-lite-silver"}},
+  {"name": "White", "hex": "#f3f3f1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404340", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404265", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/white", "openprinttag": "spectrum-the-filament-petg-lite-white"}},
+  {"name": "Yellow", "hex": "#f9da32", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404371", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138404296", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_lite/yellow", "openprinttag": "spectrum-the-filament-petg-lite-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PETG/petg_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PETG/petg_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-petg-lite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-petg-lite-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-petg-lite-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-petg-lite-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-petg-lite-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-petg-lite-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

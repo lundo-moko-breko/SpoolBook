@@ -1,0 +1,21 @@
+{
+ "id": "rosa3d-filaments-pp",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.12,
+ "drying": {"temp": 60, "hours": 8.0},
+ "colors": [
+  {"name": "GF30 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "5907753138590", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pp-gf30-black"}},
+  {"name": "GF30 Natural", "hex": "#edefe1", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "5907753138606", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pp-gf30-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pp-gf30-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pp-gf30-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pp-gf30-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pp-gf30-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

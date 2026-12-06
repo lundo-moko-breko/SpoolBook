@@ -1,0 +1,31 @@
+{
+ "id": "primacreator-easyprint-flex-95a-tpu",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "EasyPrint Flex 95A TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 230, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114705", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/black", "openprinttag": "primacreator-primacreator-easyprint-flex-tpu-95a-black"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114637", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/blue"}},
+  {"name": "Green", "hex": "#4caf50", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114644", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/green"}},
+  {"name": "Grey", "hex": "#9e9e9e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114682", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/grey", "openprinttag": "primacreator-primacreator-easyprint-flex-tpu-95a-grey"}},
+  {"name": "Orange", "hex": "#ff9800", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114651", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/orange"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114668", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/red"}},
+  {"name": "Transparent", "hex": "#fcfde7", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114620", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114699", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/white", "openprinttag": "primacreator-primacreator-easyprint-flex-tpu-95a-white"}},
+  {"name": "Yellow", "hex": "#ffeb3b", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002114675", "source": "ofd"}], "catalog": {"ofd": "easyprint/TPU/flex_95a_tpu/yellow", "openprinttag": "primacreator-primacreator-easyprint-flex-tpu-95a-yellow"}},
+  {"name": "PrimaCreator™", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "primacreator-primacreator-easyprint-flex-tpu-95a"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "easyprint/TPU/flex_95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/easyprint/TPU/flex_95a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primacreator-easyprint-flex-tpu-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

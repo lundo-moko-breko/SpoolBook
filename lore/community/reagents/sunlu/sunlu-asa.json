@@ -1,0 +1,93 @@
+{
+  "id": "sunlu-asa",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "ASA",
+  "family": "ASA",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": 265
+  },
+  "bed_temp": {
+    "default": 90,
+    "range": [
+      80,
+      100
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        250,
+        260
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        260,
+        280
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 80.0
+  },
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Natural"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Klein Blue"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Mocha Mousse"
+    },
+    {
+      "name": "Lavender Purple"
+    }
+  ],
+  "notes": "Maker lists up to 200 mm/s. Maker pairs temperature with speed: 250-260 °C at 50-100 mm/s, 260-280 °C at 100-200 mm/s. Product copy also says bed 80-120 °C with glue or PEI.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/collections/asa/products/sunlu-asa-filament-1-75mm",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "wondermaker-tpu-95a",
+  "schema": 1,
+  "brand": "WonderMaker",
+  "name": "TPU 95A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 15,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "WonderMaker",
+      "preset": "WonderMaker TPU 95A",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFLAXKqP",
+      "tuned_for": [
+        "WonderMaker ZR",
+        "WonderMaker ZR Ultra",
+        "WonderMaker ZR Ultra S"
+      ]
+    }
+  ]
+}

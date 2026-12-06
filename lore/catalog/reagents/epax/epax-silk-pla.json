@@ -1,0 +1,33 @@
+{
+ "id": "epax-silk-pla",
+ "schema": 1,
+ "brand": "EPAX",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 20, "range": [0, 40]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bayou (Blue / Green / Rose Gold)", "hex": "#2941bd", "hex_source": "community", "hexes": ["#2941bd", "#62e480", "#e69e7a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/bayou_blue_green_rose_gold"}},
+  {"name": "Blue Lagoon (Aqua Blue / Green)", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#00af66"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/blue_lagoon_aqua_blue_green"}},
+  {"name": "Coral Sunrise (Coral Pink / Gold)", "hex": "#d85165", "hex_source": "community", "hexes": ["#d85165", "#ddb95d"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/coral_sunrise_coral_pink_gold"}},
+  {"name": "Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "epax/PLA/silk_pla/gold"}},
+  {"name": "Mermaid (Blue / Purple / Lime Green)", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#a000ca", "#70fa00"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/mermaid_blue_purple_lime_green"}},
+  {"name": "Mystic Forest (Blue / Green / Purple)", "hex": "#4921c1", "hex_source": "community", "hexes": ["#4921c1", "#008059", "#a000ca"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/mystic_forest_blue_green_purple"}},
+  {"name": "Patina (Green / Purple / Copper)", "hex": "#26a648", "hex_source": "community", "hexes": ["#26a648", "#6c47b2", "#c25c56"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/patina_green_purple_copper"}},
+  {"name": "Peacock (Light Maroon / Blue / Green)", "hex": "#b7293e", "hex_source": "community", "hexes": ["#b7293e", "#11784f", "#0e21ae"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/peacock_light_maroon_blue_green"}},
+  {"name": "Prism (Pink / Blue / Gold)", "hex": "#ff00a2", "hex_source": "community", "hexes": ["#ff00a2", "#0066d9", "#c3b626"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/prism_pink_blue_gold"}},
+  {"name": "Regal Rainbow", "hex": "#15817b", "hex_source": "community", "hexes": ["#15817b", "#ec0000", "#ff00a2", "#6c47b2", "#d5447e", "#26a648", "#c4dc00", "#0e21ae", "#c0894d"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "epax/PLA/silk_pla/regal_rainbow"}},
+  {"name": "Royal Harvest (Gold / Copper / Purple)", "hex": "#ddb95d", "hex_source": "community", "hexes": ["#ddb95d", "#c25c56", "#a000ca"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/royal_harvest_gold_copper_purple"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "epax/PLA/silk_pla/silver"}},
+  {"name": "Tarnished Copper (Gunmetal Gray / Copper)", "hex": "#999aa0", "hex_source": "community", "hexes": ["#999aa0", "#c06341"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/tarnished_copper_gunmetal_gray_copper"}},
+  {"name": "Techno (Fuchsia / Blue)", "hex": "#0066d9", "hex_source": "community", "hexes": ["#0066d9", "#f300ea"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/techno_fuchsia_blue"}},
+  {"name": "Treasure (Gold / Silver / Copper)", "hex": "#ddb95d", "hex_source": "community", "hexes": ["#ddb95d", "#aeb8c1", "#c25c56"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/treasure_gold_silver_copper"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

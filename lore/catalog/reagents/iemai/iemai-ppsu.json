@@ -1,0 +1,18 @@
+{
+ "id": "iemai-ppsu",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "PPSU",
+ "family": "PPSU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 320, "max": 370, "recommended": 345},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Natural", "hex": "#f5e6c8", "hex_source": "community", "catalog": {"ofd": "iemai/PPSU/ppsu/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PPSU/ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PPSU/ppsu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

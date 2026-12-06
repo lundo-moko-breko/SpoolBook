@@ -1,0 +1,38 @@
+{
+ "id": "spectrum-asa-275",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ASA 275",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.07,
+ "fan": {"min": 0, "max": 20},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Bloody Red", "hex": "#f41029", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403913", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650115", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/bloody_red", "openprinttag": "spectrum-asa-275-bloody-red"}},
+  {"name": "Brown Red", "hex": "#550a0e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403920", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659125", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/brown_red", "openprinttag": "spectrum-asa-275-brown-red"}},
+  {"name": "Dark Grey", "hex": "#3f494b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403937", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650108", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/dark_grey", "openprinttag": "spectrum-asa-275-dark-grey"}},
+  {"name": "Deep Black", "hex": "#2c2d2f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403944", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175650825", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650085", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175653055", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175653079", "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "5903175654571", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/deep_black", "openprinttag": "spectrum-asa-275-deep-black"}},
+  {"name": "Forest Green", "hex": "#008e59", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403951", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652935", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/forest_green", "openprinttag": "spectrum-asa-275-forest-green"}},
+  {"name": "Lime Green", "hex": "#90df62", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403968", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650146", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/lime_green", "openprinttag": "spectrum-asa-275-lime-green"}},
+  {"name": "Lion Orange", "hex": "#e04a15", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403975", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650153", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/lion_orange", "openprinttag": "spectrum-asa-275-lion-orange"}},
+  {"name": "Natural", "hex": "#f5edda", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403982", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650078", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/natural", "openprinttag": "spectrum-asa-275-natural"}},
+  {"name": "Navy Blue", "hex": "#003a85", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403999", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650122", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/navy_blue", "openprinttag": "spectrum-asa-275-navy-blue"}},
+  {"name": "Pacific Blue", "hex": "#0080be", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404002", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652928", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/pacific_blue", "openprinttag": "spectrum-asa-275-pacific-blue"}},
+  {"name": "Polar White", "hex": "#f6f6f6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404019", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650092", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175653048", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175653062", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175653086", "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "5903175654588", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/polar_white", "openprinttag": "spectrum-asa-275-polar-white"}},
+  {"name": "Silver Star", "hex": "#a9afab", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404026", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650139", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/silver_star", "openprinttag": "spectrum-asa-275-silver-star"}},
+  {"name": "Traffic Yellow", "hex": "#fbdb28", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404033", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652676", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/traffic_yellow", "openprinttag": "spectrum-asa-275-traffic-yellow"}},
+  {"name": "Yellow-green", "hex": "#55e23b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400595", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5907138400601", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_275/yellow_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_275", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_275", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-275-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-275-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-275-brown-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-275-brown-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-275-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-275-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_asa_275.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_asa275.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

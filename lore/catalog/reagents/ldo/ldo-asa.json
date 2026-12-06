@@ -1,0 +1,21 @@
+{
+ "id": "ldo-asa",
+ "schema": 1,
+ "brand": "LDO",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Olive Green", "hex": "#4b5e23", "hex_source": "community", "catalog": {"ofd": "ldo/ASA/asa/olive_green", "spoolmandb": "ldo_asa_olivegreen_1000_175_n"}},
+  {"name": "Orange", "hex": "#f93822", "hex_source": "community", "catalog": {"ofd": "ldo/ASA/asa/orange", "spoolmandb": "ldo_asa_orange_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ldo/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ldo/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ldo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ldo.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "fiberlogy-tpu",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 80, "hours": 4.0},
+ "colors": [
+  {"name": "FiberFlex+CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560992335", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberflex-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberflex-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberflex-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

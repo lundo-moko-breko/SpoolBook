@@ -1,0 +1,27 @@
+{
+ "id": "prusa-polymers-nfc-asa",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "(NFC) ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.07,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 110, "range": [105, 115]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#d6d6cb", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_natural(nfc)_800_175_p"}},
+  {"name": "Lipstick Red", "hex": "#d03036", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_lipstickred(nfc)_800_175_p"}},
+  {"name": "Signal White", "hex": "#e3dfd7", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_signalwhite(nfc)_800_175_p"}},
+  {"name": "Prusa Orange", "hex": "#f55927", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_prusaorange(nfc)_800_175_p"}},
+  {"name": "Jet Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_jetblack(nfc)_800_175_p"}},
+  {"name": "Prusa Galaxy Black", "hex": "#3e413e", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_prusagalaxyblack(nfc)_800_175_p"}},
+  {"name": "Prusa Pro Green", "hex": "#00fa9a", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_prusaprogreen(nfc)_800_175_p"}},
+  {"name": "Sapphire Blue", "hex": "#3b4467", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_sapphireblue(nfc)_800_175_p"}},
+  {"name": "Olive Green", "hex": "#617512", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_asa_olivegreen(nfc)_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

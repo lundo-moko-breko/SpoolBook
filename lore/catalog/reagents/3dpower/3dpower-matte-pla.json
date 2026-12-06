@@ -1,0 +1,28 @@
+{
+ "id": "3dpower-matte-pla",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 25, "range": [0, 50]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/black", "openprinttag": "3dpower-pla-matte-black"}},
+  {"name": "Blue", "hex": "#0378d0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/blue", "openprinttag": "3dpower-pla-matte-blue"}},
+  {"name": "Grey", "hex": "#a2aaad", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/grey", "openprinttag": "3dpower-pla-matte-grey"}},
+  {"name": "Light Green", "hex": "#00cc00", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/light_green", "openprinttag": "3dpower-pla-matte-light-green"}},
+  {"name": "Red", "hex": "#da445a", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/red", "openprinttag": "3dpower-pla-matte-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/white", "openprinttag": "3dpower-pla-matte-white"}},
+  {"name": "Yellow", "hex": "#f5ec97", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3dpower/PLA/matte_pla/yellow", "openprinttag": "3dpower-pla-matte-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-matte-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-matte-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

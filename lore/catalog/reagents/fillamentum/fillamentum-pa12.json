@@ -1,0 +1,23 @@
+{
+ "id": "fillamentum-pa12",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 0.99,
+ "drying": {"temp": 80, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Nylon AF80 Aramid", "hex": "#f1e6b2", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 600, "diameter": 1.75, "gtin": "8595632828013", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nylon-af80-aramid"}},
+  {"name": "Nylon CF15 Carbon", "hex": "#565459", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8595632828020", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nylon-cf15-carbon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nylon-af80-aramid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nylon-af80-aramid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nylon-cf15-carbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nylon-cf15-carbon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

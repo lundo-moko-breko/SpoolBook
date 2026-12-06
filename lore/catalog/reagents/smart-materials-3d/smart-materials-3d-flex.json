@@ -1,0 +1,40 @@
+{
+ "id": "smart-materials-3d-flex",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "FLEX",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.21,
+ "colors": [
+  {"name": "77A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-77a-ivory-white"}},
+  {"name": "77A True black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-77a-true-black"}},
+  {"name": "85A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-85a-ivory-white"}},
+  {"name": "85A True black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-85a-true-black"}},
+  {"name": "93A Caribbean", "hex": "#91c500", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-caribbean"}},
+  {"name": "93A Clear", "hex": "#e6e6e6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "smart-materials-3d-flex-93a-clear"}},
+  {"name": "93A GLITTER Blue", "hex": "#006272", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "smart-materials-3d-flex-93a-glitter-blue"}},
+  {"name": "93A GLOW", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#efefef", "#9be3bf"], "catalog": {"openprinttag": "smart-materials-3d-flex-93a-glow"}},
+  {"name": "93A Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-ivory-white"}},
+  {"name": "93A Medium skin", "hex": "#fec8a4", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-medium-skin"}},
+  {"name": "93A Orinoco", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-orinoco"}},
+  {"name": "93A Pale skin", "hex": "#f0ddc2", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-pale-skin"}},
+  {"name": "93A Ruby", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-ruby"}},
+  {"name": "93A Sapphire", "hex": "#40b6e4", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-sapphire"}},
+  {"name": "93A Tan skin", "hex": "#b58971", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-tan-skin"}},
+  {"name": "93A True black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-true-black"}},
+  {"name": "93A Wisteria", "hex": "#7659b5", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-93a-wisteria"}},
+  {"name": "98A Ivory White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-98a-ivory-white"}},
+  {"name": "98A True black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-flex-98a-true-black"}},
+  {"name": "FOAM Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "smart-materials-3d-flex-foam-black"}},
+  {"name": "FOAM Ivory White", "hex": "#ffffff", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "smart-materials-3d-flex-foam-ivory-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-flex-77a-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-flex-77a-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-flex-77a-true-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-flex-77a-true-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-flex-85a-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-flex-85a-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

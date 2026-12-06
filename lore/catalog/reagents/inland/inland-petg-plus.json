@@ -1,0 +1,14 @@
+{
+ "id": "inland-petg-plus",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "PETG+",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "inland/PETG/petg+/black"}},
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "inland/PETG/petg+/clear"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PETG/petg+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PETG/petg+", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

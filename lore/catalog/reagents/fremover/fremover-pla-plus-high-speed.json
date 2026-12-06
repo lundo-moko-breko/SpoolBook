@@ -1,0 +1,23 @@
+{
+ "id": "fremover-pla-plus-high-speed",
+ "schema": 1,
+ "brand": "Fremover",
+ "name": "PLA+ High Speed",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Army Green", "hex": "#48513e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "fremover/PLA/pla_high_speed/army_green"}},
+  {"name": "Emerald Green", "hex": "#537f78", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "fremover/PLA/pla_high_speed/emerald_green"}},
+  {"name": "Orange", "hex": "#f4663f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "fremover/PLA/pla_high_speed/orange"}},
+  {"name": "Vanilla", "hex": "#e7d7a2", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "fremover/PLA/pla_high_speed/vanilla"}},
+  {"name": "Wine", "hex": "#704041", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "fremover/PLA/pla_high_speed/wine"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fremover/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fremover/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

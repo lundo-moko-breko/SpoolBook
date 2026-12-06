@@ -1,0 +1,31 @@
+{
+ "id": "nobufil-x-industrial-abs",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "X Industrial ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Beige", "hex": "#eadac2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010461273", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/beige"}},
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460917", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/blue"}},
+  {"name": "Brown", "hex": "#6e4325", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010461266", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/brown"}},
+  {"name": "Dark Grey", "hex": "#9fa4a8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460894", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/dark_grey"}},
+  {"name": "Green", "hex": "#1e5a4f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460924", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/green"}},
+  {"name": "Light Green", "hex": "#06b100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460962", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/light_green"}},
+  {"name": "Light Grey", "hex": "#c3ccd5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460887", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/light_grey"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460986", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/orange"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460542", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/red"}},
+  {"name": "Teal", "hex": "#0079a7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460931", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/teal"}},
+  {"name": "Turquoise", "hex": "#67d8bc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460979", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/turquoise"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460900", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_industrial_abs/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/x_industrial_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/x_industrial_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_2108dd4236f84f0c867d0881177428ec.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

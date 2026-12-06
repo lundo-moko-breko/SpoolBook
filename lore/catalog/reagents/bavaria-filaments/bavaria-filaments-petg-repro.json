@@ -1,0 +1,27 @@
+{
+ "id": "bavaria-filaments-petg-repro",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PETG Repro",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Dunkelblau", "hex": "#3f4367", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/dunkelblau"}},
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/gelb"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/gruen"}},
+  {"name": "Hellblau", "hex": "#0077bb", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/hellblau"}},
+  {"name": "Mittelgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/mittelgrau"}},
+  {"name": "Orange", "hex": "#e9651d", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/orange"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/rot"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/schwarz"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/transparent"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_repro/weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PETG/petg_repro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PETG/petg_repro", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

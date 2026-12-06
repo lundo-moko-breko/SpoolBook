@@ -1,0 +1,18 @@
+{
+ "id": "cc3d-pctg",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 280, "recommended": 280},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "cc3d/PCTG/pctg/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

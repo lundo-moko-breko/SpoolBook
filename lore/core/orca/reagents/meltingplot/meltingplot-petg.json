@@ -1,0 +1,52 @@
+{
+  "id": "meltingplot-petg",
+  "schema": 1,
+  "brand": "Meltingplot",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 2.85,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 90,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 27,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 50,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Meltingplot PETG",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFvlreVF",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

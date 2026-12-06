@@ -1,0 +1,22 @@
+{
+ "id": "aurapol-army-petg",
+ "schema": 1,
+ "brand": "AURAPOL",
+ "name": "ARMY PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 255, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [85, 95]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Desert Storm", "hex": "#d0bd93", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "731093606984", "source": "ofd"}], "catalog": {"ofd": "aurapol/PETG/army_petg/desert_storm"}},
+  {"name": "Highland green", "hex": "#5a7d5a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "731093606991", "source": "ofd"}], "catalog": {"ofd": "aurapol/PETG/army_petg/highland_green"}},
+  {"name": "Panzer Grau", "hex": "#8c9099", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "731093606779", "source": "ofd"}], "catalog": {"ofd": "aurapol/PETG/army_petg/panzer_grau"}},
+  {"name": "Sand Storm", "hex": "#919863", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "731093606762", "source": "ofd"}], "catalog": {"ofd": "aurapol/PETG/army_petg/sand_storm"}},
+  {"name": "Survival Grey", "hex": "#616247", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "731093606755", "source": "ofd"}], "catalog": {"ofd": "aurapol/PETG/army_petg/survival_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PETG/army_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PETG/army_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

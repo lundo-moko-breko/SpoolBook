@@ -1,0 +1,23 @@
+{
+ "id": "purefil-pp",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "colors": [
+  {"name": "GF20 Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7640383720299", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pp-gf20-jet-black-ral-9005"}},
+  {"name": "GF20 Pure White RAL 9010", "hex": "#f7f9ef", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7640383720305", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pp-gf20-pure-white-ral-9010"}},
+  {"name": "Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187191653", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pp-jet-black-ral-9005"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285537247", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pp-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pp-gf20-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pp-gf20-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pp-gf20-pure-white-ral-9010.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pp-gf20-pure-white-ral-9010.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pp-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pp-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

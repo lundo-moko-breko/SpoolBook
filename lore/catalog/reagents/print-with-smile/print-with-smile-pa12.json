@@ -1,0 +1,18 @@
+{
+ "id": "print-with-smile-pa12",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PA12-CF15", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "print-with-smile-pa12-cf15"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-pa12-cf15.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-pa12-cf15.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

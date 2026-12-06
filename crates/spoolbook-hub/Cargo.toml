@@ -1,0 +1,28 @@
+[package]
+name = "spoolbook-hub"
+description = "SpoolBook's Hub: serves the app to phones and tablets on your network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+axum = "0.8"
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros"] }
+rcgen = { version = "0.13", features = ["x509-parser"] }
+mdns-sd = "0.13"
+getrandom = "0.2"
+time = "0.3"
+local-ip-address = "0.6"
+gethostname = "1"
+
+[dev-dependencies]
+tempfile.workspace = true
+spoolbook-core = { path = "../spoolbook-core" }

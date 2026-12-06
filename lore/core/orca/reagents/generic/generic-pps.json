@@ -1,0 +1,64 @@
+{
+  "id": "generic-pps",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PPS",
+  "family": "PPS",
+  "material": "PPS",
+  "diameter": 1.75,
+  "density": 1.36,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 340,
+    "recommended": 320,
+    "first_layer": 320
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 0,
+    "max": 50,
+    "overhang": 30
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "BBL",
+      "preset": "Generic PPS @BBL H2C",
+      "variants": 14,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFq9svOz",
+      "tuned_for": [
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab X1E",
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2 Plus",
+        "Tiertime UP300 HS",
+        "Tiertime UP310 Pro",
+        "Tiertime UP400 Pro",
+        "Tiertime UP600 HS"
+      ]
+    }
+  ]
+}

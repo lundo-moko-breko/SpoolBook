@@ -1,0 +1,23 @@
+{
+ "id": "primacreator-primaselect-glow-abs",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect Glow ABS",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#efe8d8"], "traits": ["abrasive", "glow", "multicolor", "translucent"], "catalog": {"ofd": "primacreator/ABS/primaselect_glow_abs/blue", "openprinttag": "primacreator-primaselect-abs-glow-in-the-dark-blue"}},
+  {"name": "Green", "hex": "#e4e7e5", "hex_source": "community", "hexes": ["#e4e7e5", "#06b100"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "primacreator/ABS/primaselect_glow_abs/green", "openprinttag": "primacreator-primaselect-abs-glow-in-the-dark-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/ABS/primaselect_glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/ABS/primaselect_glow_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-abs-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-abs-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-abs-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-abs-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

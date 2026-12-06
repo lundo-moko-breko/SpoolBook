@@ -1,0 +1,38 @@
+{
+ "id": "primacreator-primaselect-petg",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/blue", "openprinttag": "primacreator-primaselect-petg-blue"}},
+  {"name": "Blue Purple", "hex": "#5c50e0", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/blue_purple", "openprinttag": "primacreator-primaselect-petg-blue-purple"}},
+  {"name": "Burgundy Red", "hex": "#990303", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/burgundy_red", "openprinttag": "primacreator-primaselect-petg-burgundy-red"}},
+  {"name": "Chocolate Brown", "hex": "#281612", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/chocolate_brown", "openprinttag": "primacreator-primaselect-petg-chocolate-brown"}},
+  {"name": "Clear White", "hex": "#f0ebe5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/PETG/primaselect_petg/clear_white", "openprinttag": "primacreator-primaselect-petg-clear-white"}},
+  {"name": "Dark Green", "hex": "#006272", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/dark_green", "openprinttag": "primacreator-primaselect-petg-dark-green"}},
+  {"name": "Dark Grey", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/dark_grey", "openprinttag": "primacreator-primaselect-petg-dark-grey"}},
+  {"name": "Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/gold", "openprinttag": "primacreator-primaselect-petg-gold"}},
+  {"name": "Grass Green", "hex": "#06b100", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/grass_green", "openprinttag": "primacreator-primaselect-petg-grass-green"}},
+  {"name": "Green", "hex": "#317c2e", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/green", "openprinttag": "primacreator-primaselect-petg-green"}},
+  {"name": "Grey", "hex": "#acb1ba", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/grey", "openprinttag": "primacreator-primaselect-petg-grey"}},
+  {"name": "Grey Blue", "hex": "#40719a", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/grey_blue", "openprinttag": "primacreator-primaselect-petg-grey-blue"}},
+  {"name": "Lake Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/lake_blue", "openprinttag": "primacreator-primaselect-petg-lake-blue"}},
+  {"name": "Light Grey", "hex": "#e0e0dc", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/light_grey", "openprinttag": "primacreator-primaselect-petg-light-grey"}},
+  {"name": "Orange", "hex": "#ff854d", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/orange", "openprinttag": "primacreator-primaselect-petg-orange"}},
+  {"name": "Pink", "hex": "#f7a4bd", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/pink", "openprinttag": "primacreator-primaselect-petg-pink"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/primaselect_petg/silver", "openprinttag": "primacreator-primaselect-petg-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PETG/primaselect_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PETG/primaselect_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-petg-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-petg-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-petg-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-petg-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PETG.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

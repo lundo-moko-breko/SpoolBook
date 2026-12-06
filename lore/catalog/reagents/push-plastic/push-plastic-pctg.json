@@ -1,0 +1,23 @@
+{
+ "id": "push-plastic-pctg",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "push_plastic/PCTG/pctg/black", "openprinttag": "push-plastic-pctg-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "push_plastic/PCTG/pctg/natural", "openprinttag": "push-plastic-pctg-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "push_plastic/PCTG/pctg/white", "openprinttag": "push-plastic-pctg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pctg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pctg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pctg-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pctg-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pctg-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pctg-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

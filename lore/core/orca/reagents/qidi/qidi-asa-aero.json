@@ -1,0 +1,64 @@
+{
+  "id": "qidi-asa-aero",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "ASA-Aero",
+  "family": "ASA",
+  "material": "ASA-AERO",
+  "traits": [
+    "foaming"
+  ],
+  "diameter": 1.75,
+  "density": 1.03,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 80,
+    "engineering": 90,
+    "supertack": 80
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.7,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "Qidi ASA-Aero",
+      "variants": 8,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFG4do34",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-CF Pro",
+        "Qidi X-Max",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

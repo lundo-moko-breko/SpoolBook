@@ -1,0 +1,14 @@
+{
+ "id": "creality-hp-tpu",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "HP-TPU",
+ "family": "TPU",
+ "colors": [
+  {"name": "Transparent", "hex": "#d9dad1", "hex_source": "community", "catalog": {"ofd": "creality/TPU/hp_tpu/transparent"}},
+  {"name": "White", "hex": "#dae0e6", "hex_source": "community", "catalog": {"ofd": "creality/TPU/hp_tpu/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/TPU/hp_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/TPU/hp_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-anti-string-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Anti-string PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.23,
+ "nozzle_temp": {"min": 205, "max": 245, "recommended": 225},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Olive Green", "hex": "#5a6d3d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_anti-stringolivegreen_1000_175_p"}},
+  {"name": "Light Blue", "hex": "#aeeaff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_anti-stringlightblue_1000_175_p"}},
+  {"name": "Black", "hex": "#1f2123", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_anti-stringblack_1000_175_p"}},
+  {"name": "Grey", "hex": "#63666a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_anti-stringgrey_1000_175_p"}},
+  {"name": "Cream White", "hex": "#eee7d4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_anti-stringcreamwhite_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Anti-string {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

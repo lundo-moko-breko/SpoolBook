@@ -1,0 +1,19 @@
+{
+ "id": "push-plastic-pei-1010",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "PEI 1010",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 370, "max": 395, "recommended": 380},
+ "bed_temp": {"default": 145, "range": [130, 160]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#e6b535", "hex_source": "community", "catalog": {"ofd": "push_plastic/PEI/pei_1010/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PEI/pei_1010", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PEI/pei_1010", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

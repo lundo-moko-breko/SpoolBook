@@ -1,0 +1,17 @@
+[package]
+name = "spoolbook-core"
+description = "SpoolBook's core library: library folder, Lore layers and Orca-family profile handling"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

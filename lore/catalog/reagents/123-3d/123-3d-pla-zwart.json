@@ -1,0 +1,17 @@
+{
+ "id": "123-3d-pla-zwart",
+ "schema": 1,
+ "brand": "123-3D",
+ "name": "PLA Zwart",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 245, "recommended": 230},
+ "density": 1.24,
+ "colors": [
+  {"name": "PLA-FR", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-pla-fr-zwart"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-fr-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-fr-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

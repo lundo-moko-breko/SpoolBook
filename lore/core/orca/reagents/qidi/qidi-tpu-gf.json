@@ -1,0 +1,60 @@
+{
+  "id": "qidi-tpu-gf",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "TPU-GF",
+  "family": "TPU",
+  "material": "TPU-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.15,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 35,
+    "supertack": 30
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI TPU-GF",
+      "variants": 22,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF9EHUKK",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "snapmaker-petg-hf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "PETG HF",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.28,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 1,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 30,
+    "max": 60,
+    "overhang": 100
+  },
+  "drying": {
+    "temp": 40,
+    "hours": 8
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker PETG HF @U1 0.2 nozzle",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFL9aRjN",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

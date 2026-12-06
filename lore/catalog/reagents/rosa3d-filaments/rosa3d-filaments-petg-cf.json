@@ -1,0 +1,22 @@
+{
+ "id": "rosa3d-filaments-petg-cf",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.29,
+ "drying": {"temp": 60, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "PET-G CarbonLook", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753130716", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133809", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/PETG/cf_petg/pet_g_carbonlook", "openprinttag": "rosa3d-filaments-pet-g-carbonlook"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-carbonlook.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-carbonlook.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

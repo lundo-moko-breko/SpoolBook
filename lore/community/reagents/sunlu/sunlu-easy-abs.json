@@ -1,0 +1,75 @@
+{
+  "id": "sunlu-easy-abs",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Easy ABS",
+  "family": "ABS",
+  "diameter": 1.75,
+  "density": 1.06,
+  "nozzle_temp": {
+    "min": 225,
+    "max": 255,
+    "recommended": 240
+  },
+  "bed_temp": {
+    "default": 65,
+    "range": [
+      60,
+      70
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        225,
+        235
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        235,
+        255
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 50.0
+  },
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Mint Green"
+    },
+    {
+      "name": "Natural"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 225-235 °C at 50-100 mm/s, 235-255 °C at 100-200 mm/s. Maker says it prints on an open-frame printer without an enclosure.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/1-75mm-sunlu-easy-abs-3d-printer-filament-1kg-roll",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

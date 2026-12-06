@@ -1,0 +1,19 @@
+{
+ "id": "giantarm-glow-in-the-dark-pla",
+ "schema": 1,
+ "brand": "GIANTARM",
+ "name": "Glow in the Dark PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Yellow", "hex": "#e5b602", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "giantarm/PLA/glow_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "giantarm/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/giantarm/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,50 @@
+{
+  "id": "polymaker-polylite-pla-pro-metallic",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "PolyLite PLA Pro Metallic",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 50,
+    "smooth_pei": 50,
+    "cool_plate": 50,
+    "engineering": 50
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "PolyLite PLA Pro Metallic @Snapmaker U1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFnXwW8l",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

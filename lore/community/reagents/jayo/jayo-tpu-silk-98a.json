@@ -1,0 +1,75 @@
+{
+  "id": "jayo-tpu-silk-98a",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "TPU Silk 98A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "silk",
+    "98a"
+  ],
+  "nozzle_temp": {
+    "min": 210,
+    "max": 240,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Light Blue"
+    },
+    {
+      "name": "Burgundy"
+    },
+    {
+      "name": "Cream White"
+    },
+    {
+      "name": "Dark Blue"
+    }
+  ],
+  "speed_temps": [
+    {
+      "nozzle": [
+        210,
+        220
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        220,
+        240
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "notes": "JAYO: 210-220 °C at 50-100 mm/s, 220-240 °C at 100-200 mm/s.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/jayo-tpu-silk-98a-flexible-3d-printer-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

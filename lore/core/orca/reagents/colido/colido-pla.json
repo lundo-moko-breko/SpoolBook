@@ -1,0 +1,46 @@
+{
+  "id": "colido-pla",
+  "schema": 1,
+  "brand": "CoLiDo",
+  "name": "PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 160,
+    "max": 250,
+    "recommended": 200,
+    "first_layer": 200
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 21,
+  "flow_ratio": 1.05,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "CoLiDo",
+      "preset": "CoLiDo PLA @CoLiDo SR1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFm70lLt",
+      "tuned_for": [
+        "CoLiDo SR1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+ "id": "primacreator-easyprint-petg",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "EasyPrint PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 235, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113494", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/black"}},
+  {"name": "Clear", "hex": "#fcfde7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113388", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/clear"}},
+  {"name": "Solid Blue", "hex": "#2664f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113470", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/solid_blue"}},
+  {"name": "Solid Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113463", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/solid_red"}},
+  {"name": "Solid Silver", "hex": "#b0bbc0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113456", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/solid_silver", "openprinttag": "primacreator-easyprint-petg-solid-silver"}},
+  {"name": "Solid White", "hex": "#fdfeff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113449", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/solid_white", "openprinttag": "primacreator-easyprint-petg-solid-white"}},
+  {"name": "Transparent Blue", "hex": "#527df3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113401", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/transparent_blue"}},
+  {"name": "Transparent Green", "hex": "#4caf50", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113418", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/transparent_green"}},
+  {"name": "Transparent Purple", "hex": "#ce5e9a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113425", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/transparent_purple"}},
+  {"name": "Transparent Rose", "hex": "#df8f9b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002113395", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/transparent_rose", "openprinttag": "primacreator-easyprint-petg-transparent-rose"}, "traits": ["translucent"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "7340002113500", "source": "ofd"}], "catalog": {"ofd": "easyprint/PETG/petg/white"}},
+  {"name": "Solid Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "primacreator/PETG/easyprint_petg/solid_black", "openprinttag": "primacreator-easyprint-petg-solid-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "easyprint/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/easyprint/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PETG/easyprint_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PETG/easyprint_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-petg-solid-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-petg-solid-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-petg-solid-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-petg-solid-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-easyprint-petg-solid-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-easyprint-petg-solid-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

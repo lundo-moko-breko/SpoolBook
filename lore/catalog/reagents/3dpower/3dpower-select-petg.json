@@ -1,0 +1,28 @@
+{
+ "id": "3dpower-select-petg",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Select PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/black", "openprinttag": "3dpower-select-petg-black"}},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/blue", "openprinttag": "3dpower-select-petg-blue"}},
+  {"name": "Green", "hex": "#26a648", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/green", "openprinttag": "3dpower-select-petg-green"}},
+  {"name": "Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/grey", "openprinttag": "3dpower-select-petg-grey"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/red", "openprinttag": "3dpower-select-petg-red"}},
+  {"name": "Silver", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/silver", "openprinttag": "3dpower-select-petg-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/white", "openprinttag": "3dpower-select-petg-white"}},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/select_petg/yellow", "openprinttag": "3dpower-select-petg-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PETG/select_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PETG/select_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-select-petg-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-select-petg-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

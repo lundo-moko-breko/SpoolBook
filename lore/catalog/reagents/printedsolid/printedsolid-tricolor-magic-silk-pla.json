@@ -1,0 +1,32 @@
+{
+ "id": "printedsolid-tricolor-magic-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "TriColor Magic Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue-Green-Orange", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#41a840", "#fa8423"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/blue_green_orange"}},
+  {"name": "Blue-Purple-Yellow", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#6c47b2", "#fad61b"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/blue_purple_yellow"}},
+  {"name": "Blue-Yellow-Fuchsia", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#fbf942", "#cc00e3"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/blue_yellow_fuchsia"}},
+  {"name": "DarkRed-Green-Blue", "hex": "#41a840", "hex_source": "community", "hexes": ["#41a840", "#0378d0", "#c60f3e"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/darkred_green_blue"}},
+  {"name": "Gold-Copper-Black", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#000000", "#904029"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_copper_black"}},
+  {"name": "Gold-Copper-Blue", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#0353ba", "#904029"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_copper_blue"}},
+  {"name": "Gold-Copper-Purple", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#863938", "#6c47b2"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_copper_purple"}},
+  {"name": "Gold-Green-Black", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#00c26b", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_green_black"}},
+  {"name": "Gold-Green-Fuchsia", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#41a840", "#cc00e3"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_green_fuchsia"}},
+  {"name": "Gold-Silver-Copper", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#a8b0bd", "#863938"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/gold_silver_copper"}},
+  {"name": "Green-Purple-Copper", "hex": "#11784f", "hex_source": "community", "hexes": ["#11784f", "#6c47b2", "#641501"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/green_purple_copper"}},
+  {"name": "Red-Gold-Purple", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#7142a3", "#c60f3e"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/red_gold_purple"}},
+  {"name": "Red-Green-Blue", "hex": "#c80181", "hex_source": "community", "hexes": ["#c80181", "#018e63", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/red_green_blue"}},
+  {"name": "Red-Yellow-Blue", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#fbe200", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/red_yellow_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/tricolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/tricolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

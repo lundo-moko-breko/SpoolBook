@@ -1,0 +1,28 @@
+{
+ "id": "fillamentum-pla-timberfill",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PLA Timberfill®",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 150, "max": 170, "recommended": 160},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.26,
+ "drying": {"temp": 50, "hours": 2.0},
+ "colors": [
+  {"name": "\"Champagne\"", "hex": "#dac7a0", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816034", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815037", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-champagne"}},
+  {"name": "\"Charcoal\"", "hex": "#45444a", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816065", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815068", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-charcoal"}},
+  {"name": "\"Cinnamon\"", "hex": "#b88d7b", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816010", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815013", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-cinnamon"}},
+  {"name": "\"Light Wood Tone\"", "hex": "#f1d7b8", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816003", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815006", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-light-wood-tone"}},
+  {"name": "\"Redheart\"", "hex": "#983b4e", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816072", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815075", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-redheart"}},
+  {"name": "\"Rosewood\"", "hex": "#5b4645", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816027", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815020", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-rosewood"}},
+  {"name": "\"Southern Pine\"", "hex": "#be6730", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816058", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815051", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-southern-pine"}},
+  {"name": "\"Terracotta\"", "hex": "#ed5c3e", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632816041", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632815044", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-timberfill-terracotta"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-timberfill-champagne.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-timberfill-champagne.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-timberfill-charcoal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-timberfill-charcoal.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-timberfill-cinnamon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-timberfill-cinnamon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

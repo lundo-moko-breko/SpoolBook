@@ -1,0 +1,18 @@
+{
+ "id": "raise3d-asa",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.1,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Premium Black - RFID", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-asa-black-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-asa-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-asa-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

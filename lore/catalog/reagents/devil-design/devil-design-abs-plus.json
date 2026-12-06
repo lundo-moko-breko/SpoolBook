@@ -1,0 +1,29 @@
+{
+ "id": "devil-design-abs-plus",
+ "schema": 1,
+ "brand": "Devil Design",
+ "name": "ABS+",
+ "family": "ABS",
+ "material": "ABS+",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.04,
+ "nozzle_temp": {"recommended": 235},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "White", "hex": "#f1f0ea", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034001", "source": "openprinttag"}], "catalog": {"spoolmandb": "devildesign_abs+_white_1000_175_n", "openprinttag": "devil-design-abs-plus-white"}},
+  {"name": "Natural", "hex": "#858583", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_abs+_natural_1000_175_n"}},
+  {"name": "Red", "hex": "#a63437", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034018", "source": "openprinttag"}], "catalog": {"spoolmandb": "devildesign_abs+_red_1000_175_n", "openprinttag": "devil-design-abs-plus-red"}},
+  {"name": "Light Gray", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_abs+_lightgray_1000_175_n"}},
+  {"name": "Gray", "hex": "#7a7b7a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_abs+_gray_1000_175_n"}},
+  {"name": "Dark Gray", "hex": "#4f5250", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_abs+_darkgray_1000_175_n"}},
+  {"name": "Black", "hex": "#1a1718", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_abs+_black_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "devildesign.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/devildesign.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-abs-plus-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-abs-plus-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-abs-plus-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-abs-plus-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

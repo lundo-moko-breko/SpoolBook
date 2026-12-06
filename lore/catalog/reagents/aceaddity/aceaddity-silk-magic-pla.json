@@ -1,0 +1,21 @@
+{
+ "id": "aceaddity-silk-magic-pla",
+ "schema": 1,
+ "brand": "Aceaddity",
+ "name": "Silk Magic PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Rose Red", "hex": "#4169e1", "hex_source": "community", "hexes": ["#4169e1", "#e8537a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "aceaddity/PLA/silk_magic_pla/blue_rose_red"}},
+  {"name": "Gold Copper Black", "hex": "#d4af37", "hex_source": "community", "hexes": ["#d4af37", "#b87333"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "aceaddity/PLA/silk_magic_pla/gold_copper_black"}},
+  {"name": "Gold Rose Red", "hex": "#d4af37", "hex_source": "community", "hexes": ["#d4af37", "#e8537a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "aceaddity/PLA/silk_magic_pla/gold_rose_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/silk_magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/silk_magic_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

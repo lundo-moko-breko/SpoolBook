@@ -1,0 +1,22 @@
+{
+ "id": "printedsolid-gradient-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Gradient Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue-Green", "hex": "#005da4", "hex_source": "community", "hexes": ["#005da4", "#1e5a4f"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/gradient_silk_pla/blue_green"}},
+  {"name": "Gold-Bronze", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#8c7354", "#99a45f", "#caaa99"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/gradient_silk_pla/gold_bronze"}},
+  {"name": "Gold-Red", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#e72f1d"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/gradient_silk_pla/gold_red"}},
+  {"name": "Purple-Black", "hex": "#372b74", "hex_source": "community", "hexes": ["#372b74", "#000000"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/gradient_silk_pla/purple_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/gradient_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/gradient_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

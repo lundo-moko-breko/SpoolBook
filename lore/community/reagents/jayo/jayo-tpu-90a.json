@@ -1,0 +1,53 @@
+{
+  "id": "jayo-tpu-90a",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "TPU 90A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "90a"
+  ],
+  "nozzle_temp": {
+    "min": 220,
+    "max": 240,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 45,
+    "range": [
+      30,
+      60
+    ]
+  },
+  "drying": {
+    "temp": 65
+  },
+  "fan": {
+    "min": 100,
+    "max": 100
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    }
+  ],
+  "notes": "Softer TPU: print at 40 mm/s or slower, direct drive only. Dry at 60-70 °C.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/jayo-tpu-90a-flexible-3d-printer-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

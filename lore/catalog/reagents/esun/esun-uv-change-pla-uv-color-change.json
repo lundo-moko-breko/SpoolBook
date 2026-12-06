@@ -1,0 +1,27 @@
+{
+ "id": "esun-uv-change-pla-uv-color-change",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "UV Change PLA UV Color Change",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Blue", "hex": "#7a82a4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215559", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/blue", "openprinttag": "esun-pla-uv-color-change-blue"}, "traits": ["multicolor"], "hexes": ["#5e84a4", "#e5e9e3"]},
+  {"name": "Fuchsia", "hex": "#bd2e6c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215610", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/fuchsia", "openprinttag": "esun-pla-uv-color-change-fuchsia"}, "traits": ["multicolor"], "hexes": ["#d93382", "#e5e9e3"]},
+  {"name": "Green", "hex": "#7e7855", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215597", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/green", "openprinttag": "esun-pla-uv-color-change-green"}, "traits": ["multicolor"], "hexes": ["#829778", "#e5e9e3"]},
+  {"name": "Orange", "hex": "#ebc04d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215580", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/orange", "openprinttag": "esun-pla-uv-color-change-orange"}, "traits": ["multicolor"], "hexes": ["#f6a25c", "#e5e9e3"]},
+  {"name": "Purple", "hex": "#977495", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215603", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/purple", "openprinttag": "esun-pla-uv-color-change-purple"}, "traits": ["multicolor"], "hexes": ["#8d5984", "#e5e9e3"]},
+  {"name": "Red", "hex": "#e87a84", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215566", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/red", "openprinttag": "esun-pla-uv-color-change-red"}, "traits": ["multicolor"], "hexes": ["#ef6063", "#e5e9e3"]},
+  {"name": "Yellow", "hex": "#f0c85e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572215573", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/uv_change_pla_uv_color_change/yellow", "openprinttag": "esun-pla-uv-color-change-yellow"}, "traits": ["multicolor"], "hexes": ["#ffcb47", "#e5e9e3"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/uv_change_pla_uv_color_change", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/uv_change_pla_uv_color_change", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-uv-color-change-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-uv-color-change-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-uv-color-change-fuchsia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-uv-color-change-fuchsia.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-uv-color-change-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-uv-color-change-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

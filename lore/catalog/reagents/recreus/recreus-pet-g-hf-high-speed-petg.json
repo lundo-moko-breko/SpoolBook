@@ -1,0 +1,26 @@
+{
+ "id": "recreus-pet-g-hf-high-speed-petg",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "PET G Hf High Speed PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 255, "recommended": 250},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#292929", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/black"}},
+  {"name": "Copper gum", "hex": "#ec6c5c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/copper_gum"}},
+  {"name": "Damantium blue", "hex": "#40719a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/damantium_blue"}},
+  {"name": "Metallic green", "hex": "#b3df3a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/metallic_green"}},
+  {"name": "Navy blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/navy_blue"}},
+  {"name": "Nude", "hex": "#fec8a4", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/nude"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "recreus/PETG/pet_g_hf_high_speed_petg/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/PETG/pet_g_hf_high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/PETG/pet_g_hf_high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

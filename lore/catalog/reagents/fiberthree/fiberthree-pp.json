@@ -1,0 +1,16 @@
+{
+ "id": "fiberthree-pp",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "F3 GF 25", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "fiberthree-f3-pp-gf-25"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PP family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pp-gf-25.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pp-gf-25.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

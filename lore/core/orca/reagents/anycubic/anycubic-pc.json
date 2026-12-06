@@ -1,0 +1,48 @@
+{
+  "id": "anycubic-pc",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PC",
+  "family": "PC",
+  "material": "PC",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 300,
+    "recommended": 260,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "cool_plate": 35,
+    "supertack": 35
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 60
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PC @Anycubic Kobra S1 Max 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFZtkHRq",
+      "tuned_for": [
+        "Anycubic Kobra S1 Max"
+      ]
+    }
+  ]
+}

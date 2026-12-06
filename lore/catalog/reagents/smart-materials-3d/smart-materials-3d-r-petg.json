@@ -1,0 +1,28 @@
+{
+ "id": "smart-materials-3d-r-petg",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "R-PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-black"}},
+  {"name": "Capri Blue", "hex": "#23668c", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-capri-blue"}},
+  {"name": "Carmin Red", "hex": "#9b2423", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-carmin-red"}},
+  {"name": "Natural", "hex": "#ccc9c0", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-natural"}},
+  {"name": "Pistachio", "hex": "#a5af0e", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-pistachio"}},
+  {"name": "Pure Green", "hex": "#008522", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-pure-green"}},
+  {"name": "Signal Orange", "hex": "#d4652f", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-signal-orange"}},
+  {"name": "Slate Grey", "hex": "#2e3234", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-slate-grey"}},
+  {"name": "Violet", "hex": "#7659b5", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-r-petg-violet"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-r-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-r-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-r-petg-capri-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-r-petg-capri-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-r-petg-carmin-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-r-petg-carmin-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

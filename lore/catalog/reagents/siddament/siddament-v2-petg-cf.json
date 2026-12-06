@@ -1,0 +1,24 @@
+{
+ "id": "siddament-v2-petg-cf",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "V2 PETG-CF",
+ "family": "PETG",
+ "material": "PETG-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 70},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_v2black_1000_175_p"}},
+  {"name": "Blue", "hex": "#0037ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_v2blue_1000_175_p"}},
+  {"name": "Green", "hex": "#131f0e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_v2green_1000_175_p"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_v2grey_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · V2 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

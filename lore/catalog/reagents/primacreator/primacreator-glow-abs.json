@@ -1,0 +1,17 @@
+{
+ "id": "primacreator-glow-abs",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Glow ABS",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "filamentpm-silk-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 250, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Copper Charm", "hex": "#866855", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/copper_charm", "openprinttag": "filamentpm-silk-copper-charm"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643500", "source": "openprinttag"}]},
+  {"name": "Dark Pink", "hex": "#b33174", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/dark_pink", "openprinttag": "filamentpm-silk-dark-pink"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643555", "source": "openprinttag"}]},
+  {"name": "Deep Blue", "hex": "#0378d0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/deep_blue", "openprinttag": "filamentpm-silk-deep-blue"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643531", "source": "openprinttag"}]},
+  {"name": "Emerald Green", "hex": "#857c00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/emerald_green", "openprinttag": "filamentpm-silk-emerald-green"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643524", "source": "openprinttag"}]},
+  {"name": "Golden Glory", "hex": "#e3b145", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/golden_glory", "openprinttag": "filamentpm-silk-golden-glory"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643517", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185643579", "source": "openprinttag"}]},
+  {"name": "Metallic Green", "hex": "#144f3b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/metallic_green"}},
+  {"name": "Metallic Violet", "hex": "#8d5984", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/metallic_violet"}},
+  {"name": "Red Touch", "hex": "#e60000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/red_touch", "openprinttag": "filamentpm-silk-red-touch"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643494", "source": "openprinttag"}]},
+  {"name": "Silver Gleam", "hex": "#c9d0d4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/silver_gleam", "openprinttag": "filamentpm-silk-silver-gleam"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643470", "source": "openprinttag"}, {"weight_g": 30, "diameter": 1.75, "gtin": "8594185643586", "source": "openprinttag"}]},
+  {"name": "Sky Blue", "hex": "#5fbcdd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/sky_blue", "openprinttag": "filamentpm-silk-sky-blue"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643562", "source": "openprinttag"}]},
+  {"name": "Soft Pink", "hex": "#f06e92", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/soft_pink", "openprinttag": "filamentpm-silk-soft-pink"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643548", "source": "openprinttag"}]},
+  {"name": "Sunny Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentpm/PLA/silk_pla/sunny_yellow", "openprinttag": "filamentpm-silk-sunny-yellow"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185643487", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-silk-copper-charm.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-silk-copper-charm.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-silk-dark-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-silk-dark-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-silk-deep-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-silk-deep-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

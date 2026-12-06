@@ -1,0 +1,19 @@
+{
+ "id": "kiwifil-pla-sparkly-green-ocean",
+ "schema": 1,
+ "brand": "KiwiFil",
+ "name": "PLA \"Sparkly Green Ocean\"",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 225, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [50, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "rPLA pro", "hex": "#2fbabc", "hex_source": "community", "hexes": ["#2fbabc", "#0078bf"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PLA/sparkly_green_ocean/rpla_pro", "openprinttag": "kiwifil-sparkly-green-ocean-rpla-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/sparkly_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/sparkly_green_ocean", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

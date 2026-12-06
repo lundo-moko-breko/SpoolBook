@@ -1,0 +1,259 @@
+{
+  "id": "inland-frosty-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Frosty PLA",
+  "family": "PLA",
+  "traits": [
+    "translucent",
+    "glitter",
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 45,
+    "range": [
+      25,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Gradient Frosty Rainbow",
+      "hex": "#e7b6e3",
+      "hexes": [
+        "#e7b6e3",
+        "#cbb8ee",
+        "#eef2a6"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent",
+        "glitter",
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "gtin": "618996790388",
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923102",
+          "item": "701519",
+          "price": {
+            "now": 23.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "923094",
+          "item": "701518",
+          "price": {
+            "now": 23.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amethyst",
+      "hex": "#b49be6",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656587",
+          "item": "675757",
+          "price": {
+            "now": 21.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Winter Frost",
+      "hex": "#9fe0dc",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656553",
+          "item": "675754",
+          "price": {
+            "now": 21.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evergreen",
+      "hex": "#7fa08c",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656561",
+          "item": "675755",
+          "price": {
+            "now": 21.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mint Green",
+      "hex": "#8fe0c8",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656579",
+          "item": "675756",
+          "price": {
+            "now": 21.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gradient Frosty Blue-Purple",
+      "hex": "#8fb4ec",
+      "hexes": [
+        "#8fb4ec",
+        "#b89ae6"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923128",
+          "item": "701521",
+          "price": {
+            "now": 23.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gradient Frosty Purple-White",
+      "hex": "#b89ae6",
+      "hexes": [
+        "#b89ae6",
+        "#f0ecf4"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923110",
+          "item": "701520",
+          "price": {
+            "now": 23.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "notes": "Frosted, sparkly PLA on a cardboard spool (200 mm across, 70 mm wide, 56 mm hub). Gradient Frosty Rainbow is Micro Center SKU 923094, part MCGRADFROSTY-RA. Its colors are estimated from the product photo (pink and lavender into pale yellow). A cardboard spool can shed fibres in an AMS; check before loading it there.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Frosty PLA Gradient Frosty Rainbow)",
+      "url": "https://www.microcenter.com/product/701518/inland-175mm-frosty-pla-3d-printer-filament-10-kg-(22-lbs)-cardboard-spool-gradient-frosty",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

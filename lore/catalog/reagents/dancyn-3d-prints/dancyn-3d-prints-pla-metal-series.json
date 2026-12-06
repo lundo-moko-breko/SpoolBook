@@ -1,0 +1,16 @@
+{
+ "id": "dancyn-3d-prints-pla-metal-series",
+ "schema": 1,
+ "brand": "Dancyn 3D Prints",
+ "name": "PLA Metal Series",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PLA/pla_metal_series", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PLA/pla_metal_series", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

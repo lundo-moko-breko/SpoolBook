@@ -1,0 +1,23 @@
+{
+ "id": "formfutura-petg-carbonfil-cf03",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PETG CarbonFil CF03",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [75, 85]},
+ "density": 1.29,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#2b2b2b", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720847060747", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720847060754", "spool_weight_g": 20, "refill": true, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720847060761", "spool_weight_g": 40, "refill": true, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/carbonfil_cf03/black", "openprinttag": "formfutura-carbonfil-cf03"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PETG/carbonfil_cf03", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PETG/carbonfil_cf03", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-carbonfil-cf03.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-carbonfil-cf03.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256494?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256495?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

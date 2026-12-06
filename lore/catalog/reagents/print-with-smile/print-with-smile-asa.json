@@ -1,0 +1,32 @@
+{
+ "id": "print-with-smile-asa",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [80, 120]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "BLACK Volkano", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/black_volkano", "openprinttag": "print-with-smile-asa-black-volkano"}},
+  {"name": "CHERRY RED", "hex": "#f14147", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/cherry_red", "openprinttag": "print-with-smile-asa-cherry-red"}},
+  {"name": "DARK BLUE", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/dark_blue", "openprinttag": "print-with-smile-asa-dark-blue"}},
+  {"name": "Dark GREY", "hex": "#3f4647", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/dark_grey", "openprinttag": "print-with-smile-asa-dark-grey"}},
+  {"name": "KEVLAR BLACK", "hex": "#000000", "hex_source": "community", "traits": ["abrasive"], "catalog": {"ofd": "print_with_smile/ASA/asa/kevlar_black", "openprinttag": "print-with-smile-asa-kevlar-black"}},
+  {"name": "NATURAL", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/natural", "openprinttag": "print-with-smile-asa-natural"}},
+  {"name": "ORANGE", "hex": "#ff8133", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/orange", "openprinttag": "print-with-smile-asa-orange"}},
+  {"name": "SIVER SHINE", "hex": "#a8b0bd", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/siver_shine", "openprinttag": "print-with-smile-asa-siver-shine"}},
+  {"name": "WHITE", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/white", "openprinttag": "print-with-smile-asa-white"}},
+  {"name": "YELLOW", "hex": "#e8bd00", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/yellow", "openprinttag": "print-with-smile-asa-yellow"}},
+  {"name": "Yellow GREEN", "hex": "#26a648", "hex_source": "community", "catalog": {"ofd": "print_with_smile/ASA/asa/yellow_green", "openprinttag": "print-with-smile-asa-yellow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-asa-black-volkano.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-asa-black-volkano.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-asa-cherry-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-asa-cherry-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-asa-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-asa-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

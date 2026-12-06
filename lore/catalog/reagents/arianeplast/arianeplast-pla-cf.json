@@ -1,0 +1,21 @@
+{
+ "id": "arianeplast-pla-cf",
+ "schema": 1,
+ "brand": "Arianeplast",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.26,
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon", "hex": "#45444a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "arianeplast/PLA/cf_pla/carbon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Arianeplast data sheet", "url": "https://www.arianeplast.com/en/index.php?controller=attachment&id_attachment=152"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

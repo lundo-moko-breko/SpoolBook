@@ -1,0 +1,27 @@
+{
+ "id": "alzament-petg",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/black", "openprinttag": "alzament-petg-black"}},
+  {"name": "Blue", "hex": "#376fd0", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/blue", "openprinttag": "alzament-petg-blue"}},
+  {"name": "Gold", "hex": "#ddb95d", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/gold", "openprinttag": "alzament-petg-gold"}},
+  {"name": "Red", "hex": "#d2120d", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/red", "openprinttag": "alzament-petg-red"}},
+  {"name": "Silver", "hex": "#78797f", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/silver", "openprinttag": "alzament-petg-silver"}},
+  {"name": "White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/white", "openprinttag": "alzament-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149498"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

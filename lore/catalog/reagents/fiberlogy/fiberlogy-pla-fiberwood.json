@@ -1,0 +1,28 @@
+{
+ "id": "fiberlogy-pla-fiberwood",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PLA FiberWood",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.3,
+ "drying": {"temp": 50, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994339", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/fiberwood/black", "openprinttag": "fiberlogy-fiberwood-black"}, "traits": ["wood"]},
+  {"name": "Brown", "hex": "#915905", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994315", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992427", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PLA/fiberwood/brown", "openprinttag": "fiberlogy-fiberwood-brown"}, "traits": ["wood"]},
+  {"name": "Carmine", "hex": "#960018", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994346", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/fiberwood/carmine", "openprinttag": "fiberlogy-fiberwood-carmine"}, "traits": ["wood"]},
+  {"name": "Natur", "hex": "#faf8df", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994308", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992397", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PLA/fiberwood/natur", "openprinttag": "fiberlogy-fiberwood-natural"}, "traits": ["wood"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994322", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992410", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PLA/fiberwood/white", "openprinttag": "fiberlogy-fiberwood-white"}, "traits": ["wood"]},
+  {"name": "Green", "hex": "#919b52", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560994384", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-fiberwood-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/fiberwood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/fiberwood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberwood-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberwood-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberwood-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberwood-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fiberwood-carmine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fiberwood-carmine.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/08/FIBERLOGY_FIBERWOOD_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

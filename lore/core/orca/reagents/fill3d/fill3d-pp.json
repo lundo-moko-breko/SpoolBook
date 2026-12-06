@@ -1,0 +1,43 @@
+{
+  "id": "fill3d-pp",
+  "schema": 1,
+  "brand": "FILL3D",
+  "name": "PP",
+  "family": "PP",
+  "material": "PP",
+  "diameter": 1.75,
+  "density": 0.93,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 300,
+    "first_layer": 295
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 100,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 1.045,
+  "fan": {
+    "min": 0,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "FILL3D PP @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFPWPlSC"
+    }
+  ]
+}

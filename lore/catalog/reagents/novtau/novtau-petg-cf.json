@@ -1,0 +1,25 @@
+{
+ "id": "novtau-petg-cf",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 70},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#373737", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/black", "spoolmandb": "novtau_petg-cf_black_1000_175_p"}},
+  {"name": "Gray", "hex": "#3d4043", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/gray", "spoolmandb": "novtau_petg-cf_gray_1000_175_p"}},
+  {"name": "Green", "hex": "#1e4d2f", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/green", "spoolmandb": "novtau_petg-cf_green_1000_175_p"}},
+  {"name": "Indigo Blue", "hex": "#2a3654", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/indigo_blue", "spoolmandb": "novtau_petg-cf_indigoblue_1000_175_p"}},
+  {"name": "Red", "hex": "#5d1d29", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/red", "spoolmandb": "novtau_petg-cf_red_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "tinmorry-glow-petg",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Glow PETG",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Green", "hex": "#7fe200", "hex_source": "community", "hexes": ["#7fe200", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "tinmorry/PETG/petg_glow/green", "spoolmandb": "tinmorry_petg_glowgreen_1000_175_n", "openprinttag": "tinmorry-petg-glow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/petg_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/petg_glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-petg-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-petg-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

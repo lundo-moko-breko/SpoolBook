@@ -1,0 +1,60 @@
+{
+  "id": "anycubic-petg-translucent",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PETG Translucent",
+  "family": "PETG",
+  "traits": [
+    "translucent"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 250,
+    "recommended": 240
+  },
+  "bed_temp": {
+    "default": 65,
+    "range": [
+      60,
+      70
+    ]
+  },
+  "colors": [
+    {
+      "name": "Clear"
+    },
+    {
+      "name": "Translucent Blue"
+    },
+    {
+      "name": "Translucent Grey"
+    },
+    {
+      "name": "Translucent Purple"
+    },
+    {
+      "name": "Translucent Pink"
+    },
+    {
+      "name": "Translucent Olive"
+    },
+    {
+      "name": "Translucent Orange"
+    }
+  ],
+  "notes": "Anycubic says to dry it before printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Anycubic product page",
+      "url": "https://store.anycubic.com/collections/filaments",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

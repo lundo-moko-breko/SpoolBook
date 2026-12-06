@@ -1,0 +1,24 @@
+{
+ "id": "printedsolid-ps-imports-pla-rainbow",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "PS Imports PLA Rainbow",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Luminous Rainbow-Colorful", "hex": "#ff8e24", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#ff8e24", "#cf4042", "#fce575", "#40e0d0", "#6c47b2"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-luminous-rainbow-colorful"}},
+  {"name": "Luminous Rainbow-White", "hex": "#ebff57", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ebff57", "#ffffff", "#0ccf81", "#39b9db", "#f092b3"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-luminous-rainbow-white"}},
+  {"name": "Macaron Series", "hex": "#fbe200", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#fbe200", "#d0e68c", "#c75072", "#f3c102", "#39b9db"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-macaron-series"}},
+  {"name": "Silk Rainbow-Blue Series", "hex": "#a38496", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#a38496", "#e72f1d", "#fa8423", "#ebff57", "#32a584"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-silk-rainbow-blue-series"}},
+  {"name": "Silk Rainbow-Red Series", "hex": "#91c500", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#91c500", "#ebff57", "#1e5a4f", "#ff72b6", "#ed1536"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-silk-rainbow-red-series"}},
+  {"name": "Star Series", "hex": "#41a840", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#41a840", "#fbe200", "#0099e6", "#db3fa9"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-star-series"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-luminous-rainbow-colorful.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-luminous-rainbow-colorful.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-luminous-rainbow-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-luminous-rainbow-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-macaron-series.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-macaron-series.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

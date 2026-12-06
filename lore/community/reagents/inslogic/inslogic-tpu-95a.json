@@ -1,0 +1,67 @@
+{
+  "id": "inslogic-tpu-95a",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "TPU 95A",
+  "family": "TPU",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#262626"
+    },
+    {
+      "name": "White",
+      "hex": "#f0f0ee"
+    },
+    {
+      "name": "Red",
+      "hex": "#d50032"
+    },
+    {
+      "name": "Grey",
+      "hex": "#75787b"
+    },
+    {
+      "name": "Orange",
+      "hex": "#ff6a13"
+    },
+    {
+      "name": "Green",
+      "hex": "#00b140"
+    },
+    {
+      "name": "Sky Blue",
+      "hex": "#00a3e0"
+    }
+  ],
+  "notes": "INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/tpu-95a-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "zyltech-glow-pla",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Haunted Embor Glow in Dark Luminous", "hex": "#ff9a14", "hex_source": "community", "hexes": ["#ff9a14", "#f0ebe5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "zyltech/PLA/glow_pla/haunted_embor_glow_in_dark_luminous", "spoolmandb": "zyltech_pla_glowhauntedemborglowindarkluminous_1000_175_n"}},
+  {"name": "Rainbow Galaxy Glow in Dark Luminous", "hex": "#f0ebe5", "hex_source": "community", "hexes": ["#f0ebe5", "#8873c7", "#39b9db", "#0353ba", "#ff72b6"], "traits": ["abrasive", "glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/glow_pla/rainbow_galaxy_glow_in_dark_luminous", "spoolmandb": "zyltech_pla_glowrainbowgalaxyglowindarkluminous_1000_175_n"}},
+  {"name": "Stardust Glow Glow in Dark Luminous", "hex": "#11784f", "hex_source": "community", "traits": ["abrasive", "glitter", "glow"], "catalog": {"ofd": "zyltech/PLA/glow_pla/stardust_glow_glow_in_dark_luminous", "spoolmandb": "zyltech_pla_glowstardustglowglowindarkluminous_1000_175_n"}},
+  {"name": "Haunted Embor", "hex": "#ff9a14", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#ff9a14", "#f0ebe5"], "catalog": {"openprinttag": "zyltech-haunted-embor-glow-in-dark-luminous-pla"}},
+  {"name": "Rainbow Galaxy", "hex": "#f0ebe5", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#f0ebe5", "#8873c7", "#39b9db", "#0353ba", "#ff72b6"], "pattern": "gradient", "catalog": {"openprinttag": "zyltech-rainbow-galaxy-glow-in-dark-luminous-pla"}},
+  {"name": "Stardust", "hex": "#11784f", "hex_source": "community", "traits": ["abrasive", "glitter"], "catalog": {"openprinttag": "zyltech-stardust-glow-glow-in-dark-luminous-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-haunted-embor-glow-in-dark-luminous-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-haunted-embor-glow-in-dark-luminous-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-rainbow-galaxy-glow-in-dark-luminous-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-rainbow-galaxy-glow-in-dark-luminous-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-stardust-glow-glow-in-dark-luminous-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-stardust-glow-glow-in-dark-luminous-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

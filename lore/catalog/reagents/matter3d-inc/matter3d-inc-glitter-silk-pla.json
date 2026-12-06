@@ -1,0 +1,27 @@
+{
+ "id": "matter3d-inc-glitter-silk-pla",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "Glitter Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Antique Gold", "hex": "#a38f59", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/antique_gold", "spoolmandb": "matter3dinc_pla_glittersilkantiquegold_1000_175_n"}},
+  {"name": "Gold", "hex": "#f3bc00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/gold", "spoolmandb": "matter3dinc_pla_glittersilkgold_1000_175_n"}},
+  {"name": "Metallic Blue", "hex": "#003287", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/metallic_blue", "spoolmandb": "matter3dinc_pla_glittersilkmetallicblue_1000_175_n"}},
+  {"name": "Metallic Orange", "hex": "#f07821", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/metallic_orange", "spoolmandb": "matter3dinc_pla_glittersilkmetallicorange_1000_175_n"}},
+  {"name": "Metallic Red", "hex": "#c00000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/metallic_red", "spoolmandb": "matter3dinc_pla_glittersilkmetallicred_1000_175_n"}},
+  {"name": "Pearl White", "hex": "#f0ebe5", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/pearl_white", "spoolmandb": "matter3dinc_pla_glittersilkpearlwhite_1000_175_n"}},
+  {"name": "Silver", "hex": "#5e6c6f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/silver", "spoolmandb": "matter3dinc_pla_glittersilksilver_1000_175_n"}},
+  {"name": "Steel Wool", "hex": "#4a4949", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/steel_wool", "spoolmandb": "matter3dinc_pla_glittersilksteelwool_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Glitter Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

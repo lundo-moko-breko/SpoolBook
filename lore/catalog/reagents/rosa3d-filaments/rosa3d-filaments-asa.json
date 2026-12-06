@@ -1,0 +1,37 @@
+{
+ "id": "rosa3d-filaments-asa",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 90, "range": [70, 110]},
+ "density": 1.07,
+ "drying": {"temp": 90, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136152", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "5907753130617", "source": "ofd"}, {"weight_g": 700, "diameter": 1.75, "gtin": "5907753130549", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 50, "diameter": 1.75, "gtin": "5907753131317", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/black", "spoolmandb": "rosa3d_asa_black_1000_175_p", "openprinttag": "rosa3d-filaments-asa-black"}},
+  {"name": "Blue", "hex": "#2a4552", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136169", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/blue", "spoolmandb": "rosa3d_asa_blue_1000_175_p", "openprinttag": "rosa3d-filaments-asa-blue"}},
+  {"name": "Gray", "hex": "#5a696c", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "5907753131409", "source": "ofd"}, {"weight_g": 700, "diameter": 1.75, "gtin": "5907753130570", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136114", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/gray", "spoolmandb": "rosa3d_asa_gray_1000_175_p", "openprinttag": "rosa3d-filaments-asa-gray"}},
+  {"name": "Green", "hex": "#06b100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136145", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/green", "spoolmandb": "rosa3d_asa_green_1000_175_p", "openprinttag": "rosa3d-filaments-asa-green"}},
+  {"name": "Natural", "hex": "#f9f3e5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136121", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/natural", "spoolmandb": "rosa3d_asa_natural_1000_175_p", "openprinttag": "rosa3d-filaments-asa-natural"}},
+  {"name": "Orange", "hex": "#f07821", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136176", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/orange", "openprinttag": "rosa3d-filaments-asa-orange"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136138", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/red", "spoolmandb": "rosa3d_asa_red_1000_175_p", "openprinttag": "rosa3d-filaments-asa-red"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136107", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/silver", "spoolmandb": "rosa3d_asa_silver_1000_175_p", "openprinttag": "rosa3d-filaments-asa-silver"}},
+  {"name": "Yellow", "hex": "#fffc6a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136091", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "rosa3d_filaments/ASA/asa/yellow", "spoolmandb": "rosa3d_asa_yellow_1000_175_p", "openprinttag": "rosa3d-filaments-asa-yellow"}},
+  {"name": "White", "hex": "#f6fcfc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753136084", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "5907753133779", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "5907753131089", "source": "openprinttag"}], "catalog": {"spoolmandb": "rosa3d_asa_white_1000_175_p", "openprinttag": "rosa3d-filaments-asa-white"}},
+  {"name": "Juicy Orange", "hex": "#fc5e2e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_asa_juicyorange_1000_175_p"}},
+  {"name": "Turquoise", "hex": "#058b8c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138910", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-asa-turquoise"}},
+  {"name": "ASA-X Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "5907753138798", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-asa-x-black"}},
+  {"name": "ASA-X White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "5907753138804", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-asa-x-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "rosa3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/rosa3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

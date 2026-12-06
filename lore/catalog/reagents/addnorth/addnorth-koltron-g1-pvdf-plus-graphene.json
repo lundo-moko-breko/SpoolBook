@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-koltron-g1-pvdf-plus-graphene",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Koltron G1 PVDF+GRAPHENE",
+ "family": "PVDF",
+ "material": "PVDF+GRAPHENE",
+ "diameter": 1.75,
+ "density": 1.76,
+ "nozzle_temp": {"recommended": 290},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Black", "hex": "#1a1a18", "hex_source": "community", "catalog": {"spoolmandb": "add:north_pvdf+graphene_koltrong1-black_100_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Koltron G1 - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

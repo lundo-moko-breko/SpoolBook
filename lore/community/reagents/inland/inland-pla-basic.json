@@ -1,0 +1,368 @@
+{
+  "id": "inland-pla-basic",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "PLA Basic",
+  "family": "PLA",
+  "traits": [
+    "basic"
+  ],
+  "diameter": 1.75,
+  "density": null,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230,
+    "recommended": null
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      40,
+      60
+    ]
+  },
+  "max_volumetric_speed": null,
+  "fan": null,
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Budget everyday line. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Blue",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "931220",
+          "item": "702116",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "070672",
+          "item": "713907",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "hex": "#ee7d2b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "086371",
+          "item": "715096",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pearl White",
+      "hex": "#ece9e2",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "126672",
+          "item": "718346",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pink",
+      "hex": "#f08fb8",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090506",
+          "item": "715064",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "hex": "#f2c531",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090498",
+          "item": "715063",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "833020",
+          "item": "692935",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "070615",
+          "item": "713902",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "True Red",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "833053",
+          "item": "692940",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "070656",
+          "item": "713905",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "070623",
+          "item": "713903",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "833038",
+          "item": "692936",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grey",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        },
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "833046",
+          "item": "692937",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "070631",
+          "item": "713904",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "True Green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "070664",
+          "item": "713906",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "931238",
+          "item": "702117",
+          "price": {
+            "now": 7.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

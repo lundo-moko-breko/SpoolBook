@@ -1,0 +1,19 @@
+{
+ "id": "raise3d-pet-rfid",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PET - RFID",
+ "family": "PET",
+ "diameter": 1.75,
+ "density": 1.34,
+ "colors": [
+  {"name": "Hyper Speed PET CF Black", "hex": "#30312f", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-pet-cf-black-rfid"}},
+  {"name": "Industrial PET CF Black", "hex": "#2f3234", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-pet-cf-black-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-pet-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-pet-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pet-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pet-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

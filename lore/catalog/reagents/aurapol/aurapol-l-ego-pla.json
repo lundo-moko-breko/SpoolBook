@@ -1,0 +1,31 @@
+{
+ "id": "aurapol-l-ego-pla",
+ "schema": 1,
+ "brand": "AURAPOL",
+ "name": "L-EGO PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Baby Blue", "hex": "#c1d4ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435466", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/baby_blue", "openprinttag": "aurapol-pla-l-ego-baby-blue"}},
+  {"name": "Blue", "hex": "#0066d9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "748367684838", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/blue"}},
+  {"name": "Brown", "hex": "#a45b27", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "748367684845", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/brown"}},
+  {"name": "Cloud Nine", "hex": "#a5eeee", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435497", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/cloud_nine", "openprinttag": "aurapol-pla-l-ego-cloud-nine"}},
+  {"name": "Desert Dune", "hex": "#c9c6a7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435459", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/desert_dune", "openprinttag": "aurapol-pla-l-ego-desert-dune"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "748367684814", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/green"}},
+  {"name": "Mild Moss", "hex": "#adebb3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435473", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/mild_moss", "openprinttag": "aurapol-pla-l-ego-mild-moss"}},
+  {"name": "Nude Color", "hex": "#f6dfb7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435503", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/nude_color", "openprinttag": "aurapol-pla-l-ego-nude-color"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "712221718540", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/red", "openprinttag": "aurapol-pla-l-ego-red"}},
+  {"name": "Sour Mustard", "hex": "#f8da8e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739988435480", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/sour_mustard", "openprinttag": "aurapol-pla-l-ego-sour-mustard"}},
+  {"name": "Yellow", "hex": "#fffc25", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "712221718557", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/yellow", "openprinttag": "aurapol-pla-l-ego-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/l_ego_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/l_ego_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

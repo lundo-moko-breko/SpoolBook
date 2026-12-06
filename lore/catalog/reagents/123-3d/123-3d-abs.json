@@ -1,0 +1,32 @@
+{
+ "id": "123-3d-abs",
+ "schema": 1,
+ "brand": "123-3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "density": 1.05,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Bruin", "hex": "#422d00", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-bruin"}},
+  {"name": "Donkergrijs", "hex": "#75787b", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-donkergrijs"}},
+  {"name": "Geel", "hex": "#ffff00", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-geel"}},
+  {"name": "Grijs", "hex": "#4f4f4f", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-grijs"}},
+  {"name": "Groen", "hex": "#14525f", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-groen"}},
+  {"name": "Hemelsblauw", "hex": "#0080ff", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-hemelsblauw"}},
+  {"name": "Neutraal", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-neutraal"}},
+  {"name": "Oranje", "hex": "#f99201", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-oranje"}},
+  {"name": "Rood", "hex": "#ff0000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-rood"}},
+  {"name": "Wit", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-wit"}},
+  {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-abs-zwart"}},
+  {"name": "PC-ABS FR V0 Wit", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "123-3d-pc-abs-fr-v0-wit"}},
+  {"name": "PC-ABS FR V0 Zwart", "hex": "#000000", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "123-3d-pc-abs-fr-v0-zwart"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-abs-bruin.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-abs-bruin.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-abs-donkergrijs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-abs-donkergrijs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-abs-geel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-abs-geel.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

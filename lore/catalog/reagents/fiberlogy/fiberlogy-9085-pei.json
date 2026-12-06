@@ -1,0 +1,24 @@
+{
+ "id": "fiberlogy-9085-pei",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "9085 PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 350, "max": 380, "recommended": 365},
+ "bed_temp": {"default": 160, "range": [160, 160]},
+ "density": 1.34,
+ "drying": {"temp": 120, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PEI/9085_pei/black", "openprinttag": "fiberlogy-pei-9085-black"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560993080", "source": "openprinttag"}]},
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PEI/9085_pei/natural", "openprinttag": "fiberlogy-pei-9085-natural"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560993097", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PEI/9085_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PEI/9085_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pei-9085-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pei-9085-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pei-9085-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pei-9085-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_PEI9085_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

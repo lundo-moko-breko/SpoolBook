@@ -1,0 +1,24 @@
+{
+ "id": "push-plastic-high-heat-plus-tough-pla",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "High Heat+Tough PLA",
+ "family": "PLA",
+ "traits": ["tough"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-natural"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-red"}},
+  {"name": "Silver Metallic", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-silver-metallic"}},
+  {"name": "Ultra Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-ultra-blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-high-heattough-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-high-heattough-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-high-heattough-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-high-heattough-pla-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-high-heattough-pla-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-high-heattough-pla-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-high-heattough-pla-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

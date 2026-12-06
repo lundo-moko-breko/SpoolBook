@@ -1,0 +1,21 @@
+{
+ "id": "extrudr-pcpbt-durapro-pcpbt",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "PCPBT DuraPro PCPBT",
+ "family": "PC",
+ "material": "PCPBT",
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 290},
+ "bed_temp": {"default": 110},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "White", "hex": "#f4f4f4", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_pcpbt_durapro-white_750_175_p"}},
+  {"name": "Black", "hex": "#1e1e1e", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_pcpbt_durapro-black_750_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · DuraPro - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

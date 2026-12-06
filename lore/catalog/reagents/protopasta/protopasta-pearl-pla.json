@@ -1,0 +1,24 @@
+{
+ "id": "protopasta-pearl-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Pearl PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Dragon Scale Purple", "hex": "#9e99ce", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/pearl_pla/dragon_scale_purple", "spoolmandb": "protopasta_pla_dragonscalepurplepearl_500_175_c"}, "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Glitter's Mane Teal", "hex": "#14cfe6", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "protopasta/PLA/pearl_pla/glitters_mane_teal", "spoolmandb": "protopasta_pla_glitter'smanetealpearl_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Pretty in Pink", "hex": "#fba2b8", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/pearl_pla/pretty_in_pink", "spoolmandb": "protopasta_pla_prettyinpinkpearl_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Summertime Green", "hex": "#9cd4b3", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/pearl_pla/summertime_green", "spoolmandb": "protopasta_pla_summertimegreenpearl_500_175_c"}, "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Watermelon Crush Red", "hex": "#fc4d8c", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/pearl_pla/watermelon_crush_red", "spoolmandb": "protopasta_pla_watermeloncrushredpearl_500_175_c"}, "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/pearl_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/pearl_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Pearl", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

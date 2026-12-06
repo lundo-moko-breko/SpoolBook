@@ -1,0 +1,36 @@
+{
+ "id": "novtau-pla-wood",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 222},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Black Walnut", "hex": "#49322a", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/black_walnut", "spoolmandb": "novtau_pla_woodblackwalnut_1000_175_p"}},
+  {"name": "Black Wood", "hex": "#404040", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_wood/black_wood"}},
+  {"name": "Cherry Wood", "hex": "#774737", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_wood/cherry_wood"}},
+  {"name": "Classic Birch", "hex": "#bb9979", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/classic_birch", "spoolmandb": "novtau_pla_woodclassicbirch_1000_175_p"}},
+  {"name": "Light Wood", "hex": "#c6aa89", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_wood/light_wood"}},
+  {"name": "Mahogany", "hex": "#c16c5d", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/mahogany", "spoolmandb": "novtau_pla_woodmahogany_1000_175_p"}},
+  {"name": "Olive Wood", "hex": "#706d50", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_wood/olive_wood"}},
+  {"name": "Rosewood", "hex": "#7a5243", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/rosewood", "spoolmandb": "novtau_pla_woodrosewood_1000_175_p"}},
+  {"name": "Rust Brown", "hex": "#b46031", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/rust_brown", "spoolmandb": "novtau_pla_woodrustbrown_1000_175_p"}},
+  {"name": "White Pine", "hex": "#b49e82", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/white_pine", "spoolmandb": "novtau_pla_woodwhitepine_1000_175_p"}},
+  {"name": "Wood Tone", "hex": "#b99677", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_wood/wood_tone"}},
+  {"name": "Yellow Rosewood", "hex": "#c28d5d", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_wood/yellow_rosewood", "spoolmandb": "novtau_pla_woodyellowrosewood_1000_175_p"}},
+  {"name": "Cherry", "hex": "#774737", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_woodcherry_1000_175_p"}},
+  {"name": "Tone", "hex": "#b99677", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_woodtone_1000_175_p"}},
+  {"name": "Light", "hex": "#c6aa89", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_woodlight_1000_175_p"}},
+  {"name": "Black", "hex": "#404040", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_woodblack_1000_175_p"}},
+  {"name": "Olive", "hex": "#706d50", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_woodolive_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Wood {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

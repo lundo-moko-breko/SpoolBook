@@ -1,0 +1,23 @@
+{
+ "id": "ziro-3d-stripes-silk-pla-glossy-multicolors",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Stripes Silk PLA Glossy Multicolors",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Firework Stripes", "hex": "#ec0000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ec0000", "#f6fb38", "#0353ba"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-silk-pla-glossy-multicolors-firework-stripes"}},
+  {"name": "Gilded Stripes", "hex": "#40382d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#40382d", "#e7d460", "#d41754"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-silk-pla-glossy-multicolors-gilded-stripes"}},
+  {"name": "Hologram Stripes", "hex": "#3680e4", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#3680e4", "#ff00cc", "#f8ff8d", "#80f4ac"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-silk-pla-glossy-multicolors-hologram-stripes"}},
+  {"name": "Nocturne Stripes", "hex": "#3a00b9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#3a00b9", "#cc00e3", "#1d1d1d"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-silk-pla-glossy-multicolors-nocturne-stripes"}},
+  {"name": "Sunlight Stripes", "hex": "#ffbf6e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffbf6e", "#bec9dc"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-silk-pla-glossy-multicolors-sunlight-stripes"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-firework-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-firework-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-gilded-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-gilded-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-hologram-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-silk-pla-glossy-multicolors-hologram-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

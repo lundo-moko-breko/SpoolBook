@@ -1,0 +1,32 @@
+{
+ "id": "spectrum-petg-matt",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PETG MATT",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.35,
+ "fan": {"min": 75, "max": 100},
+ "colors": [
+  {"name": "Bloody Red", "hex": "#f16e64", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653277", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/bloody_red", "openprinttag": "spectrum-pet-g-matt-bloody-red"}, "traits": ["matte"]},
+  {"name": "Brown Uniform", "hex": "#9a927f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653321", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/brown_uniform", "openprinttag": "spectrum-pet-g-matt-brown-uniform"}, "traits": ["matte"]},
+  {"name": "Dark Grey", "hex": "#8c9292", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653246", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/dark_grey", "openprinttag": "spectrum-pet-g-matt-dark-grey"}, "traits": ["matte"]},
+  {"name": "Deep Black", "hex": "#555553", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653239", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/deep_black", "openprinttag": "spectrum-pet-g-matt-deep-black"}, "traits": ["matte"]},
+  {"name": "Desert Storm", "hex": "#d9c3ab", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653307", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/desert_storm", "openprinttag": "spectrum-pet-g-matt-desert-storm"}, "traits": ["matte"]},
+  {"name": "Lion Orange", "hex": "#fca443", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653284", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/lion_orange", "openprinttag": "spectrum-pet-g-matt-lion-orange"}, "traits": ["matte"]},
+  {"name": "Navy Blue", "hex": "#367bb6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653260", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/navy_blue", "openprinttag": "spectrum-pet-g-matt-navy-blue"}, "traits": ["matte"]},
+  {"name": "Olive Green", "hex": "#8a9a75", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653291", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/olive_green", "openprinttag": "spectrum-pet-g-matt-olive-green"}, "traits": ["matte"]},
+  {"name": "Polar White", "hex": "#ebe8e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653253", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/polar_white", "openprinttag": "spectrum-pet-g-matt-polar-white"}, "traits": ["matte"]},
+  {"name": "Sand Khaki", "hex": "#eed7b5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653314", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_matt/sand_khaki", "openprinttag": "spectrum-pet-g-matt-sand-khaki"}, "traits": ["matte"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_matt", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_matt", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-matt-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-matt-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-matt-brown-uniform.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-matt-brown-uniform.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-matt-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-matt-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

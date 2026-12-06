@@ -1,0 +1,36 @@
+{
+ "id": "miailuy-pla-plus",
+ "schema": 1,
+ "brand": "Miailuy",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "colors": [
+  {"name": "Army Green", "hex": "#466037", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-army-green"}},
+  {"name": "Beige", "hex": "#e2e4c0", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-beige"}},
+  {"name": "Black", "hex": "#020303", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-black"}},
+  {"name": "Blue", "hex": "#473fc9", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-blue"}},
+  {"name": "Brown", "hex": "#785f53", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-brown"}},
+  {"name": "Clear", "hex": "#e6e6e6", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-clear"}},
+  {"name": "Coffee Brown", "hex": "#7c594a", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-coffee-brown"}},
+  {"name": "Cyan", "hex": "#05a6c7", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-cyan"}},
+  {"name": "Green", "hex": "#00c26b", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-green"}},
+  {"name": "Light Brown", "hex": "#e1a870", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-light-brown"}},
+  {"name": "Orange", "hex": "#ff9a40", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-orange"}},
+  {"name": "Pink", "hex": "#ffa3c6", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-pink"}},
+  {"name": "Purple", "hex": "#ba009e", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-purple"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-red"}},
+  {"name": "Skin", "hex": "#eed1a8", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-skin"}},
+  {"name": "White", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "739017764239", "source": "openprinttag"}], "catalog": {"openprinttag": "miailuy-pla-plus-white"}},
+  {"name": "Wood", "hex": "#c19a6b", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-wood"}},
+  {"name": "Yellow", "hex": "#ffe802", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

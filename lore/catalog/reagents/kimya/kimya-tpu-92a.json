@@ -1,0 +1,24 @@
+{
+ "id": "kimya-tpu-92a",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "TPU-92A",
+ "family": "TPU",
+ "traits": ["92a"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpu-92a-black"}},
+  {"name": "Blue", "hex": "#00378b", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpu-92a-blue"}},
+  {"name": "Red", "hex": "#e92828", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpu-92a-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpu-92a-white"}},
+  {"name": "TPU-R Natural", "hex": "#e6eaef", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-tpu-r-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpu-92a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpu-92a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpu-92a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpu-92a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpu-92a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpu-92a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpu-r-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpu-r-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

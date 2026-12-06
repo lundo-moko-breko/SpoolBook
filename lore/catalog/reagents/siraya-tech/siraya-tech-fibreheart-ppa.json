@@ -1,0 +1,26 @@
+{
+ "id": "siraya-tech-fibreheart-ppa",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart PPA",
+ "family": "PPA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.21,
+ "drying": {"temp": 100, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "siraya_tech/PPA/fibreheart_ppa/black", "openprinttag": "siraya-tech-fibreheart-ppa-black"}},
+  {"name": "PPA-GF Black", "hex": "#020203", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siraya-tech-fibreheart-ppa-gf-black"}},
+  {"name": "PPA-GF White", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siraya-tech-fibreheart-ppa-gf-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PPA/fibreheart_ppa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PPA/fibreheart_ppa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-gf-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-gf-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-fibreheart-ppa-filament-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

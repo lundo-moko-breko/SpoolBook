@@ -1,0 +1,162 @@
+{
+  "id": "inland-abs-cf",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "ABS-CF",
+  "family": "ABS",
+  "diameter": 1.75,
+  "traits": [
+    "cf"
+  ],
+  "abrasive": true,
+  "notes": "Carbon-fiber ABS. Abrasive: use a hardened nozzle. The page gives a 60 °C bed, low for ABS; an enclosure and 90–100 °C bed are the usual ABS starting point.",
+  "colors": [
+    {
+      "name": "Dark Purple",
+      "hex": "#3e2a5e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996773961",
+          "spool_diameter_mm": 206.5,
+          "spool_width_mm": 65.77,
+          "spool_hub_mm": 50.8
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "772293",
+          "item": "687103",
+          "part": "ABS-CF175DZ1",
+          "price": {
+            "now": 24.99,
+            "regular": 34.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dark Blue",
+      "hex": "#1e2e6a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "772285",
+          "item": "687102",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dark Green",
+      "hex": "#1f4a2e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "772277",
+          "item": "687101",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dark Red",
+      "hex": "#7a1e22",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "772251",
+          "item": "687100",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "772244",
+          "item": "687099",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland ABS-CF Dark Purple, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/687103",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290
+  },
+  "bed_temp": {
+    "default": 60
+  }
+}

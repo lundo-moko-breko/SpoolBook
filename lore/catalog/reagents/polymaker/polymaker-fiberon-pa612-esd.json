@@ -1,0 +1,15 @@
+{
+ "id": "polymaker-fiberon-pa612-esd",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PA612-ESD",
+ "family": "PA",
+ "drying": {"temp": 100, "hours": 10},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6938936716211", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716228", "source": "ofd"}], "catalog": {"ofd": "fiberon/PA6/pa612_esd/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PA6/pa612_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PA6/pa612_esd", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PA612-ESD_V1.0_EN.pdf"}
+ ]
+}

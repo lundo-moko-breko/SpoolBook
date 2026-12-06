@@ -1,0 +1,32 @@
+{
+ "id": "formfutura-high-precision-pla",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "High Precision PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Bright Red Orange", "hex": "#fa8423", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061719", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/bright_red_orange", "openprinttag": "formfutura-high-precision-pla-bright-red-orange"}},
+  {"name": "Iron Grey", "hex": "#4c5051", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061702", "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720629062068", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720629061825", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/iron_grey", "openprinttag": "formfutura-high-precision-pla-iron-grey"}},
+  {"name": "Leaf Green", "hex": "#4e7642", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061771", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/leaf_green", "openprinttag": "formfutura-high-precision-pla-leaf-green"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "8720629062020", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720629061788", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720629061900", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/natural", "openprinttag": "formfutura-high-precision-pla-natural"}},
+  {"name": "Sky Blue", "hex": "#0099e6", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061757", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/sky_blue", "openprinttag": "formfutura-high-precision-pla-sky-blue"}},
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061689", "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720629062037", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720629061795", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/traffic_black", "openprinttag": "formfutura-high-precision-pla-traffic-black"}},
+  {"name": "Traffic Red", "hex": "#df3303", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061733", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/traffic_red", "openprinttag": "formfutura-high-precision-pla-traffic-red"}},
+  {"name": "Traffic White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061672", "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720629062044", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720629061801", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/traffic_white", "openprinttag": "formfutura-high-precision-pla-traffic-white"}},
+  {"name": "Traffic Yellow", "hex": "#fbe200", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061726", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/traffic_yellow", "openprinttag": "formfutura-high-precision-pla-traffic-yellow"}},
+  {"name": "Ultramarine Blue", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061740", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/ultramarine_blue", "openprinttag": "formfutura-high-precision-pla-ultramarine-blue"}},
+  {"name": "White Aluminium", "hex": "#acb1ba", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061696", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/white_aluminium", "openprinttag": "formfutura-high-precision-pla-white-aluminium"}},
+  {"name": "Yellow Green", "hex": "#67b357", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061764", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/yellow_green", "openprinttag": "formfutura-high-precision-pla-yellow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/high_precision_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/high_precision_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

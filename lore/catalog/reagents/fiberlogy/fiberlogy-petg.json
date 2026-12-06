@@ -1,0 +1,41 @@
+{
+ "id": "fiberlogy-petg",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "PET-G ESD Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/petg/pet_g_esd_black"}},
+  {"name": "PTFE Natural", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/petg/ptfe_natural"}},
+  {"name": "R PET-G Anthracite", "hex": "#26272b", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PETG/petg/r_pet_g_anthracite"}},
+  {"name": "FR V0 Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560990683", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-fr-v0-black"}},
+  {"name": "FR V0 Gray", "hex": "#c5c5bf", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991963", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-fr-v0-gray"}},
+  {"name": "FR V0 Natural", "hex": "#efe8d8", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992021", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-fr-v0-natural"}},
+  {"name": "Matte Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998801", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-black"}},
+  {"name": "Matte Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998832", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-blue"}},
+  {"name": "Matte Graphite", "hex": "#6f727e", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998818", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-graphite"}},
+  {"name": "Matte Green", "hex": "#01e041", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998887", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-green"}},
+  {"name": "Matte Grey", "hex": "#c5c5bf", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998825", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-grey"}},
+  {"name": "Matte Light Green", "hex": "#bbdb4b", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997842", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-light-green"}},
+  {"name": "Matte Pastel Blue", "hex": "#92c1e9", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998917", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-pastel-blue"}},
+  {"name": "Matte Pastel Lilac", "hex": "#c791d4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998924", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-pastel-lilac"}},
+  {"name": "Matte Pastel Mint", "hex": "#87ebd8", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998931", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-pastel-mint"}},
+  {"name": "Matte Pastel Pink", "hex": "#eb9eb7", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998948", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-pastel-pink"}},
+  {"name": "Matte Pastel Yellow", "hex": "#e7d69b", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998955", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-pastel-yellow"}},
+  {"name": "Matte Red", "hex": "#e20010", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560998856", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-red"}},
+  {"name": "Matte White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997699", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-matte-white"}},
+  {"name": "rPETG Anthracite", "hex": "#26272b", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997101", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-rpetg-anthracite"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-petg-fr-v0-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-petg-fr-v0-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-petg-fr-v0-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-petg-fr-v0-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-petg-fr-v0-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-petg-fr-v0-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

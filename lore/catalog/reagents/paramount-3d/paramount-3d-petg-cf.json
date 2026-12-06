@@ -1,0 +1,25 @@
+{
+ "id": "paramount-3d-petg-cf",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "(Black)", "hex": "#262727", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "paramount_3d/PETG/cf_petg/black"}},
+  {"name": "(Steampunk)", "hex": "#5c5b59", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "paramount_3d/PETG/cf_petg/steampunk"}},
+  {"name": "Black", "hex": "#262727", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "paramount-3d-petg-carbon-fiber-black"}},
+  {"name": "Steampunk", "hex": "#5c5b59", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "paramount-3d-petg-carbon-fiber-steampunk"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-petg-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-petg-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-petg-carbon-fiber-steampunk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-petg-carbon-fiber-steampunk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

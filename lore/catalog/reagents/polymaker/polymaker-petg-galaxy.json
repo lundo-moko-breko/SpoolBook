@@ -1,0 +1,19 @@
+{
+ "id": "polymaker-petg-galaxy",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PETG Galaxy",
+ "family": "PETG",
+ "drying": {"temp": 60, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#070908", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714668", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-petg-galaxy-black"}},
+  {"name": "Blue", "hex": "#012c61", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-petg-galaxy-blue"}},
+  {"name": "Dark Grey", "hex": "#474648", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-petg-galaxy-dark-grey"}},
+  {"name": "Red", "hex": "#bf1a11", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-petg-galaxy-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-galaxy-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-galaxy-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

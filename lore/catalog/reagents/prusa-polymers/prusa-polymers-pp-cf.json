@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-pp-cf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PP-CF",
+ "family": "PP",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 85, "range": [75, 95]},
+ "density": 0.91,
+ "chamber_temp": 50,
+ "drying": {"temp": 70, "hours": 2.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#333333", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "prusament/PP/pp_cf/black", "openprinttag": "prusament-pp-carbon-fiber-black"}, "packages": [{"weight_g": 650, "diameter": 1.75, "gtin": "8594173676107", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PP/pp_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PP/pp_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pp-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pp-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/01/b4ef2bf6-technical-data-sheet-1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

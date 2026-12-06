@@ -1,0 +1,27 @@
+{
+ "id": "addnorth-pla-matte-textura",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PLA Matte Textura",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/matte_textura/black", "openprinttag": "addnorth-textura-matte-black"}},
+  {"name": "Cold White", "hex": "#f2f3f4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/matte_textura/cold_white", "openprinttag": "addnorth-textura-matte-cold-white"}},
+  {"name": "Natural", "hex": "#7c573f", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/matte_textura/natural", "openprinttag": "addnorth-textura-matte-natural"}},
+  {"name": "White", "hex": "#f2f3f4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/matte_textura/white", "openprinttag": "addnorth-textura-matte-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/matte_textura", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/matte_textura", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-matte-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-matte-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-matte-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-matte-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/Textura_TDS_aqYE3N.pdf"},
+  {"kind": "safety_sheet", "name": "addnorth safety data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/Textura_SDS_0I2BMg.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

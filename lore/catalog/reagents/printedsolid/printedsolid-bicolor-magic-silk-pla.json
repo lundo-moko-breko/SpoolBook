@@ -1,0 +1,38 @@
+{
+ "id": "printedsolid-bicolor-magic-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Bicolor Magic Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black-Bronze", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#99a45f"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/black_bronze"}},
+  {"name": "Black-Copper", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#863938"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/black_copper"}},
+  {"name": "Blue-Green", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#41a840"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/blue_green"}},
+  {"name": "Blue-Red", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#e72f1d"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/blue_red"}},
+  {"name": "Blue-Redwine", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#ed1536"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/blue_redwine"}},
+  {"name": "Blue-RoseRed", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#c80181"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/blue_rosered"}},
+  {"name": "Blue-Yellow", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#ebff57"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/blue_yellow"}},
+  {"name": "DarkBlue-DarkGreen", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#206233"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/darkblue_darkgreen"}},
+  {"name": "Gold -Copper", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#863938"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/gold_copper"}},
+  {"name": "Gold-Red", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#de1619"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/gold_red"}},
+  {"name": "Gold-RoseRed", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#c90d6e"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/gold_rosered"}},
+  {"name": "Gold-Silver", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#a8b0bd"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/gold_silver"}},
+  {"name": "Purple-Yellow", "hex": "#ebff57", "hex_source": "community", "hexes": ["#ebff57", "#5c50e0"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/purple_yellow"}},
+  {"name": "PurpleRed-DarkGreen", "hex": "#1e5a4f", "hex_source": "community", "hexes": ["#1e5a4f", "#c80181"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/purplered_darkgreen"}},
+  {"name": "Purplered-Green", "hex": "#b645a9", "hex_source": "community", "hexes": ["#b645a9", "#41a840"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/purplered_green"}},
+  {"name": "Silver-Black", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_black"}},
+  {"name": "Silver-Bronze", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#99a45f"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_bronze"}},
+  {"name": "Silver-DarkBlue", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#0e21ae"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_darkblue"}},
+  {"name": "Silver-Green", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#1e5a4f"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_green"}},
+  {"name": "Silver-Purple", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#5c50e0"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/bicolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/bicolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

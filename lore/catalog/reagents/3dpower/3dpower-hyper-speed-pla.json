@@ -1,0 +1,29 @@
+{
+ "id": "3dpower-hyper-speed-pla",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Hyper Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 25, "range": [0, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Amber Yellow", "hex": "#f2b70a", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/amber_yellow", "openprinttag": "3dpower-hyper-speed-pla-amber-yellow"}},
+  {"name": "Flame Red", "hex": "#ed1536", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/flame_red", "openprinttag": "3dpower-hyper-speed-pla-flame-red"}},
+  {"name": "Grass Green", "hex": "#0ccf81", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/grass_green", "openprinttag": "3dpower-hyper-speed-pla-grass-green"}},
+  {"name": "Ink Black", "hex": "#232323", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/ink_black", "openprinttag": "3dpower-hyper-speed-pla-ink-black"}},
+  {"name": "Papaya Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/papaya_orange", "openprinttag": "3dpower-hyper-speed-pla-papaya-orange"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/pure_white", "openprinttag": "3dpower-hyper-speed-pla-pure-white"}},
+  {"name": "Telegrey", "hex": "#bdc8c8", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/telegrey", "openprinttag": "3dpower-hyper-speed-pla-telegrey"}},
+  {"name": "Water Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/hyper_speed_pla/water_blue", "openprinttag": "3dpower-hyper-speed-pla-water-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PLA/hyper_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PLA/hyper_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pla-amber-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pla-amber-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pla-flame-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pla-flame-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pla-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pla-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

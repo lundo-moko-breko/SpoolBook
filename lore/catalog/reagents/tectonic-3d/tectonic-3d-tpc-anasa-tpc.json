@@ -1,0 +1,29 @@
+{
+ "id": "tectonic-3d-tpc-anasa-tpc",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "TPC Anasa Tpc",
+ "family": "PC",
+ "material": "TPC",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "95A (45D) Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/TPC/anasa_tpc/95a_45d_black", "spoolmandb": "tectonic3d_tpc_anasa95a(45d)black_1000_175_n", "openprinttag": "tectonic-3d-anasa-tpc-95a-45d-black"}},
+  {"name": "95A (45D) Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/TPC/anasa_tpc/95a_45d_natural", "spoolmandb": "tectonic3d_tpc_anasa95a(45d)natural_1000_175_n", "openprinttag": "tectonic-3d-anasa-tpc-95a-45d-natural"}},
+  {"name": "L80A (34D) Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/TPC/anasa_tpc/l80a_34d_black", "spoolmandb": "tectonic3d_tpc_anasal80a(34d)black_1000_175_n", "openprinttag": "tectonic-3d-anasa-tpc-l80a-34d-black"}},
+  {"name": "L80A (34D) Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/TPC/anasa_tpc/l80a_34d_natural", "spoolmandb": "tectonic3d_tpc_anasal80a(34d)natural_1000_175_n", "openprinttag": "tectonic-3d-anasa-tpc-l80a-34d-natural"}},
+  {"name": "80A (34D) Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-anasa-tpc-80a-34d-black"}},
+  {"name": "80A (34D) Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-anasa-tpc-80a-34d-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/TPC/anasa_tpc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/TPC/anasa_tpc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · Anasa {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-anasa-tpc-80a-34d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-anasa-tpc-80a-34d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-anasa-tpc-80a-34d-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-anasa-tpc-80a-34d-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-anasa-tpc-95a-45d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-anasa-tpc-95a-45d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

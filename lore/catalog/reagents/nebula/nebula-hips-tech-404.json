@@ -1,0 +1,19 @@
+{
+ "id": "nebula-hips-tech-404",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "HIPS Tech 404",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.05,
+ "colors": [
+  {"name": "Natural", "hex": "#edede3", "hex_source": "community", "catalog": {"ofd": "nebula/HIPS/hips_tech_404/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/HIPS/hips_tech_404", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/HIPS/hips_tech_404", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-HIPS-404.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

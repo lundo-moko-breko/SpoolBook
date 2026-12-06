@@ -1,0 +1,22 @@
+{
+ "id": "econofil-glow-pla",
+ "schema": 1,
+ "brand": "EconoFil",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0066d9", "hex_source": "community", "hexes": ["#0066d9", "#e5f1ea"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "econofil/PLA/pla_glow/blue", "openprinttag": "econofil-glow-pla-glow-blue"}},
+  {"name": "Green", "hex": "#00f03c", "hex_source": "community", "hexes": ["#00f03c", "#e5f1ea"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "econofil/PLA/pla_glow/green", "openprinttag": "econofil-glow-pla-glow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "econofil/PLA/pla_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/econofil/PLA/pla_glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-glow-pla-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-glow-pla-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-glow-pla-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-glow-pla-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

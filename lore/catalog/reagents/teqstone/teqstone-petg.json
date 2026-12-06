@@ -1,0 +1,26 @@
+{
+ "id": "teqstone-petg",
+ "schema": 1,
+ "brand": "TEQStone",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/black", "spoolmandb": "teqstone_petg_black_1000_175_n"}},
+  {"name": "Blue", "hex": "#0000cc", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/blue", "spoolmandb": "teqstone_petg_blue_1000_175_n"}},
+  {"name": "Brown", "hex": "#8b4513", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/brown", "spoolmandb": "teqstone_petg_brown_1000_175_n"}},
+  {"name": "Green", "hex": "#00aa00", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/green", "spoolmandb": "teqstone_petg_green_1000_175_n"}},
+  {"name": "Pink", "hex": "#ff69b4", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/pink", "spoolmandb": "teqstone_petg_pink_1000_175_n"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/silver", "spoolmandb": "teqstone_petg_silver_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/white", "spoolmandb": "teqstone_petg_white_1000_175_n"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "catalog": {"ofd": "teqstone/PETG/petg/yellow", "spoolmandb": "teqstone_petg_yellow_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

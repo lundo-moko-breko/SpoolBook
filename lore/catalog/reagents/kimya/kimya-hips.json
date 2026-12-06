@@ -1,0 +1,16 @@
+{
+ "id": "kimya-hips",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "HIPS-R Grey", "hex": "#d1d3d4", "hex_source": "community", "catalog": {"openprinttag": "kimya-hips-r-grey"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses HIPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-hips-r-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-hips-r-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

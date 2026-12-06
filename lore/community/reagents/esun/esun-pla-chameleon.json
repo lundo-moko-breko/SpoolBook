@@ -1,0 +1,34 @@
+{
+  "id": "esun-pla-chameleon",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-Chameleon",
+  "family": "PLA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 240,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "notes": "Color shifts with viewing angle.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pla-chameleon",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

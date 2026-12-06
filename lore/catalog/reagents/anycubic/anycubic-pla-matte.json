@@ -1,0 +1,43 @@
+{
+ "id": "anycubic-pla-matte",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#484a49", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_matte/black", "spoolmandb": "anycubic_pla_matteblack_1000_175_c", "openprinttag": "anycubic-pla-matte-black"}, "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "anycubic/PLA/pla_matte/red", "spoolmandb": "anycubic_pla_mattered_1000_175_c", "openprinttag": "anycubic-pla-matte-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Red Blue", "hex": "#633b45", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "anycubic/PLA/pla_matte/red_blue"}},
+  {"name": "White", "hex": "#f1f0ed", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_matte/white", "spoolmandb": "anycubic_pla_mattewhite_1000_175_c", "openprinttag": "anycubic-pla-matte-white"}, "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Grey", "hex": "#e8e8e8", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattegrey_1000_175_c", "openprinttag": "anycubic-pla-matte-grey"}},
+  {"name": "Yellow", "hex": "#f3e500", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_matteyellow_1000_175_c", "openprinttag": "anycubic-pla-matte-yellow"}},
+  {"name": "Blue", "hex": "#0047bb", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_matteblue_1000_175_c", "openprinttag": "anycubic-pla-matte-blue"}},
+  {"name": "Green-Brown", "hex": "#744e10", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#744e10", "#009639"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattegreen-brown_1000_175_c"}},
+  {"name": "Green", "hex": "#009639", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattegreen_1000_175_c", "openprinttag": "anycubic-pla-matte-green"}},
+  {"name": "Ice Blue", "hex": "#8ad8ed", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_matteiceblue_1000_175_c", "openprinttag": "anycubic-pla-matte-ice-blue"}},
+  {"name": "Orange", "hex": "#ff7f32", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_matteorange_1000_175_c", "openprinttag": "anycubic-pla-matte-orange"}},
+  {"name": "Purple", "hex": "#6558b1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattepurple_1000_175_c", "openprinttag": "anycubic-pla-matte-purple"}},
+  {"name": "Red-Blue", "hex": "#c8102e", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#c8102e", "#0047bb"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattered-blue_1000_175_c"}},
+  {"name": "Sakura Pink", "hex": "#f4c1e1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_mattesakurapink_1000_175_c", "openprinttag": "anycubic-pla-matte-sakura-pink"}},
+  {"name": "Apple Green", "hex": "#b9e972", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-apple-green"}},
+  {"name": "Bone White", "hex": "#f1ece1", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-bone-white"}},
+  {"name": "Caramel", "hex": "#c4a981", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-caramel"}},
+  {"name": "Chocolate Brown", "hex": "#746759", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-chocolate-brown"}},
+  {"name": "Dark Blue", "hex": "#375172", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-dark-blue"}},
+  {"name": "Dark Brown", "hex": "#a38e80", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-dark-brown"}},
+  {"name": "Dark Green", "hex": "#68724d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-dark-green"}},
+  {"name": "Desert Tan", "hex": "#e2c6a5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-desert-tan"}},
+  {"name": "Latte Brown", "hex": "#e2c6a5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-latte-brown"}},
+  {"name": "Nardo Grey", "hex": "#898b8e", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-nardo-grey"}},
+  {"name": "Sky Blue", "hex": "#7eccee", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "anycubic-pla-matte-sky-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "anycubic.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/anycubic.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_Matte_V3.0.pdf?v=1757562867"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_PLA_Matte_Filament_CANEC25014248601_SZP25-029821_-Final.pdf?v=1757562819"}
+ ]
+}

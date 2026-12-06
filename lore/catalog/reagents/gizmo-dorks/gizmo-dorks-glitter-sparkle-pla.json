@@ -1,0 +1,27 @@
+{
+ "id": "gizmo-dorks-glitter-sparkle-pla",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Glitter Sparkle PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/black", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-black"}},
+  {"name": "Blue", "hex": "#9bcbeb", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/blue", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-blue"}},
+  {"name": "Gray", "hex": "#afaeab", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/gray", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-gray"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/green", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-green"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/purple", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-purple"}},
+  {"name": "Red", "hex": "#bf4427", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "gizmo_dorks/PLA/glitter_sparkle_pla/red", "openprinttag": "gizmo-dorks-glitter-sparkle-pla-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PLA/glitter_sparkle_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PLA/glitter_sparkle_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-glitter-sparkle-pla-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

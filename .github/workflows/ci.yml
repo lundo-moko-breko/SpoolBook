@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**", "**/*.md", "ios/**", "assets/**"]
+
+# A newer push to the same pull request stops the run still going for the older one.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core, CLI and Lore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery
+      - run: cargo run -q -p spoolbook-cli -- check-lore lore
+
+  helpers:
+    # The computer-side helpers (the Hub, reading codes and label text) must work on macOS and Windows too.
+    name: Hub and label reading on ${{ matrix.os }}
+    # macOS and Windows runners cost 10x and 2x the minutes: run them on main and when a
+    # pull request is ready for review, not on every push to a draft.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery
+
+  ui:
+    name: UI type check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run build

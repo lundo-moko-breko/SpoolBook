@@ -1,0 +1,77 @@
+{
+  "id": "inland-pc",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "PC",
+  "family": "PC",
+  "traits": [
+    "standard"
+  ],
+  "diameter": 1.75,
+  "density": null,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": null
+  },
+  "bed_temp": {
+    "default": 102,
+    "range": [
+      90,
+      115
+    ]
+  },
+  "max_volumetric_speed": null,
+  "fan": null,
+  "abrasive": false,
+  "needs_enclosure": true,
+  "per_spool_overrides": true,
+  "notes": "Enclosure and high hotend temperature. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Transparent",
+      "hex": "#e8f1f4",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "230680",
+          "item": "633300",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

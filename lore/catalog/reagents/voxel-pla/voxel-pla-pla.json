@@ -1,0 +1,43 @@
+{
+ "id": "voxel-pla-pla",
+ "schema": 1,
+ "brand": "Voxel PLA",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 210, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Army Green", "hex": "#6e8451", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/army_green", "spoolmandb": "voxelpla_pla_armygreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Brown", "hex": "#935c34", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/brown", "spoolmandb": "voxelpla_pla_brown_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Cool White", "hex": "#efefef", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/cool_white", "spoolmandb": "voxelpla_pla_coolwhite_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Dark Purple", "hex": "#6c47b2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/dark_purple", "spoolmandb": "voxelpla_pla_darkpurple_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Fire Engine Red", "hex": "#e20010", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/fire_engine_red", "spoolmandb": "voxelpla_pla_fireenginered_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Fire Orange", "hex": "#f67405", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/fire_orange", "spoolmandb": "voxelpla_pla_fireorange_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Forest Green", "hex": "#32a584", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/forest_green", "spoolmandb": "voxelpla_pla_forestgreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Gioiello Purple", "hex": "#593f78", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/gioiello_purple"}},
+  {"name": "Gold", "hex": "#e3b145", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/gold", "spoolmandb": "voxelpla_pla_gold_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Ice Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/ice_clear", "spoolmandb": "voxelpla_pla_iceclear_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Lavender Purple", "hex": "#aab1ff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/lavender_purple", "spoolmandb": "voxelpla_pla_lavenderpurple_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Magenta", "hex": "#f2306e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/magenta", "spoolmandb": "voxelpla_pla_magenta_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Midnight Blue", "hex": "#14213d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/midnight_blue"}},
+  {"name": "Pink", "hex": "#f87fb5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/pink", "spoolmandb": "voxelpla_pla_pink_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Silver", "hex": "#aabccf", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/silver", "spoolmandb": "voxelpla_pla_silver_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Sky Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/sky_blue", "spoolmandb": "voxelpla_pla_skyblue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Voxel Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/voxel_black", "spoolmandb": "voxelpla_pla_voxelblack_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Voxel Grey", "hex": "#c3ccd5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/voxel_grey", "spoolmandb": "voxelpla_pla_voxelgrey_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "VOXEL Phantom Blue", "hex": "#003287", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/voxel_phantom_blue", "spoolmandb": "voxelpla_pla_voxelphantomblue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Voxel Royal Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/voxel_royal_blue", "spoolmandb": "voxelpla_pla_voxelroyalblue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Witch Green", "hex": "#58c91b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/witch_green", "spoolmandb": "voxelpla_pla_witchgreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Wood", "hex": "#dbc9ad", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/wood", "spoolmandb": "voxelpla_pla_wood_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PLA/high_speed_pla/yellow", "spoolmandb": "voxelpla_pla_yellow_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Grey", "hex": "#5c6878", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "voxelpla_pla_grey_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxel_pla/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxel_pla/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "voxelpla.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/voxelpla.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Voxel PLA data sheet", "url": "https://cdn.shopify.com/s/files/1/0632/8614/9338/files/PLA_pro_Technical_Data_Sheet.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

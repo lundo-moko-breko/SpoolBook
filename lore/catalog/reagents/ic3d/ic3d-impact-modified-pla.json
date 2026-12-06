@@ -1,0 +1,23 @@
+{
+ "id": "ic3d-impact-modified-pla",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "Impact Modified PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-blue"}},
+  {"name": "Grey", "hex": "#737282", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-grey"}},
+  {"name": "Natural", "hex": "#fadca4", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-natural"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "ic3d-impact-modified-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-impact-modified-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-impact-modified-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-impact-modified-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-impact-modified-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-impact-modified-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-impact-modified-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

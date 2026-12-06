@@ -1,0 +1,19 @@
+{
+ "id": "bavaria-filaments-pla-neon",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA Neon",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "density": 1.24,
+ "colors": [
+  {"name": "Grün", "hex": "#00b72c", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_neon/gruen"}},
+  {"name": "Rosa", "hex": "#c9559b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_neon/rosa"}},
+  {"name": "Rot", "hex": "#ff4d00", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_neon/rot"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_neon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_neon", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

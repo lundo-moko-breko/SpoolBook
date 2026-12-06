@@ -1,0 +1,18 @@
+{
+ "id": "bavaria-filaments-pla-seidenmatt",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA Seidenmatt",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "density": 1.24,
+ "colors": [
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_seidenmatt/schwarz"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "bavaria_filaments/PLA/pla_seidenmatt/weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_seidenmatt", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_seidenmatt", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,44 @@
+{
+  "id": "filar-petg-rojo-carmesi",
+  "schema": 1,
+  "brand": "FilAr",
+  "name": "PETG Rojo Carmesi",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 78,
+    "smooth_pei": 78,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 40,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "FilAr PETG Rojo Carmesi",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFPbyOSk"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "generic-tpu-85a",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "TPU 85A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "85a"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 45,
+    "cool_plate": 40,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 3.2,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Generic TPU 85A @FF AD5X",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFulOdT2",
+      "tuned_for": [
+        "Flashforge AD5X"
+      ]
+    }
+  ]
+}

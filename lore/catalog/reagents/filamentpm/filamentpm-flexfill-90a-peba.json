@@ -1,0 +1,22 @@
+{
+ "id": "filamentpm-flexfill-90a-peba",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Flexfill 90A Peba",
+ "family": "PEBA",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "\"Black Transparent\"", "hex": "#000000", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEBA/flexfill_90a_peba/black_transparent"}},
+  {"name": "\"Blue Transparent\"", "hex": "#2c3294", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEBA/flexfill_90a_peba/blue_transparent"}},
+  {"name": "\"Natural\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEBA/flexfill_90a_peba/natural"}},
+  {"name": "\"Red Transparent\"", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEBA/flexfill_90a_peba/red_transparent"}},
+  {"name": "\"Yellow Transparent\"", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEBA/flexfill_90a_peba/yellow_transparent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PEBA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PEBA/flexfill_90a_peba", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PEBA/flexfill_90a_peba", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

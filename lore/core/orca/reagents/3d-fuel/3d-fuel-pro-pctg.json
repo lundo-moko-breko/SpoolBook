@@ -1,0 +1,47 @@
+{
+  "id": "3d-fuel-pro-pctg",
+  "schema": 1,
+  "brand": "3D-Fuel",
+  "name": "Pro PCTG",
+  "family": "PCTG",
+  "material": "PCTG",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "engineering": 80,
+    "supertack": 80
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 0,
+    "max": 50,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "3D-Fuel Pro PCTG @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFgpXeqm"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "ziro-3d-shore-95a-hardness-tpu",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Shore 95A Hardness TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-black"}},
+  {"name": "Blue", "hex": "#0047bb", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-blue"}},
+  {"name": "Flex Amethyst", "hex": "#9f47bc", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#9f47bc", "#c63dba"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-amethyst"}},
+  {"name": "Flex Candy", "hex": "#ffbdd1", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ffbdd1", "#94a7b7", "#ace7b2", "#dde586"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-candy"}},
+  {"name": "Flex Fushsia", "hex": "#ea27c2", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#ea27c2", "#e60000"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-fushsia"}},
+  {"name": "Flex Lime", "hex": "#00f12e", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#00f12e", "#00ffff", "#edfe00"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-lime"}},
+  {"name": "Flex Nightsky", "hex": "#0047bb", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0047bb", "#771b6b", "#cd00d7"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-nightsky"}},
+  {"name": "Flex Opal", "hex": "#e9d1c1", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#e9d1c1", "#c63dba", "#a3c7d2", "#9684cb"], "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-opal"}},
+  {"name": "Flex Rainbow", "hex": "#00ae42", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#00ae42", "#cb0100", "#c4299d", "#00a5a8"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-flex-rainbow"}},
+  {"name": "Gray", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-gray"}},
+  {"name": "Green", "hex": "#01ff01", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-green"}},
+  {"name": "Orange", "hex": "#fe5000", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-orange"}},
+  {"name": "Pink", "hex": "#fe00af", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-pink"}},
+  {"name": "Purple", "hex": "#8e14b9", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-purple"}},
+  {"name": "Red", "hex": "#d60212", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-red"}},
+  {"name": "Skin", "hex": "#f5d494", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-skin"}},
+  {"name": "Translucent Caramel", "hex": "#cf4520", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-translucent-caramel"}},
+  {"name": "Transparent", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-transparent"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-white"}},
+  {"name": "Yellow", "hex": "#f4ee2a", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-shore-95a-hardness-tpu-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-flex-amethyst.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-shore-95a-hardness-tpu-flex-amethyst.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,32 @@
+{
+ "id": "sunlu-lite-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Lite PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.23,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Grey", "hex": "#63666a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litegrey_1000_175_p"}},
+  {"name": "Black", "hex": "#1f2123", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_liteblack_1000_175_p"}},
+  {"name": "Cherry Red", "hex": "#fd404b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litecherryred_1000_175_p"}},
+  {"name": "Sunny Orange", "hex": "#ff8c54", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litesunnyorange_1000_175_p"}},
+  {"name": "Lemon Yellow", "hex": "#f2f0a1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litelemonyellow_1000_175_p"}},
+  {"name": "Olive Green", "hex": "#5a6d3d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_liteolivegreen_1000_175_p"}},
+  {"name": "Mint Green", "hex": "#00c7b1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litemintgreen_1000_175_p"}},
+  {"name": "Sky Blue", "hex": "#aeeaff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_liteskyblue_1000_175_p"}},
+  {"name": "Sakura Pink", "hex": "#ffe0e8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litesakurapink_1000_175_p"}},
+  {"name": "Chocolate", "hex": "#906557", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litechocolate_1000_175_p"}},
+  {"name": "Pri-Magenta", "hex": "#d5419e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litepri-magenta_1000_175_p"}},
+  {"name": "Pri-White", "hex": "#f9fdff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litepri-white_1000_175_p"}},
+  {"name": "Pri-Cyan", "hex": "#00a4e1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litepri-cyan_1000_175_p"}},
+  {"name": "Pri-Yellow", "hex": "#f0ea02", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litepri-yellow_1000_175_p"}},
+  {"name": "White", "hex": "#fffff9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_litewhite_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Lite {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

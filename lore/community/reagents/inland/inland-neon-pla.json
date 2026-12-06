@@ -1,0 +1,128 @@
+{
+  "id": "inland-neon-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Neon PLA",
+  "family": "PLA",
+  "traits": [
+    "neon",
+    "upcoming"
+  ],
+  "diameter": 1.75,
+  "notes": "Looks like a line Micro Center has listed but isn't selling yet: its page has only the name and codes. Details come when a full page appears.",
+  "colors": [
+    {
+      "name": "Neon Orange",
+      "hex": "#ffa21a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996790449"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923151",
+          "item": "701524",
+          "part": "MCNEONPLA-ORG",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Neon Green",
+      "hex": "#3dff5a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923136",
+          "item": "701522",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Neon Pink",
+      "hex": "#ff1a8c",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923169",
+          "item": "701525",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Neon Yellow",
+      "hex": "#f4f020",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923144",
+          "item": "701523",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Neon PLA Neon Orange, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/701524",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "status": "upcoming"
+}

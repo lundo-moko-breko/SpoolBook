@@ -1,0 +1,29 @@
+{
+ "id": "primacreator-sparkle-primaselect-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Sparkle PrimaSelect PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.16,
+ "colors": [
+  {"name": "Burgundy Red", "hex": "#a54830", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/burgundy_red", "openprinttag": "primacreator-primaselect-pla-sparkle-burgundy-red"}},
+  {"name": "Deep Space Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/deep_space_black", "openprinttag": "primacreator-primaselect-pla-sparkle-deep-space-black"}},
+  {"name": "Diamond Grey", "hex": "#45444a", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/diamond_grey", "openprinttag": "primacreator-primaselect-pla-sparkle-diamond-grey"}},
+  {"name": "Emerald Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/emerald_green", "openprinttag": "primacreator-primaselect-pla-sparkle-emerald-green"}},
+  {"name": "Lemon Sprinkle Yellow", "hex": "#e6b535", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/lemon_sprinkle_yellow", "openprinttag": "primacreator-primaselect-pla-sparkle-lemon-sprinkle-yellow"}},
+  {"name": "Mermaid Turquoise", "hex": "#2d889e", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/mermaid_turquoise", "openprinttag": "primacreator-primaselect-pla-sparkle-mermaid-turquoise"}},
+  {"name": "Night Sky Blue", "hex": "#282d42", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "primacreator/PLA/sparkle_primaselect_pla/night_sky_blue", "openprinttag": "primacreator-primaselect-pla-sparkle-night-sky-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/sparkle_primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/sparkle_primaselect_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-sparkle-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-sparkle-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-sparkle-deep-space-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-sparkle-deep-space-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-sparkle-diamond-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-sparkle-diamond-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PLA_Sparkle.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

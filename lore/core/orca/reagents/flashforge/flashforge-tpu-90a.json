@@ -1,0 +1,52 @@
+{
+  "id": "flashforge-tpu-90a",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "TPU-90A",
+  "family": "TPU",
+  "material": "TPU-90A",
+  "traits": [
+    "90a"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 40,
+    "smooth_pei": 40,
+    "cool_plate": 35,
+    "engineering": 40,
+    "supertack": 35
+  },
+  "max_volumetric_speed": 2.8,
+  "flow_ratio": 1.02,
+  "fan": {
+    "min": 70,
+    "max": 70,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge TPU-90A @FF C5",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFwlZ7gH",
+      "tuned_for": [
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro"
+      ]
+    }
+  ]
+}

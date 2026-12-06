@@ -1,0 +1,67 @@
+{
+  "id": "inslogic-tpu-90a",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "TPU 90A",
+  "family": "TPU",
+  "traits": [
+    "90a"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 240,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 45,
+    "range": [
+      30,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    },
+    {
+      "name": "White",
+      "hex": "#ffffff"
+    },
+    {
+      "name": "Grey",
+      "hex": "#a7a8a9"
+    },
+    {
+      "name": "Blue",
+      "hex": "#00a3e0"
+    },
+    {
+      "name": "Red",
+      "hex": "#cd001a"
+    },
+    {
+      "name": "Green",
+      "hex": "#00b140"
+    },
+    {
+      "name": "Orange",
+      "hex": "#ff6a13"
+    }
+  ],
+  "notes": "INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/tpu-90a-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

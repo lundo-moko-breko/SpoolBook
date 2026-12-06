@@ -1,0 +1,26 @@
+{
+ "id": "noctuo-pla-cosmic",
+ "schema": 1,
+ "brand": "Noctuo",
+ "name": "PLA Cosmic",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Anthracite", "hex": "#5c5b59", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-anthracite"}},
+  {"name": "Blue", "hex": "#6299df", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-blue"}},
+  {"name": "Brown", "hex": "#875117", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-brown"}},
+  {"name": "Gold", "hex": "#bab3a1", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-gold"}},
+  {"name": "Green", "hex": "#08d461", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-green"}},
+  {"name": "Red", "hex": "#fd4e6f", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-red"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-silver"}},
+  {"name": "Violet", "hex": "#c75072", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "noctuo-cosmic-violet"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-cosmic-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-cosmic-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-cosmic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-cosmic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-cosmic-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-cosmic-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

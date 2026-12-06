@@ -1,0 +1,25 @@
+{
+ "id": "fiberthree-f3-pa-gf",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "F3 PA GF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 285, "recommended": 280},
+ "bed_temp": {"default": 40, "range": [0, 80]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "fiberthree/PA6/f3_pa_gf/natural"}},
+  {"name": "Pro", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "fiberthree-f3-pa-gf-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_GF_Pro_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

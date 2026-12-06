@@ -1,0 +1,18 @@
+{
+ "id": "primacreator-primaselect-pva-plus",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PVA+",
+ "family": "PVA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.19,
+ "colors": [
+  {"name": "Natural", "hex": "#f8f3e8", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002101705", "source": "ofd"}], "catalog": {"ofd": "primaselect/PVA/pva+/natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PVA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PVA/pva+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PVA/pva+", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,27 @@
+{
+ "id": "fillamentum-flexfill-tpe-96a",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "Flexfill TPE 96A",
+ "family": "TPU",
+ "material": "TPE",
+ "traits": ["96a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.15,
+ "drying": {"temp": 80, "hours": 2.0},
+ "colors": [
+  {"name": "\"Light Grey\"", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-flexfill-tpe-96a-light-grey"}},
+  {"name": "\"Natural\"", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-flexfill-tpe-96a-natural"}},
+  {"name": "\"Signal Red\"", "hex": "#bf1d2d", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-flexfill-tpe-96a-signal-red"}},
+  {"name": "\"Sky Blue\"", "hex": "#0099e6", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-flexfill-tpe-96a-sky-blue"}},
+  {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-flexfill-tpe-96a-traffic-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-96a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-96a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-96a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-96a-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-96a-signal-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-96a-signal-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

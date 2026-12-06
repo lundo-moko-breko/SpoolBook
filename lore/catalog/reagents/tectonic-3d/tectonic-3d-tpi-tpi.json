@@ -1,0 +1,14 @@
+{
+ "id": "tectonic-3d-tpi-tpi",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "TPI TPI",
+ "family": "TPI",
+ "diameter": 1.75,
+ "density": 1.24,
+ "notes": "The open databases list this line but no print settings; uses TPI family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/TPI/tpi", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/TPI/tpi", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "bambu-lab-pla-cf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031758", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031758", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/black", "spoolmandb": "bambulab_pla-cf_black_1000_175_n", "openprinttag": "bambulab-pla-cf-black"}},
+  {"name": "Burgundy Red", "hex": "#951e23", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032458", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/burgundy_red", "spoolmandb": "bambulab_pla-cf_burgundyred_1000_175_n", "openprinttag": "bambulab-pla-cf-burgundy-red"}},
+  {"name": "Iris Purple", "hex": "#69398e", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033394", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/iris_purple", "spoolmandb": "bambulab_pla-cf_irispurple_1000_175_n", "openprinttag": "bambulab-pla-cf-iris-purple"}},
+  {"name": "Jeans Blue", "hex": "#6e88bc", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032472", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/jeans_blue", "spoolmandb": "bambulab_pla-cf_jeansblue_1000_175_n", "openprinttag": "bambulab-pla-cf-jeans-blue"}},
+  {"name": "Lava Gray", "hex": "#4d5054", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337039990", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337039990", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/lava_gray", "spoolmandb": "bambulab_pla-cf_lavagray_1000_175_n", "openprinttag": "bambulab-pla-cf-lava-gray"}},
+  {"name": "Matcha Green", "hex": "#5c9748", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032465", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/matcha_green", "spoolmandb": "bambulab_pla-cf_matchagreen_1000_175_n", "openprinttag": "bambulab-pla-cf-matcha-green"}},
+  {"name": "Royal Blue", "hex": "#2842ad", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033400", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/pla_cf/royal_blue", "spoolmandb": "bambulab_pla-cf_royalblue_1000_175_n", "openprinttag": "bambulab-pla-cf-royal-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-cf-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-cf-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-cf-iris-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-cf-iris-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA-CF_Technical_Data_Sheet_V3.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA-CF_MSDS.pdf"}
+ ]
+}

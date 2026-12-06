@@ -1,0 +1,417 @@
+import { portal } from "./portal";
+import { Fragment, useDeferredValue, useMemo, useState } from "react";
+import { api } from "../api";
+import type { CatalogPrinter, Companion, NetFind, StoredRecord } from "../types";
+import NetworkFinder, { networkOfFind } from "./NetworkFinds";
+import { slugify } from "../util";
+import { useWorkshop } from "../workshop";
+import { STANDS } from "../sites";
+import { canDry, placeName, ENCLOSURES, enclosureLabel, stockEnclosure, FEED_KINDS, feedsOf, feedStorage, STORAGE, storageLabel, unloadSpool } from "../spools";
+import type { Enclosure, Feed, Storage } from "../types";
+
+const UNITS = ["None", "Bambu AMS", "Bambu AMS Lite", "Bambu AMS 2 Pro", "Anycubic ACE Pro", "Creality CFS", "Creality QuarTeks", "Other"];
+
+/**
+ * Add a printer (pick a catalog model, then name it) or edit one you have.
+ */
+export default function PrinterForm(props: {
+  start?: CatalogPrinter;
+  /** Printers seen on the network, for the "Find on my network" choice (computer only). */
+  network?: { finds: NetFind[]; fresh: NetFind[]; refresh: () => Promise<void> };
+  /** Open on "Find on my network". */
+  startOnNetwork?: boolean;
+  existing?: StoredRecord<Companion>;
+  onClose: () => void;
+  onSaved: (id: string) => void;
+}) {
+  const { existing, onClose, onSaved } = props;
+  const ws = useWorkshop();
+  const catalogById = useMemo(() => new Map((ws.catalog?.printers ?? []).map((p) => [p.id, p])), [ws.catalog]);
+  const [model, setModel] = useState<CatalogPrinter | undefined>(
+    props.start ?? (existing?.record.catalog_id ? catalogById.get(existing.record.catalog_id) : undefined),
+  );
+  const [query, setQuery] = useState("");
+  const q = useDeferredValue(query);
+
+  const c = existing?.record;
+  const [nickname, setNickname] = useState(c?.nickname ?? "");
+  const [tab, setTab] = useState<"catalog" | "network">(props.startOnNetwork && props.network ? "network" : "catalog");
+  const [fromFind, setFromFind] = useState<NetFind | undefined>();
+  const [modelName, setModelName] = useState(c?.model ?? model?.model ?? "");
+  const [nozzles, setNozzles] = useState<string[]>(c?.nozzles ?? []);
+  const [unit, setUnit] = useState(c?.unit ?? "None");
+  const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
+  const [heads, setHeads] = useState(c?.heads ?? 1);
+  const [enclosure, setEnclosure] = useState<Enclosure | "">(c?.enclosure ?? "");
+  const stock = stockEnclosure(modelName || model?.model, model ?? ws.catalog?.printers.find((p) => p.id === c?.catalog_id));
+  // Tool changers: one spool straight to each nozzle; units can be added per nozzle after.
+  const onePerNozzle = () =>
+    setFeeds(Array.from({ length: heads }, (_, i) => ({ id: i === 0 ? "main" : `nozzle-${i + 1}`, name: `Spool ${i + 1}`, kind: "holder", slots: 1, head: i + 1 })));
+  const changeUnit = (u: string) => {
+    setUnit(u);
+    // The first feed follows the unit you pick.
+    setFeeds((fs) => [
+      { ...fs[0], name: u === "None" ? "Spool holder" : u, kind: u === "None" ? "holder" : "unit", slots: u === "None" ? 1 : 4, storage: undefined },
+      ...fs.slice(1),
+    ]);
+  };
+  // Slot n goes to nozzle n, wrapping round when the box has more slots than there are nozzles.
+  const oneToOne = (slots: number) => Array.from({ length: slots }, (_, k) => (k % heads) + 1);
+  const setFeedField = (i: number, patch: Partial<Feed>) => setFeeds((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)));
+  const addFeed = (kind: string, name: string) =>
+    setFeeds((fs) => {
+      let id = slugify(name) || "feed";
+      for (let n = 2; fs.some((f) => f.id === id); n++) id = `${slugify(name) || "feed"}-${n}`;
+      // A holder or direct mount on a printer with a unit is usually switched over by hand.
+      const manual = (kind === "holder" || kind === "direct") && fs.some((f) => f.kind === "unit") ? true : undefined;
+      return [...fs, { id, name, kind, slots: FEED_KINDS.find((k) => k.id === kind)?.slots ?? 1, manual }];
+    });
+  const addSharedBox = () =>
+    setFeeds((fs) => {
+      let id = "box";
+      for (let n = 2; fs.some((f) => f.id === id); n++) id = `box-${n}`;
+      return [...fs, { id, name: "Filament box", kind: "unit", slots: heads, storage: "enclosed", slot_heads: oneToOne(heads) }];
+    });
+  const [notes, setNotes] = useState(c?.notes ?? "");
+  const [place, setPlace] = useState(c?.in ?? "");
+  // Where a printer or a feed can sit: sites, rooms, shelves. Not a dryer or a dry box (plus whatever it's set to now).
+  const stands = (now?: string) => ws.places.filter((p) => STANDS.has(p.record.kind) || p.record.id === now);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const results = useMemo(() => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return (ws.catalog?.printers ?? [])
+      .filter((p) => words.every((w) => `${p.brand} ${p.model}`.toLowerCase().includes(w)))
+      .slice(0, 40);
+  }, [q, ws.catalog]);
+
+  const pick = (p: CatalogPrinter) => {
+    setModel(p);
+    setModelName(p.model);
+    if (!nozzles.length && p.nozzles?.includes(0.4)) setNozzles(["0.4"]);
+  };
+
+  /** "Add as new" from a printer found on the network. */
+  const addFound = (f: NetFind, guess?: CatalogPrinter) => {
+    setFromFind(f);
+    if (f.name) setNickname(f.name);
+    if (guess) pick(guess);
+    else setQuery([f.maker, f.model].filter(Boolean).join(" ") || "");
+    setTab("catalog");
+  };
+
+  const toggleNozzle = (n: string) =>
+    setNozzles((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n].sort()));
+
+  const save = async () => {
+    setError(null);
+    const name = nickname.trim() || modelName.trim();
+    if (!name) return setError("Give it a name.");
+    const id = c?.id ?? slugify(name);
+    if (!c && ws.companions.some((x) => x.record.id === id)) {
+      return setError(`You already have a printer called "${name}". Pick another name.`);
+    }
+    const record: Companion = {
+      ...(c ?? {}),
+      id,
+      nickname: name,
+      catalog_id: model?.id,
+      brand: model?.brand ?? c?.brand ?? "",
+      model: modelName.trim() || model?.model || "",
+      nozzles,
+      unit: unit === "None" ? undefined : unit,
+      feeds: feeds.map((f) => ({
+        ...f,
+        name: f.name.trim() || "Feed",
+        slots: Math.max(1, Math.round(f.slots || 1)),
+        ...feedNozzles(f, heads),
+        manual: f.manual || undefined,
+      })),
+      heads: heads > 1 ? heads : undefined,
+      enclosure: enclosure || undefined,
+      manual_in_use: (c?.manual_in_use ?? []).filter((id) => feeds.some((f) => f.id === id && f.manual)),
+      slots: undefined,
+      feed_storage: undefined,
+      notes: notes.trim() || undefined,
+      in: place || undefined,
+      ...(fromFind ? { network: networkOfFind(fromFind) } : {}),
+    };
+    setBusy(true);
+    try {
+      await api.saveRecord("companion", record, existing?.path, existing?.version);
+      // Spools in a feed or slot that no longer exists go back on the shelf.
+      for (const sp of ws.spools) {
+        const l = sp.record.location;
+        if (!l || l.companion !== id || sp.record.emptied) continue;
+        const f = record.feeds!.find((x) => x.id === (l.feed ?? record.feeds![0].id)) ?? (l.feed ? undefined : record.feeds![0]);
+        if (!f || (l.slot ?? 1) > f.slots) await unloadSpool(sp);
+      }
+      await ws.reload();
+      onSaved(id);
+    } catch (e) {
+      setError(String(e));
+      setBusy(false);
+    }
+  };
+
+  return portal(
+    <div className="overlay center" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h2>{existing ? `Edit ${c?.nickname}` : "Add a printer"}</h2>
+        {!model && !existing && props.network && (
+          <div className="seg add-tabs" role="tablist">
+            <button role="tab" aria-selected={tab === "catalog"} className={tab === "catalog" ? "on" : ""} onClick={() => setTab("catalog")}>Pick a model</button>
+            <button role="tab" aria-selected={tab === "network"} className={tab === "network" ? "on" : ""} onClick={() => setTab("network")}>
+              Find on my network{props.network.fresh.length ? ` (${props.network.fresh.length})` : ""}
+            </button>
+          </div>
+        )}
+        {!model && !existing && tab === "network" && props.network ? (
+          <NetworkFinder finds={props.network.finds} refresh={props.network.refresh} onAdd={addFound} />
+        ) : !model && !existing ? (
+          <>
+            {fromFind && <div className="notice small">Adding the printer found at {fromFind.ip}. Pick its model.</div>}
+            <div className="muted small">Search the catalog of 458 printers. If yours isn't there yet, pick the closest one and rename the model.</div>
+            <input
+              className="search wide-input"
+              autoFocus
+              placeholder="e.g. A1, Kobra S1 Max, SPARKX"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="pick-list">
+              {results.map((p) => (
+                <button key={p.id} className="pick-row" onClick={() => pick(p)}>
+                  <strong>{p.model}</strong>
+                  <span className="muted small">
+                    {p.build_volume ? `${p.build_volume.x}×${p.build_volume.y}×${p.build_volume.z} mm` : ""}
+                  </span>
+                </button>
+              ))}
+              {q && results.length === 0 && <div className="empty">No match. Try fewer words.</div>}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="muted small">
+              {model ? (
+                <>
+                  Based on <strong>{model.model}</strong>{" "}
+                  {!existing && (
+                    <button className="linkish" onClick={() => setModel(undefined)}>change</button>
+                  )}
+                </>
+              ) : (
+                "Not linked to a catalog model."
+              )}
+              {fromFind && <> · found on your network at {fromFind.ip}, linked when you save</>}
+            </div>
+            <div className="form-grid">
+              <label className="field">
+                Nickname
+                <input autoFocus value={nickname} placeholder={model?.model} onChange={(e) => setNickname(e.target.value)} />
+              </label>
+              <label className="field">
+                Model
+                <input value={modelName} onChange={(e) => setModelName(e.target.value)} />
+                <span className="from">Change this if yours is newer, e.g. SPARKX i8 based on the i7</span>
+              </label>
+              <label className="field">
+                Location
+                <select value={place} onChange={(e) => setPlace(e.target.value)}>
+                  <option value="">Not set</option>
+                  {stands(place).map((p) => (
+                    <option key={p.record.id} value={p.record.id}>{placeName(ws.places, p.record.id)}</option>
+                  ))}
+                </select>
+                <span className="from">The site, room or shelf it's on. Set them up under Locations.</span>
+              </label>
+              <label className="field">
+                Multi-material unit
+                <select value={unit} onChange={(e) => changeUnit(e.target.value)}>
+                  {[...new Set([...UNITS, unit])].map((u) => (
+                    <option key={u}>{u}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="field">Nozzles you have for it</div>
+            <div className="chips" style={{ margin: "6px 0 12px" }}>
+              {(model?.nozzles ?? [0.2, 0.4, 0.6, 0.8]).map((n) => {
+                const s = String(n);
+                return (
+                  <button key={s} className={`chip ${nozzles.includes(s) ? "on" : ""}`} onClick={() => toggleNozzle(s)}>
+                    {s} mm
+                  </button>
+                );
+              })}
+            </div>
+            <div className="form-grid">
+            <label className="field">
+              Enclosure
+              <select value={enclosure} onChange={(e) => setEnclosure(e.target.value as Enclosure | "")}>
+                <option value="">{stock ? `As it comes: ${enclosureLabel(stock).toLowerCase()}` : "Not set"}</option>
+                {ENCLOSURES.map((x) => (
+                  <option key={x.id} value={x.id}>{x.label}</option>
+                ))}
+              </select>
+              <span className="from">Added an enclosure or a chamber heater yourself? Set it here.</span>
+            </label>
+            <label className="field">
+              Nozzles that print
+              <input type="number" min={1} max={8} value={heads} onChange={(e) => setHeads(Math.max(1, Math.round(Number(e.target.value) || 1)))} />
+              <span className="from">2 for an H2D, 4 for a tool changer like the Snapmaker U1. Each feed then picks its nozzle.</span>
+            </label>
+            </div>
+            <div className="field">Filament feeds</div>
+            <div className="muted small">Every way filament reaches the head: the unit, the spool holder, a side port or hub fed from a dry box, a mount that feeds soft TPU straight to the head.</div>
+            <div className="feed-edit">
+              <div className="small muted">A feed listed here feeds this printer wherever it sits, like an AMS on the shelf above.</div>
+              {feeds.map((f, i) => (
+                <Fragment key={f.id}>
+                <div className="feed-card">
+                  <div className="feed-card-top">
+                    <input className="feed-name" value={f.name} onChange={(e) => setFeedField(i, { name: e.target.value })} aria-label="Feed name" />
+                    {feeds.length > 1 && (
+                      <button className="btn danger small-btn" onClick={() => setFeeds((fs) => fs.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}>Remove</button>
+                    )}
+                  </div>
+                  <div className="feed-fields">
+                    <label>
+                      Kind
+                      <select value={f.kind} onChange={(e) => setFeedField(i, { kind: e.target.value })}>
+                        {FEED_KINDS.map((k) => (
+                          <option key={k.id} value={k.id}>{k.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Slots
+                      <input type="number" inputMode="numeric" min={1} max={32} value={f.slots} onChange={(e) => setFeedField(i, { slots: Number(e.target.value) })} />
+                    </label>
+                    <label>
+                      Keeps moisture out
+                      <select value={f.storage ?? ""} onChange={(e) => setFeedField(i, { storage: (e.target.value || undefined) as Storage | undefined })}>
+                        <option value="">Usual: {storageLabel(feedStorage({ ...f, storage: undefined })).toLowerCase()}</option>
+                        {STORAGE.map((x) => (
+                          <option key={x.id} value={x.id}>{x.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {heads > 1 && (
+                      <label>
+                        Nozzle
+                        <select
+                          value={f.slot_heads ? "split" : f.head ?? 1}
+                          onChange={(e) =>
+                            e.target.value === "split"
+                              ? setFeedField(i, { slot_heads: oneToOne(f.slots), head: undefined })
+                              : setFeedField(i, { head: Number(e.target.value), slot_heads: undefined })
+                          }
+                        >
+                          {Array.from({ length: heads }, (_, h) => (
+                            <option key={h} value={h + 1}>Nozzle {h + 1}</option>
+                          ))}
+                          {f.slots > 1 && <option value="split">Per slot</option>}
+                        </select>
+                      </label>
+                    )}
+                    <label>
+                      Sits in
+                      <select value={f.in ?? ""} onChange={(e) => setFeedField(i, { in: e.target.value || undefined })}>
+                        <option value="">On the printer</option>
+                        {stands(f.in).map((p) => (
+                          <option key={p.record.id} value={p.record.id}>{placeName(ws.places, p.record.id)}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="feed-checks">
+                    <label title="Holds desiccant packs: SpoolBook tracks when they were changed">
+                      <input type="checkbox" checked={!!f.desiccant?.has} onChange={(e) => setFeedField(i, { desiccant: { ...(f.desiccant ?? {}), has: e.target.checked } })} /> Desiccant
+                    </label>
+                    <label title="Can dry what's in it, like an ACE 2 Pro or AMS 2 Pro: Move offers Mark dried when a spool comes out">
+                      <input type="checkbox" checked={canDry(f)} onChange={(e) => setFeedField(i, { can_dry: e.target.checked })} /> Dries
+                    </label>
+                    <label title="You switch over to it by hand, and the units on its nozzle can't feed until you switch back">
+                      <input type="checkbox" checked={!!f.manual} onChange={(e) => setFeedField(i, { manual: e.target.checked || undefined })} /> By hand
+                    </label>
+                  </div>
+                {heads > 1 && f.slot_heads && (
+                  <div className="feed-wiring small">
+                    {Array.from({ length: f.slots }, (_, k) => (
+                      <label key={k}>
+                        Slot {k + 1} →{" "}
+                        <select
+                          value={Math.min(heads, f.slot_heads?.[k] ?? 1)}
+                          onChange={(e) => setFeedField(i, { slot_heads: Array.from({ length: f.slots }, (_, j) => (j === k ? Number(e.target.value) : f.slot_heads?.[j] ?? 1)) })}
+                          aria-label={`Slot ${k + 1} nozzle`}
+                        >
+                          {Array.from({ length: heads }, (_, h) => (
+                            <option key={h} value={h + 1}>Nozzle {h + 1}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                    <button className="btn small-btn" onClick={() => setFeedField(i, { slot_heads: oneToOne(f.slots) })}>1 to 1</button>
+                  </div>
+                )}
+                </div>
+                </Fragment>
+              ))}
+            </div>
+            <div className="chips" style={{ margin: "6px 0 4px" }}>
+              <button className="chip" onClick={() => addFeed("port", "Side port")}>+ Side port or hub</button>
+              <button className="chip" onClick={() => addFeed("holder", "Spool holder")}>+ Spool holder</button>
+              <button className="chip" onClick={() => addFeed("direct", "Direct to head")}>+ Direct to the head</button>
+              <button className="chip" onClick={() => addFeed("unit", "Second unit")}>+ Another unit</button>
+              {heads > 1 && (
+                <button className="chip" onClick={addSharedBox} title="One box whose slots go to different nozzles: 1 to 1, or several into one through a hub">
+                  + Box for several nozzles
+                </button>
+              )}
+              {heads > 1 && (
+                <button className="chip" onClick={onePerNozzle} title="Replaces the feeds above with one spool per nozzle">
+                  Tool changer: one spool per nozzle
+                </button>
+              )}
+            </div>
+            <div className="muted small" style={{ marginBottom: 12 }}>
+              Several units feed at the same time (two AMS units = 8 colors). Tick <b>By hand</b> for a feed you switch over to yourself, like the A1's spool holder
+              or a top TPU mount: while it's in use, the units on that nozzle pause. Added an enclosure, like SUNLU's for the AMS Lite? Set that feed to
+              "Enclosed with desiccant".
+            </div>
+            <label className="field wide">
+              Notes
+              <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </label>
+          </>
+        )}
+        {error && <div className="notice error">{error}</div>}
+        <div className="modal-foot">
+          <button className="btn" onClick={onClose}>Cancel</button>
+          {(model || existing) && (
+            <button className="btn primary" disabled={busy} onClick={save}>
+              {busy ? "Saving…" : existing ? "Save" : "Add printer"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Which nozzle(s) a feed goes to, tidied for saving: one nozzle as `head`; a box
+ * whose slots go to different nozzles as `slot_heads`, one per slot.
+ */
+function feedNozzles(f: Feed, heads: number): Pick<Feed, "head" | "slot_heads"> {
+  if (heads <= 1) return { head: undefined, slot_heads: undefined };
+  const slots = Math.max(1, Math.round(f.slots || 1));
+  if (!f.slot_heads) return { head: Math.min(heads, f.head ?? 1), slot_heads: undefined };
+  const per = Array.from({ length: slots }, (_, k) => Math.min(heads, Math.max(1, f.slot_heads?.[k] ?? 1)));
+  if (per.every((h) => h === per[0])) return { head: per[0], slot_heads: undefined };
+  return { head: undefined, slot_heads: per };
+}

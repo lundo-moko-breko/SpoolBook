@@ -1,0 +1,29 @@
+{
+ "id": "gizmo-dorks-color-change-abs",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Color Change ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Blue to White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#2e56f1"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/color_change_abs/blue_to_white"}},
+  {"name": "Green to Yellow", "hex": "#fbe200", "hex_source": "community", "hexes": ["#fbe200", "#7ab352"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/color_change_abs/green_to_yellow"}},
+  {"name": "Grey to White", "hex": "#727376", "hex_source": "community", "hexes": ["#727376", "#ffffff"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/color_change_abs/grey_to_white"}},
+  {"name": "Purple to Pink", "hex": "#c80181", "hex_source": "community", "hexes": ["#c80181", "#6c47b2"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "gizmo_dorks/ABS/color_change_abs/purple_to_pink"}},
+  {"name": "Blue to White (Heat Activated", "hex": "#ffffff", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#ffffff", "#2e56f1"], "catalog": {"openprinttag": "gizmo-dorks-abs-color-change-blue-to-white-heat-activated"}},
+  {"name": "Green to Yellow (Heat Activated", "hex": "#fbe200", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#fbe200", "#7ab352"], "catalog": {"openprinttag": "gizmo-dorks-abs-color-change-green-to-yellow-heat-activated"}},
+  {"name": "Grey to White (Heat Activated", "hex": "#727376", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#727376", "#ffffff"], "catalog": {"openprinttag": "gizmo-dorks-abs-color-change-grey-to-white-heat-activated"}},
+  {"name": "Purple to Pink (Heat Activated", "hex": "#c80181", "hex_source": "community", "traits": ["color_change", "multicolor"], "hexes": ["#c80181", "#6c47b2"], "catalog": {"openprinttag": "gizmo-dorks-abs-color-change-purple-to-pink-heat-activated"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/ABS/color_change_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/ABS/color_change_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-color-change-blue-to-white-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-color-change-blue-to-white-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-color-change-green-to-yellow-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-color-change-green-to-yellow-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-color-change-grey-to-white-heat-activated.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-color-change-grey-to-white-heat-activated.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

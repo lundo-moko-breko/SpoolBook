@@ -1,0 +1,18 @@
+{
+ "id": "3dea-pc-cf",
+ "schema": 1,
+ "brand": "3DEA",
+ "name": "PC-CF",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 115, "range": [110, 120]},
+ "density": 1.18,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

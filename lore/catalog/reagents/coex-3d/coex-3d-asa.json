@@ -1,0 +1,29 @@
+{
+ "id": "coex-3d-asa",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Aqua Blue Prime", "hex": "#178b9f", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/aqua_blue_prime"}},
+  {"name": "Black Prime", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/black_prime"}},
+  {"name": "Cobalt Blue Prime", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/cobalt_blue_prime"}},
+  {"name": "Inferno Orange Prime", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/inferno_orange_prime"}},
+  {"name": "Lemon Yellow Prime", "hex": "#efdc4c", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/lemon_yellow_prime"}},
+  {"name": "Midnight Blue Prime", "hex": "#1e2c73", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/midnight_blue_prime"}},
+  {"name": "Natural Prime", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/natural_prime"}},
+  {"name": "Salsa Red Prime", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/salsa_red_prime"}},
+  {"name": "Shamrock Green Prime", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/shamrock_green_prime"}},
+  {"name": "Stone Gray Prime", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/stone_gray_prime"}},
+  {"name": "White Prime", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "coex_3d/ASA/asa/white_prime"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

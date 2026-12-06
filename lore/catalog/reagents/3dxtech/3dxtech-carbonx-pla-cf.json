@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-carbonx-pla-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "CarbonX™ PLA-CF",
+ "family": "PLA",
+ "material": "PLA-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.29,
+ "nozzle_temp": {"recommended": 205},
+ "bed_temp": {"default": 41},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 240.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pla-cf_carbonxblack_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · CarbonX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

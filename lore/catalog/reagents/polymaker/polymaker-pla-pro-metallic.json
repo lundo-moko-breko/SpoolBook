@@ -1,0 +1,23 @@
+{
+ "id": "polymaker-pla-pro-metallic",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PLA Pro Metallic",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-black"}},
+  {"name": "Blue", "hex": "#2a3756", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-blue"}},
+  {"name": "Bronze", "hex": "#b5522b", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-bronze"}},
+  {"name": "Chrome", "hex": "#545f67", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-chrome"}},
+  {"name": "Dark Red", "hex": "#98282f", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-dark-red"}},
+  {"name": "Gold", "hex": "#f4ac23", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-gold"}},
+  {"name": "Plum", "hex": "#b645a9", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-plum"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "catalog": {"openprinttag": "polymaker-pla-pro-metallic-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-pla-pro-metallic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-pla-pro-metallic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-pla-pro-metallic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-pla-pro-metallic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-pla-pro-metallic-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-pla-pro-metallic-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

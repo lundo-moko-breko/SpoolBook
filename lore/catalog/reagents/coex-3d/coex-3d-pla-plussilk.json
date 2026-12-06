@@ -1,0 +1,24 @@
+{
+ "id": "coex-3d-pla-plussilk",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "PLA+Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black Chrome", "hex": "#2a3940", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/black_chrome", "openprinttag": "coex-3d-black-chrome-plasilk"}},
+  {"name": "Copper", "hex": "#c88582", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/copper", "openprinttag": "coex-3d-copper-plasilk"}},
+  {"name": "Electric Blue", "hex": "#4f7bbb", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/electric_blue", "openprinttag": "coex-3d-electric-blue-plasilk"}},
+  {"name": "Frost White", "hex": "#f0ebe5", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/frost_white", "openprinttag": "coex-3d-frost-white-plasilk"}},
+  {"name": "Gold", "hex": "#bca463", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/gold", "openprinttag": "coex-3d-gold-plasilk"}},
+  {"name": "Lipstick Pink", "hex": "#e23288", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/lipstick_pink", "openprinttag": "coex-3d-lipstick-pink-plasilk"}},
+  {"name": "Metallic Gunmetal Silver", "hex": "#494c56", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/metallic_gunmetal_silver"}},
+  {"name": "Metallic Silver Prime", "hex": "#848484", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/metallic_silver_prime"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/silver", "openprinttag": "coex-3d-silver-plasilk"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-copper-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-copper-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

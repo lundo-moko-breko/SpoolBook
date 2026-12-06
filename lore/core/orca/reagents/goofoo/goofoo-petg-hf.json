@@ -1,0 +1,47 @@
+{
+  "id": "goofoo-petg-hf",
+  "schema": 1,
+  "brand": "Goofoo",
+  "name": "PETG HF",
+  "family": "PETG",
+  "material": "PETG HF",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 20,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Goofoo PETG HF @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF5bjxyx"
+    }
+  ]
+}

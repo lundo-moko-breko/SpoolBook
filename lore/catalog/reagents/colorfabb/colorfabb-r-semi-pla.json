@@ -1,0 +1,24 @@
+{
+ "id": "colorfabb-r-semi-pla",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "r-Semi PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/black"}},
+  {"name": "Blossom", "hex": "#ffcccd", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/blossom"}},
+  {"name": "Charcoal", "hex": "#9fa4a8", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/charcoal"}},
+  {"name": "Eggshell", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/eggshell"}},
+  {"name": "Monumental", "hex": "#9f9f9f", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/monumental"}},
+  {"name": "Ochre", "hex": "#ea9e3f", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/ochre"}},
+  {"name": "Wild Sage", "hex": "#b4c8a2", "hex_source": "community", "catalog": {"ofd": "colorfabb/PLA/r_semi_pla/wild_sage"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PLA/r_semi_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PLA/r_semi_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

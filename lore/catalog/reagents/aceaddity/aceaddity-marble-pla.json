@@ -1,0 +1,19 @@
+{
+ "id": "aceaddity-marble-pla",
+ "schema": 1,
+ "brand": "Aceaddity",
+ "name": "Marble PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Marble", "hex": "#adb4b9", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "aceaddity/PLA/marble_pla/marble"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

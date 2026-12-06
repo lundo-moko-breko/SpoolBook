@@ -1,0 +1,25 @@
+{
+ "id": "novtau-pla-thermochromic",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Thermochromic",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Blue to Purple", "hex": "#3762b4", "hex_source": "community", "hexes": ["#3762b4", "#8f53bb"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/blue_to_purple", "spoolmandb": "novtau_pla_thermochromicbluetopurple_1000_175_p"}},
+  {"name": "Dual Purple-Green to Pink-Yellow", "hex": "#8548b8", "hex_source": "community", "hexes": ["#8548b8", "#6ec468", "#de688d", "#e9d66b"], "traits": ["color_change", "multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/dual_purple_green_to_pink_yellow", "spoolmandb": "novtau_pla_thermochromicdualpurple-greentopink-yellow_1000_175_p"}},
+  {"name": "Green to Yellow", "hex": "#88ad44", "hex_source": "community", "hexes": ["#88ad44", "#d3cc37"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/green_to_yellow", "spoolmandb": "novtau_pla_thermochromicgreentoyellow_1000_175_p"}},
+  {"name": "Orange to Yellow", "hex": "#e77a3b", "hex_source": "community", "hexes": ["#e77a3b", "#e1c545"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/orange_to_yellow", "spoolmandb": "novtau_pla_thermochromicorangetoyellow_1000_175_p"}},
+  {"name": "Purple to Blue", "hex": "#3258b5", "hex_source": "community", "hexes": ["#3258b5", "#65378c"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/purple_to_blue", "spoolmandb": "novtau_pla_thermochromicpurpletoblue_1000_175_p"}},
+  {"name": "Purple to Pink", "hex": "#8a45b9", "hex_source": "community", "hexes": ["#8a45b9", "#d96dae"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/purple_to_pink", "spoolmandb": "novtau_pla_thermochromicpurpletopink_1000_175_p"}},
+  {"name": "Yellow to Green", "hex": "#dce342", "hex_source": "community", "hexes": ["#dce342", "#6fb830"], "traits": ["color_change", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_thermochromic/yellow_to_green", "spoolmandb": "novtau_pla_thermochromicyellowtogreen_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_thermochromic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_thermochromic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Thermochromic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

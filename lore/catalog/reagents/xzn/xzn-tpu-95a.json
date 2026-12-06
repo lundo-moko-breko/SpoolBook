@@ -1,0 +1,30 @@
+{
+ "id": "xzn-tpu-95a",
+ "schema": 1,
+ "brand": "XZN",
+ "name": "TPU 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "xzn/TPU/tpu_95a/black", "spoolmandb": "xzn_tpu-95a_black_1000_175_n"}},
+  {"name": "Clear Blue", "hex": "#4da6ff", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/clear_blue", "spoolmandb": "xzn_tpu-95a_clearblue_1000_175_n"}},
+  {"name": "Clear Green", "hex": "#4dff88", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/clear_green", "spoolmandb": "xzn_tpu-95a_cleargreen_1000_175_n"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "catalog": {"ofd": "xzn/TPU/tpu_95a/silver", "spoolmandb": "xzn_tpu-95a_silver_1000_175_n"}},
+  {"name": "Transparent", "hex": "#f5f5f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent", "spoolmandb": "xzn_tpu-95a_transparent_1000_175_n"}},
+  {"name": "Transparent Brown", "hex": "#8b4513", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent_brown", "spoolmandb": "xzn_tpu-95a_transparentbrown_1000_175_n"}},
+  {"name": "Transparent Orange", "hex": "#ff8c00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent_orange", "spoolmandb": "xzn_tpu-95a_transparentorange_1000_175_n"}},
+  {"name": "Transparent Purple", "hex": "#9b30ff", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent_purple", "spoolmandb": "xzn_tpu-95a_transparentpurple_1000_175_n"}},
+  {"name": "Transparent Red", "hex": "#ff3030", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent_red", "spoolmandb": "xzn_tpu-95a_transparentred_1000_175_n"}},
+  {"name": "Transparent Silver", "hex": "#d8d8d8", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/TPU/tpu_95a/transparent_silver", "spoolmandb": "xzn_tpu-95a_transparentsilver_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "xzn/TPU/tpu_95a/white", "spoolmandb": "xzn_tpu-95a_white_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

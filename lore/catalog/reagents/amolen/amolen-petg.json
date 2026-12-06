@@ -1,0 +1,32 @@
+{
+ "id": "amolen-petg",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Basic Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "amolen/PETG/petg/basic_black", "openprinttag": "amolen-petg-basic-black"}},
+  {"name": "Basic Blue", "hex": "#0095ff", "hex_source": "community", "catalog": {"ofd": "amolen/PETG/petg/basic_blue", "openprinttag": "amolen-petg-basic-blue"}},
+  {"name": "Basic Grey", "hex": "#d6d7d8", "hex_source": "community", "catalog": {"ofd": "amolen/PETG/petg/basic_grey", "openprinttag": "amolen-petg-basic-grey"}},
+  {"name": "Basic Multicolor Rainbow", "hex": "#00cc00", "hex_source": "community", "hexes": ["#00cc00", "#6802bc", "#ffbf00", "#fa7f1b", "#b7293e"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "amolen/PETG/petg/basic_multicolor_rainbow", "openprinttag": "amolen-petg-basic-multicolor-rainbow"}},
+  {"name": "Basic Red", "hex": "#ed2602", "hex_source": "community", "catalog": {"ofd": "amolen/PETG/petg/basic_red", "openprinttag": "amolen-petg-basic-red"}},
+  {"name": "Basic White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "amolen/PETG/petg/basic_white", "openprinttag": "amolen-petg-basic-white"}},
+  {"name": "Transparent", "hex": "#9a9ba0", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PETG/petg/transparent", "openprinttag": "amolen-petg-transparent"}},
+  {"name": "Transparent Green", "hex": "#11784f", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PETG/petg/transparent_green", "openprinttag": "amolen-petg-transparent-green"}},
+  {"name": "Transparent Multicolor Rainbow", "hex": "#0095ff", "hex_source": "community", "hexes": ["#0095ff", "#00cc00", "#ff8400", "#fffb00", "#ed2602"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PETG/petg/transparent_multicolor_rainbow", "openprinttag": "amolen-petg-transparent-multicolor-rainbow"}},
+  {"name": "Transparent Orange", "hex": "#ff8400", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PETG/petg/transparent_orange", "openprinttag": "amolen-petg-transparent-orange"}},
+  {"name": "Transparent Pink", "hex": "#f2a3b7", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PETG/petg/transparent_pink", "openprinttag": "amolen-petg-transparent-pink"}},
+  {"name": "Transparent Sky Blue", "hex": "#99b2de", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "amolen/PETG/petg/transparent_sky_blue", "openprinttag": "amolen-petg-transparent-sky-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-petg-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-petg-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-petg-basic-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-petg-basic-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

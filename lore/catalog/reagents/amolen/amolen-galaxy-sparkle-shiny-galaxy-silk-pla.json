@@ -1,0 +1,25 @@
+{
+ "id": "amolen-galaxy-sparkle-shiny-galaxy-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Galaxy Sparkle Shiny Galaxy Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Blue", "hex": "#0095ff", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/blue"}},
+  {"name": "Blue Purple Fuchsia", "hex": "#09048e", "hex_source": "community", "hexes": ["#09048e", "#6802bc", "#7f068c"], "traits": ["glitter", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/blue_purple_fuchsia"}},
+  {"name": "Fuchsia", "hex": "#7f068c", "hex_source": "community", "hexes": ["#7f068c", "#cc00e3"], "traits": ["glitter", "multicolor", "silk"], "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/fuchsia"}},
+  {"name": "Green", "hex": "#11784f", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/green"}},
+  {"name": "Red Yellow Green Blue Purple", "hex": "#11784f", "hex_source": "community", "hexes": ["#11784f", "#ff8400", "#8b3a3a", "#0095ff"], "traits": ["glitter", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/red_yellow_green_blue_purple"}},
+  {"name": "Shiny Polarized Multicolor", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#6802bc", "#7f068c", "#02a76b"], "traits": ["glitter", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/shiny_polarized_multicolor"}},
+  {"name": "Shiny Polarized Purple Blue", "hex": "#09048e", "hex_source": "community", "hexes": ["#09048e", "#453a72"], "traits": ["glitter", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/shiny_polarized_purple_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/pla_silk_galaxy_sparkle_shiny", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/pla_silk_galaxy_sparkle_shiny", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

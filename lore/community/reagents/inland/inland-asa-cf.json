@@ -1,0 +1,71 @@
+{
+  "id": "inland-asa-cf",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "ASA Carbon Fiber",
+  "family": "ASA",
+  "diameter": 1.75,
+  "traits": [
+    "cf",
+    "uv_resistant",
+    "weather_resistant"
+  ],
+  "abrasive": true,
+  "notes": "Abrasive: use a hardened nozzle. 0.5 kg spools.",
+  "colors": [
+    {
+      "name": "Dark Grey",
+      "hex": "#4a4d52",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996790982",
+          "spool_diameter_mm": 200,
+          "spool_width_mm": 66,
+          "spool_hub_mm": 55
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "965137",
+          "item": "705078",
+          "part": "MCPMASACF08DKGR",
+          "price": {
+            "now": 17.99,
+            "regular": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland ASA Carbon Fiber Dark Grey, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/705078",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280
+  },
+  "bed_temp": {
+    "range": [
+      90,
+      100
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "greengate3d-abs",
+ "schema": 1,
+ "brand": "GreenGate3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black Virgin", "hex": "#26272b", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-black-abs-virgin"}},
+  {"name": "Natural Virgin", "hex": "#e8ebce", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-natural-abs-virgin"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-black-abs-virgin.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-black-abs-virgin.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-natural-abs-virgin.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-natural-abs-virgin.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

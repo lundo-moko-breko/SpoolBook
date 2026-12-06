@@ -1,0 +1,23 @@
+{
+ "id": "rosa3d-filaments-matte-petg-cf",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Matte PETG CF",
+ "family": "PETG",
+ "traits": ["matte", "cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.28,
+ "drying": {"temp": 60, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "PET-G + 10CF", "hex": "#292b2b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "5907753130624", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132062", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753130051", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/matte_cf_petg/pet_g_10cf", "openprinttag": "rosa3d-filaments-pet-g-10cf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PETG/matte_cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PETG/matte_cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-10cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-10cf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-plus-10cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-plus-10cf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

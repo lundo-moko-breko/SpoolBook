@@ -1,0 +1,16 @@
+{
+ "id": "matter3d-inc-tpu",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Conductive (CNT-Enhanced) – ESD-Safe", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-conductive-tpu-cnt-enhanced-esd-safe"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-conductive-tpu-cnt-enhanced-esd-safe.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-conductive-tpu-cnt-enhanced-esd-safe.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

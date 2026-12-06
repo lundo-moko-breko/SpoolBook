@@ -1,0 +1,28 @@
+{
+ "id": "recycling-fabrik-pla-shimmering",
+ "schema": 1,
+ "brand": "Recycling Fabrik",
+ "name": "PLA Shimmering",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 245, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Candle", "hex": "#8a2d40", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "654170819537", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "654170819315", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-shimmering-candle"}},
+  {"name": "Crown", "hex": "#9a8524", "hex_source": "community", "catalog": {"openprinttag": "recyclingfabrik-shimmering-crown"}},
+  {"name": "fir tree", "hex": "#4c645b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "654170819544", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "654170819322", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-shimmering-fir-tree"}},
+  {"name": "Night", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "654170819551", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "654170819339", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-shimmering-night"}},
+  {"name": "Pearl", "hex": "#1e606c", "hex_source": "community", "catalog": {"openprinttag": "recyclingfabrik-shimmering-pearl"}},
+  {"name": "Plum", "hex": "#a38496", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "recyclingfabrik-shimmering-plum"}},
+  {"name": "Statue", "hex": "#613b3a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390368917542", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5390886788549", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-shimmering-statue"}},
+  {"name": "Sword", "hex": "#6a6c6e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "654170819971", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "654170819964", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-shimmering-sword"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-shimmering-candle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-shimmering-candle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-shimmering-crown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-shimmering-crown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-shimmering-fir-tree.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-shimmering-fir-tree.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

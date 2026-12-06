@@ -1,0 +1,36 @@
+{
+ "id": "ambrosia-pla-galactic",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PLA Galactic",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Armored Turtle Green", "hex": "#0e945b", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/armored_turtle_green"}},
+  {"name": "Galactic Glow Blue", "hex": "#09d6eb", "hex_source": "community", "traits": ["glitter", "glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_glow_blue"}},
+  {"name": "Galactic Glow Green", "hex": "#00ed60", "hex_source": "community", "traits": ["glitter", "glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_glow_green"}},
+  {"name": "Galactic Grape", "hex": "#a82a82", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_grape"}},
+  {"name": "Galactic Green", "hex": "#0af53d", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_green"}},
+  {"name": "Galactic Grey", "hex": "#79797b", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_grey"}},
+  {"name": "Galactic Hot Pink", "hex": "#fa008a", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_hot_pink"}},
+  {"name": "Galactic Midnight Meteorite", "hex": "#40298e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_midnight_meteorite"}},
+  {"name": "Galactic Pink", "hex": "#ff54ae", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_pink"}},
+  {"name": "Galactic Planetary Blue", "hex": "#23ade9", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_planetary_blue"}},
+  {"name": "Galactic Quadra Teal", "hex": "#009ca6", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_quadra_teal"}},
+  {"name": "Galactic Super Blue", "hex": "#2055e0", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_super_blue"}},
+  {"name": "Galactic Velvet Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_velvet_black"}},
+  {"name": "Galactic Voron Red", "hex": "#bc2421", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_voron_red"}},
+  {"name": "Galactic Yellow", "hex": "#d2dc22", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/galactic_yellow"}},
+  {"name": "Holiday Green", "hex": "#c8d639", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/holiday_green"}},
+  {"name": "Holiday Red", "hex": "#ef2d1d", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/holiday_red"}},
+  {"name": "Santa's Robe", "hex": "#fc3629", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/santa_s_robe"}},
+  {"name": "Supernova Black", "hex": "#2a292e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd"}], "catalog": {"ofd": "ambrosia/PLA/galactic/supernova_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/galactic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/galactic", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

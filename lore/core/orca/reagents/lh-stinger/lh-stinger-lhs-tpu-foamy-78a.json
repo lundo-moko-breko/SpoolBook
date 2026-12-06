@@ -1,0 +1,51 @@
+{
+  "id": "lh-stinger-lhs-tpu-foamy-78a",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS TPU Foamy 78A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "78a"
+  ],
+  "diameter": 1.75,
+  "density": 1.02,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 265,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 25,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 0.85,
+  "fan": {
+    "min": 60,
+    "max": 60,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS TPU Foamy 78A",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFngcE81",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

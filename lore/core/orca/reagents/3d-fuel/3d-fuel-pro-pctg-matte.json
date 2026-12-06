@@ -1,0 +1,48 @@
+{
+  "id": "3d-fuel-pro-pctg-matte",
+  "schema": 1,
+  "brand": "3D-Fuel",
+  "name": "Pro PCTG Matte",
+  "family": "PCTG",
+  "material": "PCTG",
+  "traits": [
+    "matte",
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "engineering": 60,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 0,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "3D-Fuel Pro PCTG Matte @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJBZl1d"
+    }
+  ]
+}

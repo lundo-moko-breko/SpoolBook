@@ -1,0 +1,26 @@
+{
+ "id": "numakers-pla-cf",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.28,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "numakers/PLA/pla_cf/black", "openprinttag": "numakers-pla-cf-black"}},
+  {"name": "Denim Blue", "hex": "#5e84a4", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "numakers-pla-cf-denim-blue"}},
+  {"name": "Lemongrass Green", "hex": "#66875e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "numakers-pla-cf-lemongrass-green"}},
+  {"name": "Wine Red", "hex": "#80464f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "numakers-pla-cf-wine-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-cf-denim-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-cf-denim-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-cf-lemongrass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-cf-lemongrass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

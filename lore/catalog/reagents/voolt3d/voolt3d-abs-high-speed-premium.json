@@ -1,0 +1,39 @@
+{
+ "id": "voolt3d-abs-high-speed-premium",
+ "schema": 1,
+ "brand": "Voolt3D",
+ "name": "ABS High Speed Premium",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ABS Alumínio Metalizado", "hex": "#c3ccd5", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "voolt3d-abs-aluminio-metalizado-high-speed-premium"}},
+  {"name": "ABS Amarelo", "hex": "#f4ee2a", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-amarelo-high-speed-premium"}},
+  {"name": "ABS Azul", "hex": "#0022ff", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-azul-high-speed-premium"}},
+  {"name": "ABS Bege Caucasiano", "hex": "#cca897", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-bege-caucasiano-high-speed-premium"}},
+  {"name": "ABS Branco Dental", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-branco-dental-high-speed-premium"}},
+  {"name": "ABS Cinza Claro", "hex": "#8b98ac", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-cinza-claro-high-speed-premium"}},
+  {"name": "ABS Cinza Grafite", "hex": "#787882", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-cinza-grafite-high-speed-premium"}},
+  {"name": "ABS Cobre Metalizado", "hex": "#904029", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "voolt3d-abs-cobre-metalizado-high-speed-premium"}},
+  {"name": "ABS Laranja", "hex": "#ff7800", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-laranja-high-speed-premium"}},
+  {"name": "ABS Marmorizado", "hex": "#d9dfe5", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "voolt3d-abs-marmorizado-high-speed-premium"}},
+  {"name": "ABS Marrom Caramelo", "hex": "#b76e34", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-marrom-caramelo-high-speed-premium"}},
+  {"name": "ABS Marrom", "hex": "#6d3f2b", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-marrom-high-speed-premium"}},
+  {"name": "ABS Natural", "hex": "#f3f3f1", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-natural-high-speed-premium"}},
+  {"name": "ABS Preto", "hex": "#27292b", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-preto-high-speed-premium"}},
+  {"name": "ABS Rosa", "hex": "#ff67f5", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-rosa-high-speed-premium"}},
+  {"name": "ABS Verde", "hex": "#02a76b", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-verde-high-speed-premium"}},
+  {"name": "ABS Verde Neon", "hex": "#9bff2e", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-verde-neon-high-speed-premium"}},
+  {"name": "ABS Vermelho", "hex": "#d60212", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-vermelho-high-speed-premium"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

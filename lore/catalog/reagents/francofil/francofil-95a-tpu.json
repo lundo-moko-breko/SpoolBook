@@ -1,0 +1,28 @@
+{
+ "id": "francofil-95a-tpu",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "95A TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/95a_tpu/black", "openprinttag": "francofil-tpu-95a-black"}},
+  {"name": "Blue", "hex": "#183681", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/95a_tpu/blue", "openprinttag": "francofil-tpu-95a-blue"}},
+  {"name": "Grey", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/95a_tpu/grey", "openprinttag": "francofil-tpu-95a-grey"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/95a_tpu/red", "openprinttag": "francofil-tpu-95a-red"}},
+  {"name": "Virgin", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "francofil/TPU/95a_tpu/virgin", "openprinttag": "francofil-tpu-95a-virgin"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "francofil/TPU/95a_tpu/white", "openprinttag": "francofil-tpu-95a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/TPU/95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/TPU/95a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpu-95a-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpu-95a-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Francofil data sheet", "url": "https://francofil.fr/wp-content/uploads/2025/10/Fiche-technique-TPU-95A.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

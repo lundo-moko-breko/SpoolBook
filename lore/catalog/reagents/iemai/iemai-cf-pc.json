@@ -1,0 +1,21 @@
+{
+ "id": "iemai-cf-pc",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "CF-PC",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.38,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Matte Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "iemai/PC/cf_pc/matte_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PC/cf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PC/cf_pc", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

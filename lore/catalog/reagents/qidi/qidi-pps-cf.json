@@ -1,0 +1,15 @@
+{
+ "id": "qidi-pps-cf",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PPS-CF",
+ "family": "PPS",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PPS/cf/black", "spoolmandb": "qiditech_pps-cf_black_750_175_p", "openprinttag": "qidi-pps-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PPS/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PPS/cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pps-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pps-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "3dxtech-fibrex-nylon-pa6-plus-gf30",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "FIBREX™ Nylon PA6+GF30",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-black"}},
+  {"name": "Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-dark-grey"}},
+  {"name": "Flat Dark Earth", "hex": "#b38f6e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-flat-dark-earth"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-metallic-silver"}},
+  {"name": "Tactical Tan", "hex": "#e6d1bd", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-tactical-tan"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-nylon-pa6gf30-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-flat-dark-earth.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-nylon-pa6gf30-flat-dark-earth.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

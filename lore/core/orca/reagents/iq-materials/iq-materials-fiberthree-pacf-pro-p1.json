@@ -1,0 +1,51 @@
+{
+  "id": "iq-materials-fiberthree-pacf-pro-p1",
+  "schema": 1,
+  "brand": "iQ Materials",
+  "name": "Fiberthree PACF Pro P1",
+  "family": "PACF",
+  "material": "PACF Pro",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 270,
+    "recommended": 265,
+    "first_layer": 265
+  },
+  "bed_temp": {
+    "textured_pei": 105,
+    "smooth_pei": 75,
+    "cool_plate": 105,
+    "engineering": 105,
+    "supertack": 35
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1.089,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "iQ",
+      "preset": "Fiberthree PACF Pro P1 @iQ TiQ2 0.4 Nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFjUGUIK",
+      "tuned_for": [
+        "TiQ2"
+      ]
+    }
+  ]
+}

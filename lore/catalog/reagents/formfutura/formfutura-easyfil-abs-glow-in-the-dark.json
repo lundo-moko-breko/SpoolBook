@@ -1,0 +1,24 @@
+{
+ "id": "formfutura-easyfil-abs-glow-in-the-dark",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "EasyFil ABS - Glow in the Dark",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.03,
+ "drying": {"temp": 40, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "EasyFil ABS - Glow in the Dark", "hex": "#a8c9a6", "hex_source": "community", "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8718924471326", "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8719956556906", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574294736", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8719956556937", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574294729", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8719956556944", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8718924471333", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8719956556951", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8719956556913", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8719956556920", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ABS/glow_abs/easyfil_glow_in_the_dark_green", "openprinttag": "formfutura-easyfil-abs-glow-in-the-dark-green"}, "hexes": ["#06b100", "#dfdfd3"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-easyfil-abs-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-easyfil-abs-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256509?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256510?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

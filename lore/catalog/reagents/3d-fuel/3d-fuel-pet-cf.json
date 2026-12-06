@@ -1,0 +1,14 @@
+{
+ "id": "3d-fuel-pet-cf",
+ "schema": 1,
+ "brand": "3D-Fuel",
+ "name": "PET CF",
+ "family": "PET",
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897699425", "source": "openprinttag"}], "catalog": {"openprinttag": "3d-fuel-pet-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pet-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pet-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

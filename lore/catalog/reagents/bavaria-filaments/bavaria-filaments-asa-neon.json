@@ -1,0 +1,20 @@
+{
+ "id": "bavaria-filaments-asa-neon",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "ASA Neon",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 115]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Grün", "hex": "#00b72c", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_neon/gruen"}},
+  {"name": "Rot", "hex": "#ff4d00", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_neon/rot"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/ASA/asa_neon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/ASA/asa_neon", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

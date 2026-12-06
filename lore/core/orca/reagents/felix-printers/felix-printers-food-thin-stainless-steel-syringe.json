@@ -1,0 +1,41 @@
+{
+  "id": "felix-printers-food-thin-stainless-steel-syringe",
+  "schema": 1,
+  "brand": "FELIX Printers",
+  "name": "Food Thin Stainless Steel Syringe",
+  "family": "PVB",
+  "material": "PVB",
+  "diameter": 25.4,
+  "density": 1.24,
+  "nozzle_temp": {},
+  "max_volumetric_speed": 10.8,
+  "flow_ratio": 1.1,
+  "fan": {
+    "min": 0,
+    "max": 0,
+    "overhang": 0
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FELIX Printers",
+      "preset": "Food Thin Stainless Steel Syringe @0.50mm",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF40XIE8",
+      "tuned_for": [
+        "FELIX Food Double",
+        "FELIX Food Single",
+        "FELIX Food Switch"
+      ]
+    }
+  ]
+}

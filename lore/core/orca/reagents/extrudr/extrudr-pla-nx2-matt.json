@@ -1,0 +1,55 @@
+{
+  "id": "extrudr-pla-nx2-matt",
+  "schema": 1,
+  "brand": "Extrudr",
+  "name": "PLA NX2 Matt",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 2.85,
+  "density": 1.3,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 30,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Extrudr PLA NX2 Matt",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF1PznHI",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

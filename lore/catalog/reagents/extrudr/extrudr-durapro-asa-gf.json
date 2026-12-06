@@ -1,0 +1,38 @@
+{
+ "id": "extrudr-durapro-asa-gf",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "DuraPro ASA GF",
+ "family": "ASA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.18,
+ "max_volumetric_speed": 12,
+ "fan": {"min": 0, "max": 30},
+ "needs_enclosure": true,
+ "drying": {"temp": 65},
+ "abrasive": true,
+ "colors": [
+  {"name": "Anthracite", "hex": "#383e42", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241202867", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/anthracite", "openprinttag": "extrudr-durapro-asa-gf-anthracite-ral-7016"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241202850", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/black", "openprinttag": "extrudr-durapro-asa-gf-black-ral-9017"}},
+  {"name": "Blue", "hex": "#4b4ea2", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241202881", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/blue", "openprinttag": "extrudr-durapro-asa-gf-blue-ral-5003"}},
+  {"name": "Dark Silver", "hex": "#c4c5c7", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241202874", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/dark_silver", "openprinttag": "extrudr-durapro-asa-gf-dark-silver-ral-7047"}},
+  {"name": "Nature", "hex": "#e3d9c6", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241202980", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/nature", "spoolmandb": "extrudr_asa-gf_durapro-nature_750_175_p", "openprinttag": "extrudr-durapro-asa-gf-nature-ral-1013"}},
+  {"name": "Neon Green", "hex": "#98fa42", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241222919", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/neon_green", "openprinttag": "extrudr-durapro-asa-gf-neon-green-ral-6038"}},
+  {"name": "Neon Orange", "hex": "#ff871a", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241222926", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/neon_orange", "openprinttag": "extrudr-durapro-asa-gf-neon-orange-ral-2005"}},
+  {"name": "Neon Yellow", "hex": "#f1f02d", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241222902", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/neon_yellow", "openprinttag": "extrudr-durapro-asa-gf-neon-yellow-ral-1026"}},
+  {"name": "Red", "hex": "#b9333b", "hex_source": "community", "traits": ["abrasive", "gf", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241222896", "source": "ofd"}], "catalog": {"ofd": "extrudr/ASA/durapro_asa_gf/red", "openprinttag": "extrudr-durapro-asa-gf-red-ral-3001"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/ASA/durapro_asa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/ASA/durapro_asa_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · DuraPro - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-gf-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-gf-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-gf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-gf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-gf-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-gf-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/durapro-asa-gf-TDS-en.pdf"},
+  {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-de/durapro-asa-gf-MSDS-de.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

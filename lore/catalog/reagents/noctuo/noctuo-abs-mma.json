@@ -1,0 +1,23 @@
+{
+ "id": "noctuo-abs-mma",
+ "schema": 1,
+ "brand": "Noctuo",
+ "name": "ABS-MMA",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-abs-mma-black"}},
+  {"name": "Iron Grey", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "noctuo-abs-mma-iron-grey"}},
+  {"name": "Natural", "hex": "#edefe1", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-abs-mma-natural"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "noctuo-abs-mma-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-abs-mma-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-abs-mma-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-abs-mma-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-abs-mma-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-abs-mma-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-abs-mma-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

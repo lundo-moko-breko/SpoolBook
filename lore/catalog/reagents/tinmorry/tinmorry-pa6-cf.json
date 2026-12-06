@@ -1,0 +1,24 @@
+{
+ "id": "tinmorry-pa6-cf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PA6 CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 290, "recommended": 285},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Nylon Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PA6/cf_pa6/nylon_black", "spoolmandb": "tinmorry_pa6-cf_nylonblack_1000_175_n", "openprinttag": "tinmorry-pa6-cf-carbon-fiber-nylon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-pa6-cf-carbon-fiber-nylon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-pa6-cf-carbon-fiber-nylon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

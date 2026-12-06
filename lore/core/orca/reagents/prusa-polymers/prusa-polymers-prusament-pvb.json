@@ -1,0 +1,57 @@
+{
+  "id": "prusa-polymers-prusament-pvb",
+  "schema": 1,
+  "brand": "Prusa Polymers",
+  "name": "Prusament PVB",
+  "family": "PVB",
+  "material": "PVB",
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 250,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "smooth_pei": 75,
+    "cool_plate": 35
+  },
+  "chamber_temp": 20,
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 85,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Prusament PVB @CORE One",
+      "variants": 13,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFh7mvPO",
+      "tuned_for": [
+        "Prusa CORE One",
+        "Prusa CORE One HF",
+        "Prusa CORE One MMU3",
+        "Prusa MK3S",
+        "Prusa MK4",
+        "Prusa MK4S",
+        "Prusa MK4S HF",
+        "Prusa XL",
+        "Prusa XL 5T"
+      ]
+    }
+  ]
+}

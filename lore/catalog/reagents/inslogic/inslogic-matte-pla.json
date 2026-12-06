@@ -1,0 +1,22 @@
+{
+ "id": "inslogic-matte-pla",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "density": 1.3,
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/black", "spoolmandb": "inslogic_pla_matteblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Blue", "hex": "#0032a0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/blue", "spoolmandb": "inslogic_pla_matteblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Green", "hex": "#00aa13", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/green", "spoolmandb": "inslogic_pla_mattegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Grey", "hex": "#a7a8a9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/grey", "spoolmandb": "inslogic_pla_mattegrey_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#cd001a", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/red", "spoolmandb": "inslogic_pla_mattered_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/white", "spoolmandb": "inslogic_pla_mattewhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#f8e600", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "inslogic/PLA/matte_pla/yellow", "spoolmandb": "inslogic_pla_matteyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inslogic.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inslogic.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_Matte_PLA_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

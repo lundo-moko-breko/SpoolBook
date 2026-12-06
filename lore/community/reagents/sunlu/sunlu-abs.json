@@ -1,0 +1,117 @@
+{
+  "id": "sunlu-abs",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "ABS",
+  "family": "ABS",
+  "diameter": 1.75,
+  "density": 1.02,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": 265
+  },
+  "bed_temp": {
+    "default": 90,
+    "range": [
+      80,
+      100
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        250,
+        260
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        260,
+        280
+      ],
+      "speed": [
+        100,
+        300
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 50.0
+  },
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Beige"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Magenta"
+    },
+    {
+      "name": "Lavender Purple"
+    },
+    {
+      "name": "Klein Blue"
+    },
+    {
+      "name": "Cyan"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Vivid Yellow"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Oak"
+    },
+    {
+      "name": "Coffee Brown"
+    },
+    {
+      "name": "Silver"
+    },
+    {
+      "name": "Golden"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 250-260 °C at 50-100 mm/s, 260-280 °C at 100-300 mm/s. Page conflicts on the top speed tier (100-300 in the table, 100-200 in the feature list). Maker recommends an enclosed printer.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/over-6kg-bundle-sale-abs-filament-1kg-roll",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

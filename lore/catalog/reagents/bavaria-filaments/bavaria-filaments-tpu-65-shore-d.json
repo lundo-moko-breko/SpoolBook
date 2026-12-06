@@ -1,0 +1,18 @@
+{
+ "id": "bavaria-filaments-tpu-65-shore-d",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "TPU 65 Shore D",
+ "family": "TPU",
+ "traits": ["65d"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "density": 1.2,
+ "colors": [
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/TPU/tpu_65_shore_d/schwarz"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/TPU/tpu_65_shore_d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/TPU/tpu_65_shore_d", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

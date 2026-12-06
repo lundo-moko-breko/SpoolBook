@@ -1,0 +1,23 @@
+{
+ "id": "qidi-pps-gf20",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PPS-GF20",
+ "family": "PPS",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 300, "max": 350, "recommended": 325},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.36,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Gray", "hex": "#75787b", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PPS/gf20/gray", "spoolmandb": "qiditech_pps-gf20_gray_750_175_n", "openprinttag": "qidi-pps-gf20-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PPS/gf20", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PPS/gf20", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pps-gf20-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pps-gf20-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

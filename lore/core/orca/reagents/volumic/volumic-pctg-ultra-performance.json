@@ -1,0 +1,50 @@
+{
+  "id": "volumic-pctg-ultra-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PCTG Ultra (Performance)",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 36,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 60,
+    "max": 90,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PCTG Ultra (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFTdauIq",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

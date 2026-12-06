@@ -1,0 +1,22 @@
+{
+ "id": "siraya-tech-roamr-tpu-air-hr-85a",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Roamr TPU Air HR 85A",
+ "family": "TPU",
+ "traits": ["85a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 40, "range": [35, 50]},
+ "density": 1.05,
+ "drying": {"temp": 80, "hours": 6.0},
+ "colors": [
+  {"name": "Noir", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "siraya_tech/TPU/roamr_tpu_air_hr_85a/black", "openprinttag": "siraya-tech-roamr-tpu-air-hr-85a-noir"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/TPU/roamr_tpu_air_hr_85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/TPU/roamr_tpu_air_hr_85a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-85a-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-85a-noir.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/roamr-tpu-air-hr-85a-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

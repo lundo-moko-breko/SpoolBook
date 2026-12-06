@@ -1,0 +1,24 @@
+{
+ "id": "purefil-abs-jet-black-ral-9005",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "ABS Jet Black RAL 9005",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 260, "recommended": 235},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.05,
+ "drying": {"temp": 80},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ABS-R", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196078", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-abs-r-jet-black-ral-9005"}},
+  {"name": "MABS", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192209", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-mabs-jet-black-ral-9005"}},
+  {"name": "PC-ABS", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187191851", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pc-abs-jet-black-ral-9005"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-abs-r-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-abs-r-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-mabs-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-mabs-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pc-abs-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pc-abs-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

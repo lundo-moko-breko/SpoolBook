@@ -1,0 +1,27 @@
+{
+ "id": "winkle-matte-pla",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Cobalt Blue", "hex": "#0066d9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "winkle/PLA/matte_pla/cobalt_blue", "spoolmandb": "winkle_pla_mattecobaltblue_1000_175_n", "openprinttag": "winkle-pla-matte-cobalt-blue"}},
+  {"name": "Cream White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "winkle/PLA/matte_pla/cream_white", "spoolmandb": "winkle_pla_mattecreamwhite_1000_175_n", "openprinttag": "winkle-pla-matte-cream-white"}},
+  {"name": "Graphite Black", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "winkle/PLA/matte_pla/graphite_black", "spoolmandb": "winkle_pla_mattegraphiteblack_1000_175_n", "openprinttag": "winkle-pla-matte-graphite-black"}},
+  {"name": "Raspberry Red", "hex": "#b7293e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "winkle/PLA/matte_pla/raspberry_red", "spoolmandb": "winkle_pla_matteraspberryred_1000_175_n", "openprinttag": "winkle-pla-matte-raspberry-red"}},
+  {"name": "Smoke Gray", "hex": "#a2aaad", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "winkle/PLA/matte_pla/smoke_gray", "spoolmandb": "winkle_pla_mattesmokegray_1000_175_n", "openprinttag": "winkle-pla-matte-smoke-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-matte-cobalt-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-matte-cobalt-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-matte-cream-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-matte-cream-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-matte-graphite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-matte-graphite-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

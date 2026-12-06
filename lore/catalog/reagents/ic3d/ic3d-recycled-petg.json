@@ -1,0 +1,26 @@
+{
+ "id": "ic3d-recycled-petg",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "Recycled PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-recycled-petg-black"}},
+  {"name": "Natural (Clear", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-natural-clear"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-recycled-petg-red"}},
+  {"name": "Translucent Blue Razz", "hex": "#40719a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-translucent-blue-razz"}},
+  {"name": "Translucent Cherry", "hex": "#c00000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-translucent-cherry"}},
+  {"name": "Translucent Grape", "hex": "#663d7e", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-translucent-grape"}},
+  {"name": "Translucent Honey", "hex": "#ff9a14", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-translucent-honey"}},
+  {"name": "Translucent Watermelon", "hex": "#e24749", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ic3d-recycled-petg-translucent-watermelon"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "ic3d-recycled-petg-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-recycled-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-recycled-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-recycled-petg-natural-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-recycled-petg-natural-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-recycled-petg-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-recycled-petg-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

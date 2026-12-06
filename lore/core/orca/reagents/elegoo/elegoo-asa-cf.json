@@ -1,0 +1,50 @@
+{
+  "id": "elegoo-asa-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "ASA-CF",
+  "family": "ASA",
+  "material": "ASA",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.1,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 80
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo ASA-CF @System",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFryjl35",
+      "tuned_for": [
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon 2"
+      ]
+    }
+  ]
+}

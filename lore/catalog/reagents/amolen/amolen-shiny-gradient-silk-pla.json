@@ -1,0 +1,34 @@
+{
+ "id": "amolen-shiny-gradient-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Shiny Gradient Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.28,
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Azure Blue", "hex": "#a5eeee", "hex_source": "community", "hexes": ["#a5eeee", "#4921c1"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/azure_blue", "openprinttag": "amolen-pla-silk-shiny-gradient-azure-blue"}},
+  {"name": "Black & Shiny Blue", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#485cc7"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_blue", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-blue"}},
+  {"name": "Black & Shiny Fuchsia", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d200a5"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_fuchsia", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-fuchsia"}},
+  {"name": "Black & Shiny Green", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#217165"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_green", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-green"}},
+  {"name": "Black & Shiny Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#9d00b1"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_purple", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-purple"}},
+  {"name": "Black & Shiny Red", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#ad0028"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_red", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-red"}},
+  {"name": "Black & Shiny Red Gold", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#98282f", "#ddb95d"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/black_shiny_red_gold", "openprinttag": "amolen-pla-silk-shiny-gradient-black-shiny-red-gold"}},
+  {"name": "Blue Green Purple", "hex": "#00a594", "hex_source": "community", "hexes": ["#00a594", "#6802bc", "#0378d0"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/blue_green_purple", "openprinttag": "amolen-pla-silk-shiny-gradient-blue-green-purple"}},
+  {"name": "Blue Purple & Shiny Red", "hex": "#b7293e", "hex_source": "community", "hexes": ["#b7293e", "#1b41a2", "#581d80"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/blue_purple_shiny_red", "openprinttag": "amolen-pla-silk-shiny-gradient-blue-purple-shiny-red"}},
+  {"name": "Gold & Shiny Purple", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#804996"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/gold_shiny_purple", "openprinttag": "amolen-pla-silk-shiny-gradient-gold-shiny-purple"}},
+  {"name": "Gold & Shiny Red", "hex": "#c00000", "hex_source": "community", "hexes": ["#c00000", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/gold_shiny_red", "openprinttag": "amolen-pla-silk-shiny-gradient-gold-shiny-red"}},
+  {"name": "Silver & Shiny Blue", "hex": "#aeb8c1", "hex_source": "community", "hexes": ["#aeb8c1", "#2c3294"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/shiny_gradient_silk_pla/silver_shiny_blue", "openprinttag": "amolen-pla-silk-shiny-gradient-silver-shiny-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/shiny_gradient_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/shiny_gradient_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-shiny-gradient-azure-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-shiny-gradient-azure-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-shiny-gradient-black-shiny-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-shiny-gradient-black-shiny-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-shiny-gradient-black-shiny-fuchsia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-shiny-gradient-black-shiny-fuchsia.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,47 @@
+{
+  "id": "anycubic-pa",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PA",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.08,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "supertack": 35
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PA @Anycubic Kobra S1 Max 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFzS7zt4",
+      "tuned_for": [
+        "Anycubic Kobra S1 Max"
+      ]
+    }
+  ]
+}

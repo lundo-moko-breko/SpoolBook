@@ -1,0 +1,37 @@
+{
+ "id": "numakers-petg-hs",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PETG HS",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Atomic Pink", "hex": "#d6a2a1", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-atomic-pink"}},
+  {"name": "Forest Green", "hex": "#00773a", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-forest-green"}},
+  {"name": "Grass Green", "hex": "#41a840", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-grass-green"}},
+  {"name": "Lemon Yellow", "hex": "#ffb031", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-lemon-yellow"}},
+  {"name": "Light Blue", "hex": "#0065bd", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-light-blue"}},
+  {"name": "Light Gray", "hex": "#a3a3a0", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-light-gray"}},
+  {"name": "Mauve Purple", "hex": "#995b98", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-mauve-purple"}},
+  {"name": "Midnight Gray", "hex": "#24292a", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-midnight-gray"}},
+  {"name": "Nuclear Red", "hex": "#d02f37", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-nuclear-red"}},
+  {"name": "Outrageous Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-outrageous-orange"}},
+  {"name": "Pitch Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-pitch-black"}},
+  {"name": "Pure White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-pure-white"}},
+  {"name": "Royal Blue", "hex": "#274da0", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-royal-blue"}},
+  {"name": "Simply Silver", "hex": "#848484", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-simply-silver"}},
+  {"name": "Thanos Purple", "hex": "#5b3a86", "hex_source": "community", "catalog": {"openprinttag": "numakers-petg-hs-thanos-purple"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-hs-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/petg_hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/petg_hs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-hs-atomic-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-hs-atomic-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-hs-forest-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-hs-forest-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-hs-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-hs-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

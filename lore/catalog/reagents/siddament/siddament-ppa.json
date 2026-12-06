@@ -1,0 +1,17 @@
+{
+ "id": "siddament-ppa",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PPA",
+ "family": "PPA",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PPA-CF (Nylon", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-ppa-cf-nylon"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-ppa-cf-nylon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-ppa-cf-nylon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

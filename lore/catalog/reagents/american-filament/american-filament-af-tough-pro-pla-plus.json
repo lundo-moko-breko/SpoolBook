@@ -1,0 +1,24 @@
+{
+ "id": "american-filament-af-tough-pro-pla-plus",
+ "schema": 1,
+ "brand": "American Filament",
+ "name": "AF Tough Pro PLA+",
+ "family": "PLA",
+ "traits": ["plus", "tough"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Army Green", "hex": "#515234", "hex_source": "community", "catalog": {"openprinttag": "american-filament-army-green-af-tough-pro-pla"}},
+  {"name": "Coyote Brown", "hex": "#c0894d", "hex_source": "community", "catalog": {"openprinttag": "american-filament-coyote-brown-af-tough-pro-pla"}},
+  {"name": "Gunmetal Gray", "hex": "#5c5b59", "hex_source": "community", "catalog": {"openprinttag": "american-filament-gunmetal-gray-af-tough-pro-pla"}},
+  {"name": "Ice White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "american-filament-ice-white-af-tough-pro-pla"}},
+  {"name": "Neon Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "american-filament-neon-orange-af-tough-pro-pla"}},
+  {"name": "Onyx Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "american-filament-onyx-black-af-tough-pro-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-army-green-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-army-green-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-coyote-brown-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-coyote-brown-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-gunmetal-gray-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-gunmetal-gray-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

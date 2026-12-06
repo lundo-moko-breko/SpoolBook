@@ -1,0 +1,22 @@
+{
+ "id": "qidi-tpu95a-hf",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "TPU95A-HF",
+ "family": "TPU",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "density": 1.15,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "qidi-tpu95a-hf-black"}},
+  {"name": "Transparent", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "qidi-tpu95a-hf-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "qidi-tpu95a-hf-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tpu95a-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tpu95a-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tpu95a-hf-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tpu95a-hf-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tpu95a-hf-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tpu95a-hf-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

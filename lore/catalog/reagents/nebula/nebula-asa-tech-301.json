@@ -1,0 +1,28 @@
+{
+ "id": "nebula-asa-tech-301",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "ASA Tech 301",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#0a0a0a", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/black"}},
+  {"name": "Blue", "hex": "#0d56d6", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/blue"}},
+  {"name": "Gray", "hex": "#a0a0a0", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/gray"}},
+  {"name": "Green", "hex": "#00c409", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/green"}},
+  {"name": "Natural", "hex": "#ededde", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/natural"}},
+  {"name": "Red", "hex": "#dd3333", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/red"}},
+  {"name": "White", "hex": "#f5f6f0", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/white"}},
+  {"name": "Yellow", "hex": "#fee801", "hex_source": "community", "catalog": {"ofd": "nebula/ASA/asa_tech_301/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/ASA/asa_tech_301", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/ASA/asa_tech_301", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-ASA-301.pdf"},
+  {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-ASA-301-Nebula.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

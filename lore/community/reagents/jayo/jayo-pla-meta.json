@@ -1,0 +1,41 @@
+{
+  "id": "jayo-pla-meta",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PLA Meta",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "variant_of": "jayo-pla",
+  "colors": [
+    {
+      "name": "White"
+    },
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Gray"
+    },
+    {
+      "name": "Fuchsia"
+    }
+  ],
+  "notes": "JAYO says up to 250 mm/s. No temperatures on the page, so it follows JAYO PLA. 15 colors; only some are named here.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/eu-onlyjayo-1-1kg-pla-meta-3d-printer-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

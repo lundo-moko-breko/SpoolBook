@@ -1,0 +1,29 @@
+{
+ "id": "raise3d-abs-rfid",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "ABS - RFID",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Hyper Core ABS CF15 Black", "hex": "#3e4342", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-hyper-core-abs-cf15-black-rfid"}},
+  {"name": "Hyper Speed ABS Black-V2", "hex": "#2f3234", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-black-v2-rfid"}},
+  {"name": "Hyper Speed ABS Grey", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-grey-rfid"}},
+  {"name": "Hyper Speed ABS Grey-V2", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-grey-v2-rfid"}},
+  {"name": "Hyper Speed ABS Natural-V1", "hex": "#f1f0ea", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-natural-v1-rfid"}},
+  {"name": "Hyper Speed ABS Natural-V2", "hex": "#f1f0ea", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-natural-v2-rfid"}},
+  {"name": "Hyper Speed", "hex": "#2f3234", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-abs-rfid"}},
+  {"name": "Premium ABS Black", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-abs-black-rfid"}},
+  {"name": "Premium ABS Grey", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-abs-grey-rfid"}},
+  {"name": "Premium ABS White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-abs-white-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-core-abs-cf15-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-core-abs-cf15-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-abs-black-v2-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-abs-black-v2-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-abs-grey-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-abs-grey-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

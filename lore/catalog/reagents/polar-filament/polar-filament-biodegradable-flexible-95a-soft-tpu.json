@@ -1,0 +1,22 @@
+{
+ "id": "polar-filament-biodegradable-flexible-95a-soft-tpu",
+ "schema": 1,
+ "brand": "Polar Filament",
+ "name": "Biodegradable Flexible 95A Soft TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/biodegradable_flexible_95a_soft_tpu/black", "openprinttag": "polar-filament-biodegradable-flexible-tpu-95a-soft-black"}},
+  {"name": "Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "polar_filament/TPU/biodegradable_flexible_95a_soft_tpu/natural", "openprinttag": "polar-filament-biodegradable-flexible-tpu-95a-soft-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/TPU/biodegradable_flexible_95a_soft_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/TPU/biodegradable_flexible_95a_soft_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-flexible-tpu-95a-soft-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-flexible-tpu-95a-soft-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-flexible-tpu-95a-soft-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-flexible-tpu-95a-soft-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

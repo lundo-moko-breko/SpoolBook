@@ -1,0 +1,21 @@
+{
+ "id": "spectrum-pla-aquaprint",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA AquaPrint",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "density": 0.9,
+ "fan": {"min": 0, "max": 50},
+ "colors": [
+  {"name": "Natural", "hex": "#f7e2a3", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5905991400684", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/aquaprint/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/aquaprint", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/aquaprint", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/02/en_tds_spectrum_aquaprint.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/11/en_msds_spectrum_aquaprint.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

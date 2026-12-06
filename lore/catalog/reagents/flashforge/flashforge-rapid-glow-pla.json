@@ -1,0 +1,38 @@
+{
+ "id": "flashforge-rapid-glow-pla",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "Rapid Glow PLA",
+ "family": "PLA",
+ "traits": ["glow", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Dark Green", "hex": "#41a840", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/dark_green"}},
+  {"name": "Dark Purple", "hex": "#8a68b5", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/dark_purple"}},
+  {"name": "Dark Red", "hex": "#f47d59", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/dark_red"}},
+  {"name": "Dark Yellow", "hex": "#eeea44", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/dark_yellow"}},
+  {"name": "Luminous Blue", "hex": "#82e3ec", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_blue"}},
+  {"name": "Luminous Green", "hex": "#83e665", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_green"}},
+  {"name": "Luminous Melody", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#fce575", "#ae96d4", "#f7a7a1", "#9ae0dd"], "traits": ["abrasive", "glow", "high_speed", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_melody"}},
+  {"name": "Luminous Purple", "hex": "#ae96d4", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_purple"}},
+  {"name": "Luminous Red", "hex": "#f7a7a1", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_red"}},
+  {"name": "Luminous Yellow", "hex": "#f5e457", "hex_source": "community", "traits": ["abrasive", "glow", "high_speed"], "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/luminous_yellow"}},
+  {"name": "Rainbow Melody", "hex": "#f5b797", "hex_source": "community", "hexes": ["#f5b797", "#f4d9de", "#9dbd8b", "#fce575", "#8ed9f9"], "traits": ["glow", "high_speed", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "flashforge/PLA/rapid_glow_pla/rainbow_melody", "openprinttag": "flashforge-glow-in-the-dark-rapid-pla-rainbow-melody"}},
+  {"name": "Green", "hex": "#41a840", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "flashforge-glow-in-the-dark-rapid-pla-dark-green"}},
+  {"name": "Purple", "hex": "#8a68b5", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "flashforge-glow-in-the-dark-rapid-pla-dark-purple"}},
+  {"name": "Red", "hex": "#f47d59", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "flashforge-glow-in-the-dark-rapid-pla-dark-red"}},
+  {"name": "Yellow", "hex": "#eeea44", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "flashforge-glow-in-the-dark-rapid-pla-dark-yellow"}},
+  {"name": "Blue", "hex": "#82e3ec", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "flashforge-rapid-pla-luminous-blue"}},
+  {"name": "Melody", "hex": "#62e480", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#62e480", "#fce575", "#ae96d4", "#f7a7a1", "#9ae0dd"], "pattern": "gradient", "catalog": {"openprinttag": "flashforge-rapid-pla-luminous-melody"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/rapid_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/rapid_glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-glow-in-the-dark-rapid-pla-dark-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

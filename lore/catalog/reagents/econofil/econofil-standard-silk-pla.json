@@ -1,0 +1,27 @@
+{
+ "id": "econofil-standard-silk-pla",
+ "schema": 1,
+ "brand": "EconoFil",
+ "name": "Standard Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#24292a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/black", "openprinttag": "econofil-standard-pla-silk-black"}},
+  {"name": "Gold", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/gold", "openprinttag": "econofil-standard-pla-silk-gold"}},
+  {"name": "Purple", "hex": "#f600c7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/purple", "openprinttag": "econofil-standard-pla-silk-purple"}},
+  {"name": "Red", "hex": "#fb0046", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/red", "openprinttag": "econofil-standard-pla-silk-red"}},
+  {"name": "White", "hex": "#edefe1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/white", "openprinttag": "econofil-standard-pla-silk-white"}},
+  {"name": "Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "econofil/PLA/standard_silk_pla/yellow", "openprinttag": "econofil-standard-pla-silk-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "econofil/PLA/standard_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/econofil/PLA/standard_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-standard-pla-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-standard-pla-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-standard-pla-silk-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-standard-pla-silk-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-standard-pla-silk-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-standard-pla-silk-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

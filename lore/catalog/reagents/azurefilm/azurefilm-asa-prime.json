@@ -1,0 +1,29 @@
+{
+ "id": "azurefilm-asa-prime",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "ASA Prime",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.15,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#373737", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063545715", "source": "openprinttag"}, {"weight_g": 50, "diameter": 1.75, "gtin": "3830063546286", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ASA/prime/black", "spoolmandb": "azurefilm_asa_primeblack_1000_175_n", "openprinttag": "azurefilm-asa-prime-black"}},
+  {"name": "Dark Blue", "hex": "#456dad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063546088", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ASA/prime/dark_blue", "spoolmandb": "azurefilm_asa_primedarkblue_1000_175_n", "openprinttag": "azurefilm-asa-prime-dark-blue"}},
+  {"name": "Red", "hex": "#db4940", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063546095", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ASA/prime/red", "spoolmandb": "azurefilm_asa_primered_1000_175_n", "openprinttag": "azurefilm-asa-prime-red"}},
+  {"name": "Silver", "hex": "#999999", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063546071", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ASA/prime/silver", "spoolmandb": "azurefilm_asa_primesilver_1000_175_n", "openprinttag": "azurefilm-asa-prime-silver"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063545746", "source": "openprinttag"}, {"weight_g": 50, "diameter": 1.75, "gtin": "3830063546293", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/ASA/prime/white", "spoolmandb": "azurefilm_asa_primewhite_1000_175_n", "openprinttag": "azurefilm-asa-prime-white"}},
+  {"name": "Nature", "hex": "#e3e0d3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063546102", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-asa-prime-nature"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/ASA/prime", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/ASA/prime", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · Prime {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-asa-prime-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-asa-prime-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-asa-prime-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-asa-prime-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-asa-prime-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-asa-prime-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2024/04/TDS-ASA-Prime.pptx.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,25 @@
+{
+ "id": "amolen-shiny-glitter-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Shiny Glitter Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black Yellow Green", "hex": "#ffbf00", "hex_source": "community", "hexes": ["#ffbf00", "#11784f", "#000000"], "traits": ["glitter", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/black_yellow_green"}},
+  {"name": "Christmas Green", "hex": "#00935c", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/christmas_green"}},
+  {"name": "Christmas Red", "hex": "#d60212", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/christmas_red"}},
+  {"name": "Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/gold"}},
+  {"name": "Gold Silver", "hex": "#f6c500", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/gold_silver"}},
+  {"name": "Silver", "hex": "#c5c7c4", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/silver"}},
+  {"name": "Sky Blue", "hex": "#9ae0dd", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/sky_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/shiny_glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/shiny_glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

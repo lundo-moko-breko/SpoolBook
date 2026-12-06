@@ -1,0 +1,29 @@
+{
+ "id": "addnorth-matte-pla",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "HT- Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/ht_black"}},
+  {"name": "HT- White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/ht_white"}},
+  {"name": "Textura™ Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_black"}},
+  {"name": "Textura™ Cold White", "hex": "#eaecf5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_cold_white"}},
+  {"name": "Textura™ Flare Galaxy Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_flare_galaxy_black"}},
+  {"name": "Textura™ Flare Rocky Grey", "hex": "#697272", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_flare_rocky_grey"}},
+  {"name": "Textura™ Flare Sparkling Green", "hex": "#77a54b", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_flare_sparkling_green"}},
+  {"name": "Textura™ Flare Twilight Blue", "hex": "#6c93b5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_flare_twilight_blue"}},
+  {"name": "Textura™ Flare Velvet Red", "hex": "#983b4e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_flare_velvet_red"}},
+  {"name": "Textura™ Natural", "hex": "#f1e6b2", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_natural"}},
+  {"name": "Textura™ White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/PLA/matte_pla/textura_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

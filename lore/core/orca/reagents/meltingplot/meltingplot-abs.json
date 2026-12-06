@@ -1,0 +1,51 @@
+{
+  "id": "meltingplot-abs",
+  "schema": 1,
+  "brand": "Meltingplot",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 2.85,
+  "density": 1.1,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "cool_plate": 110,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 33,
+  "flow_ratio": 0.93,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Meltingplot ABS",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFVIMei2",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

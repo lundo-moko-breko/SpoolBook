@@ -1,0 +1,23 @@
+{
+ "id": "numakers-dual-color-silk-pla",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "Dual Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black-Gold", "hex": "#ddb95d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ddb95d", "#000000"], "pattern": "split", "catalog": {"openprinttag": "numakers-dual-color-silk-pla-black-gold"}},
+  {"name": "Blue-Magenta", "hex": "#0085ca", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0085ca", "#db3fa9"], "pattern": "split", "catalog": {"openprinttag": "numakers-dual-color-silk-pla-blue-magenta"}},
+  {"name": "Purple-Black", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#a438a8"], "pattern": "split", "catalog": {"openprinttag": "numakers-dual-color-silk-pla-purple-black"}},
+  {"name": "Red-Black", "hex": "#f54053", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f54053", "#000000"], "pattern": "split", "catalog": {"openprinttag": "numakers-dual-color-silk-pla-red-black"}},
+  {"name": "Red-Gold", "hex": "#e03f26", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e03f26", "#ddb95d"], "pattern": "split", "catalog": {"openprinttag": "numakers-dual-color-silk-pla-red-gold"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-dual-color-silk-pla-black-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-dual-color-silk-pla-black-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-dual-color-silk-pla-blue-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-dual-color-silk-pla-blue-magenta.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-dual-color-silk-pla-purple-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-dual-color-silk-pla-purple-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "purefil-tpe",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.22,
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "TPS 40D Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "catalog": {"openprinttag": "purefil-tps-40d-jet-black-ral-9005"}},
+  {"name": "TPS 40D Pure White RAL 9010", "hex": "#f7f9ef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640383720893", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tps-40d-pure-white-ral-9010"}},
+  {"name": "TPV 98A Pure White RAL 9010", "hex": "#f7f9ef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640383720909", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpv-98a-pure-white-ral-9010"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tps-40d-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tps-40d-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tps-40d-pure-white-ral-9010.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tps-40d-pure-white-ral-9010.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tpv-98a-pure-white-ral-9010.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tpv-98a-pure-white-ral-9010.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

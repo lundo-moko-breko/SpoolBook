@@ -1,0 +1,38 @@
+{
+  "id": "esun-epaht-cf",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "ePAHT-CF",
+  "family": "PA",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 280
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      60,
+      90
+    ]
+  },
+  "needs_enclosure": true,
+  "abrasive": true,
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pa12-epaht-cf",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

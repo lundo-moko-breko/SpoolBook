@@ -1,0 +1,34 @@
+{
+  "id": "esun-uv-change-pla",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "UV Change PLA",
+  "family": "PLA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "notes": "Changes color in sunlight.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/uv-change-pla-uv-color-change",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

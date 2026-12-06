@@ -1,0 +1,74 @@
+{
+  "id": "inland-easy-sand-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Easy to Sand PLA",
+  "family": "PLA",
+  "traits": [
+    "sandable"
+  ],
+  "diameter": 1.75,
+  "notes": "Made for cosplay parts that get sanded and painted.",
+  "colors": [
+    {
+      "name": "Gray",
+      "hex": "#c4c6c8",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996755790",
+          "spool_diameter_mm": 223.77,
+          "spool_width_mm": 65.77,
+          "spool_hub_mm": 50.8
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "559922",
+          "item": "664851",
+          "part": "MCCOSPLA175GRY1",
+          "price": {
+            "now": 20.99,
+            "regular": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Easy to Sand PLA Gray, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/664851",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 190,
+    "max": 220
+  },
+  "bed_temp": {
+    "range": [
+      30,
+      60
+    ]
+  },
+  "print_speed": {
+    "min": 30,
+    "max": 60
+  },
+  "diameter_tolerance": 0.03
+}

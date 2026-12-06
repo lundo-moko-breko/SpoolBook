@@ -1,0 +1,26 @@
+{
+ "id": "ambrosia-petg",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [65, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/black", "spoolmandb": "ambrosia_petg_black_1000_175_c"}},
+  {"name": "Blue", "hex": "#143d90", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/blue", "spoolmandb": "ambrosia_petg_blue_1000_175_c"}},
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/clear", "spoolmandb": "ambrosia_petg_clear_1000_175_c"}},
+  {"name": "Grey", "hex": "#5b6670", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/grey", "spoolmandb": "ambrosia_petg_grey_1000_175_c"}},
+  {"name": "Orange", "hex": "#f26b0f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/orange", "spoolmandb": "ambrosia_petg_orange_1000_175_c"}},
+  {"name": "Red", "hex": "#b81d13", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/red", "spoolmandb": "ambrosia_petg_red_1000_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PETG/standard/white", "spoolmandb": "ambrosia_petg_white_1000_175_c"}},
+  {"name": "Rainbow Fusion", "hex": "#a0b574", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#a0b574", "#57c8b7", "#657997"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_petg_rainbowfusion_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PETG/standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PETG/standard", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

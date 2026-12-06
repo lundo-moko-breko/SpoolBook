@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-ppe-ppe",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PPE PPE",
+ "family": "PPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 290, "max": 320, "recommended": 305},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.1,
+ "colors": [
+  {"name": "ThermaX +PS", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PPE/ppe/thermax_ps"}},
+  {"name": "ThermaX PPE+PS", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-thermax-ppeps"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PPE/ppe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PPE/ppe", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-ppeps.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-ppeps.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/THERMAX_PPE_PS_TDS_v1.pdf?v=1723942768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

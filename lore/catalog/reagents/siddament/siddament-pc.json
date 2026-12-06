@@ -1,0 +1,26 @@
+{
+ "id": "siddament-pc",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black PC-ABS", "hex": "#262727", "hex_source": "community", "catalog": {"openprinttag": "siddament-black-pc-abs"}},
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "catalog": {"openprinttag": "siddament-pc-black"}},
+  {"name": "GF Black", "hex": "#232323", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siddament-pc-gf-black"}},
+  {"name": "GF Grey", "hex": "#7e826c", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siddament-pc-gf-grey"}},
+  {"name": "GF White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "siddament-pc-gf-white"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "siddament-pc-white"}},
+  {"name": "PCCF", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-pccf"}},
+  {"name": "White PC-ABS", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "siddament-white-pc-abs"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-pc-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-pc-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pc-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pc-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pc-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

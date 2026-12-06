@@ -1,0 +1,25 @@
+{
+ "id": "3dxtech-carbonx-cf-pc",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "Carbonx CF PC",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 300, "recommended": 280},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.36,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PC/carbonx_cf_pc/cf_black"}},
+  {"name": "ez+CF", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PC/carbonx_cf_pc/ezcf"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc-cf_carbonxblack_750_175_p", "openprinttag": "3dxtech-carbonx-pccf-black"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/carbonx_cf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/carbonx_cf_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · CarbonX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

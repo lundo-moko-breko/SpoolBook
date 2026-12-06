@@ -1,0 +1,33 @@
+{
+ "id": "snapmaker-pla-snapspeed",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA SnapSpeed",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#080a0d", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/black", "spoolmandb": "snapmaker_pla_snapspeedblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Blue", "hex": "#003776", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/blue", "spoolmandb": "snapmaker_pla_snapspeedblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Blue Gray", "hex": "#94b7c9", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/blue_gray", "spoolmandb": "snapmaker_pla_snapspeedbluegray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Bright Yellow", "hex": "#f8f81c", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/bright_yellow", "spoolmandb": "snapmaker_pla_snapspeedbrightyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Brown", "hex": "#6f4c2f", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/brown", "spoolmandb": "snapmaker_pla_snapspeedbrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Cocoa Brown", "hex": "#674b47", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/cocoa_brown", "spoolmandb": "snapmaker_pla_snapspeedcocoabrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Cool White", "hex": "#d9dfe5", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/cool_white", "spoolmandb": "snapmaker_pla_snapspeedcoolwhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Cream", "hex": "#fff5e0", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/cream", "spoolmandb": "snapmaker_pla_snapspeedcream_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Green", "hex": "#2d9e59", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/green", "spoolmandb": "snapmaker_pla_snapspeedgreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Grey", "hex": "#8c9099", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/grey", "spoolmandb": "snapmaker_pla_snapspeedgrey_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Magenta", "hex": "#f24574", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/magenta", "spoolmandb": "snapmaker_pla_snapspeedmagenta_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Olive Green", "hex": "#afc33c", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/olive_green", "spoolmandb": "snapmaker_pla_snapspeedolivegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Orange", "hex": "#f97429", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/orange", "spoolmandb": "snapmaker_pla_snapspeedorange_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Pearl White", "hex": "#e2dedb", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/pearl_white", "spoolmandb": "snapmaker_pla_snapspeedpearlwhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/pink", "spoolmandb": "snapmaker_pla_snapspeedpink_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Purple", "hex": "#6c5bb1", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/purple", "spoolmandb": "snapmaker_pla_snapspeedpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/red", "spoolmandb": "snapmaker_pla_snapspeedred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sky Blue", "hex": "#5ebddb", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/sky_blue", "spoolmandb": "snapmaker_pla_snapspeedskyblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Warm Beige", "hex": "#c19e86", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/warm_beige", "spoolmandb": "snapmaker_pla_snapspeedwarmbeige_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#f4c032", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/yellow", "spoolmandb": "snapmaker_pla_snapspeedyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/snapspeed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/snapspeed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · SnapSpeed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

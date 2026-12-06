@@ -1,0 +1,36 @@
+{
+ "id": "primacreator-primavalue-pla-plus",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaValue PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Matte Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "primavalue/PLA/pla+/matte_black", "openprinttag": "primacreator-primavalue-pla-matte-black"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-black"}},
+  {"name": "Blue", "hex": "#0066d9", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-blue"}},
+  {"name": "Dark Grey", "hex": "#818fa0", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-dark-grey"}},
+  {"name": "Green", "hex": "#06b100", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-green"}},
+  {"name": "High Speed Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-high-speed-black"}},
+  {"name": "High Speed White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-high-speed-white"}},
+  {"name": "High Speed", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-high-speed"}},
+  {"name": "Light Grey", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-light-grey"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-orange"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-red"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-white"}},
+  {"name": "Yellow", "hex": "#fad61b", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primavalue-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primavalue/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primavalue/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primavalue-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primavalue-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primavalue-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primavalue-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primavalue-pla-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primavalue-pla-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://primacreator.com/products/primavalue-pla?variant=48794154467675"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

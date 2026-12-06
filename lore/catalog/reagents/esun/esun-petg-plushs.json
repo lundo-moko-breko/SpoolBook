@@ -1,0 +1,36 @@
+{
+ "id": "esun-petg-plushs",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PETG+HS",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#151b1b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204874", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/black", "openprinttag": "esun-petg-hs-black"}},
+  {"name": "Fire Engine Red", "hex": "#ea403e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204959", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/fire_engine_red", "openprinttag": "esun-petg-hs-fire-engine-red"}},
+  {"name": "Solid Blue", "hex": "#1066d9", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204911", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_blue", "openprinttag": "esun-petg-hs-solid-blue"}},
+  {"name": "Solid Green", "hex": "#02b795", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204942", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_green", "openprinttag": "esun-petg-hs-solid-green"}},
+  {"name": "Solid Grey", "hex": "#67798e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204881", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_grey", "openprinttag": "esun-petg-hs-solid-grey"}},
+  {"name": "Solid Orange", "hex": "#fd9350", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204904", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_orange", "openprinttag": "esun-petg-hs-solid-orange"}},
+  {"name": "Solid Silver", "hex": "#787e7d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204898", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_silver", "openprinttag": "esun-petg-hs-solid-silver"}},
+  {"name": "Solid Yellow", "hex": "#fbeb4e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204928", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg+hs/solid_yellow", "openprinttag": "esun-petg-hs-solid-yellow"}},
+  {"name": "Upgraded Solid Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_black"}},
+  {"name": "Upgraded Solid Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_blue"}},
+  {"name": "Upgraded Solid Fire Engine Red", "hex": "#e20010", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_fire_engine_red"}},
+  {"name": "Upgraded Solid Green", "hex": "#018e63", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_green"}},
+  {"name": "Upgraded Solid Grey", "hex": "#55657c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_grey"}},
+  {"name": "Upgraded Solid Orange", "hex": "#ff8133", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_orange"}},
+  {"name": "Upgraded Solid Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_red"}},
+  {"name": "Upgraded Solid Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_silver"}},
+  {"name": "Upgraded Solid White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_white"}},
+  {"name": "Upgraded Solid Yellow", "hex": "#fbe200", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "esun_3d/PETG/petg+hs/upgraded_solid_yellow"}},
+  {"name": "Solid Red", "hex": "#e72f1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204935", "source": "openprinttag"}], "catalog": {"openprinttag": "esun-petg-hs-solid-red"}},
+  {"name": "Solid White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204867", "source": "openprinttag"}], "catalog": {"openprinttag": "esun-petg-hs-solid-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg+hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg+hs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-hs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-hs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-hs-fire-engine-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-hs-fire-engine-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-hs-solid-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-hs-solid-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PETG_HS/eSUN_PETG_HS_Filament_TDS_V1.0.pdf"}
+ ]
+}

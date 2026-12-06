@@ -1,0 +1,22 @@
+{
+ "id": "sainsmart-pa12-cf",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PA12 CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "e-CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "sainsmart/PA12/cf_pa12/e_cf_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PA12/cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PA12/cf_pa12", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "proteor-print-pp-cpx-kyronmax",
+ "schema": 1,
+ "brand": "Proteor Print",
+ "name": "PP CPX-KyronMax",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 295, "max": 310, "recommended": 300},
+ "bed_temp": {"default": 90, "range": [85, 90]},
+ "density": 0.9,
+ "colors": [
+  {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["cf", "matte"], "packages": [{"weight_g": 4010, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/PP/cpx_kyronmax/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PP/cpx_kyronmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PP/cpx_kyronmax", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://b751bece-b164-4862-900b-7e8dc06531e5.usrfiles.com/ugd/b751be_2da39c371b7a493eb7ac22c60be4906a.pdf"},
+  {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://6d597582-3ab0-4dac-82c3-457b79d9145a.usrfiles.com/ugd/6d5975_0f263bff46bc45ff85c3b049402e3032.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

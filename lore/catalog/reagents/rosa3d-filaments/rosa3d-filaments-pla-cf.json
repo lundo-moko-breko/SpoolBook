@@ -1,0 +1,22 @@
+{
+ "id": "rosa3d-filaments-pla-cf",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 250, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "CarbonLook", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132048", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753131461", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133816", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/PLA/cf_pla/carbonlook", "openprinttag": "rosa3d-filaments-pla-carbonlook"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-carbonlook.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-carbonlook.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

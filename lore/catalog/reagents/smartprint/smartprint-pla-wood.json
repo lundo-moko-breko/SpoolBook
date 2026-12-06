@@ -1,0 +1,26 @@
+{
+ "id": "smartprint-pla-wood",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "density": 1.21,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Black Walnut", "hex": "#745036", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918690", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919598", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_wood/black_walnut", "openprinttag": "smart-print-pla-wood-black-walnut"}},
+  {"name": "Maple", "hex": "#ead2a0", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922932", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923304", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_wood/maple", "openprinttag": "smart-print-pla-wood-maple"}},
+  {"name": "Wood", "hex": "#b1874f", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918683", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_wood/wood"}},
+  {"name": "Brown", "hex": "#d1b591", "hex_source": "community", "traits": ["abrasive", "wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919581", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-pla-wood-brown"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-wood-black-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-wood-black-walnut.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-wood-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-wood-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-wood-maple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-wood-maple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_wood", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

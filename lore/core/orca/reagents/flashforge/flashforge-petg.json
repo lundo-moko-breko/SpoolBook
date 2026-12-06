@@ -1,0 +1,48 @@
+{
+  "id": "flashforge-petg",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 85,
+    "smooth_pei": 80,
+    "cool_plate": 85,
+    "engineering": 85,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 90,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PETG",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFMpxamb",
+      "tuned_for": [
+        "Flashforge Adventurer 3 Series"
+      ]
+    }
+  ]
+}

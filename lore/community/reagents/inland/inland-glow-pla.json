@@ -1,0 +1,123 @@
+{
+  "id": "inland-glow-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Glow in the Dark PLA",
+  "family": "PLA",
+  "traits": [
+    "glow"
+  ],
+  "diameter": 1.75,
+  "density": null,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 230,
+    "recommended": null
+  },
+  "bed_temp": {
+    "default": 70,
+    "range": [
+      60,
+      80
+    ]
+  },
+  "max_volumetric_speed": null,
+  "fan": null,
+  "abrasive": true,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Glow additive is abrasive. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Luminous",
+      "hex": "#ece9d6",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "827345",
+          "item": "512137",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Luminous Rainbow",
+      "hex": "#f0e8cf",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "288100",
+          "item": "638645",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stellar",
+      "hex": "#1b1b1d",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "288092",
+          "item": "638644",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

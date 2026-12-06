@@ -1,0 +1,24 @@
+{
+ "id": "sunlu-pa12-cf",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PA12-CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 65, "range": [60, 70]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582317775", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PA12/pa12_cf/black", "spoolmandb": "sunlu_pa12-cf_black_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PA12/pa12_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PA12/pa12_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/93d827f4-50e9-45b4-8b24-bf5ddaf8273f.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

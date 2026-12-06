@@ -1,0 +1,20 @@
+{
+ "id": "polymaker-pla-polycast",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PLA PolyCast",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "density": 1.1,
+ "drying": {"temp": 50, "hours": 12},
+ "colors": [
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936710936", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936712848", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "6938936712077", "source": "ofd"}, {"weight_g": 3000, "diameter": 2.85, "gtin": "6938936712855", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/polycast/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/polycast", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/polycast", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyCast_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

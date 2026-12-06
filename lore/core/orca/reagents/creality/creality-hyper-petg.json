@@ -1,0 +1,65 @@
+{
+  "id": "creality-hyper-petg",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "Hyper PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.28,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70,
+    "engineering": 50
+  },
+  "max_volumetric_speed": 23,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 60,
+    "max": 90,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Hyper PETG @Ender-3 V3 Plus-all",
+      "variants": 16,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFujZSdh",
+      "tuned_for": [
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V4",
+        "Creality Hi",
+        "Creality K1 Max_CFS-C",
+        "Creality K1 SE",
+        "Creality K1 SE_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality SPARKX i7",
+        "Creality Sermoon M300"
+      ]
+    }
+  ]
+}

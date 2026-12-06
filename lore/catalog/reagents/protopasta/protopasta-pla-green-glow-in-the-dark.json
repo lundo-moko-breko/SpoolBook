@@ -1,0 +1,27 @@
+{
+ "id": "protopasta-pla-green-glow-in-the-dark",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "PLA Green Glow-in-the-Dark",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Fluorescent Yellow", "hex": "#e4e46d", "hex_source": "community", "hexes": ["#e4e46d", "#0ccf81"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "protopasta/PLA/green_glow_in_the_dark/fluorescent_yellow", "openprinttag": "protopasta-green-glow-in-the-dark-fluorescent-yellow"}},
+  {"name": "Natural", "hex": "#0ccf81", "hex_source": "community", "hexes": ["#0ccf81", "#e8ebce"], "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157980960", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157980953", "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "protopasta/PLA/green_glow_in_the_dark/natural", "spoolmandb": "protopasta_pla_greenglow-in-the-darknatural_500_175_c", "openprinttag": "protopasta-green-glow-in-the-dark-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#0ccf81"], "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157980991", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157980984", "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "protopasta/PLA/green_glow_in_the_dark/white", "spoolmandb": "protopasta_pla_greenglow-in-the-darkwhite_500_175_c", "openprinttag": "protopasta-green-glow-in-the-dark-white"}},
+  {"name": "Yellow", "hex": "#c5ec82", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "protopasta/PLA/green_glow_in_the_dark/yellow", "spoolmandb": "protopasta_pla_greenglow-in-the-darkyellow_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/green_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/green_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Green Glow-in-the-Dark {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-green-glow-in-the-dark-fluorescent-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-green-glow-in-the-dark-fluorescent-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-green-glow-in-the-dark-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-green-glow-in-the-dark-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-green-glow-in-the-dark-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-green-glow-in-the-dark-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

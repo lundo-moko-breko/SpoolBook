@@ -1,0 +1,30 @@
+{
+ "id": "overture-pla-turbo-rapid",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "PLA Turbo Rapid",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.16,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/black", "openprinttag": "overture-turbo-pla-rapid-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/blue", "openprinttag": "overture-turbo-pla-rapid-blue"}},
+  {"name": "Brown", "hex": "#a45b27", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/brown", "openprinttag": "overture-turbo-pla-rapid-brown"}},
+  {"name": "Gray", "hex": "#949a9e", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/gray", "openprinttag": "overture-turbo-pla-rapid-gray"}},
+  {"name": "Green", "hex": "#00e0b4", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/green", "openprinttag": "overture-turbo-pla-rapid-green"}},
+  {"name": "Marble Gray", "hex": "#ecefed", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "overture/PLA/turbo_rapid/marble_gray", "openprinttag": "overture-turbo-pla-rapid-marble-gray"}},
+  {"name": "Red", "hex": "#f00c00", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/red", "openprinttag": "overture-turbo-pla-rapid-red"}},
+  {"name": "Ster White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "overture/PLA/turbo_rapid/ster_white"}},
+  {"name": "Plaster White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "overture-turbo-pla-rapid-plaster-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/turbo_rapid", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/turbo_rapid", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-turbo-pla-rapid-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-turbo-pla-rapid-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-turbo-pla-rapid-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-turbo-pla-rapid-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-turbo-pla-rapid-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-turbo-pla-rapid-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "noctuo-pla",
+ "schema": 1,
+ "brand": "Noctuo",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-black"}},
+  {"name": "Blue", "hex": "#3a0a8c", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-blue"}},
+  {"name": "Brown", "hex": "#875117", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-brown"}},
+  {"name": "Gold", "hex": "#f6c500", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-gold"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-green"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-natural"}},
+  {"name": "Red", "hex": "#ff2c29", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-red"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-white"}},
+  {"name": "Yellow", "hex": "#fcff66", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

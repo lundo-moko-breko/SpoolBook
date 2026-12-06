@@ -1,0 +1,29 @@
+{
+ "id": "flashforge-rapid-petg",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "Rapid PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 270, "recommended": 245},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/black", "openprinttag": "flashforge-rapid-petg-black"}},
+  {"name": "Burnt Titanium", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#0e304f"], "traits": ["high_speed", "multicolor", "silk"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/burnt_titanium", "openprinttag": "flashforge-rapid-petg-burnt-titanium"}},
+  {"name": "Metallic Blue", "hex": "#40719a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/metallic_blue", "openprinttag": "flashforge-rapid-petg-metallic-blue"}},
+  {"name": "Metallic Bright Gold", "hex": "#e3b145", "hex_source": "community", "traits": ["high_speed", "metal"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/metallic_bright_gold", "openprinttag": "flashforge-rapid-petg-metallic-bright-gold"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/natural", "openprinttag": "flashforge-rapid-petg-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "flashforge/PETG/rapid_petg/white", "openprinttag": "flashforge-rapid-petg-white"}},
+  {"name": "Metallic Green", "hex": "#4e7642", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#4e7642", "#4f7b57"], "catalog": {"openprinttag": "flashforge-rapid-petg-metallic-green"}},
+  {"name": "Metallic Purple", "hex": "#835476", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "flashforge-rapid-petg-metallic-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/rapid_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/rapid_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-rapid-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-rapid-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-rapid-petg-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-rapid-petg-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-rapid-petg-metallic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-rapid-petg-metallic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

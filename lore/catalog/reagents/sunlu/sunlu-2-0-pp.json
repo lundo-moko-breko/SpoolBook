@@ -1,0 +1,18 @@
+{
+ "id": "sunlu-2-0-pp",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "2.0 PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "density": 1.01,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 55, "range": [40, 55]},
+ "colors": [
+  {"name": "Natural", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pp_2.0natural_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · 2.0 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

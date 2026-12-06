@@ -1,0 +1,38 @@
+{
+ "id": "dopro-3d-petg-classic",
+ "schema": 1,
+ "brand": "DoPro 3D",
+ "name": "PETG Classic",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.26,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Arctic White", "hex": "#eaeae2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170214", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-arctic-white"}},
+  {"name": "Concrete Grey 7047", "hex": "#959591", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170269", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-concrete-grey-7047"}},
+  {"name": "Dark Green", "hex": "#3fa10c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170283", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-dark-green"}},
+  {"name": "Dark Orange", "hex": "#e24f04", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170290", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-dark-orange"}},
+  {"name": "Dark Yellow", "hex": "#e7ca0a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170306", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-dark-yellow"}},
+  {"name": "Graphite Grey", "hex": "#777974", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170337", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-graphite-grey"}},
+  {"name": "Metallic Silver", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170412", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-metallic-silver"}},
+  {"name": "Midnight Black", "hex": "#1a1a1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170429", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-midnight-black"}},
+  {"name": "Military Olive", "hex": "#695b2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170436", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-military-olive"}},
+  {"name": "Ocean Blue", "hex": "#0d3caf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170443", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-ocean-blue"}},
+  {"name": "Pastel Mint Green", "hex": "#99decd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170450", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-pastel-mint-green"}},
+  {"name": "Pearl Gold", "hex": "#bf862d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170467", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-pearl-gold"}},
+  {"name": "Royal Purple", "hex": "#821680", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170481", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-royal-purple"}},
+  {"name": "Shining White", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170498", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-shining-white"}},
+  {"name": "Signal Red", "hex": "#be1319", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170504", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-signal-red"}},
+  {"name": "Soft Baby Blue", "hex": "#85b2dd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170528", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-soft-baby-blue"}},
+  {"name": "Soft Baby Pink", "hex": "#df8d9a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170535", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-soft-baby-pink"}},
+  {"name": "Turquoise-green 3272", "hex": "#42c1b4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170634", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-classic-turquoise-green-3272"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-classic-arctic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-classic-arctic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-classic-concrete-grey-7047.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-classic-concrete-grey-7047.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-classic-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-classic-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

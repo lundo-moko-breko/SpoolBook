@@ -1,0 +1,29 @@
+{
+ "id": "printedsolid-jessie-petg",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Jessie PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 240},
+ "bed_temp": {"default": 80},
+ "colors": [
+  {"name": "Black", "hex": "#221e21", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessieblack_1000_175_p"}},
+  {"name": "Soul Black Glitter", "hex": "#292823", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiesoulblackglitter_1000_175_p"}},
+  {"name": "Gun Metal Grey", "hex": "#99999a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiegunmetalgrey_1000_175_p"}},
+  {"name": "White", "hex": "#ecebe8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiewhite_1000_175_p"}},
+  {"name": "Mystery Orange", "hex": "#f56232", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiemysteryorange_1000_175_p"}},
+  {"name": "PS Red", "hex": "#be2f2a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiepsred_1000_175_p"}},
+  {"name": "Bold Blue", "hex": "#054a98", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessieboldblue_1000_175_p"}},
+  {"name": "Clear", "hex": "#bbc7cc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessieclear_1000_175_p"}},
+  {"name": "Tree Green", "hex": "#217e3e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessietreegreen_1000_175_p"}},
+  {"name": "Pure Cyan", "hex": "#078bba", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessiepurecyan_1000_175_p"}},
+  {"name": "Yellow Bird", "hex": "#efbc2f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessieyellowbird_1000_175_p"}},
+  {"name": "Neon Yellow", "hex": "#e3df00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 297, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "printedsolid_petg_jessieneonyellow_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "printedsolid.json · Jessie {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/printedsolid.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

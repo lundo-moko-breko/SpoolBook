@@ -1,0 +1,24 @@
+{
+ "id": "3djake-mystery-pla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "mystery PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.234,
+ "colors": [
+  {"name": "Amethyst Dream", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#abacb0", "#7659b5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/amethyst_dream"}},
+  {"name": "Berry Popsicle", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#0078bf", "#32a584"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/berry_popsicle"}},
+  {"name": "Epic Thunderstorm", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#000000", "#7659b5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/epic_thunderstorm"}},
+  {"name": "Magic in a Jar", "hex": "#0066d9", "hex_source": "community", "hexes": ["#0066d9", "#70a641", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/magic_in_a_jar"}},
+  {"name": "Northern Lights", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#000000", "#62e480"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/northern_lights"}},
+  {"name": "Orion Nebula", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#000000", "#7659b5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/orion_nebula"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/mystery_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/mystery_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_mysteryPLA_v1.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

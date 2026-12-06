@@ -1,0 +1,25 @@
+{
+ "id": "kimya-petg-s",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "PETG-S",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-petg-s-black"}},
+  {"name": "Blue Translucent", "hex": "#005da4", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-petg-s-blue-translucent"}},
+  {"name": "Green Translucent", "hex": "#26a648", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-petg-s-green-translucent"}},
+  {"name": "Grey", "hex": "#575757", "hex_source": "community", "catalog": {"openprinttag": "kimya-petg-s-grey"}},
+  {"name": "Red Translucent", "hex": "#de1619", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-petg-s-red-translucent"}},
+  {"name": "Translucent", "hex": "#e6eaef", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-petg-s-translucent"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "kimya-petg-s-white"}},
+  {"name": "Yellow Translucent", "hex": "#f9e352", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-petg-s-yellow-translucent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-petg-s-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-petg-s-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-petg-s-blue-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-petg-s-blue-translucent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-petg-s-green-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-petg-s-green-translucent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

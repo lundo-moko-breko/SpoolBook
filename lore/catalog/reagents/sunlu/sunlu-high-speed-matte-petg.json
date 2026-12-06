@@ -1,0 +1,27 @@
+{
+ "id": "sunlu-high-speed-matte-petg",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "High Speed Matte PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315290", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/black", "spoolmandb": "sunlu_petg_highspeedmatte-black_1000_175_p", "openprinttag": "sunlu-high-speed-petg-matte-black"}},
+  {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/blue", "spoolmandb": "sunlu_petg_highspeedmatte-blue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/green", "spoolmandb": "sunlu_petg_highspeedmatte-green_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315375", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/grey", "spoolmandb": "sunlu_petg_highspeedmatte-grey_1000_175_p"}},
+  {"name": "Orange", "hex": "#ff8a00", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315351", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/orange", "spoolmandb": "sunlu_petg_highspeedmatte-orange_1000_175_p"}},
+  {"name": "Red", "hex": "#cb0018", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315313", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/red", "spoolmandb": "sunlu_petg_highspeedmatte-red_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315306", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/white", "spoolmandb": "sunlu_petg_highspeedmatte-white_1000_175_p"}},
+  {"name": "Yellow", "hex": "#fbfb49", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_highspeedmatte-yellow_1000_175_p"}},
+  {"name": "Pink", "hex": "#fca2d3", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_highspeedmatte-pink_1000_175_p"}},
+  {"name": "Mint", "hex": "#40aa98", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_highspeedmatte-mint_1000_175_p"}},
+  {"name": "Sky Blue", "hex": "#5dc0f0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_highspeedmatte-skyblue_1000_175_p"}},
+  {"name": "Olive Green", "hex": "#64794b", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_highspeedmatte-olivegreen_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/high_speed_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/high_speed_matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · High Speed Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/ccf53a55-5b58-49fa-b1d9-08f94c0a4b28.pdf?filename=TDS"}
+ ]
+}

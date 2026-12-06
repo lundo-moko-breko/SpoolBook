@@ -1,0 +1,22 @@
+{
+ "id": "hatchbox-pla-cf",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon Fiber", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "hatchbox/PLA/cf_pla/carbon_fiber"}},
+  {"name": "PLA", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "hatchbox-carbon-fiber-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-carbon-fiber-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-carbon-fiber-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

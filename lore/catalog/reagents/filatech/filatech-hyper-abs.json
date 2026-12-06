@@ -1,0 +1,28 @@
+{
+ "id": "filatech-hyper-abs",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "Hyper ABS",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 265, "max": 270, "recommended": 270},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.02,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162189", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-black"}},
+  {"name": "Dark Orange (Luminous", "hex": "#ff8e24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162226", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-dark-orange-luminous"}},
+  {"name": "Dark Yellow (Luminous", "hex": "#fadb24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162219", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-dark-yellow-luminous"}},
+  {"name": "Natural White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162165", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-natural-white"}},
+  {"name": "Raven Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162196", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-raven-black"}},
+  {"name": "Red (Luminous", "hex": "#e03f26", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162202", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-red-luminous"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654162172", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-hyper-abs-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-abs-dark-orange-luminous.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-abs-dark-orange-luminous.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-hyper-abs-dark-yellow-luminous.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-hyper-abs-dark-yellow-luminous.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

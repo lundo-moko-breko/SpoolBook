@@ -1,0 +1,25 @@
+{
+ "id": "elegoo-pla-pro",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PLA PRO",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909539", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/black", "openprinttag": "elegoo-pla-pro-black"}},
+  {"name": "Blue", "hex": "#2240af", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909560", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/blue", "openprinttag": "elegoo-pla-pro-blue"}},
+  {"name": "Burgundy Red", "hex": "#9c2129", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/burgundy_red", "openprinttag": "elegoo-pla-pro-burgundy-red"}},
+  {"name": "Green", "hex": "#08e327", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909577", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/green", "openprinttag": "elegoo-pla-pro-green"}},
+  {"name": "Grey", "hex": "#8f949b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909553", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/grey", "openprinttag": "elegoo-pla-pro-grey"}},
+  {"name": "Light Blue", "hex": "#339bf7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909447", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/light_blue", "openprinttag": "elegoo-pla-pro-light-blue"}},
+  {"name": "Purple", "hex": "#603ba0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909591", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/purple", "openprinttag": "elegoo-pla-pro-purple"}},
+  {"name": "Silver", "hex": "#9f9f9f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/silver", "openprinttag": "elegoo-pla-pro-silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909522", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/white", "openprinttag": "elegoo-pla-pro-white"}},
+  {"name": "Yellow", "hex": "#fbec07", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704909546", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_pro/yellow", "openprinttag": "elegoo-pla-pro-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-pro-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-pro-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

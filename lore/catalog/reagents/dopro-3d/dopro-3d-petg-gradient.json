@@ -1,0 +1,32 @@
+{
+ "id": "dopro-3d-petg-gradient",
+ "schema": 1,
+ "brand": "DoPro 3D",
+ "name": "PETG Gradient",
+ "family": "PETG",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.26,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Aurora Rainbow", "hex": "#cd855f", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170221", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-aurora-rainbow"}},
+  {"name": "Black Gunmetal Navy", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170238", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-black-gunmetal-navy"}},
+  {"name": "Black Olive Burnt Orange", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170245", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-black-olive-burnt-orange"}},
+  {"name": "Black Red Navy", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170252", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-black-red-navy"}},
+  {"name": "Crystal Rainbow", "hex": "#9c7249", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170276", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-crystal-rainbow"}},
+  {"name": "Dual Purple White", "hex": "#bda8dc", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170313", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-dual-purple-white"}},
+  {"name": "Galaxy Purple White Blue", "hex": "#8061c7", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170320", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-galaxy-purple-white-blue"}},
+  {"name": "Lime Yellow Green White", "hex": "#c4e087", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170344", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-lime-yellow-green-white"}},
+  {"name": "Rose Pink White", "hex": "#e89aa6", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170474", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-rose-pink-white"}},
+  {"name": "Sky Blue White", "hex": "#7fa9d7", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170511", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-sky-blue-white"}},
+  {"name": "Sunset Orange Yellow", "hex": "#e14b0d", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170542", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-gradient-sunset-orange-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-gradient-aurora-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-gradient-aurora-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-gradient-black-gunmetal-navy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-gradient-black-gunmetal-navy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-gradient-black-olive-burnt-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-gradient-black-olive-burnt-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

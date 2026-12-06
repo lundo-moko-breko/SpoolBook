@@ -1,0 +1,25 @@
+{
+ "id": "3dhojor-silk-rainbow-pla",
+ "schema": 1,
+ "brand": "3DHoJor",
+ "name": "Silk Rainbow PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Blood Orange", "hex": "#d64132", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#d64132", "#ff7939", "#d2a64d"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowbloodorange_1000_175_n"}},
+  {"name": "Coral Reef", "hex": "#eeda6a", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#eeda6a", "#216f73", "#9d5583"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowcoralreef_1000_175_n"}},
+  {"name": "Fiery Rose", "hex": "#e21f18", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e21f18", "#fd6a1a"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowfieryrose_1000_175_n"}},
+  {"name": "Ivy", "hex": "#fad867", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#fad867", "#85b84f", "#2a7087"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowivy_1000_175_n"}},
+  {"name": "Lavender", "hex": "#85b5d9", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#85b5d9", "#bf9ad8", "#c5a165"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowlavender_1000_175_n"}},
+  {"name": "Macaron", "hex": "#96d7cb", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#96d7cb", "#f6a6a6", "#e3d75f"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowmacaron_1000_175_n"}},
+  {"name": "Tulipa", "hex": "#d33e37", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#d33e37", "#779861", "#fcc187"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowtulipa_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Silk Rainbow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

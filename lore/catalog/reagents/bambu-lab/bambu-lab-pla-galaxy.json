@@ -1,0 +1,23 @@
+{
+ "id": "bambu-lab-pla-galaxy",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Galaxy",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Brown", "hex": "#684a43", "hex_source": "community", "catalog": {"ofd": "bambu_lab/PLA/galaxy/brown", "spoolmandb": "bambulab_pla_browngalaxy_1000_175_n", "openprinttag": "bambulab-pla-galaxy-brown"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "traits": ["glitter"]},
+  {"name": "Green", "hex": "#3b665e", "hex_source": "community", "catalog": {"ofd": "bambu_lab/PLA/galaxy/green", "spoolmandb": "bambulab_pla_greengalaxy_1000_175_n", "openprinttag": "bambulab-pla-galaxy-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "traits": ["glitter"]},
+  {"name": "Nebulae", "hex": "#424379", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337036111", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/galaxy/nebulae", "spoolmandb": "bambulab_pla_nebulaegalaxy_1000_175_n", "openprinttag": "bambulab-pla-galaxy-nebulae"}, "traits": ["glitter"]},
+  {"name": "Purple", "hex": "#594177", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337036135", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/galaxy/purple", "spoolmandb": "bambulab_pla_purplegalaxy_1000_175_n", "openprinttag": "bambulab-pla-galaxy-purple"}, "traits": ["glitter"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/galaxy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name} Galaxy", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-galaxy-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-galaxy-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-galaxy-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-galaxy-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-galaxy-nebulae.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-galaxy-nebulae.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Galaxy_Technical_Data_Sheet.pdf?v=1709278402"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_PLA_Galaxy.pdf"}
+ ]
+}

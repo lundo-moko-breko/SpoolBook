@@ -1,0 +1,21 @@
+{
+ "id": "filamentpm-marblejet-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "MarbleJet PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Dark", "hex": "#acb1ba", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "filamentpm/PLA/marblejet_pla/dark", "openprinttag": "filamentpm-pla-marblejet-dark"}, "packages": [{"weight_g": 30, "diameter": 1.75, "gtin": "8594185642176", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185641551", "source": "openprinttag"}]},
+  {"name": "Light", "hex": "#e0dabb", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "filamentpm/PLA/marblejet_pla/light", "openprinttag": "filamentpm-pla-marblejet-light"}, "packages": [{"weight_g": 30, "diameter": 1.75, "gtin": "8594185642169", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185641544", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/marblejet_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/marblejet_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-marblejet-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-marblejet-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-marblejet-light.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-marblejet-light.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

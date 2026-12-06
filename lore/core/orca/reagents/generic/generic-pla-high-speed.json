@@ -1,0 +1,83 @@
+{
+  "id": "generic-pla-high-speed",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PLA High Speed",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Generic PLA High Speed @System",
+      "variants": 38,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFmpMwxS",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D",
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 KE",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V3 SE",
+        "Creality Hi",
+        "Creality K1",
+        "Creality K1 Max",
+        "Creality K1 SE",
+        "Creality K1C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "FLSun S1",
+        "FLSun T1",
+        "Flashforge Adventurer 4 Series",
+        "Qidi X-Plus 4",
+        "Tiertime UP300 HS",
+        "Tiertime UP310 Pro",
+        "Tiertime UP400 Pro",
+        "Tiertime UP600 HS"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "gembird-abs",
+ "schema": 1,
+ "brand": "gembird",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.01,
+ "nozzle_temp": {"min": 225, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 80},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_black_1000_175_c"}},
+  {"name": "Blue", "hex": "#0000ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_blue_1000_175_c"}},
+  {"name": "Green", "hex": "#00ff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_green_1000_175_c"}},
+  {"name": "Gray", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_gray_1000_175_c"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_red_1000_175_c"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_transparent_1000_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_white_1000_175_c"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_yellow_1000_175_c"}},
+  {"name": "flame-bright Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_flame-brightyellow_1000_175_c"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "gembird_abs_silver_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "gembird.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/gembird.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

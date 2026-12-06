@@ -1,0 +1,19 @@
+{
+ "id": "smart-materials-3d-glow-tpu",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "Glow TPU",
+ "family": "TPU",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "FLEX 93A GLOW", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "smart_materials_3d/TPU/glow_tpu/flex_93a_glow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/TPU/glow_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/TPU/glow_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

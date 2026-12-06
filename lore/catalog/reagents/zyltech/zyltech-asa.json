@@ -1,0 +1,25 @@
+{
+ "id": "zyltech-asa",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "zyltech/ASA/asa/black", "spoolmandb": "zyltech_asa_black_1000_175_n"}},
+  {"name": "Gray", "hex": "#3b3e3f", "hex_source": "community", "catalog": {"ofd": "zyltech/ASA/asa/gray", "spoolmandb": "zyltech_asa_gray_1000_175_n"}},
+  {"name": "Black Pro", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "zyltech-black-asa-pro"}},
+  {"name": "Gray Pro", "hex": "#3b3e3f", "hex_source": "community", "catalog": {"openprinttag": "zyltech-gray-asa-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-black-asa-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-black-asa-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-gray-asa-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-gray-asa-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

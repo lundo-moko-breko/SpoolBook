@@ -1,0 +1,21 @@
+{
+ "id": "sainsmart-glossy-gt-3-silk-high-speed-petg",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Glossy Gt 3 Silk High Speed PETG",
+ "family": "PETG",
+ "traits": ["silk", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "sainsmart/PETG/glossy_gt_3_silk_high_speed_petg/black"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["high_speed", "silk", "translucent"], "catalog": {"ofd": "sainsmart/PETG/glossy_gt_3_silk_high_speed_petg/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "sainsmart/PETG/glossy_gt_3_silk_high_speed_petg/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PETG/glossy_gt_3_silk_high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PETG/glossy_gt_3_silk_high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

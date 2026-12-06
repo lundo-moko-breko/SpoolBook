@@ -1,0 +1,250 @@
+{
+  "id": "inland-tpu-mfs",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "TPU for multi-filament systems",
+  "family": "TPU",
+  "diameter": 1.75,
+  "notes": "Stiffer TPU sold for multi-filament systems (AMS-style changers). Check the hardness on the box. Shore 62D is a firm TPU (firm enough to feed through a multi-filament system), even though the page calls it ultra-soft.",
+  "colors": [
+    {
+      "name": "Purple",
+      "hex": "#7a46b8",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996790265",
+          "spool_diameter_mm": 200,
+          "spool_width_mm": 70,
+          "spool_hub_mm": 56
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923375",
+          "item": "701533",
+          "part": "TPUMFSPUR",
+          "price": {
+            "now": 24.99,
+            "regular": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923177",
+          "item": "701526",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "hex": "#2a5fc9",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923300",
+          "item": "701530",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923268",
+          "item": "701529",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray",
+      "hex": "#8a8d91",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923250",
+          "item": "701528",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923201",
+          "item": "701527",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "hex": "#ee7d2b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923342",
+          "item": "701532",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "hex": "#f2c531",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "923334",
+          "item": "701531",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland TPU for multi-filament systems Purple, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/701533",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 220,
+    "max": 240
+  },
+  "bed_temp": {
+    "range": [
+      30,
+      35
+    ]
+  },
+  "print_speed": {
+    "max": 250
+  },
+  "density": 1.21,
+  "hardness": "Shore 62D",
+  "traits": [
+    "uv_resistant",
+    "multi_filament"
+  ]
+}

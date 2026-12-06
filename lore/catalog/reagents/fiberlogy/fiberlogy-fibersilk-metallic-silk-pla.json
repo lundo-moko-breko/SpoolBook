@@ -1,0 +1,27 @@
+{
+ "id": "fiberlogy-fibersilk-metallic-silk-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Fibersilk Metallic Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bronze", "hex": "#c79114", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/bronze"}},
+  {"name": "Copper", "hex": "#c66547", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/copper"}},
+  {"name": "Gold", "hex": "#e3b145", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/gold"}},
+  {"name": "Inox", "hex": "#bcbfc2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/inox"}},
+  {"name": "Navy Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/navy_blue"}},
+  {"name": "Orange", "hex": "#f67405", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/orange"}},
+  {"name": "Pearl", "hex": "#f5f5f4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/pearl"}},
+  {"name": "Red", "hex": "#bf1d2d", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/red"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/fibersilk_metallic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/fibersilk_metallic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

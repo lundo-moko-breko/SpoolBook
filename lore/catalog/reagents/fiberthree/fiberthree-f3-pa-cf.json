@@ -1,0 +1,28 @@
+{
+ "id": "fiberthree-f3-pa-cf",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "F3 PA CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 285, "recommended": 280},
+ "bed_temp": {"default": 40, "range": [0, 80]},
+ "density": 1.25,
+ "drying": {"temp": 80, "hours": 8.0},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "fiberthree/PA6/f3_pa_cf/black"}},
+  {"name": "Lite", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "fiberthree-f3-pa-cf-lite"}},
+  {"name": "Pro", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "fiberthree-f3-pa-cf-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-cf-lite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-cf-lite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-cf-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-cf-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_CF_Pro_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

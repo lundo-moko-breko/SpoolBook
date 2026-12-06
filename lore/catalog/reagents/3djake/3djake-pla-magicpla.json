@@ -1,0 +1,27 @@
+{
+ "id": "3djake-pla-magicpla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "PLA magicPLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.243,
+ "colors": [
+  {"name": "Arabian Nights", "hex": "#9c7320", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#9c7320", "#6c47b2"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004790", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-arabian-nights"}},
+  {"name": "Cotton Candy", "hex": "#d5447e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d5447e", "#9c7320"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004769", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-cotton-candy"}},
+  {"name": "Frozen Raspberry", "hex": "#d5447e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d5447e", "#c9d0d4"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004776", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-frozen-raspberry"}},
+  {"name": "Golden Alloy", "hex": "#ce9f2e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ce9f2e", "#c9d0d4"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004752", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-golden-alloy"}},
+  {"name": "Lemon Grass", "hex": "#b3df3a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#b3df3a", "#39b9db"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004783", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-lemon-grass"}},
+  {"name": "Mint Blush", "hex": "#509f45", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#509f45", "#db3fa9"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004745", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-mint-blush"}},
+  {"name": "Purple Delirium", "hex": "#0066d9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0066d9", "#db3fa9"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004721", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-purple-delirium"}},
+  {"name": "Tropical Sea", "hex": "#61c680", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#61c680", "#39b9db"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004738", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-tropical-sea"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-arabian-nights.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-arabian-nights.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-cotton-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-cotton-candy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

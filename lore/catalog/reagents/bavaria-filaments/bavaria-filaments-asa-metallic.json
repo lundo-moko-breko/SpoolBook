@@ -1,0 +1,19 @@
+{
+ "id": "bavaria-filaments-asa-metallic",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "ASA Metallic",
+ "family": "ASA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Violett", "hex": "#776897", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "bavaria_filaments/ASA/asa_metallic/violett"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/ASA/asa_metallic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/ASA/asa_metallic", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,11 @@
+{
+ "id": "elegoo-pc-fr",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PC-FR",
+ "family": "PC",
+ "chamber_temp": 45,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PC/pc_fr", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PC/pc_fr", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

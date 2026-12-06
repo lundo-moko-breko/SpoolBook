@@ -1,0 +1,32 @@
+{
+ "id": "ziro-3d-translucent-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#1b1bc7", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-blue"}},
+  {"name": "Caramel", "hex": "#c65e0a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-caramel"}},
+  {"name": "Cyan", "hex": "#00eddd", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-cyan"}},
+  {"name": "Fluo Orange", "hex": "#ff7f01", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-fluo-orange"}},
+  {"name": "Fluo Yellow", "hex": "#c6f98a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-fluo-yellow"}},
+  {"name": "Green", "hex": "#02b332", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-green"}},
+  {"name": "Light Blue", "hex": "#2ec2f6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-light-blue"}},
+  {"name": "Living Coral", "hex": "#ff854d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-living-coral"}},
+  {"name": "Orange", "hex": "#f2b70a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-orange"}},
+  {"name": "Pink", "hex": "#ff72b6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-pink"}},
+  {"name": "Purple", "hex": "#a800c3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-purple"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-red"}},
+  {"name": "Transparent", "hex": "#edefe1", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-transparent"}},
+  {"name": "Yellow", "hex": "#e4ff33", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "ziro-3d-translucent-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-translucent-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-translucent-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-translucent-pla-caramel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-translucent-pla-caramel.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-translucent-pla-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-translucent-pla-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,36 @@
+{
+ "id": "siddament-translucent-petg",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Translucent PETG",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#1c1c1c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/black"}},
+  {"name": "Dark Blue", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/dark_blue"}},
+  {"name": "Green", "hex": "#81b36d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/green"}},
+  {"name": "Purple", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/purple"}},
+  {"name": "Storm Grey", "hex": "#a1a1a0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/storm_grey"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg/yellow"}},
+  {"name": "Black PETG", "hex": "#1c1c1c", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-black-petg"}},
+  {"name": "Blood Red PETG", "hex": "#861a22", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-blood-red-petg"}},
+  {"name": "Dark Blue PETG", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-dark-blue-petg"}},
+  {"name": "Green PETG", "hex": "#81b36d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-green-petg"}},
+  {"name": "Orange PETG", "hex": "#ff4d06", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-orange-petg"}},
+  {"name": "Purple PETG", "hex": "#7f068c", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-purple-petg"}},
+  {"name": "Storm Grey PETG", "hex": "#a1a1a0", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-storm-grey-petg"}},
+  {"name": "Yellow PETG", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-yellow-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-blood-red-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-blood-red-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-dark-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-dark-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_PETG_Datasheet_6d5961c9-850a-4f4f-a603-9268ed02ab7b.pdf?v=1777571362"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

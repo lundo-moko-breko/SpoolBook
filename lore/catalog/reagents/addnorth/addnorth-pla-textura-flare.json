@@ -1,0 +1,28 @@
+{
+ "id": "addnorth-pla-textura-flare",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PLA Textura Flare",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.21,
+ "drying": {"temp": 45, "hours": 6},
+ "colors": [
+  {"name": "Galaxy Black", "hex": "#1a2830", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904226", "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/textura_flare/galaxy_black", "spoolmandb": "add:north_pla_texturaflare-galaxyblack_750_175_p", "openprinttag": "addnorth-textura-flare-galaxy-black"}, "traits": ["glitter", "matte"]},
+  {"name": "Rocky Grey", "hex": "#7f8386", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904233", "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/textura_flare/rocky_grey", "spoolmandb": "add:north_pla_texturaflare-rockygrey_750_175_p", "openprinttag": "addnorth-textura-flare-rocky-grey"}, "traits": ["glitter", "matte"]},
+  {"name": "Sparkling Green", "hex": "#83eab3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904240", "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/textura_flare/sparkling_green", "spoolmandb": "add:north_pla_texturaflare-sparklinggreen_750_175_p", "openprinttag": "addnorth-textura-flare-sparkling-green"}, "traits": ["glitter", "matte"]},
+  {"name": "Twilight Blue", "hex": "#0a437a", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904257", "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/textura_flare/twilight_blue", "spoolmandb": "add:north_pla_texturaflare-twilightblue_750_175_p", "openprinttag": "addnorth-textura-flare-twilight-blue"}, "traits": ["glitter", "matte"]},
+  {"name": "Velvet Red", "hex": "#750851", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904264", "source": "ofd"}], "catalog": {"ofd": "add_north/PLA/textura_flare/velvet_red", "spoolmandb": "add:north_pla_texturaflare-velvetred_750_175_p", "openprinttag": "addnorth-textura-flare-velvet-red"}, "traits": ["glitter", "matte"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/textura_flare", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/textura_flare", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Textura™ Flare - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-flare-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-flare-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-flare-rocky-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-flare-rocky-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-textura-flare-sparkling-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-textura-flare-sparkling-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "safety_sheet", "name": "addnorth safety data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/Textura_Flare_SDS_QX0Mzh.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

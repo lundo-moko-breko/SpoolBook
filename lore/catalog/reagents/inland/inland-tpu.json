@@ -1,0 +1,21 @@
+{
+ "id": "inland-tpu",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.19,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "colors": [
+  {"name": "Rainbow", "hex": "#c2c2c2", "hex_source": "community", "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "inland/TPU/tpu/rainbow"}},
+  {"name": "Translucent Yellow", "hex": "#959600", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996738618", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "inland/TPU/tpu/translucent_yellow"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996738557", "source": "openprinttag"}], "catalog": {"openprinttag": "inland-tpu-clear"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-tpu-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-tpu-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

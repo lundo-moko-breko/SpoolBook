@@ -1,0 +1,21 @@
+{
+ "id": "kingroon-petg-cf",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.25,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "kingroon/PETG/cf_petg/black", "openprinttag": "kingroon-petg-carbon-fiber-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

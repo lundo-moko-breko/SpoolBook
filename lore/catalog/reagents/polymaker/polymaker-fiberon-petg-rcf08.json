@@ -1,0 +1,15 @@
+{
+ "id": "polymaker-fiberon-petg-rcf08",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PETG-rCF08",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#161618", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716143", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "6938936714606", "source": "ofd"}], "catalog": {"ofd": "fiberon/PETG/petg_rcf08/black", "openprinttag": "polymaker-fiberon-petg-rcf08-black"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PETG/petg_rcf08", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PETG/petg_rcf08", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-petg-rcf08-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-petg-rcf08-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PETG-rCF08_V1.0_EN-1.pdf"}
+ ]
+}

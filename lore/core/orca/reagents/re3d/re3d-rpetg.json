@@ -1,0 +1,47 @@
+{
+  "id": "re3d-rpetg",
+  "schema": 1,
+  "brand": "re3D",
+  "name": "rPETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 2.85,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70,
+    "engineering": 70
+  },
+  "max_volumetric_speed": 60,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 30,
+    "max": 100,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "re3D",
+      "preset": "re3D rPETG @0.8 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFmCOW2Y",
+      "tuned_for": [
+        "re3D GigabotX 2",
+        "re3D GigabotX 2 XLT",
+        "re3D TerabotX 2"
+      ]
+    }
+  ]
+}

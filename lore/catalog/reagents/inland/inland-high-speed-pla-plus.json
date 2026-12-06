@@ -1,0 +1,42 @@
+{
+ "id": "inland-high-speed-pla-plus",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "High Speed PLA+",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 200, "recommended": 195},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Beige", "hex": "#d2b48c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/beige"}},
+  {"name": "Black", "hex": "#101010", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/black"}},
+  {"name": "Blue", "hex": "#00b0ff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/blue"}},
+  {"name": "Bone White", "hex": "#ede6d8", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/bone_white"}},
+  {"name": "Brown", "hex": "#6b3e26", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/brown"}},
+  {"name": "Dark Blue", "hex": "#1f2a44", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/dark_blue"}},
+  {"name": "Forest Green", "hex": "#1f5c3b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/forest_green"}},
+  {"name": "Gray", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/gray"}},
+  {"name": "Light Blue", "hex": "#4fc3f7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/light_blue"}},
+  {"name": "Light Brown", "hex": "#a47551", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/light_brown"}},
+  {"name": "Magenta", "hex": "#c51162", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/magenta"}},
+  {"name": "Milk White", "hex": "#f2f2ea", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/milk_white"}},
+  {"name": "Neon Green", "hex": "#39ff14", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/neon_green"}},
+  {"name": "Olive Green", "hex": "#556b2f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/olive_green"}},
+  {"name": "Orange", "hex": "#e86e16", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/orange"}},
+  {"name": "Periwinkle Blue", "hex": "#8fa7ff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/periwinkle_blue"}},
+  {"name": "Pink", "hex": "#ec407a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/pink"}},
+  {"name": "Purple", "hex": "#6a1b9a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/purple"}},
+  {"name": "Red", "hex": "#d32f2f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/red"}},
+  {"name": "Silver", "hex": "#bfc1c2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/silver"}},
+  {"name": "Space Blue", "hex": "#1f2a44", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/space_blue"}},
+  {"name": "True Red", "hex": "#c62828", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/true_red"}},
+  {"name": "White", "hex": "#f2f2f2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/white"}},
+  {"name": "Yellow", "hex": "#e5c300", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

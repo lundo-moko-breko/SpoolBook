@@ -1,0 +1,35 @@
+{
+ "id": "extrudr-pctg",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.23,
+ "max_volumetric_speed": 9,
+ "fan": {"min": 20, "max": 50},
+ "drying": {"temp": 60},
+ "colors": [
+  {"name": "Anthracite", "hex": "#697272", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526062", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524068", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/anthracite", "spoolmandb": "extrudr_pctg_anthracite_800_175_p", "openprinttag": "extrudr-pctg-anthracite-ral-7016"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526024", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524020", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/black", "spoolmandb": "extrudr_pctg_black_800_175_p", "openprinttag": "extrudr-pctg-black-ral-9017"}},
+  {"name": "Hellfire Red", "hex": "#ce5d4c", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526260", "source": "ofd"}], "catalog": {"ofd": "extrudr/PCTG/pctg/hellfire_red", "openprinttag": "extrudr-pctg-hellfire-red-ral-3024"}},
+  {"name": "Metallic", "hex": "#6a6c6e", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526055", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524051", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/metallic", "spoolmandb": "extrudr_pctg_metallic_800_175_p", "openprinttag": "extrudr-pctg-metallic-ral-9023"}},
+  {"name": "Navy Blue", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526147", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524143", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/navy_blue", "spoolmandb": "extrudr_pctg_navyblue_800_175_p", "openprinttag": "extrudr-pctg-navy-blue-ral-5003"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526154", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524150", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/red", "spoolmandb": "extrudr_pctg_red_800_175_p", "openprinttag": "extrudr-pctg-red-ral-3001"}},
+  {"name": "Silver", "hex": "#818184", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526086", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/silver", "spoolmandb": "extrudr_pctg_silver_800_175_p", "openprinttag": "extrudr-pctg-silver-ral-9006"}},
+  {"name": "transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526000", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524006", "source": "ofd"}, {"weight_g": 10000, "diameter": 1.75, "gtin": "9010241525003", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/transparent", "spoolmandb": "extrudr_pctg_transparent_800_175_p", "openprinttag": "extrudr-pctg-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241526017", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241524013", "source": "ofd"}, {"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/PCTG/pctg/white", "spoolmandb": "extrudr_pctg_white_800_175_p", "openprinttag": "extrudr-pctg-white-ral-9003"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pctg-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pctg-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pctg-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pctg-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pctg-hellfire-red-ral-3024.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pctg-hellfire-red-ral-3024.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/pctg-TDS-en.pdf"},
+  {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/pctg-MSDS-en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

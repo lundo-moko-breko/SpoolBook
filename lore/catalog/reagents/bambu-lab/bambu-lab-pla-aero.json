@@ -1,0 +1,21 @@
+{
+ "id": "bambu-lab-pla-aero",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Aero",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Gray", "hex": "#cdcdcb", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337038955", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/aero/gray", "openprinttag": "bambulab-pla-aero-gray"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032588", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/aero/white", "spoolmandb": "bambulab_pla_aerowhite_1000_175_n", "openprinttag": "bambulab-pla-aero-white"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_aeroblack_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/aero", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/aero", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Aero {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-aero-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-aero-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-aero-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-aero-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0574/3116/2995/files/Bambu_PLA_Aero_Technical_Data_Sheet.pdf?v=1715335547"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Aero_MSDS.pdf?v=1691044402"}
+ ]
+}

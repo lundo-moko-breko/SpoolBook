@@ -1,0 +1,26 @@
+{
+ "id": "eryone-abs-high-speed",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "ABS High-Speed",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 290, "recommended": 265},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.1,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#222222", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/black"}},
+  {"name": "Blue", "hex": "#312dc2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/blue"}},
+  {"name": "Gray", "hex": "#3b3b3b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/gray"}},
+  {"name": "Green", "hex": "#2ab37c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/green"}},
+  {"name": "Red", "hex": "#db221a", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/red"}},
+  {"name": "White", "hex": "#cfd0cd", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ABS/abs_high_speed/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ABS/abs_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ABS/abs_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-ABS-HP-TDS.pdf?v=1747275317"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

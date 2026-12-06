@@ -1,0 +1,21 @@
+{
+ "id": "mosaic-pla",
+ "schema": 1,
+ "brand": "Mosaic",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 215, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.31,
+ "drying": {"temp": 70, "hours": 6},
+ "colors": [
+  {"name": "Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"ofd": "mosaic/PLA/pla/blue", "openprinttag": "mosaic-pla-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "mosaic/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/mosaic/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mosaic/mosaic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mosaic/mosaic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Mosaic data sheet", "url": "https://mosaicmfg.com/wp-content/uploads/2026/01/MMTDS-PLA.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

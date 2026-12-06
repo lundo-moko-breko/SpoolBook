@@ -1,0 +1,43 @@
+{
+ "id": "sakata-3d-go-and-print-pla",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "Go&Print PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 240, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/black", "openprinttag": "sakata-3d-pla-goprint-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/blue", "openprinttag": "sakata-3d-pla-goprint-blue"}},
+  {"name": "Chocolate", "hex": "#6e4325", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/chocolate", "openprinttag": "sakata-3d-pla-goprint-chocolate"}},
+  {"name": "Fuchsia", "hex": "#ff72b6", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/fuchsia", "openprinttag": "sakata-3d-pla-goprint-fuchsia"}},
+  {"name": "Gold", "hex": "#a6884c", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/gold", "openprinttag": "sakata-3d-pla-goprint-gold"}},
+  {"name": "Green", "hex": "#7fe200", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/green", "openprinttag": "sakata-3d-pla-goprint-green"}},
+  {"name": "Grey", "hex": "#b6b9bd", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/grey", "openprinttag": "sakata-3d-pla-goprint-grey"}},
+  {"name": "Light Blue", "hex": "#82e3ec", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/light_blue", "openprinttag": "sakata-3d-pla-goprint-light-blue"}},
+  {"name": "Magic Star Gold", "hex": "#54514b", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/magic_star_gold", "openprinttag": "sakata-3d-pla-goprint-magic-star-gold"}},
+  {"name": "Militar 1 GC", "hex": "#3292b2", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/militar_1_gc", "openprinttag": "sakata-3d-pla-goprint-militar-1-gc"}},
+  {"name": "Orange", "hex": "#ffb031", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/orange", "openprinttag": "sakata-3d-pla-goprint-orange"}},
+  {"name": "Pastel Green", "hex": "#add8ab", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/pastel_green", "openprinttag": "sakata-3d-pla-goprint-pastel-green"}},
+  {"name": "Pastel Pink", "hex": "#ffc8c9", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/pastel_pink", "openprinttag": "sakata-3d-pla-goprint-pastel-pink"}},
+  {"name": "Pastel Turquoise", "hex": "#9ef9ff", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/pastel_turquoise", "openprinttag": "sakata-3d-pla-goprint-pastel-turquoise"}},
+  {"name": "Pastel Yellow", "hex": "#fce575", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/pastel_yellow", "openprinttag": "sakata-3d-pla-goprint-pastel-yellow"}},
+  {"name": "Pink", "hex": "#fb637e", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/pink", "openprinttag": "sakata-3d-pla-goprint-pink"}},
+  {"name": "Purple", "hex": "#ae00ff", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/purple", "openprinttag": "sakata-3d-pla-goprint-purple"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/red", "openprinttag": "sakata-3d-pla-goprint-red"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/silver", "openprinttag": "sakata-3d-pla-goprint-silver"}},
+  {"name": "Skin Tone 2", "hex": "#f0ddc2", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/skin_tone_2", "openprinttag": "sakata-3d-pla-goprint-skin-tone-2"}},
+  {"name": "Surf Green", "hex": "#67d8bc", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/surf_green", "openprinttag": "sakata-3d-pla-goprint-surf-green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/white", "openprinttag": "sakata-3d-pla-goprint-white"}},
+  {"name": "Yellow", "hex": "#f3c102", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/goprint_pla/yellow", "openprinttag": "sakata-3d-pla-goprint-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/goprint_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/goprint_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-goprint-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-goprint-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-goprint-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-goprint-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-goprint-chocolate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-goprint-chocolate.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

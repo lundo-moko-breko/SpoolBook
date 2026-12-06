@@ -1,0 +1,28 @@
+{
+ "id": "esun-abs-plus-hs",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "ABS+HS",
+ "family": "ABS",
+ "density": 1.04,
+ "colors": [
+  {"name": "Black", "hex": "#0a0c0b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204683", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/black", "openprinttag": "esun-abs-pro-hs-black"}},
+  {"name": "Blue", "hex": "#023173", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205017", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/blue", "openprinttag": "esun-abs-pro-hs-blue"}},
+  {"name": "Cold White", "hex": "#f1f3f9", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204997", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/cold_white", "openprinttag": "esun-abs-pro-hs-cold-white"}},
+  {"name": "Fire Engine Red", "hex": "#b81f1e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205024", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/fire_engine_red", "openprinttag": "esun-abs-pro-hs-fire-engine-red"}},
+  {"name": "Green", "hex": "#017873", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205079", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/green", "openprinttag": "esun-abs-pro-hs-green"}},
+  {"name": "Grey", "hex": "#172530", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205000", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/grey", "openprinttag": "esun-abs-pro-hs-grey"}},
+  {"name": "Natural", "hex": "#e4e1d3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/natural", "openprinttag": "esun-abs-pro-hs-natural"}},
+  {"name": "Orange", "hex": "#fc7a31", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205055", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/orange", "openprinttag": "esun-abs-pro-hs-orange"}},
+  {"name": "Red", "hex": "#f63028", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205031", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/red", "openprinttag": "esun-abs-pro-hs-red"}},
+  {"name": "Silver", "hex": "#838b8d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205048", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/silver", "openprinttag": "esun-abs-pro-hs-silver"}},
+  {"name": "White", "hex": "#f7f8f6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204690", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/white", "openprinttag": "esun-abs-pro-hs-white"}},
+  {"name": "Yellow", "hex": "#fddb00", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205062", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/ABS/abs+hs/yellow", "openprinttag": "esun-abs-pro-hs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/ABS/abs+hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/ABS/abs+hs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-abs-pro-hs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-abs-pro-hs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-abs-pro-hs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-abs-pro-hs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-abs-pro-hs-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-abs-pro-hs-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

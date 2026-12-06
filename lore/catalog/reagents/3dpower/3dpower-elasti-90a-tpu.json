@@ -1,0 +1,29 @@
+{
+ "id": "3dpower-elasti-90a-tpu",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Elasti 90A TPU",
+ "family": "TPU",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/black", "openprinttag": "3dpower-elasti-tpu-90a-black"}},
+  {"name": "Dark Blue", "hex": "#1e2c73", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/dark_blue", "openprinttag": "3dpower-elasti-tpu-90a-dark-blue"}},
+  {"name": "Green", "hex": "#206233", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/green", "openprinttag": "3dpower-elasti-tpu-90a-green"}},
+  {"name": "Grey", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/grey", "openprinttag": "3dpower-elasti-tpu-90a-grey"}},
+  {"name": "Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/orange", "openprinttag": "3dpower-elasti-tpu-90a-orange"}},
+  {"name": "Red", "hex": "#bf2b2b", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/red", "openprinttag": "3dpower-elasti-tpu-90a-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/white", "openprinttag": "3dpower-elasti-tpu-90a-white"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"ofd": "3dpower/TPU/elasti_90a_tpu/yellow", "openprinttag": "3dpower-elasti-tpu-90a-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/TPU/elasti_90a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/TPU/elasti_90a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-elasti-tpu-90a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-elasti-tpu-90a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-elasti-tpu-90a-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-elasti-tpu-90a-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-elasti-tpu-90a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-elasti-tpu-90a-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

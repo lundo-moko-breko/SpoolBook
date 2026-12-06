@@ -1,0 +1,24 @@
+{
+ "id": "3dpower-pastel-pla",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Pastel PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 25, "range": [0, 50]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Green", "hex": "#d8eea3", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/pastel_pla/green", "openprinttag": "3dpower-pla-pastel-green"}},
+  {"name": "Pink", "hex": "#f3e1ea", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/pastel_pla/pink", "openprinttag": "3dpower-pla-pastel-pink"}},
+  {"name": "Salmon", "hex": "#f5c4b3", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/pastel_pla/salmon", "openprinttag": "3dpower-pla-pastel-salmon"}},
+  {"name": "Turquoise", "hex": "#d3f1e9", "hex_source": "community", "catalog": {"ofd": "3dpower/PLA/pastel_pla/turquoise", "openprinttag": "3dpower-pla-pastel-turquoise"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PLA/pastel_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PLA/pastel_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-pastel-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-pastel-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-pastel-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-pastel-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-pastel-salmon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-pastel-salmon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

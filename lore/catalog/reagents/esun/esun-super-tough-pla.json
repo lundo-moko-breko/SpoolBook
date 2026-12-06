@@ -1,0 +1,23 @@
+{
+ "id": "esun-super-tough-pla",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "Super Tough PLA",
+ "family": "PLA",
+ "traits": ["tough"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "esun-super-tough-pla-black"}},
+  {"name": "Grey", "hex": "#737282", "hex_source": "community", "catalog": {"openprinttag": "esun-super-tough-pla-grey"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "esun-super-tough-pla-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-super-tough-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-super-tough-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-super-tough-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-super-tough-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-super-tough-pla-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-super-tough-pla-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

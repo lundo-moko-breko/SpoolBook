@@ -1,0 +1,25 @@
+{
+ "id": "filatech-tpe",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 255, "recommended": 230},
+ "bed_temp": {"default": 40, "range": [20, 55]},
+ "density": 1.06,
+ "colors": [
+  {"name": "Grey", "hex": "#d6d7d8", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152166", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-tpe-grey"}},
+  {"name": "Orange", "hex": "#ff9a40", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152180", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-tpe-orange"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152197", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-tpe-red"}},
+  {"name": "Silver", "hex": "#949597", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152203", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-tpe-silver"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152173", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-tpe-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-tpe-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-tpe-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-tpe-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-tpe-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-tpe-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-tpe-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-wood-wood",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "WOOD WOOD",
+ "family": "WOOD",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "density": 1.17,
+ "nozzle_temp": {"recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Wood", "hex": "#997d73", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_wood_wood_1000_175_p"}},
+  {"name": "Cherry", "hex": "#ac7575", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_wood_cherry_1000_175_p"}},
+  {"name": "Maple", "hex": "#e5bd8e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_wood_maple_1000_175_p"}},
+  {"name": "Walnut", "hex": "#58473f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_wood_walnut_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

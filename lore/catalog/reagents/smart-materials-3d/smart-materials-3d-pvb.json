@@ -1,0 +1,19 @@
+{
+ "id": "smart-materials-3d-pvb",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "PVB",
+ "family": "PVB",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.08,
+ "colors": [
+  {"name": "GLACE Natural", "hex": "#eadac2", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "smart_materials_3d/PVB/pvb/glace_natural", "openprinttag": "smart-materials-3d-glace-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PVB/pvb", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-glace-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-glace-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

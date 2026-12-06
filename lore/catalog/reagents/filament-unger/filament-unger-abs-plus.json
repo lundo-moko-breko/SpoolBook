@@ -1,0 +1,34 @@
+{
+ "id": "filament-unger-abs-plus",
+ "schema": 1,
+ "brand": "Filament Unger",
+ "name": "ABS+",
+ "family": "ABS",
+ "material": "ABS+",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.02,
+ "nozzle_temp": {"recommended": 260},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Leuchtgelb", "hex": "#fff600", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_leuchtgelb_800_175_n"}},
+  {"name": "Leuchtgrün", "hex": "#00ab32", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_leuchtgrn_800_175_n"}},
+  {"name": "Leuchtorange", "hex": "#ff4324", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_leuchtorange_800_175_n"}},
+  {"name": "Weiß", "hex": "#ecece8", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_wei_800_175_n"}},
+  {"name": "Schwarz", "hex": "#0a0c10", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_schwarz_800_175_n"}},
+  {"name": "Gelb", "hex": "#f7b500", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_gelb_800_175_n"}},
+  {"name": "Blau", "hex": "#005187", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_blau_800_175_n"}},
+  {"name": "Rot", "hex": "#b81b0e", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_rot_800_175_n"}},
+  {"name": "Hellgrau", "hex": "#b0b1a8", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_hellgrau_800_175_n"}},
+  {"name": "Dunkelgrau", "hex": "#596163", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_dunkelgrau_800_175_n"}},
+  {"name": "Grün", "hex": "#00694c", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_grn_800_175_n"}},
+  {"name": "Oliv", "hex": "#50533c", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_oliv_800_175_n"}},
+  {"name": "Wasserblau", "hex": "#007475", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_wasserblau_800_175_n"}},
+  {"name": "Marmor", "hex": "#bac1c6", "hex_source": "community", "catalog": {"spoolmandb": "filamentunger_abs+_marmor_800_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "filamentunger.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/filamentunger.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

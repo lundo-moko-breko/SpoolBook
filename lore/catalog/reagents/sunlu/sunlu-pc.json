@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-pc",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.15,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sunlu/PC/pc/white"}},
+  {"name": "Natural", "hex": "#fefeff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pc_natural_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/46dca9d5-d877-4a9d-b416-3ad38450204a.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

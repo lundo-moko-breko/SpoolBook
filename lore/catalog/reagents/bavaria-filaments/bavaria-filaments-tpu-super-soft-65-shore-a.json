@@ -1,0 +1,18 @@
+{
+ "id": "bavaria-filaments-tpu-super-soft-65-shore-a",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "TPU Super Soft 65 Shore A",
+ "family": "TPU",
+ "traits": ["65a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "density": 1.2,
+ "colors": [
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/TPU/tpu_super_soft_65_shore_a/schwarz"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/TPU/tpu_super_soft_65_shore_a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/TPU/tpu_super_soft_65_shore_a", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

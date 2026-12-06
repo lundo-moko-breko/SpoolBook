@@ -1,0 +1,50 @@
+{
+  "id": "eryone-silk-pla",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "Silk PLA",
+  "family": "PLA",
+  "material": "PLA Silk",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 260,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone Silk PLA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF7nBAd3",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

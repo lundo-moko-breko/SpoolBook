@@ -1,0 +1,16 @@
+{
+ "id": "polymaker-fiberon-pa6-gf25",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PA6-GF25",
+ "family": "PA",
+ "colors": [
+  {"name": "Grey", "hex": "#615d5c", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6938936714620", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716167", "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "fiberon/PA6/pa6_gf25/grey", "spoolmandb": "polymaker_pa6-gf25_fiberongrey_500_175_c", "openprinttag": "polymaker-fiberon-pa6-gf25-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PA6/pa6_gf25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PA6/pa6_gf25", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Fiberon™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pa6-gf25-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pa6-gf25-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_FIBERON_PA6-GF25_V1.1_EN.pdf?v=1733846089"}
+ ]
+}

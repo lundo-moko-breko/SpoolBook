@@ -1,0 +1,28 @@
+{
+ "id": "raise3d-industrial-pet",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "Industrial PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "density": 1.38,
+ "colors": [
+  {"name": "CF Black", "hex": "#212322", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-pet-cf-black"}},
+  {"name": "GF Black - RFID", "hex": "#2a292a", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-black-rfid"}},
+  {"name": "GF Black", "hex": "#3e4342", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-black"}},
+  {"name": "GF Gray - RFID", "hex": "#9b9ea0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-gray-rfid"}},
+  {"name": "GF Gray", "hex": "#9b9ea0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-gray"}},
+  {"name": "GF Orange - RFID", "hex": "#ffb200", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-orange-rfid"}},
+  {"name": "GF Orange", "hex": "#fd9106", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-orange"}},
+  {"name": "GF Red - RFID", "hex": "#ff2d21", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-red-rfid"}},
+  {"name": "GF Red", "hex": "#ff2d21", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-industrial-pet-gf-red"}},
+  {"name": "Support Natural - RFID", "hex": "#e5e9e3", "hex_source": "community", "catalog": {"openprinttag": "raise3d-industrial-pet-support-natural-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pet-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pet-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pet-gf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pet-gf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pet-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pet-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,49 @@
+{
+  "id": "wondermaker-petg-basic",
+  "schema": 1,
+  "brand": "WonderMaker",
+  "name": "PETG Basic",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "WonderMaker",
+      "preset": "WonderMaker PETG Basic",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF5lGPup",
+      "tuned_for": [
+        "WonderMaker ZR",
+        "WonderMaker ZR Ultra",
+        "WonderMaker ZR Ultra S"
+      ]
+    }
+  ]
+}

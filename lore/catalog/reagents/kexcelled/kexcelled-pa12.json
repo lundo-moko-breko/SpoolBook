@@ -1,0 +1,19 @@
+{
+ "id": "kexcelled-pa12",
+ "schema": 1,
+ "brand": "Kexcelled",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "density": 1.17,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "THE K8™ PA CF Black", "hex": "#0c0e0c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "kexcelled-the-k8-pa-cf-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kexcelled/kexcelled-the-k8-pa-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kexcelled/kexcelled-the-k8-pa-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

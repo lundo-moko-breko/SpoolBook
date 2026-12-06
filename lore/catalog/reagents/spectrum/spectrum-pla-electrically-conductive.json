@@ -1,0 +1,22 @@
+{
+ "id": "spectrum-pla-electrically-conductive",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA Electrically Conductive",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.35,
+ "drying": {"temp": 50, "hours": 6},
+ "colors": [
+  {"name": "Black", "hex": "#060606", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402506", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_electrically_conductive/black", "openprinttag": "spectrum-pla-electrically-conductive"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_electrically_conductive", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_electrically_conductive", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-electrically-conductive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-electrically-conductive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_tds_spectrum_pla_conductive.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_msds_pla_conductive.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

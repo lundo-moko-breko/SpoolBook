@@ -1,0 +1,27 @@
+{
+ "id": "numakers-tri-color-silk-pla",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "Tri-Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black-Purple-Gold", "hex": "#cba613", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#cba613", "#000000", "#7142a3"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-black-purple-gold"}},
+  {"name": "Black-Purple-Orange", "hex": "#581d80", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#581d80", "#000000", "#ff671f"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-black-purple-orange"}},
+  {"name": "Blue-Green-Gold", "hex": "#41a840", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#41a840", "#ffcb47", "#39b9db"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-blue-green-gold"}},
+  {"name": "Copper-Silver-Gold", "hex": "#96511a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#96511a", "#ddb95d", "#c9d0d4"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-copper-silver-gold"}},
+  {"name": "Green-Magenta-Blue", "hex": "#d159a6", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d159a6", "#358b49", "#0085ca"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-green-magenta-blue"}},
+  {"name": "Red-Blue-White", "hex": "#0378d0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0378d0", "#f5f5f5", "#ce3845"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-red-blue-white"}},
+  {"name": "Red-Orange-Gold", "hex": "#d32e1a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d32e1a", "#f8cc00", "#ff8400"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-red-orange-gold"}},
+  {"name": "Red-Yellow-Blue", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffcb47", "#0085ca", "#e92828"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-red-yellow-blue"}},
+  {"name": "Silver-Purple-Blue", "hex": "#7b49a2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#7b49a2", "#0085ca", "#aeb8c1"], "pattern": "split", "catalog": {"openprinttag": "numakers-tri-color-silk-pla-silver-purple-blue"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-tri-color-silk-pla-black-purple-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-tri-color-silk-pla-black-purple-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-tri-color-silk-pla-black-purple-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-tri-color-silk-pla-black-purple-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-tri-color-silk-pla-blue-green-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-tri-color-silk-pla-blue-green-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

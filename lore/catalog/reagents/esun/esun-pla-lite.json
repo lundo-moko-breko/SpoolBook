@@ -1,0 +1,29 @@
+{
+ "id": "esun-pla-lite",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Lite",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#101211", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/black", "spoolmandb": "esun_pla_liteblack_1000_175_c", "openprinttag": "esun-pla-lite-black"}},
+  {"name": "Blue", "hex": "#0d2c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/blue", "spoolmandb": "esun_pla_liteblue_1000_175_c", "openprinttag": "esun-pla-lite-blue"}},
+  {"name": "Cold White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/cold_white", "spoolmandb": "esun_pla_litecoldwhite_1000_175_c", "openprinttag": "esun-pla-lite-cold-white"}},
+  {"name": "Fire Engine Red", "hex": "#8b282d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/fire_engine_red", "spoolmandb": "esun_pla_litefireenginered_1000_175_c", "openprinttag": "esun-pla-lite-fire-engine-red"}},
+  {"name": "Green", "hex": "#3e484a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/green", "spoolmandb": "esun_pla_litegreen_1000_175_c", "openprinttag": "esun-pla-lite-green"}},
+  {"name": "Grey", "hex": "#1a3059", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/grey", "spoolmandb": "esun_pla_litegrey_1000_175_c", "openprinttag": "esun-pla-lite-gray"}},
+  {"name": "Orange", "hex": "#fc6401", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/orange", "spoolmandb": "esun_pla_liteorange_1000_175_c"}},
+  {"name": "Very Peri", "hex": "#675df1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/very_peri", "spoolmandb": "esun_pla_liteveryperi_1000_175_c"}},
+  {"name": "White", "hex": "#c2c1bd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/white", "spoolmandb": "esun_pla_litewhite_1000_175_c"}},
+  {"name": "Yellow", "hex": "#f6dc01", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "esun_3d/PLA/pla_lite/yellow", "spoolmandb": "esun_pla_liteyellow_1000_175_c", "openprinttag": "esun-pla-lite-yellow"}},
+  {"name": "Periwinkle Blue", "hex": "#685df9", "hex_source": "community", "catalog": {"openprinttag": "esun-pla-lite-periwinkle-blue"}},
+  {"name": "Red", "hex": "#e0493e", "hex_source": "community", "catalog": {"openprinttag": "esun-pla-lite-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · lite {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-lite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-lite-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-lite-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-lite-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-lite-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-lite-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Lite/PLA-Lite_TDS_.pdf"}
+ ]
+}

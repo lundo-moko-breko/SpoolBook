@@ -1,0 +1,20 @@
+{
+ "id": "creality-hyper-rainbow-pla",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Hyper Rainbow PLA",
+ "family": "PLA",
+ "traits": ["high_speed", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Spring Lake", "hex": "#92cca8", "hex_source": "community", "catalog": {"ofd": "creality/PLA/hyper_rainbow_pla/spring_lake"}},
+  {"name": "Wild Blossom-Long", "hex": "#d7a7a8", "hex_source": "community", "catalog": {"ofd": "creality/PLA/hyper_rainbow_pla/wild_blossom_long"}},
+  {"name": "Wild Blossom-Short", "hex": "#68b484", "hex_source": "community", "catalog": {"ofd": "creality/PLA/hyper_rainbow_pla/wild_blossom_short"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_rainbow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_rainbow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

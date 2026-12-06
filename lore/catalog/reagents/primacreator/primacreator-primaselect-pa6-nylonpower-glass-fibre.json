@@ -1,0 +1,22 @@
+{
+ "id": "primacreator-primaselect-pa6-nylonpower-glass-fibre",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PA6 NylonPower Glass Fibre",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002117652", "source": "ofd"}], "catalog": {"ofd": "primaselect/PA6/nylonpower_glass_fibre/black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002110547", "source": "ofd"}], "catalog": {"ofd": "primaselect/PA6/nylonpower_glass_fibre/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PA6/nylonpower_glass_fibre", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PA6/nylonpower_glass_fibre", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

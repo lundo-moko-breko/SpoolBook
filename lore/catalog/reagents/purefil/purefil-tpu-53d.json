@@ -1,0 +1,26 @@
+{
+ "id": "purefil-tpu-53d",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "TPU 53D",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 235, "recommended": 215},
+ "density": 1.17,
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "Blue Transparent", "hex": "#3b78d8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196610", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-blue-transparent"}},
+  {"name": "Green Transparent", "hex": "#46a85a", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196603", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-green-transparent"}},
+  {"name": "Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196016", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-jet-black-ral-9005"}},
+  {"name": "Pure White RAL 9010", "hex": "#f7f9ef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196023", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-pure-white-ral-9010"}},
+  {"name": "Red Transparent", "hex": "#d03a3e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196047", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-red-transparent"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187195897", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-transparent"}},
+  {"name": "Yellow Transparent", "hex": "#f5c842", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196030", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-tpu-53d-yellow-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tpu-53d-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tpu-53d-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tpu-53d-green-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tpu-53d-green-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-tpu-53d-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-tpu-53d-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,43 @@
+{
+ "id": "forgely-performance-pla",
+ "schema": 1,
+ "brand": "Forgely",
+ "name": "Performance PLA —",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 65]},
+ "colors": [
+  {"name": "Black", "hex": "#020303", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-black"}},
+  {"name": "Blue", "hex": "#509aff", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-blue"}},
+  {"name": "Brown", "hex": "#785f53", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-brown"}},
+  {"name": "Cherry Red", "hex": "#ff0039", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-cherry-red"}},
+  {"name": "Cloud Blue", "hex": "#b6daeb", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-cloud-blue"}},
+  {"name": "Copper", "hex": "#bb8330", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-copper"}},
+  {"name": "Hot Pink", "hex": "#f2659e", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-hot-pink"}},
+  {"name": "Light Emerald Green", "hex": "#8fc57a", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-light-emerald-green"}},
+  {"name": "Lilac", "hex": "#b967cd", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-lilac"}},
+  {"name": "Moss Brown", "hex": "#44371b", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-moss-brown"}},
+  {"name": "Orange", "hex": "#ff9a40", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-orange"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-red"}},
+  {"name": "Silver", "hex": "#818fa0", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-silver"}},
+  {"name": "Taupe", "hex": "#40382d", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-taupe"}},
+  {"name": "Terracotta", "hex": "#ed5c3e", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-terracotta"}},
+  {"name": "Toxic Green", "hex": "#7ad313", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-toxic-green"}},
+  {"name": "Translucent Blue", "hex": "#509aff", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-blue"}},
+  {"name": "Translucent Dark Green", "hex": "#13484d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-dark-green"}},
+  {"name": "Translucent Plum", "hex": "#480d0f", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-plum"}},
+  {"name": "Translucent Red", "hex": "#e9301e", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-red"}},
+  {"name": "Translucent Teal", "hex": "#0094a4", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-teal"}},
+  {"name": "Translucent Yellow", "hex": "#ffe802", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-translucent-yellow"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "forgely-performance-pla-transparent"}},
+  {"name": "White", "hex": "#fffefa", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-white"}},
+  {"name": "Yellow", "hex": "#ffe802", "hex_source": "community", "catalog": {"openprinttag": "forgely-performance-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/forgely/forgely-performance-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/forgely/forgely-performance-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/forgely/forgely-performance-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/forgely/forgely-performance-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/forgely/forgely-performance-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/forgely/forgely-performance-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "prusa-polymers-space-grade-nfc-pc-cf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Space Grade (NFC) PC-CF",
+ "family": "PC",
+ "material": "PC-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.21,
+ "nozzle_temp": {"min": 280, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 120, "range": [110, 120]},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc-cf_spacegradeblack(nfc)_850_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Space Grade {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

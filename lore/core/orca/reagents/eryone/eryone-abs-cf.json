@@ -1,0 +1,50 @@
+{
+  "id": "eryone-abs-cf",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "ABS-CF",
+  "family": "ABS",
+  "material": "ABS-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 290,
+    "recommended": 250,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 100,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 30,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone ABS-CF",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQ1zgm3",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

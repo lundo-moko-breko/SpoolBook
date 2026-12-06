@@ -1,0 +1,32 @@
+{
+  "id": "inland-glow-abs",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Glow ABS",
+  "family": "ABS",
+  "colors": [
+    {
+      "name": "In the Dark",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "416768",
+          "item": "486261",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ]
+}

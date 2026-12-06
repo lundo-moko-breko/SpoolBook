@@ -1,0 +1,21 @@
+{
+ "id": "numakers-pla-wood",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.1,
+ "colors": [
+  {"name": "Wood", "hex": "#c7a071", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "numakers/PLA/wood_pla/wood"}},
+  {"name": "PLA", "hex": "#b38f6e", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "numakers-pla-wood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

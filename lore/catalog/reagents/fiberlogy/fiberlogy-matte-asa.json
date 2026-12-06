@@ -1,0 +1,29 @@
+{
+ "id": "fiberlogy-matte-asa",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Matte ASA",
+ "family": "ASA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "drying": {"temp": 80, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/ASA/matte_asa/black", "openprinttag": "fiberlogy-asa-matte-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992090", "source": "openprinttag"}]},
+  {"name": "Graphite", "hex": "#8c9099", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/ASA/matte_asa/graphite", "openprinttag": "fiberlogy-asa-matte-graphite"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992533", "source": "openprinttag"}]},
+  {"name": "Grey", "hex": "#c5c5bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/ASA/matte_asa/grey", "openprinttag": "fiberlogy-asa-matte-grey"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902560992458", "source": "openprinttag"}]},
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/ASA/matte_asa/natural", "openprinttag": "fiberlogy-asa-matte-natural"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992519", "source": "openprinttag"}]},
+  {"name": "Olive Green", "hex": "#606935", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/ASA/matte_asa/olive_green", "openprinttag": "fiberlogy-asa-matte-olive-green"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992540", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/ASA/matte_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/ASA/matte_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-asa-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-asa-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-asa-matte-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-asa-matte-graphite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-asa-matte-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-asa-matte-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_MATTEASA_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

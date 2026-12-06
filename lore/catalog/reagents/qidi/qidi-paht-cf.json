@@ -1,0 +1,13 @@
+{
+ "id": "qidi-paht-cf",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PAHT-CF",
+ "family": "PA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 245.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "qiditech_paht-cf_black_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

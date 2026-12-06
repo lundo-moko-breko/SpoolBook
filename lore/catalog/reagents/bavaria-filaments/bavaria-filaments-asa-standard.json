@@ -1,0 +1,28 @@
+{
+ "id": "bavaria-filaments-asa-standard",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "ASA Standard",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 115]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Braun", "hex": "#735747", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/braun"}},
+  {"name": "Dunkelblau", "hex": "#3f4367", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/dunkelblau"}},
+  {"name": "Fantasy Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/fantasy_black"}},
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/gelb"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/gruen"}},
+  {"name": "Natur", "hex": "#f1f1f1", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/natur"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/rot"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/schwarz"}},
+  {"name": "Testgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/testgrau"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_standard/weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/ASA/asa_standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/ASA/asa_standard", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

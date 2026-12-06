@@ -1,0 +1,32 @@
+{
+ "id": "tinmorry-pla-cf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [65, 70]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/black", "spoolmandb": "tinmorry_pla-cf_black_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-black"}},
+  {"name": "BrickRed", "hex": "#9f563e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/brickred", "spoolmandb": "tinmorry_pla-cf_brickred_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-brickred"}},
+  {"name": "Carbon Blue", "hex": "#375680", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/carbon_blue", "spoolmandb": "tinmorry_pla-cf_carbonblue_1000_175_n"}},
+  {"name": "CoolGrey", "hex": "#5a696c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/coolgrey", "spoolmandb": "tinmorry_pla-cf_coolgrey_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-coolgrey"}},
+  {"name": "Earth Yellow", "hex": "#73755e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/earth_yellow", "spoolmandb": "tinmorry_pla-cf_earthyellow_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-earth-yellow"}},
+  {"name": "GreyGreen", "hex": "#656d60", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/greygreen", "spoolmandb": "tinmorry_pla-cf_greygreen_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-greygreen"}},
+  {"name": "LightBrown", "hex": "#8c7547", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/lightbrown", "spoolmandb": "tinmorry_pla-cf_lightbrown_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-lightbrown"}},
+  {"name": "Purple Grey", "hex": "#4c5051", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tinmorry/PLA/cf_pla/purple_grey", "spoolmandb": "tinmorry_pla-cf_purplegrey_1000_175_n", "openprinttag": "tinmorry-carbon-fiber-pla-purple-grey"}},
+  {"name": "Blue", "hex": "#375680", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tinmorry-carbon-fiber-pla-carbon-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-carbon-fiber-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-carbon-fiber-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-carbon-fiber-pla-brickred.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-carbon-fiber-pla-brickred.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-carbon-fiber-pla-carbon-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-carbon-fiber-pla-carbon-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

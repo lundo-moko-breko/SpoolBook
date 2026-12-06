@@ -1,0 +1,44 @@
+{
+  "id": "everloop-rpetg-premium",
+  "schema": 1,
+  "brand": "EverLoop",
+  "name": "rPETG Premium",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.275,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260,
+    "recommended": 255,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "EverLoop rPETG Premium @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFfL0ZzL"
+    }
+  ]
+}

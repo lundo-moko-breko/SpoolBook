@@ -1,0 +1,24 @@
+{
+ "id": "protopasta-high-speed-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "High Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [45, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/black"}},
+  {"name": "Black High Flow (HF)", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/black_high_flow_hf"}},
+  {"name": "Natural", "hex": "#f9efe6", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/natural"}},
+  {"name": "Natural High Flow (HF)", "hex": "#dfdfd3", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/natural_high_flow_hf"}},
+  {"name": "White", "hex": "#f7f2ec", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/white"}},
+  {"name": "White High Flow (HF)", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "protopasta/PLA/high_speed_pla/white_high_flow_hf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

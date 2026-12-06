@@ -1,0 +1,20 @@
+{
+ "id": "siddament-petg-hf-v2",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PETG HF V2",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 400, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/petg_hf_v2/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/petg_hf_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/petg_hf_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_V2_PETG_PLUS__TDS.pdf?v=1779204062"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

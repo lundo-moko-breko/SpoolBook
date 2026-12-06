@@ -1,0 +1,21 @@
+{
+ "id": "print-with-smile-bicolor-metallic-pla",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "BICOLOR METALLIC PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "GREEN BROWN", "hex": "#ba8960", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ba8960", "#3c5415"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pla-green-brown"}},
+  {"name": "VIOLET SILVER", "hex": "#583061", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#583061", "#55657c"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pla-violet-silver"}},
+  {"name": "VIOLET SPARKLE", "hex": "#583061", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#583061", "#4d6383"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pla-violet-sparkle"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pla-green-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pla-green-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pla-violet-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pla-violet-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pla-violet-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pla-violet-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

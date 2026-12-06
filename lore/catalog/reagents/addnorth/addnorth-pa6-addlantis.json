@@ -1,0 +1,13 @@
+{
+ "id": "addnorth-pa6-addlantis",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PA6 Addlantis",
+ "family": "PA",
+ "colors": [
+  {"name": "Pastel Green", "hex": "#add8ab", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "addnorth-addlantis-pastel-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-addlantis-pastel-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-addlantis-pastel-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

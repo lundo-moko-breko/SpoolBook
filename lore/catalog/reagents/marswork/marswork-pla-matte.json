@@ -1,0 +1,41 @@
+{
+ "id": "marswork-pla-matte",
+ "schema": 1,
+ "brand": "MarsWork",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Apple Green", "hex": "#76cd26", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/apple_green"}},
+  {"name": "Ash Grey", "hex": "#7b7c80", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/ash_grey"}},
+  {"name": "Ash Purple", "hex": "#b29794", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/ash_purple"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/black"}},
+  {"name": "Burgundy", "hex": "#800020", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/burgundy"}},
+  {"name": "Dark Blue", "hex": "#000040", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/dark_blue"}},
+  {"name": "Dark Brown", "hex": "#7d6556", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/dark_brown"}},
+  {"name": "Dark Chocolate", "hex": "#3e1f00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/dark_chocolate"}},
+  {"name": "Dark Green", "hex": "#545e3b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/dark_green"}},
+  {"name": "Desert Tan", "hex": "#e8dbb7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/desert_tan"}},
+  {"name": "Grass Green", "hex": "#61c680", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/grass_green"}},
+  {"name": "Ice Blue", "hex": "#aed9e6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/ice_blue"}},
+  {"name": "Lemon Yellow", "hex": "#f7d959", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/lemon_yellow"}},
+  {"name": "Lilac Purple", "hex": "#ae96d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/lilac_purple"}},
+  {"name": "Marina Blue", "hex": "#346eb2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/marina_blue"}},
+  {"name": "Nardo Gray", "hex": "#757575", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/nardo_gray"}},
+  {"name": "Orange", "hex": "#f99963", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/orange"}},
+  {"name": "Orange Red", "hex": "#db764e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/orange_red"}},
+  {"name": "Pastel Teal", "hex": "#40e0d0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/pastel_teal"}},
+  {"name": "Plum", "hex": "#950051", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/plum"}},
+  {"name": "Red", "hex": "#be3231", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/red"}},
+  {"name": "Sakura Pink", "hex": "#ffb7c5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/sakura_pink"}},
+  {"name": "White", "hex": "#fffff1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_matte/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "marswork/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/marswork/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,27 @@
+{
+ "id": "recreus-pp-3d",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "PP 3D",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 248, "recommended": 245},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 0.9,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/PP/3d/black"}},
+  {"name": "Natural", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "recreus/PP/3d/natural"}},
+  {"name": "PP3D Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "recreus-pp3d-black"}},
+  {"name": "PP3D Natural", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "recreus-pp3d-natural"}},
+  {"name": "PPGF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "recreus-ppgf-black"}},
+  {"name": "PPGF Natural", "hex": "#f5f5f5", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "recreus-ppgf-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/PP/3d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/PP/3d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/PP/pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/PP/pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-pp3d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-pp3d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-pp3d-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-pp3d-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-ppgf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-ppgf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "primacreator-primaselect-tough-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect Tough PLA",
+ "family": "PLA",
+ "traits": ["tough"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118086", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/tough_pla/black", "openprinttag": "primacreator-primaselect-pla-tough-black"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118123", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/tough_pla/blue", "openprinttag": "primacreator-primaselect-pla-tough-blue"}},
+  {"name": "Dark Grey", "hex": "#545454", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118109", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/tough_pla/dark_grey"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118116", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/tough_pla/red", "openprinttag": "primacreator-primaselect-pla-tough-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118093", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/tough_pla/white", "openprinttag": "primacreator-primaselect-pla-tough-white"}},
+  {"name": "Green", "hex": "#41a840", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla-tough-green"}},
+  {"name": "Grey", "hex": "#959fa1", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla-tough-grey"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla-tough-orange"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla-tough-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/tough_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/tough_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

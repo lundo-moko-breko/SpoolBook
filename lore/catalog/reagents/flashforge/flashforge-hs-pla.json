@@ -1,0 +1,14 @@
+{
+ "id": "flashforge-hs-pla",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "HS PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "flashforge/PLA/high_speed_pla/black", "openprinttag": "flashforge-high-speed-pla-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-high-speed-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-high-speed-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

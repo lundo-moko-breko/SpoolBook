@@ -1,0 +1,25 @@
+{
+ "id": "r3d-asa",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 285, "recommended": 270},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-blue"}},
+  {"name": "Grey", "hex": "#697272", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-grey"}},
+  {"name": "Red", "hex": "#c1101d", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-red"}},
+  {"name": "White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-white"}},
+  {"name": "Yellow", "hex": "#f6fb38", "hex_source": "community", "catalog": {"openprinttag": "r3d-asa-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-asa-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-asa-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

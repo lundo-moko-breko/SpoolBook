@@ -1,0 +1,23 @@
+{
+ "id": "elegoo-pla-wood",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PLA Wood",
+ "family": "PLA",
+ "drying": {"temp": 50, "hours": 8.0},
+ "colors": [
+  {"name": "Oak/Light Brown", "hex": "#c4ac99", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/oaklight_brown"}},
+  {"name": "Rosewood", "hex": "#60433f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/rosewood"}},
+  {"name": "Tan Birch", "hex": "#dfd1c4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/tan_birch"}},
+  {"name": "Teak", "hex": "#624133", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/teak"}},
+  {"name": "Walnut", "hex": "#773f1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/walnut"}},
+  {"name": "Wood Filled", "hex": "#c8a36f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_wood/wood_filled"}},
+  {"name": "Color", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "elegoo-pla-wood-color"}},
+  {"name": "filled", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "elegoo-pla-wood-filled"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-wood-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-wood-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-wood-filled.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-wood-filled.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

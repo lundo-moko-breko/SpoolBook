@@ -1,0 +1,24 @@
+{
+ "id": "printedsolid-elixir-jessie-premium-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Elixir Jessie Premium Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Abyss", "hex": "#282d42", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/abyss"}},
+  {"name": "Aquamarine", "hex": "#0378d0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/aquamarine"}},
+  {"name": "Electric Lemonade", "hex": "#c2bd5a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/electric_lemonade"}},
+  {"name": "Gold Rush", "hex": "#ce8d00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/gold_rush"}},
+  {"name": "Misty Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/misty_green"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/PLA/elixir_jessie_premium_silk_pla/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/elixir_jessie_premium_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/elixir_jessie_premium_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

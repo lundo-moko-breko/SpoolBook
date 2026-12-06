@@ -1,0 +1,11 @@
+name: Idea
+description: Something SpoolBook could do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like SpoolBook to do?
+      description: The problem it solves for you matters more than how it should work.
+    validations:
+      required: true

@@ -1,0 +1,45 @@
+{
+  "id": "fdplast-sbs",
+  "schema": 1,
+  "brand": "FDplast",
+  "name": "SBS",
+  "family": "SBS",
+  "material": "SBS",
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 225,
+    "max": 240,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 70,
+    "engineering": 70,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 0,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "FDplast SBS @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFtRn8X8"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "teqstone-pla-cf",
+ "schema": 1,
+ "brand": "TEQStone",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.3,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "teqstone/PLA/pla_cf/black", "spoolmandb": "teqstone_pla-cf_black_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

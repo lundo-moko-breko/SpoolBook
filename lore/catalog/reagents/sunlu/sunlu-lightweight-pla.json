@@ -1,0 +1,18 @@
+{
+ "id": "sunlu-lightweight-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Lightweight PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 0.84,
+ "nozzle_temp": {"min": 180, "max": 200, "recommended": 190},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_lightweightwhite_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Lightweight {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

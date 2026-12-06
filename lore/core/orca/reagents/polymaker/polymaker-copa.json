@@ -1,0 +1,50 @@
+{
+  "id": "polymaker-copa",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "CoPA",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.16,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 270,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 50,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 1.02,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 30
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Polymaker CoPA",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQyyO0l",
+      "tuned_for": [
+        "Flashforge Guider 2s",
+        "Flashforge Guider 3 Ultra",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[package]
+name = "spoolbook-familiar"
+description = "SpoolBook Familiar: a small helper near the printers that reports to the Hub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "spoolbook-familiar"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64 = "0.22"
+ureq = { version = "2", default-features = false, features = ["json", "tls"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
+gethostname = "1"
+spoolbook-sensors = { path = "../spoolbook-sensors" }
+spoolbook-discovery = { path = "../spoolbook-discovery" }
+time = { version = "0.3", features = ["formatting", "parsing"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+spoolbook-hub = { path = "../spoolbook-hub" }

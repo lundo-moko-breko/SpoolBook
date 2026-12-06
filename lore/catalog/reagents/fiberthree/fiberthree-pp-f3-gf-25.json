@@ -1,0 +1,21 @@
+{
+ "id": "fiberthree-pp-f3-gf-25",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "PP F3 GF 25",
+ "family": "PP",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 230, "recommended": 230},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.09,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "fiberthree/PP/f3_gf_25/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PP/f3_gf_25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PP/f3_gf_25", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PP_GF25_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

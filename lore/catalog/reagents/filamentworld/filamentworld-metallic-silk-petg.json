@@ -1,0 +1,23 @@
+{
+ "id": "filamentworld-metallic-silk-petg",
+ "schema": 1,
+ "brand": "Filamentworld",
+ "name": "Metallic Silk PETG",
+ "family": "PETG",
+ "traits": ["silk", "metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 260, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue", "hex": "#3375a7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PETG/metallic_silk_petg/blue"}},
+  {"name": "Bronze", "hex": "#a98c4b", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "filamentworld/PETG/metallic_silk_petg/bronze"}},
+  {"name": "Green", "hex": "#446b20", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PETG/metallic_silk_petg/green"}},
+  {"name": "Silver", "hex": "#bdc8c8", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "filamentworld/PETG/metallic_silk_petg/silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PETG/metallic_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PETG/metallic_silk_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Filamentworld data sheet", "url": "https://filamentworld.de/fact-sheets/Filamentworld_PETG_Datenblatt.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

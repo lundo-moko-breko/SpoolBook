@@ -1,0 +1,23 @@
+{
+ "id": "tectonic-3d-pa11",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PA11",
+ "family": "PA",
+ "material": "PA11",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.13,
+ "drying": {"temp": 120},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "KRATIR CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-pa11-cf-black"}},
+  {"name": "ZEPHYR CF MC", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "foaming"], "catalog": {"openprinttag": "tectonic-3d-zephyr-pa11-cf-mc"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-pa11-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-pa11-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-zephyr-pa11-cf-mc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-zephyr-pa11-cf-mc.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

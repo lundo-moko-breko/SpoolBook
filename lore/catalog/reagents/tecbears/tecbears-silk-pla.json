@@ -1,0 +1,23 @@
+{
+ "id": "tecbears-silk-pla",
+ "schema": 1,
+ "brand": "TECBEARS",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Gold", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tecbears/PLA/silk_pla/gold", "spoolmandb": "tecbears_pla_silkgold_1000_175_n", "openprinttag": "tecbears-silk-pla-gold"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tecbears/PLA/silk_pla/silver", "spoolmandb": "tecbears_pla_silksilver_1000_175_n", "openprinttag": "tecbears-silk-pla-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tecbears.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tecbears.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-silk-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-silk-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

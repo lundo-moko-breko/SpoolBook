@@ -1,0 +1,77 @@
+{
+  "id": "creality-cr-pla",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "CR-PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 200,
+    "first_layer": 200
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 35,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "CR-PLA @CR-10-all",
+      "variants": 31,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFp4ETDP",
+      "tuned_for": [
+        "Creality CR-10",
+        "Creality CR-M4 SE",
+        "Creality Ender-2 Pro",
+        "Creality Ender-3",
+        "Creality Ender-3 S1",
+        "Creality Ender-3 S1 Plus",
+        "Creality Ender-3 S1 Pro",
+        "Creality Ender-3 S1 Sonic",
+        "Creality Ender-3 V2",
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 KE",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V3 SE",
+        "Creality Ender-3 V4",
+        "Creality Ender-5 S1",
+        "Creality Ender-5 S1 Sonic",
+        "Creality Hi",
+        "Creality K1 Max_CFS-C",
+        "Creality K1 SE",
+        "Creality K1 SE_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality SPARKX i7",
+        "Creality Sermoon D3",
+        "Creality Sermoon M300",
+        "Creality Sermoon V1 Pro"
+      ]
+    }
+  ]
+}

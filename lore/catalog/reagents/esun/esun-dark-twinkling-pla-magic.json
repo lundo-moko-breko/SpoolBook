@@ -1,0 +1,25 @@
+{
+ "id": "esun-dark-twinkling-pla-magic",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "Dark Twinkling PLA Magic",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [45, 50]},
+ "colors": [
+  {"name": "Blue", "hex": "#323e4d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205529", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/dark_twinkling_pla_magic/blue", "openprinttag": "esun-pla-magic-dark-twinkling-blue"}, "traits": ["glitter", "silk"]},
+  {"name": "Gold", "hex": "#567575", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205512", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/dark_twinkling_pla_magic/gold", "openprinttag": "esun-pla-magic-dark-twinkling-gold"}, "traits": ["glitter", "silk"]},
+  {"name": "Green", "hex": "#4b5356", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205536", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/dark_twinkling_pla_magic/green", "openprinttag": "esun-pla-magic-dark-twinkling-green"}, "traits": ["glitter", "silk"]},
+  {"name": "Purple", "hex": "#3a3a39", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572205543", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/dark_twinkling_pla_magic/purple", "openprinttag": "esun-pla-magic-dark-twinkling-purple"}, "traits": ["glitter", "silk"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/dark_twinkling_pla_magic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/dark_twinkling_pla_magic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-magic-dark-twinkling-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-magic-dark-twinkling-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-magic-dark-twinkling-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-magic-dark-twinkling-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-magic-dark-twinkling-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-magic-dark-twinkling-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

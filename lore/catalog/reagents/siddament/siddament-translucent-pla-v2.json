@@ -1,0 +1,24 @@
+{
+ "id": "siddament-translucent-pla-v2",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Translucent PLA V2",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#1c1c1c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/black"}},
+  {"name": "Dark Blue", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/dark_blue"}},
+  {"name": "Green", "hex": "#81b36d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/green"}},
+  {"name": "Purple", "hex": "#694482", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/purple"}},
+  {"name": "Storm Grey", "hex": "#a1a1a0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/storm_grey"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/translucent_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/translucent_pla_v2", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

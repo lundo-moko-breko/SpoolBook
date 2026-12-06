@@ -1,0 +1,25 @@
+{
+ "id": "siraya-tech-fibreheart-abs-ht-hf",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart ABS HT HF",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.05,
+ "drying": {"temp": 80, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "siraya_tech/ABS/fibreheart_abs_ht_hf/black", "openprinttag": "siraya-tech-fibreheart-abs-ht-hf-black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "siraya_tech/ABS/fibreheart_abs_ht_hf/white", "openprinttag": "siraya-tech-fibreheart-abs-ht-hf-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/ABS/fibreheart_abs_ht_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/ABS/fibreheart_abs_ht_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-abs-ht-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-abs-ht-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-abs-ht-hf-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-abs-ht-hf-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/fibreheart-abs-ht-hf-high-temp-filament-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

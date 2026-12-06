@@ -1,0 +1,16 @@
+{
+ "id": "polymaker-fiberon-petg-esd",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PETG-ESD",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 3},
+ "colors": [
+  {"name": "Black", "hex": "#161618", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716198", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "6938936714651", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936718383", "source": "ofd"}], "catalog": {"ofd": "fiberon/PETG/petg_esd/black", "openprinttag": "polymaker-fiberon-petg-esd-black"}, "traits": ["abrasive"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PETG/petg_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PETG/petg_esd", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-petg-esd-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-petg-esd-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PETG-ESD_V1.1_EN-1.pdf"}
+ ]
+}

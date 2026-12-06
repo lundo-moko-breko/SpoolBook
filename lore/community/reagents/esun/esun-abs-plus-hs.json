@@ -1,0 +1,37 @@
+{
+  "id": "esun-abs-plus-hs",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "ABS+HS",
+  "family": "ABS",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 250
+  },
+  "bed_temp": {
+    "default": 100,
+    "range": [
+      95,
+      110
+    ]
+  },
+  "needs_enclosure": true,
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/abs-plushs",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

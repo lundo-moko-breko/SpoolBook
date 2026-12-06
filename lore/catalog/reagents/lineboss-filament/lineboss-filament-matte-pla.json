@@ -1,0 +1,29 @@
+{
+ "id": "lineboss-filament-matte-pla",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50},
+ "colors": [
+  {"name": "Black", "hex": "#1b1b1f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/black"}},
+  {"name": "Blue", "hex": "#0092e9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/blue"}},
+  {"name": "Green", "hex": "#00bf77", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/green"}},
+  {"name": "Orange", "hex": "#ff441e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/orange"}},
+  {"name": "Pink", "hex": "#ff8fbd", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/pink"}},
+  {"name": "Purple", "hex": "#a44ac6", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/purple"}},
+  {"name": "Red", "hex": "#ff0220", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/red"}},
+  {"name": "White", "hex": "#f4f2ea", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/white"}},
+  {"name": "Yellow", "hex": "#ffd930", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "lineboss_filament/PLA/matte_pla/yellow"}}
+ ],
+ "notes": "Maker lists up to 140 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

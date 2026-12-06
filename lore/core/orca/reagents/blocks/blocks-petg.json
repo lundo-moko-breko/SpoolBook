@@ -1,0 +1,49 @@
+{
+  "id": "blocks-petg",
+  "schema": 1,
+  "brand": "Blocks",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 270,
+    "recommended": 245,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70,
+    "engineering": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 40,
+    "max": 80,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Blocks",
+      "preset": "Blocks PETG @Blocks_Pro_S100",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF9t1Ga0",
+      "tuned_for": [
+        "BLOCKS Pro S100",
+        "BLOCKS RD50 V2",
+        "BLOCKS RF50"
+      ]
+    }
+  ]
+}

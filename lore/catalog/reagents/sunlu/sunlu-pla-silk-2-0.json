@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-pla-silk-2-0",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PLA Silk 2.0",
+ "family": "PLA",
+ "traits": ["78d", "silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 235, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "chamber_temp": 0,
+ "colors": [
+  {"name": "Gold", "hex": "#f1be48", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_2_0/gold"}},
+  {"name": "Light Gilded Gold", "hex": "#ac906a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_2_0/light_gilded_gold"}},
+  {"name": "Streamer Blue", "hex": "#a7c6ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_2_0/streamer_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_2_0", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

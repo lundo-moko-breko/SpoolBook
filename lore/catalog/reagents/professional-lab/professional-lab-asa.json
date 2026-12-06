@@ -1,0 +1,31 @@
+{
+ "id": "professional-lab-asa",
+ "schema": 1,
+ "brand": "Professional LAB",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "drying": {"temp": 70, "hours": 2.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922222", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_black_1000_175_n", "openprinttag": "professional-lab-asa-black"}},
+  {"name": "Blue", "hex": "#0372e9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922260", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_blue_1000_175_n", "openprinttag": "professional-lab-asa-blue"}},
+  {"name": "glass fiber black", "hex": "#050b11", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}], "catalog": {"spoolmandb": "professionallab_asa_glassfiberblack_1000_175_n"}},
+  {"name": "Gray", "hex": "#9fa9b6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922253", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_gray_1000_175_n", "openprinttag": "professional-lab-asa-gray"}},
+  {"name": "Green", "hex": "#0eff26", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}], "catalog": {"spoolmandb": "professionallab_asa_green_1000_175_n", "openprinttag": "professional-lab-asa-green"}},
+  {"name": "Red", "hex": "#ff1942", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922284", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_red_1000_175_n", "openprinttag": "professional-lab-asa-red"}},
+  {"name": "Silver", "hex": "#e5ecf1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922246", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_silver_1000_175_n", "openprinttag": "professional-lab-asa-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922239", "source": "openprinttag"}], "catalog": {"spoolmandb": "professionallab_asa_white_1000_175_n", "openprinttag": "professional-lab-asa-white"}},
+  {"name": "GF Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "professional-lab-asa-gf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-asa-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-asa-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

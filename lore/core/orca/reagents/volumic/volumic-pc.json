@@ -1,0 +1,56 @@
+{
+  "id": "volumic-pc",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PC",
+  "family": "PC",
+  "material": "PC",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 115,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 22,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 0,
+    "overhang": 50
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PC",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFaHjk1V",
+      "tuned_for": [
+        "EXO42",
+        "EXO42 Stage 2",
+        "EXO65",
+        "EXO65 Stage 2",
+        "SH65",
+        "SH65 Stage 2",
+        "VS20MK2",
+        "VS30MK2",
+        "VS30MK3",
+        "VS30MK3 Stage 2",
+        "VS30SC",
+        "VS30SC2",
+        "VS30SC2 Stage 2",
+        "VS30ULTRA"
+      ]
+    }
+  ]
+}

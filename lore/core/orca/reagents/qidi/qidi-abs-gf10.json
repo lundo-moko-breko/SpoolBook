@@ -1,0 +1,59 @@
+{
+  "id": "qidi-abs-gf10",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "ABS-GF10",
+  "family": "ABS",
+  "material": "ABS-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 80,
+    "engineering": 90,
+    "supertack": 80
+  },
+  "chamber_temp": 55,
+  "max_volumetric_speed": 17,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 20,
+    "max": 20,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI ABS-GF10",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQMsFfF",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi X-CF Pro",
+        "Qidi X-Max",
+        "Qidi X-Max 3",
+        "Qidi X-Plus",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Smart 3"
+      ]
+    }
+  ]
+}

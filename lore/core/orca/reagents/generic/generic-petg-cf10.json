@@ -1,0 +1,54 @@
+{
+  "id": "generic-petg-cf10",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PETG-CF10",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 70,
+    "cool_plate": 60,
+    "engineering": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 90,
+    "overhang": 90
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Chuanying",
+      "preset": "Generic PETG-CF10 @Chuanying",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFO5djrM",
+      "tuned_for": [
+        "Chuanying X1",
+        "Flashforge Adventurer 4 Series",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro"
+      ]
+    }
+  ]
+}

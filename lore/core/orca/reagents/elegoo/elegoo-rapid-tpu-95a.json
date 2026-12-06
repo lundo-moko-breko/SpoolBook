@@ -1,0 +1,68 @@
+{
+  "id": "elegoo-rapid-tpu-95a",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "Rapid TPU 95A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "high_speed",
+    "95a"
+  ],
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo Rapid TPU 95A @System",
+      "variants": 9,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF30Ftju",
+      "tuned_for": [
+        "Elegoo Centauri",
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2",
+        "Elegoo Neptune",
+        "Elegoo Neptune 2",
+        "Elegoo Neptune 2D",
+        "Elegoo Neptune 2S",
+        "Elegoo Neptune 3",
+        "Elegoo Neptune 3 Max",
+        "Elegoo Neptune 3 Plus",
+        "Elegoo Neptune 3 Pro",
+        "Elegoo Neptune 4",
+        "Elegoo Neptune 4 Max",
+        "Elegoo Neptune 4 Plus",
+        "Elegoo Neptune 4 Pro",
+        "Elegoo Neptune X",
+        "Elegoo OrangeStorm Giga"
+      ]
+    }
+  ]
+}

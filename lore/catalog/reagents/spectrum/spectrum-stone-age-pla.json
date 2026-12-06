@@ -1,0 +1,24 @@
+{
+ "id": "spectrum-stone-age-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Stone Age PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 225, "recommended": 205},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ace Light", "hex": "#e3e0d3", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "spectrum/PLA/stone_age_pla/ace_light", "openprinttag": "spectrum-pla-stone-age-ace-light"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175657992", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651327", "source": "openprinttag"}]},
+  {"name": "Dark", "hex": "#a2aaad", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "spectrum/PLA/stone_age_pla/dark", "openprinttag": "spectrum-pla-stone-age-dark"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175657985", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651310", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/stone_age_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/stone_age_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-stone-age-ace-light.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-stone-age-ace-light.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-stone-age-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-stone-age-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pla_stone_age.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pla_stone_age.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

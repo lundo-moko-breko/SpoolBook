@@ -1,0 +1,15 @@
+{
+ "id": "amolen-peba",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "PEBA",
+ "family": "PEBA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.01,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PEBA/peba", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PEBA/peba", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

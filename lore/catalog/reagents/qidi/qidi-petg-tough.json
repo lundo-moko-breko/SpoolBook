@@ -1,0 +1,23 @@
+{
+ "id": "qidi-petg-tough",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PETG Tough",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/black", "spoolmandb": "qiditech_petg_toughblack_1000_175_p", "openprinttag": "qidi-tech-petg-tough-black"}},
+  {"name": "Blue", "hex": "#0094eb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/blue", "spoolmandb": "qiditech_petg_toughblue_1000_175_p", "openprinttag": "qidi-tech-petg-tough-blue"}},
+  {"name": "Green", "hex": "#2a9d4a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/green", "spoolmandb": "qiditech_petg_toughgreen_1000_175_p", "openprinttag": "qidi-tech-petg-tough-green"}},
+  {"name": "Orange", "hex": "#ee8f00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/orange", "spoolmandb": "qiditech_petg_toughorange_1000_175_p", "openprinttag": "qidi-tech-petg-tough-orange"}},
+  {"name": "Red", "hex": "#df0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/red", "spoolmandb": "qiditech_petg_toughred_1000_175_p", "openprinttag": "qidi-tech-petg-tough-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/white", "spoolmandb": "qiditech_petg_toughwhite_1000_175_p", "openprinttag": "qidi-tech-petg-tough-white"}},
+  {"name": "Yellow", "hex": "#f4d875", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "qidi_tech/PETG/petg_tough/yellow", "spoolmandb": "qiditech_petg_toughyellow_1000_175_p", "openprinttag": "qidi-tech-petg-tough-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PETG/petg_tough", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PETG/petg_tough", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Tough {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-tough-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-tough-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-tough-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-tough-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-tough-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-tough-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

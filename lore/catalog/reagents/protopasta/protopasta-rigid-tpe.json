@@ -1,0 +1,19 @@
+{
+ "id": "protopasta-rigid-tpe",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Rigid TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "White", "hex": "#f7f7f7", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_tpe_whiterigid_500_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Rigid", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

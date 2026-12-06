@@ -1,0 +1,22 @@
+{
+ "id": "cookiecad-asa",
+ "schema": 1,
+ "brand": "Cookiecad",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Dark Magic", "hex": "#2a3940", "hex_source": "community", "hexes": ["#2a3940", "#62e480", "#00e3e2", "#c63dba"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "cookiecad/ASA/asa/dark_magic", "openprinttag": "cookiecad-dark-magic-asa"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5061089890437", "source": "openprinttag"}]},
+  {"name": "Unicorn Elixir", "hex": "#ff72b6", "hex_source": "community", "hexes": ["#ff72b6", "#8d65c7", "#8ed9f9"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/ASA/asa/unicorn_elixir", "openprinttag": "cookiecad-unicorn-elixir-asa"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5061089890444", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-dark-magic-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-dark-magic-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-unicorn-elixir-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-unicorn-elixir-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

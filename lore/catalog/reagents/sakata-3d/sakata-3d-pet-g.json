@@ -1,0 +1,30 @@
+{
+ "id": "sakata-3d-pet-g",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Ambar (translucid", "hex": "#ffbf00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sakata-3d-pet-g-ambar-translucid"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-black"}},
+  {"name": "CF15", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "sakata-3d-pet-g-cf15"}},
+  {"name": "Emerald (translucid", "hex": "#06b100", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sakata-3d-pet-g-emerald-translucid"}},
+  {"name": "Fuchsia", "hex": "#f884e2", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-fuchsia"}},
+  {"name": "Grey", "hex": "#acb1ba", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-grey"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sakata-3d-pet-g-natural"}},
+  {"name": "Ruby (translucid", "hex": "#ca0230", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sakata-3d-pet-g-ruby-translucid"}},
+  {"name": "V0 Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-v0-black"}},
+  {"name": "V0 Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-v0-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-white"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-pet-g-yellow"}},
+  {"name": "Zaphire (translucid", "hex": "#2e56f1", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sakata-3d-pet-g-zaphire-translucid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pet-g-ambar-translucid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pet-g-ambar-translucid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pet-g-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pet-g-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pet-g-cf15.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pet-g-cf15.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

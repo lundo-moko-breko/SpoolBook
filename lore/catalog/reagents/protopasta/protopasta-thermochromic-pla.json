@@ -1,0 +1,23 @@
+{
+ "id": "protopasta-thermochromic-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Thermochromic PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Chlorophylled", "hex": "#375b4e", "hex_source": "community", "traits": ["color_change"], "catalog": {"ofd": "protopasta/PLA/thermochromic_pla/chlorophylled", "spoolmandb": "protopasta_pla_chlorophylledthermochromic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Galactic Duel", "hex": "#262629", "hex_source": "community", "traits": ["color_change", "glitter"], "catalog": {"ofd": "protopasta/PLA/thermochromic_pla/galactic_duel", "spoolmandb": "protopasta_pla_galacticduelthermochromic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Just Peachy", "hex": "#e56161", "hex_source": "community", "traits": ["color_change"], "catalog": {"ofd": "protopasta/PLA/thermochromic_pla/just_peachy", "spoolmandb": "protopasta_pla_justpeachythermochromic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Sour Apple", "hex": "#127e81", "hex_source": "community", "traits": ["color_change"], "catalog": {"ofd": "protopasta/PLA/thermochromic_pla/sour_apple", "spoolmandb": "protopasta_pla_sourapplethermochromic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "The Vine Fruit", "hex": "#402f82", "hex_source": "community", "traits": ["color_change"], "catalog": {"ofd": "protopasta/PLA/thermochromic_pla/the_vine_fruit", "spoolmandb": "protopasta_pla_thevinefruitthermochromic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/thermochromic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/thermochromic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Thermochromic", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

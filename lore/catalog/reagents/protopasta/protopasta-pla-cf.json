@@ -1,0 +1,32 @@
+{
+ "id": "protopasta-pla-cf",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf", "matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.3,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "protopasta/PLA/cf_pla/black", "spoolmandb": "protopasta_pla_blackcarbonfiber_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Black Carbon Fiber Composite HT", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850039562778", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970861982", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "640970862019", "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "640970861999", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/black_carbon_fiber_composite_ht"}},
+  {"name": "Dark", "hex": "#4e555b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "protopasta/PLA/cf_pla/dark", "spoolmandb": "protopasta_pla_darkcarbonfiber_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Dark Gray Carbon Fiber Composite HT", "hex": "#394658", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970864143", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/dark_gray_carbon_fiber_composite_ht"}},
+  {"name": "Light", "hex": "#afbdc6", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "protopasta/PLA/cf_pla/light", "spoolmandb": "protopasta_pla_lightcarbonfiber_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Light Gray Carbon Fiber Composite HT", "hex": "#bac4c4", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970864020", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/light_gray_carbon_fiber_composite_ht"}},
+  {"name": "Recycled Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970864587", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/recycled_carbon_fiber"}},
+  {"name": "Static Dissipative Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157981172", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "810157981165", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/static_dissipative_carbon_fiber"}},
+  {"name": "The Original Carbon Fiber Composite", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810157983497", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970861890", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "640970861883", "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "640970861913", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/cf_pla/the_original_carbon_fiber_composite"}},
+  {"name": "Recycled", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "protopasta-recycled-carbon-fiber-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Carbon Fiber", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-recycled-carbon-fiber-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-recycled-carbon-fiber-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__CarbonFiber_HTPLA_1.0.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

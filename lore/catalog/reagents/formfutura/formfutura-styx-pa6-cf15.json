@@ -1,0 +1,26 @@
+{
+ "id": "formfutura-styx-pa6-cf15",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "STYX PA6-CF15",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 295, "recommended": 275},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.18,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "LUVOCOM 3F PAHT CF 9891 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "formfutura/PA6/pa6_cf/luvocom_3f_paht_cf_9891_black"}, "discontinued": true},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720574293944", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720629064093", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720629064109", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720629064116", "spool_weight_g": 1040, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069825", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574293937", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720629064123", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574293951", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720629064130", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720574293968", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8720629064147", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/PA6/pa6_cf/styx_cf15_black", "openprinttag": "formfutura-styx-pa6-cf15-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PA6/pa6_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PA6/pa6_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-styx-pa6-cf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-styx-pa6-cf15-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256638?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/290165?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

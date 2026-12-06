@@ -1,0 +1,25 @@
+{
+ "id": "eryone-tpu-high-speed",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "TPU High-Speed",
+ "family": "TPU",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.22,
+ "colors": [
+  {"name": "solid black", "hex": "#1e160d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/solid_black"}},
+  {"name": "solid gray", "hex": "#979da4", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/solid_gray"}},
+  {"name": "solid white", "hex": "#d8d7ce", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/solid_white"}},
+  {"name": "transparent", "hex": "#d2d2d2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/transparent"}},
+  {"name": "transparent blue", "hex": "#3c93f3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/transparent_blue"}},
+  {"name": "transparent red", "hex": "#e92429", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/TPU/tpu_high_speed/transparent_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_TPU-TDS.pdf?v=1747617425"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

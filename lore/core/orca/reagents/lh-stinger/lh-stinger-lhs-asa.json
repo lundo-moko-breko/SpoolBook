@@ -1,0 +1,47 @@
+{
+  "id": "lh-stinger-lhs-asa",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 300,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 105,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 45,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 25,
+    "max": 25,
+    "overhang": 50
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS ASA",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFaP2SsH",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

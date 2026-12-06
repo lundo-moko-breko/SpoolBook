@@ -1,0 +1,42 @@
+{
+ "id": "novtau-pla-tough-plus",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Tough+",
+ "family": "PLA",
+ "traits": ["plus", "tough"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 210},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Black", "hex": "#2a2a2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/black", "spoolmandb": "novtau_pla_tough+black_1000_175_p"}},
+  {"name": "Blue", "hex": "#0d49d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/blue", "spoolmandb": "novtau_pla_tough+blue_1000_175_p"}},
+  {"name": "Bone White", "hex": "#d9caad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/bone_white", "spoolmandb": "novtau_pla_tough+bonewhite_1000_175_p"}},
+  {"name": "Brown", "hex": "#a57e60", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/brown", "spoolmandb": "novtau_pla_tough+brown_1000_175_p"}},
+  {"name": "Cyan", "hex": "#0c9eda", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/cyan"}, "discontinued": true},
+  {"name": "Dark Green", "hex": "#6fad74", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/dark_green", "spoolmandb": "novtau_pla_tough+darkgreen_1000_175_p"}},
+  {"name": "Golden Yellow", "hex": "#d7a64a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/golden_yellow", "spoolmandb": "novtau_pla_tough+goldenyellow_1000_175_p"}},
+  {"name": "Gray", "hex": "#737375", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/gray", "spoolmandb": "novtau_pla_tough+gray_1000_175_p"}},
+  {"name": "Green", "hex": "#069e53", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/green", "spoolmandb": "novtau_pla_tough+green_1000_175_p"}},
+  {"name": "Lake Blue", "hex": "#477691", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/lake_blue", "spoolmandb": "novtau_pla_tough+lakeblue_1000_175_p"}},
+  {"name": "Light Blue", "hex": "#64aaeb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/light_blue", "spoolmandb": "novtau_pla_tough+lightblue_1000_175_p"}},
+  {"name": "Light Pink", "hex": "#f9b1c8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/light_pink", "spoolmandb": "novtau_pla_tough+lightpink_1000_175_p"}},
+  {"name": "Mint Green", "hex": "#73dfd5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/mint_green", "spoolmandb": "novtau_pla_tough+mintgreen_1000_175_p"}},
+  {"name": "Orange", "hex": "#e8601d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/orange", "spoolmandb": "novtau_pla_tough+orange_1000_175_p"}},
+  {"name": "Pantone 107C Yellow", "hex": "#f7e109", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/pantone_107c_yellow", "spoolmandb": "novtau_pla_tough+pantone107cyellow_1000_175_p"}},
+  {"name": "Pink", "hex": "#ee618e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/pink", "spoolmandb": "novtau_pla_tough+pink_1000_175_p"}},
+  {"name": "Purple", "hex": "#c836ab", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/purple", "spoolmandb": "novtau_pla_tough+purple_1000_175_p"}},
+  {"name": "Red", "hex": "#d42025", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/red", "spoolmandb": "novtau_pla_tough+red_1000_175_p"}},
+  {"name": "Silver", "hex": "#6c6d6d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/silver", "spoolmandb": "novtau_pla_tough+silver_1000_175_p"}},
+  {"name": "Skin Tone", "hex": "#dec1a9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/skin_tone", "spoolmandb": "novtau_pla_tough+skintone_1000_175_p"}},
+  {"name": "White", "hex": "#a69986", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/white", "spoolmandb": "novtau_pla_tough+white_1000_175_p"}},
+  {"name": "Wood Tone", "hex": "#d0aa6f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/wood_tone", "spoolmandb": "novtau_pla_tough+woodtone_1000_175_p"}},
+  {"name": "Yellow", "hex": "#f1bb24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_tough_plus/yellow", "spoolmandb": "novtau_pla_tough+yellow_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_tough_plus", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_tough_plus", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Tough+ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

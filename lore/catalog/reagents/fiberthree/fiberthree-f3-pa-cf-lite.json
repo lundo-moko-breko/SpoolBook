@@ -1,0 +1,23 @@
+{
+ "id": "fiberthree-f3-pa-cf-lite",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "F3 PA CF Lite",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 290, "max": 310, "recommended": 300},
+ "bed_temp": {"default": 45, "range": [0, 90]},
+ "density": 1.24,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "fiberthree/PA12/f3_pa_cf_lite/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA12/f3_pa_cf_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA12/f3_pa_cf_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_CF_Lite_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "das-filament-matte-pla",
+ "schema": 1,
+ "brand": "Das Filament",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Schwarz matt", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "das_filament/PLA/matte_pla/schwarz_matt"}},
+  {"name": "Tonweiß matt", "hex": "#efefef", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "das_filament/PLA/matte_pla/tonwei_matt"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

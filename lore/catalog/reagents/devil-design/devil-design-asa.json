@@ -1,0 +1,34 @@
+{
+ "id": "devil-design-asa",
+ "schema": 1,
+ "brand": "Devil Design",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 240, "recommended": 235},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ALUMINIUM", "hex": "#a2aaad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031208", "source": "ofd"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034131", "source": "ofd"}], "catalog": {"ofd": "devil_design/ASA/asa/aluminium", "openprinttag": "devil-design-asa-aluminium"}},
+  {"name": "BLACK", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "5902280034155", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"ofd": "devil_design/ASA/asa/black", "spoolmandb": "devildesign_asa_black_1000_175_n", "openprinttag": "devil-design-asa-black"}},
+  {"name": "BRIGHT ORANGE", "hex": "#e8bd00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031833", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034070", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/bright_orange", "spoolmandb": "devildesign_asa_brightorange_1000_175_n", "openprinttag": "devil-design-asa-bright-orange"}},
+  {"name": "DARK BROWN", "hex": "#774b3f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280033363", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034148", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/dark_brown", "spoolmandb": "devildesign_asa_darkbrown_1000_175_n", "openprinttag": "devil-design-asa-dark-brown"}},
+  {"name": "DARK GRAY", "hex": "#6a6c6e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280033042", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034100", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/dark_gray", "spoolmandb": "devildesign_asa_darkgray_1000_175_n", "openprinttag": "devil-design-asa-dark-gray"}},
+  {"name": "LIGHT GRAY", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280033103", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034094", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/light_gray", "spoolmandb": "devildesign_asa_lightgray_1000_175_n", "openprinttag": "devil-design-asa-light-gray"}},
+  {"name": "NATURAL", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031147", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034063", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/natural", "spoolmandb": "devildesign_asa_natural_1000_175_n", "openprinttag": "devil-design-asa-natural"}},
+  {"name": "OLIVE GREEN", "hex": "#748c45", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280033356", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034117", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/olive_green", "spoolmandb": "devildesign_asa_olivegreen_1000_175_n", "openprinttag": "devil-design-asa-olive-green"}},
+  {"name": "RACE GREEN", "hex": "#1e5a4f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280032922", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034124", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/ASA/asa/race_green", "spoolmandb": "devildesign_asa_racegreen_1000_175_n", "openprinttag": "devil-design-asa-race-green"}},
+  {"name": "RED", "hex": "#ec0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031840", "source": "ofd"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034087", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"ofd": "devil_design/ASA/asa/red", "spoolmandb": "devildesign_asa_red_1000_175_n", "openprinttag": "devil-design-asa-red"}},
+  {"name": "Aluminum", "hex": "#9b9b9b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "devildesign_asa_aluminum_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "devildesign.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/devildesign.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-asa-aluminium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-asa-aluminium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-asa-bright-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-asa-bright-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/ASA_-_product_card.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

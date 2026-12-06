@@ -1,0 +1,15 @@
+{
+ "id": "inslogic-woodfill-pla",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "WoodFill PLA",
+ "family": "PLA",
+ "density": 1.1,
+ "colors": [
+  {"name": "Natural", "hex": "#c4a882", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "inslogic/PLA/woodfill_pla/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/woodfill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/woodfill_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_WoodFill_PLA_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

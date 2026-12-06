@@ -1,0 +1,41 @@
+{
+ "id": "lineboss-filament-petg",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 85]},
+ "density": 1.27,
+ "drying": {"temp": 70},
+ "colors": [
+  {"name": "Black", "hex": "#1b1b1f", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/black"}},
+  {"name": "Blue", "hex": "#0092e9", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/blue"}},
+  {"name": "Bronze", "hex": "#5f4835", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/bronze"}},
+  {"name": "Brown", "hex": "#4e3631", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/brown"}},
+  {"name": "Cyan", "hex": "#a8eadc", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/cyan"}},
+  {"name": "Dark Green", "hex": "#445c59", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/dark_green"}},
+  {"name": "Forest Green", "hex": "#245b3a", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/forest_green"}},
+  {"name": "Golden", "hex": "#f5a519", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/golden"}},
+  {"name": "Green", "hex": "#00bf77", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/green"}},
+  {"name": "Grey", "hex": "#777b82", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/grey"}},
+  {"name": "Olive Green", "hex": "#5e6234", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/olive_green"}},
+  {"name": "Orange", "hex": "#ff441e", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/orange"}},
+  {"name": "Pink", "hex": "#ff8fbd", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/pink"}},
+  {"name": "Purple", "hex": "#a44ac6", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/purple"}},
+  {"name": "Red", "hex": "#ff0220", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/red"}},
+  {"name": "Silver", "hex": "#b8bec6", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/silver"}},
+  {"name": "Skin", "hex": "#eeae8e", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/skin"}},
+  {"name": "SkyBlue", "hex": "#1fa0d6", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/skyblue"}},
+  {"name": "Technology Grey", "hex": "#777d80", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/technology_grey"}},
+  {"name": "Transparent", "hex": "#e8ece8", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "lineboss_filament/PETG/petg/transparent"}},
+  {"name": "White", "hex": "#f4f2ea", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/white"}},
+  {"name": "Yellow", "hex": "#ffd930", "hex_source": "community", "catalog": {"ofd": "lineboss_filament/PETG/petg/yellow"}}
+ ],
+ "notes": "Maker lists up to 140 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

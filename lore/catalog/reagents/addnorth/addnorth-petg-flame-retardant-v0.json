@@ -1,0 +1,26 @@
+{
+ "id": "addnorth-petg-flame-retardant-v0",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PETG Flame Retardant V0",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 275, "recommended": 270},
+ "bed_temp": {"default": 40, "range": [0, 80]},
+ "density": 1.25,
+ "drying": {"temp": 65, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903977", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/petg_flame_retardant_v0/black", "spoolmandb": "add:north_petg_flameretardantv0-black_750_175_p", "openprinttag": "addnorth-petg-flame-retardant-v0-black"}},
+  {"name": "Natural", "hex": "#e5d3bf", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PETG/petg_flame_retardant_v0/natural", "spoolmandb": "add:north_petg_flameretardantv0-natural_750_175_p", "openprinttag": "addnorth-petg-flame-retardant-v0-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903991", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/petg_flame_retardant_v0/white", "spoolmandb": "add:north_petg_flameretardantv0-white_750_175_p", "openprinttag": "addnorth-petg-flame-retardant-v0-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/petg_flame_retardant_v0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/petg_flame_retardant_v0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Flame Retardant V0 - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-flame-retardant-v0-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-flame-retardant-v0-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-flame-retardant-v0-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-flame-retardant-v0-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-flame-retardant-v0-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-flame-retardant-v0-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/TDS_PETGv0_oY3Rem.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

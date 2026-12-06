@@ -1,0 +1,22 @@
+{
+ "id": "esun-cored-luminous-pla",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "Cored Luminous PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Orange", "hex": "#ff977f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_coredluminousorange_1000_175_c"}},
+  {"name": "Purple", "hex": "#997abd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_coredluminouspurple_1000_175_c"}},
+  {"name": "Blue", "hex": "#2c95cc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_coredluminousblue_1000_175_c"}},
+  {"name": "Green", "hex": "#3c4242", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_coredluminousgreen_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · Cored Luminous {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

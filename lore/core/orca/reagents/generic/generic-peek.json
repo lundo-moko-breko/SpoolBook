@@ -1,0 +1,49 @@
+{
+  "id": "generic-peek",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PEEK",
+  "family": "PEEK",
+  "material": "PEEK",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 380,
+    "max": 460,
+    "recommended": 420,
+    "first_layer": 420
+  },
+  "bed_temp": {
+    "textured_pei": 105,
+    "smooth_pei": 60,
+    "cool_plate": 105,
+    "engineering": 105,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "MagicMaker",
+      "preset": "Generic PEEK @MM",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFz5oHgf",
+      "tuned_for": [
+        "MM BoneKing",
+        "MM hj SK"
+      ]
+    }
+  ]
+}

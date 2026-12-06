@@ -1,0 +1,23 @@
+{
+ "id": "spectrum-asa-x-cf10",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ASA-X CF10",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.1,
+ "fan": {"min": 0, "max": 20},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#212429", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175655189", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654960", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404040", "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175659019", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_x_cf10/black", "openprinttag": "spectrum-asa-x-cf10-bk"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_x_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_x_cf10", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

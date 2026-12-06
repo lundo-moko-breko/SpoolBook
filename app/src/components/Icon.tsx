@@ -1,0 +1,41 @@
+// Small line icons with a spellbook flavor, drawn to read clearly at 18 px.
+const PATHS: Record<string, string> = {
+  // My printers: an anvil, where things get made.
+  anvil: "M3.5 7.5h12c0 2.6 2 4.3 5 4.3v1.2c-3 0-4.3 1-4.3 3H7.8c0-2-1.2-3-3.3-3zM8 16v2.5h8V16M5.5 20.5h13",
+  // My filaments: a potion flask.
+  flask: "M9.5 3h5M10.5 3v5.6l-4.4 7.1a3.6 3.6 0 0 0 3.1 5.3h5.6a3.6 3.6 0 0 0 3.1-5.3l-4.4-7.1V3M7.7 14.5h8.6",
+  // Bulk add: a treasure chest.
+  chest: "M3.5 10.5A4.5 4.5 0 0 1 8 6h8a4.5 4.5 0 0 1 4.5 4.5V20h-17zM3.5 12.5h17M10.8 11.2h2.4v3.2h-2.4z",
+  // Edit spools: a quill.
+  quill: "M20 3.5c-6.5.8-11 5.2-12.8 11.6L6 20.5M20 3.5c-.9 5.4-4.4 9.4-9.7 11.3M8.8 13.2l4.2.9",
+  // Scan station: a crystal ball.
+  orb: "M12 3.5a6.3 6.3 0 1 1 0 12.6 6.3 6.3 0 0 1 0-12.6zM7.2 20.5h9.6l-1.8-3H9zM9.4 8.6a2.8 2.8 0 0 1 2.6-2",
+  // Filament catalog: an open tome.
+  tome: "M3 6.2c3-1.1 6-.9 9 1 3-1.9 6-2.1 9-1v12.3c-3-1.1-6-.9-9 1-3-1.9-6-2.1-9-1zM12 7.2v12.3",
+  // Printer catalog: a bestiary of machines (a closed codex with a cog).
+  scroll: "M7 4.5h11.5a2 2 0 0 1 0 4H17v10a2 2 0 0 1-2 2H5.5a2 2 0 0 1 0-4H7zM7 16.5V6.5a2 2 0 0 0-2-2M5.5 16.5H15M10 9.5h4.5M10 12.5h4.5",
+  codex: "M5.5 4h11a2 2 0 0 1 2 2v14h-11a2 2 0 0 1-2-2zM5.5 18a2 2 0 0 1 2-2h11M12 7.3v1M12 12.7v1M9.3 10.5h1M13.7 10.5h1M12 9.1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z",
+  // Settings: a rune circle.
+  rune: "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M12 8.5l3 3.5-3 3.5-3-3.5z",
+  // The library tower (was Library and sync).
+  tower: "M6 21V9.5L12 4l6 5.5V21zM10 21v-3.8a2 2 0 0 1 4 0V21M10.2 11.5h3.6M4.5 21h15",
+  // Presets: a wand with sparks, for Pull and Cast.
+  wand: "M4 20 15.5 8.5M13.5 6.5l4 4M18 2.8v2.4M16.8 4h2.4M20.5 7.8v1.8M19.6 8.7h1.8M9.2 3.5v1.8M8.3 4.4h1.8",
+  // Labels: a sigil tag on a string.
+  sigil: "M4 12.5V5.2c0-.7.5-1.2 1.2-1.2h7.3l8 8-8.5 8.5zM8.3 8.3a.9.9 0 1 0 .01 0M13 10.5l-2.5 4.5h3.5l-2.5 4",
+  // Locations: a wizard's tower, pointed roof with a star.
+  spire: "M7 9.5 12 2.8l5 6.7zM6.5 9.5h11M8.2 9.5V21M15.8 9.5V21M10.5 21v-2.6a1.5 1.5 0 0 1 3 0V21M12 12.3v2.2M5 21h14M19 3v2.4M17.8 4.2h2.4",
+  // Places: a keep with rooms (towers over a wall).
+  keep: "M3.5 21V10h3V7.5h2V10h7V7.5h2V10h3v11zM10 21v-4a2 2 0 0 1 4 0v4M3.5 13.5h17M6.5 7.5V4.5M17.5 7.5V4.5",
+};
+
+export default function Icon(props: { name: keyof typeof PATHS | string; size?: number }) {
+  const d = PATHS[props.name];
+  if (!d) return null;
+  const s = props.size ?? 18;
+  return (
+    <svg className="icon" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}

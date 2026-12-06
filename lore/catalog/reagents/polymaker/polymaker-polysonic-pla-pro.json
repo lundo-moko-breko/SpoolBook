@@ -1,0 +1,28 @@
+{
+ "id": "polymaker-polysonic-pla-pro",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolySonic PLA Pro",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Black", "hex": "#080a0d", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/black", "spoolmandb": "polymaker_pla_polysonicproblack_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-black"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Blue", "hex": "#003287", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/blue", "spoolmandb": "polymaker_pla_polysonicproblue_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Green", "hex": "#2d9e59", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/green", "spoolmandb": "polymaker_pla_polysonicprogreen_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Grey", "hex": "#959fa1", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/grey", "spoolmandb": "polymaker_pla_polysonicprogrey_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-grey"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Orange", "hex": "#f97429", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/orange", "spoolmandb": "polymaker_pla_polysonicproorange_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-orange"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Polymaker Teal", "hex": "#50dae4", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/polymaker_teal", "spoolmandb": "polymaker_pla_polysonicpropolymakerteal_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Purple", "hex": "#6c5bb1", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/purple", "spoolmandb": "polymaker_pla_polysonicpropurple_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-purple"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/red", "spoolmandb": "polymaker_pla_polysonicprored_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "White", "hex": "#e2dedb", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/white", "spoolmandb": "polymaker_pla_polysonicprowhite_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-white"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Yellow", "hex": "#f4c032", "hex_source": "community", "catalog": {"ofd": "polysonic/PLA/pla_pro/yellow", "spoolmandb": "polymaker_pla_polysonicproyellow_1000_175_c", "openprinttag": "polymaker-polysonic-pla-pro-yellow"}, "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polysonic/PLA/pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polysonic/PLA/pla_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolySonic™ Pro {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polysonic-pla-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polysonic-pla-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polysonic-pla-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polysonic-pla-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polysonic-pla-pro-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polysonic-pla-pro-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolySonic_PLA_Pro_TDS_EN_V5.4.pdf"}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-pp-gf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PP-GF",
+ "family": "PP",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 95, "range": [85, 105]},
+ "density": 1.12,
+ "chamber_temp": 50,
+ "drying": {"temp": 70, "hours": 2.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Natural", "hex": "#cfd1c0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "prusament/PP/pp_gf/natural", "openprinttag": "prusament-pp-glass-fiber-natural"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "8594173676299", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PP/pp_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PP/pp_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pp-glass-fiber-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pp-glass-fiber-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/07/512923fd-tds_pp_glass_fiber_en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

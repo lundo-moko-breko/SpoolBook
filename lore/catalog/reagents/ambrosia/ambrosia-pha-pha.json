@@ -1,0 +1,24 @@
+{
+ "id": "ambrosia-pha-pha",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PHA PHA",
+ "family": "PHA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 205, "recommended": 195},
+ "bed_temp": {"default": 0, "range": [0, 0]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/black", "spoolmandb": "ambrosia_pha_black_1000_175_c"}},
+  {"name": "Fog White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/fog_white", "spoolmandb": "ambrosia_pha_fogwhite_1000_175_c"}},
+  {"name": "Lichen Yellow", "hex": "#dfc349", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/lichen_yellow", "spoolmandb": "ambrosia_pha_lichenyellow_1000_175_c"}},
+  {"name": "Natural", "hex": "#e0d9cd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/natural", "spoolmandb": "ambrosia_pha_natural_1000_175_c"}},
+  {"name": "Pine Green", "hex": "#278e5c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/pine_green", "spoolmandb": "ambrosia_pha_pinegreen_1000_175_c"}},
+  {"name": "Slate Blue", "hex": "#7e9ebf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/slate_blue", "spoolmandb": "ambrosia_pha_slateblue_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PHA/standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PHA/standard", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

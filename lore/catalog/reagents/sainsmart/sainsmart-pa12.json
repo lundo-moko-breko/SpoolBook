@@ -1,0 +1,20 @@
+{
+ "id": "sainsmart-pa12",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ePA12-CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "816550025796", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-epa12-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-epa12-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-epa12-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

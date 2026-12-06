@@ -1,0 +1,53 @@
+{
+  "id": "inland-pp",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "PP",
+  "family": "PP",
+  "traits": [
+    "standard"
+  ],
+  "diameter": 1.75,
+  "density": 0.89,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 240,
+    "recommended": 220
+  },
+  "bed_temp": {
+    "default": 100,
+    "range": [
+      85,
+      100
+    ]
+  },
+  "max_volumetric_speed": 5.0,
+  "fan": {
+    "min": 100,
+    "max": 100
+  },
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Use PP packing tape on the bed. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland PP.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+ "id": "overture-luminous-high-speed-glow-tpu",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "Luminous High Speed Glow TPU",
+ "family": "TPU",
+ "traits": ["glow", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.21,
+ "drying": {"temp": 70, "hours": 7.0},
+ "colors": [
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#e4e7e5"], "traits": ["glow", "high_speed", "multicolor"], "catalog": {"ofd": "overture/TPU/luminous_high_speed_glow_tpu/blue", "openprinttag": "overture-tpu-high-speed-luminous-blue"}},
+  {"name": "Electric Indigo", "hex": "#6711f2", "hex_source": "community", "hexes": ["#6711f2", "#d6d7d8"], "traits": ["glow", "high_speed", "multicolor"], "catalog": {"ofd": "overture/TPU/luminous_high_speed_glow_tpu/electric_indigo", "openprinttag": "overture-tpu-high-speed-luminous-electric-indigo"}},
+  {"name": "Green", "hex": "#00fa9a", "hex_source": "community", "hexes": ["#00fa9a", "#e4e7e5"], "traits": ["glow", "high_speed", "multicolor"], "catalog": {"ofd": "overture/TPU/luminous_high_speed_glow_tpu/green", "openprinttag": "overture-tpu-high-speed-luminous-green"}},
+  {"name": "Orange", "hex": "#ffae62", "hex_source": "community", "hexes": ["#ffae62", "#e4e7e5"], "traits": ["glow", "high_speed", "multicolor"], "catalog": {"ofd": "overture/TPU/luminous_high_speed_glow_tpu/orange", "openprinttag": "overture-tpu-high-speed-luminous-orange"}},
+  {"name": "Pink", "hex": "#e65fe2", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e65fe2", "#eaecf5"], "catalog": {"openprinttag": "overture-tpu-high-speed-luminous-pink"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/TPU/luminous_high_speed_glow_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/TPU/luminous_high_speed_glow_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-luminous-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-luminous-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-luminous-electric-indigo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-luminous-electric-indigo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-tpu-high-speed-luminous-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-tpu-high-speed-luminous-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

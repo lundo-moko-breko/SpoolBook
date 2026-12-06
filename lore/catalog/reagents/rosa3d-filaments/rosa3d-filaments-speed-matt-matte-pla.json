@@ -1,0 +1,35 @@
+{
+ "id": "rosa3d-filaments-speed-matt-matte-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Speed Matt Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.41,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Bamboo Green", "hex": "#62e480", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138057", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/bamboo_green", "openprinttag": "rosa3d-filaments-pla-speed-matt-bamboo-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137876", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/black", "openprinttag": "rosa3d-filaments-pla-speed-matt-black"}},
+  {"name": "Clear Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138088", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/clear_blue", "openprinttag": "rosa3d-filaments-pla-speed-matt-clear-blue"}},
+  {"name": "Ginger Yellow", "hex": "#fffc6a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138040", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/ginger_yellow", "openprinttag": "rosa3d-filaments-pla-speed-matt-ginger-yellow"}},
+  {"name": "Gray", "hex": "#a2aaad", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137883", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/gray", "openprinttag": "rosa3d-filaments-pla-speed-matt-gray"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137890", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/speed_matt_matte_pla/white", "openprinttag": "rosa3d-filaments-pla-speed-matt-white"}},
+  {"name": "Curcuma Orange", "hex": "#ff9a40", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138132", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-curcuma-orange"}},
+  {"name": "Limonite Brown", "hex": "#5e574e", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138095", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-limonite-brown"}},
+  {"name": "Marble Carrara (White", "hex": "#e5e9e3", "hex_source": "community", "traits": ["matte", "speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138712", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-marble-carrara-white"}},
+  {"name": "Marble Ivory (Warm White", "hex": "#dfdfd3", "hex_source": "community", "traits": ["matte", "speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138750", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-marble-ivory-warm-white"}},
+  {"name": "Marble Sandstone (Beige", "hex": "#d6bb95", "hex_source": "community", "traits": ["matte", "speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138743", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-marble-sandstone-beige"}},
+  {"name": "Raspberry Red", "hex": "#d41754", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138064", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-raspberry-red"}},
+  {"name": "Sage Green", "hex": "#728871", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138071", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-sage-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/speed_matt_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/speed_matt_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

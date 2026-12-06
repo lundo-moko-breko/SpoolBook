@@ -1,0 +1,20 @@
+{
+ "id": "gratkit-pla-starry",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "PLA Starry",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Sky PLA Blue", "hex": "#00688d", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "gratkit-starry-sky-pla-blue"}},
+  {"name": "Sky PLA Green", "hex": "#3b665e", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "gratkit-starry-sky-pla-green"}},
+  {"name": "Sky PLA Purple", "hex": "#583061", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "gratkit-starry-sky-pla-purple"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-starry-sky-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-starry-sky-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-starry-sky-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-starry-sky-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-starry-sky-pla-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-starry-sky-pla-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

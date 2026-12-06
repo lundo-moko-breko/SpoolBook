@@ -1,0 +1,30 @@
+{
+ "id": "gratkit-gradient-petg",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "Gradient PETG",
+ "family": "PETG",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue/Green", "hex": "#70f0f1", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#70f0f1", "#01feb2"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-blue-green"}},
+  {"name": "Blue/Purple", "hex": "#7eccee", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#7eccee", "#c075e5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-blue-purple"}},
+  {"name": "Champagne Rose / White", "hex": "#ea9e3f", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ea9e3f", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-champagne-rose-white"}},
+  {"name": "Clear Glitter Rainbow", "hex": "#38c04e", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#38c04e", "#5cadbf", "#e20010", "#f2f470"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-clear-glitter-rainbow"}},
+  {"name": "Icecream Pink / White", "hex": "#fd3db5", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#fd3db5", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-icecream-pink-white"}},
+  {"name": "Light Blue / White / Orange", "hex": "#83e2da", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#83e2da", "#f0ab01", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-light-blue-white-orange"}},
+  {"name": "Light Blue/White", "hex": "#05c3de", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#05c3de", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-light-blue-white"}},
+  {"name": "Light Green/White", "hex": "#00e1c5", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#00e1c5", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-light-green-white"}},
+  {"name": "Light Yellow / Green", "hex": "#01e041", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#01e041", "#f8ff80"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-light-yellow-green"}},
+  {"name": "Misty Gray/White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f5f5f5", "#566b8f"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-misty-gray-white"}},
+  {"name": "Purple / White", "hex": "#9901fa", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#9901fa", "#f5f5f5"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-purple-white"}},
+  {"name": "Transparent Yellow/Green/Red", "hex": "#7fac39", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#7fac39", "#dede00", "#aa0101"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-gradient-petg-transparent-yellow-green-red"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-gradient-petg-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-gradient-petg-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-gradient-petg-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-gradient-petg-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-gradient-petg-champagne-rose-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-gradient-petg-champagne-rose-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,39 @@
+{
+ "id": "spectrum-petg-cf",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.32,
+ "fan": {"min": 75, "max": 100},
+ "abrasive": true,
+ "colors": [
+  {"name": "PET-G Carbon", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/pet_g_carbon"}},
+  {"name": "The Filament CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_black"}},
+  {"name": "The Filament CF Blue", "hex": "#3292b2", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_blue"}},
+  {"name": "The Filament CF Green", "hex": "#11784f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_green"}},
+  {"name": "The Filament CF Grey", "hex": "#a2aaad", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_grey"}},
+  {"name": "The Filament CF Purple", "hex": "#835476", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_purple"}},
+  {"name": "The Filament CF Red", "hex": "#641501", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PETG/cf_petg/the_filament_cf_red"}},
+  {"name": "Black", "hex": "#13161d", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652409", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404132", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652416", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175659002", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401332", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_carbon/black", "openprinttag": "spectrum-pet-g-carbon-black"}},
+  {"name": "Blue", "hex": "#0a748e", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401349", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_cf/blue", "openprinttag": "spectrum-the-filament-petg-cf-blue"}},
+  {"name": "Green", "hex": "#275749", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401387", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_cf/green", "openprinttag": "spectrum-the-filament-petg-cf-green"}},
+  {"name": "Grey", "hex": "#5c6e7a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401370", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_cf/grey", "openprinttag": "spectrum-the-filament-petg-cf-grey"}},
+  {"name": "Purple", "hex": "#5b425f", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401363", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_cf/purple", "openprinttag": "spectrum-the-filament-petg-cf-purple"}},
+  {"name": "Red", "hex": "#71271a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401356", "source": "ofd"}], "catalog": {"ofd": "the_filament/PETG/petg_cf/red", "openprinttag": "spectrum-the-filament-petg-cf-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_carbon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_carbon", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-petg-cf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-petg-cf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/eng_tds_the_filament_petg_cf.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

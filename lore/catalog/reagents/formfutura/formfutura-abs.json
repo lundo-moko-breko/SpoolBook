@@ -1,0 +1,20 @@
+{
+ "id": "formfutura-abs",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.06,
+ "drying": {"temp": 85, "hours": 6.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Premium Medical", "hex": "#f7e2c1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068552", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-premium-abs-medical"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-premium-abs-medical.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-premium-abs-medical.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,38 @@
+{
+ "id": "siddament-petg-cf",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "material": "PETG-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 70},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#0e0e10", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_black_1000_175_p", "openprinttag": "siddament-petg-cf-black"}, "traits": ["abrasive", "cf"]},
+  {"name": "Green", "hex": "#81b36d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_green_1000_175_p"}},
+  {"name": "Purple", "hex": "#694482", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_purple_1000_175_p"}},
+  {"name": "Grey", "hex": "#a1a1a0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_grey_1000_175_p"}},
+  {"name": "Blue", "hex": "#00387b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_blue_1000_175_p"}},
+  {"name": "Red", "hex": "#b84a1b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg-cf_red_1000_175_p"}},
+  {"name": "Original Blue", "hex": "#485cc7", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-original-blue-petg-cf"}},
+  {"name": "Original Green", "hex": "#00d5b2", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-original-green-petg-cf"}},
+  {"name": "Original Grey", "hex": "#abacb0", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-original-grey-petg-cf"}},
+  {"name": "Original Purple", "hex": "#9f47bc", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-original-purple-petg-cf"}},
+  {"name": "Original Red", "hex": "#bf1d2d", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-original-red-petg-cf"}},
+  {"name": "Black V2", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-petg-cf-black-v2"}},
+  {"name": "Blue V2", "hex": "#1f2761", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-petg-cf-blue-v2"}},
+  {"name": "Green V2", "hex": "#364429", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-petg-cf-green-v2"}},
+  {"name": "Grey V2", "hex": "#393c3c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-petg-cf-grey-v2"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-original-blue-petg-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-original-blue-petg-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-original-green-petg-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-original-green-petg-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-original-grey-petg-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-original-grey-petg-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

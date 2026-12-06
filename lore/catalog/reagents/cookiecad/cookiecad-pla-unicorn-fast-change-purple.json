@@ -1,0 +1,20 @@
+{
+ "id": "cookiecad-pla-unicorn-fast-change-purple",
+ "schema": 1,
+ "brand": "Cookiecad",
+ "name": "PLA Unicorn Fast Change (purple",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "blue & green) PLA", "hex": "#c63dba", "hex_source": "community", "hexes": ["#c63dba", "#8ed9f9", "#69ebb6"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/PLA/unicorn_fast_change_purple/blue_green_pla", "openprinttag": "cookiecad-unicorn-fast-change-purple-blue-and-green-pla"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "850027584218", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/unicorn_fast_change_purple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/unicorn_fast_change_purple", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-unicorn-fast-change-purple-blue-and-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-unicorn-fast-change-purple-blue-and-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

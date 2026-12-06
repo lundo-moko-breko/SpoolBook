@@ -1,0 +1,55 @@
+{
+  "id": "snapmaker-pa-cf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "PA-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 260,
+    "recommended": 250,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "smooth_pei": 95
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 30,
+    "max": 65,
+    "overhang": 60
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker PA-CF",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFEmsric",
+      "tuned_for": [
+        "Snapmaker A250",
+        "Snapmaker A250 BKit",
+        "Snapmaker A250 QS+B Kit",
+        "Snapmaker A250 QSKit",
+        "Snapmaker A350",
+        "Snapmaker A350 BKit",
+        "Snapmaker A350 QS+B Kit",
+        "Snapmaker A350 QSKit",
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

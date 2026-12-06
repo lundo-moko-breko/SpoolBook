@@ -1,0 +1,356 @@
+{
+  "id": "inland-tpu",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "TPU",
+  "family": "TPU",
+  "colors": [
+    {
+      "name": "Rainbow",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "387373",
+          "item": "647840",
+          "price": {
+            "now": 27.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#c83a2a",
+      "hexes": [
+        "#c83a2a",
+        "#d8a02a",
+        "#3a8a3a",
+        "#2a5ac8"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated"
+    },
+    {
+      "name": "Translucent Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152132",
+          "item": "626660",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red Color Change",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "traits": [
+        "uv_color_change"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "387381",
+          "item": "647841",
+          "price": {
+            "now": 27.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Natural",
+      "hex": "#ece6d2",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "400234",
+          "item": "485159",
+          "price": {
+            "now": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "973271",
+          "item": "610047",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Blue",
+      "hex": "#2a5fc9",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152124",
+          "item": "626659",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clear",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "151894",
+          "item": "626654",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray",
+      "hex": "#8a8d91",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "973263",
+          "item": "610046",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Green",
+      "hex": "#2f9b4b",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152181",
+          "item": "626664",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Orange",
+      "hex": "#ee7d2b",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152157",
+          "item": "626662",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "973289",
+          "item": "610051",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Pink",
+      "hex": "#ef8fb8",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152165",
+          "item": "626663",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Yellow",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "151951",
+          "item": "626658",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Purple",
+      "hex": "#7a46b8",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "152140",
+          "item": "626661",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ]
+}

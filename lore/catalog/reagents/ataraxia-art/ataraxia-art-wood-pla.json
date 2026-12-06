@@ -1,0 +1,22 @@
+{
+ "id": "ataraxia-art-wood-pla",
+ "schema": 1,
+ "brand": "ATARAXIA ART",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Brick Red", "hex": "#b54230", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "ataraxia-art-wood-pla-brick-red"}},
+  {"name": "Natural", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "ataraxia-art-wood-pla-natural"}},
+  {"name": "Walnut", "hex": "#d99773", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "ataraxia-art-wood-pla-walnut"}},
+  {"name": "White Pine", "hex": "#e6d1bd", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "ataraxia-art-wood-pla-white-pine"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-wood-pla-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-wood-pla-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-wood-pla-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-wood-pla-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-wood-pla-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-wood-pla-walnut.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,50 @@
+{
+  "id": "generic-pccf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PCCF",
+  "family": "PC",
+  "material": "PC-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 290,
+    "max": 330,
+    "recommended": 320,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "chamber_temp": 55,
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.9,
+  "fan": {
+    "min": 25,
+    "max": 40,
+    "overhang": 60
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "RH3D",
+      "preset": "Generic PCCF @E3NG v1.2S",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFC5f4Ay",
+      "tuned_for": [
+        "E3NG v1.2S",
+        "VIRTU E3"
+      ]
+    }
+  ]
+}

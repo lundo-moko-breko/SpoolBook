@@ -1,0 +1,28 @@
+{
+ "id": "filamentpm-tpe-88-rubberjet-flex",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "TPE 88 Rubberjet Flex",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 0, "range": [0, 0]},
+ "density": 0.89,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/88_rubberjet_flex/black", "openprinttag": "filamentpm-tpe-88-rubberjet-flex-black"}, "packages": [{"weight_g": 21, "diameter": 1.75, "gtin": "8594185642121", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185640981", "source": "openprinttag"}]},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/88_rubberjet_flex/blue", "openprinttag": "filamentpm-tpe-88-rubberjet-flex-blue"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640967", "source": "openprinttag"}]},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/88_rubberjet_flex/red", "openprinttag": "filamentpm-tpe-88-rubberjet-flex-red"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640950", "source": "openprinttag"}]},
+  {"name": "Translucent", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/TPE/88_rubberjet_flex/translucent", "openprinttag": "filamentpm-tpe-88-rubberjet-flex-translucent"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640929", "source": "openprinttag"}]},
+  {"name": "Metallic Green", "hex": "#777e71", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640943", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-tpe-88-rubberjet-flex-metallic-green"}},
+  {"name": "Metallic Violet", "hex": "#8d6e97", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640936", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-tpe-88-rubberjet-flex-metallic-violet"}},
+  {"name": "Sulfur Yellow", "hex": "#ede04b", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640974", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-tpe-88-rubberjet-flex-sulfur-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/TPE/88_rubberjet_flex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/TPE/88_rubberjet_flex", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

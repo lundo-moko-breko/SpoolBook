@@ -1,0 +1,28 @@
+{
+ "id": "snapmaker-silk-dual-color-pla",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "Silk Dual-Color PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "density": 1.24,
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Aurora Gold", "hex": "#d9a63a", "hex_source": "community", "hexes": ["#d9a63a", "#9675cd"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/aurora_gold", "spoolmandb": "snapmaker_pla_silkdual-colorauroragold_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "City Billboard", "hex": "#cbf914", "hex_source": "community", "hexes": ["#cbf914", "#d623aa"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/city_billboard", "spoolmandb": "snapmaker_pla_silkdual-colorcitybillboard_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Ice Lake", "hex": "#c4c7d9", "hex_source": "community", "hexes": ["#c4c7d9", "#44ade5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/ice_lake", "spoolmandb": "snapmaker_pla_silkdual-coloricelake_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Mint Lemonade", "hex": "#eced17", "hex_source": "community", "hexes": ["#eced17", "#44ade5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/mint_lemonade", "spoolmandb": "snapmaker_pla_silkdual-colormintlemonade_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sea Glass", "hex": "#44ade5", "hex_source": "community", "hexes": ["#44ade5", "#18ccaf"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/sea_glass", "spoolmandb": "snapmaker_pla_silkdual-colorseaglass_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Solar Alloy", "hex": "#d9a63a", "hex_source": "community", "hexes": ["#d9a63a", "#c4c7d9"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/solar_alloy", "spoolmandb": "snapmaker_pla_silkdual-colorsolaralloy_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sunset Ember", "hex": "#d9a63a", "hex_source": "community", "hexes": ["#d9a63a", "#cc434f"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/sunset_ember", "spoolmandb": "snapmaker_pla_silkdual-colorsunsetember_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_dual_color_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_dual_color_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Silk Dual-Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Silk+Dual-Color+PLA+Technical+Data+Sheet.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

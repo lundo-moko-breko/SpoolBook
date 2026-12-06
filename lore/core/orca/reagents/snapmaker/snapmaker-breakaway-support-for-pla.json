@@ -1,0 +1,51 @@
+{
+  "id": "snapmaker-breakaway-support-for-pla",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Breakaway Support For PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "support"
+  ],
+  "diameter": 1.75,
+  "density": 1.32,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 210,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Breakaway Support For PLA @U1",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFnmp2pO",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

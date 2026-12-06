@@ -1,0 +1,69 @@
+{
+  "id": "creality-hyper-pla-cf",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "Hyper PLA-CF",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf",
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 45,
+    "cool_plate": 45,
+    "engineering": 50
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 40,
+  "flow_ratio": 0.9,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Creality Hyper PLA-CF @Ender-5Max-all",
+      "variants": 18,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFGwT5Av",
+      "tuned_for": [
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V4",
+        "Creality Ender-5 Max",
+        "Creality Hi",
+        "Creality K1 Max_CFS-C",
+        "Creality K1 SE",
+        "Creality K1 SE_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality SPARKX i7",
+        "Creality Sermoon D3 Pro",
+        "Creality Sermoon M300"
+      ]
+    }
+  ]
+}

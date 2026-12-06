@@ -1,0 +1,24 @@
+{
+ "id": "bambu-lab-petg-matte",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PETG Matte",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 8},
+ "colors": [
+  {"name": "Avocado Green", "hex": "#bce194", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513731", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513748", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/avocado_green", "spoolmandb": "bambulab_petg_matteavocadogreen_1000_175_n"}},
+  {"name": "Baby Blue", "hex": "#b9d9eb", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513687", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/baby_blue", "spoolmandb": "bambulab_petg_mattebabyblue_1000_175_n"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513595", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513601", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/black", "spoolmandb": "bambulab_petg_matteblack_1000_175_n"}},
+  {"name": "Gray", "hex": "#7f7e83", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513632", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513649", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/gray", "spoolmandb": "bambulab_petg_mattegray_1000_175_n"}},
+  {"name": "Lime", "hex": "#c0df16", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513618", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513625", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/lime", "spoolmandb": "bambulab_petg_mattelime_1000_175_n"}},
+  {"name": "Pink", "hex": "#fabbcb", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513656", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/pink", "spoolmandb": "bambulab_petg_mattepink_1000_175_n"}},
+  {"name": "Violet", "hex": "#a7a4e0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513717", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513724", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/violet", "spoolmandb": "bambulab_petg_matteviolet_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513571", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285513588", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_matte/white", "spoolmandb": "bambulab_petg_mattewhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/petg_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/s5/default/f235921f9c0e4543a8f99704c577741b/PETG_Matte.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://store.bblcdn.com/s7/default/7cc6d511d4284684855d15c59c824cca/SDS20260701G03_Bambu_PETG_Matte.pdf"}
+ ]
+}

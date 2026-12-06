@@ -1,0 +1,16 @@
+{
+ "id": "primacreator-pei",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 340, "max": 380, "recommended": 360},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEI/pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEI/pei", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

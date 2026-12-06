@@ -1,0 +1,27 @@
+{
+ "id": "protopasta-simply-petg",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Simply PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 250, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#101010", "hex_source": "community", "catalog": {"ofd": "protopasta/PETG/simply_petg/black", "spoolmandb": "protopasta_petg_simplyblack_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970864822", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "protopasta/PETG/simply_petg/clear", "spoolmandb": "protopasta_petg_simplyclear_1000_175_c"}, "traits": ["translucent"]},
+  {"name": "White", "hex": "#fcfcfc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970864891", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "640970865287", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "protopasta/PETG/simply_petg/white", "spoolmandb": "protopasta_petg_simplywhite_1000_175_c"}},
+  {"name": "Black PETG", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "protopasta-simply-black-petg"}},
+  {"name": "Clear PETG", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "protopasta-simply-clear-petg"}},
+  {"name": "White PETG", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "protopasta-simply-white-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/simply_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/simply_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Simply {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-clear-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-clear-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-white-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-white-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

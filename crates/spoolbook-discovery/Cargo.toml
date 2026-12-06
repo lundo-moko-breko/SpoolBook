@@ -1,0 +1,15 @@
+[package]
+name = "spoolbook-discovery"
+description = "Finds 3D printers on the local network for SpoolBook (opt-in): Bambu SSDP, Elegoo SDCP, mDNS, Moonraker and port checks, MAC from the neighbour table"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+socket2 = { version = "0.5", features = ["all"] }
+if-addrs = "0.13"
+mdns-sd = "0.13"
+ureq = { version = "2", default-features = false, features = ["json"] }

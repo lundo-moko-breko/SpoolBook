@@ -1,0 +1,21 @@
+{
+ "id": "flashforge-pla-matte",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "colors": [
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/blue", "openprinttag": "flashforge-pla-matte-blue"}},
+  {"name": "Galaxy Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/galaxy_black"}},
+  {"name": "Green", "hex": "#739549", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/green", "openprinttag": "flashforge-pla-matte-green"}},
+  {"name": "Purple", "hex": "#cac2da", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/purple", "openprinttag": "flashforge-pla-matte-purple"}},
+  {"name": "Red", "hex": "#e03f26", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/red", "openprinttag": "flashforge-pla-matte-red"}},
+  {"name": "Yellow", "hex": "#f3c102", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "flashforge/PLA/matte_pla/yellow", "openprinttag": "flashforge-pla-matte-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-matte-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-matte-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-matte-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-matte-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

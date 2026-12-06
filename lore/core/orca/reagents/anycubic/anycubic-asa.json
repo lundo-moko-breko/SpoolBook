@@ -1,0 +1,52 @@
+{
+  "id": "anycubic-asa",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 100,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 1,
+    "max": 15,
+    "overhang": 15
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic ASA @Anycubic Kobra 3 0.4 nozzle",
+      "variants": 14,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0yFLkY",
+      "tuned_for": [
+        "Anycubic Kobra 3",
+        "Anycubic Kobra 3 Max",
+        "Anycubic Kobra 3 Max V2",
+        "Anycubic Kobra 3 V2",
+        "Anycubic Kobra S1",
+        "Anycubic Kobra S1 Max",
+        "Anycubic Kobra X"
+      ]
+    }
+  ]
+}

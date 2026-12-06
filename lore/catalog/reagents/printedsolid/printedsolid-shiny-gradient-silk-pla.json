@@ -1,0 +1,20 @@
+{
+ "id": "printedsolid-shiny-gradient-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Shiny Gradient Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Gold-Green-Black", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#e3b145", "#3d9441"], "traits": ["glitter", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/shiny_gradient_silk_pla/gold_green_black"}},
+  {"name": "Red-Purple-Blue", "hex": "#ac1a17", "hex_source": "community", "hexes": ["#ac1a17", "#7142a3", "#033877"], "traits": ["glitter", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/shiny_gradient_silk_pla/red_purple_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/shiny_gradient_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/shiny_gradient_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

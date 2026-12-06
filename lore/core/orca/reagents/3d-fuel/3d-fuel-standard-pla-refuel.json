@@ -1,0 +1,44 @@
+{
+  "id": "3d-fuel-standard-pla-refuel",
+  "schema": 1,
+  "brand": "3D-Fuel",
+  "name": "Standard PLA Refuel",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 250,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "3D-Fuel Standard PLA Refuel @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFHsCbUe"
+    }
+  ]
+}

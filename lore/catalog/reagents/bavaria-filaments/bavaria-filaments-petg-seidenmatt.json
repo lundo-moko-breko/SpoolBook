@@ -1,0 +1,21 @@
+{
+ "id": "bavaria-filaments-petg-seidenmatt",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PETG Seidenmatt",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "fan": {"min": 30, "max": 100},
+ "colors": [
+  {"name": "Anthrazitgrau", "hex": "#293133", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "bavaria_filaments/PETG/petg_seidenmatt/anthrazitgrau"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "bavaria_filaments/PETG/petg_seidenmatt/schwarz"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PETG/petg_seidenmatt", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PETG/petg_seidenmatt", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

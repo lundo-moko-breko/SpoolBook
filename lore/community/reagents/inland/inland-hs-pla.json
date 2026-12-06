@@ -1,0 +1,77 @@
+{
+  "id": "inland-hs-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "High Speed PLA",
+  "family": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": null,
+  "nozzle_temp": {
+    "min": null,
+    "max": null,
+    "recommended": null
+  },
+  "bed_temp": {
+    "default": null,
+    "range": null
+  },
+  "max_volumetric_speed": null,
+  "fan": null,
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Rated up to 500 mm/s. Draft temps in research looked low; using PLA family defaults until verified. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label. High Speed Silk (Silk White, SKU 596619) page: 190–200 °C nozzle, 25–60 °C bed, 30–70 mm/s, spool 200×65.6 mm, 55 mm hub.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland High Speed PLA Silk White, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/668809",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Silk White",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996768554",
+          "spool_diameter_mm": 200,
+          "spool_width_mm": 65.6,
+          "spool_hub_mm": 55
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "596619",
+          "item": "668809",
+          "part": "MCFSSILPLA175W1",
+          "price": {
+            "now": 11.46,
+            "regular": 27.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

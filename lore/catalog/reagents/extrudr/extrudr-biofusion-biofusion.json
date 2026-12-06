@@ -1,0 +1,28 @@
+{
+ "id": "extrudr-biofusion-biofusion",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "BIOFUSION BIOFUSION",
+ "family": "BIOFUSION",
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 230},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Arctic White", "hex": "#f4f4f4", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_arcticwhite_800_175_p"}},
+  {"name": "Jet Black", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_jetblack_800_175_p"}},
+  {"name": "Metallic Grey", "hex": "#828282", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_metallicgrey_800_175_p"}},
+  {"name": "Quicksilver", "hex": "#828282", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_quicksilver_800_175_p"}},
+  {"name": "Reptile Green", "hex": "#1c542d", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_reptilegreen_800_175_p"}},
+  {"name": "Venom Green", "hex": "#c0df16", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_venomgreen_800_175_p"}},
+  {"name": "Blue Fire", "hex": "#102c54", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_bluefire_800_175_p"}},
+  {"name": "Epic Purple", "hex": "#4a192c", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_epicpurple_800_175_p"}},
+  {"name": "Cherry Red", "hex": "#d53032", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_cherryred_800_175_p"}},
+  {"name": "Steampunk Copper", "hex": "#763c28", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_steampunkcopper_800_175_p"}},
+  {"name": "Inca Gold", "hex": "#f5d033", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_biofusion_incagold_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

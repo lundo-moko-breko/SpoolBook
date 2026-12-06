@@ -1,0 +1,17 @@
+{
+ "id": "creality-hyper-pla-cf",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Hyper PLA-CF",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#47494b", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/black"}},
+  {"name": "Dark Green", "hex": "#3a4e53", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/dark_green"}},
+  {"name": "Greyish Yellow", "hex": "#4a4846", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/greyish_yellow"}},
+  {"name": "Ochre", "hex": "#4d352a", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/ochre"}},
+  {"name": "Purple", "hex": "#645e83", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_pla_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

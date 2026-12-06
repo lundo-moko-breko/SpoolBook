@@ -1,0 +1,26 @@
+{
+ "id": "buddy3d-asa",
+ "schema": 1,
+ "brand": "Buddy3D",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.07,
+ "chamber_temp": 90,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Light Blue", "hex": "#0099e6", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594173673380", "source": "ofd"}], "catalog": {"ofd": "buddy3d/ASA/asa/light_blue", "openprinttag": "buddy3d-asa-light-blue"}},
+  {"name": "Light Green", "hex": "#00cc00", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594173673397", "source": "ofd"}], "catalog": {"ofd": "buddy3d/ASA/asa/light_green", "openprinttag": "buddy3d-asa-light-green"}},
+  {"name": "Red", "hex": "#ff4f4d", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594173673373", "source": "ofd"}], "catalog": {"ofd": "buddy3d/ASA/asa/red", "openprinttag": "buddy3d-asa-red"}},
+  {"name": "Yellow", "hex": "#f5ec97", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594173673403", "source": "ofd"}], "catalog": {"ofd": "buddy3d/ASA/asa/yellow", "openprinttag": "buddy3d-asa-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-asa-light-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-asa-light-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-asa-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-asa-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

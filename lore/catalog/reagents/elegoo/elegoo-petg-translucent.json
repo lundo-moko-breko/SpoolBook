@@ -1,0 +1,16 @@
+{
+ "id": "elegoo-petg-translucent",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Translucent Blue", "hex": "#1c94e3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg_translucent/translucent_blue"}},
+  {"name": "Translucent Green", "hex": "#00b5b8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg_translucent/translucent_green"}},
+  {"name": "Translucent Purple", "hex": "#e142ea", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg_translucent/translucent_purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_translucent", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "id": "ziro-3d-stripes-matte-pla-fast-color-change",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Stripes Matte PLA Fast Color Change",
+ "family": "PLA",
+ "traits": ["matte", "high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Carnival Stripes", "hex": "#ec0000", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ec0000", "#f6fb38", "#0353ba"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-carnival-stripes"}},
+  {"name": "Indigo Stripes", "hex": "#6802bc", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#6802bc", "#ba009e", "#3f3956"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-indigo-stripes"}},
+  {"name": "Lava Stripes", "hex": "#da445a", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#da445a", "#ff9d5b", "#7a838e"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-lava-stripes"}},
+  {"name": "Marshmallow Stripes", "hex": "#fc9fd3", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fc9fd3", "#ffffbc", "#97bbef"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-marshmallow-stripes"}},
+  {"name": "Mermaid Stripes", "hex": "#b797db", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#b797db", "#00d3c7", "#e8e5cd"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-mermaid-stripes"}},
+  {"name": "Spectrum Stripes", "hex": "#ebff57", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ebff57", "#3a00b9", "#fe00af"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-spectrum-stripes"}},
+  {"name": "Zebra Stripes", "hex": "#26272b", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#26272b", "#f9fdfe"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-stripes-matte-pla-fast-color-change-zebra-stripes"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-carnival-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-carnival-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-indigo-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-indigo-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-lava-stripes.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stripes-matte-pla-fast-color-change-lava-stripes.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

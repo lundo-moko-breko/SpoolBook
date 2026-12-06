@@ -1,0 +1,34 @@
+{
+  "id": "esun-pva",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PVA",
+  "family": "PVA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 230,
+    "recommended": 205
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "notes": "Water-soluble support.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pva",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

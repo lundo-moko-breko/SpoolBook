@@ -1,0 +1,32 @@
+{
+ "id": "francofil-asa",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/black", "openprinttag": "francofil-asa-black"}},
+  {"name": "Blanc", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/blanc"}},
+  {"name": "Gris", "hex": "#6f727e", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/gris"}},
+  {"name": "Rose FME PMUC", "hex": "#e80078", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/rose_fme_pmuc"}},
+  {"name": "Rouge", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/rouge"}},
+  {"name": "Virgin", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"ofd": "francofil/ASA/asa/virgin", "openprinttag": "francofil-asa-virgin"}},
+  {"name": "Grey", "hex": "#6f727e", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-grey"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-red"}},
+  {"name": "Rose FME (Foreign Material Exclusion) PMUC-certified", "hex": "#ff00a2", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-rose-fme-pmuc-certified"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Francofil data sheet", "url": "https://francofil.fr/wp-content/uploads/2023/12/Fiche-technique-ASA.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

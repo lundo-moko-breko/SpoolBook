@@ -1,0 +1,29 @@
+{
+ "id": "primacreator-nylonpower-glass-primaselect-gf-pa12",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Nylonpower Glass Primaselect GF PA12",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.01,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Fibre", "hex": "#dfdfd3", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "primacreator/PA12/nylonpower_glass_primaselect_gf_pa12/fibre", "openprinttag": "primacreator-primaselect-nylonpower-glass-fibre"}},
+  {"name": "Fibre Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "primacreator/PA12/nylonpower_glass_primaselect_gf_pa12/fibre_black"}},
+  {"name": "Fibre Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "primacreator/PA12/nylonpower_glass_primaselect_gf_pa12/fibre_natural"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "primacreator-primaselect-nylonpower-glass-fibre-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "primacreator-primaselect-nylonpower-glass-fibre-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA12/nylonpower_glass_primaselect_gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA12/nylonpower_glass_primaselect_gf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-glass-fibre.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

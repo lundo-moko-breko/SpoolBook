@@ -1,0 +1,19 @@
+{
+ "id": "prusa-polymers-1010-nfc-pei",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "1010 (NFC) PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"min": 400, "max": 420, "recommended": 410},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pei_1010natural(nfc)_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · 1010 {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

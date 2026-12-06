@@ -1,0 +1,17 @@
+{
+ "id": "siddament-pps",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PPS",
+ "family": "PPS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-pps-cf"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pps-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pps-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

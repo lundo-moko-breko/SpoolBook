@@ -1,0 +1,27 @@
+{
+ "id": "fiberlogy-fibersmooth-pvb",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Fibersmooth PVB",
+ "family": "PVB",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 225, "recommended": 220},
+ "bed_temp": {"default": 75, "range": [75, 75]},
+ "density": 1.1,
+ "drying": {"temp": 40, "hours": 4.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/black", "openprinttag": "fiberlogy-fibersmooth-black"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998252", "source": "openprinttag"}]},
+  {"name": "Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/blue", "openprinttag": "fiberlogy-fibersmooth-blue"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998283", "source": "openprinttag"}]},
+  {"name": "Graphite", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/graphite", "openprinttag": "fiberlogy-fibersmooth-graphite"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998276", "source": "openprinttag"}]},
+  {"name": "Grey", "hex": "#ecefed", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/grey", "openprinttag": "fiberlogy-fibersmooth-grey"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998269", "source": "openprinttag"}]},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/red", "openprinttag": "fiberlogy-fibersmooth-red"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998290", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PVB/fibersmooth_pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PVB/fibersmooth_pvb", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-graphite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/07/FIBERLOGY_FIBERSMOOTH_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

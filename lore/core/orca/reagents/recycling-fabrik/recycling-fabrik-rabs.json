@@ -1,0 +1,43 @@
+{
+  "id": "recycling-fabrik-rabs",
+  "schema": 1,
+  "brand": "Recycling Fabrik",
+  "name": "rABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 15,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Recycling Fabrik rABS @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFjqOQYr"
+    }
+  ]
+}

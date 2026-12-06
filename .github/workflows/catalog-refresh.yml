@@ -1,0 +1,165 @@
+name: Catalog refresh
+
+# Once a week, pull the latest open filament databases, rebuild lore/catalog
+# (and, when OrcaSlicer has a new release, the printer catalog, job orca-printers)
+# and propose the change as a pull request with a report. Nothing ships until
+# someone reviews and merges it. When a safety check fails, the pull request is
+# opened as a draft marked "needs a look" and the run fails, so GitHub emails you. Needs "Allow GitHub Actions to create and
+# approve pull requests" in Settings > Actions > General.
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: catalog-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Fetch the databases
+        run: |
+          mkdir -p ../sources
+          git clone --depth 1 https://github.com/OpenFilamentCollective/open-filament-database ../sources/ofd
+          git clone --depth 1 https://github.com/OpenPrintTag/openprinttag-database ../sources/openprinttag
+          git clone --depth 1 https://github.com/Donkie/SpoolmanDB ../sources/spoolmandb
+
+      - name: Import
+        run: |
+          python tools/catalog/report.py stats lore/catalog > ../before.json
+          python tools/catalog/import_catalogs.py \
+            --ofd ../sources/ofd --openprinttag ../sources/openprinttag --spoolmandb ../sources/spoolmandb --lore lore
+          cargo run -q -p spoolbook-cli -- check-lore lore
+
+      - name: Report and safety checks
+        id: report
+        run: |
+          set +e
+          python tools/catalog/report.py compare ../before.json lore/catalog --out ../report.md
+          code=$?
+          set -e
+          [ "$code" -gt 1 ] && exit "$code"
+          echo "failed=$([ "$code" = 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- lore/catalog tools/catalog/last_merges.txt; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the pull request
+        if: steps.report.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.report.outputs.failed }}
+        run: |
+          branch=catalog/refresh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add lore/catalog tools/catalog/last_merges.txt
+          git commit -q -m "Catalog refresh $(date -u +%Y-%m-%d)"
+          git push -f origin "$branch"
+          title="Catalog refresh from the open filament databases"
+          draft=""
+          if [ "$FAILED" = true ]; then title="$title (safety check failed, needs a look)"; draft="--draft"; fi
+          num=$(gh pr list --head "$branch" --state open --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh pr edit "$num" --title "$title" --body-file ../report.md
+            if [ "$FAILED" = true ]; then gh pr ready "$num" --undo || true; fi
+          else
+            gh pr create $draft --head "$branch" --base "${{ github.event.repository.default_branch }}" \
+              --title "$title" --body-file ../report.md
+          fi
+
+      - name: Fail the run when a safety check failed
+        if: steps.report.outputs.failed == 'true'
+        run: |
+          echo "::error::A catalog safety check failed. The pull request is a draft; see its report."
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: test -f ../report.md && cat ../report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  # When OrcaSlicer publishes a new stable release, rebuild the printer catalog
+  # (lore/core/orca) and its pictures from it, and propose that as its own pull
+  # request with a list of printers added, removed and changed.
+  orca-printers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+
+      - name: Is there a newer OrcaSlicer release?
+        id: tag
+        run: |
+          latest=$(python tools/catalog/orca_printers.py latest)
+          current=$(python tools/catalog/orca_printers.py current lore)
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "OrcaSlicer: bundled $current, latest $latest"
+          if [ "$latest" = "$current" ]; then echo "newer=false" >> "$GITHUB_OUTPUT"; else echo "newer=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.tag.outputs.newer == 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.tag.outputs.newer == 'true'
+
+      - name: Rebuild the printer catalog
+        if: steps.tag.outputs.newer == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.latest }}
+        run: |
+          cp lore/core/orca/printers.json ../before.json
+          git clone --depth 1 --branch "$TAG" --filter=blob:none --sparse https://github.com/SoftFever/OrcaSlicer.git ../orca
+          git -C ../orca sparse-checkout set resources/profiles
+          cargo run -q -p spoolbook-cli --release -- import-orca ../orca/resources/profiles lore/core/orca \
+            --ref "$TAG" --commit "$(git -C ../orca rev-parse HEAD)" \
+            --control docs/research/data/printer-control.csv
+          python tools/catalog/orca_printers.py covers ../orca/resources/profiles lore app/public/printers
+          sed -i "s/v[0-9]\+\.[0-9]\+\.[0-9]\+/$TAG/g" lore/core/orca/SOURCE.md
+          cargo run -q -p spoolbook-cli -- check-lore lore
+          python tools/catalog/orca_printers.py compare ../before.json lore --out ../orca-report.md
+
+      - name: Open or update the pull request
+        if: steps.tag.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.latest }}
+        run: |
+          git diff --quiet -- lore/core/orca app/public/printers && { echo "Nothing changed."; exit 0; }
+          branch=catalog/orca-printers
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add lore/core/orca app/public/printers
+          git commit -q -m "Printers and filament profiles from OrcaSlicer $TAG"
+          git push -f origin "$branch"
+          title="Printers and filament profiles from OrcaSlicer $TAG"
+          num=$(gh pr list --head "$branch" --state open --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh pr edit "$num" --title "$title" --body-file ../orca-report.md
+          else
+            gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" --title "$title" --body-file ../orca-report.md
+          fi
+          cat ../orca-report.md >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,20 @@
+{
+ "id": "esun-hips",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "density": 1.05,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 110, "range": [100, 115]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_hips_black_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_hips_white_1000_175_n"}},
+  {"name": "Natural", "hex": "#beb8ac", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_hips_natural_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

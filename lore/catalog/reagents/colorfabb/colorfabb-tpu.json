@@ -1,0 +1,41 @@
+{
+ "id": "colorfabb-tpu",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "85A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_black", "openprinttag": "colorfabb-tpu-85a-black"}, "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039156654", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039156814", "source": "openprinttag"}]},
+  {"name": "85A Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_blue", "openprinttag": "colorfabb-tpu-85a-blue"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156647", "source": "openprinttag"}]},
+  {"name": "85A Green", "hex": "#00cc00", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_green", "openprinttag": "colorfabb-tpu-85a-green"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156630", "source": "openprinttag"}]},
+  {"name": "85A Orange", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_orange", "openprinttag": "colorfabb-tpu-85a-orange"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156623", "source": "openprinttag"}]},
+  {"name": "85A Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_red", "openprinttag": "colorfabb-tpu-85a-red"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156616", "source": "openprinttag"}]},
+  {"name": "85A White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/85a_white", "openprinttag": "colorfabb-tpu-85a-white"}, "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039156661", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039156609", "source": "openprinttag"}]},
+  {"name": "95A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_black", "openprinttag": "colorfabb-tpu-95a-black"}, "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039156739", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039156678", "source": "openprinttag"}]},
+  {"name": "95A Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_blue", "openprinttag": "colorfabb-tpu-95a-blue"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156722", "source": "openprinttag"}]},
+  {"name": "95A Green", "hex": "#00cc00", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_green", "openprinttag": "colorfabb-tpu-95a-green"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156715", "source": "openprinttag"}]},
+  {"name": "95A Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_orange", "openprinttag": "colorfabb-tpu-95a-orange"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156708", "source": "openprinttag"}]},
+  {"name": "95A Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_red", "openprinttag": "colorfabb-tpu-95a-red"}, "packages": [{"weight_g": 700, "diameter": 1.75, "gtin": "8720039156692", "source": "openprinttag"}]},
+  {"name": "95A White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/95a_white", "openprinttag": "colorfabb-tpu-95a-white"}, "packages": [{"weight_g": 700, "diameter": 2.85, "gtin": "8720039156746", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "8720039156685", "source": "openprinttag"}]},
+  {"name": "varioShore Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_black"}},
+  {"name": "varioShore Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_blue"}},
+  {"name": "varioShore Green", "hex": "#065b4a", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_green"}},
+  {"name": "varioShore Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_natural"}},
+  {"name": "varioShore Prosthetic", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_prosthetic"}},
+  {"name": "varioShore Prosthetic Dark Brown", "hex": "#503529", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_prosthetic_dark_brown"}},
+  {"name": "varioShore Prosthetic Medium Brown", "hex": "#b38f6e", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_prosthetic_medium_brown"}},
+  {"name": "varioShore Prosthetic Pale Pink", "hex": "#d4b6a3", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_prosthetic_pale_pink"}},
+  {"name": "varioShore Red", "hex": "#bb2e33", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

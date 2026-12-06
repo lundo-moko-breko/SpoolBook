@@ -1,0 +1,29 @@
+{
+ "id": "numakers-asa",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.05,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Pitch Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_pitchblack_1000_175_n", "openprinttag": "numakers-asa-pitch-black"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_purewhite_1000_175_n", "openprinttag": "numakers-asa-pure-white"}},
+  {"name": "Lemon Yellow", "hex": "#ceb73e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_lemonyellow_1000_175_n", "openprinttag": "numakers-asa-lemon-yellow"}},
+  {"name": "Apple Red", "hex": "#dd1533", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_applered_1000_175_n", "openprinttag": "numakers-asa-apple-red"}},
+  {"name": "Burnt Orange", "hex": "#be5504", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_burntorange_1000_175_n", "openprinttag": "numakers-asa-burnt-orange"}},
+  {"name": "Royal Blue", "hex": "#0d214f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_royalblue_1000_175_n", "openprinttag": "numakers-asa-royal-blue"}},
+  {"name": "Light Grey", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_lightgrey_1000_175_n", "openprinttag": "numakers-asa-light-gray"}},
+  {"name": "Grass Green", "hex": "#61a12b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_asa_grassgreen_1000_175_n", "openprinttag": "numakers-asa-grass-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "Numakers.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/Numakers.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-asa-apple-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-asa-apple-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-asa-burnt-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-asa-burnt-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-asa-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-asa-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

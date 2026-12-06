@@ -1,0 +1,48 @@
+{
+  "id": "infimech-tpu-basic",
+  "schema": 1,
+  "brand": "InfiMech",
+  "name": "TPU Basic",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 40,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 3,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "InfiMech",
+      "preset": "InfiMech TPU Basic @EX",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFbSZBOi",
+      "tuned_for": [
+        "InfiMech EX",
+        "InfiMech EX+APS"
+      ]
+    }
+  ]
+}

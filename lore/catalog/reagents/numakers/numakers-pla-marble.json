@@ -1,0 +1,21 @@
+{
+ "id": "numakers-pla-marble",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PLA Marble",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Marble", "hex": "#adb4b9", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "numakers/PLA/marble_pla/marble"}},
+  {"name": "White", "hex": "#edf0f2", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "numakers-pla-marble-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-marble-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-marble-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

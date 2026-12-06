@@ -1,0 +1,26 @@
+{
+ "id": "creality-pla-plus",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Apple Green", "hex": "#9aee6c", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-apple-green"}},
+  {"name": "Beige", "hex": "#efe8d8", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-beige"}},
+  {"name": "Deep Pink", "hex": "#fd64b3", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-deep-pink"}},
+  {"name": "Deep Red", "hex": "#d33d3d", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-deep-red"}},
+  {"name": "Jade Green", "hex": "#98fbcb", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-jade-green"}},
+  {"name": "Navy Blue", "hex": "#005da4", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-navy-blue"}},
+  {"name": "Red", "hex": "#d21b3c", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-red"}},
+  {"name": "Violet", "hex": "#a048f2", "hex_source": "community", "catalog": {"openprinttag": "creality-pla-violet"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-deep-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-deep-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

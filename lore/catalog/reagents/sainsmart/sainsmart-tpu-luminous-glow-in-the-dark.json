@@ -1,0 +1,24 @@
+{
+ "id": "sainsmart-tpu-luminous-glow-in-the-dark",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "TPU Luminous Glow In The Dark",
+ "family": "TPU",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Blue, Flexible TPU", "hex": "#dfdfd3", "hex_source": "community", "hexes": ["#dfdfd3", "#0099e6"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/TPU/luminous_glow_in_the_dark/blue_flexible_tpu", "openprinttag": "sainsmart-glow-in-the-dark-luminous-blue-flexible-tpu"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027301", "source": "openprinttag"}]},
+  {"name": "Green, Flexible TPU", "hex": "#dfdfd3", "hex_source": "community", "hexes": ["#dfdfd3", "#62e480"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/TPU/luminous_glow_in_the_dark/green_flexible_tpu", "openprinttag": "sainsmart-glow-in-the-dark-luminous-green-flexible-tpu"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4897075381785", "source": "openprinttag"}]},
+  {"name": "Pink, Flexible TPU", "hex": "#ee8881", "hex_source": "community", "hexes": ["#ee8881", "#ffcccd"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/TPU/luminous_glow_in_the_dark/pink_flexible_tpu", "openprinttag": "sainsmart-glow-in-the-dark-luminous-pink-flexible-tpu"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027318", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/luminous_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/luminous_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-luminous-blue-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-luminous-blue-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-luminous-green-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-luminous-green-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-luminous-pink-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-luminous-pink-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,27 @@
+{
+ "id": "spectrum-pa12-cf15",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PA12 CF15",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.07,
+ "fan": {"min": 0, "max": 10},
+ "drying": {"temp": 80, "hours": 6},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon Black", "hex": "#1c1c1f", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400625", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907138400618", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA12/pa12_cf15/carbon_black", "openprinttag": "spectrum-pa12-cf15-carbon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA12/pa12_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA12/pa12_cf15", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa12-cf15-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa12-cf15-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_tds_spectrum_pa12_cf15.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_msds_spectrum_pa12-cf15.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

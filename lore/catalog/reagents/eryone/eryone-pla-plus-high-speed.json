@@ -1,0 +1,36 @@
+{
+ "id": "eryone-pla-plus-high-speed",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA+ High-Speed",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Azure Blue", "hex": "#0187f9", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/azure_blue"}},
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/black"}},
+  {"name": "Blue", "hex": "#0a43ea", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/blue"}},
+  {"name": "Brown", "hex": "#682909", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/brown"}},
+  {"name": "Dark Brown", "hex": "#685955", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/dark_brown"}},
+  {"name": "Gray", "hex": "#444346", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/gray"}},
+  {"name": "Green", "hex": "#007d2c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/green"}},
+  {"name": "Ivory", "hex": "#d7d3ce", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/ivory"}},
+  {"name": "Magenta", "hex": "#f00198", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/magenta"}},
+  {"name": "Mint Green", "hex": "#0fcbb7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/mint_green"}},
+  {"name": "Orange", "hex": "#ef4c01", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/orange"}},
+  {"name": "Purple", "hex": "#6d0bd2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/purple"}},
+  {"name": "Red", "hex": "#e60801", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/red"}},
+  {"name": "Stone (Brown & Khaki & White)", "hex": "#c0b6ae", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/stone_brown_khaki_white"}},
+  {"name": "Violet", "hex": "#721259", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/violet"}},
+  {"name": "White", "hex": "#d3d6d7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/white"}},
+  {"name": "Yellow", "hex": "#eeca00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla+_high_speed/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla+_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla+_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PLA-plus-_HP-TDS.pdf?v=1747623156"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

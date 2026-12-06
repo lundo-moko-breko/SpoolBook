@@ -1,0 +1,17 @@
+{
+ "id": "iboss-3d-pla-plus-pro-silk-triple-red-blue-green",
+ "schema": 1,
+ "brand": "iBOSS 3D",
+ "name": "PLA+/Pro Silk Triple Red Blue Green",
+ "family": "PLA",
+ "traits": ["silk", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iboss_3d/PLA/pla_pro_silk_triple_red_blue_green", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iboss_3d/PLA/pla_pro_silk_triple_red_blue_green", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "iBOSS 3D data sheet", "url": "https://www.iboss-3d.com/IBoss-Pla-Plus-Silk-Tri-color-Green-Purple-Copper-Filament-1-75mm-1kg-for-3d-Printer-No-Bubble-PLA-3d-Printing-Filament-pd598709248.html"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

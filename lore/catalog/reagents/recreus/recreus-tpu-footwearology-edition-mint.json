@@ -1,0 +1,18 @@
+{
+ "id": "recreus-tpu-footwearology-edition-mint",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "TPU Footwearology edition Mint",
+ "family": "TPU",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "82A", "hex": "#c5d5c1", "hex_source": "community", "catalog": {"openprinttag": "recreus-82a-footwearology-edition-mint"}},
+  {"name": "Filaflex Foamy", "hex": "#c5d5c1", "hex_source": "community", "catalog": {"openprinttag": "recreus-filaflex-foamy-footwearology-edition-mint"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-82a-footwearology-edition-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-82a-footwearology-edition-mint.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-foamy-footwearology-edition-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-foamy-footwearology-edition-mint.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

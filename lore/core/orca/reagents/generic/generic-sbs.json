@@ -1,0 +1,51 @@
+{
+  "id": "generic-sbs",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "SBS",
+  "family": "SBS",
+  "material": "SBS",
+  "diameter": 1.75,
+  "density": 1.02,
+  "nozzle_temp": {
+    "min": 215,
+    "max": 250,
+    "recommended": 235,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70,
+    "engineering": 70,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Generic SBS @System",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFhQfUQY",
+      "tuned_for": [
+        "Tiertime UP300 HS",
+        "Tiertime UP310 Pro",
+        "Tiertime UP400 Pro",
+        "Tiertime UP600 HS"
+      ]
+    }
+  ]
+}

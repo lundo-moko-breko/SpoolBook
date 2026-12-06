@@ -1,0 +1,29 @@
+{
+ "id": "3dhojor-crystal-rainbow-pla",
+ "schema": 1,
+ "brand": "3DHoJor",
+ "name": "Crystal Rainbow PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 210, "max": 220, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Flame", "hex": "#df6360", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#df6360", "#f69875"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowflame_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-flame"}},
+  {"name": "Galaxy", "hex": "#4d9ca1", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#4d9ca1", "#948149"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowgalaxy_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-galaxy"}},
+  {"name": "Glacier", "hex": "#32c0e4", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#32c0e4", "#c5edf7"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowglacier_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-glacier"}},
+  {"name": "Late Autumn", "hex": "#982316", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#982316", "#e0861f", "#302438"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowlateautumn_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-late-autumn"}},
+  {"name": "Maple Leaf", "hex": "#f1545e", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f1545e", "#eba744", "#37806c"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowmapleleaf_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-maple-leaf"}},
+  {"name": "Nebulae", "hex": "#515ff4", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#515ff4", "#571f60"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbownebulae_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-nebulae"}},
+  {"name": "Prairie", "hex": "#24d2d3", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#24d2d3", "#4be5a5"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowprairie_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-prairie"}},
+  {"name": "Wheat Field", "hex": "#f9ad29", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f9ad29", "#73c749"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_crystalrainbowwheatfield_1000_175_n", "openprinttag": "3dhojor-crystal-rainbow-pla-wheat-field"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Crystal Rainbow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

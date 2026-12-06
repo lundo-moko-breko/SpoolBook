@@ -1,0 +1,25 @@
+{
+ "id": "eumakers-metallic-pla",
+ "schema": 1,
+ "brand": "EUMAKERS",
+ "name": "Metallic PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Blue", "hex": "#3375a7", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/metallic_pla/blue", "openprinttag": "eumakers-pla-metallic-blue"}},
+  {"name": "Dark Antique Pink", "hex": "#dc857a", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/metallic_pla/dark_antique_pink", "openprinttag": "eumakers-pla-metallic-dark-antique-pink"}},
+  {"name": "Green", "hex": "#79a191", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/metallic_pla/green", "openprinttag": "eumakers-pla-metallic-green"}},
+  {"name": "Sand Yellow", "hex": "#ffffbc", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/metallic_pla/sand_yellow", "openprinttag": "eumakers-pla-metallic-sand-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/metallic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/metallic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-metallic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-metallic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-metallic-dark-antique-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-metallic-dark-antique-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-metallic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-metallic-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

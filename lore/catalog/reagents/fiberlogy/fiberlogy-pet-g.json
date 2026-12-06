@@ -1,0 +1,31 @@
+{
+ "id": "fiberlogy-pet-g",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992601", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992762", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/blue"}},
+  {"name": "Burgundy Transparent", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992731", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/burgundy_transparent"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992618", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992632", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/gray"}},
+  {"name": "Light Green Transparent", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992748", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/light_green_transparent"}},
+  {"name": "Navy Blue Transparent", "hex": "#10069f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992717", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/navy_blue_transparent"}},
+  {"name": "Onyx", "hex": "#262626", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992670", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/onyx"}},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992694", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/orange"}},
+  {"name": "Orange Transparent", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992724", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/orange_transparent"}},
+  {"name": "Pure Transparent", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992700", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/pure_transparent"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992687", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/red"}},
+  {"name": "Silver", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992663", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/silver"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992649", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/vertigo"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560992625", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/pet_g/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/pet_g", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/pet_g", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

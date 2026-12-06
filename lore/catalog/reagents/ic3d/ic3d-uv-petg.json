@@ -1,0 +1,21 @@
+{
+ "id": "ic3d-uv-petg",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "UV-PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-uv-petg-black"}},
+  {"name": "Charcoal", "hex": "#a49d8e", "hex_source": "community", "catalog": {"openprinttag": "ic3d-uv-petg-charcoal"}},
+  {"name": "Natural (Clear", "hex": "#d9d8de", "hex_source": "community", "catalog": {"openprinttag": "ic3d-uv-petg-natural-clear"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "ic3d-uv-petg-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-uv-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-uv-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-uv-petg-charcoal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-uv-petg-charcoal.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-uv-petg-natural-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-uv-petg-natural-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

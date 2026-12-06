@@ -1,0 +1,20 @@
+{
+ "id": "kexcelled-pc",
+ "schema": 1,
+ "brand": "Kexcelled",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "density": 1.19,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "THE K9™ FR Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kexcelled-the-k9-pc-fr-black"}},
+  {"name": "K9™ PC FR White", "hex": "#e9e9e7", "hex_source": "community", "catalog": {"openprinttag": "kexcelled-the-k9-pc-fr-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kexcelled/kexcelled-the-k9-pc-fr-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kexcelled/kexcelled-the-k9-pc-fr-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kexcelled/kexcelled-the-k9-pc-fr-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kexcelled/kexcelled-the-k9-pc-fr-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

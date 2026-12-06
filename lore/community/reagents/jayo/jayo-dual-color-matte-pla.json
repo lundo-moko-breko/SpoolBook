@@ -1,0 +1,42 @@
+{
+  "id": "jayo-dual-color-matte-pla",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "Dual-Color Matte PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte",
+    "multicolor"
+  ],
+  "variant_of": "jayo-matte-pla",
+  "colors": [
+    {
+      "name": "Orange+Red"
+    },
+    {
+      "name": "Black+Blue"
+    },
+    {
+      "name": "Red+Yellow"
+    },
+    {
+      "name": "Yellow+Cyan"
+    }
+  ],
+  "notes": "No print settings on the product page, so it follows JAYO Matte PLA.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/eu-only-jayo-dual-color-matte-pla-3d-printing-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "id": "voxel-pla-petg",
+ "schema": 1,
+ "brand": "Voxel PLA",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Aurora Green", "hex": "#6d5980", "hex_source": "community", "hexes": ["#6d5980", "#094a30"], "traits": ["high_speed", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/aurora_green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/black", "spoolmandb": "voxelpla_petg_black_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/blue", "spoolmandb": "voxelpla_petg_blue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Crystal Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/crystal_clear", "spoolmandb": "voxelpla_petg_crystalclear_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Green", "hex": "#32a584", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/green", "spoolmandb": "voxelpla_petg_green_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Grey", "hex": "#9db6d4", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/grey", "spoolmandb": "voxelpla_petg_grey_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Orange", "hex": "#ff8133", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/orange", "spoolmandb": "voxelpla_petg_orange_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/red", "spoolmandb": "voxelpla_petg_red_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/silver", "spoolmandb": "voxelpla_petg_silver_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/white", "spoolmandb": "voxelpla_petg_white_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Yellow", "hex": "#f5e457", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/yellow", "spoolmandb": "voxelpla_petg_yellow_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxel_pla/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxel_pla/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "voxelpla.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/voxelpla.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Voxel PLA data sheet", "url": "https://cdn.shopify.com/s/files/1/0632/8614/9338/files/PETG_pro_Technical_Data_Sheet.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

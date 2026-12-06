@@ -1,0 +1,18 @@
+{
+ "id": "primacreator-pa12-primaselect-nylonpower",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PA12 PrimaSelect NylonPower",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Carbon Fibre Natural", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "primacreator-primaselect-nylonpower-carbon-fibre-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-carbon-fibre-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-carbon-fibre-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

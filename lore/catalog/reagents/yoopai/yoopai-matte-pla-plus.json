@@ -1,0 +1,19 @@
+{
+ "id": "yoopai-matte-pla-plus",
+ "schema": 1,
+ "brand": "YooPai",
+ "name": "Matte PLA+",
+ "family": "PLA",
+ "traits": ["matte", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Lilac Purple", "hex": "#a183c0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "yoopai/PLA/matte_pla/lilac_purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yoopai/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yoopai/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

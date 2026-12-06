@@ -1,0 +1,29 @@
+{
+ "id": "aceaddity-flash-pla-plus-high-speed-600mm-s",
+ "schema": 1,
+ "brand": "Aceaddity",
+ "name": "Flash PLA+ (High Speed 600mm/s)",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/black"}},
+  {"name": "Blue", "hex": "#0000ff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/blue"}},
+  {"name": "Brown", "hex": "#8b4513", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/brown"}},
+  {"name": "Gray", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/gray"}},
+  {"name": "Green", "hex": "#008000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/green"}},
+  {"name": "Orange", "hex": "#ffa500", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/orange"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/pink"}},
+  {"name": "Purple", "hex": "#800080", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/white"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "aceaddity/PLA/flash_pla_plus/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/flash_pla_plus", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/flash_pla_plus", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,32 @@
+[package]
+name = "spoolbook-app"
+description = "SpoolBook desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "spoolbook_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+spoolbook-core = { path = "../../crates/spoolbook-core" }
+spoolbook-hub = { path = "../../crates/spoolbook-hub" }
+spoolbook-vision = { path = "../../crates/spoolbook-vision" }
+spoolbook-sensors = { path = "../../crates/spoolbook-sensors" }
+spoolbook-slicers = { path = "../../crates/spoolbook-slicers" }
+spoolbook-discovery = { path = "../../crates/spoolbook-discovery" }
+base64 = "0.22"
+gethostname = "1"
+keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

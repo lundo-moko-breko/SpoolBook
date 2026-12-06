@@ -1,0 +1,28 @@
+{
+ "id": "filaron-petg",
+ "schema": 1,
+ "brand": "Filaron",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blauw", "hex": "#4fc9fa", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-blauw"}},
+  {"name": "CF10 Zwart", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "filaron-petg-cf10-zwart"}},
+  {"name": "Grijs", "hex": "#808080", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-grijs"}},
+  {"name": "Groen", "hex": "#008040", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-groen"}},
+  {"name": "Matte Zwart", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-petg-matte-zwart"}},
+  {"name": "Oranje", "hex": "#ff8000", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-oranje"}},
+  {"name": "Rood", "hex": "#e02a25", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-rood"}},
+  {"name": "Wit", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-wit"}},
+  {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-zwart"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-blauw.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-blauw.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-grijs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-grijs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

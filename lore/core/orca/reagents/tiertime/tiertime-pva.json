@@ -1,0 +1,50 @@
+{
+  "id": "tiertime-pva",
+  "schema": 1,
+  "brand": "Tiertime",
+  "name": "PVA",
+  "family": "PVA",
+  "material": "PVA",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 45
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Tiertime",
+      "preset": "Tiertime PVA",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyreocX",
+      "tuned_for": [
+        "Tiertime UP310 Pro",
+        "Tiertime UP400 Pro"
+      ]
+    }
+  ]
+}

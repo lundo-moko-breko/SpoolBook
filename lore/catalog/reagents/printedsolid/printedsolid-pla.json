@@ -1,0 +1,32 @@
+{
+ "id": "printedsolid-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rainbow", "hex": "#c7bcf8", "hex_source": "community", "hexes": ["#c7bcf8", "#b645a9", "#ebff57", "#00a594", "#0353ba"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/rainbow"}},
+  {"name": "Rainbow Forest Series", "hex": "#95d05c", "hex_source": "community", "hexes": ["#95d05c", "#40e0d0", "#ebff57", "#a38496"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/rainbow_forest_series"}},
+  {"name": "Rainbow Luminous Rainbow-White", "hex": "#ebff57", "hex_source": "community", "hexes": ["#ebff57", "#0ccf81", "#39b9db", "#f092b3", "#ffffff"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/rainbow_luminous_rainbow_white"}},
+  {"name": "Rainbow Macaron Series", "hex": "#fbe200", "hex_source": "community", "hexes": ["#fbe200", "#d0e68c", "#f3c102", "#c75072", "#39b9db"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/rainbow_macaron_series"}},
+  {"name": "Rainbow Star Series", "hex": "#41a840", "hex_source": "community", "hexes": ["#41a840", "#db3fa9", "#fbe200", "#0099e6"], "traits": ["glitter", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/rainbow_star_series"}},
+  {"name": "Shiny Gradient-Blue-Black", "hex": "#033877", "hex_source": "community", "hexes": ["#033877", "#000000"], "traits": ["glitter", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/pla/shiny_gradient_blue_black"}},
+  {"name": "Special Series- Wood", "hex": "#8e5850", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "printedsolid/PLA/pla/special_series_wood"}},
+  {"name": "Starry Sky Color-Star Black", "hex": "#545252", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_black"}},
+  {"name": "Starry Sky Color-Star Blackish Green", "hex": "#144f3b", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_blackish_green"}},
+  {"name": "Starry Sky Color-Star Blue", "hex": "#1e2f5a", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_blue"}},
+  {"name": "Starry Sky Color-Star Green", "hex": "#3d9441", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_green"}},
+  {"name": "Starry Sky Color-Star Pink", "hex": "#c63dba", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_pink"}},
+  {"name": "Starry Sky Color-Star Purple", "hex": "#372b74", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "printedsolid/PLA/pla/starry_sky_color_star_purple"}},
+  {"name": "PS Imports PLA Rainbow Forest", "hex": "#a38496", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#a38496", "#91c500", "#ebff57", "#40e0d0"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-forest-series"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

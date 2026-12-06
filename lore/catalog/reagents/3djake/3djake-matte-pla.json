@@ -1,0 +1,41 @@
+{
+ "id": "3djake-matte-pla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/black"}},
+  {"name": "Bronze", "hex": "#95846f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/bronze"}},
+  {"name": "Brown", "hex": "#774b3f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/brown"}},
+  {"name": "Dark Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/dark_blue"}},
+  {"name": "Dark Green", "hex": "#02776f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/dark_green"}},
+  {"name": "Dark Grey", "hex": "#4a4949", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/dark_grey"}},
+  {"name": "Light Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/light_blue"}},
+  {"name": "Light Green", "hex": "#7fac39", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/light_green"}},
+  {"name": "Light Grey", "hex": "#ded9d4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/light_grey"}},
+  {"name": "Neon Green", "hex": "#62e480", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/neon_green"}},
+  {"name": "Neon Orange", "hex": "#ff7a33", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/neon_orange"}},
+  {"name": "Neon Yellow", "hex": "#f6fb38", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/neon_yellow"}},
+  {"name": "Orange", "hex": "#ff8400", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/orange"}},
+  {"name": "Pastel Blue", "hex": "#cbe4ed", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/pastel_blue"}},
+  {"name": "Pastel Green", "hex": "#c2efe8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/pastel_green"}},
+  {"name": "Pastel Pink", "hex": "#f4e3e5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/pastel_pink"}},
+  {"name": "Pink", "hex": "#fd64b3", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/pink"}},
+  {"name": "Purple", "hex": "#a368bb", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/purple"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/red"}},
+  {"name": "Silver", "hex": "#848484", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/white"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/matte_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/3DJake_mattePLA.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

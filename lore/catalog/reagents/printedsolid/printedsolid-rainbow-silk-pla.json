@@ -1,0 +1,23 @@
+{
+ "id": "printedsolid-rainbow-silk-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Rainbow Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Candy Series", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#ff7a33", "#62e480", "#0099e6"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/rainbow_silk_pla/candy_series"}},
+  {"name": "Magic Rainbow", "hex": "#77a54b", "hex_source": "community", "hexes": ["#77a54b", "#0353ba", "#f4ac23", "#c75072"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/rainbow_silk_pla/magic_rainbow"}},
+  {"name": "Rainbow-Blue Series", "hex": "#32a584", "hex_source": "community", "hexes": ["#32a584", "#fa8423", "#e72f1d", "#ebff57", "#a38496"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/rainbow_silk_pla/rainbow_blue_series"}},
+  {"name": "Rainbow-Red Series", "hex": "#1e5a4f", "hex_source": "community", "hexes": ["#1e5a4f", "#ebff57", "#95d05c", "#ff72b6", "#ed1536"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/rainbow_silk_pla/rainbow_red_series"}},
+  {"name": "Universe Series", "hex": "#1e5a4f", "hex_source": "community", "hexes": ["#1e5a4f", "#183681", "#6c47b2", "#f092b3"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/rainbow_silk_pla/universe_series"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/rainbow_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/rainbow_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

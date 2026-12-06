@@ -1,0 +1,50 @@
+{
+  "id": "generic-tpu-hf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "TPU HF",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 210,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 50,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 1.15,
+  "fan": {
+    "min": 30,
+    "max": 80,
+    "overhang": 50
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Generic TPU HF @Prusa MINIIS",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFnT7Qpb",
+      "tuned_for": [
+        "Prusa MINI IS",
+        "Prusa MK3.5"
+      ]
+    }
+  ]
+}

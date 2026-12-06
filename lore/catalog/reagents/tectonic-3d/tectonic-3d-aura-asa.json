@@ -1,0 +1,37 @@
+{
+ "id": "tectonic-3d-aura-asa",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "Aura ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "drying": {"temp": 60},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/ASA/aura_asa/black", "spoolmandb": "tectonic3d_asa_aurablack_1000_175_n", "openprinttag": "tectonic-3d-aura-asa-black"}},
+  {"name": "Light Grey RAL 7035", "hex": "#c5c7c4", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/ASA/aura_asa/light_grey_ral_7035", "spoolmandb": "tectonic3d_asa_auralightgreyral7035_1000_175_n"}},
+  {"name": "Nato Green RAL 6031", "hex": "#495746", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/ASA/aura_asa/nato_green_ral_6031", "spoolmandb": "tectonic3d_asa_auranatogreenral6031_1000_175_n"}},
+  {"name": "Natural", "hex": "#d9d8de", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/ASA/aura_asa/natural", "spoolmandb": "tectonic3d_asa_auranatural_1000_175_n", "openprinttag": "tectonic-3d-aura-asa-natural"}},
+  {"name": "White RAL 9016", "hex": "#f0f1ea", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/ASA/aura_asa/white_ral_9016", "spoolmandb": "tectonic3d_asa_aurawhiteral9016_1000_175_n"}},
+  {"name": "Gray", "hex": "#9f9f9f", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-gray"}},
+  {"name": "Green", "hex": "#0ccf81", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-green"}},
+  {"name": "ASA+ Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-plus-black"}},
+  {"name": "ASA+ Light Grey RAL 7035", "hex": "#c5c7c4", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-plus-light-grey-ral-7035"}},
+  {"name": "ASA+ Nato Green RAL 6031", "hex": "#495746", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-plus-nato-green-ral-6031"}},
+  {"name": "ASA+ Natural", "hex": "#d9d8de", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-plus-natural"}},
+  {"name": "ASA+ White RAL 9016", "hex": "#f0f1ea", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-plus-white-ral-9016"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/ASA/aura_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/ASA/aura_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · Aura {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-asa-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-asa-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

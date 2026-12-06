@@ -1,0 +1,27 @@
+{
+ "id": "sainsmart-glow-petg",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Glow PETG",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue -3", "hex": "#d9d8de", "hex_source": "community", "hexes": ["#d9d8de", "#0099e6"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/PETG/glow_petg/blue_3"}},
+  {"name": "Green -3", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#e3ecd3"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/PETG/glow_petg/green_3"}},
+  {"name": "Red -3", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#ff7d7a"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sainsmart/PETG/glow_petg/red_3"}},
+  {"name": "Blue PRO-3 PETG", "hex": "#d9d8de", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#d9d8de", "#0099e6"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026328", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-glow-in-the-dark-blue-pro-3-petg"}},
+  {"name": "Green PRO-3 PETG", "hex": "#62e480", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#62e480", "#e3ecd3"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027929", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-glow-in-the-dark-green-pro-3-petg"}},
+  {"name": "Red PRO-3 PETG", "hex": "#e72f1d", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#e72f1d", "#ff7d7a"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027936", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-glow-in-the-dark-red-pro-3-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-blue-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-blue-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-green-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-green-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-glow-in-the-dark-red-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-glow-in-the-dark-red-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

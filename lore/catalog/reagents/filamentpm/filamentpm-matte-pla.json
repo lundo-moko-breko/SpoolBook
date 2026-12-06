@@ -1,0 +1,22 @@
+{
+ "id": "filamentpm-matte-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Army edition - Dusty Brown", "hex": "#dac7a0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentpm/PLA/matte_pla/army_edition_dusty_brown"}},
+  {"name": "Army edition - Woodland Green", "hex": "#4c5e46", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentpm/PLA/matte_pla/army_edition_woodland_green"}},
+  {"name": "Summer edition - Fresh lime", "hex": "#dede00", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentpm/PLA/matte_pla/summer_edition_fresh_lime"}},
+  {"name": "Summer edition - Fresh Orange", "hex": "#ff8e24", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "filamentpm/PLA/matte_pla/summer_edition_fresh_orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

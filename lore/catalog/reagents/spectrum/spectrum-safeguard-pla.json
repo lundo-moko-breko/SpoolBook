@@ -1,0 +1,33 @@
+{
+ "id": "spectrum-safeguard-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "SafeGuard PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Baby Blue", "hex": "#247f9e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400755", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/baby_blue", "openprinttag": "spectrum-safeguard-pla-baby-blue"}},
+  {"name": "Bahama Yellow", "hex": "#e6c132", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400748", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/bahama_yellow", "openprinttag": "spectrum-safeguard-pla-bahama-yellow"}},
+  {"name": "Dark Blue", "hex": "#003978", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400717", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/dark_blue", "openprinttag": "spectrum-safeguard-pla-dark-blue"}},
+  {"name": "Deep Black", "hex": "#141417", "hex_source": "community", "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "5907138400649", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400663", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/deep_black", "openprinttag": "spectrum-safeguard-pla-midnight-black"}},
+  {"name": "Industrial Grey", "hex": "#2f3237", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400687", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/industrial_grey", "openprinttag": "spectrum-safeguard-pla-industrial-grey"}},
+  {"name": "Light Grey", "hex": "#f1f1ef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400694", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/light_grey", "openprinttag": "spectrum-safeguard-pla-light-grey"}},
+  {"name": "Lime Green", "hex": "#87c100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400731", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/lime_green", "openprinttag": "spectrum-safeguard-pla-lime-green"}},
+  {"name": "Midnight Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/safeguard_pla/midnight_black"}},
+  {"name": "Performance Blue", "hex": "#0066d9", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/safeguard_pla/performance_blue", "openprinttag": "spectrum-safeguard-pla-performance-blue"}},
+  {"name": "Polar White", "hex": "#f1f1ef", "hex_source": "community", "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "5907138400656", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400670", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/polar_white", "openprinttag": "spectrum-safeguard-pla-polar-white"}},
+  {"name": "True Red", "hex": "#f02b32", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400724", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/safeguard_pla/true_red", "openprinttag": "spectrum-safeguard-pla-true-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/safeguard_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/safeguard_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-safeguard-pla-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-safeguard-pla-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-safeguard-pla-bahama-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-safeguard-pla-bahama-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-safeguard-pla-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-safeguard-pla-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_tds_spectrum_safeguard_pla.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_msds_spectrum_safeguard_pla.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

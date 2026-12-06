@@ -1,0 +1,24 @@
+{
+ "id": "3dxtech-abs-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "ABS CF",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.11,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "CarbonX +CF", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/ABS/cf_abs/carbonx_cf"}},
+  {"name": "CarbonX", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "3dxtech-carbonx-abscf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/cf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/cf_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-abscf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-abscf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/CarbonX_CF_ABS_TDS_v3.pdf?v=1723942765"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

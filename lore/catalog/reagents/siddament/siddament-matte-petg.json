@@ -1,0 +1,43 @@
+{
+ "id": "siddament-matte-petg",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Matte PETG",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#0e0e10", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/black", "spoolmandb": "siddament_petg_matteblack_1000_175_p"}},
+  {"name": "Blue", "hex": "#00387b", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/blue", "spoolmandb": "siddament_petg_matteblue_1000_175_p"}},
+  {"name": "Green", "hex": "#81b36d", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/green", "spoolmandb": "siddament_petg_mattegreen_1000_175_p"}},
+  {"name": "Grey", "hex": "#a1a1a0", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/grey", "spoolmandb": "siddament_petg_mattegrey_1000_175_p"}},
+  {"name": "Pink", "hex": "#d99ca4", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/pink", "spoolmandb": "siddament_petg_mattepink_1000_175_p"}},
+  {"name": "Red", "hex": "#b84a1b", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/red", "spoolmandb": "siddament_petg_mattered_1000_175_p"}},
+  {"name": "White", "hex": "#f1f0ea", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/white", "spoolmandb": "siddament_petg_mattewhite_1000_175_p"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["abrasive", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "siddament/PETG/matte_petg/yellow", "spoolmandb": "siddament_petg_matteyellow_1000_175_p"}},
+  {"name": "Purple", "hex": "#694482", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_mattepurple_1000_175_p"}},
+  {"name": "Orange", "hex": "#ff2a00", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_matteorange_1000_175_p"}},
+  {"name": "Black PETG", "hex": "#0e0e10", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-black-petg"}},
+  {"name": "Blue PETG", "hex": "#00387b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-blue-petg"}},
+  {"name": "Green PETG", "hex": "#81b36d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-green-petg"}},
+  {"name": "Grey PETG", "hex": "#a1a1a0", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-grey-petg"}},
+  {"name": "Orange PETG", "hex": "#ff4d06", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-orange-petg"}},
+  {"name": "Pink PETG", "hex": "#d99ca4", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-pink-petg"}},
+  {"name": "Purple PETG", "hex": "#b065d3", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-purple-petg"}},
+  {"name": "Red PETG", "hex": "#b84a1b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-red-petg"}},
+  {"name": "White PETG", "hex": "#f1f0ea", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-white-petg"}},
+  {"name": "Yellow PETG", "hex": "#ffff00", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "siddament-matte-yellow-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-matte-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-matte-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-matte-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-matte-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-matte-green-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-matte-green-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_PETG_Matte_Datasheet_2184b335-e4b3-4e31-b7c7-4bfa5a5cb848.pdf?v=1777571319"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

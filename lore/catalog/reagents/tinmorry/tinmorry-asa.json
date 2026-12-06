@@ -1,0 +1,30 @@
+{
+ "id": "tinmorry-asa",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/black", "spoolmandb": "tinmorry_asa_black_1000_175_n", "openprinttag": "tinmorry-asa-black"}},
+  {"name": "Gray", "hex": "#b2b8b8", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/gray", "spoolmandb": "tinmorry_asa_gray_1000_175_n", "openprinttag": "tinmorry-asa-gray"}},
+  {"name": "Navy Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/navy_blue", "spoolmandb": "tinmorry_asa_navyblue_1000_175_n", "openprinttag": "tinmorry-asa-navy-blue"}},
+  {"name": "Olive Green", "hex": "#748c45", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/olive_green", "spoolmandb": "tinmorry_asa_olivegreen_1000_175_n", "openprinttag": "tinmorry-asa-olive-green"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/orange", "spoolmandb": "tinmorry_asa_orange_1000_175_n", "openprinttag": "tinmorry-asa-orange"}},
+  {"name": "Purple", "hex": "#7142a3", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/purple", "spoolmandb": "tinmorry_asa_purple_1000_175_n", "openprinttag": "tinmorry-asa-purple"}},
+  {"name": "Red", "hex": "#d32e1a", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/red", "spoolmandb": "tinmorry_asa_red_1000_175_n", "openprinttag": "tinmorry-asa-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "tinmorry/ASA/asa/white", "spoolmandb": "tinmorry_asa_white_1000_175_n", "openprinttag": "tinmorry-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-asa-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-asa-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "polymaker-panchroma-cope",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma CoPE",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6.0},
+ "colors": [
+  {"name": "Aqua Blue", "hex": "#5ebddb", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-aqua-blue"}},
+  {"name": "Beige", "hex": "#c2ab72", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-beige"}},
+  {"name": "Cold White", "hex": "#d9dfe5", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-cold-white"}},
+  {"name": "Cream", "hex": "#eed1a8", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-cream"}},
+  {"name": "Dark Grey", "hex": "#485259", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-dark-grey"}},
+  {"name": "Jungle Green", "hex": "#4e742d", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-jungle-green"}},
+  {"name": "Lemon Yellow", "hex": "#eed230", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-lemon-yellow"}},
+  {"name": "Lime Green", "hex": "#d5d701", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-lime-green"}},
+  {"name": "Magenta", "hex": "#f24574", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-magenta"}},
+  {"name": "Olive Drab Green", "hex": "#575b54", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-olive-drab-green"}},
+  {"name": "Olive Green", "hex": "#948902", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-olive-green"}},
+  {"name": "Pink", "hex": "#f1a1af", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-pink"}},
+  {"name": "Stone Blue", "hex": "#487ba2", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-stone-blue"}},
+  {"name": "Tan", "hex": "#a79e82", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-tan"}},
+  {"name": "Wine Red", "hex": "#d60212", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-cope-wine-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-cope-aqua-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-cope-aqua-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-cope-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-cope-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-cope-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-cope-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

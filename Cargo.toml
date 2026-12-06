@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hub", "crates/spoolbook-vision", "crates/spoolbook-sensors", "crates/spoolbook-familiar", "crates/spoolbook-slicers", "crates/spoolbook-discovery", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/lundo-moko-breko/SpoolBook"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+sha2 = "0.10"
+hex = "0.4"
+tempfile = "3"

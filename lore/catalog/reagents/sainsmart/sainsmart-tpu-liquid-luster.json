@@ -1,0 +1,19 @@
+{
+ "id": "sainsmart-tpu-liquid-luster",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "TPU Liquid Luster",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Flexible TPU", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/liquid_luster/flexible_tpu", "openprinttag": "sainsmart-liquid-luster-flexible-tpu"}, "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "816550022849", "source": "openprinttag"}, {"weight_g": 800, "diameter": 1.75, "gtin": "816550023303", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/liquid_luster", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/liquid_luster", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-liquid-luster-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-liquid-luster-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

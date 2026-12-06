@@ -1,0 +1,55 @@
+{
+  "id": "snapmaker-pla-cf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "PLA-CF",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 210,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker PLA-CF",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFhQf8ou",
+      "tuned_for": [
+        "Snapmaker A250",
+        "Snapmaker A250 BKit",
+        "Snapmaker A250 QS+B Kit",
+        "Snapmaker A250 QSKit",
+        "Snapmaker A350",
+        "Snapmaker A350 BKit",
+        "Snapmaker A350 QS+B Kit",
+        "Snapmaker A350 QSKit",
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

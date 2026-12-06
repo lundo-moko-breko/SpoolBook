@@ -1,0 +1,54 @@
+{
+  "id": "ultrafuse-abs-fusion-plus-hardened-steel",
+  "schema": 1,
+  "brand": "Ultrafuse",
+  "name": "ABS Fusion+ Hardened Steel",
+  "family": "ABS",
+  "material": "ABS",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.08,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 275,
+    "first_layer": 275
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 90
+  },
+  "chamber_temp": 28,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 40,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FELIX Printers",
+      "preset": "Ultrafuse ABS Fusion+ Hardened Steel @ 0.25mm",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDCDwNQ",
+      "tuned_for": [
+        "FELIX Pro 3",
+        "FELIX Pro L 3.0",
+        "FELIX Pro XL 3.0",
+        "FELIX Tec 4"
+      ]
+    }
+  ]
+}

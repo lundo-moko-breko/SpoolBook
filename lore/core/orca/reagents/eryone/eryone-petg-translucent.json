@@ -1,0 +1,50 @@
+{
+  "id": "eryone-petg-translucent",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "PETG-Translucent",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "translucent"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 260,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 70,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 24,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 30,
+    "max": 50,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone PETG-Translucent @Thinker X400 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFY2E8cd",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

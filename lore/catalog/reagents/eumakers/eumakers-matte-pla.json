@@ -1,0 +1,29 @@
+{
+ "id": "eumakers-matte-pla",
+ "schema": 1,
+ "brand": "EUMAKERS",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Beige", "hex": "#eadac2", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/beige", "openprinttag": "eumakers-pla-matte-beige"}},
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/black", "openprinttag": "eumakers-pla-matte-black"}},
+  {"name": "Dark Grey", "hex": "#595959", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/dark_grey", "openprinttag": "eumakers-pla-matte-dark-grey"}},
+  {"name": "Grey", "hex": "#c5c7c4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/grey", "openprinttag": "eumakers-pla-matte-grey"}},
+  {"name": "Light Grey", "hex": "#ded9d4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/light_grey", "openprinttag": "eumakers-pla-matte-light-grey"}},
+  {"name": "Smoked Grey", "hex": "#c4bcb3", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/smoked_grey", "openprinttag": "eumakers-pla-matte-smoked-grey"}},
+  {"name": "Tin Grey", "hex": "#bdc8c8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/tin_grey", "openprinttag": "eumakers-pla-matte-tin-grey"}},
+  {"name": "White", "hex": "#f2efe9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "eumakers/PLA/matte_pla/white", "openprinttag": "eumakers-pla-matte-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-matte-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-matte-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-matte-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-matte-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

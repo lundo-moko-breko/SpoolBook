@@ -1,0 +1,24 @@
+{
+ "id": "primacreator-metal-shine-primaselect-silk-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Metal Shine Primaselect Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Coffee Gold", "hex": "#935c34", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/coffee_gold"}},
+  {"name": "Silver Surfer", "hex": "#999aa0", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/silver_surfer"}},
+  {"name": "Steel Blue", "hex": "#40719a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/steel_blue"}},
+  {"name": "Storm Cloud Grey", "hex": "#436176", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/storm_cloud_grey"}},
+  {"name": "Sunset Orange", "hex": "#de6300", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/sunset_orange"}},
+  {"name": "Velvet Green", "hex": "#217165", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_silk_pla/velvet_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/metal_shine_primaselect_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/metal_shine_primaselect_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

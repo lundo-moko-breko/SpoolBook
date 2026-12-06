@@ -1,0 +1,29 @@
+{
+ "id": "smart-materials-3d-wood-pla",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [30, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Acacia", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/acacia", "openprinttag": "smart-materials-3d-wood-acacia"}},
+  {"name": "Maple", "hex": "#c6ad74", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/maple", "openprinttag": "smart-materials-3d-wood-maple"}},
+  {"name": "Sapelly", "hex": "#bf4427", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/sapelly", "openprinttag": "smart-materials-3d-wood-sapelly"}},
+  {"name": "Teka", "hex": "#cd5a2e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/teka", "openprinttag": "smart-materials-3d-wood-teka"}},
+  {"name": "Wenge", "hex": "#332120", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/wenge", "openprinttag": "smart-materials-3d-wood-wenge"}},
+  {"name": "Willow", "hex": "#739549", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "smart_materials_3d/PLA/wood_pla/willow", "openprinttag": "smart-materials-3d-wood-willow"}},
+  {"name": "Ash", "hex": "#e8e5cd", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "smart-materials-3d-wood-ash"}},
+  {"name": "Heather", "hex": "#c9c1c8", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "smart-materials-3d-wood-heather"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-wood-acacia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-wood-acacia.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-wood-ash.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-wood-ash.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-wood-heather.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-wood-heather.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

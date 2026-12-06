@@ -1,0 +1,19 @@
+{
+ "id": "azurefilm-carbonfiber-pet",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "Carbonfiber PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "density": 1.4,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "azurefilm/PET/carbonfiber_pet/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PET/carbonfiber_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PET/carbonfiber_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2023/10/PET_Carbon_Fiber_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

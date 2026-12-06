@@ -1,0 +1,24 @@
+{
+ "id": "protopasta-cmatte-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "cMatte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_blackcmatte_500_175_c", "openprinttag": "protopasta-black-cmatte-pla"}},
+  {"name": "Gray", "hex": "#64676c", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_graycmatte_500_175_c", "openprinttag": "protopasta-gray-cmatte-pla"}},
+  {"name": "White", "hex": "#f4f4f4", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_whitecmatte_500_175_c", "openprinttag": "protopasta-white-cmatte-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} cMatte", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-black-cmatte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-black-cmatte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-gray-cmatte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-gray-cmatte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-white-cmatte-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-white-cmatte-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

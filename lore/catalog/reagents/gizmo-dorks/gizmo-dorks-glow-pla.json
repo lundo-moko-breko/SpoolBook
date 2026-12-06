@@ -1,0 +1,21 @@
+{
+ "id": "gizmo-dorks-glow-pla",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "In the Dark", "hex": "#f1e6b2", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "gizmo_dorks/PLA/glow_pla/in_the_dark"}},
+  {"name": "Dark", "hex": "#f1e6b2", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "gizmo-dorks-pla-glow-in-the-dark"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

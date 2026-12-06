@@ -1,0 +1,16 @@
+{
+ "id": "addnorth-pla-textura",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PLA Textura",
+ "family": "PLA",
+ "colors": [
+  {"name": "Matte Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pla_textura-matteblack_750_175_p"}},
+  {"name": "Matte Cold White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pla_textura-mattecoldwhite_750_175_p"}},
+  {"name": "Matte Natural", "hex": "#fffff9", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pla_textura-mattenatural_750_175_p"}},
+  {"name": "Matte White", "hex": "#fffff6", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pla_textura-mattewhite_750_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Textura™ - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

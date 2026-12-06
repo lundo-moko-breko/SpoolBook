@@ -1,0 +1,19 @@
+{
+ "id": "epax-matte-high-speed-pla",
+ "schema": 1,
+ "brand": "EPAX",
+ "name": "Matte High Speed PLA",
+ "family": "PLA",
+ "traits": ["matte", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Fast + Black", "hex": "#24292a", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "epax/PLA/matte_high_speed_pla/fast_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

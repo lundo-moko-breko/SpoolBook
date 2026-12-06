@@ -1,0 +1,55 @@
+{
+  "id": "snapmaker-dual-pla-eco",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Dual PLA Eco",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 200,
+    "first_layer": 205
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Dual PLA Eco",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyPG8v2",
+      "tuned_for": [
+        "Snapmaker A250 Dual",
+        "Snapmaker A250 Dual BKit",
+        "Snapmaker A250 Dual QS+B Kit",
+        "Snapmaker A250 Dual QSKit",
+        "Snapmaker A350 Dual",
+        "Snapmaker A350 Dual BKit",
+        "Snapmaker A350 Dual QS+B Kit",
+        "Snapmaker A350 Dual QSKit",
+        "Snapmaker Artisan"
+      ]
+    }
+  ]
+}

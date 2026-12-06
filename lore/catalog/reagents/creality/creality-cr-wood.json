@@ -1,0 +1,13 @@
+{
+ "id": "creality-cr-wood",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "CR-Wood",
+ "family": "PLA",
+ "colors": [
+  {"name": "CR-Wood", "hex": "#c1a48e", "hex_source": "community", "catalog": {"ofd": "creality/PLA/cr_wood/cr_wood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/cr_wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/cr_wood", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

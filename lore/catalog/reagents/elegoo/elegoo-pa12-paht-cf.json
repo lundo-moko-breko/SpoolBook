@@ -1,0 +1,22 @@
+{
+ "id": "elegoo-pa12-paht-cf",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PA12 PAHT-CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#0c0908", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PA12/paht_cf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PA12/paht_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PA12/paht_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,14 @@
+# Added printers
+
+Printers OrcaSlicer doesn't have yet, taken from other slicers' built-in
+machine profiles. `printers.json` uses the same shape as
+`../orca/printers.json`, plus `added_from` (slicer, file, commit, license) and
+optionally `same_hardware_as`.
+
+SpoolBook merges these into the printer catalog, and **Orca wins**: once Orca's
+catalog has the same id, the added entry is left out. The weekly Orca refresh
+lists those under "Now in Orca" so they can be deleted here.
+
+| Printer | From | Notes |
+|---|---|---|
+| Creality SPARKX i8 | [Creality Print](https://github.com/CrealityOfficial/CrealityPrint) `resources/profiles/Creality/machine/SPARKX i8 0.4 nozzle.json` at `eda82ef` (AGPL-3.0) | Same frame, plates and 260 × 260 × 255 mm area as the SPARKX i7. Creality ships a 0.4 hardened steel nozzle profile only, so far. Picture from `SPARKX i8_cover.png`. |

@@ -1,0 +1,18 @@
+{
+ "id": "purefil-pvc-pvc",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PVC PVC",
+ "family": "PVC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 65, "range": [60, 70]},
+ "density": 1.269,
+ "colors": [
+  {"name": "PVC-P Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640383720220", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pvc-p-jet-black-ral-9005"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pvc-p-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pvc-p-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

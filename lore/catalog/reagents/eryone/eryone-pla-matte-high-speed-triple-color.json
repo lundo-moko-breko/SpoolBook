@@ -1,0 +1,25 @@
+{
+ "id": "eryone-pla-matte-high-speed-triple-color",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Matte High Speed Triple-Color",
+ "family": "PLA",
+ "traits": ["matte", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black & red & olive green", "hex": "#cea79b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/black_red_olive_green"}},
+  {"name": "Black & yellow & blue", "hex": "#8e9d95", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/black_yellow_blue"}},
+  {"name": "Pink & blue & yellow", "hex": "#e7ccca", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/pink_blue_yellow"}},
+  {"name": "Pink & green & blue", "hex": "#f7b7c6", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/pink_green_blue"}},
+  {"name": "Purple & yellow & blue", "hex": "#9bc0da", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/purple_yellow_blue"}},
+  {"name": "Vibrant green & lemon yellow & aqua blue", "hex": "#81e7bc", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_triple_color/vibrant_green_lemon_yellow_aqua_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_high_speed_triple_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_high_speed_triple_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Matte_PLA-TDS.pdf?v=1747276290"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

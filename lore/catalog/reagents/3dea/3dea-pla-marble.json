@@ -1,0 +1,16 @@
+{
+ "id": "3dea-pla-marble",
+ "schema": 1,
+ "brand": "3DEA",
+ "name": "PLA Marble",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [45, 70]},
+ "density": 1.25,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

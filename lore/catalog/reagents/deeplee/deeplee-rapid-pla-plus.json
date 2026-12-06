@@ -1,0 +1,25 @@
+{
+ "id": "deeplee-rapid-pla-plus",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "Rapid PLA+",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Beige", "hex": "#e8d9c3", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-beige"}},
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-blue"}},
+  {"name": "Orange", "hex": "#f59144", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-orange"}},
+  {"name": "Red", "hex": "#e24749", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-red"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-white"}},
+  {"name": "Yellow", "hex": "#ffea4d", "hex_source": "community", "catalog": {"openprinttag": "deeplee-rapid-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-rapid-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-rapid-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

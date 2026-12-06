@@ -1,0 +1,1036 @@
+{
+  "id": "inland-silk-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Silk PLA",
+  "family": "PLA",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      60,
+      80
+    ]
+  },
+  "max_volumetric_speed": 15.0,
+  "fan": {
+    "min": 100,
+    "max": 100
+  },
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Some spools want 235–245 °C for best sheen. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland Silk PLA.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "Dark Yellow",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142588",
+          "item": "625950",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106294",
+          "item": "623238",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090530",
+          "item": "715067",
+          "price": {
+            "now": 12.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "106195",
+          "item": "623232",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Silver",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090548",
+          "item": "715068",
+          "price": {
+            "now": 12.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        },
+        {
+          "store": "microcenter",
+          "sku": "989061",
+          "item": "611558",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cyan",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142638",
+          "item": "625952",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lime",
+      "hex": "#9ae83a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106252",
+          "item": "623239",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106229",
+          "item": "623236",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue-Green",
+      "hex": "#2aa8e0",
+      "hexes": [
+        "#2aa8e0",
+        "#2ad0a0"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412189",
+          "item": "650238",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold-Gray",
+      "hex": "#c8a840",
+      "hexes": [
+        "#c8a840",
+        "#8a8a8a"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412494",
+          "item": "650240",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black-Silver",
+      "hex": "#161619",
+      "hexes": [
+        "#161619",
+        "#bcc2c8"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412551",
+          "item": "650245",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue-Silver",
+      "hex": "#2a6ae0",
+      "hexes": [
+        "#2a6ae0",
+        "#c4ccd4"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412593",
+          "item": "650249",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue-Yellow",
+      "hex": "#2a8ae0",
+      "hexes": [
+        "#2a8ae0",
+        "#e8d03a"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412569",
+          "item": "650246",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold-Magenta",
+      "hex": "#e0a030",
+      "hexes": [
+        "#e0a030",
+        "#e0306a"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412510",
+          "item": "650241",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dual Color Gold to Purple",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412577",
+          "item": "650247",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#d0a040",
+      "hexes": [
+        "#d0a040",
+        "#9a4ab0"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated"
+    },
+    {
+      "name": "Gold-Silver",
+      "hex": "#e0b840",
+      "hexes": [
+        "#e0b840",
+        "#d0d0d0"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412536",
+          "item": "650243",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray-Green",
+      "hex": "#a0a8a8",
+      "hexes": [
+        "#a0a8a8",
+        "#2aa870"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412486",
+          "item": "650239",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dual Color Lime Green to Magenta",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412528",
+          "item": "650242",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "518423",
+          "item": "660577",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218701",
+          "item": "632374",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Light Blue",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218727",
+          "item": "632376",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Magenta",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106260",
+          "item": "623241",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rainbow 2",
+      "hex": "#e8a8c8",
+      "hexes": [
+        "#e8a8c8",
+        "#a8d8e8",
+        "#c8e8a8",
+        "#f0d8a0"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "081588",
+          "item": "620747",
+          "price": {
+            "now": 15.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purple",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142661",
+          "item": "625955",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218719",
+          "item": "632375",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Army Green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "518431",
+          "item": "660578",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold-Red",
+      "hex": "#e0a030",
+      "hexes": [
+        "#e0a030",
+        "#e03a2a"
+      ],
+      "pattern": "split",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "412585",
+          "item": "650248",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106237",
+          "item": "623237",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jacinth",
+      "hex": "#f04a1a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142604",
+          "item": "625951",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mystic Black-gold-green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607838",
+          "item": "670190",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mystic Copper-purple-green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "609172",
+          "item": "670188",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mystic Gold Red Green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607036",
+          "item": "670189",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mystic Orange Blue Green",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607846",
+          "item": "670191",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pewter",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106211",
+          "item": "623234",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pink",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "288118",
+          "item": "638646",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Violet",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142653",
+          "item": "625954",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106187",
+          "item": "623231",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "142430",
+          "item": "625947",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Copper",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "106203",
+          "item": "623233",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

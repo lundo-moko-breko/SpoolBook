@@ -1,0 +1,25 @@
+{
+ "id": "voolt3d-poliamida-6-imida-pa6",
+ "schema": 1,
+ "brand": "Voolt3D",
+ "name": "Poliamida 6-Imida (PA6)",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 265, "max": 275, "recommended": 270},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.15,
+ "drying": {"temp": 60, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Branco", "hex": "#e9e9e7", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-poliamida-6-imida-pa6-branco"}},
+  {"name": "Cinza", "hex": "#b2b2b2", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-poliamida-6-imida-pa6-cinza"}},
+  {"name": "Natural", "hex": "#e2dedb", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-poliamida-6-imida-pa6-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-poliamida-6-imida-pa6-branco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-poliamida-6-imida-pa6-branco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-poliamida-6-imida-pa6-cinza.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-poliamida-6-imida-pa6-cinza.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-poliamida-6-imida-pa6-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-poliamida-6-imida-pa6-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

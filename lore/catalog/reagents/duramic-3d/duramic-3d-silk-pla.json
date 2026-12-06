@@ -1,0 +1,27 @@
+{
+ "id": "duramic-3d-silk-pla",
+ "schema": 1,
+ "brand": "DuramiC 3D",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#354ae1", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-blue"}},
+  {"name": "Green", "hex": "#00b475", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-green"}},
+  {"name": "Magenta", "hex": "#e80078", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-magenta"}},
+  {"name": "Neon Green", "hex": "#70fa00", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-neon-green"}},
+  {"name": "Purple", "hex": "#7701b2", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-purple"}},
+  {"name": "Red", "hex": "#ff0039", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-red"}},
+  {"name": "Royal Gold", "hex": "#f3bc00", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-royal-gold"}},
+  {"name": "Silver", "hex": "#818184", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-silver"}},
+  {"name": "White", "hex": "#e8e8e6", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-silk-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-silk-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-silk-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-silk-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-silk-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-silk-pla-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-silk-pla-magenta.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

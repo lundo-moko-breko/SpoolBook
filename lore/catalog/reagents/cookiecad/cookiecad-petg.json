@@ -1,0 +1,34 @@
+{
+ "id": "cookiecad-petg",
+ "schema": 1,
+ "brand": "Cookiecad",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 40, "range": [0, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue Star Stuff", "hex": "#39b9db", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "cookiecad/PETG/petg/blue_star_stuff", "openprinttag": "cookiecad-petg-blue-star-stuff"}},
+  {"name": "Dark Magic", "hex": "#2a3940", "hex_source": "community", "hexes": ["#2a3940", "#11784f", "#39b9db", "#c63dba"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "cookiecad/PETG/petg/dark_magic", "openprinttag": "cookiecad-petg-dark-magic"}},
+  {"name": "Fairy Floss", "hex": "#e65fe2", "hex_source": "community", "hexes": ["#e65fe2", "#8d65c7"], "traits": ["glitter", "multicolor", "translucent"], "catalog": {"ofd": "cookiecad/PETG/petg/fairy_floss", "openprinttag": "cookiecad-petg-fairy-floss"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584676", "source": "openprinttag"}]},
+  {"name": "Funfetti", "hex": "#e4e7e5", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "cookiecad/PETG/petg/funfetti", "openprinttag": "cookiecad-petg-funfetti"}},
+  {"name": "Green Apple Elixir", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#567bac"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "cookiecad/PETG/petg/green_apple_elixir", "openprinttag": "cookiecad-petg-green-apple-elixir"}},
+  {"name": "Lavender", "hex": "#e65fe2", "hex_source": "community", "catalog": {"ofd": "cookiecad/PETG/petg/lavender", "openprinttag": "cookiecad-petg-lavender"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584157", "source": "openprinttag"}]},
+  {"name": "Mint Green", "hex": "#98fbcb", "hex_source": "community", "catalog": {"ofd": "cookiecad/PETG/petg/mint_green", "openprinttag": "cookiecad-petg-mint-green"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584140", "source": "openprinttag"}]},
+  {"name": "Pink Star Stuff", "hex": "#ff00a2", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "cookiecad/PETG/petg/pink_star_stuff", "openprinttag": "cookiecad-petg-pink-star-stuff"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584652", "source": "openprinttag"}]},
+  {"name": "Pixie Dust", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "cookiecad/PETG/petg/pixie_dust", "openprinttag": "cookiecad-petg-pixie-dust"}, "traits": ["silk"]},
+  {"name": "Purple Star Stuff", "hex": "#e65fe2", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"ofd": "cookiecad/PETG/petg/purple_star_stuff", "openprinttag": "cookiecad-petg-purple-star-stuff"}},
+  {"name": "Witchcraft", "hex": "#ae00ff", "hex_source": "community", "hexes": ["#ae00ff", "#39b9db"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "cookiecad/PETG/petg/witchcraft", "openprinttag": "cookiecad-petg-witchcraft"}},
+  {"name": "Gold Dust", "hex": "#ddb95d", "hex_source": "community", "traits": ["glitter", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5061089890611", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-petg-gold-dust"}},
+  {"name": "Mermaid", "hex": "#db3fa9", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#db3fa9", "#15817b", "#0ccf81"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584478", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-petg-mermaid"}},
+  {"name": "Unicorn", "hex": "#8d65c7", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#8d65c7", "#ff72b6", "#39b9db"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584461", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-petg-unicorn"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-dark-magic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-dark-magic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

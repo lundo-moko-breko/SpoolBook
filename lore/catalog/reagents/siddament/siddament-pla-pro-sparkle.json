@@ -1,0 +1,22 @@
+{
+ "id": "siddament-pla-pro-sparkle",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PLA Pro Sparkle",
+ "family": "PLA",
+ "traits": ["glitter", "plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Galaxy Black Matte", "hex": "#2c2c2c", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"openprinttag": "siddament-galaxy-black-matte-pla-pro-sparkle"}},
+  {"name": "Galaxy Blue", "hex": "#09048e", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "siddament-galaxy-blue-pla-pro-sparkle"}},
+  {"name": "Galaxy Purple", "hex": "#7f068c", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "siddament-galaxy-purple-pla-pro-sparkle"}},
+  {"name": "Galaxy Red", "hex": "#bf1d2d", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "siddament-galaxy-red-pla-pro-sparkle"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-galaxy-black-matte-pla-pro-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-galaxy-black-matte-pla-pro-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-galaxy-blue-pla-pro-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-galaxy-blue-pla-pro-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-galaxy-purple-pla-pro-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-galaxy-purple-pla-pro-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

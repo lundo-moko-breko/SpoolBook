@@ -1,0 +1,29 @@
+{
+ "id": "polymaker-panchroma-dual-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma™ Dual PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "density": 1.37,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Chameleon (Teal-Yellow)", "hex": "#61bcc3", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#61bcc3", "#f3c432"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualchameleon(teal-yellow)_1000_175_c"}},
+  {"name": "Shadow Black (White-Black)", "hex": "#f4efeb", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f4efeb", "#2f2e30"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualshadowblack(white-black)_1000_175_c"}},
+  {"name": "Shadow Red (Black-Red)", "hex": "#2f2e30", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#2f2e30", "#ed2f2e"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualshadowred(black-red)_1000_175_c"}},
+  {"name": "Shadow Orange (Orange-Black)", "hex": "#f88b17", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f88b17", "#2f2e30"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualshadoworange(orange-black)_1000_175_c"}},
+  {"name": "Foggy Orange (Grey-Orange)", "hex": "#8a8c94", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#8a8c94", "#f88b17"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualfoggyorange(grey-orange)_1000_175_c"}},
+  {"name": "Foggy Purple (Grey-Purple)", "hex": "#8a8c94", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#8a8c94", "#9572bf"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualfoggypurple(grey-purple)_1000_175_c"}},
+  {"name": "Glacier Blue (Ice-Blue)", "hex": "#a4d0df", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#a4d0df", "#0163a6"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualglacierblue(ice-blue)_1000_175_c"}},
+  {"name": "Flamingo (Pink-Red)", "hex": "#eaadbd", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#eaadbd", "#ed2f2e"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualflamingo(pink-red)_1000_175_c"}},
+  {"name": "Sunrise (Red-Yellow)", "hex": "#ed2f2e", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ed2f2e", "#f3c432"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualsunrise(red-yellow)_1000_175_c"}},
+  {"name": "Camouflage (Dark Green-Brown)", "hex": "#5f6244", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#5f6244", "#795a4d"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualcamouflage(darkgreen-brown)_1000_175_c"}},
+  {"name": "Mixed Berries (Red-Dark Blue)", "hex": "#bf312e", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bf312e", "#2e4462"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromadualmixedberries(red-darkblue)_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Dual {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

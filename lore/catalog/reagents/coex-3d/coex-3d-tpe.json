@@ -1,0 +1,22 @@
+{
+ "id": "coex-3d-tpe",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black CoexFlex™ 90A", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-black-coexflex-90a-tpe"}},
+  {"name": "Natural CoexFlex™ 90A", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-natural-coexflex-90a-tpe"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/TPE/tpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/TPE/tpe", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-coexflex-90a-tpe.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-coexflex-90a-tpe.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-natural-coexflex-90a-tpe.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-natural-coexflex-90a-tpe.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

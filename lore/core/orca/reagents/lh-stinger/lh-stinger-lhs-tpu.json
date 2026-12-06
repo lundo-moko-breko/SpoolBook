@@ -1,0 +1,48 @@
+{
+  "id": "lh-stinger-lhs-tpu",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS TPU",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 300,
+    "recommended": 245,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 30,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 0.965,
+  "fan": {
+    "min": 60,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS TPU",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFIZMQwM",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

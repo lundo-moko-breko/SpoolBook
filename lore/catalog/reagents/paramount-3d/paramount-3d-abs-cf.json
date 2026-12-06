@@ -1,0 +1,23 @@
+{
+ "id": "paramount-3d-abs-cf",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "ABS CF",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "(Black)", "hex": "#394658", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "paramount_3d/ABS/abs_cf/black"}},
+  {"name": "Black", "hex": "#394658", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "paramount-3d-abs-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/ABS/abs_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/ABS/abs_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-abs-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-abs-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

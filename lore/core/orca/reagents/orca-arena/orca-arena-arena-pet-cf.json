@@ -1,0 +1,49 @@
+{
+  "id": "orca-arena-arena-pet-cf",
+  "schema": 1,
+  "brand": "Orca Arena",
+  "name": "Arena PET-CF",
+  "family": "PET",
+  "material": "PET-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.29,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 290,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 80
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaArena",
+      "preset": "Arena PET-CF @Arena X1C",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFc87pL3",
+      "tuned_for": [
+        "Orca Arena X1 Carbon"
+      ]
+    }
+  ]
+}

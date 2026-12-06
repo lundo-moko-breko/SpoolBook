@@ -1,0 +1,33 @@
+{
+ "id": "geeetech-matte-pla",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170527", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/black", "openprinttag": "geeetech-matte-pla-black"}},
+  {"name": "Blue", "hex": "#4c5975", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170688", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/blue", "openprinttag": "geeetech-matte-pla-blue"}},
+  {"name": "Brown", "hex": "#6e4325", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994174952", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/brown", "openprinttag": "geeetech-matte-pla-brown"}},
+  {"name": "Dark Grey", "hex": "#a2aaad", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994174945", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/dark_grey", "spoolmandb": "geeetech_pla_mattedarkgrey_1000_175_p", "openprinttag": "geeetech-matte-pla-dark-grey"}},
+  {"name": "Grey", "hex": "#959fa1", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "geeetech/PLA/matte_pla/grey", "spoolmandb": "geeetech_pla_mattegrey_1000_175_p", "openprinttag": "geeetech-matte-pla-grey"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Navy Blue", "hex": "#003287", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994174983", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/navy_blue", "openprinttag": "geeetech-matte-pla-navy-blue"}},
+  {"name": "Olive Green", "hex": "#6c8c59", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994174990", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/olive_green", "openprinttag": "geeetech-matte-pla-olive-green"}},
+  {"name": "Orange", "hex": "#dd9879", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170978", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/orange", "spoolmandb": "geeetech_pla_matteorange_1000_175_p", "openprinttag": "geeetech-matte-pla-orange"}},
+  {"name": "Skin", "hex": "#e6ba83", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994174976", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/skin", "spoolmandb": "geeetech_pla_matteskin_1000_175_p", "openprinttag": "geeetech-matte-pla-skin"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170718", "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/matte_pla/white", "openprinttag": "geeetech-matte-pla-white"}},
+  {"name": "Light Gray", "hex": "#a8a5a3", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_mattelightgray_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "geeetech.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/geeetech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-matte-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-matte-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-matte-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-matte-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

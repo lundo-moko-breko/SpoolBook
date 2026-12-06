@@ -1,0 +1,29 @@
+{
+  "id": "inslogic-pc",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PC",
+  "family": "PC",
+  "diameter": 1.75,
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Natural",
+      "hex": "#f8f6f0"
+    }
+  ],
+  "notes": "No print settings published; uses PC family defaults until proved. Dry before printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/pc-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

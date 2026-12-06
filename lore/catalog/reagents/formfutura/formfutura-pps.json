@@ -1,0 +1,17 @@
+{
+ "id": "formfutura-pps",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PPS",
+ "family": "PPS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "LUVOCOM 3F CF 9938 Black", "hex": "#373737", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "formfutura-luvocom-3f-pps-cf-9938-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-luvocom-3f-pps-cf-9938-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-luvocom-3f-pps-cf-9938-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

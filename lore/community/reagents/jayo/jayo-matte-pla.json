@@ -1,0 +1,60 @@
+{
+  "id": "jayo-matte-pla",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "Matte PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      60,
+      80
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Blue"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/all-products/products/jayo-pla-matte-1-1kg-3d-printing-filament-cardboard-spool",
+      "retrieved": "2026-12-01"
+    },
+    {
+      "kind": "community_db",
+      "name": "SimplyPrint filament database (JAYO)",
+      "url": "https://simplyprint.io/filaments/jayo",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "id": "filaron-pla",
+ "schema": 1,
+ "brand": "Filaron",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blauw", "hex": "#0000ff", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-blauw"}},
+  {"name": "Geel", "hex": "#ffff80", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-geel"}},
+  {"name": "Grijs", "hex": "#808080", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-grijs"}},
+  {"name": "Groen", "hex": "#008040", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-groen"}},
+  {"name": "Magenta", "hex": "#ff00ff", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-magenta"}},
+  {"name": "Matte Blauw", "hex": "#4fc9fa", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-blauw"}},
+  {"name": "Matte Geel", "hex": "#ffff80", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-geel"}},
+  {"name": "Matte Grijs", "hex": "#808080", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-grijs"}},
+  {"name": "Matte Groen", "hex": "#008040", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-groen"}},
+  {"name": "Matte Magenta", "hex": "#ff00ff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-magenta"}},
+  {"name": "Matte Oranje", "hex": "#ff8000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-oranje"}},
+  {"name": "Matte Paars", "hex": "#800080", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-paars"}},
+  {"name": "Matte Rood", "hex": "#e02a25", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-rood"}},
+  {"name": "Matte Wit", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-wit"}},
+  {"name": "Matte Zwart", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "filaron-pla-matte-zwart"}},
+  {"name": "Oranje", "hex": "#ff8000", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-oranje"}},
+  {"name": "Paars", "hex": "#800080", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-paars"}},
+  {"name": "Rood", "hex": "#e02a25", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-rood"}},
+  {"name": "Wit", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-wit"}},
+  {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "filaron-pla-zwart"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-pla-blauw.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-pla-blauw.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-pla-geel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-pla-geel.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-pla-grijs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-pla-grijs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

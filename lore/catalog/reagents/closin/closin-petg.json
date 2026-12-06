@@ -1,0 +1,40 @@
+{
+ "id": "closin-petg",
+ "schema": 1,
+ "brand": "Closin",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 85},
+ "colors": [
+  {"name": "Bronze", "hex": "#867349", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_bronze_1000_175_p"}},
+  {"name": "Marron", "hex": "#574e45", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_marron_1000_175_p"}},
+  {"name": "Roxo", "hex": "#4c5090", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_roxo_1000_175_p"}},
+  {"name": "Fluo Blue", "hex": "#2c60c1", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_fluoblue_1000_175_p"}},
+  {"name": "Branco", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_branco_1000_175_p"}},
+  {"name": "Preto", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_preto_1000_175_p"}},
+  {"name": "Silver Prateado", "hex": "#535c57", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_silverprateado_1000_175_p"}},
+  {"name": "Fluo Red", "hex": "#c6313d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_fluored_1000_175_p"}},
+  {"name": "Cinza", "hex": "#a9aba6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_cinza_1000_175_p"}},
+  {"name": "Amarelo", "hex": "#dcaf46", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_amarelo_1000_175_p"}},
+  {"name": "Vermelho", "hex": "#f7525b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_vermelho_1000_175_p"}},
+  {"name": "Azul", "hex": "#1a51c4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_azul_1000_175_p"}},
+  {"name": "Verde", "hex": "#40bc6b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_verde_1000_175_p"}},
+  {"name": "Fluo Yellow", "hex": "#a8ac21", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_fluoyellow_1000_175_p"}},
+  {"name": "Fluo Green", "hex": "#51e53c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_fluogreen_1000_175_p"}},
+  {"name": "Lemon Green", "hex": "#54c714", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_lemongreen_1000_175_p"}},
+  {"name": "Fluo Rose", "hex": "#d64d66", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_fluorose_1000_175_p"}},
+  {"name": "Transparente", "hex": "#f1f8f7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_transparente_1000_175_p"}},
+  {"name": "Laranja", "hex": "#ed8848", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_laranja_1000_175_p"}},
+  {"name": "Gold", "hex": "#bc8a67", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_gold_1000_175_p"}},
+  {"name": "Wood", "hex": "#8f7962", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_wood_1000_175_p"}},
+  {"name": "Skin", "hex": "#897157", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_skin_1000_175_p"}},
+  {"name": "Rosa", "hex": "#f07a9b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 146, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "closin_petg_rosa_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "closin.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/closin.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

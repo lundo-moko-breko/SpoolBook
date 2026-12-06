@@ -1,0 +1,27 @@
+{
+ "id": "printonion-tpu",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [25, 75]},
+ "density": 1.21,
+ "colors": [
+  {"name": "70D Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-70d-black"}},
+  {"name": "95A Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-black"}},
+  {"name": "95A Blue", "hex": "#473fc9", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-blue"}},
+  {"name": "95A Green", "hex": "#25d047", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-green"}},
+  {"name": "95A Orange", "hex": "#ffb514", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-orange"}},
+  {"name": "95A Red", "hex": "#f71818", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-red"}},
+  {"name": "95A White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-white"}},
+  {"name": "95A Yellow", "hex": "#fff838", "hex_source": "community", "catalog": {"openprinttag": "printonion-tpu-95a-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-tpu-70d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-tpu-70d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-tpu-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-tpu-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

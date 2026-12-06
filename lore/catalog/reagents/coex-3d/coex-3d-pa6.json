@@ -1,0 +1,18 @@
+{
+ "id": "coex-3d-pa6",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black CoexNylex™ PA6-CF", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "coex-3d-black-coexnylex-pa6-cf"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-coexnylex-pa6-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-coexnylex-pa6-cf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

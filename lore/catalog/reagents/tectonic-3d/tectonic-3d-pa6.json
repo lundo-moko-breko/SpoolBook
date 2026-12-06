@@ -1,0 +1,23 @@
+{
+ "id": "tectonic-3d-pa6",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 310, "recommended": 295},
+ "bed_temp": {"default": 100, "range": [80, 120]},
+ "density": 1.18,
+ "drying": {"temp": 100},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "KRATIR MII CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-mii-pa6-cf-black"}},
+  {"name": "KRATIR PA6/66 CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-pa6-66-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-mii-pa6-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-mii-pa6-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-pa6-66-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-pa6-66-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

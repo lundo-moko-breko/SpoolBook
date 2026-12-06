@@ -1,0 +1,63 @@
+{
+  "id": "addnorth-pvdf-adamant-s1",
+  "schema": 1,
+  "brand": "addnorth",
+  "name": "PVDF Adamant S1",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.8,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 260,
+    "recommended": 260,
+    "first_layer": 265
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 25,
+    "max": 80,
+    "overhang": 80
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "addnorth PVDF Adamant S1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQ5TxZ2",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D"
+      ]
+    }
+  ]
+}

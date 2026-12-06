@@ -1,0 +1,23 @@
+{
+ "id": "ziro-3d-carbon-fiber-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Carbon Fiber PLA",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#3c3c53", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "ziro-3d-carbon-fiber-pla-black"}},
+  {"name": "Military Green", "hex": "#6e9954", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "ziro-3d-carbon-fiber-pla-military-green"}},
+  {"name": "Navy Blue", "hex": "#3a0a8c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "ziro-3d-carbon-fiber-pla-navy-blue"}},
+  {"name": "Space Gray", "hex": "#9fa0b4", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "ziro-3d-carbon-fiber-pla-space-gray"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-carbon-fiber-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-carbon-fiber-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-carbon-fiber-pla-military-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-carbon-fiber-pla-military-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-carbon-fiber-pla-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-carbon-fiber-pla-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

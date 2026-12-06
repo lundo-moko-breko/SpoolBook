@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-petg-economy",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PETG Economy",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 238, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PETG/petg_economy/black", "spoolmandb": "add:north_petg_economy-black_1000_175_p", "openprinttag": "addnorth-petg-economy-black"}},
+  {"name": "Light Grey", "hex": "#d3d3d3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 238, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PETG/petg_economy/light_grey", "spoolmandb": "add:north_petg_economy-lightgrey_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 238, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PETG/petg_economy/white", "spoolmandb": "add:north_petg_economy-white_1000_175_p", "openprinttag": "addnorth-petg-economy-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/petg_economy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/petg_economy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Economy - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-economy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-economy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-economy-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-economy-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/TDS_PETGv0_oY3Rem.pdf"}
+ ]
+}

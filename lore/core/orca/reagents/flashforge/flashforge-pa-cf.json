@@ -1,0 +1,52 @@
+{
+  "id": "flashforge-pa-cf",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PA-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 290,
+    "first_layer": 290
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 60,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PA-CF @FF C5",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFGxuI0n",
+      "tuned_for": [
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

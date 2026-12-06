@@ -1,0 +1,22 @@
+{
+ "id": "flashforge-pla-cf",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/black", "openprinttag": "flashforge-pla-cf-black"}},
+  {"name": "Dusty Pink", "hex": "#795b65", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/dusty_pink", "openprinttag": "flashforge-pla-cf-dusty-pink"}},
+  {"name": "Iris Purple", "hex": "#663d7e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/iris_purple", "openprinttag": "flashforge-pla-cf-iris-purple"}},
+  {"name": "Marsala", "hex": "#6e485f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/marsala", "openprinttag": "flashforge-pla-cf-marsala"}},
+  {"name": "Midnight Blue", "hex": "#282d42", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/midnight_blue", "openprinttag": "flashforge-pla-cf-midnight-blue"}},
+  {"name": "Sailor Blue", "hex": "#4d6383", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/sailor_blue", "openprinttag": "flashforge-pla-cf-sailor-blue"}},
+  {"name": "Volcanic Rock Gray", "hex": "#26272b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "flashforge/PLA/pla_cf/volcanic_rock_gray", "openprinttag": "flashforge-pla-cf-volcanic-rock-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-cf-dusty-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-cf-dusty-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-cf-iris-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-cf-iris-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

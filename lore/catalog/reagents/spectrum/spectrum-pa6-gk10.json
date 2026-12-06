@@ -1,0 +1,25 @@
+{
+ "id": "spectrum-pa6-gk10",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PA6 GK10",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.01,
+ "fan": {"min": 0, "max": 10},
+ "drying": {"temp": 80, "hours": 12},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#e4e1d0", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5903175653680", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA6/pa6_gk10/natural", "openprinttag": "spectrum-pa6-gk10-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_gk10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_gk10", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-gk10-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-gk10-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pa6_gk10.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pa6_gk10.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

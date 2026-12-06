@@ -1,0 +1,53 @@
+{
+  "id": "flashforge-ppa-gf",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PPA-GF",
+  "family": "PPA",
+  "material": "PPA-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 290,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 85,
+    "smooth_pei": 90,
+    "cool_plate": 85,
+    "engineering": 85,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 1.03,
+  "fan": {
+    "min": 20,
+    "max": 40,
+    "overhang": 20
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PPA-GF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF5BN24W",
+      "tuned_for": [
+        "Flashforge AD5X",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro"
+      ]
+    }
+  ]
+}

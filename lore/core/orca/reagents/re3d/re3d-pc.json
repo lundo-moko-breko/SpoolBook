@@ -1,0 +1,49 @@
+{
+  "id": "re3d-pc",
+  "schema": 1,
+  "brand": "re3D",
+  "name": "PC",
+  "family": "PC",
+  "material": "PC",
+  "diameter": 2.85,
+  "density": 1.19,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 270,
+    "recommended": 260,
+    "first_layer": 20
+  },
+  "bed_temp": {
+    "textured_pei": 115,
+    "smooth_pei": 115,
+    "cool_plate": 115,
+    "engineering": 115
+  },
+  "max_volumetric_speed": 11.5,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 30,
+    "max": 80,
+    "overhang": 40
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "re3D",
+      "preset": "re3D PC @0.4 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFU3QXL7",
+      "tuned_for": [
+        "re3D Gigabot 4",
+        "re3D Gigabot 4 XLT",
+        "re3D Terabot 4"
+      ]
+    }
+  ]
+}

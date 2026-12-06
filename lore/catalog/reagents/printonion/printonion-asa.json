@@ -1,0 +1,27 @@
+{
+ "id": "printonion-asa",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-black"}},
+  {"name": "Blue", "hex": "#0f57ff", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-blue"}},
+  {"name": "Gray", "hex": "#595962", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-gray"}},
+  {"name": "Orange", "hex": "#ffb514", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-orange"}},
+  {"name": "Red", "hex": "#f71818", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-red"}},
+  {"name": "White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-white"}},
+  {"name": "Yellow", "hex": "#ffcd61", "hex_source": "community", "catalog": {"openprinttag": "printonion-asa-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

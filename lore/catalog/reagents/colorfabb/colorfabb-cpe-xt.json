@@ -1,0 +1,26 @@
+{
+ "id": "colorfabb-cpe-xt",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "CPE XT",
+ "family": "CPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 65, "range": [60, 70]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033553606", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033553101", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-black"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033553613", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033553002", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-clear"}},
+  {"name": "Dark Gray", "hex": "#6a6c6e", "hex_source": "community", "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033553729", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033553705", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-dark-gray"}},
+  {"name": "Light Blue", "hex": "#0099e6", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8719033553255", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-light-blue"}},
+  {"name": "Light Gray", "hex": "#c3ccd5", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8719033553644", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-light-gray"}},
+  {"name": "Light Green", "hex": "#58c91b", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8719033553309", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-light-green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8719033553057", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-xt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-xt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-xt-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-xt-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-xt-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-xt-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

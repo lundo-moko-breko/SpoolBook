@@ -1,0 +1,47 @@
+{
+  "id": "valment-pla-silk",
+  "schema": 1,
+  "brand": "Valment",
+  "name": "PLA Silk",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "silk"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 7.5,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Valment PLA Silk @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFpBlrvY"
+    }
+  ]
+}

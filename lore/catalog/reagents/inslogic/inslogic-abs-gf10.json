@@ -1,0 +1,15 @@
+{
+ "id": "inslogic-abs-gf10",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "ABS-GF10",
+ "family": "ABS",
+ "density": 1.106,
+ "colors": [
+  {"name": "Natural", "hex": "#f5f5dc", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "inslogic/ABS/abs_gf10/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/ABS/abs_gf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/ABS/abs_gf10", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_ABS-GF10_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "raise3d-premium-pla",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "Premium PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.2,
+ "colors": [
+  {"name": "Art White - RFID", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-art-white-rfid"}},
+  {"name": "Black - RFID", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-black-rfid"}},
+  {"name": "Blue - RFID", "hex": "#005eb8", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-blue-rfid"}},
+  {"name": "Grey - RFID", "hex": "#bebfc2", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-grey-rfid"}},
+  {"name": "Orange - RFID", "hex": "#ff9a44", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-orange-rfid"}},
+  {"name": "Red - RFID", "hex": "#de4343", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-red-rfid"}},
+  {"name": "White - RFID", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-white-rfid"}},
+  {"name": "Yellow - RFID", "hex": "#fedf00", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-pla-yellow-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pla-art-white-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pla-art-white-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pla-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pla-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pla-blue-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pla-blue-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

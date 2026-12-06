@@ -1,0 +1,24 @@
+{
+ "id": "raise3d-petg-rfid",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PETG - RFID",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.3,
+ "colors": [
+  {"name": "Hyper Speed PETG CF Black", "hex": "#30312f", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-petg-cf-black-rfid"}},
+  {"name": "Industrial PETG ESD Black", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-industrial-petg-esd-black-rfid"}},
+  {"name": "Premium PETG Black", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-petg-black-rfid"}},
+  {"name": "Premium PETG Blue", "hex": "#003776", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-petg-blue-rfid"}},
+  {"name": "Premium PETG Red", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-petg-red-rfid"}},
+  {"name": "Premium PETG White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-petg-white-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-petg-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-petg-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-petg-esd-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-petg-esd-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-petg-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-petg-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

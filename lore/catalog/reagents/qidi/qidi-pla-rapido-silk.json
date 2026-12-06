@@ -1,0 +1,21 @@
+{
+ "id": "qidi-pla-rapido-silk",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PLA Rapido Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "Bronze", "hex": "#beb09e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/silk_rapido/bronze", "spoolmandb": "qiditech_pla_silkrapidobronze_1000_175_n", "openprinttag": "qidi-tech-pla-rapido-silk-bronze"}},
+  {"name": "Green", "hex": "#bdf2e0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/silk_rapido/green", "spoolmandb": "qiditech_pla_silkrapidogreen_1000_175_n", "openprinttag": "qidi-tech-pla-rapido-silk-green"}},
+  {"name": "Rose Red", "hex": "#d6a2a1", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/silk_rapido/rose_red", "spoolmandb": "qiditech_pla_silkrapidorosered_1000_175_n", "openprinttag": "qidi-pla-rapido-silk-rose-red"}},
+  {"name": "Skin", "hex": "#f2dcc2", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/silk_rapido/skin", "spoolmandb": "qiditech_pla_silkrapidoskin_1000_175_n", "openprinttag": "qidi-tech-pla-rapido-silk-skin"}},
+  {"name": "Rainbow", "hex": "#e94e64", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e94e64", "#8b69a3", "#f5e457", "#a4d0df", "#b5db76"], "pattern": "gradient", "catalog": {"openprinttag": "qidi-pla-rapido-silk-rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PLA/silk_rapido", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PLA/silk_rapido", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Silk Rapido {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pla-rapido-silk-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pla-rapido-silk-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pla-rapido-silk-rose-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pla-rapido-silk-rose-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-pla-rapido-silk-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-pla-rapido-silk-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

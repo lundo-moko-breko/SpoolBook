@@ -1,0 +1,25 @@
+{
+ "id": "kimya-tpc-tpc-91a",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "TPC TPC-91A",
+ "family": "PC",
+ "material": "TPC",
+ "traits": ["91a"],
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpc-91a-black"}},
+  {"name": "Grey", "hex": "#4b4f54", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpc-91a-grey"}},
+  {"name": "Natural", "hex": "#f7f6ed", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpc-91a-natural"}},
+  {"name": "Red", "hex": "#d22630", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpc-91a-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "kimya-tpc-91a-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpc-91a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpc-91a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpc-91a-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpc-91a-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tpc-91a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tpc-91a-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

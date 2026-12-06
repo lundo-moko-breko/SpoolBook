@@ -1,0 +1,21 @@
+{
+ "id": "kingroon-glow-pla",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "In Dark", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "kingroon/PLA/glow_pla/in_dark"}},
+  {"name": "PLA", "hex": "#39b9db", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#39b9db", "#efeadf"], "catalog": {"openprinttag": "kingroon-glow-in-dark-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-glow-in-dark-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-glow-in-dark-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

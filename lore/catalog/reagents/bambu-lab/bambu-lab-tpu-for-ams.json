@@ -1,0 +1,26 @@
+{
+ "id": "bambu-lab-tpu-for-ams",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "TPU for AMS",
+ "family": "TPU",
+ "drying": {"temp": 70, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252425179", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/black", "spoolmandb": "bambulab_tpu_foramsblack_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-black"}},
+  {"name": "Blue", "hex": "#5898dd", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426183", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/blue", "spoolmandb": "bambulab_tpu_foramsblue_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-blue"}},
+  {"name": "Gray", "hex": "#939393", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426220", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/gray", "spoolmandb": "bambulab_tpu_foramsgray_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-gray"}},
+  {"name": "Neon Green", "hex": "#90ff1a", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426190", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/neon_green", "spoolmandb": "bambulab_tpu_foramsneongreen_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-neon-green"}},
+  {"name": "Red", "hex": "#ed0000", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426213", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/red", "spoolmandb": "bambulab_tpu_foramsred_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252425155", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/white", "spoolmandb": "bambulab_tpu_foramswhite_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-white"}},
+  {"name": "Yellow", "hex": "#f9ef41", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426206", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/yellow", "spoolmandb": "bambulab_tpu_foramsyellow_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/for_ams", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/for_ams", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · For AMS {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-for-ams-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-for-ams-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-for-ams-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-for-ams-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-for-ams-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-for-ams-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_TPU_for_AMS_Technical_Data_Sheet.pdf?v=1730944629"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_TPU_for_AMS_MSDS.pdf?v=1730944633"}
+ ]
+}

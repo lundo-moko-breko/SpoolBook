@@ -1,0 +1,49 @@
+{
+  "id": "orca-arena-arena-petg-cf",
+  "schema": 1,
+  "brand": "Orca Arena",
+  "name": "Arena PETG-CF",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 70
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 0,
+    "max": 30,
+    "overhang": 90
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaArena",
+      "preset": "Arena PETG-CF @Arena X1C",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFuO0cAP",
+      "tuned_for": [
+        "Orca Arena X1 Carbon"
+      ]
+    }
+  ]
+}

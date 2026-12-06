@@ -1,0 +1,25 @@
+{
+ "id": "siddament-translucent-petg-v2",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Translucent PETG V2",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#1c1c1c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/black"}},
+  {"name": "Dark Blue", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/dark_blue"}},
+  {"name": "Green", "hex": "#81b36d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/green"}},
+  {"name": "Purple", "hex": "#193153", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/purple"}},
+  {"name": "Storm Grey", "hex": "#a1a1a0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/storm_grey"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_V2_PETG_PLUS__TDS.pdf?v=1779204062"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

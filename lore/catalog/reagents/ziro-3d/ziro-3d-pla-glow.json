@@ -1,0 +1,22 @@
+{
+ "id": "ziro-3d-pla-glow",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "in Dark PLA Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#0099e6", "#edf0f2"], "catalog": {"openprinttag": "ziro-3d-glow-in-dark-pla-blue"}},
+  {"name": "Cyan", "hex": "#00dec5", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#00dec5", "#e4e7e5"], "catalog": {"openprinttag": "ziro-3d-glow-in-dark-pla-cyan"}},
+  {"name": "Green", "hex": "#00f12e", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#00f12e", "#e5f1ea"], "catalog": {"openprinttag": "ziro-3d-glow-in-dark-pla-green"}},
+  {"name": "Rainbow", "hex": "#00a3d2", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#00a3d2", "#5aeb90", "#edb69e"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-rainbow-glow-in-dark-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glow-in-dark-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glow-in-dark-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glow-in-dark-pla-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glow-in-dark-pla-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glow-in-dark-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glow-in-dark-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

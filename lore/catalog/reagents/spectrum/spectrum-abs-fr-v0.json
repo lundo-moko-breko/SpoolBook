@@ -1,0 +1,21 @@
+{
+ "id": "spectrum-abs-fr-v0",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ABS FR V0",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.17,
+ "fan": {"min": 0, "max": 25},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#323c3d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400714", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_fr_v0/black"}},
+  {"name": "White", "hex": "#d7d8d3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400721", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_fr_v0/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ABS/abs_fr_v0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ABS/abs_fr_v0", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

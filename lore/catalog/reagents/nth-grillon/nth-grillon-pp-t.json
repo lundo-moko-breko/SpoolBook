@@ -1,0 +1,23 @@
+{
+ "id": "nth-grillon-pp-t",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PP-T",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 0.92,
+ "colors": [
+  {"name": "Amarillo", "hex": "#ffe802", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654720", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pp-t-amarillo"}},
+  {"name": "Azul", "hex": "#509aff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654447", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pp-t-azul"}},
+  {"name": "Natural", "hex": "#f9fddd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654423", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pp-t-natural"}},
+  {"name": "Verde", "hex": "#00c26b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654737", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pp-t-verde"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pp-t-amarillo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pp-t-amarillo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pp-t-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pp-t-azul.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pp-t-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pp-t-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

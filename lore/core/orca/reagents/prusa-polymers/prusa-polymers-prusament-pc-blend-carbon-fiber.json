@@ -1,0 +1,57 @@
+{
+  "id": "prusa-polymers-prusament-pc-blend-carbon-fiber",
+  "schema": 1,
+  "brand": "Prusa Polymers",
+  "name": "Prusament PC Blend Carbon Fiber",
+  "family": "PC",
+  "material": "PC-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 285,
+    "first_layer": 285
+  },
+  "bed_temp": {
+    "smooth_pei": 115,
+    "engineering": 110
+  },
+  "chamber_temp": 40,
+  "max_volumetric_speed": 9,
+  "flow_ratio": 1.04,
+  "fan": {
+    "min": 15,
+    "max": 30,
+    "overhang": 25
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Prusament PC Blend Carbon Fiber @CORE One",
+      "variants": 13,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFdO6vpt",
+      "tuned_for": [
+        "Prusa CORE One",
+        "Prusa CORE One HF",
+        "Prusa CORE One MMU3",
+        "Prusa MK3S",
+        "Prusa MK4",
+        "Prusa MK4S",
+        "Prusa MK4S HF",
+        "Prusa XL",
+        "Prusa XL 5T"
+      ]
+    }
+  ]
+}

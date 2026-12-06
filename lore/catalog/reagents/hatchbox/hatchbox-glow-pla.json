@@ -1,0 +1,24 @@
+{
+ "id": "hatchbox-glow-pla",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0095ff", "hex_source": "community", "hexes": ["#0095ff", "#99f1ff"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "hatchbox/PLA/glow_pla/blue"}},
+  {"name": "Filament", "hex": "#f5f5f4", "hex_source": "community", "hexes": ["#f5f5f4", "#089a45"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "hatchbox/PLA/glow_pla/filament", "openprinttag": "hatchbox-glow-in-the-dark-pla-filament"}},
+  {"name": "Green", "hex": "#97d3c4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hatchbox/PLA/glow_pla/grean"}},
+  {"name": "Blue PLA", "hex": "#0095ff", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#0095ff", "#99f1ff"], "catalog": {"openprinttag": "hatchbox-glow-in-the-dark-blue-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-glow-in-the-dark-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-glow-in-the-dark-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-glow-in-the-dark-pla-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-glow-in-the-dark-pla-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

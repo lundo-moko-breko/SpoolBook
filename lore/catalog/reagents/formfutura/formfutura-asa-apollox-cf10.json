@@ -1,0 +1,24 @@
+{
+ "id": "formfutura-asa-apollox-cf10",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ASA ApolloX CF10",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.1,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629065465", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720629065472", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720629065489", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720629065496", "spool_weight_g": 1040, "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720629065458", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720629065526", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720629065502", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720629065533", "source": "openprinttag"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720629065519", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8720629065540", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ASA/asa_cf/apollox_cf10_black", "openprinttag": "formfutura-apollox-cf10-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/ASA/asa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/ASA/asa_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-apollox-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-apollox-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256467?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256465?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

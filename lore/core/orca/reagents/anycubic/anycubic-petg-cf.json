@@ -1,0 +1,49 @@
+{
+  "id": "anycubic-petg-cf",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PETG-CF",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 75,
+    "smooth_pei": 75,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PETG-CF @Anycubic Kobra S1 Max 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF9UJOGF",
+      "tuned_for": [
+        "Anycubic Kobra S1 Max"
+      ]
+    }
+  ]
+}

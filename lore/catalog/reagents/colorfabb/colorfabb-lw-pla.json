@@ -1,0 +1,26 @@
+{
+ "id": "colorfabb-lw-pla",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "LW-PLA",
+ "family": "PLA",
+ "traits": ["foaming"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 260, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033550117", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8719033556782", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033556775", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-black"}},
+  {"name": "Gray Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039152410", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720039152403", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039152397", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-gray-silver"}},
+  {"name": "Green", "hex": "#91c500", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720039152618", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-green"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033556829", "source": "openprinttag"}, {"weight_g": 2200, "diameter": 2.85, "gtin": "8719033556836", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8719033556805", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8719033556881", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033556799", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-natural"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039152458", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039152434", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-red"}},
+  {"name": "Yellow", "hex": "#f3c102", "hex_source": "community", "traits": ["foaming", "matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720039152595", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-gray-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-gray-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

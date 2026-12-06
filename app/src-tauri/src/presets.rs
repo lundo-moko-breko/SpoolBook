@@ -1,0 +1,928 @@
+//! Slicer presets (spec §6, step 3): Pull presets people made in their
+//! slicers into the library as specs, and Cast specs back into any
+//! Orca-family slicer. Both are opt-in per slicer (Settings, Slicers).
+//!
+//! Specs live in the library under `presets/<kind>/<id>.json`. What this
+//! computer cast, and into which file, is logged in `casts/<device id>.json`
+//! so a later scan knows its own presets and notices edits made in the slicer.
+//! Before a cast writes anything, the preset folder it writes into is backed
+//! up on this computer (newest 20 kept).
+
+use std::collections::{BTreeMap, HashMap};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+use spoolbook_core::library::RecordKind;
+use spoolbook_core::slug::slugify;
+use spoolbook_core::store::Expect;
+use spoolbook_slicers as sl;
+use tauri::State;
+
+use crate::{err, slicers, AppState, CmdResult};
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn now_iso() -> String {
+    spoolbook_core::library::now_rfc3339()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct CastEntry {
+    at: String,
+    slicer: String,
+    account_key: String,
+    file: String,
+    hash: String,
+    spec_path: String,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct CastLog {
+    #[serde(default)]
+    casts: Vec<CastEntry>,
+}
+
+fn log_path(state: &AppState) -> String {
+    format!("casts/{}.json", state.settings.lock().unwrap().device_id)
+}
+
+fn read_log(state: &AppState) -> CastLog {
+    let path = log_path(state);
+    let lib = state.library.lock().unwrap();
+    lib.as_ref()
+        .and_then(|l| l.store().read(&path).ok().flatten())
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+fn write_log(state: &AppState, log: &CastLog) -> CmdResult<()> {
+    let path = log_path(state);
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("No library folder is open.")?;
+    let mut data = serde_json::to_vec_pretty(log).map_err(err)?;
+    data.push(b'\n');
+    lib.store().write(&path, &data, Expect::Any).map_err(err)?;
+    Ok(())
+}
+
+fn record_cast(state: &AppState, e: CastEntry) -> CmdResult<()> {
+    let mut log = read_log(state);
+    log.casts
+        .retain(|c| !(c.slicer == e.slicer && c.account_key == e.account_key && c.file == e.file));
+    log.casts.push(e);
+    write_log(state, &log)
+}
+
+struct Spec {
+    path: String,
+    version: String,
+    record: Value,
+}
+
+fn specs(state: &AppState) -> CmdResult<Vec<Spec>> {
+    let lib = state.library.lock().unwrap();
+    let Some(lib) = lib.as_ref() else {
+        return Ok(Vec::new());
+    };
+    let (records, _) = lib.list_records(RecordKind::Preset).map_err(err)?;
+    Ok(records
+        .into_iter()
+        .map(|r| Spec {
+            path: r.path,
+            version: r.version.to_string(),
+            record: r.record,
+        })
+        .collect())
+}
+
+fn spec_at(state: &AppState, path: &str) -> CmdResult<Spec> {
+    specs(state)?
+        .into_iter()
+        .find(|s| s.path == path)
+        .ok_or_else(|| "That preset isn't in the library any more.".into())
+}
+
+fn save_spec(
+    state: &AppState,
+    record: Value,
+    path: Option<String>,
+    version: Option<String>,
+) -> CmdResult<String> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib
+        .as_ref()
+        .ok_or("Choose a library folder first (Settings, Library).")?;
+    let device = state.settings.lock().unwrap().device_id.clone();
+    let (path, _) = lib
+        .save_record(
+            RecordKind::Preset,
+            record,
+            path.as_deref(),
+            version,
+            &device,
+        )
+        .map_err(err)?;
+    Ok(path)
+}
+
+fn switches(state: &AppState, slicer: &str) -> crate::PresetSwitches {
+    state
+        .settings
+        .lock()
+        .unwrap()
+        .slicer_presets
+        .get(slicer)
+        .copied()
+        .unwrap_or_default()
+}
+
+fn cfg_for(slicer: &str) -> CmdResult<PathBuf> {
+    slicers::config_root(slicer).ok_or_else(|| format!("{}'s presets folder isn't on this computer. Open {0} once, or set where it is in Settings, Slicers.", slicers::name_of(slicer)))
+}
+
+#[derive(Serialize)]
+pub struct FoundView {
+    #[serde(flatten)]
+    found: sl::Found,
+    /// new, imported (same as the library), changed (since it was pulled),
+    /// ours (cast by SpoolBook, unchanged), edited (cast by SpoolBook, then changed in the slicer)
+    status: &'static str,
+    /// The library spec it belongs to, if any.
+    spec_path: Option<String>,
+    /// Settings that differ from that spec.
+    changes: Vec<sl::Change>,
+}
+
+#[derive(Serialize)]
+pub struct SlicerPresets {
+    slicer: String,
+    name: &'static str,
+    running: bool,
+    accounts: Vec<sl::Account>,
+    found: Vec<FoundView>,
+    skipped: usize,
+    error: Option<String>,
+}
+
+fn spec_values(v: &Value) -> Map<String, Value> {
+    v.get("values")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// Every watched slicer's user presets, each matched to the library.
+#[tauri::command]
+pub fn presets_scan(state: State<'_, AppState>) -> CmdResult<Vec<SlicerPresets>> {
+    let watched: Vec<String> = state
+        .settings
+        .lock()
+        .unwrap()
+        .slicer_presets
+        .iter()
+        .filter(|(_, s)| s.watch)
+        .map(|(k, _)| k.clone())
+        .collect();
+    let specs = specs(&state)?;
+    let log = read_log(&state);
+    let mut out = Vec::new();
+    for slicer in watched {
+        let name = slicers::name_of(&slicer);
+        let Some(cfg) = slicers::config_root(&slicer) else {
+            out.push(SlicerPresets {
+                slicer,
+                name,
+                running: false,
+                accounts: Vec::new(),
+                found: Vec::new(),
+                skipped: 0,
+                error: Some(format!("No presets folder for {name} on this computer.")),
+            });
+            continue;
+        };
+        let (found, skipped) = sl::scan(&cfg);
+        let found = found
+            .into_iter()
+            .map(|f| {
+                let cast = log.casts.iter().find(|c| {
+                    c.slicer == slicer && c.account_key == f.account_key && c.file == f.file
+                });
+                let pulled = specs.iter().find(|s| {
+                    let src = &s.record["source"];
+                    src["slicer"] == slicer.as_str()
+                        && src["account_key"] == f.account_key.as_str()
+                        && src["file"] == f.file.as_str()
+                });
+                let (status, spec) = match (cast, pulled) {
+                    (Some(c), _) => (
+                        if c.hash == f.hash { "ours" } else { "edited" },
+                        specs.iter().find(|s| s.path == c.spec_path),
+                    ),
+                    (None, Some(s)) => (
+                        if s.record["source"]["hash"] == f.hash.as_str() {
+                            "imported"
+                        } else {
+                            "changed"
+                        },
+                        Some(s),
+                    ),
+                    (None, None) => ("new", None),
+                };
+                let changes = match spec {
+                    Some(s) if status == "edited" || status == "changed" => {
+                        sl::diff(&spec_values(&s.record), &f.values)
+                    }
+                    _ => Vec::new(),
+                };
+                FoundView {
+                    status,
+                    spec_path: spec.map(|s| s.path.clone()),
+                    changes,
+                    found: f,
+                }
+            })
+            .collect();
+        out.push(SlicerPresets {
+            running: slicers::is_running(&slicer),
+            accounts: sl::accounts(&cfg),
+            slicer,
+            name,
+            found,
+            skipped: skipped.len(),
+            error: None,
+        });
+    }
+    Ok(out)
+}
+
+fn unique_id(state: &AppState, kind: &str, name: &str) -> CmdResult<String> {
+    let base = {
+        let s = slugify(name);
+        if s.is_empty() {
+            "preset".to_string()
+        } else {
+            s
+        }
+    };
+    let taken: Vec<String> = specs(state)?
+        .into_iter()
+        .filter(|s| s.record["kind"] == kind)
+        .filter_map(|s| s.record["id"].as_str().map(str::to_string))
+        .collect();
+    let mut id = base.clone();
+    let mut n = 2;
+    while taken.contains(&id) {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    Ok(id)
+}
+
+/// Pulls a preset from a slicer into the library: a new spec, or an update to
+/// the one it came from (or was cast from), with the change kept in its history.
+#[tauri::command]
+pub fn preset_pull(
+    state: State<'_, AppState>,
+    slicer: String,
+    account: String,
+    kind: String,
+    file: String,
+    spec_path: Option<String>,
+) -> CmdResult<String> {
+    if !switches(&state, &slicer).watch {
+        return Err(format!(
+            "Turn on Watch presets for {} first (Settings, Slicers).",
+            slicers::name_of(&slicer)
+        ));
+    }
+    let cfg = cfg_for(&slicer)?;
+    let f = sl::read_user_preset(&cfg, &account, &kind, &file)?;
+    let source = json!({
+        "slicer": slicer,
+        "account_key": f.account_key,
+        "file": f.file,
+        "hash": f.hash,
+        "updated": f.updated,
+    });
+    let path = match spec_path {
+        Some(p) => {
+            let old = spec_at(&state, &p)?;
+            let changes = sl::diff(&spec_values(&old.record), &f.values);
+            let mut rec = old.record.clone();
+            rec["values"] = Value::Object(f.values.clone());
+            if let Some(b) = &f.inherits {
+                rec["base"] = json!(b);
+            }
+            // A preset cast from here keeps its own source; a pulled one follows the file.
+            if rec["source"]["slicer"] == slicer.as_str()
+                && rec["source"]["file"] == f.file.as_str()
+                || rec.get("source").map(Value::is_null).unwrap_or(true)
+            {
+                rec["source"] = source;
+            }
+            let entry = json!({ "at": now_iso(), "slicer": slicer, "note": format!("Brought back from {}", slicers::name_of(&slicer)), "changes": changes });
+            match rec.get_mut("history").and_then(Value::as_array_mut) {
+                Some(h) => h.push(entry),
+                None => rec["history"] = json!([entry]),
+            }
+            let saved = save_spec(&state, rec, Some(p.clone()), Some(old.version))?;
+            // The spec matches the file again.
+            let log = read_log(&state);
+            if let Some(c) = log
+                .casts
+                .iter()
+                .find(|c| c.slicer == slicer && c.account_key == f.account_key && c.file == f.file)
+            {
+                let mut c = c.clone();
+                c.hash = f.hash.clone();
+                record_cast(&state, c)?;
+            }
+            saved
+        }
+        None => {
+            let id = unique_id(&state, &kind, &f.name)?;
+            let rec = json!({
+                "id": id,
+                "kind": kind,
+                "name": f.name,
+                "base": f.inherits,
+                "values": f.values,
+                "source": source,
+                "history": [{ "at": now_iso(), "slicer": slicer, "note": format!("Pulled from {}", slicers::name_of(&slicer)), "changes": [] }],
+            });
+            save_spec(&state, rec, None, None)?
+        }
+    };
+    Ok(path)
+}
+
+/// A slicer's user preset folders (signed out, and each signed-in account),
+/// the one used most recently first.
+#[tauri::command]
+pub fn slicer_accounts(slicer: String) -> CmdResult<Vec<sl::Account>> {
+    Ok(sl::accounts(&cfg_for(&slicer)?))
+}
+
+/// The presets a slicer has of one kind, to build on.
+#[tauri::command]
+pub fn slicer_bases(
+    state: State<'_, AppState>,
+    slicer: String,
+    kind: String,
+    account: Option<String>,
+) -> CmdResult<Vec<sl::BaseName>> {
+    Ok(index(&state, &slicer, account.as_deref())?.names(&kind))
+}
+
+type IndexCache = Mutex<HashMap<String, (Instant, Arc<sl::Index>)>>;
+
+/// A slicer's preset index, kept for a couple of minutes: building one reads
+/// every bundled preset (thousands of small files).
+fn index(state: &AppState, slicer: &str, account: Option<&str>) -> CmdResult<Arc<sl::Index>> {
+    static CACHE: OnceLock<IndexCache> = OnceLock::new();
+    let key = format!("{slicer}/{}", account.unwrap_or(""));
+    let cache = CACHE.get_or_init(Default::default);
+    if let Some((at, ix)) = cache.lock().unwrap().get(&key) {
+        if at.elapsed() < Duration::from_secs(120) {
+            return Ok(ix.clone());
+        }
+    }
+    let cfg = cfg_for(slicer)?;
+    let bundle = slicers::bundle_profiles(state, slicer);
+    let ix = Arc::new(sl::Index::build_with(&cfg, account, bundle.as_deref()));
+    cache.lock().unwrap().insert(key, (Instant::now(), ix.clone()));
+    Ok(ix)
+}
+
+#[derive(Serialize)]
+pub struct Standards {
+    slicer: String,
+    name: &'static str,
+    /// The slicer's printer presets, for filtering and pairing.
+    printers: Vec<String>,
+    presets: Vec<sl::Standard>,
+}
+
+/// A slicer's built-in presets of one kind ("standards"), read where the
+/// slicer keeps them. Nothing is copied into the library.
+#[tauri::command]
+pub fn slicer_standards(state: State<'_, AppState>, slicer: String, kind: String) -> CmdResult<Standards> {
+    let ix = index(&state, &slicer, None)?;
+    let printers = ix.standards("machine").into_iter().map(|s| s.name).collect();
+    Ok(Standards { name: slicers::name_of(&slicer), presets: ix.standards(&kind), printers, slicer })
+}
+
+/// The standard in `to_slicer` that does the same job on `printer` as
+/// `name` does in `from_slicer`: same layer height and quality for a process,
+/// same brand and type for a filament.
+#[tauri::command]
+pub fn standard_pair(state: State<'_, AppState>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
+    let from = index(&state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
+    Ok(index(&state, &to_slicer, None)?.pair(&from, &printer))
+}
+
+#[derive(Serialize)]
+pub struct CastView {
+    #[serde(flatten)]
+    plan: sl::CastPlan,
+    /// A preset with this name is there and SpoolBook didn't write it.
+    foreign: bool,
+    running: bool,
+    slicer_name: &'static str,
+    /// The base this slicer would use when none was picked.
+    suggested_base: Option<String>,
+}
+
+fn plan(
+    state: &AppState,
+    path: &str,
+    slicer: &str,
+    account: &str,
+    name: &str,
+    base: Option<String>,
+) -> CmdResult<(Spec, CastView)> {
+    if !switches(state, slicer).cast {
+        return Err(format!(
+            "Turn on Cast to slicer for {} first (Settings, Slicers).",
+            slicers::name_of(slicer)
+        ));
+    }
+    let cfg = cfg_for(slicer)?;
+    let spec = spec_at(state, path)?;
+    let kind = spec.record["kind"]
+        .as_str()
+        .unwrap_or("filament")
+        .to_string();
+    let wanted = spec.record["base"].as_str().map(str::to_string);
+    let ix = index(state, slicer, Some(account))?;
+    let suggested_base = wanted.as_deref().and_then(|w| ix.best_base(&kind, w));
+    let base = base
+        .filter(|b| !b.trim().is_empty())
+        .or_else(|| suggested_base.clone());
+    let bundle = slicers::bundle_profiles(state, slicer);
+    let p = sl::plan_cast(
+        &cfg,
+        bundle.as_deref(),
+        account,
+        &kind,
+        name,
+        base.as_deref(),
+        &spec_values(&spec.record),
+        now_secs(),
+    )?;
+    let key = sl::account_key(account);
+    let ours = read_log(state)
+        .casts
+        .iter()
+        .any(|c| c.slicer == slicer && c.account_key == key && c.file == p.file);
+    let foreign = p.exists && !ours;
+    Ok((
+        spec,
+        CastView {
+            foreign,
+            running: slicers::is_running(slicer),
+            slicer_name: slicers::name_of(slicer),
+            suggested_base,
+            plan: p,
+        },
+    ))
+}
+
+/// What casting a spec into a slicer would do, before anything is written.
+#[tauri::command]
+pub fn preset_cast_plan(
+    state: State<'_, AppState>,
+    path: String,
+    slicer: String,
+    account: String,
+    name: String,
+    base: Option<String>,
+) -> CmdResult<CastView> {
+    Ok(plan(&state, &path, &slicer, &account, &name, base)?.1)
+}
+
+#[derive(Serialize)]
+pub struct CastDone {
+    file: String,
+    running: bool,
+    backup: String,
+}
+
+/// Casts a spec into a slicer: backs up the folder, writes the preset and its
+/// `.info`, and logs it. A preset SpoolBook didn't write is only replaced when
+/// `replace` says so.
+#[tauri::command]
+pub fn preset_cast(
+    state: State<'_, AppState>,
+    path: String,
+    slicer: String,
+    account: String,
+    name: String,
+    base: Option<String>,
+    replace: bool,
+) -> CmdResult<CastDone> {
+    let (spec, view) = plan(&state, &path, &slicer, &account, &name, base)?;
+    if view.foreign && !replace {
+        return Err(format!("{} already has a preset called {}, and SpoolBook didn't make it. Choose another name, or replace it.", view.slicer_name, view.plan.name));
+    }
+    let cfg = cfg_for(&slicer)?;
+    let backups = state
+        .settings_path
+        .parent()
+        .map(|p| {
+            p.join("slicer-backups")
+                .join(&slicer)
+                .join(sl::account_key(&account))
+        })
+        .ok_or("No settings folder")?;
+    let backup = sl::backup(&cfg, &account, &view.plan.kind, &backups, now_secs(), 20)?;
+    sl::write_cast(&view.plan)?;
+    record_cast(
+        &state,
+        CastEntry {
+            at: now_iso(),
+            slicer: slicer.clone(),
+            account_key: sl::account_key(&account),
+            file: view.plan.file.clone(),
+            hash: view.plan.hash(),
+            spec_path: spec.path.clone(),
+        },
+    )?;
+    Ok(CastDone {
+        file: view.plan.file.clone(),
+        running: view.running,
+        backup: backup.display().to_string(),
+    })
+}
+
+// ---- your filaments as presets ------------------------------------------------
+
+#[derive(Deserialize)]
+pub struct FilamentIn {
+    reagent_id: String,
+    facts: sl::FilamentFacts,
+    /// A preset picked by hand to build on, instead of the one SpoolBook finds.
+    #[serde(default)]
+    base: Option<String>,
+    /// Your own settings for this filament (Orca's string form), applied last.
+    #[serde(default)]
+    overrides: Map<String, Value>,
+    /// A saved variant's name ("Fast"); empty for the main one.
+    #[serde(default)]
+    variant: String,
+    /// The tuning style it starts from (sl::STYLES); empty for Balanced.
+    #[serde(default)]
+    style: String,
+    /// For a variant that follows the main preset: the main one's changes,
+    /// applied under the variant's own.
+    #[serde(default)]
+    inherited: Map<String, Value>,
+    /// Calibrated values for this printer, filament and nozzle (Attunement),
+    /// applied over the style and under your changes.
+    #[serde(default)]
+    attuned: Option<sl::Attuned>,
+}
+
+/// The brand's own preset, borrowed from a slicer.
+#[derive(Serialize, Clone)]
+pub struct Donor {
+    slicer: String,
+    slicer_name: &'static str,
+    preset: String,
+}
+
+#[derive(Serialize)]
+pub struct FilamentRow {
+    reagent_id: String,
+    variant: String,
+    style: String,
+    name: String,
+    file: String,
+    base: Option<String>,
+    /// brand, generic or type (found by SpoolBook), picked (by hand), or none.
+    how: &'static str,
+    /// new (not cast yet), current, outdated (SpoolBook knows more now),
+    /// edited (changed in the slicer since the cast), foreign (a preset with
+    /// this name that SpoolBook didn't make), or none (nothing to build on).
+    state: &'static str,
+    unknown_keys: Vec<String>,
+    /// Where the brand's values came from, when the base isn't the brand's own.
+    donor: Option<Donor>,
+    /// Every setting SpoolBook sets over the base, and where each came from:
+    /// brand (the brand's preset), library (your filament data), style (the
+    /// tuning style), attuned (your calibration), main (the main preset's
+    /// changes, for a variant) or yours.
+    values: Map<String, Value>,
+    sources: BTreeMap<String, &'static str>,
+}
+
+struct Planned {
+    row: FilamentRow,
+    plan: Option<sl::CastPlan>,
+}
+
+fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, filaments: &[FilamentIn]) -> CmdResult<Vec<Planned>> {
+    let cfg = cfg_for(slicer)?;
+    let ix = index(state, slicer, Some(account))?;
+    let key = sl::account_key(account);
+    let log = read_log(state);
+    let now = now_secs();
+    let mut out = Vec::new();
+    for f in filaments {
+        let name = sl::filament_preset_name(&f.facts, &f.variant, printer);
+        let file = sl::file_name_for(&name);
+        let (base, how) = match f.base.as_deref().filter(|b| !b.trim().is_empty()) {
+            Some(b) => (Some(b.to_string()), "picked"),
+            None => match ix.match_filament(&f.facts.brand, &f.facts.name, &f.facts.material, printer) {
+                Some((b, how)) => (Some(b), how),
+                None => (None, "none"),
+            },
+        };
+        let Some(base_name) = base.clone() else {
+            out.push(Planned {
+                row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file, base: None, how, state: "none", unknown_keys: Vec::new(), donor: None, values: Map::new(), sources: BTreeMap::new() },
+                plan: None,
+            });
+            continue;
+        };
+        // Layers, later ones win: the brand's own preset (from any slicer,
+        // when the base isn't already it), your library's data, the tuning
+        // style, your overrides.
+        let mut values = Map::new();
+        let mut sources = BTreeMap::new();
+        let donor = if how == "brand" { None } else { donor_for(state, slicer, &f.facts) };
+        if let Some(d) = &donor {
+            for (k, v) in index(state, &d.slicer, None)?.filament_settings(&d.preset) {
+                sources.insert(k.clone(), "brand");
+                values.insert(k, v);
+            }
+        }
+        for (k, v) in sl::filament_values(&f.facts, printer) {
+            if k != "compatible_printers" {
+                sources.insert(k.clone(), "library");
+            }
+            values.insert(k, v);
+        }
+        // The tuning style works from what the slicer would end up with so far.
+        if !f.style.is_empty() {
+            let mut current = ix.resolve("filament", &base_name).unwrap_or_default();
+            current.extend(values.clone());
+            for (k, v) in sl::style_values(&f.style, &current, &f.facts.material) {
+                sources.insert(k.clone(), "style");
+                values.insert(k, v);
+            }
+        }
+        if let Some(a) = &f.attuned {
+            for (k, v) in sl::attuned_values(a) {
+                sources.insert(k.clone(), "attuned");
+                values.insert(k, v);
+            }
+        }
+        for (k, v) in &f.inherited {
+            if !v.is_null() {
+                sources.insert(k.clone(), "main");
+                values.insert(k.clone(), v.clone());
+            }
+        }
+        for (k, v) in &f.overrides {
+            if !v.is_null() {
+                sources.insert(k.clone(), "yours");
+                values.insert(k.clone(), v.clone());
+            }
+        }
+        let plan = sl::plan_cast_with(&ix, &cfg, account, "filament", &name, Some(&base_name), &values, now)?;
+        let logged = log.casts.iter().find(|c| c.slicer == slicer && c.account_key == key && c.file == plan.file);
+        let on_disk = if plan.exists { sl::read_user_preset(&cfg, account, "filament", &plan.file).ok() } else { None };
+        let state_ = match (&on_disk, logged) {
+            (None, _) => "new",
+            (Some(_), None) => "foreign",
+            (Some(d), Some(c)) if d.hash != c.hash => "edited",
+            (Some(d), Some(_)) if sl::diff(&d.values, &settings_without_meta(&plan)).is_empty() => "current",
+            _ => "outdated",
+        };
+        out.push(Planned {
+            row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file: plan.file.clone(), base, how, state: state_, unknown_keys: plan.unknown_keys.clone(), donor, values, sources },
+            plan: Some(plan),
+        });
+    }
+    Ok(out)
+}
+
+/// The brand's own preset for a filament in another Orca-family slicer on
+/// this computer, for when the target slicer has none.
+fn donor_for(state: &AppState, target: &str, f: &sl::FilamentFacts) -> Option<Donor> {
+    for id in slicers::orca_ids() {
+        if id == target || slicers::config_root(id).is_none() {
+            continue;
+        }
+        let Ok(ix) = index(state, id, None) else { continue };
+        if let Some(preset) = ix.brand_preset(&f.brand, &f.name, &f.material) {
+            return Some(Donor { slicer: id.to_string(), slicer_name: slicers::name_of(id), preset });
+        }
+    }
+    None
+}
+
+#[derive(Serialize)]
+pub struct FilamentDetail {
+    row: FilamentRow,
+    /// The base preset with its whole chain applied: what the slicer would
+    /// use for every setting SpoolBook doesn't set.
+    base_values: Map<String, Value>,
+}
+
+/// One filament's preset on one printer, in full, for the editor.
+#[tauri::command]
+pub fn filament_preset_detail(state: State<'_, AppState>, slicer: String, account: String, printer: String, filament: FilamentIn) -> CmdResult<FilamentDetail> {
+    let row = plan_filaments(&state, &slicer, &account, &printer, std::slice::from_ref(&filament))?.into_iter().next().ok_or("Nothing planned")?.row;
+    let base_values = match &row.base {
+        Some(b) => index(&state, &slicer, Some(&account))?.resolve("filament", b).unwrap_or_default(),
+        None => Map::new(),
+    };
+    Ok(FilamentDetail { row, base_values })
+}
+
+fn settings_without_meta(plan: &sl::CastPlan) -> Map<String, Value> {
+    serde_json::from_slice::<Map<String, Value>>(&plan.json).map(|m| sl::settings_of(&m)).unwrap_or_default()
+}
+
+/// For each of your filaments: the preset SpoolBook would cast for it on
+/// `printer` (a printer preset name in that slicer), what it's built on, and
+/// whether it's already there.
+#[tauri::command]
+pub fn filament_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<Vec<FilamentRow>> {
+    Ok(plan_filaments(&state, &slicer, &account, &printer, &filaments)?.into_iter().map(|p| p.row).collect())
+}
+
+#[derive(Serialize)]
+pub struct FilamentCastDone {
+    cast: usize,
+    /// Left alone: changed in the slicer, made by someone else, or nothing to build on.
+    skipped: Vec<String>,
+    running: bool,
+    backup: Option<String>,
+}
+
+/// Casts a preset for each filament that's new or out of date. Presets
+/// changed in the slicer, and ones SpoolBook didn't make, are left alone.
+#[tauri::command]
+pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<FilamentCastDone> {
+    if !switches(&state, &slicer).cast {
+        return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
+    }
+    let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
+    let todo: Vec<&Planned> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated")).collect();
+    let skipped = planned.iter().filter(|p| matches!(p.row.state, "edited" | "foreign" | "none")).map(|p| p.row.name.clone()).collect();
+    let mut backup = None;
+    if !todo.is_empty() {
+        let cfg = cfg_for(&slicer)?;
+        let dir = state.settings_path.parent().map(|p| p.join("slicer-backups").join(&slicer).join(sl::account_key(&account))).ok_or("No settings folder")?;
+        backup = Some(sl::backup(&cfg, &account, "filament", &dir, now_secs(), 20)?.display().to_string());
+    }
+    let mut log = read_log(&state);
+    let key = sl::account_key(&account);
+    for p in &todo {
+        let plan = p.plan.as_ref().expect("planned");
+        sl::write_cast(plan)?;
+        log.casts.retain(|c| !(c.slicer == slicer && c.account_key == key && c.file == plan.file));
+        log.casts.push(CastEntry { at: now_iso(), slicer: slicer.clone(), account_key: key.clone(), file: plan.file.clone(), hash: plan.hash(), spec_path: format!("reagent:{}", p.row.reagent_id) });
+    }
+    if !todo.is_empty() {
+        write_log(&state, &log)?;
+    }
+    Ok(FilamentCastDone { cast: todo.len(), skipped, running: slicers::is_running(&slicer), backup })
+}
+
+/// One loaded slot for a starter project: the filament as the preset views
+/// build it, and the spool's color.
+#[derive(Deserialize)]
+pub struct StarterSlot {
+    filament: FilamentIn,
+    color: String,
+}
+
+#[derive(Serialize)]
+pub struct StarterDone {
+    /// Where the project was written.
+    file: String,
+    /// Filaments left out: nothing in the slicer to build their preset on.
+    skipped: Vec<String>,
+}
+
+/// "Open in slicer" with a blank project: a `.3mf` with no objects, set to
+/// the printer preset, the process, and a filament preset per loaded slot
+/// (with your library data, style and calibration applied), opened in the
+/// slicer. Nothing in the slicer's own folders is written.
+#[tauri::command]
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String) -> CmdResult<StarterDone> {
+    let ix = index(&state, &slicer, Some(&account))?;
+    let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
+    let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
+    let (filaments, colors): (Vec<FilamentIn>, Vec<String>) = slots.into_iter().map(|s| (s.filament, s.color)).unzip();
+    let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
+    let mut out = Vec::new();
+    let mut skipped = Vec::new();
+    for (p, color) in planned.iter().zip(&colors) {
+        let (Some(base), Some(plan)) = (&p.row.base, &p.plan) else {
+            skipped.push(p.row.name.clone());
+            continue;
+        };
+        let mut settings = ix.resolve("filament", base).unwrap_or_default();
+        settings.extend(settings_without_meta(plan));
+        out.push(sl::project::Slot { name: p.row.name.clone(), settings, color: color.clone() });
+    }
+    if out.is_empty() {
+        // An empty filament list would leave the slicer with none at all.
+        let generic = ix.match_filament("Generic", "PLA", "PLA", &printer).map(|(b, _)| b).ok_or("No filament preset to start with.")?;
+        out.push(sl::project::Slot { name: generic.clone(), settings: ix.resolve("filament", &generic).unwrap_or_default(), color: "#808080".into() });
+    }
+    let config = sl::project::project_config((&printer, &machine), (&process, &proc_), &out);
+    let bytes = sl::project::starter_3mf(&slicers::project_app(&state, &slicer), &config);
+    let file = write_project(&state, &title, bytes)?;
+    slicers::launch(&state, &slicer, Some(&file))?;
+    Ok(StarterDone { file: file.display().to_string(), skipped })
+}
+
+#[derive(Serialize)]
+pub struct TestDone {
+    file: String,
+    /// The filament's flow ratio in the project: the blocks print at this
+    /// times their own ratio, so the result is worked out from it.
+    flow_ratio: Option<f64>,
+}
+
+fn write_project(state: &AppState, title: &str, bytes: Vec<u8>) -> CmdResult<PathBuf> {
+    let dir = state.settings_path.parent().map(|p| p.join("projects")).ok_or("No settings folder")?;
+    std::fs::create_dir_all(&dir).map_err(err)?;
+    // Keep the newest 20.
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        let mut old: Vec<(std::time::SystemTime, PathBuf)> = rd.flatten().filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path()))).collect();
+        old.sort();
+        let n = old.len();
+        for (_, p) in old.into_iter().take(n.saturating_sub(19)) {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+    let name: String = slugify(title).chars().take(60).collect();
+    let file = dir.join(format!("{}-{}.3mf", if name.is_empty() { "project".into() } else { name }, now_secs()));
+    std::fs::write(&file, bytes).map_err(err)?;
+    Ok(file)
+}
+
+/// A calibration test made by SpoolBook (flow rate pass 1 or 2 for now):
+/// the slicer's own test model, each block set to its flow, with the printer,
+/// process and this filament's tuned preset, opened in the slicer.
+#[tauri::command]
+pub fn calibration_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, filament: FilamentIn, color: String, test: String) -> CmdResult<TestDone> {
+    let (rel, title) = match test.as_str() {
+        "flow1" => ("filament_flow/flowrate-test-pass1.3mf", "Flow rate pass 1"),
+        "flow2" => ("filament_flow/flowrate-test-pass2.3mf", "Flow rate pass 2"),
+        _ => return Err("SpoolBook can't make that test yet: print it from the slicer's Calibration menu.".into()),
+    };
+    let ix = index(&state, &slicer, Some(&account))?;
+    let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
+    let mut proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
+    let model = slicers::calib_file(&state, &slicer, rel).ok_or("No slicer on this computer has the flow test model (OrcaSlicer, Bambu Studio and their family ship it).")?;
+    let meshes = sl::project::read_meshes(&std::fs::read(&model).map_err(err)?)?;
+    let planned = plan_filaments(&state, &slicer, &account, &printer, std::slice::from_ref(&filament))?.into_iter().next().ok_or("Nothing planned")?;
+    let (Some(base), Some(plan)) = (&planned.row.base, &planned.plan) else {
+        return Err(format!("{} has no filament preset to build {} on.", slicers::name_of(&slicer), planned.row.name));
+    };
+    let mut settings = ix.resolve("filament", base).unwrap_or_default();
+    settings.extend(settings_without_meta(plan));
+    let first_num = |m: &Map<String, Value>, k: &str| -> Option<f64> {
+        match m.get(k)? {
+            Value::Array(a) => a.first()?.as_str()?.parse().ok(),
+            Value::String(s) => s.parse().ok(),
+            v => v.as_f64(),
+        }
+    };
+    let flow_ratio = first_num(&settings, "filament_flow_ratio");
+    let nozzle = first_num(&machine, "nozzle_diameter").unwrap_or(0.4);
+    let first_layer = first_num(&proc_, "initial_layer_print_height").unwrap_or(0.2);
+    let orca = !matches!(slicer.as_str(), "bambu-studio" | "anycubic-slicer-next");
+    let (objects, process_changes) = sl::project::flow_test(meshes, nozzle, first_layer, orca, sl::project::bed_center(&machine));
+    for (k, v) in process_changes {
+        proc_.insert(k, Value::String(v));
+    }
+    // Orca's own flow test switches these off when it has them.
+    for (k, v) in [("max_volumetric_extrusion_rate_slope", "0"), ("enable_volumetric_speeds", "0"), ("enable_wrapping_detection", "0")] {
+        if proc_.contains_key(k) {
+            proc_.insert(k.into(), Value::String(v.into()));
+        }
+    }
+    let slot = sl::project::Slot { name: planned.row.name.clone(), settings, color };
+    let config = sl::project::project_config((&printer, &machine), (&process, &proc_), &[slot]);
+    let bytes = sl::project::test_3mf(&slicers::project_app(&state, &slicer), title, &config, &objects);
+    let file = write_project(&state, title, bytes)?;
+    slicers::launch(&state, &slicer, Some(&file))?;
+    Ok(TestDone { file: file.display().to_string(), flow_ratio })
+}

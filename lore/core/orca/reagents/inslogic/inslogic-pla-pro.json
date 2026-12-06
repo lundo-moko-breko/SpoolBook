@@ -1,0 +1,57 @@
+{
+  "id": "inslogic-pla-pro",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PLA Pro",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.2,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 245,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "engineering": 55,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "INSLOGIC PLA Pro @BBL P2S",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFvPeNbA",
+      "tuned_for": [
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Prusa CORE One",
+        "Prusa CORE One L"
+      ]
+    }
+  ]
+}

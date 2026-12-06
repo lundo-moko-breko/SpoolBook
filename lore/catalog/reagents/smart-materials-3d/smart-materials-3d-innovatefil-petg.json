@@ -1,0 +1,23 @@
+{
+ "id": "smart-materials-3d-innovatefil-petg",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "INNOVATEFIL® PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.259,
+ "colors": [
+  {"name": "CF Natural (Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "smart-materials-3d-innovatefil-petg-cf-natural-black"}},
+  {"name": "FR Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-petg-fr-natural"}},
+  {"name": "MDT Blue", "hex": "#516580", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-petg-mdt-blue"}},
+  {"name": "MDT Natural", "hex": "#9a9ba0", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-petg-mdt-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-cf-natural-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-cf-natural-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-fr-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-fr-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-mdt-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-petg-mdt-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "protopasta-translucent-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blood of My Enemies", "hex": "#a60217", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/blood_of_my_enemies", "spoolmandb": "protopasta_pla_bloodofmyenemiestranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Bobbi's Purple Iris", "hex": "#6b3979", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/bobbis_purple_iris", "spoolmandb": "protopasta_pla_bobbi'spurpleiristranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Bottle Brown", "hex": "#84592f", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/bottle_brown", "spoolmandb": "protopasta_pla_bottlebrowntranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Brown", "hex": "#d05e20", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/brown"}},
+  {"name": "Cobalt Blue", "hex": "#0661c0", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/cobalt_blue", "spoolmandb": "protopasta_pla_cobaltbluetranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Green", "hex": "#b8df84", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/green"}},
+  {"name": "Iridescent Ice", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/iridescent_ice", "spoolmandb": "protopasta_pla_iridescenticetranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Juliette's Raspberry Jam", "hex": "#dd3963", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/juliettes_raspberry_jam", "spoolmandb": "protopasta_pla_juliette'sraspberryjamtranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Nerfed Orange", "hex": "#f69e22", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/nerfed_orange", "spoolmandb": "protopasta_pla_nerfedorangetranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Purple", "hex": "#583f65", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/purple"}},
+  {"name": "Silver Smoke", "hex": "#b7b1a9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/silver_smoke", "spoolmandb": "protopasta_pla_silversmoketranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Soda Green", "hex": "#069d56", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/soda_green", "spoolmandb": "protopasta_pla_sodagreentranslucent_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Yellow", "hex": "#fed839", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/translucent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Translucent", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

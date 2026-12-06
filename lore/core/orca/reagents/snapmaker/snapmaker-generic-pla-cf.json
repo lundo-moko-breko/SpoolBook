@@ -1,0 +1,47 @@
+{
+  "id": "snapmaker-generic-pla-cf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Generic PLA-CF",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 210,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Generic PLA-CF @U1 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFWbdGsC",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

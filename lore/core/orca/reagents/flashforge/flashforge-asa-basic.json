@@ -1,0 +1,54 @@
+{
+  "id": "flashforge-asa-basic",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "ASA Basic",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 105,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 20,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge ASA Basic",
+      "variants": 22,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFFFg2Pf",
+      "tuned_for": [
+        "Flashforge AD5X",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro",
+        "Flashforge Adventurer A5",
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

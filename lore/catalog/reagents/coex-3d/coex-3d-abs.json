@@ -1,0 +1,28 @@
+{
+ "id": "coex-3d-abs",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "ABS",
+ "family": "ABS",
+ "colors": [
+  {"name": "Aqua Blue", "hex": "#36dbe7", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/aqua_blue", "openprinttag": "coex-3d-aqua-blue-abs"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/black", "openprinttag": "coex-3d-black-abs"}},
+  {"name": "Cobalt Blue", "hex": "#09048e", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/cobalt_blue", "openprinttag": "coex-3d-cobalt-blue-abs"}},
+  {"name": "Flame Retardant Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/flame_retardant_black", "openprinttag": "coex-3d-flame-retardant-black-abs"}},
+  {"name": "Inferno Orange", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/inferno_orange"}},
+  {"name": "Lemon Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/lemon_yellow"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "coex_3d/ABS/abs/metallic_silver", "openprinttag": "coex-3d-metallic-silver-abs"}},
+  {"name": "Midnight Blue", "hex": "#183681", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/midnight_blue", "openprinttag": "coex-3d-midnight-blue-abs"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "coex_3d/ABS/abs/natural"}},
+  {"name": "Salsa Red", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/salsa_red", "openprinttag": "coex-3d-salsa-red-abs"}},
+  {"name": "Shamrock Green", "hex": "#3d9441", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/shamrock_green", "openprinttag": "coex-3d-shamrock-green-abs"}},
+  {"name": "Stone Gray", "hex": "#949a9e", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/stone_gray", "openprinttag": "coex-3d-stone-gray-abs"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "coex_3d/ABS/abs/white", "openprinttag": "coex-3d-white-abs"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-aqua-blue-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-aqua-blue-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-cobalt-blue-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-cobalt-blue-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,590 @@
+//! The Hub (spec §6e): serves SpoolBook to phones and tablets on your network.
+//!
+//! It runs inside the desktop app when Hub mode is on, and nothing listens
+//! otherwise. Every API call needs a paired device's token. A phone pairs by
+//! scanning a one-time QR code shown on the computer. The Hub speaks HTTPS
+//! with its own certificate authority, which a phone trusts once, because
+//! phone browsers only allow the camera on secure pages.
+//!
+//! The Hub knows nothing about records: the app hands it a `Dispatch`
+//! function that runs the same commands the desktop window uses, and an
+//! `Assets` function that returns the built web app's files.
+
+mod certs;
+mod devices;
+
+use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr, TcpListener};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use axum::body::Body;
+use axum::extract::{Path, State};
+use axum::http::{header, HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+pub use certs::{fingerprint as ca_fingerprint, Ca};
+pub use devices::Device;
+use devices::Devices;
+
+/// Runs one app command (`get_status`, `list_records`...) with JSON arguments.
+pub type Dispatch = Arc<dyn Fn(&str, Value) -> Result<Value, String> + Send + Sync>;
+/// The web app's files by path (`index.html`, `assets/x.js`): bytes and MIME type.
+pub type Assets = Arc<dyn Fn(&str) -> Option<(Vec<u8>, String)> + Send + Sync>;
+
+/// Commands a paired phone may run. Choosing a library folder, renaming it
+/// and saving files stay on the computer.
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "delete_record", "read_label", "sensor_readings"];
+
+/// Commands a paired Familiar (a helper computer or board near the printers)
+/// may run: it only reports what it hears.
+pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
+
+/// How long a pairing code shown on the computer stays valid.
+const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
+
+pub struct Options {
+    /// Preferred port; 8443 is tried next if it's taken or not allowed.
+    pub port: u16,
+    /// Where the paired-device list is kept (this computer's app folder).
+    pub data_dir: PathBuf,
+    pub library_name: String,
+    pub library_id: String,
+    /// The address chosen for labels and QR codes (a name the network
+    /// resolves, e.g. "spoolbook.home.lan"). Added to the certificate
+    /// and used for pairing.
+    pub address: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HubInfo {
+    pub port: u16,
+    /// The `.local` name the Hub announces, from the library's name.
+    pub host: String,
+    /// Addresses a phone can use: the library's `.local` name, this
+    /// computer's own `.local` name, then IPs.
+    pub urls: Vec<String>,
+    /// The address the pairing QR uses: the chosen label address, else the
+    /// library's `.local` name.
+    pub pair_url: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Pairing {
+    pub url: String,
+    pub expires_in_s: u64,
+}
+
+struct Shared {
+    dispatch: Dispatch,
+    assets: Assets,
+    devices: Mutex<Devices>,
+    pairing: Mutex<Option<(String, Instant)>>,
+    ca_pem: String,
+    library_name: String,
+    library_id: String,
+    /// Every address the Hub answers on, the preferred one first. The iPhone
+    /// app keeps them and tries the next when one doesn't resolve.
+    urls: Mutex<Vec<String>>,
+}
+
+pub struct Hub {
+    shared: Arc<Shared>,
+    handle: axum_server::Handle,
+    announce: Option<Announcer>,
+    pub info: HubInfo,
+}
+
+/// Announces the Hub on the network. On macOS the system's own Bonjour
+/// service does it (through `dns-sd`), because a second mDNS responder there
+/// can't reliably answer for a host name. Elsewhere `mdns-sd` does.
+enum Announcer {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    System(std::process::Child),
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
+    Own(mdns_sd::ServiceDaemon),
+}
+
+impl Announcer {
+    fn start(name: &str, host: &str, ips: &[IpAddr], port: u16, props: HashMap<String, String>) -> Option<Announcer> {
+        #[cfg(target_os = "macos")]
+        {
+            let ip = ips.first()?.to_string();
+            let txt: Vec<String> = props.iter().map(|(k, v)| format!("{k}={v}")).collect();
+            // `dns-sd -P` registers the service and a host record for our
+            // .local name. The shell wrapper stops it if SpoolBook quits
+            // without stopping the Hub.
+            let script = r#"dns-sd -P "$@" >/dev/null 2>&1 & c=$!; trap 'kill $c 2>/dev/null' EXIT TERM INT; while kill -0 "$SB_PARENT" 2>/dev/null && kill -0 $c 2>/dev/null; do sleep 2; done"#;
+            let mut args = vec![name.to_string(), "_spoolbook._tcp".into(), "local".into(), port.to_string(), host.to_string(), ip];
+            args.extend(txt);
+            return std::process::Command::new("/bin/sh")
+                .arg("-c")
+                .arg(script)
+                .arg("sh")
+                .args(args)
+                .env("SB_PARENT", std::process::id().to_string())
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+                .ok()
+                .map(Announcer::System);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let d = mdns_sd::ServiceDaemon::new().ok()?;
+            let info = mdns_sd::ServiceInfo::new("_spoolbook._tcp.local.", name, &format!("{host}."), ips, port, props).ok()?;
+            d.register(info).ok()?;
+            Some(Announcer::Own(d))
+        }
+    }
+
+    fn stop(self) {
+        match self {
+            Announcer::System(mut c) => {
+                let _ = c.kill();
+                let _ = c.wait();
+            }
+            Announcer::Own(d) => {
+                let _ = d.shutdown();
+            }
+        }
+    }
+}
+
+/// This computer's own `.local` name, which the system already answers for,
+/// and its full name on the home network if the router gave it one
+/// ("studio-mac.home.lan").
+fn computer_hosts() -> (Option<String>, Option<String>) {
+    computer_hosts_of(&gethostname::gethostname().to_string_lossy())
+}
+
+fn computer_hosts_of(raw: &str) -> (Option<String>, Option<String>) {
+    let h = raw.trim().trim_end_matches('.').to_lowercase();
+    let short = h.split('.').next().unwrap_or("").to_string();
+    let local = (!short.is_empty() && short != "localhost").then(|| format!("{short}.local"));
+    let full = (h.contains('.') && !h.ends_with(".local")).then_some(h);
+    (local, full)
+}
+
+/// A host name made from the library's name: "Lundo's Workshop" → "lundos-workshop".
+pub fn host_slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if c == '\'' || c == '’' {
+            continue;
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    let out = out.trim_end_matches('-').to_string();
+    if out.is_empty() { "spoolbook".into() } else { out.chars().take(63).collect() }
+}
+
+/// Interfaces phones can't reach this computer on: virtual machine and
+/// container bridges (VMware's bridge100/vmnet, Hyper-V, VirtualBox, Docker),
+/// VPN tunnels, and self-assigned links (an iPhone on a USB cable).
+fn real_lan(name: &str, ip: &IpAddr) -> bool {
+    let n = name.to_lowercase();
+    // bridge0 is a Mac's Thunderbolt Bridge, which can be a real network; VMware and Internet Sharing use bridge100 and up.
+    let virtual_name = n.starts_with("bridge1") || ["vmnet", "vboxnet", "docker", "br-", "veth", "virbr", "utun", "tun", "tap", "awdl", "llw", "anpi", "vethernet", "hyper-v", "virtualbox", "vmware", "zt", "tailscale", "wsl"]
+        .iter()
+        .any(|p| n.starts_with(p) || n.contains(&format!("({p}")) || (p.len() > 4 && n.contains(p)));
+    ip.is_ipv4() && !ip.is_loopback() && !ip.to_string().starts_with("169.254.") && !virtual_name
+}
+
+/// This computer's IPv4 addresses on the local network (no loopback), the
+/// one on the default route first.
+fn lan_ips() -> Vec<IpAddr> {
+    let mut ips: Vec<IpAddr> = local_ip_address::list_afinet_netifas()
+        .map(|l| l.into_iter().filter(|(name, ip)| real_lan(name, ip)).map(|(_, ip)| ip).collect())
+        .unwrap_or_default();
+    ips.sort();
+    ips.dedup();
+    // The address on the default route always counts, whatever its interface is called.
+    if let Ok(main) = local_ip_address::local_ip() {
+        if main.is_ipv4() && !main.is_loopback() {
+            ips.retain(|ip| *ip != main);
+            ips.insert(0, main);
+        }
+    }
+    ips
+}
+
+pub(crate) fn random_token(bytes: usize) -> String {
+    let mut b = vec![0u8; bytes];
+    getrandom::getrandom(&mut b).expect("no system randomness");
+    // Letters and digits only, so it's easy to type if a QR won't scan.
+    const ABC: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
+    b.iter().map(|x| ABC[*x as usize % ABC.len()] as char).collect()
+}
+
+impl Hub {
+    /// Starts serving. Must be called inside a Tokio runtime.
+    pub async fn start(opts: Options, ca: &Ca, dispatch: Dispatch, assets: Assets) -> Result<Hub, String> {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let slug = host_slug(&opts.library_name);
+        let host = format!("{slug}.local");
+        let ips = lan_ips();
+
+        let (computer, full_name) = computer_hosts();
+        let computer = computer.filter(|c| *c != host);
+        let mut names = vec![host.clone(), "localhost".to_string()];
+        names.extend(computer.clone());
+        names.extend(full_name.clone());
+        let address = opts.address.as_deref().map(|a| a.trim().trim_start_matches("https://").trim_end_matches('/').to_lowercase()).filter(|a| !a.is_empty());
+        // The certificate needs the bare name; an IP address goes in as an IP.
+        let address_host = address.as_deref().map(|a| a.split(':').next().unwrap_or(a).to_string());
+        if let Some(h) = &address_host {
+            if h.parse::<IpAddr>().is_err() && !names.contains(h) {
+                names.push(h.clone());
+            }
+        }
+        let (cert_pem, key_pem) = ca.leaf(&names, &ips)?;
+        let config = axum_server::tls_rustls::RustlsConfig::from_pem(cert_pem.into_bytes(), key_pem.into_bytes())
+            .await
+            .map_err(|e| format!("Couldn't set up HTTPS: {e}"))?;
+
+        let mut tried = Vec::new();
+        let mut listener = None;
+        for port in [opts.port, 8443] {
+            if tried.contains(&port) {
+                continue;
+            }
+            tried.push(port);
+            match TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))) {
+                Ok(l) => {
+                    listener = Some(l);
+                    break;
+                }
+                Err(_) => continue,
+            }
+        }
+        let listener = listener.ok_or_else(|| format!("Port {} and 8443 are both in use. Is another Hub running?", opts.port))?;
+        listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+        let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+
+        let shared = Arc::new(Shared {
+            dispatch,
+            assets,
+            devices: Mutex::new(Devices::load(opts.data_dir.join("hub-devices.json"))),
+            pairing: Mutex::new(None),
+            ca_pem: ca.cert_pem.clone(),
+            library_name: opts.library_name.clone(),
+            library_id: opts.library_id.clone(),
+            urls: Mutex::new(Vec::new()),
+        });
+        let app = router(shared.clone());
+        let handle = axum_server::Handle::new();
+        let server = axum_server::from_tcp_rustls(listener, config).handle(handle.clone()).serve(app.into_make_service());
+        tokio::spawn(async move {
+            let _ = server.await;
+        });
+
+        let suffix = if port == 443 { String::new() } else { format!(":{port}") };
+        let mut urls = vec![format!("https://{host}{suffix}")];
+        urls.extend(computer.iter().chain(full_name.iter()).map(|c| format!("https://{c}{suffix}")));
+        urls.extend(ips.iter().map(|ip| format!("https://{ip}{suffix}")));
+
+        let pair_url = match &address {
+            Some(a) if a.contains(':') => format!("https://{a}"),
+            Some(a) => format!("https://{a}{suffix}"),
+            None => urls[0].clone(),
+        };
+        if !urls.contains(&pair_url) {
+            urls.insert(0, pair_url.clone());
+        }
+        // The preferred address first, then names, then IPs; never localhost for a phone.
+        *shared.urls.lock().unwrap() = std::iter::once(pair_url.clone()).chain(urls.iter().cloned()).filter(|u| !u.contains("://localhost")).fold(Vec::new(), |mut v, u| {
+            if !v.contains(&u) {
+                v.push(u);
+            }
+            v
+        });
+
+        // Announce on the network. A failure here only loses the .local name;
+        // the IP addresses still work.
+        let props: HashMap<String, String> = [("id".to_string(), opts.library_id.clone()), ("name".to_string(), opts.library_name.clone())].into();
+        let announce = Announcer::start(&opts.library_name, &host, &ips, port, props);
+
+        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls } })
+    }
+
+    pub fn stop(self) {
+        self.handle.shutdown();
+        if let Some(a) = self.announce {
+            a.stop();
+        }
+    }
+
+    /// A fresh one-time pairing link for the QR code. Replaces any earlier one.
+    pub fn new_pairing(&self) -> Pairing {
+        let secret = random_token(10);
+        *self.shared.pairing.lock().unwrap() = Some((secret.clone(), Instant::now()));
+        // Other addresses ride along, so the iPhone app can fall back if the first
+        // name doesn't resolve on the phone (a .local name, or a VLAN).
+        let alt: Vec<String> = self
+            .shared
+            .urls
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|u| **u != self.info.pair_url)
+            .map(|u| u.trim_start_matches("https://").to_string())
+            .take(4)
+            .collect();
+        let alt = if alt.is_empty() { String::new() } else { format!("&alt={}", alt.join(",")) };
+        // The CA's fingerprint, so a Familiar can trust the Hub's certificate.
+        let ca = certs::fingerprint(&self.shared.ca_pem).map(|f| format!("&ca={f}")).unwrap_or_default();
+        Pairing { url: format!("{}/pair#{secret}{alt}{ca}", self.info.pair_url), expires_in_s: PAIRING_TTL.as_secs() }
+    }
+
+    pub fn devices(&self) -> Vec<Device> {
+        self.shared.devices.lock().unwrap().list()
+    }
+
+    pub fn revoke(&self, id: &str) -> Result<(), String> {
+        self.shared.devices.lock().unwrap().revoke(id)
+    }
+}
+
+fn router(shared: Arc<Shared>) -> Router {
+    Router::new()
+        .route("/api/hub", get(hub_info))
+        .route("/api/pair", post(pair))
+        // Room for a phone photo of a label (read_label).
+        .route("/api/call/{cmd}", post(call).layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)))
+        .route("/spoolbook-ca.crt", get(ca_cert))
+        .route("/spoolbook-ca.mobileconfig", get(ca_profile))
+        .fallback(get(asset))
+        .with_state(shared)
+}
+
+fn bearer(headers: &HeaderMap) -> Option<&str> {
+    headers.get(header::AUTHORIZATION)?.to_str().ok()?.strip_prefix("Bearer ")
+}
+
+fn fail(status: StatusCode, msg: &str) -> Response {
+    (status, Json(json!({ "error": msg }))).into_response()
+}
+
+async fn hub_info(State(s): State<Arc<Shared>>, headers: HeaderMap) -> Response {
+    let paired = bearer(&headers).and_then(|t| s.devices.lock().unwrap().check(t)).is_some();
+    let urls = s.urls.lock().unwrap().clone();
+    Json(json!({ "name": s.library_name, "id": s.library_id, "paired": paired, "urls": urls })).into_response()
+}
+
+#[derive(Deserialize)]
+struct PairBody {
+    secret: String,
+    name: String,
+    /// "familiar" when a helper pairs; left out by phones.
+    #[serde(default)]
+    kind: Option<String>,
+}
+
+async fn pair(State(s): State<Arc<Shared>>, Json(body): Json<PairBody>) -> Response {
+    let ok = {
+        let mut p = s.pairing.lock().unwrap();
+        match p.as_ref() {
+            Some((secret, at)) if at.elapsed() < PAIRING_TTL && constant_eq(secret, body.secret.trim()) => {
+                // One phone per code.
+                *p = None;
+                true
+            }
+            _ => false,
+        }
+    };
+    if !ok {
+        return fail(StatusCode::FORBIDDEN, "That pairing code has expired or was already used. Show a new one on the computer: Settings, Devices, Pair a phone, tablet or Familiar.");
+    }
+    let name = body.name.trim().chars().take(60).collect::<String>();
+    let kind = body.kind.as_deref().filter(|k| *k == "familiar");
+    let fallback = if kind.is_some() { "Familiar" } else { "Phone" };
+    match s.devices.lock().unwrap().add(if name.is_empty() { fallback } else { &name }, kind) {
+        Ok((device, token)) => Json(json!({ "token": token, "device": device })).into_response(),
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e),
+    }
+}
+
+fn constant_eq(a: &str, b: &str) -> bool {
+    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: HeaderMap, body: Option<Json<Value>>) -> Response {
+    let Some(token) = bearer(&headers) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    let familiar = device.kind.as_deref() == Some("familiar");
+    if !(if familiar { FAMILIAR_ALLOWED } else { ALLOWED }).contains(&cmd.as_str()) {
+        return fail(StatusCode::FORBIDDEN, if familiar { "A Familiar can only report readings." } else { "That can only be done on the computer." });
+    }
+    let mut args = body.map(|Json(v)| v).unwrap_or(Value::Null);
+    // The app learns who is calling from the Hub, never from the caller.
+    if let Value::Object(m) = &mut args {
+        m.insert("_device".into(), json!({ "id": device.id, "name": device.name, "kind": device.kind }));
+    } else if familiar {
+        args = json!({ "_device": { "id": device.id, "name": device.name, "kind": device.kind } });
+    }
+    let dispatch = s.dispatch.clone();
+    // Commands read and write files; keep them off the async threads.
+    match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
+        Ok(Ok(v)) => Json(v).into_response(),
+        Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+async fn ca_cert(State(s): State<Arc<Shared>>) -> Response {
+    ([(header::CONTENT_TYPE, "application/x-x509-ca-cert"), (header::CONTENT_DISPOSITION, "attachment; filename=\"spoolbook-ca.crt\"")], s.ca_pem.clone()).into_response()
+}
+
+async fn ca_profile(State(s): State<Arc<Shared>>) -> Response {
+    match certs::mobileconfig(&s.ca_pem, &s.library_name) {
+        Ok(xml) => ([(header::CONTENT_TYPE, "application/x-apple-aspen-config")], xml).into_response(),
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e),
+    }
+}
+
+/// The web app. Unknown paths (like a label link `/L/K7Q2MX`) get the page,
+/// which reads the path itself.
+async fn asset(State(s): State<Arc<Shared>>, uri: axum::http::Uri) -> Response {
+    let path = uri.path().trim_start_matches('/');
+    let found = if path.is_empty() || path.ends_with(".html") { None } else { (s.assets)(path) };
+    // The desktop app's file lookup answers unknown paths (like /pair) with
+    // index.html; every page must carry the Hub marker.
+    let found = found.filter(|(_, mime)| !mime.starts_with("text/html"));
+    if let Some((bytes, mime)) = found {
+        let cache = if path.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
+        return ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache.to_string())], Body::from(bytes)).into_response();
+    }
+    match (s.assets)("index.html") {
+        Some((bytes, _)) => {
+            // Tells the page it's being served by a Hub, not the desktop window.
+            let html = String::from_utf8_lossy(&bytes).replacen("<head>", "<head><meta name=\"spoolbook-hub\" content=\"1\">", 1);
+            ([(header::CONTENT_TYPE, "text/html; charset=utf-8".to_string()), (header::CACHE_CONTROL, "no-cache".to_string())], html).into_response()
+        }
+        None => fail(StatusCode::NOT_FOUND, "The app's files are missing from this build."),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn leaves_out_virtual_and_self_assigned_networks() {
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        assert!(real_lan("en0", &ip("192.168.1.10")));
+        assert!(real_lan("Ethernet", &ip("192.168.1.20")));
+        assert!(real_lan("Wi-Fi", &ip("192.168.1.21")));
+        assert!(!real_lan("bridge100", &ip("192.168.73.1")));
+        assert!(real_lan("bridge0", &ip("192.168.1.10")));
+        assert!(!real_lan("bridge101", &ip("172.16.5.1")));
+        assert!(!real_lan("vmnet8", &ip("172.16.5.1")));
+        assert!(!real_lan("en11", &ip("169.254.3.4")));
+        assert!(!real_lan("utun3", &ip("100.64.0.2")));
+        assert!(!real_lan("vEthernet (WSL)", &ip("172.20.0.1")));
+        assert!(!real_lan("VMware Network Adapter VMnet8", &ip("192.168.73.1")));
+        assert!(!real_lan("docker0", &ip("172.17.0.1")));
+        assert!(!real_lan("lo0", &ip("127.0.0.1")));
+    }
+
+    use super::*;
+
+    #[test]
+    fn computer_names() {
+        assert_eq!(computer_hosts_of("Studio-Mac.home.lan"), (Some("studio-mac.local".into()), Some("studio-mac.home.lan".into())));
+        assert_eq!(computer_hosts_of("Lundos-Mac-mini.local"), (Some("lundos-mac-mini.local".into()), None));
+        assert_eq!(computer_hosts_of("pi4"), (Some("pi4.local".into()), None));
+        assert_eq!(computer_hosts_of("localhost"), (None, None));
+    }
+
+    #[test]
+    fn slugs() {
+        assert_eq!(host_slug("Lundo's Workshop"), "lundos-workshop");
+        assert_eq!(host_slug("  SpoolBook Library!! "), "spoolbook-library");
+        assert_eq!(host_slug("???"), "spoolbook");
+    }
+
+    #[test]
+    fn tokens_are_random_letters() {
+        let a = random_token(10);
+        assert_eq!(a.len(), 10);
+        assert_ne!(a, random_token(10));
+        assert!(a.chars().all(|c| c.is_ascii_alphanumeric()));
+    }
+
+    #[tokio::test]
+    async fn pairs_once_and_guards_commands() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(|cmd, args| {
+            if cmd == "familiar_report" {
+                assert_eq!(args["_device"]["name"], "Wall mini");
+            }
+            Ok(json!({ "ran": cmd }))
+        });
+        // Like the desktop app's resolver: unknown paths get index.html.
+        let assets: Assets = Arc::new(|p| Some(if p == "app.js" { (b"x".to_vec(), "text/javascript".into()) } else { (b"<html><head></head></html>".to_vec(), "text/html".into()) }));
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("SpoolBook.Example.lan".into()) }, &ca, dispatch, assets)
+            .await
+            .unwrap();
+        assert!(hub.info.pair_url.starts_with("https://spoolbook.example.lan"), "{}", hub.info.pair_url);
+        let p = hub.new_pairing();
+        let secret = p.url.split('#').nth(1).unwrap().split('&').next().unwrap().to_string();
+        let s = hub.shared.clone();
+
+        let r = pair(State(s.clone()), Json(PairBody { secret: secret.clone(), name: "iPhone".into(), kind: None })).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        let token = serde_json::from_slice::<Value>(&body).unwrap()["token"].as_str().unwrap().to_string();
+        // A code works once.
+        let again = pair(State(s.clone()), Json(PairBody { secret, name: "Other".into(), kind: None })).await;
+        assert_eq!(again.status(), StatusCode::FORBIDDEN);
+
+        let mut h = HeaderMap::new();
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::UNAUTHORIZED);
+        h.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().unwrap());
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("set_library".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
+
+        // A Familiar may only report, and the app is told which one it is.
+        let p = hub.new_pairing();
+        let secret = p.url.split('#').nth(1).unwrap().split('&').next().unwrap().to_string();
+        let r = pair(State(s.clone()), Json(PairBody { secret, name: "Wall mini".into(), kind: Some("familiar".into()) })).await;
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        let fam = serde_json::from_slice::<Value>(&body).unwrap()["token"].as_str().unwrap().to_string();
+        let mut fh = HeaderMap::new();
+        fh.insert(header::AUTHORIZATION, format!("Bearer {fam}").parse().unwrap());
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), fh.clone(), None).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("familiar_report".into()), fh.clone(), Some(Json(json!({ "sensors": [] })))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("familiar_report".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(hub.devices()[1].kind.as_deref(), Some("familiar"));
+        hub.revoke(&hub.devices()[1].id.clone()).unwrap();
+
+        // Removing the device locks it out.
+        let id = hub.devices()[0].id.clone();
+        hub.revoke(&id).unwrap();
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), h, None).await.status(), StatusCode::UNAUTHORIZED);
+        // And the list survives a restart.
+        assert!(Devices::load(dir.path().join("hub-devices.json")).list().is_empty());
+
+        for path in ["/", "/pair", "/L/K7Q2MX"] {
+            let page = asset(State(s.clone()), path.parse().unwrap()).await;
+            let html = axum::body::to_bytes(page.into_body(), 1 << 16).await.unwrap();
+            assert!(String::from_utf8_lossy(&html).contains("spoolbook-hub"), "{path} lacks the Hub marker");
+        }
+        let js = asset(State(s), "/app.js".parse().unwrap()).await;
+        assert_eq!(axum::body::to_bytes(js.into_body(), 1 << 16).await.unwrap().as_ref(), b"x");
+        hub.stop();
+    }
+}

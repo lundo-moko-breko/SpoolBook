@@ -1,0 +1,26 @@
+{
+ "id": "alzament-pla-galaxy",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "PLA Galaxy",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "colors": [
+  {"name": "Army Green", "hex": "#466037", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-army-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-black"}},
+  {"name": "Brown", "hex": "#785f53", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-brown"}},
+  {"name": "Green", "hex": "#00c26b", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-green"}},
+  {"name": "Opal Green", "hex": "#00c26b", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-opal-green"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-red"}},
+  {"name": "Silver", "hex": "#818fa0", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "alzament-pla-galaxy-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-galaxy-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-galaxy-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-galaxy-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-galaxy-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

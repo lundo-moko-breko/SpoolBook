@@ -1,0 +1,52 @@
+{
+  "id": "artillery-pla-matte",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PLA Matte",
+  "family": "PLA",
+  "material": "PLA Matte",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 22,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 80,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PLA Matte",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFAC7Wyu",
+      "tuned_for": [
+        "Artillery M1 Pro",
+        "Artillery Sidewinder X3 Plus",
+        "Artillery Sidewinder X3 Pro",
+        "Artillery Sidewinder X4 Plus",
+        "Artillery Sidewinder X4 Pro"
+      ]
+    }
+  ]
+}

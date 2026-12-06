@@ -1,0 +1,30 @@
+{
+ "id": "cookiecad-abs",
+ "schema": 1,
+ "brand": "Cookiecad",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Dark Magic", "hex": "#2a3940", "hex_source": "community", "hexes": ["#2a3940", "#00e3e2", "#c63dba", "#62e480"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "cookiecad/ABS/abs/dark_magic", "openprinttag": "cookiecad-dark-magic-abs"}},
+  {"name": "Green Apple Elixir", "hex": "#70fa00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "cookiecad/ABS/abs/green_apple_elixir", "openprinttag": "cookiecad-green-apple-elixir-abs"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584935", "source": "openprinttag"}]},
+  {"name": "Mermaid", "hex": "#5aeb90", "hex_source": "community", "hexes": ["#5aeb90", "#8ed9f9", "#8d65c7"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/ABS/abs/mermaid", "openprinttag": "cookiecad-mermaid-abs"}},
+  {"name": "Pixie Dust", "hex": "#ff00a2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "cookiecad/ABS/abs/pixie_dust", "openprinttag": "cookiecad-pixie-dust-abs"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584782", "source": "openprinttag"}]},
+  {"name": "Sunrise Elixir", "hex": "#fa8423", "hex_source": "community", "hexes": ["#fa8423", "#fadb24", "#ec0000"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/ABS/abs/sunrise_elixir", "openprinttag": "cookiecad-sunrise-elixir-abs"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584942", "source": "openprinttag"}]},
+  {"name": "Sunset Elixir", "hex": "#567bac", "hex_source": "community", "hexes": ["#567bac", "#ff00a2"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/ABS/abs/sunset_elixir", "openprinttag": "cookiecad-sunset-elixir-abs"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584959", "source": "openprinttag"}]},
+  {"name": "Unicorn (pink → blue → purple)", "hex": "#ff72b6", "hex_source": "community", "hexes": ["#ff72b6", "#8d65c7", "#8ed9f9"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/ABS/abs/unicorn_pink_blue_purple"}},
+  {"name": "Witches Blue", "hex": "#6000b0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "cookiecad/ABS/abs/witches_blue", "openprinttag": "cookiecad-witches-blue-abs"}},
+  {"name": "Unicorn (pink → blue → purple", "hex": "#8d65c7", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#8d65c7", "#ff72b6", "#8ed9f9"], "pattern": "gradient", "catalog": {"openprinttag": "cookiecad-unicorn-abs-pink-blue-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-dark-magic-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-dark-magic-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-green-apple-elixir-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-green-apple-elixir-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-mermaid-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-mermaid-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

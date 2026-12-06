@@ -1,0 +1,35 @@
+{
+ "id": "deeplee-pla-plus",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "PLA+",
+ "family": "PLA",
+ "material": "PLA+",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Beige", "hex": "#ddcdac", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_beige_1000_175_c"}},
+  {"name": "Blue", "hex": "#1017b3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_blue_1000_175_c"}},
+  {"name": "Brown", "hex": "#9c7860", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_brown_1000_175_c"}},
+  {"name": "Space Gray", "hex": "#989795", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_spacegray_1000_175_c"}},
+  {"name": "Yellow", "hex": "#f5e868", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_yellow_1000_175_c"}},
+  {"name": "Gray", "hex": "#b4b0ad", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_gray_1000_175_c"}},
+  {"name": "Sky Blue", "hex": "#67cae9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_skyblue_1000_175_c"}},
+  {"name": "Clear", "hex": "#00ffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_clear_1000_175_c"}},
+  {"name": "Light Green", "hex": "#6edc85", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_lightgreen_1000_175_c"}},
+  {"name": "Purple", "hex": "#8b6baa", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_purple_1000_175_c"}},
+  {"name": "Orange", "hex": "#f5a769", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_orange_1000_175_c"}},
+  {"name": "Pink", "hex": "#e5a6b7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_pink_1000_175_c"}},
+  {"name": "Red", "hex": "#d15b51", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_red_1000_175_c"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_black_1000_175_c"}},
+  {"name": "See Green", "hex": "#01a988", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_seegreen_1000_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "deeplee_pla+_white_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "deeplee.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/deeplee.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

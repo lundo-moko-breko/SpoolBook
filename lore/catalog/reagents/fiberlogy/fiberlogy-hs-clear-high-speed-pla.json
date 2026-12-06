@@ -1,0 +1,32 @@
+{
+ "id": "fiberlogy-hs-clear-high-speed-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "HS Clear High Speed PLA",
+ "family": "PLA",
+ "traits": ["translucent", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/blue", "openprinttag": "fiberlogy-hs-pla-clear-blue"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993752", "source": "openprinttag"}]},
+  {"name": "Burgundy", "hex": "#861d2b", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/burgundy", "openprinttag": "fiberlogy-hs-pla-clear-burgundy"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993745", "source": "openprinttag"}]},
+  {"name": "Green", "hex": "#06b100", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/green", "openprinttag": "fiberlogy-hs-pla-clear-green"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993714", "source": "openprinttag"}]},
+  {"name": "Light Green", "hex": "#58c91b", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/light_green", "openprinttag": "fiberlogy-hs-pla-clear-light-green"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993707", "source": "openprinttag"}]},
+  {"name": "Navy Blue", "hex": "#09048e", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/navy_blue", "openprinttag": "fiberlogy-hs-pla-clear-navy-blue"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993769", "source": "openprinttag"}]},
+  {"name": "Orange", "hex": "#e03f26", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/orange", "openprinttag": "fiberlogy-hs-pla-clear-orange"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993738", "source": "openprinttag"}]},
+  {"name": "Pink", "hex": "#c60f3e", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/pink", "openprinttag": "fiberlogy-hs-pla-clear-pink"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993721", "source": "openprinttag"}]},
+  {"name": "Pure Transparent", "hex": "#efe8d8", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/pure_transparent", "openprinttag": "fiberlogy-hs-pla-clear-pure-transparent"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993691", "source": "openprinttag"}]},
+  {"name": "Turquoise", "hex": "#005da4", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/turquoise", "openprinttag": "fiberlogy-hs-pla-clear-turquoise"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993776", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/hs_clear_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/hs_clear_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_HSPLACLEAR_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

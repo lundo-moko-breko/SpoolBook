@@ -1,0 +1,30 @@
+{
+ "id": "bambu-lab-pla-silk",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkwhite_1000_175_n"}},
+  {"name": "Silver", "hex": "#eaeceb", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silksilver_1000_175_n"}},
+  {"name": "Pink", "hex": "#eeb1c1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkpink_1000_175_n"}},
+  {"name": "Green", "hex": "#4ce4a0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkgreen_1000_175_n"}},
+  {"name": "Gold", "hex": "#e5b03d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkgold_1000_175_n"}},
+  {"name": "Blue", "hex": "#147bd1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkblue_1000_175_n"}},
+  {"name": "Purple", "hex": "#854ce4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkpurple_1000_175_n"}},
+  {"name": "Copper", "hex": "#5e4b3c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkcopper_1000_175_n"}},
+  {"name": "Velvet Eclipse (Black-Red)", "hex": "#000000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#000000", "#a34342"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkvelveteclipse(black-red)_1000_175_n"}},
+  {"name": "Midnight Blaze (Blue-Red)", "hex": "#0047bb", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0047bb", "#7d1b49"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkmidnightblaze(blue-red)_1000_175_n"}},
+  {"name": "Neon City (Blue-Magenta)", "hex": "#0047bb", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0047bb", "#bb22a3"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkneoncity(blue-magenta)_1000_175_n"}},
+  {"name": "Gilded Rose (Pink-Gold)", "hex": "#ff9425", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ff9425", "#fca2bf"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkgildedrose(pink-gold)_1000_175_n"}},
+  {"name": "Blue Hawaii (Blue-Green)", "hex": "#60a4e8", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#60a4e8", "#4ce4a0"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkbluehawaii(blue-green)_1000_175_n"}},
+  {"name": "Aurora Purple (Blue-Purple)", "hex": "#7f3696", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#7f3696", "#006ec9"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkaurorapurple(blue-purple)_1000_175_n"}},
+  {"name": "South Beach", "hex": "#f772a4", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f772a4", "#00918b"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silksouthbeach_1000_175_n"}},
+  {"name": "Dawn Radiance", "hex": "#ec984c", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ec984c", "#6cd4bc", "#a66eb9", "#d87694"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkdawnradiance_1000_175_n"}},
+  {"name": "Phantom Blue (Blue-Black)", "hex": "#00629b", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#00629b", "#000000"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkphantomblue(blue-black)_1000_175_n"}},
+  {"name": "Mystic Magenta (Green-Purple)", "hex": "#720062", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#720062", "#3a913f"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_silkmysticmagenta(green-purple)_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

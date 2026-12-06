@@ -1,0 +1,56 @@
+{
+  "id": "tinmorry-petg-eco",
+  "schema": 1,
+  "brand": "Tinmorry",
+  "name": "PETG-ECO",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 235,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 40,
+    "max": 90,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "Tinmorry PETG-ECO",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFYE7YZw",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi X-CF Pro",
+        "Qidi X-Max",
+        "Qidi X-Max 3",
+        "Qidi X-Plus",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Smart 3"
+      ]
+    }
+  ]
+}

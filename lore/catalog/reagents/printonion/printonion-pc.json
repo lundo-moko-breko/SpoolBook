@@ -1,0 +1,21 @@
+{
+ "id": "printonion-pc",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-pc-black"}},
+  {"name": "Carbon Fiber Black", "hex": "#141414", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "printonion-pc-carbon-fiber-black"}},
+  {"name": "White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "printonion-pc-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-pc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-pc-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-pc-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-pc-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-pc-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-pc-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

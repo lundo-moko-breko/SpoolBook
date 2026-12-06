@@ -1,0 +1,29 @@
+{
+ "id": "gizmo-dorks-fluorescent-abs",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Fluorescent ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Green (Black Light Reactive)", "hex": "#9fec41", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/fluorescent_abs/green_black_light_reactive"}},
+  {"name": "Hot Pink", "hex": "#ed1536", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/fluorescent_abs/hot_pink"}},
+  {"name": "Orange (Black Light Reactive)", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/fluorescent_abs/orange_black_light_reactive"}},
+  {"name": "Yellow (Black Light Reactive)", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/fluorescent_abs/yellow_black_light_reactive"}},
+  {"name": "Green (Black Light Reactive", "hex": "#9fec41", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-abs-fluorescent-green-black-light-reactive"}},
+  {"name": "Hot Pink (Black Light Reactive", "hex": "#ed1536", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-abs-fluorescent-hot-pink-black-light-reactive"}},
+  {"name": "Orange (Black Light Reactive", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-abs-fluorescent-orange-black-light-reactive"}},
+  {"name": "Yellow (Black Light Reactive", "hex": "#fffb00", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-abs-fluorescent-yellow-black-light-reactive"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/ABS/fluorescent_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/ABS/fluorescent_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-green-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-green-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-hot-pink-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-hot-pink-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-orange-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-fluorescent-orange-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

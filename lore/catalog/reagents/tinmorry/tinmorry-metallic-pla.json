@@ -1,0 +1,22 @@
+{
+ "id": "tinmorry-metallic-pla",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Metallic PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Brown", "hex": "#816300", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-metallic-pla-brown"}},
+  {"name": "Rose Gold", "hex": "#976344", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-metallic-pla-rose-gold"}},
+  {"name": "Silver", "hex": "#949597", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-metallic-pla-silver"}},
+  {"name": "Space Grey", "hex": "#5c5b59", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-metallic-pla-space-grey"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

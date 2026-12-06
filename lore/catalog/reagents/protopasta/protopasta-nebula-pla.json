@@ -1,0 +1,32 @@
+{
+ "id": "protopasta-nebula-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Nebula PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Cotton Candy Pastel Multicolor HT", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#f092b3", "#b894e2"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970866192", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970866185", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/nebula_pla/cotton_candy_pastel_multicolor_ht"}},
+  {"name": "Gold Dust Multicolor HT", "hex": "#7c5577", "hex_source": "community", "hexes": ["#7c5577", "#4e6a84", "#7b4d64"], "traits": ["glitter", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865638", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970865621", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/nebula_pla/gold_dust_multicolor_ht"}},
+  {"name": "Rainbow Multicolor HT", "hex": "#4e6a84", "hex_source": "community", "hexes": ["#4e6a84", "#7c5577", "#7b4d64"], "traits": ["glitter", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865676", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970865669", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/nebula_pla/rainbow_multicolor_ht"}},
+  {"name": "Stardust Multicolor HT", "hex": "#8a68b5", "hex_source": "community", "hexes": ["#8a68b5", "#0353ba", "#c75072"], "traits": ["glitter", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865591", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970865584", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/nebula_pla/stardust_multicolor_ht"}},
+  {"name": "Cotton Candy Pastel Multicolor HTPLA", "hex": "#39b9db", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#39b9db", "#f092b3", "#b894e2"], "catalog": {"openprinttag": "protopasta-nebula-cotton-candy-pastel-multicolor-htpla"}},
+  {"name": "Gold Dust Multicolor HTPLA", "hex": "#7c5577", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#7c5577", "#4e6a84", "#7b4d64"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-nebula-gold-dust-multicolor-htpla"}},
+  {"name": "Night Glow Fluorescent Multicolor HTPLA", "hex": "#a38496", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#a38496", "#0353ba", "#b33174"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-nebula-night-glow-fluorescent-multicolor-htpla"}},
+  {"name": "Rainbow Multicolor HTPLA", "hex": "#4e6a84", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#4e6a84", "#7c5577", "#7b4d64"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-nebula-rainbow-multicolor-htpla"}},
+  {"name": "Silver Silk Multicolor HTPLA", "hex": "#c75072", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c75072", "#a38496", "#0078bf"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-nebula-silver-silk-multicolor-htpla"}},
+  {"name": "Stardust Multicolor HTPLA", "hex": "#8a68b5", "hex_source": "community", "traits": ["glitter", "multicolor", "translucent"], "hexes": ["#8a68b5", "#0353ba", "#c75072"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-nebula-stardust-multicolor-htpla"}},
+  {"name": "Multicolor HTPLA", "hex": "#0353ba", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#0353ba", "#0099e6", "#6c47b2", "#c80181"], "pattern": "gradient", "catalog": {"openprinttag": "protopasta-the-original-nebula-multicolor-htpla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/nebula_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/nebula_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-nebula-cotton-candy-pastel-multicolor-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-nebula-cotton-candy-pastel-multicolor-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-nebula-gold-dust-multicolor-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-nebula-gold-dust-multicolor-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-nebula-night-glow-fluorescent-multicolor-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-nebula-night-glow-fluorescent-multicolor-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

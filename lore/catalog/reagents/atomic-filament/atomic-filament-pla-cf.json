@@ -1,0 +1,22 @@
+{
+ "id": "atomic-filament-pla-cf",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Extreme Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "atomic_filament/PLA/cf_pla/extreme_black"}},
+  {"name": "Extreme Black PLA", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "atomic-filament-carbon-fiber-extreme-black-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-carbon-fiber-extreme-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-carbon-fiber-extreme-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

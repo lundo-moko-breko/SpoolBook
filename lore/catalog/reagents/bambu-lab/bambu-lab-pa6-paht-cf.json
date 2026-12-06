@@ -1,0 +1,27 @@
+{
+ "id": "bambu-lab-pa6-paht-cf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PA6 PAHT-CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.06,
+ "max_volumetric_speed": 8,
+ "fan": {"min": 10, "max": 30},
+ "drying": {"temp": 80},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6975337031833", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031840", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PA6/paht_cf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PA6/paht_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PA6/paht_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PAHT-CF_Technical_Data_Sheet_V2.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PAHT-CF_MSDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

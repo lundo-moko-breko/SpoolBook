@@ -1,0 +1,34 @@
+{
+ "id": "ataraxia-art-petg",
+ "schema": 1,
+ "brand": "ATARAXIA ART",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/black", "openprinttag": "ataraxia-art-petg-black"}},
+  {"name": "Brown", "hex": "#332120", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/brown", "openprinttag": "ataraxia-art-petg-brown"}},
+  {"name": "Copper Mix Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/copper_mix_gold", "openprinttag": "ataraxia-art-petg-copper-mix-gold"}},
+  {"name": "Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/gray", "openprinttag": "ataraxia-art-petg-gray"}},
+  {"name": "Green", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/green", "openprinttag": "ataraxia-art-petg-green"}},
+  {"name": "Light Brown", "hex": "#e5c7bb", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/light_brown", "openprinttag": "ataraxia-art-petg-light-brown"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/orange", "openprinttag": "ataraxia-art-petg-orange"}},
+  {"name": "Pink", "hex": "#ff72b6", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/pink", "openprinttag": "ataraxia-art-petg-pink"}},
+  {"name": "Purple", "hex": "#7142a3", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/purple", "openprinttag": "ataraxia-art-petg-purple"}},
+  {"name": "Red", "hex": "#c00000", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/red", "openprinttag": "ataraxia-art-petg-red"}},
+  {"name": "Sky Blue", "hex": "#39b9db", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/sky_blue", "openprinttag": "ataraxia-art-petg-sky-blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/white", "openprinttag": "ataraxia-art-petg-white"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/yellow", "openprinttag": "ataraxia-art-petg-yellow"}},
+  {"name": "Yellow Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/yellow_gold", "openprinttag": "ataraxia-art-petg-yellow-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

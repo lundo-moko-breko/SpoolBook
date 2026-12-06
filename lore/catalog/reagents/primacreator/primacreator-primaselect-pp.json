@@ -1,0 +1,17 @@
+{
+ "id": "primacreator-primaselect-pp",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "density": 0.9,
+ "colors": [
+  {"name": "Semitransparent", "hex": "#fcfde7", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "7340002102870", "source": "ofd"}], "catalog": {"ofd": "primaselect/PP/pp/semitransparent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PP family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PP/pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PP/pp", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

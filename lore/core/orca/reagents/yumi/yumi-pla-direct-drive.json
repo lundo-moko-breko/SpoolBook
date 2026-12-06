@@ -1,0 +1,51 @@
+{
+  "id": "yumi-pla-direct-drive",
+  "schema": 1,
+  "brand": "Yumi",
+  "name": "PLA Direct Drive",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 200,
+    "first_layer": 210
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Wanhao France",
+      "preset": "YUMI PLA Direct Drive",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJxSqO4",
+      "tuned_for": [
+        "D12 230 PRO M2 DIRECT",
+        "D12 230 PRO SMARTPAD DIRECT",
+        "D12 300 PRO M2 DIRECT",
+        "D12 300 PRO SMARTPAD DIRECT",
+        "D12 500 PRO SMARTPAD DIRECT"
+      ]
+    }
+  ]
+}

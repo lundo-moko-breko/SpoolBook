@@ -1,0 +1,50 @@
+{
+  "id": "anycubic-pla-luminous",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA Luminous",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "glow"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 190,
+    "first_layer": 200
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 35,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 13,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PLA Luminous @Anycubic Kobra 3 Max 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFIgbDHq",
+      "tuned_for": [
+        "Anycubic Kobra 3 Max"
+      ]
+    }
+  ]
+}

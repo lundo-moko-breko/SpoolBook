@@ -1,0 +1,19 @@
+{
+ "id": "raise3d-pa6",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "density": 1.03,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Industrial PA12 CF+ Black - RFID", "hex": "#2b2b2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-pa12-cf-black-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pa12-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pa12-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

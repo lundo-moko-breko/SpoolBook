@@ -1,0 +1,23 @@
+{
+ "id": "formfutura-biofil-pcl",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "BioFil - PCL",
+ "family": "PC",
+ "material": "PCL",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 95, "max": 130, "recommended": 110},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.1,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#d9d8de", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629067278", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "formfutura/PCL/pcl/biofil_natural", "openprinttag": "formfutura-biofil-pcl-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PCL/pcl", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PCL/pcl", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-biofil-pcl-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-biofil-pcl-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256489?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256490?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

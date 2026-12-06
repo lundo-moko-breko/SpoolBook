@@ -1,0 +1,47 @@
+{
+  "id": "snapmaker-j1-pla-metal",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "J1 PLA Metal",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "metal"
+  ],
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker J1 PLA Metal",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFt0JbR7",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

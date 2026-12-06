@@ -1,0 +1,23 @@
+{
+ "id": "sunlu-silk-pla-plus-four-color",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Silk PLA+ Four-Color",
+ "family": "PLA",
+ "traits": ["silk", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black Gray Red Yellow", "hex": "#906345", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/black_gray_red_yellow"}},
+  {"name": "Blue Purple Orange Yellow", "hex": "#9a7161", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/blue_purple_orange_yellow"}},
+  {"name": "Blue Purple Red Gold", "hex": "#9b4a4f", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/blue_purple_red_gold"}},
+  {"name": "Red Yellow Green Black", "hex": "#8a7955", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/red_yellow_green_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_four_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_four_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/27be2474-b2dd-45b3-8a14-5f742b314e33.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

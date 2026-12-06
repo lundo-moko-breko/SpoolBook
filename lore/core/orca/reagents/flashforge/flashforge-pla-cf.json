@@ -1,0 +1,57 @@
+{
+  "id": "flashforge-pla-cf",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PLA-CF",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 50,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PLA-CF",
+      "variants": 11,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF9cAwMK",
+      "tuned_for": [
+        "Flashforge AD5X",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro",
+        "Flashforge Adventurer A5",
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "eryone-pla-matte-high-speed-gradient-multi-color",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Matte High Speed Gradient Multi-Color",
+ "family": "PLA",
+ "traits": ["matte", "high_speed", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "(coffee & khaki & white)", "hex": "#785c46", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/coffee_khaki_white"}},
+  {"name": "(dark brown & yellow & light brown)", "hex": "#baa183", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/dark_brown_yellow_light_brown"}},
+  {"name": "Glacier (Blue & White & Light Blue)", "hex": "#8dd3f2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/glacier_blue_white_light_blue"}},
+  {"name": "(gold & red)", "hex": "#f2d5b1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/gold_red"}},
+  {"name": "Marshmallow (Blue & Pink)", "hex": "#f6e2e0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/marshmallow_blue_pink"}},
+  {"name": "Red Velvet (Red & White)", "hex": "#f0afa5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/red_velvet_red_white"}},
+  {"name": "Snowfield (Blue & White)", "hex": "#ecfbf2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed_gradient_multi_color/snowfield_blue_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_high_speed_gradient_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_high_speed_gradient_multi_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Matte_PLA-TDS.pdf?v=1747276290"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

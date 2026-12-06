@@ -1,0 +1,19 @@
+{
+ "id": "raise3d-abs-hyper",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "ABS Hyper",
+ "family": "ABS",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "density": 1.09,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Core ABS CF15 Black", "hex": "#101820", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-hyper-core-abs-cf15-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-core-abs-cf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-core-abs-cf15-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

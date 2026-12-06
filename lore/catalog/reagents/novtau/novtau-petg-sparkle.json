@@ -1,0 +1,25 @@
+{
+ "id": "novtau-petg-sparkle",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Sparkle",
+ "family": "PETG",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 255},
+ "bed_temp": {"default": 70},
+ "colors": [
+  {"name": "Sparkle Blue", "hex": "#1073bc", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_sparkle/sparkle_blue"}},
+  {"name": "Sparkle Green", "hex": "#adc818", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_sparkle/sparkle_green"}},
+  {"name": "Sparkle Red", "hex": "#b93147", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_sparkle/sparkle_red"}},
+  {"name": "Red", "hex": "#b93147", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_petg_sparklered_1000_175_p"}},
+  {"name": "Green", "hex": "#adc818", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_petg_sparklegreen_1000_175_p"}},
+  {"name": "Blue", "hex": "#1073bc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_petg_sparkleblue_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_sparkle", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_sparkle", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Sparkle {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "polymaker-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "PolyLite™", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "polymaker/PLA/pla/polylite"}},
+  {"name": "PolyMax™", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "polymaker/PLA/pla/polymax"}},
+  {"name": "PolySonic™", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "polymaker/PLA/pla/polysonic"}},
+  {"name": "PolyWood™", "hex": "#d2a273", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "polymaker/PLA/pla/polywood", "openprinttag": "polymaker-polywood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polywood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polywood.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

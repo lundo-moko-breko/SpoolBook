@@ -1,0 +1,39 @@
+{
+ "id": "spectrum-pctg-premium",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PCTG Premium",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "density": 1.23,
+ "fan": {"min": 75, "max": 100},
+ "colors": [
+  {"name": "Arctic White", "hex": "#e0dbd5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653970", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654304", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654113", "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "5903175654656", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/arctic_white", "openprinttag": "spectrum-pctg-premium-arctic-white"}},
+  {"name": "Clear", "hex": "#e4e2e3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655226", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/clear"}},
+  {"name": "Iron Grey", "hex": "#535c5b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654045", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654311", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654137", "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "5903175654663", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/iron_grey", "openprinttag": "spectrum-pctg-premium-iron-grey"}},
+  {"name": "Light Green", "hex": "#87da04", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654021", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/light_green", "openprinttag": "spectrum-pctg-premium-light-green"}},
+  {"name": "Navy Blue", "hex": "#384c67", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654007", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654748", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654717", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/navy_blue", "openprinttag": "spectrum-pctg-premium-navy-blue"}},
+  {"name": "Pure Orange", "hex": "#ff7e06", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654014", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/pure_orange", "openprinttag": "spectrum-pctg-premium-pure-orange"}},
+  {"name": "Silver Steel", "hex": "#69665f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654052", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654762", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654731", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/silver_steel", "openprinttag": "spectrum-pctg-premium-silver-steel"}},
+  {"name": "Sky Blue", "hex": "#007ec1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654038", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/sky_blue", "openprinttag": "spectrum-pctg-premium-sky-blue"}},
+  {"name": "Sulfur Yellow", "hex": "#f1d631", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653994", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/sulfur_yellow", "openprinttag": "spectrum-pctg-premium-sulfur-yellow"}},
+  {"name": "Traffic Black", "hex": "#242424", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175653987", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654328", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654120", "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "5903175654670", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/traffic_black", "openprinttag": "spectrum-pctg-premium-traffic-black"}},
+  {"name": "Traffic Red", "hex": "#ce0317", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654069", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175654755", "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5903175654724", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/traffic_red", "openprinttag": "spectrum-pctg-premium-traffic-red"}},
+  {"name": "Transparent Blue", "hex": "#041654", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655271", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/transparent_blue", "openprinttag": "spectrum-pctg-premium-transparent-blue"}},
+  {"name": "Transparent Green", "hex": "#5f8957", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655233", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/transparent_green", "openprinttag": "spectrum-pctg-premium-transparent-green"}},
+  {"name": "Transparent Orange", "hex": "#e67259", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655240", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/transparent_orange", "openprinttag": "spectrum-pctg-premium-transparent-orange"}},
+  {"name": "Transparent Red", "hex": "#610d1a", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655264", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/transparent_red", "openprinttag": "spectrum-pctg-premium-transparent-red"}},
+  {"name": "Transparent Yellow", "hex": "#ffc006", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655257", "source": "ofd"}], "catalog": {"ofd": "spectrum/PCTG/pctg_premium/transparent_yellow", "openprinttag": "spectrum-pctg-premium-transparent-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PCTG/pctg_premium", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PCTG/pctg_premium", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pctg-premium-arctic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pctg-premium-arctic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pctg-premium-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pctg-premium-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pctg-premium-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pctg-premium-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pctg.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_msds_spectrum_pctg_premium.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

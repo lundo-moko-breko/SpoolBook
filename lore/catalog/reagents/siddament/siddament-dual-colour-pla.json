@@ -1,0 +1,25 @@
+{
+ "id": "siddament-dual-colour-pla",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Dual Colour PLA",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black/Red", "hex": "#000000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#000000", "#ec0000"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-pla-blackred"}},
+  {"name": "Blue/Purple", "hex": "#0000b3", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0000b3", "#8e14b9"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-pla-bluepurple"}},
+  {"name": "Blue/Silver", "hex": "#0000b3", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#0000b3", "#878da2"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-pla-bluesilver"}},
+  {"name": "Bronze/Silver", "hex": "#583e0e", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#583e0e", "#595959"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-pla-bronzesilver"}},
+  {"name": "Gold/Silver", "hex": "#818c9f", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#818c9f", "#ce9f2e"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-pla-goldsilver"}},
+  {"name": "Silk Blue/Green PLA", "hex": "#0ccf81", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0ccf81", "#346ce3"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-silk-bluegreen-pla"}},
+  {"name": "Silk Reddish purple/Blue PLA", "hex": "#473fc9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#473fc9", "#b645a9"], "pattern": "split", "catalog": {"openprinttag": "siddament-dual-colour-silk-reddish-purpleblue-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-dual-colour-pla-blackred.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-dual-colour-pla-blackred.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-dual-colour-pla-bluepurple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-dual-colour-pla-bluepurple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-dual-colour-pla-bluesilver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-dual-colour-pla-bluesilver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

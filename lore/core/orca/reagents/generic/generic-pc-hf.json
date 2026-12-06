@@ -1,0 +1,49 @@
+{
+  "id": "generic-pc-hf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PC HF",
+  "family": "PC",
+  "material": "PC",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 280,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "smooth_pei": 110,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 24,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 60
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Generic PC HF @Prusa MINIIS",
+      "variants": 6,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFwwAQnA",
+      "tuned_for": [
+        "Prusa MINI IS",
+        "Prusa MK3.5"
+      ]
+    }
+  ]
+}

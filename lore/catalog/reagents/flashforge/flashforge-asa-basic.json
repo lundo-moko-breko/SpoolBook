@@ -1,0 +1,32 @@
+{
+ "id": "flashforge-asa-basic",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "ASA Basic",
+ "family": "ASA",
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa_basic/black", "openprinttag": "flashforge-asa-black"}},
+  {"name": "Multicolor Burnt Titanium", "hex": "#2f5b60", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa_basic/multicolor_burnt_titanium"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa_basic/white", "openprinttag": "flashforge-asa-white"}},
+  {"name": "Blue", "hex": "#09048e", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/blue", "openprinttag": "flashforge-asa-blue"}},
+  {"name": "Burnt Titanium", "hex": "#003287", "hex_source": "community", "hexes": ["#003287", "#663d7e"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "flashforge/ASA/asa/burnt_titanium", "openprinttag": "flashforge-asa-burnt-titanium"}},
+  {"name": "Green", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/green", "openprinttag": "flashforge-asa-green"}},
+  {"name": "Iron Grey", "hex": "#7a838e", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/iron_grey", "openprinttag": "flashforge-asa-iron-grey"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/natural", "openprinttag": "flashforge-asa-natural"}},
+  {"name": "Sky Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/sky_blue", "openprinttag": "flashforge-asa-sky-blue"}},
+  {"name": "Sparkle Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_black", "openprinttag": "flashforge-asa-sparkle-black"}},
+  {"name": "Sparkle Black Green", "hex": "#144f3b", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_black_green", "openprinttag": "flashforge-asa-sparkle-black-green"}},
+  {"name": "Sparkle Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_blue", "openprinttag": "flashforge-asa-sparkle-blue"}},
+  {"name": "Sparkle Red", "hex": "#c01616", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_red", "openprinttag": "flashforge-asa-sparkle-red"}},
+  {"name": "Sparkle Sky Blue", "hex": "#40b6e4", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_sky_blue", "openprinttag": "flashforge-asa-sparkle-sky-blue"}},
+  {"name": "Sparkle White", "hex": "#ffffff", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "flashforge/ASA/asa/sparkle_white", "openprinttag": "flashforge-asa-sparkle-white"}},
+  {"name": "Traffic Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "flashforge/ASA/asa/traffic_red", "openprinttag": "flashforge-asa-traffic-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/ASA/asa_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/ASA/asa_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-asa-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-asa-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

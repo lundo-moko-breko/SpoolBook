@@ -1,0 +1,25 @@
+{
+ "id": "ambrosia-pc-cf",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PC-CF",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 110, "range": [100, 115]},
+ "density": 1.21,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PC/cf/black", "spoolmandb": "ambrosia_pc-cf_black_1000_175_c"}},
+  {"name": "Blue", "hex": "#2c5c8f", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PC/cf/blue", "spoolmandb": "ambrosia_pc-cf_blue_1000_175_c"}},
+  {"name": "Red", "hex": "#f12d43", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PC/cf/red", "spoolmandb": "ambrosia_pc-cf_red_1000_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PC/cf/white", "spoolmandb": "ambrosia_pc-cf_white_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PC/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PC/cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

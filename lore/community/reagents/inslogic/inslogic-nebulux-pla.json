@@ -1,0 +1,33 @@
+{
+  "id": "inslogic-nebulux-pla",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "NebuLux PLA",
+  "family": "PLA",
+  "diameter": 1.75,
+  "colors": [
+    {
+      "name": "Blue Green Purple"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Purple"
+    }
+  ],
+  "notes": "No print settings published; uses PLA family defaults until proved. Color-shifting galaxy finish.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/nebulux-pla-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

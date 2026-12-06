@@ -1,0 +1,34 @@
+{
+ "id": "purefil-petg",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 260, "recommended": 235},
+ "bed_temp": {"default": 65, "range": [50, 80]},
+ "density": 1.29,
+ "drying": {"temp": 65},
+ "colors": [
+  {"name": "Anthracite Grey RAL 7016", "hex": "#373f43", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538961", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196467", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-anthracite-grey-ral-7016"}},
+  {"name": "Blue Transparent", "hex": "#3b78d8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539029", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192339", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-blue-transparent"}},
+  {"name": "Green Transparent", "hex": "#46a85a", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539005", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192360", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-green-transparent"}},
+  {"name": "Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539043", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192315", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-jet-black-ral-9005"}},
+  {"name": "Light Grey RAL 7035", "hex": "#cbd0cc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539074", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539067", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-light-grey-ral-7035"}},
+  {"name": "Lime Green Pantone 368 C", "hex": "#78be20", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538930", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196528", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-lime-green-pantone-368-c"}},
+  {"name": "Pearl Light Grey RAL 9022", "hex": "#858583", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538978", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196481", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-pearl-light-grey-ral-9022"}},
+  {"name": "Pure White RAL 9010", "hex": "#f7f9ef", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539050", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192308", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-pure-white-ral-9010"}},
+  {"name": "Red Transparent", "hex": "#d03a3e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539036", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192322", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-red-transparent"}},
+  {"name": "Signal Yellow RAL 1003", "hex": "#f9a800", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538947", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196511", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-signal-yellow-ral-1003"}},
+  {"name": "Traffic Red RAL 3020", "hex": "#c1121c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538985", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196474", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-traffic-red-ral-3020"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538992", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192667", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-transparent"}},
+  {"name": "Ultramarine Blue RAL 5002", "hex": "#2b2c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285538954", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196498", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-ultramarine-blue-ral-5002"}},
+  {"name": "Yellow Transparent", "hex": "#f5c842", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285539012", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192353", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-petg-yellow-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-petg-anthracite-grey-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-petg-anthracite-grey-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-petg-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-petg-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-petg-green-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-petg-green-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "cc3d-pla-shiny",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "PLA Shiny",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Shine PLA Golden Yellow", "hex": "#f9e352", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "cc3d-shiny-shine-pla-golden-yellow"}},
+  {"name": "Silk PLA Fast Color Gradient Change Rainbow", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e3b145", "#6c47b2", "#f06e92", "#15817b", "#e03f26"], "pattern": "gradient", "catalog": {"openprinttag": "cc3d-shiny-silk-pla-fast-color-gradient-change-rainbow"}},
+  {"name": "Silk PLA Sage Green", "hex": "#00a594", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "cc3d-shiny-silk-pla-sage-green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-shiny-shine-pla-golden-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-shiny-shine-pla-golden-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-shiny-silk-pla-fast-color-gradient-change-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-shiny-silk-pla-fast-color-gradient-change-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-shiny-silk-pla-sage-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-shiny-silk-pla-sage-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,49 @@
+{
+  "id": "re3d-pla",
+  "schema": 1,
+  "brand": "re3D",
+  "name": "PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 2.85,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 65,
+    "engineering": 65
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 80,
+    "max": 100,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "re3D",
+      "preset": "re3D PLA @0.4 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRyOsZj",
+      "tuned_for": [
+        "re3D Gigabot 4",
+        "re3D Gigabot 4 XLT",
+        "re3D Terabot 4"
+      ]
+    }
+  ]
+}

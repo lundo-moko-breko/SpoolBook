@@ -1,0 +1,28 @@
+{
+ "id": "dopro-3d-petg",
+ "schema": 1,
+ "brand": "DoPro 3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.26,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Transparent Atrovirens Green", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170559", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-atrovirens-green"}},
+  {"name": "Transparent Blue", "hex": "#27489c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170566", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-blue"}},
+  {"name": "Transparent Green", "hex": "#40c238", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170573", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-green"}},
+  {"name": "Transparent Natural", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170627", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-natural"}},
+  {"name": "Transparent Orange", "hex": "#8a450b", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170580", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-orange"}},
+  {"name": "Transparent Purple", "hex": "#833a6c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170597", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-purple"}},
+  {"name": "Transparent Red", "hex": "#a61c1d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170603", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-red"}},
+  {"name": "Transparent Yellow", "hex": "#96ba09", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170610", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

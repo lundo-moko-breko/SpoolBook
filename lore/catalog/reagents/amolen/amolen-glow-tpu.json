@@ -1,0 +1,26 @@
+{
+ "id": "amolen-glow-tpu",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Glow TPU",
+ "family": "TPU",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Blue", "hex": "#0095ff", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/TPU/glow_tpu/blue", "openprinttag": "amolen-tpu-glow-in-the-dark-blue"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/TPU/glow_tpu/green", "openprinttag": "amolen-tpu-glow-in-the-dark-green"}},
+  {"name": "Orange", "hex": "#ff9100", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/TPU/glow_tpu/orange", "openprinttag": "amolen-tpu-glow-in-the-dark-orange"}},
+  {"name": "Red", "hex": "#ed2602", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/TPU/glow_tpu/red", "openprinttag": "amolen-tpu-glow-in-the-dark-red"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "amolen/TPU/glow_tpu/yellow", "openprinttag": "amolen-tpu-glow-in-the-dark-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/TPU/glow_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/TPU/glow_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-tpu-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-tpu-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-tpu-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-tpu-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-tpu-glow-in-the-dark-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-tpu-glow-in-the-dark-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

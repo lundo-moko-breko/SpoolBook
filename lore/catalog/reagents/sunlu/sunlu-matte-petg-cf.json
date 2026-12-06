@@ -1,0 +1,21 @@
+{
+ "id": "sunlu-matte-petg-cf",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Matte PETG CF",
+ "family": "PETG",
+ "traits": ["matte", "cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "sunlu/PETG/petg_matte_cf/black", "openprinttag": "sunlu-petg-cf-matte-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/petg_matte_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/petg_matte_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-petg-cf-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-petg-cf-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

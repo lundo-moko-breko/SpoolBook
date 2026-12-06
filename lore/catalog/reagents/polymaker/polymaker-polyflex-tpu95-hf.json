@@ -1,0 +1,27 @@
+{
+ "id": "polymaker-polyflex-tpu95-hf",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyFlex TPU95-HF",
+ "family": "TPU",
+ "traits": ["95a", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 40, "range": [25, 50]},
+ "density": 1.16,
+ "drying": {"temp": 70, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936710660", "source": "ofd"}], "catalog": {"ofd": "polyflex/TPU/tpu95_hf/black", "openprinttag": "polymaker-polyflex-tpu95-hf-black"}},
+  {"name": "Clear", "hex": "#dbd5d6", "hex_source": "community", "traits": ["high_speed", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936711643", "source": "ofd"}], "catalog": {"ofd": "polyflex/TPU/tpu95_hf/clear", "openprinttag": "polymaker-polyflex-tpu95-hf-clear"}},
+  {"name": "Translucent Red", "hex": "#b14241", "hex_source": "community", "traits": ["high_speed", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936712183", "source": "ofd"}], "catalog": {"ofd": "polyflex/TPU/tpu95_hf/translucent_red", "openprinttag": "polymaker-polyflex-tpu95-hf-translucent-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936710677", "source": "ofd"}], "catalog": {"ofd": "polyflex/TPU/tpu95_hf/white", "openprinttag": "polymaker-polyflex-tpu95-hf-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polyflex/TPU/tpu95_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polyflex/TPU/tpu95_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polyflex-tpu95-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polyflex-tpu95-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polyflex-tpu95-hf-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polyflex-tpu95-hf-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polyflex-tpu95-hf-translucent-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polyflex-tpu95-hf-translucent-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyFlex_TPU95_HF_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

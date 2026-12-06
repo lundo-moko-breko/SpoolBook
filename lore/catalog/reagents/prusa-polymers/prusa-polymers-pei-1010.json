@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-pei-1010",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PEI 1010",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 400, "max": 420, "recommended": 410},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "density": 1.27,
+ "drying": {"temp": 150, "hours": 8.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#d69944", "hex_source": "community", "catalog": {"ofd": "prusament/PEI/pei_1010/natural", "openprinttag": "prusament-pei-1010-natural"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594173675988", "source": "openprinttag"}]},
+  {"name": "Space Grade Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8596759000016", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pei-1010-space-grade-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PEI/pei_1010", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PEI/pei_1010", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pei-1010-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pei-1010-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pei-1010-space-grade-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pei-1010-space-grade-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2024/09/53ee8f5e-tds_prusament_pei-1010_en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

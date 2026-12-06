@@ -1,0 +1,55 @@
+{
+  "id": "beta-abs",
+  "schema": 1,
+  "brand": "BETA",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 20,
+    "overhang": 80
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "BETA ABS @BBL A1",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFjUXn67",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab H2D",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon"
+      ]
+    }
+  ]
+}

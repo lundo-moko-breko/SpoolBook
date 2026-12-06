@@ -1,0 +1,22 @@
+{
+ "id": "alzament-pla-cf",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "alzament/PLA/pla_cf/black", "openprinttag": "alzament-pla-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/161248"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "bambu-lab-pla-marble",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Marble",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Red Granite", "hex": "#ad4e38", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032113", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/marble/red_granite", "openprinttag": "bambulab-pla-marble-red-granite"}, "traits": ["speckle"]},
+  {"name": "White Marble", "hex": "#f7f3f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031185", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/marble/white_marble", "openprinttag": "bambulab-pla-marble-white-marble"}, "traits": ["speckle"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/marble", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-marble-red-granite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-marble-red-granite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-marble-white-marble.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-marble-white-marble.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_PLA_Marble_Technical_Data_Sheet.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Marble_MSDS.pdf"}
+ ]
+}

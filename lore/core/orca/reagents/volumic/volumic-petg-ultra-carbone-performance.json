@@ -1,0 +1,50 @@
+{
+  "id": "volumic-petg-ultra-carbone-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PETG Ultra carbone (Performance)",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 65,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 30,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 60,
+    "max": 60,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PETG Ultra carbone (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFY0F5qA",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

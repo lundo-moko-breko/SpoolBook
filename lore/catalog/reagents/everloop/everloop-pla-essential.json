@@ -1,0 +1,24 @@
+{
+ "id": "everloop-pla-essential",
+ "schema": 1,
+ "brand": "EverLoop",
+ "name": "PLA Essential",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 245, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Blue", "hex": "#0b3162", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886789690", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919235", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-essential-blue"}},
+  {"name": "Green", "hex": "#086944", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886789737", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919242", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-essential-green"}},
+  {"name": "Red", "hex": "#86141e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886789652", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919228", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-essential-red"}},
+  {"name": "Yellow", "hex": "#c98709", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785852", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919211", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-essential-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-essential-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-essential-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-essential-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-essential-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-essential-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-essential-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

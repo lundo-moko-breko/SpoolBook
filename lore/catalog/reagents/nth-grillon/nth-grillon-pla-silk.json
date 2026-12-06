@@ -1,0 +1,28 @@
+{
+ "id": "nth-grillon-pla-silk",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 175, "max": 215, "recommended": 195},
+ "bed_temp": {"default": 45, "range": [45, 45]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Azabache", "hex": "#232323", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654584", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-azabache"}},
+  {"name": "Azul", "hex": "#509aff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654478", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-azul"}},
+  {"name": "Blanco Perla", "hex": "#e2dedb", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654461", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-blanco-perla"}},
+  {"name": "Cobre", "hex": "#bb8330", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "nth-grillon-pla-silk-cobre"}},
+  {"name": "Dorado", "hex": "#c7b768", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654492", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-dorado"}},
+  {"name": "Platino", "hex": "#ebeced", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654638", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-platino"}},
+  {"name": "Tutti Frutti", "hex": "#ff0086", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654645", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-tutti-frutti"}},
+  {"name": "Verde", "hex": "#00c26b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654485", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-silk-verde"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-silk-azabache.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-silk-azabache.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-silk-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-silk-azul.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-silk-blanco-perla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-silk-blanco-perla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

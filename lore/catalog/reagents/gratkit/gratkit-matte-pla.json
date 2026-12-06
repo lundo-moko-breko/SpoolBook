@@ -1,0 +1,36 @@
+{
+ "id": "gratkit-matte-pla",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#303635", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-black"}},
+  {"name": "Macaron Light Blue", "hex": "#b2d6d0", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-macaron-light-blue"}},
+  {"name": "Macaron Light Green", "hex": "#ccffdd", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-macaron-light-green"}},
+  {"name": "Macaron Light Pink", "hex": "#ffc0cb", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-macaron-light-pink"}},
+  {"name": "Macaron Light Yellow", "hex": "#f8ffcf", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-macaron-light-yellow"}},
+  {"name": "Navy Blue", "hex": "#4c5975", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-navy-blue"}},
+  {"name": "Olive Green", "hex": "#5b805f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "gratkit-matte-pla-olive-green"}},
+  {"name": "Rainbow Eternal Ember", "hex": "#5aeb90", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#5aeb90", "#da8cbf", "#2bd8bf", "#f2f470"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-matte-pla-rainbow-eternal-ember"}},
+  {"name": "Rainbow Frosting Cake", "hex": "#8cc6e4", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#8cc6e4", "#e1ebb6", "#b6ffdc", "#e18fe1"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-matte-pla-rainbow-frosting-cake"}},
+  {"name": "Rainbow Grape Crush", "hex": "#d159a6", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#d159a6", "#6299df", "#00fede", "#f2f470"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-matte-pla-rainbow-grape-crush"}},
+  {"name": "Tri-Color Fluoy", "hex": "#fd64b3", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fd64b3", "#5feff9", "#f8ff80"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-fluoy"}},
+  {"name": "Tri-Color Iris", "hex": "#f600c7", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f600c7", "#f8ff8d", "#4f03d7"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-iris"}},
+  {"name": "Tri-Color Kash", "hex": "#7cef83", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#7cef83", "#00fede", "#f2f470"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-kash"}},
+  {"name": "Tri-Color Malla", "hex": "#bf4427", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bf4427", "#c6f666", "#0696ef"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-malla"}},
+  {"name": "Tri-Color Rose", "hex": "#f884e2", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f884e2", "#7eccee", "#c075e5"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-rose"}},
+  {"name": "Tri-Color Topaz", "hex": "#e4e46d", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e4e46d", "#c075e5", "#ec75c2"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color-topaz"}},
+  {"name": "Tri-Color", "hex": "#f8ff8d", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f8ff8d", "#f884e2", "#5feff9"], "pattern": "split", "catalog": {"openprinttag": "gratkit-matte-pla-tri-color"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-matte-pla-macaron-light-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-matte-pla-macaron-light-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-matte-pla-macaron-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-matte-pla-macaron-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "filamentpm-pp",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 0.89,
+ "colors": [
+  {"name": "Jet (polypropylene) - Natur", "hex": "#d9d8de", "hex_source": "community", "catalog": {"ofd": "filamentpm/PP/pp/jet_polypropylene_natur"}},
+  {"name": "PPJet (polypropylene) - Black", "hex": "#3f4444", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185643807", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-ppjet-polypropylene-black"}},
+  {"name": "PPJet (polypropylene) - Natur", "hex": "#d9d8de", "hex_source": "community", "packages": [{"weight_g": 21, "diameter": 1.75, "gtin": "8594185642244", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185640882", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-ppjet-polypropylene-natur"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PP/pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PP/pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-ppjet-polypropylene-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-ppjet-polypropylene-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-ppjet-polypropylene-natur.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-ppjet-polypropylene-natur.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

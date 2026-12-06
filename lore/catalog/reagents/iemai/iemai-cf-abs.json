@@ -1,0 +1,21 @@
+{
+ "id": "iemai-cf-abs",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "CF-ABS",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.1,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "iemai/ABS/cf_abs/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/ABS/cf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/ABS/cf_abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

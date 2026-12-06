@@ -1,0 +1,27 @@
+{
+ "id": "kimya-abs",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.035,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Carbon Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "kimya-abs-carbon-black"}},
+  {"name": "ABS-EC", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-ec"}},
+  {"name": "ABS-ESD Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-esd-black"}},
+  {"name": "ABS-ESD Natural", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-esd-natural"}},
+  {"name": "Kevlar Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "kimya-abs-kevlar-black"}},
+  {"name": "ABS-R Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-r-black"}},
+  {"name": "ABS-S Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-s-black"}},
+  {"name": "ABS-S Natural", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"openprinttag": "kimya-abs-s-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-abs-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-abs-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-abs-ec.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-abs-ec.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-abs-esd-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-abs-esd-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

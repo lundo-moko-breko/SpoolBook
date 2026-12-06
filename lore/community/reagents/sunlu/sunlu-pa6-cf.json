@@ -1,0 +1,62 @@
+{
+  "id": "sunlu-pa6-cf",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PA6-CF",
+  "family": "PA",
+  "material": "PA6-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.12,
+  "nozzle_temp": {
+    "min": 270,
+    "max": 290,
+    "recommended": 280
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      50,
+      70
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        270,
+        290
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 80.0,
+    "hours": 24.0
+  },
+  "needs_enclosure": true,
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black"
+    }
+  ],
+  "notes": "Maker lists up to 100 mm/s. Maker pairs temperature with speed: 270-290 °C at 50-100 mm/s. 20% carbon fiber, hardened nozzle. Bed needs glue. Faster drying: 110 °C for 4 h.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/nylon6-carbon-fiber-pa6-cf-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

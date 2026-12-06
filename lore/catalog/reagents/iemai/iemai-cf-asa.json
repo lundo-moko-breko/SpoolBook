@@ -1,0 +1,21 @@
+{
+ "id": "iemai-cf-asa",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "CF-ASA",
+ "family": "ASA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.02,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "iemai/ASA/cf_asa/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

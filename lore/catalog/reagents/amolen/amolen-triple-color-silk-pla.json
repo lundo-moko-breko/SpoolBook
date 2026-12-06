@@ -1,0 +1,36 @@
+{
+ "id": "amolen-triple-color-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Triple Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.27,
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Black Blue Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#003287", "#8d078c"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/black_blue_purple", "openprinttag": "amolen-pla-silk-triple-color-black-blue-purple"}},
+  {"name": "Blue Green Orange", "hex": "#4921c1", "hex_source": "community", "hexes": ["#4921c1", "#f55928", "#2d9e59"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/blue_green_orange", "openprinttag": "amolen-pla-silk-triple-color-blue-green-orange"}},
+  {"name": "Blue Green Purple", "hex": "#5da57a", "hex_source": "community", "hexes": ["#5da57a", "#0353ba", "#be2ed6"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/blue_green_purple", "openprinttag": "amolen-pla-silk-triple-color-blue-green-purple"}},
+  {"name": "Blue Purple Orange", "hex": "#e96a43", "hex_source": "community", "hexes": ["#e96a43", "#d200a5", "#4921c1"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/blue_purple_orange", "openprinttag": "amolen-pla-silk-triple-color-blue-purple-orange"}},
+  {"name": "Gold Fuchsia Black", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#f600c7", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/gold_fuchsia_black", "openprinttag": "amolen-pla-silk-triple-color-gold-fuchsia-black"}},
+  {"name": "Gold Fuchsia Blue", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#4921c1", "#e71280"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/gold_fuchsia_blue", "openprinttag": "amolen-pla-silk-triple-color-gold-fuchsia-blue"}},
+  {"name": "Gold Fuchsia Green", "hex": "#00c26b", "hex_source": "community", "hexes": ["#00c26b", "#ffcb47", "#e80078"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/gold_fuchsia_green", "openprinttag": "amolen-pla-silk-triple-color-gold-fuchsia-green"}},
+  {"name": "Gold Silver Copper", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#abacb0", "#96511a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/gold_silver_copper", "openprinttag": "amolen-pla-silk-triple-color-gold-silver-copper"}},
+  {"name": "Purple Blue Green Orange", "hex": "#00b4bc", "hex_source": "community", "hexes": ["#00b4bc", "#ba06ae", "#375680"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/purple_blue_green_orange"}},
+  {"name": "Red Gold Purple", "hex": "#d21b31", "hex_source": "community", "hexes": ["#d21b31", "#ce9f2e", "#c00698"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/red_gold_purple", "openprinttag": "amolen-pla-silk-triple-color-red-gold-purple"}},
+  {"name": "Red Green Blue", "hex": "#00c26b", "hex_source": "community", "hexes": ["#00c26b", "#f600c7", "#4921c1"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/red_green_blue", "openprinttag": "amolen-pla-silk-triple-color-red-green-blue"}},
+  {"name": "Red Yellow Blue", "hex": "#4921c1", "hex_source": "community", "hexes": ["#4921c1", "#ff0078", "#e4e46d"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/red_yellow_blue", "openprinttag": "amolen-pla-silk-triple-color-red-yellow-blue"}},
+  {"name": "Turquoise Coral Gold", "hex": "#da8093", "hex_source": "community", "hexes": ["#da8093", "#36dbe7", "#f1bb51"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/triple_color_silk_pla/turquoise_coral_gold", "openprinttag": "amolen-pla-silk-triple-color-turquoise-coral-gold"}},
+  {"name": "Purple/Blue Green/Burnt Orange", "hex": "#00b4bc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00b4bc", "#ba06ae", "#375680"], "pattern": "split", "catalog": {"openprinttag": "amolen-pla-silk-triple-color-purpleblue-greenburnt-orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/triple_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/triple_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

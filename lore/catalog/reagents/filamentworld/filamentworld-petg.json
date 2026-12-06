@@ -1,0 +1,42 @@
+{
+ "id": "filamentworld-petg",
+ "schema": 1,
+ "brand": "Filamentworld",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 260, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/black"}},
+  {"name": "Crystal Clear", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentworld/PETG/petg/crystal_clear"}},
+  {"name": "Fire Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/fire_red"}},
+  {"name": "Grass Green", "hex": "#11784f", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/grass_green"}},
+  {"name": "Gray", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/gray"}},
+  {"name": "Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/orange", "openprinttag": "filamentworld-petg-orange"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600838", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600845", "source": "openprinttag"}]},
+  {"name": "Sky Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/sky_blue"}},
+  {"name": "Snow White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/snow_white"}},
+  {"name": "Yellow", "hex": "#fbf942", "hex_source": "community", "catalog": {"ofd": "filamentworld/PETG/petg/yellow"}},
+  {"name": "Feuerrot", "hex": "#ec0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600616", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600623", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602108", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-feuerrot"}},
+  {"name": "Gelb", "hex": "#fbf942", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600630", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-gelb"}},
+  {"name": "Glasklar", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600654", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "4251849600661", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600678", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602115", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-glasklar"}},
+  {"name": "Grasgrün", "hex": "#11784f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600692", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-grasgrun"}},
+  {"name": "Grau", "hex": "#9c9d9d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600715", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600722", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602122", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-grau"}},
+  {"name": "Himmelblau", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600739", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600746", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602146", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-himmelblau"}},
+  {"name": "Metallic Blau", "hex": "#3375a7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600753", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-metallic-blau"}},
+  {"name": "Metallic Bronze", "hex": "#a98c4b", "hex_source": "community", "traits": ["metal", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600777", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-metallic-bronze"}},
+  {"name": "Metallic Grün", "hex": "#446b20", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600791", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-metallic-grun"}},
+  {"name": "Metallic Silber", "hex": "#bdc8c8", "hex_source": "community", "traits": ["metal", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600814", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600821", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-metallic-silber"}},
+  {"name": "Schneeweiß", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600876", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "4251849600883", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600890", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 2.85, "gtin": "4251849600906", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602160", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-schneeweiss"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600913", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "4251849600920", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849600937", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 2.85, "gtin": "4251849600944", "source": "openprinttag"}, {"weight_g": 700, "diameter": 2.85, "gtin": "4251849602092", "source": "openprinttag"}, {"weight_g": 700, "diameter": 1.75, "gtin": "4251849602085", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-petg-schwarz"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-petg-feuerrot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-petg-feuerrot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-petg-gelb.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-petg-gelb.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-petg-glasklar.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-petg-glasklar.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Filamentworld data sheet", "url": "https://filamentworld.de/fact-sheets/Filamentworld_PETG_Datenblatt.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

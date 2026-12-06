@@ -1,0 +1,58 @@
+{
+  "id": "snapmaker-dual-breakaway",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "Dual Breakaway",
+  "family": "BREAKAWAY",
+  "material": "Breakaway Support",
+  "traits": [
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "density": 1.32,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "smooth_pei": 65
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 35,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker Dual Breakaway",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFfmHUkQ",
+      "tuned_for": [
+        "Snapmaker A250 Dual",
+        "Snapmaker A250 Dual BKit",
+        "Snapmaker A250 Dual QS+B Kit",
+        "Snapmaker A250 Dual QSKit",
+        "Snapmaker A350 Dual",
+        "Snapmaker A350 Dual BKit",
+        "Snapmaker A350 Dual QS+B Kit",
+        "Snapmaker A350 Dual QSKit",
+        "Snapmaker Artisan"
+      ]
+    }
+  ]
+}

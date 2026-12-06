@@ -1,0 +1,21 @@
+{
+ "id": "prusa-polymers-pla-rpla",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PLA rPLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 215, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Algae", "hex": "#674b42", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/rpla/algae"}},
+  {"name": "Corn", "hex": "#ccc9c0", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/rpla/corn"}},
+  {"name": "Wine", "hex": "#5e4940", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/rpla/wine"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/rpla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/rpla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2023/11/0eaa8597-prusament-rpla-natural-pigments-technical-data-sheet.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

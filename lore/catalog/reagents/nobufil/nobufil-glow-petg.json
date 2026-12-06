@@ -1,0 +1,25 @@
+{
+ "id": "nobufil-glow-petg",
+ "schema": 1,
+ "brand": "Nobufil",
+ "name": "Glow PETG",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 75, "range": [65, 85]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Blue", "hex": "#f0ebe5", "hex_source": "community", "hexes": ["#f0ebe5", "#0099e6"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "nobufil/PETG/glow_petg/blue"}},
+  {"name": "Green", "hex": "#f0ebe5", "hex_source": "community", "hexes": ["#f0ebe5", "#0ccf81"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "nobufil/PETG/glow_petg/green"}},
+  {"name": "Blue PETG", "hex": "#f0ebe5", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#f0ebe5", "#0099e6"], "catalog": {"openprinttag": "nobufil-glow-in-the-dark-blue-petg"}},
+  {"name": "Green PETG", "hex": "#f0ebe5", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#f0ebe5", "#0ccf81"], "catalog": {"openprinttag": "nobufil-glow-in-the-dark-green-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_bfc04fd990cb4d21a3805af1e1a2dd78.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

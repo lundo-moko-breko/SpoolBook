@@ -1,0 +1,23 @@
+{
+ "id": "smartprint-professional-lab-petg",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/black"}},
+  {"name": "Blue", "hex": "#0056d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/blue"}},
+  {"name": "Brown", "hex": "#aa7942", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/brown"}},
+  {"name": "Green", "hex": "#77bb41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/green"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918577", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/pink"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/white"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918584", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PETG/petg/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

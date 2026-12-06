@@ -1,0 +1,32 @@
+{
+ "id": "printedsolid-matte-pla",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bicolor Magic-Blue-Pink", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#c80181"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_blue_pink"}},
+  {"name": "Bicolor Magic-Blue-RoseRed", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#c80181"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_blue_rosered"}},
+  {"name": "Bicolor Magic-DarkBlue-Yellow", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#fbe200"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_darkblue_yellow"}},
+  {"name": "Bicolor Magic-DarkPurple-Green", "hex": "#6802bc", "hex_source": "community", "hexes": ["#6802bc", "#3d9441"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_darkpurple_green"}},
+  {"name": "Bicolor Magic-DarkPurple-Yellow", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#fbe200"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_darkpurple_yellow"}},
+  {"name": "Bicolor Magic-Green-Purple Red", "hex": "#3d9441", "hex_source": "community", "hexes": ["#3d9441", "#c80181"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_green_purple_red"}},
+  {"name": "Bicolor Magic-Red-Blue", "hex": "#c01616", "hex_source": "community", "hexes": ["#c01616", "#0e21ae"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_red_blue"}},
+  {"name": "Bicolor Magic-Sapphire-BlackishGreen", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#144f3b"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/matte_pla/bicolor_magic_sapphire_blackishgreen"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/blue"}},
+  {"name": "Green", "hex": "#206233", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/green"}},
+  {"name": "Pink", "hex": "#ff5786", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/pink"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/white"}},
+  {"name": "Yellow", "hex": "#ea9e3f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "printedsolid/PLA/matte_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,23 @@
+{
+ "id": "smart-materials-3d-innovatefil-tpu",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "INNOVATEFIL® TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 245, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [45, 70]},
+ "density": 1.28,
+ "colors": [
+  {"name": "CF Natural (Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "smart-materials-3d-innovatefil-tpu-cf-natural-black"}},
+  {"name": "FR White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-tpu-fr-white"}},
+  {"name": "HARDNESS+ Natural", "hex": "#efe8d8", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-tpu-hardness-plus-natural"}},
+  {"name": "HARDNESS+ True black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-innovatefil-tpu-hardness-plus-true-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-cf-natural-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-cf-natural-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-fr-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-fr-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-hardness-plus-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-tpu-hardness-plus-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

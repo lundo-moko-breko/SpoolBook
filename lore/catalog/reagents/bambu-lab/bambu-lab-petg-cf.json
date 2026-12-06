@@ -1,0 +1,26 @@
+{
+ "id": "bambu-lab-petg-cf",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032243", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032243", "refill": true, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/black", "spoolmandb": "bambulab_petg-cf_black_1000_175_n", "openprinttag": "bambulab-petg-cf-black"}},
+  {"name": "Brick Red", "hex": "#9f332a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032489", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/brick_red", "spoolmandb": "bambulab_petg-cf_brickred_1000_175_n", "openprinttag": "bambulab-petg-cf-brick-red"}},
+  {"name": "Indigo Blue", "hex": "#324585", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032502", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/indigo_blue", "openprinttag": "bambulab-petg-cf-indigo-blue"}},
+  {"name": "Malachite Green", "hex": "#16b08e", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032519", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/malachite_green", "spoolmandb": "bambulab_petg-cf_malachitegreen_1000_175_n", "openprinttag": "bambulab-petg-cf-malachite-green"}},
+  {"name": "Titan Gray", "hex": "#565656", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033707", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/titan_gray", "spoolmandb": "bambulab_petg-cf_titangray_1000_175_n", "openprinttag": "bambulab-petg-cf-titan-gray"}},
+  {"name": "Violet Purple", "hex": "#583061", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032496", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PETG/petg_cf/violet_purple", "spoolmandb": "bambulab_petg-cf_violetpurple_1000_175_n", "openprinttag": "bambulab-petg-cf-violet-purple"}},
+  {"name": "Indigue Blue", "hex": "#324585", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_petg-cf_indigueblue_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-cf-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-cf-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-cf-indigo-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-cf-indigo-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG-CF_Technical_Data_Sheet_V2.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG-CF_MSDS.pdf"}
+ ]
+}

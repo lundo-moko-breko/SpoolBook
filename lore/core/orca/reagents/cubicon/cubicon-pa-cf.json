@@ -1,0 +1,51 @@
+{
+  "id": "cubicon-pa-cf",
+  "schema": 1,
+  "brand": "Cubicon",
+  "name": "PA-CF",
+  "family": "PA",
+  "material": "PA",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 265
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 7,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 50,
+    "max": 50,
+    "overhang": 30
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Cubicon",
+      "preset": "Cubicon PA-CF @Cubicon xCeler-I 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFiEz2XI",
+      "tuned_for": [
+        "Cubicon xCeler-I",
+        "Cubicon xCeler-Mini",
+        "Cubicon xCeler-Plus"
+      ]
+    }
+  ]
+}

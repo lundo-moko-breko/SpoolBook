@@ -1,0 +1,31 @@
+{
+  "id": "sunlu-petg-rainbow",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PETG Rainbow",
+  "family": "PETG",
+  "traits": [
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "colors": [
+    {
+      "name": "Rainbow"
+    }
+  ],
+  "variant_of": "sunlu-petg",
+  "notes": "No print settings published, so it follows SUNLU PETG. Color changes every 16 m.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/petg-rainbow-filament-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

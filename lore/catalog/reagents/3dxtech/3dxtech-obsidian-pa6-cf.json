@@ -1,0 +1,23 @@
+{
+ "id": "3dxtech-obsidian-pa6-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "Obsidian™ PA6-CF",
+ "family": "PA",
+ "material": "PA6-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 275},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-cf_obsidianblack_1000_175_p", "openprinttag": "3dxtech-obsidian-pa6cf-black"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · Obsidian™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-obsidian-pa6cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-obsidian-pa6cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

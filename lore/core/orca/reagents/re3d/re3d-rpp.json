@@ -1,0 +1,39 @@
+{
+  "id": "re3d-rpp",
+  "schema": 1,
+  "brand": "re3D",
+  "name": "rPP",
+  "family": "PP",
+  "material": "PP",
+  "density": 0.675,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 280,
+    "recommended": 190,
+    "first_layer": 190
+  },
+  "bed_temp": {
+    "smooth_pei": 110
+  },
+  "max_volumetric_speed": 40,
+  "flow_ratio": 1.1,
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "re3D",
+      "preset": "re3D rPP @0.8 nozzle",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFfHGM1D",
+      "tuned_for": [
+        "re3D GigabotX 2",
+        "re3D GigabotX 2 XLT",
+        "re3D TerabotX 2"
+      ]
+    }
+  ]
+}

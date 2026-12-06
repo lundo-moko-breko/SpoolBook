@@ -1,0 +1,20 @@
+{
+ "id": "flashforge-metallic-rapid-silk-petg",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "Metallic Rapid Silk PETG",
+ "family": "PETG",
+ "traits": ["silk", "metal", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 270, "recommended": 245},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Green", "hex": "#4e7642", "hex_source": "community", "hexes": ["#4e7642", "#4f7b57"], "traits": ["high_speed", "multicolor", "silk"], "catalog": {"ofd": "flashforge/PETG/metallic_rapid_silk_petg/green"}},
+  {"name": "Purple", "hex": "#835476", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "flashforge/PETG/metallic_rapid_silk_petg/purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/metallic_rapid_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/metallic_rapid_silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

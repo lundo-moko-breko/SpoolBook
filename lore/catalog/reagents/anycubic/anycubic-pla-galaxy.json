@@ -1,0 +1,20 @@
+{
+ "id": "anycubic-pla-galaxy",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA Galaxy",
+ "family": "PLA",
+ "colors": [
+  {"name": "Blue", "hex": "#1f2a44", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_galaxy/blue", "openprinttag": "anycubic-pla-galaxy-blue"}, "traits": ["glitter", "silk"]},
+  {"name": "Brown", "hex": "#5e4241", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_galaxy/brown", "openprinttag": "anycubic-pla-galaxy-brown"}, "traits": ["glitter", "silk"]},
+  {"name": "Green", "hex": "#4e5b31", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_galaxy/green", "openprinttag": "anycubic-pla-galaxy-green"}, "traits": ["glitter", "silk"]},
+  {"name": "Purple", "hex": "#491d70", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_galaxy/purple", "openprinttag": "anycubic-pla-galaxy-purple"}, "traits": ["glitter", "silk"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-galaxy-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-galaxy-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-galaxy-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-galaxy-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_PLA_Galaxy_Filament_SDS_CANEC25019618101.pdf?v=1758593748"}
+ ]
+}

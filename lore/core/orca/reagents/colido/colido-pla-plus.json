@@ -1,0 +1,49 @@
+{
+  "id": "colido-pla-plus",
+  "schema": 1,
+  "brand": "CoLiDo",
+  "name": "PLA+",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 160,
+    "max": 250,
+    "recommended": 200,
+    "first_layer": 200
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.967,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "CoLiDo",
+      "preset": "CoLiDo PLA+ @CoLiDo DIY 4.0 V2",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFctg8r1",
+      "tuned_for": [
+        "CoLiDo DIY 4.0 V2"
+      ]
+    }
+  ]
+}

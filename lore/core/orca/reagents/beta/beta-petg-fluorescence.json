@@ -1,0 +1,58 @@
+{
+  "id": "beta-petg-fluorescence",
+  "schema": 1,
+  "brand": "BETA",
+  "name": "PETG Fluorescence",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 13,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 30,
+    "max": 50,
+    "overhang": 90
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "BETA PETG Fluorescence @BBL A1",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFYGrfHY",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab H2D",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

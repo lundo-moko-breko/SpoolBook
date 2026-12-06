@@ -1,0 +1,18 @@
+{
+ "id": "matter3d-inc-pa6",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Conductive Nylon (ESD) – Nylon 6/66 CNT", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-conductive-nylon-esd-nylon-666-cnt"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-conductive-nylon-esd-nylon-666-cnt.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-conductive-nylon-esd-nylon-666-cnt.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

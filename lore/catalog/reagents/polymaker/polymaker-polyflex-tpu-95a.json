@@ -1,0 +1,25 @@
+{
+ "id": "polymaker-polyflex-tpu-95a",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyFlex™ TPU-95A",
+ "family": "TPU",
+ "material": "TPU-95A",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexblack_750_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexwhite_750_175_c"}},
+  {"name": "Blue", "hex": "#0076cf", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexblue_750_175_c"}},
+  {"name": "Red", "hex": "#d6001c", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexred_750_175_c"}},
+  {"name": "Yellow", "hex": "#fedd00", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexyellow_750_175_c"}},
+  {"name": "Orange", "hex": "#ff9e1b", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-95a_polyflexorange_750_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyFlex™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

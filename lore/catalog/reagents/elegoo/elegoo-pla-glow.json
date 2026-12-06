@@ -1,0 +1,11 @@
+{
+ "id": "elegoo-pla-glow",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "chamber_temp": 20,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_glow", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

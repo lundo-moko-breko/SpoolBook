@@ -1,0 +1,44 @@
+{
+  "id": "eolas-prints-petg-transition",
+  "schema": 1,
+  "brand": "Eolas Prints",
+  "name": "PETG Transition",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260,
+    "recommended": 240,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 15,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 20,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Eolas Prints PETG Transition @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRiFnfQ"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "gizmo-dorks-pva",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 160, "max": 190, "recommended": 175},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Filament", "hex": "#f1e6b2", "hex_source": "community", "traits": ["soluble"], "catalog": {"ofd": "gizmo_dorks/PVA/pva/filament", "openprinttag": "gizmo-dorks-pva-filament"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pva-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pva-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

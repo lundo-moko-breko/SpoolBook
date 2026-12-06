@@ -1,0 +1,20 @@
+{
+ "id": "snapmaker-pla-silk",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "Copper", "hex": "#af6b4c", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/copper", "spoolmandb": "snapmaker_pla_silkcopper_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Garnet Red", "hex": "#c1443f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/garnet_red", "spoolmandb": "snapmaker_pla_silkgarnetred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Gold", "hex": "#f6ce1b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/gold", "spoolmandb": "snapmaker_pla_silkgold_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Pearl Pink", "hex": "#efc2ca", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/pearl_pink", "spoolmandb": "snapmaker_pla_silkpearlpink_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Sapphire Blue", "hex": "#768ec7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/sapphire_blue", "spoolmandb": "snapmaker_pla_silksapphireblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Silver", "hex": "#bcc2c8", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/silver", "spoolmandb": "snapmaker_pla_silksilver_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Silk+PLA+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

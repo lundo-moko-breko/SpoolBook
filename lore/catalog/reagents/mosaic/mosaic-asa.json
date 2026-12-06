@@ -1,0 +1,22 @@
+{
+ "id": "mosaic-asa",
+ "schema": 1,
+ "brand": "Mosaic",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 265, "max": 265, "recommended": 265},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.13,
+ "drying": {"temp": 70, "hours": 6},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "mosaic/ASA/asa/black", "openprinttag": "mosaic-asa-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "mosaic/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/mosaic/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mosaic/mosaic-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mosaic/mosaic-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Mosaic data sheet", "url": "https://mosaicmfg.com/wp-content/uploads/2026/01/MMTDS-ASA.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-pa12-3dxstat-esd",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PA12 3DXStat ESD",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Nylon 12 Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PA12/3dxstat_esd/nylon_12_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PA12/3dxstat_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PA12/3dxstat_esd", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/3DXSTAT_ESD_PA12_TDS_v1.pdf?v=1723942768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

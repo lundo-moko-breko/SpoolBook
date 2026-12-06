@@ -1,0 +1,19 @@
+{
+ "id": "recreus-balena-filaflex-tpu",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "Balena Filaflex TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Natural", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/balena_filaflex_tpu/natural", "openprinttag": "recreus-balena-filaflex-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/balena_filaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/balena_filaflex_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-balena-filaflex-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-balena-filaflex-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

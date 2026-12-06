@@ -1,0 +1,23 @@
+{
+ "id": "gst3d-bright-pla-plus-space",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "Bright Pla+ Space",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "black", "hex": "#2c2d2e", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/black"}},
+  {"name": "Blue", "hex": "#2c5ad6", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/blue"}},
+  {"name": "gold", "hex": "#db9234", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/gold"}},
+  {"name": "green", "hex": "#567338", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/green"}},
+  {"name": "red", "hex": "#f0534a", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/red"}},
+  {"name": "Silver", "hex": "#c7c7c9", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/bright_pla+_space/silver"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/bright_pla+_space", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/bright_pla+_space", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

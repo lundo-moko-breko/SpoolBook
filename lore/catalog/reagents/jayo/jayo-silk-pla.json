@@ -1,0 +1,18 @@
+{
+ "id": "jayo-silk-pla",
+ "schema": 1,
+ "brand": "JAYO",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "density": 1.24,
+ "colors": [
+  {"name": "Black+Gold Multi-Color", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#4d6383"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/blackgold_multi_color"}},
+  {"name": "Blue+Green Multi-Color", "hex": "#0ccf81", "hex_source": "community", "hexes": ["#0ccf81", "#5fbcdd"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/bluegreen_multi_color"}},
+  {"name": "Pink+Gold Multi-Color", "hex": "#f092b3", "hex_source": "community", "hexes": ["#f092b3", "#e3b145"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/pinkgold_multi_color"}},
+  {"name": "Red+Gold Multi-Color", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/redgold_multi_color"}},
+  {"name": "Red+Yellow+Green Multi-Color", "hex": "#cf4042", "hex_source": "community", "hexes": ["#cf4042", "#e3b145", "#67d8bc"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/redyellowgreen_multi_color"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

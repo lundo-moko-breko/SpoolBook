@@ -1,0 +1,28 @@
+{
+ "id": "gratkit-petg",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-blue"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "gratkit-petg-clear"}},
+  {"name": "Green", "hex": "#00af66", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-green"}},
+  {"name": "Grey", "hex": "#697272", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-grey"}},
+  {"name": "Red", "hex": "#ff0006", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-red"}},
+  {"name": "Transparent Blue", "hex": "#6711f2", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "gratkit-petg-transparent-blue"}},
+  {"name": "Transparent Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "gratkit-petg-transparent-yellow"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-white"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"openprinttag": "gratkit-petg-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

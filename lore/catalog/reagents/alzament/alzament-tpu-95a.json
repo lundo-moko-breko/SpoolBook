@@ -1,0 +1,29 @@
+{
+ "id": "alzament-tpu-95a",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "TPU 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [30, 50]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/black", "openprinttag": "alzament-tpu-95a-black"}},
+  {"name": "Blue", "hex": "#2459b6", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/blue", "openprinttag": "alzament-tpu-95a-blue"}},
+  {"name": "Gray", "hex": "#777777", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/gray", "openprinttag": "alzament-tpu-95a-gray"}},
+  {"name": "Green", "hex": "#03d379", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/green", "openprinttag": "alzament-tpu-95a-green"}},
+  {"name": "Red", "hex": "#d93b35", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/red", "openprinttag": "alzament-tpu-95a-red"}},
+  {"name": "Translucent", "hex": "#dbdbdb", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "alzament/TPU/tpu_95a/translucent", "openprinttag": "alzament-tpu-95a-translucent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "alzament/TPU/tpu_95a/white", "openprinttag": "alzament-tpu-95a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-tpu-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-tpu-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-tpu-95a-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-tpu-95a-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/161249"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

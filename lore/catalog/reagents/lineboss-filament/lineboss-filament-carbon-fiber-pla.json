@@ -1,0 +1,22 @@
+{
+ "id": "lineboss-filament-carbon-fiber-pla",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "Carbon Fiber PLA",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 50},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#353537", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "lineboss_filament/PLA/carbon_fiber_pla/carbon_fiber_black"}}
+ ],
+ "notes": "Maker lists up to 100 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PLA/carbon_fiber_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PLA/carbon_fiber_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

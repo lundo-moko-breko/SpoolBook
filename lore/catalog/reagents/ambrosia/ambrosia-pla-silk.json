@@ -1,0 +1,27 @@
+{
+ "id": "ambrosia-pla-silk",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Bright Gold", "hex": "#fac33a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/silk/bright_gold", "spoolmandb": "ambrosia_pla_silkbrightgold_1000_175_c"}},
+  {"name": "Metal Grey", "hex": "#5b585a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/silk/metal_grey", "spoolmandb": "ambrosia_pla_silkmetalgrey_1000_175_c"}},
+  {"name": "Blue+Green", "hex": "#045a84", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#045a84", "#06666d"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkblue+green_1000_175_c"}},
+  {"name": "Blue+Purple", "hex": "#164cb2", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#164cb2", "#50237e"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkblue+purple_1000_175_c"}},
+  {"name": "Gold+Red", "hex": "#df3f22", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#df3f22", "#ef1b3b"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkgold+red_1000_175_c"}},
+  {"name": "Yellow+Green", "hex": "#7fbc29", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#7fbc29", "#d7d325"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkyellow+green_1000_175_c"}},
+  {"name": "Rainbow Candy", "hex": "#8f8aac", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#8f8aac", "#46a593", "#e56f7f"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkrainbowcandy_1000_175_c"}},
+  {"name": "Rainbow Silk", "hex": "#f26c65", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#f26c65", "#8c7c9c", "#a0b574"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_silkrainbowsilk_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

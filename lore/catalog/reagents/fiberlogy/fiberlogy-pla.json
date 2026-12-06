@@ -1,0 +1,24 @@
+{
+ "id": "fiberlogy-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 6.0},
+ "colors": [
+  {"name": "FiberSilk Metallic Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PLA/pla/fibersilk_metallic_blue"}},
+  {"name": "R Anthracite", "hex": "#26272b", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PLA/pla/r_anthracite"}},
+  {"name": "PLA+CF Black", "hex": "#070908", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "fiberlogy-pla-cf-black"}},
+  {"name": "Velvet Black", "hex": "#232323", "hex_source": "community", "catalog": {"openprinttag": "fiberlogy-pla-velvet-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pla-velvet-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pla-velvet-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

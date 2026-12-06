@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-abs-gf",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "ABS-GF",
+ "family": "ABS",
+ "material": "ABS-GF",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1.016,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Natural", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_abs-gf_natural_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

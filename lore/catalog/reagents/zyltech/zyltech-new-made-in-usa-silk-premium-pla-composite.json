@@ -1,0 +1,26 @@
+{
+ "id": "zyltech-new-made-in-usa-silk-premium-pla-composite",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "New Made In USA Silk Premium PLA Composite",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-black-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-blue-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Gold", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-gold-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Green", "hex": "#26a648", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-green-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Nikko's Hot Rod Red", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-nikkos-hot-rod-red-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Pink", "hex": "#ffbdd1", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-pink-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-purple-new-made-in-usa-silk-premium-pla-composite"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "zyltech-white-new-made-in-usa-silk-premium-pla-composite"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-black-new-made-in-usa-silk-premium-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-black-new-made-in-usa-silk-premium-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-blue-new-made-in-usa-silk-premium-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-blue-new-made-in-usa-silk-premium-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-gold-new-made-in-usa-silk-premium-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-gold-new-made-in-usa-silk-premium-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

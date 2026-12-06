@@ -1,0 +1,20 @@
+{
+ "id": "3dxtech-ecomax-r-petg",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "ECOMAX® R-PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ecomax-r-petg-black"}},
+  {"name": "Blue Frost", "hex": "#6299df", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ecomax-r-petg-blue-frost"}},
+  {"name": "Dark Grey", "hex": "#808080", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ecomax-r-petg-dark-grey"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-r-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-r-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-r-petg-blue-frost.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-r-petg-blue-frost.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-r-petg-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-r-petg-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

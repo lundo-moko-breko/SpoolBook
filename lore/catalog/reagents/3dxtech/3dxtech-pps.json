@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-pps",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PPS",
+ "family": "PPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 315, "max": 345, "recommended": 330},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.28,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ThermaX Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "3dxtech/PPS/pps/thermax_natural", "openprinttag": "3dxtech-thermax-pps-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PPS/pps", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PPS/pps", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-pps-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-pps-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/THERMAX_PPS_TDS_v3.pdf?v=1723942766"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "matterhackers-silk-pla",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue MH Build Series", "hex": "#2e56f1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/blue_mh_build_series"}},
+  {"name": "Bronze MH Build Series", "hex": "#7f773a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/bronze_mh_build_series"}},
+  {"name": "Copper MH Build Series", "hex": "#c9774b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/copper_mh_build_series"}},
+  {"name": "Gold MH Build Series", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/gold_mh_build_series"}},
+  {"name": "Green MH Build Series", "hex": "#7fe200", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/green_mh_build_series"}},
+  {"name": "Magenta MH Build Series", "hex": "#c80181", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/magenta_mh_build_series"}},
+  {"name": "Purple MH Build Series", "hex": "#b645a9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/purple_mh_build_series"}},
+  {"name": "Red MH Build Series", "hex": "#e20010", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/red_mh_build_series"}},
+  {"name": "Silver MH Build Series", "hex": "#c9d0d4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/silver_mh_build_series"}},
+  {"name": "Teal MH Build Series", "hex": "#0099e6", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/teal_mh_build_series"}},
+  {"name": "White MH Build Series", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/white_mh_build_series"}},
+  {"name": "Yellow MH Build Series", "hex": "#f3c102", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/yellow_mh_build_series"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

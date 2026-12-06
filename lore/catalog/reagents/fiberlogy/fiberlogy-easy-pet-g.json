@@ -1,0 +1,38 @@
+{
+ "id": "fiberlogy-easy-pet-g",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Easy PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.29,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995503", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995565", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/blue"}},
+  {"name": "Burgundy Transparent", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995626", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/burgundy_transparent"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995510", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995527", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/gray"}},
+  {"name": "Light Green Transparent", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995602", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/light_green_transparent", "openprinttag": "fiberlogy-easy-petg-transparent-light-green"}, "traits": ["translucent"]},
+  {"name": "Navy Blue Transparent", "hex": "#10069f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995633", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/navy_blue_transparent", "openprinttag": "fiberlogy-easy-petg-transparent-navy-blue"}, "traits": ["translucent"]},
+  {"name": "Onyx", "hex": "#262626", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995596", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/onyx"}},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995541", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/orange"}},
+  {"name": "Orange Transparent", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995619", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/orange_transparent", "openprinttag": "fiberlogy-easy-petg-transparent-orange"}, "traits": ["translucent"]},
+  {"name": "Pure Transparent", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995640", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/pure_transparent"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995558", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/red"}},
+  {"name": "Silver", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995572", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/silver"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995589", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/vertigo", "openprinttag": "fiberlogy-easy-petg-vertigo"}, "traits": ["glitter"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995534", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/white"}},
+  {"name": "Yellow", "hex": "#ffd700", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995664", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/easy_pet_g/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/easy_pet_g", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/easy_pet_g", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-petg-transparent-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-petg-transparent-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-petg-transparent-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-petg-transparent-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-petg-transparent-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-petg-transparent-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_EASYPETG_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

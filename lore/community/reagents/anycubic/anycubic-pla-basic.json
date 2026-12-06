@@ -1,0 +1,123 @@
+{
+  "id": "anycubic-pla-basic",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA Basic",
+  "family": "PLA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      55,
+      65
+    ]
+  },
+  "colors": [
+    {
+      "name": "White"
+    },
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Texture Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Texture Red"
+    },
+    {
+      "name": "Beige"
+    },
+    {
+      "name": "Mia Pink"
+    },
+    {
+      "name": "Mia White"
+    },
+    {
+      "name": "Blue"
+    },
+    {
+      "name": "Tropical Turquoise"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Spring Leaf"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Orange"
+    },
+    {
+      "name": "Clear"
+    },
+    {
+      "name": "Purple"
+    },
+    {
+      "name": "Cyan"
+    },
+    {
+      "name": "Interstellar Violet"
+    },
+    {
+      "name": "Brown"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Light Grey"
+    },
+    {
+      "name": "Blue Grey"
+    },
+    {
+      "name": "Pink"
+    },
+    {
+      "name": "Magenta"
+    },
+    {
+      "name": "Bronze"
+    },
+    {
+      "name": "Texture Silver"
+    },
+    {
+      "name": "Gold"
+    },
+    {
+      "name": "Peach Pink"
+    }
+  ],
+  "notes": "Anycubic says to dry it before printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Anycubic product page",
+      "url": "https://store.anycubic.com/collections/filaments",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

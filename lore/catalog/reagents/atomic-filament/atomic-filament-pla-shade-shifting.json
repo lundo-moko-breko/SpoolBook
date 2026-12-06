@@ -1,0 +1,21 @@
+{
+ "id": "atomic-filament-pla-shade-shifting",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PLA Shade-Shifting",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Bug Eyes", "hex": "#144f3b", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-bug-eyes-pla-shade-shifting"}},
+  {"name": "Chameleon Coastline", "hex": "#488d94", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-chameleon-coastline-pla-shade-shifting"}},
+  {"name": "Groovy Purple", "hex": "#cc00e3", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-groovy-purple-pla-shade-shifting"}},
+  {"name": "Too Good to be Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-too-good-to-be-blue-pla-shade-shifting"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-bug-eyes-pla-shade-shifting.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-bug-eyes-pla-shade-shifting.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-chameleon-coastline-pla-shade-shifting.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-chameleon-coastline-pla-shade-shifting.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-groovy-purple-pla-shade-shifting.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-groovy-purple-pla-shade-shifting.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

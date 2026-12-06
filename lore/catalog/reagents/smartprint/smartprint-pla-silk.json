@@ -1,0 +1,34 @@
+{
+ "id": "smartprint-pla-silk",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920020", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/black", "openprinttag": "smart-print-silk-pla-black"}, "traits": ["silk"]},
+  {"name": "Brass", "hex": "#b5a642", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923311", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/brass", "openprinttag": "smart-print-silk-pla-brass"}, "traits": ["silk"]},
+  {"name": "Copper", "hex": "#b87333", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920068", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/copper", "openprinttag": "smart-print-silk-pla-copper"}, "traits": ["silk"]},
+  {"name": "Glamour", "hex": "#e8d8a8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923557", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/glamour", "openprinttag": "smart-print-silk-pla-glamour"}, "traits": ["silk"]},
+  {"name": "Gold", "hex": "#d4af37", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920051", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/gold", "openprinttag": "smart-print-silk-pla-gold"}, "traits": ["silk"]},
+  {"name": "Green", "hex": "#90ee90", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920082", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/green", "openprinttag": "smart-print-silk-pla-green"}, "traits": ["silk"]},
+  {"name": "Purple", "hex": "#800080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920075", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/purple", "openprinttag": "smart-print-silk-pla-purple"}, "traits": ["silk"]},
+  {"name": "Rainbow", "hex": "#be38f3", "hex_source": "community", "hexes": ["#be38f3", "#ff6251"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920594", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920235", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/rainbow", "openprinttag": "smart-print-silk-pla-rainbow"}, "pattern": "gradient"},
+  {"name": "Silver", "hex": "#919191", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920044", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/silver", "openprinttag": "smart-print-silk-pla-silver"}, "traits": ["silk"]},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920105", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/transparent", "openprinttag": "smart-print-silk-pla-transparent"}, "traits": ["silk", "translucent"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920037", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/white", "openprinttag": "smart-print-silk-pla-white"}, "traits": ["silk"]},
+  {"name": "Yellow", "hex": "#ffef00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920099", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_silk/yellow", "openprinttag": "smart-print-silk-pla-yellow"}, "traits": ["silk"]},
+  {"name": "Rainbow Light Color", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920242", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-rainbow-light-color"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

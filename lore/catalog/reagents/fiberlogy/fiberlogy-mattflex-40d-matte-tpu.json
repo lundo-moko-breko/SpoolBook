@@ -1,0 +1,23 @@
+{
+ "id": "fiberlogy-mattflex-40d-matte-tpu",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Mattflex 40D Matte TPU",
+ "family": "TPU",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d_matte_tpu/black"}},
+  {"name": "Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d_matte_tpu/blue"}},
+  {"name": "Graphite", "hex": "#959fa1", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d_matte_tpu/graphite"}},
+  {"name": "Red", "hex": "#f00c00", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d_matte_tpu/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d_matte_tpu/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/mattflex_40d_matte_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/mattflex_40d_matte_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

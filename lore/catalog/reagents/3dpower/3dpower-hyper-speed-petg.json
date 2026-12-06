@@ -1,0 +1,43 @@
+{
+ "id": "3dpower-hyper-speed-petg",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Hyper Speed PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.28,
+ "colors": [
+  {"name": "Arctic Blue", "hex": "#39b9db", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/arctic_blue"}},
+  {"name": "Beige", "hex": "#fbe0b1", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/beige"}},
+  {"name": "Dark Blue", "hex": "#1e2c73", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/dark_blue"}},
+  {"name": "Flame Red", "hex": "#bf2b2b", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/flame_red"}},
+  {"name": "Fresh Green", "hex": "#00cc00", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/fresh_green"}},
+  {"name": "Grey", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/grey"}},
+  {"name": "Ink Black", "hex": "#24292a", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/ink_black"}},
+  {"name": "Papaya Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/papaya_orange"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/pure_white"}},
+  {"name": "Silver", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/silver"}},
+  {"name": "Sunny Yellow", "hex": "#f2b70a", "hex_source": "community", "catalog": {"ofd": "3dpower/PETG/hyper_speed_petg/sunny_yellow"}},
+  {"name": "PET-G Arctic Blue", "hex": "#39b9db", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-arctic-blue"}},
+  {"name": "PET-G Beige", "hex": "#fbe0b1", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-beige"}},
+  {"name": "PET-G Dark Blue", "hex": "#1e2c73", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-dark-blue"}},
+  {"name": "PET-G Flame Red", "hex": "#bf2b2b", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-flame-red"}},
+  {"name": "PET-G Fresh Green", "hex": "#00cc00", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-fresh-green"}},
+  {"name": "PET-G Grey", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-grey"}},
+  {"name": "PET-G Ink Black", "hex": "#24292a", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-ink-black"}},
+  {"name": "PET-G Papaya Orange", "hex": "#f07821", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-papaya-orange"}},
+  {"name": "PET-G Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-pure-white"}},
+  {"name": "PET-G Silver", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-silver"}},
+  {"name": "PET-G Sunny Yellow", "hex": "#f2b70a", "hex_source": "community", "catalog": {"openprinttag": "3dpower-hyper-speed-pet-g-sunny-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PETG/hyper_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PETG/hyper_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pet-g-arctic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pet-g-arctic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pet-g-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pet-g-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-hyper-speed-pet-g-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-hyper-speed-pet-g-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

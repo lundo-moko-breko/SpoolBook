@@ -1,0 +1,21 @@
+{
+ "id": "printedsolid-elixir-jessie-premium-silk-tpu",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Elixir Jessie Premium Silk TPU",
+ "family": "TPU",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Bronze", "hex": "#6b5f37", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/TPU/elixir_jessie_premium_silk_tpu/bronze"}},
+  {"name": "Nightshade", "hex": "#1f2761", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/TPU/elixir_jessie_premium_silk_tpu/nightshade"}},
+  {"name": "Royal Ruby", "hex": "#c00000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/TPU/elixir_jessie_premium_silk_tpu/royal_ruby"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/TPU/elixir_jessie_premium_silk_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/TPU/elixir_jessie_premium_silk_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

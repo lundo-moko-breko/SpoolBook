@@ -1,0 +1,26 @@
+{
+ "id": "siraya-tech-flex-tpu",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Flex TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 35, "range": [20, 50]},
+ "density": 1.16,
+ "drying": {"temp": 65, "hours": 6.0},
+ "colors": [
+  {"name": "95A Black", "hex": "#020203", "hex_source": "community", "catalog": {"openprinttag": "siraya-tech-flex-tpu-95a-black"}},
+  {"name": "Air 65A-82A Black", "hex": "#020203", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-black"}},
+  {"name": "Air 65A-82A Blush", "hex": "#f1bdc8", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-blush"}},
+  {"name": "Air 65A-82A Green", "hex": "#8ef97c", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-green"}},
+  {"name": "Air 65A-82A Icy Blue", "hex": "#6adcf7", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-icy-blue"}},
+  {"name": "Air 65A-82A White", "hex": "#ebece9", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

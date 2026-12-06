@@ -1,0 +1,15 @@
+{
+ "id": "esun-pla",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Wood", "hex": "#ebcfa7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_wood_1000_175_c"}},
+  {"name": "Marble", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572243965", "source": "openprinttag"}], "catalog": {"openprinttag": "esun-pla-marble"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-marble.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-marble.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "prusa-polymers-petg-v0",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PETG V0",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "drying": {"temp": 55, "hours": 6.0},
+ "colors": [
+  {"name": "Jet Black", "hex": "#24292a", "hex_source": "community", "catalog": {"ofd": "prusament/PETG/petg_v0/jet_black", "openprinttag": "prusament-petg-v0-jet-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675759", "source": "openprinttag"}]},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "prusament/PETG/petg_v0/natural", "openprinttag": "prusament-petg-v0-natural"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675742", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PETG/petg_v0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PETG/petg_v0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-v0-jet-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-v0-jet-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-v0-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-v0-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://prusament.com/wp-content/uploads/2023/07/PETG_V0_ENG.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

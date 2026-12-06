@@ -1,0 +1,27 @@
+{
+ "id": "smartprint-pla-cf",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.26,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922192", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922512", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_cf/black", "openprinttag": "smart-print-pla-carbon-fiber-black"}},
+  {"name": "Blue", "hex": "#0042aa", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922208", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922529", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_cf/blue", "openprinttag": "smart-print-pla-carbon-fiber-blue"}},
+  {"name": "Gray", "hex": "#606060", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923199", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923571", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_cf/gray", "openprinttag": "smart-print-pla-carbon-fiber-gray"}},
+  {"name": "Red", "hex": "#b51a00", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922215", "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922536", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_cf/red", "openprinttag": "smart-print-pla-carbon-fiber-red"}},
+  {"name": "Green", "hex": "#243126", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923564", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"openprinttag": "smart-print-pla-carbon-fiber-green", "ofd": "professional_lab/PLA/pla_cf/green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-carbon-fiber-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-carbon-fiber-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-carbon-fiber-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-carbon-fiber-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

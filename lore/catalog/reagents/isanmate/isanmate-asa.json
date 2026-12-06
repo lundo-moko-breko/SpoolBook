@@ -1,0 +1,32 @@
+{
+ "id": "isanmate-asa",
+ "schema": 1,
+ "brand": "iSANMATE",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.054,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Army Green", "hex": "#6e8451", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/army_green", "openprinttag": "isanmate-asa-army-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/black", "openprinttag": "isanmate-asa-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/blue", "openprinttag": "isanmate-asa-blue"}},
+  {"name": "Bluish-Grey", "hex": "#7d8eaa", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/bluish_grey", "openprinttag": "isanmate-asa-bluish-grey"}},
+  {"name": "Brown", "hex": "#a45b27", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/brown", "openprinttag": "isanmate-asa-brown"}},
+  {"name": "Green", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/green", "openprinttag": "isanmate-asa-green"}},
+  {"name": "Marble", "hex": "#edf0f2", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "isanmate/ASA/asa/marble", "openprinttag": "isanmate-asa-marble"}},
+  {"name": "Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/orange", "openprinttag": "isanmate-asa-orange"}},
+  {"name": "Purple", "hex": "#8846ae", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/purple", "openprinttag": "isanmate-asa-purple"}},
+  {"name": "Red", "hex": "#de1619", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/red", "openprinttag": "isanmate-asa-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "isanmate/ASA/asa/white", "openprinttag": "isanmate-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanmate/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanmate/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/isanmate/isanmate-asa-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/isanmate/isanmate-asa-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/isanmate/isanmate-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/isanmate/isanmate-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/isanmate/isanmate-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/isanmate/isanmate-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

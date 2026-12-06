@@ -1,0 +1,47 @@
+{
+  "id": "snapmaker-j1-pva",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "J1 PVA",
+  "family": "PVA",
+  "material": "PVA",
+  "diameter": 1.75,
+  "density": 1.37,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 225,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 35,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker J1 PVA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF6TuVAg",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

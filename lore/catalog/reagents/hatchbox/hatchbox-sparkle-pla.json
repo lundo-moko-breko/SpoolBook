@@ -1,0 +1,24 @@
+{
+ "id": "hatchbox-sparkle-pla",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "Sparkle PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Red", "hex": "#79111e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparklered_1000_175_p"}},
+  {"name": "Yellow", "hex": "#ecd018", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparkleyellow_1000_175_p"}},
+  {"name": "Green", "hex": "#3b5646", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparklegreen_1000_175_p"}},
+  {"name": "Black", "hex": "#3f3839", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparkleblack_1000_175_p"}},
+  {"name": "Blue", "hex": "#257778", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparkleblue_1000_175_p"}},
+  {"name": "Gray", "hex": "#383c40", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "hatchbox_pla_sparklegray_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "hatchbox.json · Sparkle {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/hatchbox.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

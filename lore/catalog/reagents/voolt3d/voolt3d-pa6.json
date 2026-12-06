@@ -1,0 +1,21 @@
+{
+ "id": "voolt3d-pa6",
+ "schema": 1,
+ "brand": "Voolt3D",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 110, "range": [105, 120]},
+ "density": 1.175,
+ "drying": {"temp": 60, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PA6-FC", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "voolt3d-pa6-fc"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pa6-fc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pa6-fc.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

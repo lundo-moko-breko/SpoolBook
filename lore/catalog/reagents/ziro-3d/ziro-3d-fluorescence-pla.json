@@ -1,0 +1,28 @@
+{
+ "id": "ziro-3d-fluorescence-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Fluorescence PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Fluo Blue", "hex": "#2190e8", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_blue", "spoolmandb": "ziro3d_pla_fluorescencefluoblue_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-blue"}},
+  {"name": "Fluo Green", "hex": "#00e600", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_green", "spoolmandb": "ziro3d_pla_fluorescencefluogreen_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-green"}},
+  {"name": "Fluo Orange", "hex": "#ff6302", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_orange", "spoolmandb": "ziro3d_pla_fluorescencefluoorange_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-orange"}},
+  {"name": "Fluo Pink", "hex": "#ff85af", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_pink", "spoolmandb": "ziro3d_pla_fluorescencefluopink_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-pink"}},
+  {"name": "Fluo Purple", "hex": "#c404cb", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_purple", "spoolmandb": "ziro3d_pla_fluorescencefluopurple_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-purple"}},
+  {"name": "Fluo Red", "hex": "#f62c2a", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_red", "spoolmandb": "ziro3d_pla_fluorescencefluored_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-red"}},
+  {"name": "Fluo Yellow", "hex": "#f8ff02", "hex_source": "community", "catalog": {"ofd": "ziro_3d/PLA/fluorescence_pla/fluo_yellow", "spoolmandb": "ziro3d_pla_fluorescencefluoyellow_1000_175_n", "openprinttag": "ziro-3d-fluorescence-pla-fluo-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ziro_3d/PLA/fluorescence_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ziro_3d/PLA/fluorescence_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ziro3d.json · Fluorescence {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ziro3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fluorescence-pla-fluo-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

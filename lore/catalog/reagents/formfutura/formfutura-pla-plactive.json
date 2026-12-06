@@ -1,0 +1,20 @@
+{
+ "id": "formfutura-pla-plactive",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PLA PLActive",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Apple Green", "hex": "#739549", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "formfutura-plactive-apple-green"}},
+  {"name": "Red", "hex": "#98282f", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "formfutura-plactive-red"}},
+  {"name": "Sky Blue", "hex": "#0378d0", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "formfutura-plactive-sky-blue"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-plactive-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-plactive-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-plactive-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-plactive-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-plactive-sky-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-plactive-sky-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

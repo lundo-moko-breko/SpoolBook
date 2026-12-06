@@ -1,0 +1,22 @@
+{
+ "id": "gst3d-pla-plus-military",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "PLA+ Military",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Army green", "hex": "#066346", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_military/army_green"}},
+  {"name": "Khaki", "hex": "#cd9a14", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_military/khaki"}},
+  {"name": "Light Brown", "hex": "#9c7d52", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_military/light_brown"}},
+  {"name": "Ocre", "hex": "#b78031", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_military/ocre"}},
+  {"name": "Olive green", "hex": "#05aa3d", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_military/olive_green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_military", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_military", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,36 @@
+{
+ "id": "siddament-silk-pla-v2",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Silk PLA V2",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ash Grey", "hex": "#454343", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/ash_grey"}},
+  {"name": "Black", "hex": "#000203", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/black"}},
+  {"name": "Blue", "hex": "#0151ba", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/blue"}},
+  {"name": "Chrome", "hex": "#384657", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/chrome"}},
+  {"name": "Gold", "hex": "#b56600", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/gold"}},
+  {"name": "Green", "hex": "#008c63", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/green"}},
+  {"name": "Light Blue", "hex": "#00a0b7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/light_blue"}},
+  {"name": "Lime", "hex": "#91c500", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/lime"}},
+  {"name": "Magenta", "hex": "#990050", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/magenta"}},
+  {"name": "Orange", "hex": "#f14700", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/orange"}},
+  {"name": "Pink", "hex": "#dc857a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/pink"}},
+  {"name": "Purple", "hex": "#150074", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/purple"}},
+  {"name": "Red", "hex": "#cb0100", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/red"}},
+  {"name": "Rose Gold", "hex": "#a56f6b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/rose_gold"}},
+  {"name": "Silver", "hex": "#818c9f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/silver"}},
+  {"name": "Teal", "hex": "#009fa8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/teal"}},
+  {"name": "White", "hex": "#dbd1c7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/white"}},
+  {"name": "Yellow", "hex": "#e9c200", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/silk_pla_v2/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/silk_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/silk_pla_v2", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

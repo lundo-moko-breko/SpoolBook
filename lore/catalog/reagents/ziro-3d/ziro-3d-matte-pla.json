@@ -1,0 +1,35 @@
+{
+ "id": "ziro-3d-matte-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-black"}},
+  {"name": "Blue", "hex": "#4921c1", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-blue"}},
+  {"name": "Chocolate", "hex": "#774b3f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-chocolate"}},
+  {"name": "Cyan", "hex": "#00fede", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-cyan"}},
+  {"name": "Gray", "hex": "#abacb0", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-gray"}},
+  {"name": "Military Green", "hex": "#698d47", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-military-green"}},
+  {"name": "Orange", "hex": "#fe5b00", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-orange"}},
+  {"name": "Pastel Blue", "hex": "#9cc7e6", "hex_source": "community", "catalog": {"openprinttag": "ziro-3d-matte-pla-pastel-blue"}},
+  {"name": "Pastel Green", "hex": "#8aff7b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-pastel-green"}},
+  {"name": "Pastel Pink", "hex": "#fec9df", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-pastel-pink"}},
+  {"name": "Pastel Purple", "hex": "#d1b2e4", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-pastel-purple"}},
+  {"name": "Pastel Skin", "hex": "#ece4a8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-pastel-skin"}},
+  {"name": "Purple", "hex": "#8516ac", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-purple"}},
+  {"name": "Rose", "hex": "#ff007f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-rose"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-white"}},
+  {"name": "Wood", "hex": "#caac78", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-wood"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "ziro-3d-matte-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-matte-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-matte-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-matte-pla-chocolate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-matte-pla-chocolate.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "primacreator-easyprint-pvb",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "EasyPrint PVB",
+ "family": "PVB",
+ "diameter": 1.75,
+ "density": 1.11,
+ "colors": [
+  {"name": "Natural", "hex": "#f8f3e8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002117959", "source": "ofd"}], "catalog": {"ofd": "easyprint/PVB/pvb/natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PVB family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "easyprint/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/easyprint/PVB/pvb", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

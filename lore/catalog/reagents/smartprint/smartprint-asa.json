@@ -1,0 +1,30 @@
+{
+ "id": "smartprint-asa",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.24,
+ "chamber_temp": 60,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922543", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/black", "openprinttag": "smart-print-asa-black"}},
+  {"name": "Blue", "hex": "#0372e9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922581", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/blue", "openprinttag": "smart-print-asa-blue"}},
+  {"name": "glass fiber black", "hex": "#050b11", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922611", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/glass_fiber_black", "openprinttag": "smart-print-asa-glass-fiber-black"}},
+  {"name": "Gray", "hex": "#9fa9b6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922574", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/gray", "openprinttag": "smart-print-asa-gray"}},
+  {"name": "Green", "hex": "#0eff26", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922598", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/green", "openprinttag": "smart-print-asa-green"}},
+  {"name": "Red", "hex": "#ff1942", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922604", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/red", "openprinttag": "smart-print-asa-red"}},
+  {"name": "Silver", "hex": "#e5ecf1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922567", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/silver", "openprinttag": "smart-print-asa-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707922550", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/ASA/asa/white", "openprinttag": "smart-print-asa-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-asa-glass-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-asa-glass-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

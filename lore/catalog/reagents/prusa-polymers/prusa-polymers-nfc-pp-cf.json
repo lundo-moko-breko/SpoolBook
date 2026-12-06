@@ -1,0 +1,21 @@
+{
+ "id": "prusa-polymers-nfc-pp-cf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "(NFC) PP-CF",
+ "family": "PP",
+ "material": "PP-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 0.91,
+ "nozzle_temp": {"min": 260, "max": 280, "recommended": 270},
+ "bed_temp": {"default": 85, "range": [75, 95]},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#292929", "hex_source": "community", "packages": [{"weight_g": 650, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pp-cf_black(nfc)_650_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

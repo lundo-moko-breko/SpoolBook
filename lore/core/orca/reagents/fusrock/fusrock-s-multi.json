@@ -1,0 +1,51 @@
+{
+  "id": "fusrock-s-multi",
+  "schema": 1,
+  "brand": "FusRock",
+  "name": "S-Multi",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 265,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 85,
+    "smooth_pei": 75,
+    "cool_plate": 85,
+    "engineering": 85,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.97,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 30
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "FusRock S-Multi",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0AquDh",
+      "tuned_for": [
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider 2s",
+        "Flashforge Guider 3 Ultra"
+      ]
+    }
+  ]
+}

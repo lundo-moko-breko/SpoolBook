@@ -1,0 +1,26 @@
+{
+ "id": "printedsolid-ps-imports-pla-bicolor-matte",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "PS Imports PLA Bicolor Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Magic-Blue-Pink", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0e21ae", "#c80181"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-blue-pink"}},
+  {"name": "Magic-Blue-RoseRed", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0e21ae", "#c80181"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-blue-rosered"}},
+  {"name": "Magic-DarkBlue-Yellow", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0e21ae", "#fbe200"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-darkblue-yellow"}},
+  {"name": "Magic-DarkPurple-Green", "hex": "#6802bc", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#6802bc", "#3d9441"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-darkpurple-green"}},
+  {"name": "Magic-DarkPurple-Yellow", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0e21ae", "#fbe200"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-darkpurple-yellow"}},
+  {"name": "Magic-Green-Purple Red", "hex": "#c80181", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#c80181", "#3d9441"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-green-purple-red"}},
+  {"name": "Magic-Red-Blue", "hex": "#c01616", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#c01616", "#0e21ae"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627553614", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-red-blue"}},
+  {"name": "Magic-Sapphire-BlackishGreen", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#0e21ae", "#144f3b"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-matte-magic-sapphire-blackishgreen"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-blue-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-blue-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-blue-rosered.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-blue-rosered.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-darkblue-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-matte-magic-darkblue-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

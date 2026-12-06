@@ -1,0 +1,47 @@
+{
+  "id": "artillery-pa",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PA",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100
+  },
+  "chamber_temp": 50,
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 60,
+    "max": 90,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PA @Artillery M1 Pro 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFMSvS8z",
+      "tuned_for": [
+        "Artillery M1 Pro"
+      ]
+    }
+  ]
+}

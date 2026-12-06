@@ -1,0 +1,20 @@
+{
+ "id": "bavaria-filaments-pet-g-glow-in-the-dark",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PET-G Glow in the Dark",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 235, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Blau", "hex": "#bfe3ec", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_glow_in_the_dark/blau"}},
+  {"name": "Grün", "hex": "#d4e6a5", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "bavaria_filaments/PETG/pet_g_glow_in_the_dark/gruen"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PETG/pet_g_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PETG/pet_g_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

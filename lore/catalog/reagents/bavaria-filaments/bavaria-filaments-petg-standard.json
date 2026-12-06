@@ -1,0 +1,39 @@
+{
+ "id": "bavaria-filaments-petg-standard",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PETG Standard",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "fan": {"min": 30, "max": 100},
+ "colors": [
+  {"name": "Anthrazitgrau", "hex": "#293133", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/anthrazitgrau"}},
+  {"name": "Beige", "hex": "#cfac82", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/beige"}},
+  {"name": "Braun", "hex": "#735747", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/braun"}},
+  {"name": "Dunkelblau", "hex": "#3f4367", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/dunkelblau"}},
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/gelb"}},
+  {"name": "Gelbgrün", "hex": "#699e4b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/gelbgruen"}},
+  {"name": "Gold", "hex": "#c39557", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/gold"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/gruen"}},
+  {"name": "Hellblau", "hex": "#0077bb", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/hellblau"}},
+  {"name": "Hellgrau", "hex": "#c8cbc8", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/hellgrau"}},
+  {"name": "Messing", "hex": "#b2966e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/messing"}},
+  {"name": "Oliv", "hex": "#51533e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/oliv"}},
+  {"name": "Orange", "hex": "#e9651d", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/orange"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/rot"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/schwarz"}},
+  {"name": "Silber", "hex": "#98999b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/silber"}},
+  {"name": "Testgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/testgrau"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/transparent"}},
+  {"name": "Wasserblau", "hex": "#256d7b", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/wasserblau"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PETG/petg_standard/weiss"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PETG/petg_standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PETG/petg_standard", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "creality-ender-pla-plus",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Ender PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Orange", "hex": "#d5552f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6971636403135", "source": "ofd"}], "catalog": {"ofd": "creality/PLA/ender_pla/orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/ender_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/ender_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

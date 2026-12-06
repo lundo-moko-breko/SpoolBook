@@ -1,0 +1,26 @@
+{
+ "id": "overture-pla-easy-glow",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "PLA Easy Glow",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 7.0},
+ "colors": [
+  {"name": "Blue", "hex": "#5fbcdd", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "overture/PLA/easy_glow/blue", "openprinttag": "overture-easy-pla-glow-blue"}},
+  {"name": "Orange", "hex": "#ff9c66", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "overture/PLA/easy_glow/orange", "openprinttag": "overture-easy-pla-glow-orange"}},
+  {"name": "Red", "hex": "#ff7d7a", "hex_source": "community", "hexes": ["#ff7d7a", "#ffb031"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "overture/PLA/easy_glow/red", "openprinttag": "overture-easy-pla-glow-red"}},
+  {"name": "Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "overture/PLA/easy_glow/yellow", "openprinttag": "overture-easy-pla-glow-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/easy_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/easy_glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-glow-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-glow-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-glow-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-glow-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

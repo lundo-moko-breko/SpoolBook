@@ -1,0 +1,21 @@
+{
+ "id": "spectrum-pctg",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "colors": [
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 245.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "spectrum_pctg_trafficblack_1000_175_p"}},
+  {"name": "Arctic White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 245.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "spectrum_pctg_arcticwhite_1000_175_p"}},
+  {"name": "Sulfur Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 245.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "spectrum_pctg_sulfuryellow_1000_175_p"}},
+  {"name": "Transparent Green", "hex": "#00ff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 245.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "spectrum_pctg_transparentgreen_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "spectrum.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/spectrum.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

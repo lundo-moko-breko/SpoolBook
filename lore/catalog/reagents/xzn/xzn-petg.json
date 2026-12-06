@@ -1,0 +1,25 @@
+{
+ "id": "xzn-petg",
+ "schema": 1,
+ "brand": "XZN",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "xzn/PETG/petg/black", "spoolmandb": "xzn_petg_black_1000_175_n"}},
+  {"name": "Green", "hex": "#228b22", "hex_source": "community", "catalog": {"ofd": "xzn/PETG/petg/green", "spoolmandb": "xzn_petg_green_1000_175_n"}},
+  {"name": "Metallic Brown", "hex": "#8b6914", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "xzn/PETG/petg/metallic_brown", "spoolmandb": "xzn_petg_metallicbrown_1000_175_n"}},
+  {"name": "Orange", "hex": "#a35724", "hex_source": "community", "catalog": {"ofd": "xzn/PETG/petg/orange", "spoolmandb": "xzn_petg_orange_1000_175_n"}},
+  {"name": "Pink", "hex": "#ff69b4", "hex_source": "community", "catalog": {"ofd": "xzn/PETG/petg/pink", "spoolmandb": "xzn_petg_pink_1000_175_n"}},
+  {"name": "Silver", "hex": "#878b95", "hex_source": "community", "catalog": {"ofd": "xzn/PETG/petg/silver", "spoolmandb": "xzn_petg_silver_1000_175_n"}},
+  {"name": "Transparent", "hex": "#f5f5f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/PETG/petg/transparent", "spoolmandb": "xzn_petg_transparent_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

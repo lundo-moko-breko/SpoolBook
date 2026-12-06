@@ -1,0 +1,23 @@
+{
+ "id": "sainsmart-gt-3-high-speed-glossy-pla-plus",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "GT-3 High Speed Glossy PLA+",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Cyan", "hex": "#08abfb", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027806", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-glossy-pla-plus-cyan"}},
+  {"name": "Magenta", "hex": "#f2306e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027813", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-glossy-pla-plus-magenta"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027820", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-glossy-pla-plus-silver"}},
+  {"name": "Yellow", "hex": "#e8bd00", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550027837", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-glossy-pla-plus-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-magenta.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-glossy-pla-plus-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

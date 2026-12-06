@@ -1,0 +1,28 @@
+{
+ "id": "formfutura-volcano-pla-150c-diy",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "Volcano PLA 150C DIY",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [45, 65]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Dark Green", "hex": "#0a4e09", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069450", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-dark-green"}},
+  {"name": "Grass Green", "hex": "#006634", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069443", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-grass-green"}},
+  {"name": "Industrial Blue", "hex": "#3147a0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069641", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-industrial-blue"}},
+  {"name": "Industrial Yellow", "hex": "#f3ff52", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069429", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-industrial-yellow"}},
+  {"name": "Lime Green", "hex": "#3ab916", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069467", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-lime-green"}},
+  {"name": "Orange", "hex": "#fe6601", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069610", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-orange"}},
+  {"name": "Pure Yellow", "hex": "#fcb712", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069412", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-pure-yellow"}},
+  {"name": "Red", "hex": "#da011c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069658", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-red"}},
+  {"name": "Teal Blue", "hex": "#158ca6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069436", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-volcano-pla-150c-diy-teal-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-volcano-pla-150c-diy-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-volcano-pla-150c-diy-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-volcano-pla-150c-diy-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-volcano-pla-150c-diy-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-volcano-pla-150c-diy-industrial-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-volcano-pla-150c-diy-industrial-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

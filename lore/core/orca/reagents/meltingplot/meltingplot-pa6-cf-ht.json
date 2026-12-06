@@ -1,0 +1,54 @@
+{
+  "id": "meltingplot-pa6-cf-ht",
+  "schema": 1,
+  "brand": "Meltingplot",
+  "name": "PA6 CF HT",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 2.85,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 275,
+    "first_layer": 275
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 80,
+    "engineering": 80
+  },
+  "max_volumetric_speed": 22,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Meltingplot PA6 CF HT",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFdPevOo",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

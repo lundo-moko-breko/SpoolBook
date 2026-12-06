@@ -1,0 +1,29 @@
+{
+ "id": "polymaker-panchroma-pla-satin",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Satin",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Black", "hex": "#151515", "hex_source": "community", "td": 0.1, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715375", "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "spool_weight_g": 425, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/black", "openprinttag": "polymaker-panchroma-satin-pla-black"}},
+  {"name": "Blue", "hex": "#0064b9", "hex_source": "community", "td": 0.3, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715382", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/blue", "openprinttag": "polymaker-panchroma-satin-pla-blue"}},
+  {"name": "Green", "hex": "#60ab61", "hex_source": "community", "td": 0.5, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715399", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/green", "openprinttag": "polymaker-panchroma-satin-pla-green"}},
+  {"name": "Grey", "hex": "#939598", "hex_source": "community", "td": 0.1, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715405", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/grey", "openprinttag": "polymaker-panchroma-satin-pla-grey"}},
+  {"name": "Orange", "hex": "#ff9812", "hex_source": "community", "td": 3.3, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715412", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/orange", "openprinttag": "polymaker-panchroma-satin-pla-orange"}},
+  {"name": "Polymaker Teal", "hex": "#64c2ca", "hex_source": "community", "td": 0.2, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715429", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/polymaker_teal", "openprinttag": "polymaker-panchroma-satin-pla-teal"}},
+  {"name": "Purple", "hex": "#8b63c4", "hex_source": "community", "td": 0.9, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715436", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/purple", "openprinttag": "polymaker-panchroma-satin-pla-purple"}},
+  {"name": "Red", "hex": "#dd1116", "hex_source": "community", "td": 2.2, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715443", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/red", "openprinttag": "polymaker-panchroma-satin-pla-red"}},
+  {"name": "White", "hex": "#e6dedb", "hex_source": "community", "td": 3.8, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715450", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/white", "openprinttag": "polymaker-panchroma-satin-pla-white"}},
+  {"name": "Yellow", "hex": "#f7c603", "hex_source": "community", "td": 3.9, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715467", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/satin_pla/yellow", "openprinttag": "polymaker-panchroma-satin-pla-yellow"}},
+  {"name": "Teal", "hex": "#00b4bc", "hex_source": "community", "catalog": {"openprinttag": "polymaker-panchroma-satin-pla-polymaker-teal"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/satin_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/satin_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/satin_panchroma_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/satin_panchroma_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-satin-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-satin-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-satin-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-satin-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-satin-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-satin-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

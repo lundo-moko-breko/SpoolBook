@@ -1,0 +1,31 @@
+{
+ "id": "coex-3d-petg",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Banana Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-banana-yellow-petg"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-black-petg"}},
+  {"name": "Blueberry", "hex": "#4921c1", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-blueberry-petg"}},
+  {"name": "Cobalt Blue", "hex": "#3a00b9", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-cobalt-blue-petg"}},
+  {"name": "Forest Green", "hex": "#11784f", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-forest-green-petg"}},
+  {"name": "Gunmetal Gray", "hex": "#444a62", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-gunmetal-gray-petg"}},
+  {"name": "Matte Black", "hex": "#303635", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "coex-3d-matte-black-petg"}},
+  {"name": "Milkshake Pink", "hex": "#ffbdd1", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-milkshake-pink-petg"}},
+  {"name": "Natural", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "coex-3d-natural-petg"}},
+  {"name": "Pumpkin Orange", "hex": "#ff6600", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-pumpkin-orange-petg"}},
+  {"name": "Raspberry", "hex": "#d41754", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-raspberry-petg"}},
+  {"name": "Rust Orange", "hex": "#e03f26", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-rust-orange-petg"}},
+  {"name": "Salsa Red", "hex": "#ed1536", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-salsa-red-petg"}},
+  {"name": "Scarlet Red", "hex": "#ad0028", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-scarlet-red-petg"}},
+  {"name": "Stealth Gray", "hex": "#3f4647", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-stealth-gray-petg"}},
+  {"name": "Stone Gray", "hex": "#b2b2b2", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-stone-gray-petg"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-white-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-banana-yellow-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-banana-yellow-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-blueberry-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-blueberry-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

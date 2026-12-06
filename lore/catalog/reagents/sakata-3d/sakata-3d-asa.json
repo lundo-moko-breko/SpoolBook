@@ -1,0 +1,22 @@
+{
+ "id": "sakata-3d-asa",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 285, "recommended": 260},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ASA/asa/black", "openprinttag": "sakata-3d-asa-black"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ASA/asa/natural", "openprinttag": "sakata-3d-asa-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

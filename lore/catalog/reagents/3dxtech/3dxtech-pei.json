@@ -1,0 +1,19 @@
+{
+ "id": "3dxtech-pei",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CarbonX™ 9085 + CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "3dxtech-carbonx-pei-9085-cf-black"}},
+  {"name": "FIBREX PEI+GF30 Natural", "hex": "#fadca4", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-peigf30-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PEI family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

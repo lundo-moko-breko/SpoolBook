@@ -1,0 +1,27 @@
+{
+ "id": "qidi-pla-rapido",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PLA Rapido",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#212322", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/black", "spoolmandb": "qiditech_pla_rapidoblack_1000_175_n", "openprinttag": "qidi-pla-rapido-black"}},
+  {"name": "Blue", "hex": "#00358e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/blue", "spoolmandb": "qiditech_pla_rapidoblue_1000_175_n", "openprinttag": "qidi-pla-rapido-blue"}},
+  {"name": "Gray", "hex": "#a3a3a0", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/gray", "spoolmandb": "qiditech_pla_rapidogray_1000_175_n", "openprinttag": "qidi-pla-rapido-gray"}},
+  {"name": "Green", "hex": "#009f4d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/green", "spoolmandb": "qiditech_pla_rapidogreen_1000_175_n", "openprinttag": "qidi-pla-rapido-green"}},
+  {"name": "Orange", "hex": "#ff6a13", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/orange", "spoolmandb": "qiditech_pla_rapidoorange_1000_175_n", "openprinttag": "qidi-pla-rapido-orange"}},
+  {"name": "Pink", "hex": "#ff5869", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/pink", "spoolmandb": "qiditech_pla_rapidopink_1000_175_n", "openprinttag": "qidi-pla-rapido-pink"}},
+  {"name": "Purple", "hex": "#ad3da0", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/purple", "spoolmandb": "qiditech_pla_rapidopurple_1000_175_n", "openprinttag": "qidi-pla-rapido-purple"}},
+  {"name": "Red", "hex": "#c1101d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/red", "spoolmandb": "qiditech_pla_rapidored_1000_175_n", "openprinttag": "qidi-pla-rapido-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/white", "spoolmandb": "qiditech_pla_rapidowhite_1000_175_n", "openprinttag": "qidi-pla-rapido-white"}},
+  {"name": "Yellow", "hex": "#fce300", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PLA/rapido/yellow", "spoolmandb": "qiditech_pla_rapidoyellow_1000_175_n", "openprinttag": "qidi-pla-rapido-yellow"}},
+  {"name": "Silver", "hex": "#acabc1", "hex_source": "community", "catalog": {"openprinttag": "qidi-pla-rapido-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PLA/rapido", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PLA/rapido", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Rapido {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pla-rapido-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pla-rapido-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pla-rapido-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pla-rapido-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pla-rapido-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pla-rapido-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

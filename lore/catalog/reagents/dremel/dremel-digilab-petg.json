@@ -1,0 +1,20 @@
+{
+ "id": "dremel-digilab-petg",
+ "schema": 1,
+ "brand": "Dremel",
+ "name": "Digilab PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Translucent", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "dremel/PETG/digilab_petg/translucent"}},
+  {"name": "PETG-TRA-01 Translucent", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "dremel-digilab-petg-tra-01-translucent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PETG/digilab_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PETG/digilab_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-petg-tra-01-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-petg-tra-01-translucent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

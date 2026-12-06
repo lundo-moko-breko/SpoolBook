@@ -1,0 +1,46 @@
+{
+  "id": "inslogic-pla-cf15",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PLA-CF15",
+  "family": "PLA",
+  "material": "PLA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.2,
+  "nozzle_temp": {
+    "min": 215,
+    "max": 245,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      45,
+      65
+    ]
+  },
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    }
+  ],
+  "notes": "15% carbon fiber: hardened nozzle. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/pla-cf15-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "polymaker-panchroma-pla-metallic",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Metallic",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Blue", "hex": "#2c3449", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715245", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/metallic_pla/blue", "openprinttag": "polymaker-panchroma-metallic-pla-blue"}, "traits": ["glitter", "metal"]},
+  {"name": "Bronze", "hex": "#926043", "hex_source": "community", "traits": ["glitter", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714484", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/metallic_pla/bronze", "openprinttag": "polymaker-panchroma-metallic-pla-bronze"}},
+  {"name": "Gold", "hex": "#cd7a12", "hex_source": "community", "traits": ["glitter", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714460", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/metallic_pla/gold", "openprinttag": "polymaker-panchroma-metallic-pla-gold"}},
+  {"name": "Silver", "hex": "#505865", "hex_source": "community", "traits": ["glitter", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714477", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/metallic_pla/silver", "openprinttag": "polymaker-panchroma-metallic-pla-silver"}},
+  {"name": "Green", "hex": "#4c5e46", "hex_source": "community", "traits": ["glitter", "metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716112", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-panchroma-metallic-pla-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/metallic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/metallic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-metallic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-metallic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-metallic-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-metallic-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-metallic-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-metallic-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

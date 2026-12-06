@@ -1,0 +1,14 @@
+{
+ "id": "hobby-lobby-pla-candyblack-silver",
+ "schema": 1,
+ "brand": "Hobby Lobby",
+ "name": "PLA Candyblack/Silver",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/candyblack_silver", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/candyblack_silver", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

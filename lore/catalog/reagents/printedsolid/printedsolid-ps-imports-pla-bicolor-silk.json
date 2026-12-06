@@ -1,0 +1,38 @@
+{
+ "id": "printedsolid-ps-imports-pla-bicolor-silk",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "PS Imports PLA Bicolor Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Magic-Black-Bronze", "hex": "#99a45f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#99a45f", "#000000"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-black-bronze"}},
+  {"name": "Magic-Black-Copper", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#863938"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-black-copper"}},
+  {"name": "Magic-Blue-Green", "hex": "#41a840", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#41a840", "#0099e6"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-blue-green"}},
+  {"name": "Magic-Blue-Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e72f1d", "#0353ba"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-blue-red"}},
+  {"name": "Magic-Blue-Redwine", "hex": "#ed1536", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ed1536", "#0099e6"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-blue-redwine"}},
+  {"name": "Magic-Blue-RoseRed", "hex": "#c80181", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c80181", "#0099e6"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-blue-rosered"}},
+  {"name": "Magic-Blue-Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ebff57", "#0099e6"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-blue-yellow"}},
+  {"name": "Magic-DarkBlue-DarkGreen", "hex": "#0e21ae", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0e21ae", "#206233"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-darkblue-darkgreen"}},
+  {"name": "Magic-Gold -Copper", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffcb47", "#863938"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-gold-copper"}},
+  {"name": "Magic-Gold-Red", "hex": "#de1619", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#de1619", "#ffcb47"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-gold-red"}},
+  {"name": "Magic-Gold-RoseRed", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffcb47", "#c90d6e"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-gold-rosered"}},
+  {"name": "Magic-Gold-Silver", "hex": "#ffcb47", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ffcb47", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-gold-silver"}},
+  {"name": "Magic-Purple-Yellow", "hex": "#5c50e0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#5c50e0", "#ebff57"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-purple-yellow"}},
+  {"name": "Magic PurpleRed-DarkGreen", "hex": "#1e5a4f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1e5a4f", "#c80181"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-purplered-darkgreen"}},
+  {"name": "Magic-Purplered-Green", "hex": "#41a840", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#41a840", "#b645a9"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-purplered-green"}},
+  {"name": "Magic-Silver-Black", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-silver-black"}},
+  {"name": "Magic-Silver-Bronze", "hex": "#99a45f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#99a45f", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-silver-bronze"}},
+  {"name": "Magic-Silver-DarkBlue", "hex": "#0e21ae", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0e21ae", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-silver-darkblue"}},
+  {"name": "Magic-Silver-Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1e5a4f", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-silver-green"}},
+  {"name": "Magic-Silver-Purple", "hex": "#5c50e0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#5c50e0", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-bicolor-silk-magic-silver-purple"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-black-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-black-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-black-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-black-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-bicolor-silk-magic-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

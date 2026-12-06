@@ -1,0 +1,22 @@
+{
+ "id": "rosa3d-filaments-glow-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 250, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Blue", "hex": "#0378d0", "hex_source": "community", "hexes": ["#0378d0", "#f9f3e5"], "traits": ["glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137807", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753130976", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133182", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/PLA/glow_pla/blue", "openprinttag": "rosa3d-filaments-pla-starter-glow-in-the-dark-blue"}},
+  {"name": "Green", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#f9f3e5"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "rosa3d_filaments/PLA/glow_pla/green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-starter-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-starter-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

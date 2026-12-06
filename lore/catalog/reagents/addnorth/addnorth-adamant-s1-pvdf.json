@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-adamant-s1-pvdf",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Adamant S1 PVDF",
+ "family": "PVDF",
+ "diameter": 1.75,
+ "density": 1.3,
+ "nozzle_temp": {"recommended": 250},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "White", "hex": "#f1f1f1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pvdf_adamants1-white_1000_175_p", "openprinttag": "addnorth-adamant-s1-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Adamant S1 - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-adamant-s1-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-adamant-s1-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

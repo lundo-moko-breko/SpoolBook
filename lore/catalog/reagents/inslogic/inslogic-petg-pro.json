@@ -1,0 +1,25 @@
+{
+ "id": "inslogic-petg-pro",
+ "schema": 1,
+ "brand": "INSLOGIC",
+ "name": "PETG Pro",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/black", "spoolmandb": "inslogic_petg_problack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Blue", "hex": "#0032a0", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/blue", "spoolmandb": "inslogic_petg_problue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Grey", "hex": "#a7a8a9", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/grey", "spoolmandb": "inslogic_petg_progrey_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Red", "hex": "#cd001a", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/red", "spoolmandb": "inslogic_petg_prored_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/white", "spoolmandb": "inslogic_petg_prowhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Yellow", "hex": "#f8e600", "hex_source": "community", "catalog": {"ofd": "inslogic/PETG/petg_pro/yellow", "spoolmandb": "inslogic_petg_proyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}]},
+  {"name": "Sky Blue", "hex": "#00a3e0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inslogic_petg_proskyblue_1000_175_n"}},
+  {"name": "Mint Green", "hex": "#11bba9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inslogic_petg_promintgreen_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff6a13", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inslogic_petg_proorange_1000_175_n"}},
+  {"name": "Green", "hex": "#00b140", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inslogic_petg_progreen_1000_175_n"}},
+  {"name": "Pink", "hex": "#e4007e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inslogic_petg_propink_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PETG/petg_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PETG/petg_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inslogic.json · Pro {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inslogic.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_PETG_Pro_Filament_Technical_Data_Sheet_TDS.pdf"}
+ ]
+}

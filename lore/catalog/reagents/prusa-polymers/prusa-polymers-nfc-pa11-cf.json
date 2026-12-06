@@ -1,0 +1,22 @@
+{
+ "id": "prusa-polymers-nfc-pa11-cf",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "(NFC) PA11-CF",
+ "family": "PA",
+ "material": "PA11-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.11,
+ "nozzle_temp": {"min": 275, "max": 295, "recommended": 285},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#0d250d", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pa11-cf_black(nfc)_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

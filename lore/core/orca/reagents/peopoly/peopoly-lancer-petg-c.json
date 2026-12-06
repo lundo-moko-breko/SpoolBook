@@ -1,0 +1,46 @@
+{
+  "id": "peopoly-lancer-petg-c",
+  "schema": 1,
+  "brand": "Peopoly",
+  "name": "Lancer PETG-C",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 280,
+    "recommended": 225,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 70,
+    "cool_plate": 60
+  },
+  "max_volumetric_speed": 32,
+  "flow_ratio": 0.9,
+  "fan": {
+    "min": 5,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Peopoly",
+      "preset": "Peopoly Lancer PETG-C",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFpPJSHE",
+      "tuned_for": [
+        "Peopoly Magneto X"
+      ]
+    }
+  ]
+}

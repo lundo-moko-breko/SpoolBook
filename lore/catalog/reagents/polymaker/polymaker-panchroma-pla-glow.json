@@ -1,0 +1,32 @@
+{
+ "id": "polymaker-panchroma-pla-glow",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Glow",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Blue", "hex": "#0277c5", "hex_source": "community", "td": 22.5, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714712", "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714736", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/glow_pla/blue", "spoolmandb": "polymaker_pla_panchromaluminousblue_1000_175_n", "openprinttag": "polymaker-panchroma-glow-pla-blue"}, "hexes": ["#0078bf", "#f2efe9"], "traits": ["abrasive", "glow", "multicolor"]},
+  {"name": "Green", "hex": "#29c14c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714729", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716082", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/glow_pla/green", "spoolmandb": "polymaker_pla_panchromaluminousgreen_1000_175_n", "openprinttag": "polymaker-panchroma-glow-pla-green"}, "hexes": ["#089a45", "#efeadf"], "traits": ["abrasive", "glow", "multicolor"]},
+  {"name": "Orange", "hex": "#febe5f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936707646", "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714750", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/glow_pla/orange", "spoolmandb": "polymaker_pla_panchromaluminousorange_1000_175_n", "openprinttag": "polymaker-panchroma-luminous-pla-orange"}, "traits": ["abrasive"]},
+  {"name": "Yellow", "hex": "#eedc48", "hex_source": "community", "td": 12.4, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714774", "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/glow_pla/yellow", "spoolmandb": "polymaker_pla_panchromaluminousyellow_1000_175_n", "openprinttag": "polymaker-panchroma-luminous-pla-yellow"}, "traits": ["abrasive"]},
+  {"name": "Pink", "hex": "#fd9176", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714767", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/luminous_pla/pink", "spoolmandb": "polymaker_pla_panchromaluminouspink_1000_175_n", "openprinttag": "polymaker-panchroma-luminous-pla-pink"}, "traits": ["abrasive"]},
+  {"name": "Rainbow (nighcore magic filament)", "hex": "#9a8d7d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/luminous_pla/rainbow_nighcore_magic_filament"}},
+  {"name": "Luminous Blue", "hex": "#40b6e4", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_blue"}},
+  {"name": "Luminous Green", "hex": "#9fec41", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_green"}},
+  {"name": "Luminous Orange", "hex": "#f67405", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_orange"}},
+  {"name": "Luminous Pink", "hex": "#fc8397", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_pink"}},
+  {"name": "Luminous Rainbow", "hex": "#ff67f5", "hex_source": "community", "hexes": ["#ff67f5", "#7659b5", "#0095ff", "#bbdb4b", "#fbe200"], "traits": ["abrasive", "glow", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_rainbow"}},
+  {"name": "Luminous Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "polymaker/PLA/panchroma_glow_pla/luminous_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/luminous_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/luminous_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/panchroma_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/panchroma_glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Luminous {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-glow-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-glow-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-glow-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-glow-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-luminous-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-luminous-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

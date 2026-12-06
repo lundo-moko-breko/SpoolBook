@@ -1,0 +1,41 @@
+{
+ "id": "printonion-abs",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Beige", "hex": "#fff5b3", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-beige"}},
+  {"name": "Black", "hex": "#141414", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-black"}},
+  {"name": "Blue", "hex": "#0f57ff", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-blue"}},
+  {"name": "Coffee", "hex": "#652e1a", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-coffee"}},
+  {"name": "Cyan", "hex": "#05a6c7", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-cyan"}},
+  {"name": "Dark Blue", "hex": "#0f1768", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-dark-blue"}},
+  {"name": "Glass Fiber Black", "hex": "#141414", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-black"}},
+  {"name": "Glass Fiber Gray", "hex": "#808080", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-gray"}},
+  {"name": "Glass Fiber Orange", "hex": "#fcb712", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-orange"}},
+  {"name": "Glass Fiber Pink", "hex": "#ff9ee0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-pink"}},
+  {"name": "Glass Fiber Red", "hex": "#f71818", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-red"}},
+  {"name": "Glass Fiber Sky Blue", "hex": "#0f57ff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "printonion-abs-glass-fiber-sky-blue"}},
+  {"name": "Gray", "hex": "#787882", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-gray"}},
+  {"name": "Green", "hex": "#25d047", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-green"}},
+  {"name": "Orange", "hex": "#ffb514", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-orange"}},
+  {"name": "Pink", "hex": "#ff9ee0", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-pink"}},
+  {"name": "Purple", "hex": "#dea0ee", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-purple"}},
+  {"name": "Red", "hex": "#f71818", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-red"}},
+  {"name": "Rose", "hex": "#c72f73", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-rose"}},
+  {"name": "White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-white"}},
+  {"name": "Yellow", "hex": "#fff838", "hex_source": "community", "catalog": {"openprinttag": "printonion-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-abs-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-abs-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

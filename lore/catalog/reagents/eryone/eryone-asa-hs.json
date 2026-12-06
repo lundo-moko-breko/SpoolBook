@@ -1,0 +1,16 @@
+{
+ "id": "eryone-asa-hs",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "ASA-HS",
+ "family": "ASA",
+ "colors": [
+  {"name": "Black", "hex": "#202224", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ASA/asa_high_speed/black"}},
+  {"name": "Orange", "hex": "#fe9404", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ASA/asa_high_speed/orange"}},
+  {"name": "White", "hex": "#e0e1d7", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/ASA/asa_high_speed/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-ASA-HP-TDS.pdf?v=1747275115"}
+ ]
+}

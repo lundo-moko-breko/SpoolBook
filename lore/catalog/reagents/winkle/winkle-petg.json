@@ -1,0 +1,35 @@
+{
+ "id": "winkle-petg",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Ash Grey", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/ash_grey", "spoolmandb": "winkle_petg_ashgrey_1000_175_n", "openprinttag": "winkle-petg-ash-grey"}},
+  {"name": "Cristal Amber Orange", "hex": "#f55928", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/cristal_amber_orange", "spoolmandb": "winkle_petg_cristalamberorange_1000_175_n", "openprinttag": "winkle-petg-cristal-amber-orange"}},
+  {"name": "Cristal Aquamarine Blue", "hex": "#32cabd", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/cristal_aquamarine_blue", "spoolmandb": "winkle_petg_cristalaquamarineblue_1000_175_n", "openprinttag": "winkle-petg-cristal-aquamarine-blue"}},
+  {"name": "Cristal Dark Mauve", "hex": "#916676", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/cristal_dark_mauve", "spoolmandb": "winkle_petg_cristaldarkmauve_1000_175_n", "openprinttag": "winkle-petg-cristal-dark-mauve"}},
+  {"name": "Cristal Lime Green", "hex": "#91db01", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/cristal_lime_green", "spoolmandb": "winkle_petg_cristallimegreen_1000_175_n", "openprinttag": "winkle-petg-cristal-lime-green"}},
+  {"name": "Devil Red", "hex": "#cc2616", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/devil_red", "spoolmandb": "winkle_petg_devilred_1000_175_n", "openprinttag": "winkle-petg-devil-red"}},
+  {"name": "Glacier White", "hex": "#efefef", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/glacier_white", "spoolmandb": "winkle_petg_glacierwhite_1000_175_n", "openprinttag": "winkle-petg-glacier-white"}},
+  {"name": "Jet Black", "hex": "#3e413f", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/jet_black", "spoolmandb": "winkle_petg_jetblack_1000_175_n", "openprinttag": "winkle-petg-jet-black"}},
+  {"name": "Lemon Yellow", "hex": "#f6fb38", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/lemon_yellow", "spoolmandb": "winkle_petg_lemonyellow_1000_175_n", "openprinttag": "winkle-petg-lemon-yellow"}},
+  {"name": "Pine Green", "hex": "#3d9441", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/pine_green", "spoolmandb": "winkle_petg_pinegreen_1000_175_n", "openprinttag": "winkle-petg-pine-green"}},
+  {"name": "Prototype Transparent", "hex": "#f2ece9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/prototype_transparent", "spoolmandb": "winkle_petg_prototypetransparent_1000_175_n", "openprinttag": "winkle-petg-prototype-transparent"}},
+  {"name": "Royal Blue", "hex": "#2c3294", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/royal_blue", "spoolmandb": "winkle_petg_royalblue_1000_175_n", "openprinttag": "winkle-petg-royal-blue"}},
+  {"name": "Silver", "hex": "#aeb8c1", "hex_source": "community", "catalog": {"ofd": "winkle/PETG/petg/silver", "spoolmandb": "winkle_petg_silver_1000_175_n", "openprinttag": "winkle-petg-silver"}},
+  {"name": "Transparent", "hex": "#f2ece9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/transparent", "spoolmandb": "winkle_petg_transparent_1000_175_n", "openprinttag": "winkle-petg-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-ash-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-ash-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-amber-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-amber-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

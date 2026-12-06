@@ -1,0 +1,21 @@
+{
+ "id": "sainsmart-pva",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Natural", "hex": "#e8ebce", "hex_source": "community", "traits": ["soluble"], "catalog": {"ofd": "sainsmart/PVA/pva/natural", "openprinttag": "sainsmart-natural-pva"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "816550026205", "source": "openprinttag"}]},
+  {"name": "Natural Water Soluble", "hex": "#dfdfd3", "hex_source": "community", "traits": ["soluble"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6955170879861", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-natural-water-soluble-pva"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-natural-pva.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-natural-pva.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-natural-water-soluble-pva.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-natural-water-soluble-pva.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

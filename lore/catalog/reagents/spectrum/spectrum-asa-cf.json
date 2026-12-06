@@ -1,0 +1,38 @@
+{
+ "id": "spectrum-asa-cf",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ASA CF",
+ "family": "ASA",
+ "traits": ["cf", "matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.11,
+ "fan": {"min": 0, "max": 20},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "The Filament CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/the_filament_cf_black"}},
+  {"name": "The Filament CF Blue", "hex": "#40719a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/the_filament_cf_blue"}},
+  {"name": "The Filament CF Green", "hex": "#446b20", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/the_filament_cf_green"}},
+  {"name": "The Filament CF Grey", "hex": "#4d6383", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/the_filament_cf_grey"}},
+  {"name": "The Filament CF Red", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/the_filament_cf_red"}},
+  {"name": "X CF10™", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/ASA/cf_asa/x_cf10"}},
+  {"name": "Black", "hex": "#010006", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402896", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401875", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 206.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "the_filament/ASA/asa_cf/black", "spoolmandb": "spectrum_asa-cf_thefilamentblack_1000_175_p", "openprinttag": "spectrum-the-filament-asa-cf-black"}},
+  {"name": "Blue", "hex": "#6a9db2", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402902", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401882", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 206.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "the_filament/ASA/asa_cf/blue", "spoolmandb": "spectrum_asa-cf_thefilamentblue_1000_175_p", "openprinttag": "spectrum-the-filament-asa-cf-blue"}},
+  {"name": "Green", "hex": "#63765a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402940", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401929", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 206.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "the_filament/ASA/asa_cf/green", "spoolmandb": "spectrum_asa-cf_thefilamentgreen_1000_175_p", "openprinttag": "spectrum-the-filament-asa-cf-green"}},
+  {"name": "Grey", "hex": "#636268", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402933", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401912", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 206.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "the_filament/ASA/asa_cf/grey", "spoolmandb": "spectrum_asa-cf_thefilamentgrey_1000_175_p", "openprinttag": "spectrum-the-filament-asa-cf-grey"}},
+  {"name": "Red", "hex": "#934948", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402919", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401899", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 206.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "the_filament/ASA/asa_cf/red", "spoolmandb": "spectrum_asa-cf_thefilamentred_1000_175_p", "openprinttag": "spectrum-the-filament-asa-cf-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/ASA/asa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/ASA/asa_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "spectrum.json · The Filament {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/spectrum.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-asa-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-asa-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-asa-cf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-asa-cf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-asa-cf-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-asa-cf-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_tds_the_filament_asa_cf.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

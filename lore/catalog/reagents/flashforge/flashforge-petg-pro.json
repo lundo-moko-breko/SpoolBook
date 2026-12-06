@@ -1,0 +1,22 @@
+{
+ "id": "flashforge-petg-pro",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "PETG Pro",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-black"}},
+  {"name": "Burnt Titanium", "hex": "#663d7e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#663d7e", "#003287"], "catalog": {"openprinttag": "flashforge-petg-pro-burnt-titanium"}},
+  {"name": "Green", "hex": "#7ab352", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-green"}},
+  {"name": "Grey", "hex": "#82959b", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-grey"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-natural"}},
+  {"name": "Purple", "hex": "#663d7e", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-purple"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-red"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"openprinttag": "flashforge-petg-pro-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-petg-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-petg-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-petg-pro-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-petg-pro-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-petg-pro-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-petg-pro-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "inslogic-glow-in-the-dark-pla",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "Glow in the Dark PLA",
+  "family": "PLA",
+  "traits": [
+    "glow"
+  ],
+  "diameter": 1.75,
+  "colors": [
+    {
+      "name": "White (glows green)"
+    },
+    {
+      "name": "Green"
+    }
+  ],
+  "notes": "No print settings published; uses PLA family defaults until proved. Charges in sunlight or UV light. Glow particles are mildly abrasive over time.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/glow-in-the-dark-pla-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

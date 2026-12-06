@@ -1,0 +1,21 @@
+{
+ "id": "3do-asa",
+ "schema": 1,
+ "brand": "3DO",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.05,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#0a0a0a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203012010", "source": "ofd"}], "catalog": {"ofd": "3do/ASA/asa/black", "spoolmandb": "3do_asa_black_1000_175_n"}},
+  {"name": "Red", "hex": "#a02128", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203012012", "source": "ofd"}], "catalog": {"ofd": "3do/ASA/asa/red", "spoolmandb": "3do_asa_red_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "571203012011", "source": "ofd"}], "catalog": {"ofd": "3do/ASA/asa/white", "spoolmandb": "3do_asa_white_1000_175_n"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3do/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3do/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3do.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3do.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

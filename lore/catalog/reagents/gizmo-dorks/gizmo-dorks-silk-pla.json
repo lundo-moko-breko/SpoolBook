@@ -1,0 +1,26 @@
+{
+ "id": "gizmo-dorks-silk-pla",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Metal Filled Copper", "hex": "#af784d", "hex_source": "community", "traits": ["abrasive", "metal", "silk"], "catalog": {"ofd": "gizmo_dorks/PLA/silk_pla/metal_filled_copper"}},
+  {"name": "Ocean Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gizmo_dorks/PLA/silk_pla/ocean_blue", "openprinttag": "gizmo-dorks-silk-pla-ocean-blue"}},
+  {"name": "Red Pink", "hex": "#f06e92", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gizmo_dorks/PLA/silk_pla/red_pink", "openprinttag": "gizmo-dorks-silk-pla-red-pink"}},
+  {"name": "Teal", "hex": "#00a594", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gizmo_dorks/PLA/silk_pla/teal", "openprinttag": "gizmo-dorks-silk-pla-teal"}},
+  {"name": "Yellow Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gizmo_dorks/PLA/silk_pla/yellow_gold", "openprinttag": "gizmo-dorks-silk-pla-yellow-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-silk-pla-ocean-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-silk-pla-ocean-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-silk-pla-red-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-silk-pla-red-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-silk-pla-teal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-silk-pla-teal.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

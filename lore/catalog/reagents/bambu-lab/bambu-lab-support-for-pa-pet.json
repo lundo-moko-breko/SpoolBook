@@ -1,0 +1,16 @@
+{
+ "id": "bambu-lab-support-for-pa-pet",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "Support For PA/PET",
+ "family": "PA",
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "Green", "hex": "#c1df16", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6975337032236", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PVA/for_pa_pet/green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PVA/for_pa_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PVA/for_pa_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopifycdn.net/s/files/1/0584/7236/6216/files/Bambu_Support_for_PA_and_PET_Technical_Data_Sheet.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_Support_for_PA_PET_MSDS.pdf"}
+ ]
+}

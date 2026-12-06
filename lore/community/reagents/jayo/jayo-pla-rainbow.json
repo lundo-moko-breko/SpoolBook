@@ -1,0 +1,27 @@
+{
+  "id": "jayo-pla-rainbow",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PLA Rainbow",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "multicolor"
+  ],
+  "variant_of": "jayo-pla",
+  "notes": "Gradient that changes every 8 m. No print settings on the page, so it follows JAYO PLA. 14 rainbow mixes (Rainbow 01, 02...).",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/eu-only-jayo-pla-rainbow-1-1kg-3d-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

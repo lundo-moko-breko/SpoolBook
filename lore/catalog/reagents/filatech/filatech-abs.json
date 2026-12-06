@@ -1,0 +1,43 @@
+{
+ "id": "filatech-abs",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/black", "openprinttag": "filatech-abs-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142549", "source": "openprinttag"}, {"weight_g": 6000, "diameter": 2.85, "gtin": "3663654162547", "source": "openprinttag"}]},
+  {"name": "Dark Blue (Luminous)", "hex": "#0066d9", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/dark_blue_luminous"}},
+  {"name": "Dark Green (Luminous)", "hex": "#06b100", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/dark_green_luminous"}},
+  {"name": "Dark Orange (Luminous)", "hex": "#ff8e24", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/dark_orange_luminous"}},
+  {"name": "Dark Yellow (Luminous)", "hex": "#fadb24", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/dark_yellow_luminous"}},
+  {"name": "Hyper Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_black"}},
+  {"name": "Hyper Dark Orange (Luminous)", "hex": "#ff8e24", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_dark_orange_luminous"}},
+  {"name": "Hyper Dark Yellow (Luminous)", "hex": "#fadb24", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_dark_yellow_luminous"}},
+  {"name": "Hyper Natural White", "hex": "#efefef", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_natural_white"}},
+  {"name": "Hyper Raven Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_raven_black"}},
+  {"name": "Hyper Red (Luminous)", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_red_luminous"}},
+  {"name": "Hyper White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/hyper_white"}},
+  {"name": "Natural White", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/natural_white", "openprinttag": "filatech-abs-natural-white"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142600", "source": "openprinttag"}]},
+  {"name": "Raven Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/raven_black", "openprinttag": "filatech-abs-raven-black"}},
+  {"name": "Red (Luminous)", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/red_luminous"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "catalog": {"ofd": "filatech/ABS/abs/white", "openprinttag": "filatech-abs-white"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142495", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "3663654142488", "source": "openprinttag"}]},
+  {"name": "Dark Blue (Luminous", "hex": "#0066d9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142563", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "3663654142556", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-abs-dark-blue-luminous"}},
+  {"name": "Dark Green (Luminous", "hex": "#06b100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142587", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "3663654142570", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-abs-dark-green-luminous"}},
+  {"name": "Dark Orange (Luminous", "hex": "#ff8e24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142518", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "3663654142501", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-abs-dark-orange-luminous"}},
+  {"name": "Dark Yellow (Luminous", "hex": "#fadb24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142525", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-abs-dark-yellow-luminous"}},
+  {"name": "Red (Luminous", "hex": "#e03f26", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654142617", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-abs-red-luminous"}},
+  {"name": "FilaCarbon-ABS Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654152661", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "3663654152654", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-filacarbon-abs-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filatech/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filatech/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-abs-dark-blue-luminous.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-abs-dark-blue-luminous.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-abs-dark-green-luminous.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-abs-dark-green-luminous.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

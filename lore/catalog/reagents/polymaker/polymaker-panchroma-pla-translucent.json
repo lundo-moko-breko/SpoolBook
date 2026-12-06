@@ -1,0 +1,22 @@
+{
+ "id": "polymaker-panchroma-pla-translucent",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Translucent",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Cyan", "hex": "#08abfb", "hex_source": "community", "td": 8, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936700173", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/translucent_pla/cyan", "openprinttag": "polymaker-panchroma-translucent-pla-cyan"}},
+  {"name": "Grey", "hex": "#9199a4", "hex_source": "community", "td": 11.5, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714385", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/translucent_pla/grey", "openprinttag": "polymaker-panchroma-translucent-pla-grey"}},
+  {"name": "Magenta", "hex": "#d93b90", "hex_source": "community", "td": 7.8, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936700180", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/translucent_pla/magenta", "openprinttag": "polymaker-panchroma-translucent-pla-magenta"}},
+  {"name": "Natural", "hex": "#e8e6d0", "hex_source": "community", "td": 21, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936715306", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/translucent_pla/natural", "openprinttag": "polymaker-panchroma-translucent-pla-natural"}},
+  {"name": "Yellow", "hex": "#f9ed3d", "hex_source": "community", "td": 14, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714392", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/translucent_pla/yellow", "openprinttag": "polymaker-panchroma-translucent-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/translucent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-translucent-pla-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-translucent-pla-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-translucent-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-translucent-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-translucent-pla-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-translucent-pla-magenta.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

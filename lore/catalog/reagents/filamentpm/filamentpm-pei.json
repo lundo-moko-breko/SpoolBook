@@ -1,0 +1,21 @@
+{
+ "id": "filamentpm-pei",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 350, "max": 370, "recommended": 360},
+ "bed_temp": {"default": 145, "range": [140, 150]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Jet 1010 Ultem - Natur", "hex": "#dc9c43", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PEI/pei/jet_1010_ultem_natur"}},
+  {"name": "PEIJet 1010 Ultem - Natur", "hex": "#a77f0e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 31, "diameter": 1.75, "gtin": "8594185642251", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8594185641827", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-peijet-1010-ultem-natur"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PEI/pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PEI/pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-peijet-1010-ultem-natur.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-peijet-1010-ultem-natur.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

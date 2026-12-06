@@ -1,0 +1,62 @@
+{
+  "id": "beta-petg-gf",
+  "schema": 1,
+  "brand": "BETA",
+  "name": "PETG-GF",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf",
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 9,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 5,
+    "max": 40,
+    "overhang": 100
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "BETA PETG-GF @BBL A1 0.4 nozzle",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFSiCZP3",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab H2D",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

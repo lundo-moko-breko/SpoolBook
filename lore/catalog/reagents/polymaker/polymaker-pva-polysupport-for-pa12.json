@@ -1,0 +1,22 @@
+{
+ "id": "polymaker-pva-polysupport-for-pa12",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PVA PolySupport for PA12",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 65, "range": [50, 80]},
+ "density": 1.29,
+ "fan": {"min": 0, "max": 0},
+ "drying": {"temp": 100, "hours": 8},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#ace063", "hex_source": "community", "catalog": {"ofd": "polymaker/PVA/polysupport_for_pa12/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PVA/polysupport_for_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PVA/polysupport_for_pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolySupport_for_PA12_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

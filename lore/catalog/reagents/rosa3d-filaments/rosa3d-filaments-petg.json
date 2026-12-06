@@ -1,0 +1,34 @@
+{
+ "id": "rosa3d-filaments-petg",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "PET-G HT Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135926", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_ht_black", "openprinttag": "rosa3d-filaments-pet-g-ht-black"}},
+  {"name": "PET-G HT Winter White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135919", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_ht_winter_white", "openprinttag": "rosa3d-filaments-pet-g-ht-winter-white"}},
+  {"name": "PET-G Magic Army (Green-Beige-Bronze)", "hex": "#6e8451", "hex_source": "community", "hexes": ["#6e8451", "#8c7354", "#d4b6a3"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137920", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_magic_army_green_beige_bronze", "openprinttag": "rosa3d-filaments-pet-g-magic-army-green-beige-bronze"}},
+  {"name": "PET-G Structure Black", "hex": "#3e413f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137982", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_structure_black", "openprinttag": "rosa3d-filaments-pet-g-structure-black"}},
+  {"name": "PET-G Structure Forest Green", "hex": "#556d5a", "hex_source": "community", "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_structure_forest_green"}},
+  {"name": "PET-G V0 FR Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133458", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/pet_g_v0_fr_black", "openprinttag": "rosa3d-filaments-pet-g-v0-fr-black"}},
+  {"name": "R-PET-G Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132291", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907753137937", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/r_pet_g_black", "openprinttag": "rosa3d-filaments-r-pet-g-black"}},
+  {"name": "R-PET-G Impact Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135933", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907753137609", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/r_pet_g_impact_black", "openprinttag": "rosa3d-filaments-r-pet-g-impact-black"}},
+  {"name": "R-PET-G Impact White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135940", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/petg/r_pet_g_impact_white", "openprinttag": "rosa3d-filaments-r-pet-g-impact-white"}},
+  {"name": "OneFIL3D Black", "hex": "#020303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138224", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "5907753138415", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-onefil3d-petg-black"}},
+  {"name": "ESD Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138392", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753138408", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-petg-esd-black"}},
+  {"name": "PETG-PTFE Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138309", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-petg-ptfe-black"}},
+  {"name": "PETG-PTFE White", "hex": "#f2f0eb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138316", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-petg-ptfe-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-onefil3d-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-onefil3d-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-ht-winter-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-ht-winter-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

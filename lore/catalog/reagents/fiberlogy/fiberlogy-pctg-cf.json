@@ -1,0 +1,24 @@
+{
+ "id": "fiberlogy-pctg-cf",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PCTG CF",
+ "family": "PCTG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.28,
+ "drying": {"temp": 60, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "fiberlogy/PCTG/pctg_cf/black", "openprinttag": "fiberlogy-pctg-cf-black"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996753", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PCTG/pctg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PCTG/pctg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pctg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pctg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pctgcf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pctgcf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_PCTGCF_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

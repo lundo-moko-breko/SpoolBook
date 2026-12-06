@@ -1,0 +1,80 @@
+{
+  "id": "inland-fiberon-pa612-cf",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Fiberon PA612-CF",
+  "family": "PA",
+  "diameter": 1.75,
+  "traits": [
+    "cf",
+    "heat_resistant",
+    "chemical_resistant",
+    "needs_drying"
+  ],
+  "abrasive": true,
+  "notes": "Fiberon nylon 612 with 15% carbon fiber. Dry before printing; abrasive.",
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996790913",
+          "spool_diameter_mm": 200,
+          "spool_width_mm": 76,
+          "spool_hub_mm": 52
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "964684",
+          "item": "705071",
+          "part": "MCPMPA612CF15BL",
+          "price": {
+            "now": 34.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Fiberon PA612-CF Black, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/705071",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 280,
+    "max": 300
+  },
+  "bed_temp": {
+    "range": [
+      40,
+      50
+    ]
+  },
+  "print_speed": {
+    "max": 300
+  },
+  "density": 1.03,
+  "hardness": "Rockwell R110-115",
+  "tensile_mpa": 71.6,
+  "elongation_pct": 2.6,
+  "fiber_pct": 15
+}

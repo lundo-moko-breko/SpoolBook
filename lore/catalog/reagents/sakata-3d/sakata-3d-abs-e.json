@@ -1,0 +1,32 @@
+{
+ "id": "sakata-3d-abs-e",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "ABS-E",
+ "family": "ABS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-blue"}},
+  {"name": "Caramel", "hex": "#d8ba64", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-caramel"}},
+  {"name": "Green", "hex": "#41a840", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-green"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-grey"}},
+  {"name": "Light Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-light-blue"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-natural"}},
+  {"name": "Purple", "hex": "#a67dff", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-purple"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-red"}},
+  {"name": "Silver", "hex": "#cacaca", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-silver"}},
+  {"name": "Surf Green", "hex": "#67d8bc", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-surf-green"}},
+  {"name": "TILE", "hex": "#a54830", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-tile"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-white"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "sakata-3d-abs-e-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-abs-e-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-abs-e-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-abs-e-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-abs-e-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-abs-e-caramel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-abs-e-caramel.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

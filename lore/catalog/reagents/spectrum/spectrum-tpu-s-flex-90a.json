@@ -1,0 +1,29 @@
+{
+ "id": "spectrum-tpu-s-flex-90a",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "TPU S-Flex 90A",
+ "family": "TPU",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Bahama Yellow", "hex": "#f0c914", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651983", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651914", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/bahama_yellow", "openprinttag": "spectrum-s-flex-90a-bahama-yellow"}},
+  {"name": "Bloody Red", "hex": "#b9161f", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652010", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651945", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/bloody_red", "openprinttag": "spectrum-s-flex-90a-bloody-red"}},
+  {"name": "Deep Black", "hex": "#212225", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651976", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651907", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/deep_black", "openprinttag": "spectrum-s-flex-90a-deep-black"}},
+  {"name": "Glow In The Dark", "hex": "#69e110", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652430", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175652423", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/glow_in_the_dark"}},
+  {"name": "Lime Green", "hex": "#55a729", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652027", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651952", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/lime_green", "openprinttag": "spectrum-s-flex-90a-lime-green"}},
+  {"name": "Lion Orange", "hex": "#e03811", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652003", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651938", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/lion_orange", "openprinttag": "spectrum-s-flex-90a-lion-orange"}},
+  {"name": "Pacific Blue", "hex": "#0075b7", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651990", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651921", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/pacific_blue", "openprinttag": "spectrum-s-flex-90a-pacific-blue"}},
+  {"name": "Polar White", "hex": "#e9e9e9", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651969", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5903175651891", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_90a/polar_white", "openprinttag": "spectrum-s-flex-90a-polar-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/TPU/s_flex_90a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/TPU/s_flex_90a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-90a-bahama-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-90a-bahama-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-90a-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-90a-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-90a-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-90a-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

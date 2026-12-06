@@ -1,0 +1,43 @@
+{
+ "id": "geeetech-pla",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Apple Green", "hex": "#bbdb4b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974994170763", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "geeetech/PLA/pla/apple_green", "spoolmandb": "geeetech_pla_applegreen_1000_175_p", "openprinttag": "geeetech-pla-apple-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/black", "spoolmandb": "geeetech_pla_black_1000_175_p", "openprinttag": "geeetech-pla-black"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/blue", "spoolmandb": "geeetech_pla_blue_1000_175_p", "openprinttag": "geeetech-pla-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Bone", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/bone", "openprinttag": "geeetech-pla-bone"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "geeetech/PLA/pla/clear", "openprinttag": "geeetech-clear-pla"}},
+  {"name": "Dark Green Bronze", "hex": "#4f7b57", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/dark_green_bronze"}},
+  {"name": "Default", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/default"}},
+  {"name": "Green", "hex": "#06b100", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/green", "openprinttag": "geeetech-pla-green"}},
+  {"name": "Grey", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/grey", "spoolmandb": "geeetech_pla_grey_1000_175_p", "openprinttag": "geeetech-pla-grey"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "New Grey", "hex": "#9ca7b0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 114, "source": "ofd"}], "catalog": {"ofd": "geeetech/PLA/pla/new_grey"}},
+  {"name": "New Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/new_silver", "openprinttag": "geeetech-pla-new-silver"}},
+  {"name": "Orange", "hex": "#ff9100", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/orange", "spoolmandb": "geeetech_pla_orange_1000_175_p", "openprinttag": "geeetech-pla-orange"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Purple", "hex": "#8846ae", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/purple", "openprinttag": "geeetech-pla-purple"}},
+  {"name": "Rainbow", "hex": "#fd9106", "hex_source": "community", "hexes": ["#fd9106", "#6299df", "#7ab352", "#fce575"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "geeetech/PLA/pla/rainbow", "openprinttag": "geeetech-rainbow-pla"}},
+  {"name": "Red", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/red", "spoolmandb": "geeetech_pla_red_1000_175_p", "openprinttag": "geeetech-pla-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "geeetech/PLA/pla/transparent", "openprinttag": "geeetech-pla-transparent"}},
+  {"name": "Water Blue", "hex": "#1adafb", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/water_blue", "spoolmandb": "geeetech_pla_waterblue_1000_175_p", "openprinttag": "geeetech-pla-water-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/white", "spoolmandb": "geeetech_pla_white_1000_175_p", "openprinttag": "geeetech-pla-white"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "geeetech/PLA/pla/yellow", "openprinttag": "geeetech-pla-yellow"}},
+  {"name": "New Purple", "hex": "#813f92", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_newpurple_1000_175_p"}},
+  {"name": "Brown", "hex": "#885e3e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_brown_1000_175_p"}},
+  {"name": "PLA", "hex": "#eadac2", "hex_source": "community", "catalog": {"openprinttag": "geeetech-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "geeetech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/geeetech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-clear-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-clear-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-pla-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-pla-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,25 @@
+{
+ "id": "sainsmart-abs",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sainsmart/ABS/abs/black", "openprinttag": "sainsmart-black-abs"}},
+  {"name": "Gray", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sainsmart/ABS/abs/gray", "openprinttag": "sainsmart-gray-abs"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "catalog": {"ofd": "sainsmart/ABS/abs/silver", "openprinttag": "sainsmart-silver-abs"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sainsmart/ABS/abs/white", "openprinttag": "sainsmart-white-abs"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-black-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-black-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gray-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gray-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-silver-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-silver-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

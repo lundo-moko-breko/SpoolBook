@@ -1,0 +1,21 @@
+{
+ "id": "ziro-3d-stone-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Stone PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue and White", "hex": "#eaecf5", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "ziro-3d-stone-pla-blue-and-white"}},
+  {"name": "Marble", "hex": "#e6eaef", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "ziro-3d-stone-pla-marble"}},
+  {"name": "Straw", "hex": "#cccccc", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "ziro-3d-stone-pla-straw"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stone-pla-blue-and-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stone-pla-blue-and-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stone-pla-marble.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stone-pla-marble.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-stone-pla-straw.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-stone-pla-straw.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "rosa3d-filaments-pet-g-hs-petg",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Pet G Hs PETG",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 270, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.29,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Galaxy Navy Blue", "hex": "#436176", "hex_source": "community", "traits": ["glitter", "high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137029", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PETG/pet_g_hs_high_speed_petg/galaxy_navy_blue", "openprinttag": "rosa3d-filaments-pet-g-hs-galaxy-navy-blue"}},
+  {"name": "Blue Ice Transparent", "hex": "#74e5ea", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138125", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-blue-ice-transparent"}},
+  {"name": "Bottle Green Transparent", "hex": "#00773a", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138323", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-bottle-green-transparent"}},
+  {"name": "Deep Violet Transparent", "hex": "#7a3768", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138217", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-deep-violet-transparent"}},
+  {"name": "Glow in the Dark Blue", "hex": "#fdfaef", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#fdfaef", "#23a3c7"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137821", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-glow-in-the-dark-blue"}},
+  {"name": "Orange Transparent", "hex": "#f55928", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138446", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-orange-transparent"}},
+  {"name": "Pink Transparent", "hex": "#e80078", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138200", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-pink-transparent"}},
+  {"name": "Rose Beige Skin", "hex": "#f7bfa6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138330", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pet-g-standard-hs-rose-beige-skin"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PETG/pet_g_hs_high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PETG/pet_g_hs_high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-hs-galaxy-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-hs-galaxy-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-blue-ice-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-blue-ice-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-bottle-green-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-bottle-green-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

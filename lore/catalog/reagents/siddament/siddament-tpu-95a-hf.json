@@ -1,0 +1,28 @@
+{
+ "id": "siddament-tpu-95a-hf",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "TPU 95A HF",
+ "family": "TPU",
+ "traits": ["high_speed", "95a"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "siddament-black-tpu-95a-hf"}},
+  {"name": "Blue", "hex": "#0037ff", "hex_source": "community", "catalog": {"openprinttag": "siddament-blue-tpu-95a-hf"}},
+  {"name": "Green", "hex": "#44d62c", "hex_source": "community", "catalog": {"openprinttag": "siddament-green-tpu-95a-hf"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "catalog": {"openprinttag": "siddament-grey-tpu-95a-hf"}},
+  {"name": "Pink", "hex": "#ea27c2", "hex_source": "community", "catalog": {"openprinttag": "siddament-pink-tpu-95a-hf"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "siddament-pure-white-tpu-95a-hf"}},
+  {"name": "Purple", "hex": "#9b26b6", "hex_source": "community", "catalog": {"openprinttag": "siddament-purple-tpu-95a-hf"}},
+  {"name": "Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "siddament-red-tpu-95a-hf"}},
+  {"name": "Transparent", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-transparent-tpu-95a-hf"}},
+  {"name": "Yellow", "hex": "#fff200", "hex_source": "community", "catalog": {"openprinttag": "siddament-yellow-tpu-95a-hf"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-tpu-95a-hf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-tpu-95a-hf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-blue-tpu-95a-hf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-blue-tpu-95a-hf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-green-tpu-95a-hf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-green-tpu-95a-hf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

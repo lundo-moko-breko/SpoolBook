@@ -1,0 +1,29 @@
+{
+ "id": "atomic-filament-pla-v2",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "PLA v2",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Cosmic Graphite", "hex": "#303635", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-cosmic-graphite-pla-v2"}},
+  {"name": "Extreme Impact Gun Metal Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-extreme-impact-gun-metal-gray-v2-pla"}},
+  {"name": "Gun Metal Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-gun-metal-gray-pla-v2-filament"}},
+  {"name": "Light Gray", "hex": "#afaeab", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-light-gray-v2-pla"}},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-metallic-silver-v2-pla"}},
+  {"name": "Neon Green UV Reactive", "hex": "#83e665", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-neon-green-uv-reactive-pla-v2"}},
+  {"name": "Pine Green", "hex": "#206233", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-pine-green-v2-pla"}},
+  {"name": "Silky Electric Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-electric-blue-v2-pla"}},
+  {"name": "Silky Sea Green", "hex": "#00a594", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-sea-green-v2-pla"}},
+  {"name": "Tropical Sea Iridescent Translucent", "hex": "#36dbe7", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "atomic-filament-tropical-sea-iridescent-translucent-v2-pla"}},
+  {"name": "True Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-true-gold-v2-pla"}},
+  {"name": "Ultra Impact Modified White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-ultra-impact-modified-white-v2-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-cosmic-graphite-pla-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-cosmic-graphite-pla-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-extreme-impact-gun-metal-gray-v2-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-extreme-impact-gun-metal-gray-v2-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-gun-metal-gray-pla-v2-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-gun-metal-gray-pla-v2-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

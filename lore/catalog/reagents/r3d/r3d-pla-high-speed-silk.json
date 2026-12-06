@@ -1,0 +1,28 @@
+{
+ "id": "r3d-pla-high-speed-silk",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "PLA High-Speed Silk",
+ "family": "PLA",
+ "traits": ["silk", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 235, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Blue", "hex": "#05a6c7", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-blue"}},
+  {"name": "Bronze", "hex": "#99a45f", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-bronze"}},
+  {"name": "Copper", "hex": "#aa5342", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-copper"}},
+  {"name": "Gold", "hex": "#deaf44", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-gold"}},
+  {"name": "Green", "hex": "#018e63", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-green"}},
+  {"name": "Orange", "hex": "#d67842", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-orange"}},
+  {"name": "Purple", "hex": "#491665", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-purple"}},
+  {"name": "Red", "hex": "#d90102", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-red"}},
+  {"name": "Silver", "hex": "#999aa0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "r3d-pla-high-speed-silk-silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-high-speed-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-high-speed-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-high-speed-silk-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-high-speed-silk-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-high-speed-silk-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-high-speed-silk-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

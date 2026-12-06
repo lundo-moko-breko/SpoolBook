@@ -1,0 +1,49 @@
+{
+  "id": "blocks-tpu",
+  "schema": 1,
+  "brand": "Blocks",
+  "name": "TPU",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 40,
+    "smooth_pei": 90,
+    "cool_plate": 40,
+    "engineering": 40
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Blocks",
+      "preset": "Blocks TPU @Blocks_Pro_S100",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFYnedOZ",
+      "tuned_for": [
+        "BLOCKS Pro S100",
+        "BLOCKS RD50 V2",
+        "BLOCKS RF50"
+      ]
+    }
+  ]
+}

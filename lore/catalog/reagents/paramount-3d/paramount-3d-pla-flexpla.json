@@ -1,0 +1,32 @@
+{
+ "id": "paramount-3d-pla-flexpla",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "PLA FlexPLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Autobot Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-autobot-blue"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-black"}},
+  {"name": "British Racing Green", "hex": "#1e5a4f", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-british-racing-green"}},
+  {"name": "Enzo Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-enzo-red"}},
+  {"name": "Graphite Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-graphite-gray"}},
+  {"name": "Harajuku Pink", "hex": "#fd64b3", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-harajuku-pink"}},
+  {"name": "Iron Red", "hex": "#932721", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-iron-red"}},
+  {"name": "Military Green", "hex": "#829778", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-military-green"}},
+  {"name": "Military Khaki", "hex": "#ae9d7e", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-military-khaki"}},
+  {"name": "Prototype Gray", "hex": "#d6d7d8", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-prototype-gray"}},
+  {"name": "Skin - Dark Complexion", "hex": "#c0894d", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-skin-dark-complexion"}},
+  {"name": "Skin - Fair Complexion", "hex": "#f0ddc2", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-skin-fair-complexion"}},
+  {"name": "Skin - Ivory", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-skin-ivory"}},
+  {"name": "Skin - Universal Beige", "hex": "#e9cb9b", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-skin-universal-beige"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-flexpla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-flexpla-autobot-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-flexpla-autobot-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-flexpla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-flexpla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-flexpla-british-racing-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-flexpla-british-racing-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "spectrum-petg-fr-v0",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PETG FR V0",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.26,
+ "fan": {"min": 75, "max": 100},
+ "colors": [
+  {"name": "Black", "hex": "#514b3f", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "5903175653659", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5903175653338", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_fr_v0/black", "openprinttag": "spectrum-pet-g-fr-v0-black"}},
+  {"name": "Natural", "hex": "#f1ebdd", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5903175653345", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_fr_v0/natural", "openprinttag": "spectrum-pet-g-fr-v0-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_fr_v0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_fr_v0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-fr-v0-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-fr-v0-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-fr-v0-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-fr-v0-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

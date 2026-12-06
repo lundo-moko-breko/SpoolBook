@@ -1,0 +1,48 @@
+{
+  "id": "iq-materials-material4print-abs-natur-p1",
+  "schema": 1,
+  "brand": "iQ Materials",
+  "name": "Material4Print ABS Natur P1",
+  "family": "ABS",
+  "material": "ABS Material4Print Natur",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 105,
+    "smooth_pei": 105,
+    "cool_plate": 105,
+    "engineering": 105
+  },
+  "chamber_temp": 75,
+  "max_volumetric_speed": 14,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 0,
+    "max": 0,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "iQ",
+      "preset": "Material4Print ABS Natur P1 @iQ TiQ8 0.4 Nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJWKoYG",
+      "tuned_for": [
+        "TiQ8"
+      ]
+    }
+  ]
+}

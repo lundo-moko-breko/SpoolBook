@@ -1,0 +1,19 @@
+{
+ "id": "3dxtech-glow-pla",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Economy green-yellow-glow", "hex": "#7fe200", "hex_source": "community", "hexes": ["#7fe200", "#f2efe9"], "traits": ["multicolor"], "catalog": {"ofd": "3dxtech/PLA/glow_pla/economy_green_yellow_glow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

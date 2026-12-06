@@ -1,0 +1,18 @@
+{
+ "id": "filamentpm-pvc-vinyl-303-pvc",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "PVC Vinyl 303 Pvc",
+ "family": "PVC",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "\"Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/PVC/vinyl_303_pvc/black"}},
+  {"name": "\"Natural\"", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "filamentpm/PVC/vinyl_303_pvc/natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PVC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PVC/vinyl_303_pvc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PVC/vinyl_303_pvc", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

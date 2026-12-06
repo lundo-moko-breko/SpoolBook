@@ -1,0 +1,20 @@
+{
+ "id": "sovb-3d-glow-abs",
+ "schema": 1,
+ "brand": "SOVB 3D",
+ "name": "Glow ABS",
+ "family": "ABS",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.03,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Fil Phosphorescent", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "sovb_3d/ABS/glow_abs/fil_phosphorescent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sovb_3d/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sovb_3d/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

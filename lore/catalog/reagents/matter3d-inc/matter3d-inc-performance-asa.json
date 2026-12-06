@@ -1,0 +1,23 @@
+{
+ "id": "matter3d-inc-performance-asa",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "Performance ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#232323", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-performance-asa-black"}},
+  {"name": "Blue", "hex": "#0000b3", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-performance-asa-blue"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-performance-asa-red"}},
+  {"name": "Slate Grey", "hex": "#7b7b7b", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-performance-asa-slate-grey"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "matter3d-inc-performance-asa-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

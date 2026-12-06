@@ -1,0 +1,21 @@
+{
+ "id": "protopasta-silk-petg",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Silk PETG",
+ "family": "PETG",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Joel's Highfive Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970865072", "source": "ofd"}], "catalog": {"ofd": "protopasta/PETG/silk_petg/joels_highfive_blue"}},
+  {"name": "Stardust Silver Glitter", "hex": "#eaecf5", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "protopasta/PETG/silk_petg/stardust_silver_glitter"}},
+  {"name": "Tom's Tangerine Orange Metallic Gold", "hex": "#f67405", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "protopasta/PETG/silk_petg/toms_tangerine_orange_metallic_gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

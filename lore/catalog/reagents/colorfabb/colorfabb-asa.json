@@ -1,0 +1,27 @@
+{
+ "id": "colorfabb-asa",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/ASA/asa/black", "openprinttag": "colorfabb-asa-black"}, "packages": [{"weight_g": 650, "diameter": 2.85, "gtin": "8720039151918", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720039152212", "source": "openprinttag"}, {"weight_g": 650, "diameter": 1.75, "gtin": "8720039151901", "source": "openprinttag"}]},
+  {"name": "LW- Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "colorfabb/ASA/asa/lw_black"}},
+  {"name": "LW- Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "colorfabb/ASA/asa/lw_natural"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "colorfabb/ASA/asa/natural", "openprinttag": "colorfabb-asa-natural"}, "packages": [{"weight_g": 650, "diameter": 2.85, "gtin": "8720039151895", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "8720039152205", "source": "openprinttag"}, {"weight_g": 650, "diameter": 1.75, "gtin": "8720039151888", "source": "openprinttag"}]},
+  {"name": "LW-ASA Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 650, "diameter": 1.75, "gtin": "8720039151949", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-asa-black"}},
+  {"name": "LW-ASA Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 650, "diameter": 1.75, "gtin": "8720039151925", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-asa-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

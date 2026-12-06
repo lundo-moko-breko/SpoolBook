@@ -1,0 +1,21 @@
+{
+ "id": "prusa-polymers-pla-woodfill",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PLA Woodfill",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 205, "recommended": 195},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.16,
+ "colors": [
+  {"name": "Chocolate Brown", "hex": "#866c56", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/woodfill/chocolate_brown"}},
+  {"name": "Linden Light", "hex": "#f4d3ae", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/woodfill/linden_light"}},
+  {"name": "Pastel Brown", "hex": "#826857", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/woodfill/pastel_brown"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/woodfill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/woodfill", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2024/07/286c3bc0-tds_prusament_woodfill-linden-light_en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

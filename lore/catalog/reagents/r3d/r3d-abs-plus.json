@@ -1,0 +1,35 @@
+{
+ "id": "r3d-abs-plus",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "ABS+",
+ "family": "ABS",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#161619", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-black"}},
+  {"name": "Coffee Color", "hex": "#ad4e38", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-coffee-color"}},
+  {"name": "Dark Blue", "hex": "#4f03d7", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-dark-blue"}},
+  {"name": "Fluorescent Green", "hex": "#33ff00", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-fluorescent-green"}},
+  {"name": "Grey", "hex": "#91a0b6", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-grey"}},
+  {"name": "Latte", "hex": "#d0b891", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-latte"}},
+  {"name": "Light Blue", "hex": "#3bc9ed", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-light-blue"}},
+  {"name": "Mint Green", "hex": "#31feb5", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-mint-green"}},
+  {"name": "Orange", "hex": "#ff5a00", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-orange"}},
+  {"name": "Pink", "hex": "#f600c7", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-pink"}},
+  {"name": "Purple", "hex": "#a000ca", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-purple"}},
+  {"name": "Red", "hex": "#e31a1f", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-red"}},
+  {"name": "Skin", "hex": "#ffc3a0", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-skin"}},
+  {"name": "White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-white"}},
+  {"name": "Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-coffee-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-coffee-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

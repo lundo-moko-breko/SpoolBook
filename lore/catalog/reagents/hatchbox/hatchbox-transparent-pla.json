@@ -1,0 +1,36 @@
+{
+ "id": "hatchbox-transparent-pla",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "Transparent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#373737", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/black", "spoolmandb": "hatchbox_pla_transparentblack_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/blue", "spoolmandb": "hatchbox_pla_transparentblue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Green", "hex": "#06b100", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/green", "spoolmandb": "hatchbox_pla_transparentgreen_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/orange", "spoolmandb": "hatchbox_pla_transparentorange_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/red", "spoolmandb": "hatchbox_pla_transparentred_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/white", "spoolmandb": "hatchbox_pla_transparentwhite_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PLA/transparent_pla/yellow", "spoolmandb": "hatchbox_pla_transparentyellow_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 251, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Black PLA", "hex": "#373737", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-black-pla"}},
+  {"name": "Blue PLA", "hex": "#0e21ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-blue-pla"}},
+  {"name": "Green PLA", "hex": "#06b100", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-green-pla"}},
+  {"name": "Orange PLA", "hex": "#ff7a33", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-orange-pla"}},
+  {"name": "Red PLA", "hex": "#ec0000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-red-pla"}},
+  {"name": "White PLA", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-white-pla"}},
+  {"name": "Yellow PLA", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-yellow-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/transparent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/transparent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "hatchbox.json · Transparent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/hatchbox.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,47 @@
+{
+  "id": "snapmaker-j1-pa-cf",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "J1 PA-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 260,
+    "recommended": 250,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "smooth_pei": 95
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 29,
+    "max": 55,
+    "overhang": 55
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker J1 PA-CF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFYEtXuk",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

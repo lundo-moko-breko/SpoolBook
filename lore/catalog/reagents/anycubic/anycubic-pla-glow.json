@@ -1,0 +1,15 @@
+{
+ "id": "anycubic-pla-glow",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "colors": [
+  {"name": "Yellow", "hex": "#f3e500", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 127, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "anycubic_pla_glowyellow_1000_175_p"}},
+  {"name": "Green", "hex": "#009639", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 127, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "anycubic_pla_glowgreen_1000_175_p"}},
+  {"name": "Blue", "hex": "#0762c8", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 127, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "anycubic_pla_glowblue_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "anycubic.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/anycubic.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

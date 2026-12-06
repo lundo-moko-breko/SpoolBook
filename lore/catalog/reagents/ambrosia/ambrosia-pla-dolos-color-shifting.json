@@ -1,0 +1,24 @@
+{
+ "id": "ambrosia-pla-dolos-color-shifting",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "PLA Dolos Color Shifting",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 65]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Banana Rama", "hex": "#f2c987", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/dolos/banana_rama", "spoolmandb": "ambrosia_pla_doloscolorshiftingbananarama_1000_175_c"}},
+  {"name": "Cool Grey Pearl", "hex": "#b9b3b5", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/dolos/cool_grey_pearl", "spoolmandb": "ambrosia_pla_doloscolorshiftingcoolgreypearl_1000_175_c"}},
+  {"name": "Prince of Purple", "hex": "#a368d5", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/dolos/prince_of_purple", "spoolmandb": "ambrosia_pla_doloscolorshiftingprinceofpurple_1000_175_c"}},
+  {"name": "Titanium Anno", "hex": "#2b3e63", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/dolos/titanium_anno", "spoolmandb": "ambrosia_pla_doloscolorshiftingtitaniumanno_1000_175_c"}},
+  {"name": "Violet Void", "hex": "#502747", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PLA/dolos/violet_void", "spoolmandb": "ambrosia_pla_doloscolorshiftingvioletvoid_1000_175_c"}},
+  {"name": "Rainbow Dolos", "hex": "#beffff", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#beffff", "#7a7bff"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_doloscolorshiftingrainbowdolos_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/dolos", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/dolos", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Dolos Color Shifting {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

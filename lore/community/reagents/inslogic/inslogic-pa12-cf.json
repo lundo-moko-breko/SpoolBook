@@ -1,0 +1,46 @@
+{
+  "id": "inslogic-pa12-cf",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PA12-CF",
+  "family": "PA",
+  "material": "PA12-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 270
+  },
+  "bed_temp": {
+    "default": 65,
+    "range": [
+      60,
+      70
+    ]
+  },
+  "needs_enclosure": true,
+  "abrasive": true,
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    }
+  ],
+  "notes": "20% carbon fiber. Anneal parts for best strength. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/pa12-cf-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

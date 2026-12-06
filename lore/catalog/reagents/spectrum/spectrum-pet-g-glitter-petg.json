@@ -1,0 +1,20 @@
+{
+ "id": "spectrum-pet-g-glitter-petg",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PET-G Glitter PETG",
+ "family": "PETG",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Aurora Gold", "hex": "#686751", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "spectrum/PETG/pet_g_glitter_petg/aurora_gold"}},
+  {"name": "Stardust Blue", "hex": "#436176", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "spectrum/PETG/pet_g_glitter_petg/stardust_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_glitter_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,23 @@
+{
+ "id": "formfutura-pla-reform-organic-rpla",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PLA ReForm - Organic rPLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blond Beer", "hex": "#c3a741", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067988", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-organic-rpla-blond-beer"}},
+  {"name": "Dark Ale", "hex": "#946f4a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067995", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-organic-rpla-dark-ale"}},
+  {"name": "Hemp", "hex": "#9cbf60", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067384", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-organic-rpla-hemp"}},
+  {"name": "Linen", "hex": "#dc9c43", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720629067377", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-organic-rpla-linen"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-organic-rpla-blond-beer.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-organic-rpla-blond-beer.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-organic-rpla-dark-ale.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-organic-rpla-dark-ale.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-organic-rpla-hemp.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-organic-rpla-hemp.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

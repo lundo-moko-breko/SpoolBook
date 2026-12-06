@@ -1,0 +1,54 @@
+{
+  "id": "generic-support-for-pa",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "Support for PA",
+  "family": "PA",
+  "material": "PA",
+  "traits": [
+    "support"
+  ],
+  "diameter": 1.75,
+  "density": 1.17,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 290,
+    "first_layer": 290
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 80,
+    "engineering": 105
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic Support for PA @K2 Plus-all",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDtop41",
+      "tuned_for": [
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

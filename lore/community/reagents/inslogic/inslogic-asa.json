@@ -1,0 +1,77 @@
+{
+  "id": "inslogic-asa",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "ASA",
+  "family": "ASA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": 265
+  },
+  "bed_temp": {
+    "default": 90,
+    "range": [
+      80,
+      100
+    ]
+  },
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#201f1f"
+    },
+    {
+      "name": "White",
+      "hex": "#f6f5f2"
+    },
+    {
+      "name": "Grey",
+      "hex": "#75787b"
+    },
+    {
+      "name": "Light Brown",
+      "hex": "#a47864"
+    },
+    {
+      "name": "Red",
+      "hex": "#c00d1e"
+    },
+    {
+      "name": "Yellow",
+      "hex": "#ffef00"
+    },
+    {
+      "name": "Blue",
+      "hex": "#0047bb"
+    },
+    {
+      "name": "Green",
+      "hex": "#00a94f"
+    },
+    {
+      "name": "Orange",
+      "hex": "#ff6a13"
+    },
+    {
+      "name": "Purple",
+      "hex": "#6c6ab4"
+    }
+  ],
+  "notes": "Ventilate the room and avoid drafts; use a glue stick for adhesion.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/asa-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

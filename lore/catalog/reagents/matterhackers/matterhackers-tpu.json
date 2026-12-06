@@ -1,0 +1,26 @@
+{
+ "id": "matterhackers-tpu",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.14,
+ "colors": [
+  {"name": "Black Series (Thermoplastic Polyurethane)", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/black"}},
+  {"name": "Blue Series (Thermoplastic Polyurethane)", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/blue"}},
+  {"name": "Gray Series (Thermoplastic Polyurethane)", "hex": "#b6b9bd", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/gray"}},
+  {"name": "Green Series (Thermoplastic Polyurethane)", "hex": "#62e480", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/green"}},
+  {"name": "Natural Translucent Series (Thermoplastic Polyurethane)", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "matterhackers/TPU/tpu/natural_translucent"}},
+  {"name": "Red Series (Thermoplastic Polyurethane)", "hex": "#ff2c29", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/red"}},
+  {"name": "White Series (Thermoplastic Polyurethane)", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "MatterHackers data sheet", "url": "https://www.matterhackers.com/r/XNT7Rt"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

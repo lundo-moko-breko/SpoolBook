@@ -1,0 +1,15 @@
+[package]
+name = "spoolbook-cli"
+description = "SpoolBook command line tools (Orca profile import, library checks)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "spoolbook"
+path = "src/main.rs"
+
+[dependencies]
+spoolbook-core = { path = "../spoolbook-core" }
+serde_json.workspace = true

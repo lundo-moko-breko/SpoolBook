@@ -1,0 +1,25 @@
+{
+ "id": "creality-abs",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "creality/ABS/abs/black", "openprinttag": "creality-abs-black"}},
+  {"name": "Blue", "hex": "#6299df", "hex_source": "community", "catalog": {"ofd": "creality/ABS/abs/blue", "openprinttag": "creality-abs-blue"}},
+  {"name": "Gray", "hex": "#4c5975", "hex_source": "community", "catalog": {"ofd": "creality/ABS/abs/gray", "openprinttag": "creality-abs-gray"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "creality/ABS/abs/yellow", "openprinttag": "creality-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-abs-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-abs-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "fusion-ht-abs-matte",
+ "schema": 1,
+ "brand": "Fusion",
+ "name": "HT-ABS Matte",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "drying": {"temp": 74, "hours": 12.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Carbon Rod Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850084117268", "source": "openprinttag"}], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-carbon-rod-black"}},
+  {"name": "Cold Fusion Blue", "hex": "#1ac5fc", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-cold-fusion-blue"}},
+  {"name": "Cosmic Magnetism Grey", "hex": "#b5a7aa", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-cosmic-magnetism-grey"}},
+  {"name": "Electrolytic Deuterium", "hex": "#3bc9ed", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-electrolytic-deuterium"}},
+  {"name": "Proton Pink-CB", "hex": "#ff0072", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-filament-proton-pink-cb"}},
+  {"name": "Geomagnetic Mauve", "hex": "#6600cc", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-geomagnetic-mauve"}},
+  {"name": "Ionized Cobalt Black", "hex": "#4b4f54", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-ionized-cobalt-black"}},
+  {"name": "Nano Tube Grey", "hex": "#6f727e", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-nano-tube-grey"}},
+  {"name": "Natural", "hex": "#f9f3e5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-natural"}},
+  {"name": "Plutonic Purple", "hex": "#9901fa", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-plutonic-purple"}},
+  {"name": "Radioactive Orange", "hex": "#fc4c02", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-radioactive-orange"}},
+  {"name": "Radium Green 2.0", "hex": "#00f03c", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "fusion-filaments-ht-abs-matte-radium-green-20"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-ht-abs-matte-carbon-rod-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-ht-abs-matte-carbon-rod-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-ht-abs-matte-cold-fusion-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-ht-abs-matte-cold-fusion-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-ht-abs-matte-cosmic-magnetism-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-ht-abs-matte-cosmic-magnetism-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,34 @@
+{
+ "id": "3dhojor-petg-basic",
+ "schema": 1,
+ "brand": "3DHoJor",
+ "name": "PETG Basic",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.24,
+ "chamber_temp": -2,
+ "colors": [
+  {"name": "Clear", "hex": "#faf1f8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1174, "diameter": 1.75, "spool_weight_g": 168, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PETG/petg_basic/clear"}},
+  {"name": "Translucent Blue", "hex": "#031dd5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1174, "diameter": 1.75, "spool_weight_g": 168, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PETG/petg_basic/translucent_blue"}},
+  {"name": "Translucent Green", "hex": "#76bb40", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1174, "diameter": 1.75, "spool_weight_g": 168, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PETG/petg_basic/translucent_green"}},
+  {"name": "Translucent Orange", "hex": "#ff8040", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1174, "diameter": 1.75, "spool_weight_g": 168, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PETG/petg_basic/translucent_orange"}},
+  {"name": "Natural", "hex": "#e1d9e9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicnatural_1000_175_n"}},
+  {"name": "Orange", "hex": "#fe7b05", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicorange_1000_175_n"}},
+  {"name": "Blue", "hex": "#000cbf", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicblue_1000_175_n"}},
+  {"name": "Green", "hex": "#10d060", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicgreen_1000_175_n"}},
+  {"name": "Solid White", "hex": "#fcfaff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidwhite_1000_175_n"}},
+  {"name": "Solid Black", "hex": "#171720", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidblack_1000_175_n"}},
+  {"name": "Solid Red", "hex": "#fd5959", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidred_1000_175_n"}},
+  {"name": "Solid Grey", "hex": "#707589", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidgrey_1000_175_n"}},
+  {"name": "Solid Blue", "hex": "#1a3374", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidblue_1000_175_n"}},
+  {"name": "Solid Silver", "hex": "#d6dbde", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_petg_basicsolidsilver_1000_175_n"}}
+ ],
+ "notes": "Maker lists up to 197 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

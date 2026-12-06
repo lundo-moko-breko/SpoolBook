@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-blend-nfc-pla",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Blend (NFC) PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 205, "max": 225, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [50, 60]},
+ "colors": [
+  {"name": "Lime Green", "hex": "#a7b852", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendlimegreen(nfc)_1000_175_p"}},
+  {"name": "Ms. Pink", "hex": "#e34a93", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendms.pink(nfc)_1000_175_p"}},
+  {"name": "My Silverness", "hex": "#aeb8c0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendmysilverness(nfc)_1000_175_p"}},
+  {"name": "Oh My Gold", "hex": "#ce9f2d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendohmygold(nfc)_1000_175_p"}},
+  {"name": "Pearl White", "hex": "#d0d7d6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendpearlwhite(nfc)_1000_175_p"}},
+  {"name": "Royal Blue", "hex": "#04518e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendroyalblue(nfc)_1000_175_p"}},
+  {"name": "Viva La Bronze", "hex": "#b38e3e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pla_blendvivalabronze(nfc)_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Blend {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

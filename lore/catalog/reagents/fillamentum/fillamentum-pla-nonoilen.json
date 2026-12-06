@@ -1,0 +1,24 @@
+{
+ "id": "fillamentum-pla-nonoilen",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "PLA NonOilen®",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 175, "max": 195, "recommended": 185},
+ "density": 1.2,
+ "drying": {"temp": 70, "hours": 2.0},
+ "colors": [
+  {"name": "\"Arctic Blue\"", "hex": "#00629b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836988", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen-arctic-blue"}},
+  {"name": "\"Dark Stone\"", "hex": "#3a3f47", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836971", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen-dark-stone"}},
+  {"name": "\"Ginger Shot\"", "hex": "#f0b429", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836957", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen-ginger-shot"}},
+  {"name": "\"Red Sunset\"", "hex": "#e8334a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836964", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen-red-sunset"}},
+  {"name": "\"Whispering Grass\"", "hex": "#7ca045", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836995", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen-whispering-grass"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nonoilen-arctic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nonoilen-arctic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nonoilen-dark-stone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nonoilen-dark-stone.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nonoilen-ginger-shot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nonoilen-ginger-shot.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

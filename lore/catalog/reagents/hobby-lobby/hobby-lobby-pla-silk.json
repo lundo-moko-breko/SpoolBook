@@ -1,0 +1,18 @@
+{
+ "id": "hobby-lobby-pla-silk",
+ "schema": 1,
+ "brand": "Hobby Lobby",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rainbow", "hex": "#e01b24", "hex_source": "community", "hexes": ["#e01b24", "#f9f06b", "#1c71d8", "#2ec27e", "#c061cb"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

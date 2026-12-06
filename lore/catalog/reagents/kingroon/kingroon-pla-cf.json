@@ -1,0 +1,21 @@
+{
+ "id": "kingroon-pla-cf",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.21,
+ "abrasive": true,
+ "colors": [
+  {"name": "Basic", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "kingroon/PLA/cf_pla/basic", "openprinttag": "kingroon-pla-carbon-fiber-basic"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-pla-carbon-fiber-basic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-pla-carbon-fiber-basic.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

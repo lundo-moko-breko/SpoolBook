@@ -1,0 +1,27 @@
+{
+ "id": "protopasta-petg-cf",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf", "matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 250, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#0f0f0f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "protopasta/PETG/cf_petg/black", "spoolmandb": "protopasta_petg_blackcarbonfiber_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970864853", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "640970864846", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "640970865058", "source": "ofd"}], "catalog": {"ofd": "protopasta/PETG/cf_petg/carbon_fiber"}},
+  {"name": "Recycled Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "640970862262", "source": "ofd"}], "catalog": {"ofd": "protopasta/PETG/cf_petg/recycled_carbon_fiber"}},
+  {"name": "PETG", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "protopasta-carbon-fiber-petg"}},
+  {"name": "Recycled", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "protopasta-recycled-carbon-fiber-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Carbon Fiber", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-carbon-fiber-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-carbon-fiber-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-recycled-carbon-fiber-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-recycled-carbon-fiber-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

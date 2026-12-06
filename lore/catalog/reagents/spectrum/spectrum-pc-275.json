@@ -1,0 +1,38 @@
+{
+ "id": "spectrum-pc-275",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PC 275",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 110, "range": [90, 130]},
+ "density": 1.2,
+ "fan": {"min": 0, "max": 20},
+ "drying": {"temp": 120, "hours": 5},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Iron Grey", "hex": "#626868", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400011", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/iron_grey", "openprinttag": "spectrum-pc-275-iron-grey"}},
+  {"name": "Lime Green", "hex": "#b0e056", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400073", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/lime_green", "openprinttag": "spectrum-pc-275-lime-green"}},
+  {"name": "Lion Orange", "hex": "#f88f3c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400745", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/lion_orange", "openprinttag": "spectrum-pc-275-lion-orange"}},
+  {"name": "Natural", "hex": "#d7dce0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400028", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/natural", "openprinttag": "spectrum-pc-275-natural"}, "traits": ["translucent"]},
+  {"name": "Navy Blue", "hex": "#4464a1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400035", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/navy_blue", "openprinttag": "spectrum-pc-275-navy-blue"}},
+  {"name": "Signal Yellow", "hex": "#eac251", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400738", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/signal_yellow", "openprinttag": "spectrum-pc-275-signal-yellow"}},
+  {"name": "Traffic Black", "hex": "#1c2125", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400042", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5905991400554", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/traffic_black", "openprinttag": "spectrum-pc-275-traffic-black"}},
+  {"name": "Traffic Red", "hex": "#ea4144", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400059", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/traffic_red", "openprinttag": "spectrum-pc-275-traffic-red"}},
+  {"name": "Traffic White", "hex": "#d4d6d5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400066", "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "5905991400561", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/traffic_white", "openprinttag": "spectrum-pc-275-traffic-white"}},
+  {"name": "Transparent Blue", "hex": "#0b144f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400752", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/transparent_blue", "openprinttag": "spectrum-pc-275-transparent-blue"}, "traits": ["translucent"]},
+  {"name": "Transparent Orange", "hex": "#ea3918", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400080", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/transparent_orange", "openprinttag": "spectrum-pc-275-transparent-orange"}, "traits": ["translucent"]},
+  {"name": "Transparent Red", "hex": "#8b3945", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400097", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/transparent_red", "openprinttag": "spectrum-pc-275-transparent-red"}, "traits": ["translucent"]},
+  {"name": "Transparent Yellow", "hex": "#f5a534", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400103", "source": "ofd"}], "catalog": {"ofd": "spectrum/PC/pc_275/transparent_yellow", "openprinttag": "spectrum-pc-275-transparent-yellow"}, "traits": ["translucent"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PC/pc_275", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PC/pc_275", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pc-275-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pc-275-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pc-275-lime-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pc-275-lime-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pc-275-lion-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pc-275-lion-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_tds_spectrum_pc_275.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/11/en_msds_pc275.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

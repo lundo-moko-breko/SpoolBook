@@ -1,0 +1,20 @@
+{
+ "id": "nebula-pla-art-mystic-green",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "PLA Art Mystic Green",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Mystic Green", "hex": "#4d5847", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_mystic_green/mystic_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_mystic_green", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_mystic_green", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-PLA-MYSTIC-GREEN.pdf"},
+  {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-PLA-MYSTIC-GREEN-Nebula.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,23 @@
+{
+ "id": "printedsolid-abs-cf",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "ABS CF",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Special Series-Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "printedsolid/ABS/cf_abs/special_series_carbon_fiber"}},
+  {"name": "PS Imports ABS Special", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "printedsolid-ps-imports-abs-special-series-carbon-fiber"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/ABS/cf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/ABS/cf_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-abs-special-series-carbon-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-abs-special-series-carbon-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

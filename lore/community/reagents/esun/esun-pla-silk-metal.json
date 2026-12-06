@@ -1,0 +1,37 @@
+{
+  "id": "esun-pla-silk-metal",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-Silk Metal",
+  "family": "PLA",
+  "traits": [
+    "silk",
+    "metal"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      50,
+      70
+    ]
+  },
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pla-silk-metal",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

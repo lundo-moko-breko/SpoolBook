@@ -1,0 +1,31 @@
+{
+ "id": "sunlu-95a-high-speed-tpu",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "95A High Speed TPU",
+ "family": "TPU",
+ "traits": ["high_speed", "95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/black", "openprinttag": "sunlu-high-speed-95a-tpu-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/blue", "openprinttag": "sunlu-high-speed-95a-tpu-blue"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/clear", "openprinttag": "sunlu-high-speed-95a-tpu-clear"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/green", "openprinttag": "sunlu-high-speed-95a-tpu-green"}},
+  {"name": "Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/grey", "openprinttag": "sunlu-high-speed-95a-tpu-grey"}},
+  {"name": "Orange", "hex": "#f67405", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/orange", "openprinttag": "sunlu-high-speed-95a-tpu-orange"}},
+  {"name": "Pink", "hex": "#f06e92", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/pink", "openprinttag": "sunlu-high-speed-95a-tpu-pink"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/red", "openprinttag": "sunlu-high-speed-95a-tpu-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/white", "openprinttag": "sunlu-high-speed-95a-tpu-white"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/yellow", "openprinttag": "sunlu-high-speed-95a-tpu-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/95a_high_speed_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/95a_high_speed_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

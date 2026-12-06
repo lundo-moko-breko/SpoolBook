@@ -1,0 +1,51 @@
+{
+  "id": "flashforge-hs-pla-burnt-ti",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "HS PLA Burnt Ti",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 200,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 40,
+    "engineering": 55
+  },
+  "max_volumetric_speed": 35,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge HS PLA Burnt Ti @FF G4 0.6 HF nozzle",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF8O09RG",
+      "tuned_for": [
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

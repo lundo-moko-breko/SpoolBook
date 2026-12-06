@@ -1,0 +1,46 @@
+{
+  "id": "colido-abs",
+  "schema": 1,
+  "brand": "CoLiDo",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 100,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 25,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "CoLiDo",
+      "preset": "CoLiDo ABS @CoLiDo SR1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFneOFWe",
+      "tuned_for": [
+        "CoLiDo SR1"
+      ]
+    }
+  ]
+}

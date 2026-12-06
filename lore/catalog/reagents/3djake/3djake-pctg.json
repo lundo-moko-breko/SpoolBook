@@ -1,0 +1,37 @@
+{
+ "id": "3djake-pctg",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/black", "spoolmandb": "3djake_pctg_black_1000_175_n", "openprinttag": "3djake-pctg-black"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002000", "source": "openprinttag"}]},
+  {"name": "Dark Blue", "hex": "#09048e", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/dark_blue", "spoolmandb": "3djake_pctg_darkblue_1000_175_n", "openprinttag": "3djake-pctg-dark-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002031", "source": "openprinttag"}]},
+  {"name": "Dark Green", "hex": "#37823f", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/dark_green", "spoolmandb": "3djake_pctg_darkgreen_1000_175_n", "openprinttag": "3djake-pctg-dark-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002055", "source": "openprinttag"}]},
+  {"name": "Light Blue", "hex": "#0078bf", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/light_blue", "spoolmandb": "3djake_pctg_lightblue_1000_175_n", "openprinttag": "3djake-pctg-light-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002024", "source": "openprinttag"}]},
+  {"name": "Light Green", "hex": "#26a648", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/light_green", "spoolmandb": "3djake_pctg_lightgreen_1000_175_n", "openprinttag": "3djake-pctg-light-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002048", "source": "openprinttag"}]},
+  {"name": "Purple", "hex": "#c63dba", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/purple", "openprinttag": "3djake-pctg-purple"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707001522", "source": "openprinttag"}]},
+  {"name": "Red", "hex": "#c01616", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/red", "spoolmandb": "3djake_pctg_red_1000_175_n", "openprinttag": "3djake-pctg-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002017", "source": "openprinttag"}]},
+  {"name": "Silver", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/silver", "spoolmandb": "3djake_pctg_silver_1000_175_n", "openprinttag": "3djake-pctg-silver"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707001997", "source": "openprinttag"}]},
+  {"name": "Transparent", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/PCTG/pctg/transparent", "spoolmandb": "3djake_pctg_transparent_1000_175_n", "openprinttag": "3djake-pctg-transparent"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002062", "source": "openprinttag"}]},
+  {"name": "Transparent Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/PCTG/pctg/transparent_blue", "spoolmandb": "3djake_pctg_transparentblue_1000_175_n", "openprinttag": "3djake-pctg-transparent-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002093", "source": "openprinttag"}]},
+  {"name": "Transparent Green", "hex": "#62e480", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/PCTG/pctg/transparent_green", "spoolmandb": "3djake_pctg_transparentgreen_1000_175_n", "openprinttag": "3djake-pctg-transparent-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002109", "source": "openprinttag"}]},
+  {"name": "Transparent Red", "hex": "#ec0000", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/PCTG/pctg/transparent_red", "spoolmandb": "3djake_pctg_transparentred_1000_175_n", "openprinttag": "3djake-pctg-transparent-red"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002086", "source": "openprinttag"}]},
+  {"name": "Transparent Yellow", "hex": "#fffc6a", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/PCTG/pctg/transparent_yellow", "spoolmandb": "3djake_pctg_transparentyellow_1000_175_n", "openprinttag": "3djake-pctg-transparent-yellow"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707002079", "source": "openprinttag"}]},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/white", "spoolmandb": "3djake_pctg_white_1000_175_n", "openprinttag": "3djake-pctg-white"}, "packages": [{"weight_g": 1000, "spool_weight_g": 231, "source": "spoolmandb"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "9010707001980", "source": "openprinttag"}]},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "3djake/PCTG/pctg/yellow", "openprinttag": "3djake-pctg-yellow"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707001508", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3djake.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3djake.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-pctg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-pctg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-pctg-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-pctg-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-pctg-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-pctg-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/Technical_Data_Sheet_PCTG_V2.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

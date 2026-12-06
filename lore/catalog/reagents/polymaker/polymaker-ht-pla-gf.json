@@ -1,0 +1,27 @@
+{
+ "id": "polymaker-ht-pla-gf",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "HT-PLA-GF",
+ "family": "PLA",
+ "drying": {"temp": 60, "hours": 6},
+ "colors": [
+  {"name": "Army Green", "hex": "#726747", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716426", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/army_green", "openprinttag": "polymaker-ht-pla-gf-army-green"}},
+  {"name": "Black", "hex": "#363738", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716389", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/black", "openprinttag": "polymaker-ht-pla-gf-black"}},
+  {"name": "Blue", "hex": "#19557b", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716419", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/blue", "openprinttag": "polymaker-ht-pla-gf-blue"}},
+  {"name": "Grey", "hex": "#8b9094", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716402", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/grey", "openprinttag": "polymaker-ht-pla-gf-grey"}},
+  {"name": "Power Tool Green", "hex": "#c9bd46", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716457", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/power_tool_green", "openprinttag": "polymaker-ht-pla-gf-power-tool-green"}},
+  {"name": "Power Tool Red", "hex": "#b2484d", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716440", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/power_tool_red", "openprinttag": "polymaker-ht-pla-gf-power-tool-red"}},
+  {"name": "Power Tool Teal", "hex": "#416d76", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716464", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/power_tool_teal", "openprinttag": "polymaker-ht-pla-gf-power-tool-teal"}},
+  {"name": "Power Tool Yellow", "hex": "#ffa420", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716433", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/power_tool_yellow", "openprinttag": "polymaker-ht-pla-gf-power-tool-yellow"}},
+  {"name": "White", "hex": "#e1e4e4", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716396", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/white", "openprinttag": "polymaker-ht-pla-gf-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/ht_pla_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/ht_pla_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/Polymaker_HT-PLA-GF_TDS_EN_V1.1.pdf"},
+  {"kind": "safety_sheet", "name": "Polymaker safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/Polymaker_TM_HT-PLAGF_SDS_US_EN_V1.0.pdf"}
+ ]
+}

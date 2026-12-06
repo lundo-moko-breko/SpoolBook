@@ -1,0 +1,35 @@
+{
+ "id": "sunlu-silk-2-0-pla-plus",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Silk 2.0 PLA+",
+ "family": "PLA",
+ "material": "PLA+",
+ "traits": ["silk", "plus"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"min": 205, "max": 235, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Violet", "hex": "#753bbd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0violet_1000_175_p"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0black_1000_175_p"}},
+  {"name": "Copper Red", "hex": "#a55f49", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0copperred_1000_175_p"}},
+  {"name": "Silver", "hex": "#919cac", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0silver_1000_175_p"}},
+  {"name": "Titanium Steel", "hex": "#8c8b89", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0titaniumsteel_1000_175_p"}},
+  {"name": "Light Gilded Gold", "hex": "#ac906a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0lightgildedgold_1000_175_p"}},
+  {"name": "Gold", "hex": "#f1be48", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0gold_1000_175_p"}},
+  {"name": "Metallic Green", "hex": "#679a6f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0metallicgreen_1000_175_p"}},
+  {"name": "Glossy Lake Cyan", "hex": "#009ca6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0glossylakecyan_1000_175_p"}},
+  {"name": "Shiny Blue", "hex": "#0072ce", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0shinyblue_1000_175_p"}},
+  {"name": "Vivid Rose", "hex": "#e31c79", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0vividrose_1000_175_p"}},
+  {"name": "Luxury Bright Red", "hex": "#d6001c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0luxurybrightred_1000_175_p"}},
+  {"name": "Satin Glow Orange", "hex": "#ff6720", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0satingloworange_1000_175_p"}},
+  {"name": "Soft Satin Pink", "hex": "#f8b5c4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0softsatinpink_1000_175_p"}},
+  {"name": "Streamer Blue", "hex": "#a7c6ed", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0streamerblue_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_silk2.0white_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Silk 2.0 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

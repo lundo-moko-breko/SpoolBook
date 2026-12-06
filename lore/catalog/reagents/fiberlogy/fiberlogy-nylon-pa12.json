@@ -1,0 +1,32 @@
+{
+ "id": "fiberlogy-nylon-pa12",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Nylon PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.01,
+ "drying": {"temp": 70, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992915", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560991901", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/black", "openprinttag": "fiberlogy-nylon-pa12-black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560993011", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/blue", "openprinttag": "fiberlogy-nylon-pa12-blue"}},
+  {"name": "Inox", "hex": "#969aa3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992960", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999433", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/inox", "openprinttag": "fiberlogy-nylon-pa12-inox"}},
+  {"name": "Light Green", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992984", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560990720", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/light_green", "openprinttag": "fiberlogy-nylon-pa12-light-green"}},
+  {"name": "Natural", "hex": "#faf8df", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992908", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560990713", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/natural", "openprinttag": "fiberlogy-nylon-pa12-natural"}},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992991", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/orange", "openprinttag": "fiberlogy-nylon-pa12-orange"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560993028", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999440", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/red", "openprinttag": "fiberlogy-nylon-pa12-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992953", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999471", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/white", "openprinttag": "fiberlogy-nylon-pa12-white"}},
+  {"name": "Yellow", "hex": "#ffd700", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560992977", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5902560999457", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12/yellow", "openprinttag": "fiberlogy-nylon-pa12-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-inox.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-inox.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

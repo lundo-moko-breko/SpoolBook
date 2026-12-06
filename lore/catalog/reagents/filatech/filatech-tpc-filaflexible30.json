@@ -1,0 +1,25 @@
+{
+ "id": "filatech-tpc-filaflexible30",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "TPC FilaFlexible30",
+ "family": "PC",
+ "material": "TPC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.15,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152609", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-filaflexible30-black"}},
+  {"name": "Natural White", "hex": "#f2efe9", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152579", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-filaflexible30-natural-white"}},
+  {"name": "Red", "hex": "#e9301e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152586", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-filaflexible30-red"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "3663654152593", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-filaflexible30-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-filaflexible30-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-filaflexible30-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-filaflexible30-natural-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-filaflexible30-natural-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-filaflexible30-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-filaflexible30-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

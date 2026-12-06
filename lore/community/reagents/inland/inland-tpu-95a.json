@@ -1,0 +1,53 @@
+{
+  "id": "inland-tpu-95a",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "TPU 95A",
+  "family": "TPU",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      40,
+      60
+    ]
+  },
+  "max_volumetric_speed": 2.5,
+  "fan": {
+    "min": 80,
+    "max": 80
+  },
+  "abrasive": false,
+  "needs_enclosure": false,
+  "per_spool_overrides": true,
+  "notes": "Print slowly (20–40 mm/s) with minimal retraction. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland TPU.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

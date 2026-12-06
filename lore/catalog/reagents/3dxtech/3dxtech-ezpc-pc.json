@@ -1,0 +1,29 @@
+{
+ "id": "3dxtech-ezpc-pc",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "ezPC™ PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 265},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc_ezpcblack_750_175_p"}},
+  {"name": "Dark Grey", "hex": "#a9a9a9", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc_ezpcdarkgrey_750_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc_ezpcwhite_750_175_p"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc_ezpcred_750_175_p"}},
+  {"name": "Polycarbonate Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ezpc-polycarbonate-black"}},
+  {"name": "Polycarbonate Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ezpc-polycarbonate-dark-grey"}},
+  {"name": "Polycarbonate True Red", "hex": "#e20010", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ezpc-polycarbonate-true-red"}},
+  {"name": "Polycarbonate White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ezpc-polycarbonate-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · ezPC™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ezpc-polycarbonate-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ezpc-polycarbonate-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ezpc-polycarbonate-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ezpc-polycarbonate-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ezpc-polycarbonate-true-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ezpc-polycarbonate-true-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

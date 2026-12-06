@@ -1,0 +1,19 @@
+{
+ "id": "push-plastic-pmma-pmma",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "PMMA PMMA",
+ "family": "PMMA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 260, "recommended": 255},
+ "bed_temp": {"default": 115, "range": [110, 120]},
+ "density": 1.18,
+ "colors": [
+  {"name": "Filament", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PMMA/pmma/filament", "openprinttag": "push-plastic-pmma-filament"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PMMA/pmma", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PMMA/pmma", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pmma-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pmma-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

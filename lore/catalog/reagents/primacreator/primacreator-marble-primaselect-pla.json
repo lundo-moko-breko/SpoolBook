@@ -1,0 +1,29 @@
+{
+ "id": "primacreator-marble-primaselect-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Marble PrimaSelect PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.18,
+ "colors": [
+  {"name": "A Touch Of Jade Green", "hex": "#d3e5e2", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/a_touch_of_jade_green", "openprinttag": "primacreator-primaselect-pla-marble-a-touch-of-jade-green"}},
+  {"name": "Chocolate Sprinkle Brown", "hex": "#efefef", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/chocolate_sprinkle_brown", "openprinttag": "primacreator-primaselect-pla-marble-chocolate-sprinkle-brown"}},
+  {"name": "Classic Granite", "hex": "#e0e0dc", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/classic_granite", "openprinttag": "primacreator-primaselect-pla-marble-classic-granite"}},
+  {"name": "Concrete Grey", "hex": "#949a9e", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/concrete_grey", "openprinttag": "primacreator-primaselect-pla-marble-concrete-grey"}},
+  {"name": "Gem Red", "hex": "#cd5a2e", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/gem_red", "openprinttag": "primacreator-primaselect-pla-marble-gem-red"}},
+  {"name": "Lunar Surface", "hex": "#ccd6e2", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/lunar_surface", "openprinttag": "primacreator-primaselect-pla-marble-lunar-surface"}},
+  {"name": "Stardust Black", "hex": "#eaecf5", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "primacreator/PLA/marble_primaselect_pla/stardust_black", "openprinttag": "primacreator-primaselect-pla-marble-stardust-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/marble_primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/marble_primaselect_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-marble-a-touch-of-jade-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-marble-a-touch-of-jade-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-marble-chocolate-sprinkle-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-marble-chocolate-sprinkle-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-marble-classic-granite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-marble-classic-granite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PLA_Marble.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

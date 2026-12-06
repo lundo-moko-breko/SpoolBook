@@ -1,0 +1,30 @@
+{
+ "id": "sainsmart-peba-90a",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PEBA 90A",
+ "family": "PEBA",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 40, "range": [30, 55]},
+ "density": 1.01,
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168145013", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-black"}},
+  {"name": "Blue & Pink", "hex": "#2e56f1", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#2e56f1", "#d55d8c"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168148557", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-blue-pink"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168147482", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-blue"}},
+  {"name": "Grey", "hex": "#9f9f9f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168148540", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-grey"}},
+  {"name": "Orange", "hex": "#ff8133", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168145020", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-orange"}},
+  {"name": "Rainbow", "hex": "#6c5bb1", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#6c5bb1", "#ff8133", "#ffcb47", "#2e56f1", "#e20010", "#0ccf81"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810225210272", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-rainbow"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168147475", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168147581", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-white"}},
+  {"name": "Yellow", "hex": "#ffcb47", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "810168148533", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-peba-90a-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-peba-90a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-peba-90a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-peba-90a-blue-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-peba-90a-blue-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-peba-90a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-peba-90a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

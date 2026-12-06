@@ -1,0 +1,28 @@
+{
+ "id": "rosa3d-filaments-multicolour-silk-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Multicolour Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 235, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.25,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Candy", "hex": "#fcafc0", "hex_source": "community", "hexes": ["#fcafc0", "#0066d9", "#8ed9f9", "#8d65c7"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132598", "source": "ofd"}, {"weight_g": 350, "diameter": 1.75, "gtin": "5907753135490", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/candy", "openprinttag": "rosa3d-filaments-pla-multicolour-silk-candy"}},
+  {"name": "Flower", "hex": "#ff00a2", "hex_source": "community", "hexes": ["#ff00a2", "#fcafc0", "#8d65c7"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132628", "source": "ofd"}, {"weight_g": 350, "diameter": 1.75, "gtin": "5907753135483", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/flower", "openprinttag": "rosa3d-filaments-pla-multicolour-silk-flower"}},
+  {"name": "Frozen", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#c6f3fd", "#0066d9"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132581", "source": "ofd"}, {"weight_g": 350, "diameter": 1.75, "gtin": "5907753135476", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/frozen", "openprinttag": "rosa3d-filaments-pla-multicolour-silk-frozen"}},
+  {"name": "Jungle", "hex": "#3d9441", "hex_source": "community", "hexes": ["#3d9441", "#70fa00", "#f6fb38"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132574", "source": "ofd"}, {"weight_g": 350, "diameter": 1.75, "gtin": "5907753135469", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/jungle", "openprinttag": "rosa3d-filaments-pla-multicolour-jungle"}},
+  {"name": "Moon", "hex": "#545252", "hex_source": "community", "hexes": ["#545252", "#aeb8c1", "#aabccf"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 350, "diameter": 1.75, "gtin": "5907753135452", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132611", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/moon", "openprinttag": "rosa3d-filaments-pla-multicolour-silk-moon"}},
+  {"name": "Pacific", "hex": "#0078bf", "hex_source": "community", "hexes": ["#0078bf", "#95b6de", "#aabccf"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135711", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/multicolour_silk_pla/pacific", "openprinttag": "rosa3d-filaments-pla-multicolour-silk-pacific"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/multicolour_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/multicolour_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-jungle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-jungle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-silk-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-silk-candy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-silk-flower.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-multicolour-silk-flower.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

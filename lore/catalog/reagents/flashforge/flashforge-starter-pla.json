@@ -1,0 +1,18 @@
+{
+ "id": "flashforge-starter-pla",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "Starter PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Red", "hex": "#d92818", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 250, "spool_weight_g": 142.0, "source": "spoolmandb"}], "catalog": {"spoolmandb": "flashforge_pla_starterred_250_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "flashforge.json · Starter {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/flashforge.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

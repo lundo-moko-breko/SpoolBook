@@ -1,0 +1,57 @@
+{
+  "id": "seemecnc-petg-cf",
+  "schema": 1,
+  "brand": "SeeMeCNC",
+  "name": "PETG-CF",
+  "family": "PETG",
+  "material": "PETG-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.32,
+  "nozzle_temp": {
+    "min": 225,
+    "max": 255,
+    "recommended": 235,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 70,
+    "smooth_pei": 70,
+    "cool_plate": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 7,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 35,
+    "max": 50,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "SeeMeCNC",
+      "preset": "SeeMeCNC PETG-CF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFaRjiIm",
+      "tuned_for": [
+        "SeeMeCNC Artemis 300",
+        "SeeMeCNC BOSSdelta 300",
+        "SeeMeCNC BOSSdelta 500 0505",
+        "SeeMeCNC BOSSdelta 500 0510",
+        "SeeMeCNC BOSSdelta 500 0521",
+        "SeeMeCNC RostockMAX v3.2",
+        "SeeMeCNC RostockMAX v4"
+      ]
+    }
+  ]
+}

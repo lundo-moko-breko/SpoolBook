@@ -1,0 +1,21 @@
+{
+ "id": "extrudr-greentec-cf-pro-greentec-cf",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "GREENTEC-CF Pro GREENTEC-CF",
+ "family": "GREENTEC",
+ "material": "GREENTEC-CF",
+ "traits": ["plus", "cf"],
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 250},
+ "bed_temp": {"default": 90},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#1e1e1e", "hex_source": "community", "packages": [{"weight_g": 800, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 5000, "spool_weight_g": 820.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 10000, "spool_weight_g": 1020.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_greentec-cf_problack_800_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · Pro {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

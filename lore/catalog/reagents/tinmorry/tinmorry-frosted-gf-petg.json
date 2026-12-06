@@ -1,0 +1,29 @@
+{
+ "id": "tinmorry-frosted-gf-petg",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Frosted GF PETG",
+ "family": "PETG",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Beige", "hex": "#d8cf8c", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/beige", "spoolmandb": "tinmorry_petg-gf_frostedbeige_1000_175_n"}},
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/black", "spoolmandb": "tinmorry_petg-gf_frostedblack_1000_175_n"}},
+  {"name": "Blue", "hex": "#6299df", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/blue", "spoolmandb": "tinmorry_petg-gf_frostedblue_1000_175_n"}},
+  {"name": "Carter Yellow", "hex": "#f8cc00", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/carter_yellow", "spoolmandb": "tinmorry_petg-gf_frostedcarteryellow_1000_175_n"}},
+  {"name": "Green", "hex": "#58c91b", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/green", "spoolmandb": "tinmorry_petg-gf_frostedgreen_1000_175_n"}},
+  {"name": "Grey", "hex": "#7a838e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/grey", "spoolmandb": "tinmorry_petg-gf_frostedgrey_1000_175_n"}},
+  {"name": "Orange", "hex": "#f78e0e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/orange", "spoolmandb": "tinmorry_petg-gf_frostedorange_1000_175_n"}},
+  {"name": "Red", "hex": "#d33d3d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/red", "spoolmandb": "tinmorry_petg-gf_frostedred_1000_175_n"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PETG/frosted_gf_petg/white", "spoolmandb": "tinmorry_petg-gf_frostedwhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/frosted_gf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/frosted_gf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Frosted {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

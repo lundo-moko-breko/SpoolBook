@@ -1,0 +1,26 @@
+{
+ "id": "formfutura-tpu-reform-rtpu",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "TPU ReForm - rTPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.21,
+ "drying": {"temp": 70, "hours": 24.0},
+ "colors": [
+  {"name": "85A Traffic Black", "hex": "#1d1d1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069757", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-85a-traffic-black"}},
+  {"name": "85A Traffic White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069740", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-85a-traffic-white"}},
+  {"name": "90A Traffic Black", "hex": "#1d1d1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069733", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-90a-traffic-black"}},
+  {"name": "90A Traffic White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069726", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-90a-traffic-white"}},
+  {"name": "95A Traffic Black", "hex": "#1d1d1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069719", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-95a-traffic-black"}},
+  {"name": "95A Traffic White", "hex": "#f5f5f5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069702", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-reform-rtpu-95a-traffic-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-rtpu-85a-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-rtpu-85a-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-rtpu-85a-traffic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-rtpu-85a-traffic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-reform-rtpu-90a-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-reform-rtpu-90a-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

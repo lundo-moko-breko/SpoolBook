@@ -1,0 +1,23 @@
+{
+ "id": "purefil-pa12",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 275, "recommended": 265},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.07,
+ "drying": {"temp": 80},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF15 Jet Black RAL 9005", "hex": "#0a0a0d", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640285537377", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pa12-cf15-jet-black-ral-9005"}},
+  {"name": "Transparent", "hex": "#eef3f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187190861", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pa12-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pa12-cf15-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pa12-cf15-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pa12-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pa12-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

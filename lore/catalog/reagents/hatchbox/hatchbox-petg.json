@@ -1,0 +1,41 @@
+{
+ "id": "hatchbox-petg",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Baby Blue", "hex": "#9ef9ff", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/baby_blue", "openprinttag": "hatchbox-baby-blue-petg"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/black", "openprinttag": "hatchbox-black-petg"}},
+  {"name": "Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/blue", "openprinttag": "hatchbox-blue-petg"}},
+  {"name": "Brown", "hex": "#a54830", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/brown", "openprinttag": "hatchbox-brown-petg"}},
+  {"name": "Copper", "hex": "#af784d", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/copper", "openprinttag": "hatchbox-copper-petg"}},
+  {"name": "Dark Green", "hex": "#224c5d", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/dark_green", "openprinttag": "hatchbox-dark-green-petg"}},
+  {"name": "Dark Yellow", "hex": "#f5e457", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/dark_yellow", "openprinttag": "hatchbox-dark-yellow-petg"}},
+  {"name": "Electric Lime", "hex": "#9aed51", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/electric_lime", "openprinttag": "hatchbox-electric-lime-petg"}},
+  {"name": "Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/gold", "openprinttag": "hatchbox-gold-petg"}},
+  {"name": "Gray Blue", "hex": "#4c5975", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/gray_blue", "openprinttag": "hatchbox-gray-blue-petg"}},
+  {"name": "Green", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/green", "openprinttag": "hatchbox-green-petg"}},
+  {"name": "Light Brown", "hex": "#f4ac23", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/light_brown", "openprinttag": "hatchbox-light-brown-petg"}},
+  {"name": "Light Orange", "hex": "#fd9106", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/light_orange", "openprinttag": "hatchbox-light-orange-petg"}},
+  {"name": "Light Purple", "hex": "#8d65c7", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/light_purple", "openprinttag": "hatchbox-light-purple-petg"}},
+  {"name": "Midnight Purple", "hex": "#7142a3", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/midnight_purple", "openprinttag": "hatchbox-midnight-purple-petg"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/natural", "openprinttag": "hatchbox-natural-petg"}},
+  {"name": "Orange", "hex": "#fa7f1b", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/orange", "openprinttag": "hatchbox-orange-petg"}},
+  {"name": "Pastel Green", "hex": "#e4e46d", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/pastel_green", "openprinttag": "hatchbox-pastel-green-petg"}},
+  {"name": "Peacock Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/peacock_blue", "openprinttag": "hatchbox-peacock-blue-petg"}},
+  {"name": "Pink", "hex": "#fc6d8e", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/pink", "openprinttag": "hatchbox-pink-petg"}},
+  {"name": "Purple", "hex": "#b645a9", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/purple", "openprinttag": "hatchbox-purple-petg"}},
+  {"name": "Silver", "hex": "#999aa0", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/silver", "openprinttag": "hatchbox-silver-petg"}},
+  {"name": "Transparent White", "hex": "#e6eaef", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "hatchbox/PETG/petg/transparent_white", "openprinttag": "hatchbox-transparent-white-petg"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/white", "openprinttag": "hatchbox-white-petg"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "hatchbox/PETG/petg/yellow", "openprinttag": "hatchbox-yellow-petg"}},
+  {"name": "Red", "hex": "#ae312a", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-red-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-baby-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-baby-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

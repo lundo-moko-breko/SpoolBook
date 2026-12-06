@@ -1,0 +1,34 @@
+{
+ "id": "printedsolid-tpu-ps-imports",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "TPU PS Imports",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "density": 1.19,
+ "colors": [
+  {"name": "Transparent Emerald", "hex": "#006036", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 166, "source": "ofd"}], "catalog": {"ofd": "printedsolid/TPU/ps_imports/transparent_emerald"}},
+  {"name": "95A Black", "hex": "#020303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554550", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-black"}},
+  {"name": "95A Cyan Blue", "hex": "#01c7ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554475", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-cyan-blue"}},
+  {"name": "95A Golden", "hex": "#c7b768", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554468", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-golden"}},
+  {"name": "95A Green", "hex": "#00c26b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554505", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-green"}},
+  {"name": "95A Grey", "hex": "#75787b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554536", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-grey"}},
+  {"name": "95A Light Pink", "hex": "#ffc0cb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554437", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-light-pink"}},
+  {"name": "95A Red", "hex": "#e9301e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554529", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-red"}},
+  {"name": "95A Silver", "hex": "#818fa0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554512", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-silver"}},
+  {"name": "95A Skin", "hex": "#f3cfb2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554406", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-skin"}},
+  {"name": "95A Transparent Green", "hex": "#00c26b", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554369", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-transparent-green"}},
+  {"name": "95A Transparent Violet", "hex": "#d0006f", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554307", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-transparent-violet"}},
+  {"name": "95A Transparent Yellow", "hex": "#ffe802", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554291", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-transparent-yellow"}},
+  {"name": "95A White", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627554543", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-ps-imports-tpu-95a-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/TPU/ps_imports", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/TPU/ps_imports", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-tpu-95a-cyan-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-tpu-95a-cyan-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-tpu-95a-golden.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-tpu-95a-golden.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

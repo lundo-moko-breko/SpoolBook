@@ -1,0 +1,22 @@
+{
+ "id": "aurapol-pet-g-army",
+ "schema": 1,
+ "brand": "AURAPOL",
+ "name": "PET-G ARMY",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Desert Storm", "hex": "#d0bd93", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pet-g-army-desert-storm"}},
+  {"name": "Highland green", "hex": "#5a7d5a", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pet-g-army-highland-green"}},
+  {"name": "Panzer Grau", "hex": "#8c9099", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pet-g-army-panzer-grau"}},
+  {"name": "Sand Storm", "hex": "#919863", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pet-g-army-sand-storm"}},
+  {"name": "Survival Grey", "hex": "#616247", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pet-g-army-survival-grey"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pet-g-army-desert-storm.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pet-g-army-desert-storm.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pet-g-army-highland-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pet-g-army-highland-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pet-g-army-panzer-grau.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pet-g-army-panzer-grau.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,42 @@
+{
+ "id": "amolen-dual-color-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Dual Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.28,
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Black Blue", "hex": "#4921c1", "hex_source": "community", "hexes": ["#4921c1", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_blue", "openprinttag": "amolen-pla-silk-dual-color-black-blue"}},
+  {"name": "Black & Gold", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_gold", "openprinttag": "amolen-pla-silk-dual-color-black-gold"}},
+  {"name": "Black & Green", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#00af66"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_green", "openprinttag": "amolen-pla-silk-dual-color-black-green"}},
+  {"name": "Black & Orange", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#cf4042"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_orange", "openprinttag": "amolen-pla-silk-dual-color-black-orange"}},
+  {"name": "Black & Pink", "hex": "#fc6d8e", "hex_source": "community", "hexes": ["#fc6d8e", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_pink", "openprinttag": "amolen-pla-silk-dual-color-black-pink"}},
+  {"name": "Black & Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#ba06ae"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_purple", "openprinttag": "amolen-pla-silk-dual-color-black-purple"}},
+  {"name": "Black & Silver", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#818184"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/black_silver", "openprinttag": "amolen-pla-silk-dual-color-black-silver"}},
+  {"name": "Blue & Fuchsia", "hex": "#2941bd", "hex_source": "community", "hexes": ["#2941bd", "#e23288"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/blue_fuchsia", "openprinttag": "amolen-pla-silk-dual-color-blue-fuchsia"}},
+  {"name": "Blue Green", "hex": "#0bd10b", "hex_source": "community", "hexes": ["#0bd10b", "#0078bf"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/blue_green", "openprinttag": "amolen-pla-silk-dual-color-blue-green"}},
+  {"name": "Blue Green & Coral", "hex": "#63d6d6", "hex_source": "community", "hexes": ["#63d6d6", "#ff2c29"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/blue_green_coral", "openprinttag": "amolen-pla-silk-dual-color-blue-green-coral"}},
+  {"name": "Blue Green & Dark Violet", "hex": "#0378d0", "hex_source": "community", "hexes": ["#0378d0", "#a000ca"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/blue_green_dark_violet", "openprinttag": "amolen-pla-silk-dual-color-blue-green-dark-violet"}},
+  {"name": "Gold & Fuchsia", "hex": "#e23288", "hex_source": "community", "hexes": ["#e23288", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/gold_fuchsia", "openprinttag": "amolen-pla-silk-dual-color-gold-fuchsia"}},
+  {"name": "Gold & Purple", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#a048f2"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/gold_purple", "openprinttag": "amolen-pla-silk-dual-color-gold-purple"}},
+  {"name": "Peach Orange", "hex": "#eb0075", "hex_source": "community", "hexes": ["#eb0075", "#f47d59"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/peach_orange", "openprinttag": "amolen-pla-silk-dual-color-peach-orange"}},
+  {"name": "Purple & Green", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#be2ed6"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/purple_green", "openprinttag": "amolen-pla-silk-dual-color-purple-green"}},
+  {"name": "Red & Black", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#ed1536"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/red_black", "openprinttag": "amolen-pla-silk-dual-color-red-black"}},
+  {"name": "Red & Blue", "hex": "#4921c1", "hex_source": "community", "hexes": ["#4921c1", "#c80181"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/red_blue", "openprinttag": "amolen-pla-silk-dual-color-red-blue"}},
+  {"name": "Red & Gold", "hex": "#ff0505", "hex_source": "community", "hexes": ["#ff0505", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/red_gold", "openprinttag": "amolen-pla-silk-dual-color-red-gold"}},
+  {"name": "Red & Green", "hex": "#e80078", "hex_source": "community", "hexes": ["#e80078", "#2d9e59"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/red_green", "openprinttag": "amolen-pla-silk-dual-color-red-green"}},
+  {"name": "Sky Blue & Pink", "hex": "#40b6e4", "hex_source": "community", "hexes": ["#40b6e4", "#d91ac3"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_silk_pla/sky_blue_pink", "openprinttag": "amolen-pla-silk-dual-color-sky-blue-pink"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/dual_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/dual_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-dual-color-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-dual-color-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-dual-color-black-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-dual-color-black-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-dual-color-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-dual-color-black-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

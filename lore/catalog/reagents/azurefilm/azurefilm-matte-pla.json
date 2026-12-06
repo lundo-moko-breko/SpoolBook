@@ -1,0 +1,28 @@
+{
+ "id": "azurefilm-matte-pla",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.35,
+ "nozzle_temp": {"recommended": 215},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "HS WHITE", "hex": "#e7e7e7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehswhite_1000_175_n"}},
+  {"name": "HS OFF-WHITE", "hex": "#c9c2bc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsoff-white_1000_175_n"}},
+  {"name": "HS MINT", "hex": "#bac4c7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsmint_1000_175_n"}},
+  {"name": "HS SAGE", "hex": "#adafa4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehssage_1000_175_n"}},
+  {"name": "HS ROSY", "hex": "#d3c1c0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsrosy_1000_175_n"}},
+  {"name": "HS RED", "hex": "#d8483f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsred_1000_175_n"}},
+  {"name": "HS BORDEAUX", "hex": "#7f5053", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsbordeaux_1000_175_n"}},
+  {"name": "HS BLUE", "hex": "#5fb0c7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsblue_1000_175_n"}},
+  {"name": "HS LIME", "hex": "#bfe368", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehslime_1000_175_n"}},
+  {"name": "HS BLACK", "hex": "#292b2d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_pla_mattehsblack_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

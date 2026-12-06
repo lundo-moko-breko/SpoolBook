@@ -1,0 +1,31 @@
+{
+ "id": "eumakers-silver-glitter-pla",
+ "schema": 1,
+ "brand": "EUMAKERS",
+ "name": "Silver Glitter PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Anthracite", "hex": "#6f727e", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "eumakers/PLA/silver_glitter_pla/anthracite"}},
+  {"name": "Black", "hex": "#545252", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "eumakers/PLA/silver_glitter_pla/black"}},
+  {"name": "Fog Grey", "hex": "#bdc8c8", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "eumakers/PLA/silver_glitter_pla/fog_grey"}},
+  {"name": "Taupe Grey", "hex": "#8e8d71", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "eumakers/PLA/silver_glitter_pla/taupe_grey"}},
+  {"name": "Transparent", "hex": "#f9f3e5", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "eumakers/PLA/silver_glitter_pla/transparent"}},
+  {"name": "on Anthracite", "hex": "#6f727e", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-anthracite"}},
+  {"name": "on Black", "hex": "#545252", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-black"}},
+  {"name": "on Fog Grey", "hex": "#bdc8c8", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-fog-grey"}},
+  {"name": "on Taupe Grey", "hex": "#8e8d71", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-taupe-grey"}},
+  {"name": "on Transparent", "hex": "#f9f3e5", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/silver_glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/silver_glitter_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

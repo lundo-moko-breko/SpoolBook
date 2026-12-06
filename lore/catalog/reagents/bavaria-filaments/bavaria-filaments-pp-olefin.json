@@ -1,0 +1,24 @@
+{
+ "id": "bavaria-filaments-pp-olefin",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PP Olefin",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 90, "range": [85, 90]},
+ "density": 0.92,
+ "colors": [
+  {"name": "Gelb", "hex": "#fdcf49", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/gelb"}},
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/gruen"}},
+  {"name": "Hellblau", "hex": "#0077bb", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/hellblau"}},
+  {"name": "Mittelgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/mittelgrau"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/rot"}},
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/schwarz"}},
+  {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PP/olefin/weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PP/olefin", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PP/olefin", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

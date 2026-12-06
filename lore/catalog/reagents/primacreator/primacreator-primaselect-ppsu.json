@@ -1,0 +1,18 @@
+{
+ "id": "primacreator-primaselect-ppsu",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PPSU",
+ "family": "PPSU",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/PPSU/primaselect_ppsu/natural", "openprinttag": "primacreator-primaselect-ppsu-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPSU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PPSU/primaselect_ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PPSU/primaselect_ppsu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-ppsu-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-ppsu-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

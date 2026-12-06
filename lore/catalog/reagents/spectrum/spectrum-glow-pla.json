@@ -1,0 +1,26 @@
+{
+ "id": "spectrum-glow-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "spectrum/PLA/glow_pla/blue", "openprinttag": "spectrum-pla-glow-in-the-dark-blue"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652942", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652959", "source": "ofd"}], "hexes": ["#dee2da", "#23cfd2"]},
+  {"name": "Yellow Green", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#dfdfd3"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "spectrum/PLA/glow_pla/yellow_green"}},
+  {"name": "Yellow-Green", "hex": "#4fdd3b", "hex_source": "community", "traits": ["abrasive", "multicolor"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651334", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175658005", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "5903175658104", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_glow_in_the_dark/yellow_green", "openprinttag": "spectrum-pla-glow-in-the-dark-yellow-green"}, "hexes": ["#dfdfd3", "#70fa00"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-glow-in-the-dark-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-glow-in-the-dark-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pla_glow_in_the_dark.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pla_glow_in_the_dark.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

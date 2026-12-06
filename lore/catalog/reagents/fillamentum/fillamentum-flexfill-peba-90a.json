@@ -1,0 +1,26 @@
+{
+ "id": "fillamentum-flexfill-peba-90a",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "Flexfill PEBA 90A",
+ "family": "PEBA",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 245, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.0,
+ "drying": {"temp": 70, "hours": 5.0},
+ "colors": [
+  {"name": "\"Black Transparent\"", "hex": "#000000", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632818243", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-peba-90a-black-transparent"}},
+  {"name": "\"Blue Transparent\"", "hex": "#2c3294", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632818229", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-peba-90a-blue-transparent"}},
+  {"name": "\"Natural\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632817109", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-peba-90a-natural"}},
+  {"name": "\"Red Transparent\"", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632818236", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-peba-90a-red-transparent"}},
+  {"name": "\"Yellow Transparent\"", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632818212", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-peba-90a-yellow-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-peba-90a-black-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-peba-90a-black-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-peba-90a-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-peba-90a-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-peba-90a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-peba-90a-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

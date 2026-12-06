@@ -1,0 +1,20 @@
+{
+ "id": "printonion-pa6",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 280, "recommended": 255},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.17,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Nylon Black", "hex": "#141414", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "printonion-nylon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-nylon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-nylon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

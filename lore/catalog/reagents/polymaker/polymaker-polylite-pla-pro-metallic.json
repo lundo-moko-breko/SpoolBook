@@ -1,0 +1,26 @@
+{
+ "id": "polymaker-polylite-pla-pro-metallic",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite PLA Pro Metallic",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#1f2021", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/black", "openprinttag": "polymaker-polylite-metallic-pla-pro-black"}, "traits": ["metal"]},
+  {"name": "Blue", "hex": "#0d2441", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/blue", "openprinttag": "polymaker-polylite-metallic-pla-pro-blue"}},
+  {"name": "Bronze", "hex": "#926043", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/bronze", "openprinttag": "polymaker-polylite-metallic-pla-pro-bronze"}, "traits": ["metal"]},
+  {"name": "Chrome", "hex": "#5c5d66", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/chrome", "openprinttag": "polymaker-polylite-metallic-pla-pro-chrome"}, "traits": ["metal"]},
+  {"name": "Dark Red", "hex": "#8d352c", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/dark_red", "openprinttag": "polymaker-polylite-metallic-pla-pro-dark-red"}},
+  {"name": "Gold", "hex": "#aa6500", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/gold", "openprinttag": "polymaker-polylite-metallic-pla-pro-gold"}, "traits": ["metal"]},
+  {"name": "Magenta", "hex": "#743063", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/magenta", "openprinttag": "polymaker-polylite-metallic-pla-pro-magenta"}},
+  {"name": "Metallic Blue", "hex": "#2d3449", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/metallic_blue"}},
+  {"name": "Silver", "hex": "#7a838e", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/metallic_pla_pro/silver", "openprinttag": "polymaker-polylite-metallic-pla-pro-silver"}, "traits": ["metal"]},
+  {"name": "LM Sparkle Green", "hex": "#434d43", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "polymaker-polylite-metallic-pla-pro-lm-sparkle-green"}},
+  {"name": "Red", "hex": "#8d352c", "hex_source": "community", "catalog": {"openprinttag": "polymaker-polylite-metallic-pla-pro-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PLA/metallic_pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PLA/metallic_pla_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-metallic-pla-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-metallic-pla-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-metallic-pla-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-metallic-pla-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-metallic-pla-pro-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-metallic-pla-pro-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

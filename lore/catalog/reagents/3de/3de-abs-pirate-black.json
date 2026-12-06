@@ -1,0 +1,18 @@
+{
+ "id": "3de-abs-pirate-black",
+ "schema": 1,
+ "brand": "3DE",
+ "name": "ABS Pirate Black",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 80, "range": [76, 80]},
+ "density": 1.05,
+ "chamber_temp": 14,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/ABS/pirate_black", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/ABS/pirate_black", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "safety_sheet", "name": "3DE safety data sheet", "url": "https://3deksperten.dk/products/pirate-black-3de-premium-abs-1-75mm"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

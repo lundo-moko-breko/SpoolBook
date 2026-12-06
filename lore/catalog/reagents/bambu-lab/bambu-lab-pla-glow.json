@@ -1,0 +1,24 @@
+{
+ "id": "bambu-lab-pla-glow",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Blue", "hex": "#7ac0e9", "hex_source": "community", "traits": ["abrasive", "glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033950", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/glow/blue", "spoolmandb": "bambulab_pla_glowblue_1000_175_n", "openprinttag": "bambulab-pla-glow-blue"}},
+  {"name": "Green", "hex": "#a1ffac", "hex_source": "community", "traits": ["abrasive", "glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033943", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/glow/green", "spoolmandb": "bambulab_pla_glowgreen_1000_175_n", "openprinttag": "bambulab-pla-glow-green"}},
+  {"name": "Orange", "hex": "#ff9d5b", "hex_source": "community", "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033967", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/glow/orange", "spoolmandb": "bambulab_pla_gloworange_1000_175_n", "openprinttag": "bambulab-pla-glow-orange"}, "hexes": ["#ff9d5b", "#f8ff80"]},
+  {"name": "Pink", "hex": "#f17b8f", "hex_source": "community", "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033929", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/glow/pink", "spoolmandb": "bambulab_pla_glowpink_1000_175_n", "openprinttag": "bambulab-pla-glow-pink"}, "hexes": ["#f17b8f", "#f5b797"]},
+  {"name": "Yellow", "hex": "#f8ff80", "hex_source": "community", "traits": ["abrasive", "glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337033912", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PLA/glow/yellow", "spoolmandb": "bambulab_pla_glowyellow_1000_175_n", "openprinttag": "bambulab-pla-glow-yellow"}, "hexes": ["#f8ff80", "#00f03c"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/glow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-glow-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-glow-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0573/5320/7868/files/Bambu_PLA_Glow_Technical_Data_Sheet.pdf?v=1701764565"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_PLA_Glow.pdf?v=1705372913"}
+ ]
+}

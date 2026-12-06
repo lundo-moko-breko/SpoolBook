@@ -1,0 +1,84 @@
+{
+  "id": "sunlu-petg-glow-in-the-dark",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PETG Glow in the Dark",
+  "family": "PETG",
+  "traits": [
+    "glow"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 235,
+    "max": 260,
+    "recommended": 250
+  },
+  "bed_temp": {
+    "default": 75,
+    "range": [
+      70,
+      80
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        235,
+        245
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        245,
+        250
+      ],
+      "speed": [
+        100,
+        200
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 60.0,
+    "hours": 4.0
+  },
+  "colors": [
+    {
+      "name": "Glow Red"
+    },
+    {
+      "name": "Glow Blue"
+    },
+    {
+      "name": "Glow Yellow"
+    },
+    {
+      "name": "Glow Green"
+    },
+    {
+      "name": "White (glows green)"
+    },
+    {
+      "name": "White (glows blue)"
+    }
+  ],
+  "notes": "Maker pairs temperature with speed: 235-245 °C at 50-100 mm/s, 245-250 °C at 100-200 mm/s. Settings table says 240-260 °C; tiers follow the feature list.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/petg-glow-in-the-dark-luminous-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

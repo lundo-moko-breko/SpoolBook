@@ -1,0 +1,33 @@
+{
+ "id": "colorfabb-pha-pha",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "PHA PHA",
+ "family": "PHA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "all Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/all_black"}},
+  {"name": "all Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/all_natural"}},
+  {"name": "all White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/all_white"}},
+  {"name": "bronzeFill", "hex": "#95846f", "hex_source": "community", "traits": ["abrasive"], "catalog": {"ofd": "colorfabb/PHA/pha/bronzefill"}},
+  {"name": "copperFill", "hex": "#904029", "hex_source": "community", "traits": ["abrasive"], "catalog": {"ofd": "colorfabb/PHA/pha/copperfill"}},
+  {"name": "corkFill", "hex": "#774b3f", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "colorfabb/PHA/pha/corkfill"}},
+  {"name": "Green Transparent", "hex": "#267f67", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "colorfabb/PHA/pha/green_transparent"}},
+  {"name": "Leaf Green", "hex": "#06924d", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/leaf_green"}},
+  {"name": "Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/natural"}},
+  {"name": "Red Transparent", "hex": "#c01616", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "colorfabb/PHA/pha/red_transparent"}},
+  {"name": "Signal Yellow", "hex": "#f3b400", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/signal_yellow"}},
+  {"name": "Sky Blue", "hex": "#0078bf", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/sky_blue"}},
+  {"name": "Traffic Red", "hex": "#b81b0e", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/traffic_red"}},
+  {"name": "Ultramarine Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "colorfabb/PHA/pha/ultramarine_blue"}},
+  {"name": "Violet Transparent", "hex": "#ce0058", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "colorfabb/PHA/pha/violet_transparent"}},
+  {"name": "woodFill", "hex": "#f0ddc2", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "colorfabb/PHA/pha/woodfill"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PHA/pha", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PHA/pha", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

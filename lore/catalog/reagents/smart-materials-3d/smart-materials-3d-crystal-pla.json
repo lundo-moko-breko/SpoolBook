@@ -1,0 +1,23 @@
+{
+ "id": "smart-materials-3d-crystal-pla",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "Crystal PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "smart_materials_3d/PLA/crystal_pla/blue", "openprinttag": "smart-materials-3d-pla-crystal-blue"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "smart_materials_3d/PLA/crystal_pla/red", "openprinttag": "smart-materials-3d-pla-crystal-red"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "smart_materials_3d/PLA/crystal_pla/yellow", "openprinttag": "smart-materials-3d-pla-crystal-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/crystal_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/crystal_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-crystal-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-crystal-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-crystal-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-crystal-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-crystal-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-crystal-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

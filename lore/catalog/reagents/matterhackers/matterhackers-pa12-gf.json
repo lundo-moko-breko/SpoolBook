@@ -1,0 +1,41 @@
+{
+ "id": "matterhackers-pa12-gf",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "PA12 GF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 265, "recommended": 260},
+ "bed_temp": {"default": 65, "range": [60, 70]},
+ "density": 1.0,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black NylonG Glass Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/black_nylong_glass_fiber"}},
+  {"name": "Blue NylonG Glass Fiber", "hex": "#0e21ae", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/blue_nylong_glass_fiber"}},
+  {"name": "Desert Tan NylonG Glass Fiber", "hex": "#e2c077", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/desert_tan_nylong_glass_fiber"}},
+  {"name": "Olive Green NylonG Glass Fiber", "hex": "#748c45", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/olive_green_nylong_glass_fiber"}},
+  {"name": "Red NylonG Glass Fiber", "hex": "#e03f26", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/red_nylong_glass_fiber"}},
+  {"name": "Safety Orange NylonG Glass Fiber", "hex": "#f67405", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/safety_orange_nylong_glass_fiber"}},
+  {"name": "Silver NylonG Glass Fiber", "hex": "#cacaca", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/silver_nylong_glass_fiber"}},
+  {"name": "White NylonG Glass Fiber", "hex": "#ebe9e4", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "matterhackers/PA12/gf_pa12/white_nylong_glass_fiber"}},
+  {"name": "Black NylonG", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-black-nylong-glass-fiber"}},
+  {"name": "Blue NylonG", "hex": "#0e21ae", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-blue-nylong-glass-fiber"}},
+  {"name": "Desert Tan NylonG", "hex": "#e2c077", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-desert-tan-nylong-glass-fiber"}},
+  {"name": "Olive Green NylonG", "hex": "#748c45", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-olive-green-nylong-glass-fiber"}},
+  {"name": "Red NylonG", "hex": "#e03f26", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-red-nylong-glass-fiber"}},
+  {"name": "Safety Orange NylonG", "hex": "#f67405", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-safety-orange-nylong-glass-fiber"}},
+  {"name": "Silver NylonG", "hex": "#cacaca", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-silver-nylong-glass-fiber"}},
+  {"name": "White NylonG", "hex": "#ebe9e4", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-white-nylong-glass-fiber"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PA12/gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PA12/gf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "MatterHackers data sheet", "url": "https://www.matterhackers.com/r/eZ4iY1"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

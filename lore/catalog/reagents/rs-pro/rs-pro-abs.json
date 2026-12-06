@@ -1,0 +1,25 @@
+{
+ "id": "rs-pro-abs",
+ "schema": 1,
+ "brand": "RS PRO",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.03,
+ "chamber_temp": 50,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#0f180a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "rs_pro/ABS/abs/black"}},
+  {"name": "Grey", "hex": "#adadad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "rs_pro/ABS/abs/grey"}},
+  {"name": "Orange", "hex": "#ff842c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "rs_pro/ABS/abs/orange"}},
+  {"name": "Silver", "hex": "#d1d1d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "rs_pro/ABS/abs/silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rs_pro/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rs_pro/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "RS PRO data sheet", "url": "https://docs.rs-online.com/909f/0900766b8157cf3f.pdf"},
+  {"kind": "safety_sheet", "name": "RS PRO safety data sheet", "url": "https://docs.rs-online.com/909f/0900766b8157cf3f.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

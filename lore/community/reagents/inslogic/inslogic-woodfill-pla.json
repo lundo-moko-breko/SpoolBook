@@ -1,0 +1,44 @@
+{
+  "id": "inslogic-woodfill-pla",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "WoodFill PLA",
+  "family": "PLA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 195,
+    "max": 260,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Natural",
+      "hex": "#b99c8d"
+    },
+    {
+      "name": "Maple",
+      "hex": "#e0c8b4"
+    }
+  ],
+  "notes": "Maker lists up to 400 mm/s. 15% real wood particles; a 0.6 mm nozzle is safer than 0.4 mm. INSLOGIC says it isn't compatible with any Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/woodfill-pla-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

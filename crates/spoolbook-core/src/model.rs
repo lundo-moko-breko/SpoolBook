@@ -1,0 +1,508 @@
+//! Record types (spec §4). Every record keeps fields it doesn't know about in
+//! `extra`, so a newer SpoolBook on another computer never loses data when an
+//! older one re-saves the file.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+pub const REAGENT_SCHEMA: u32 = 1;
+
+/// A filament product (spec §4.1).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Reagent {
+    pub id: String,
+    #[serde(default = "one")]
+    pub schema: u32,
+    pub brand: String,
+    pub name: String,
+    /// Material family from the Lore: PLA, PETG, ABS, ASA, PA, TPU, PC...
+    pub family: String,
+    /// The slicer's filament type when it's more specific, e.g. "PLA-CF".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub material: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub traits: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub colors: Vec<Color>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diameter: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nozzle_temp: Option<NozzleTemp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bed_temp: Option<BedTemp>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chamber_temp: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_volumetric_speed: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_ratio: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fan: Option<Fan>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drying: Option<Drying>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs_enclosure: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abrasive: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soluble: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub support_role: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<Confidence>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+fn one() -> u32 {
+    1
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Color {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hex: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct NozzleTemp {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recommended: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_layer: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Bed temperature, per plate type where known. `default` / `range` are used
+/// when a source doesn't split by plate.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct BedTemp {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub textured_pei: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub smooth_pei: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cool_plate: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engineering: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supertack: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Fan {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overhang: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Drying {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temp: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hours: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// How far a Lore entry has been proved (spec §5, Proving).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Confidence {
+    pub level: ConfidenceLevel,
+    #[serde(default)]
+    pub proved_by: u32,
+    #[serde(default)]
+    pub printers_tested: Vec<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConfidenceLevel {
+    Draft,
+    Tested,
+    Proven,
+    Verified,
+}
+
+/// A printer model you can pick when adding a companion (spec §4.2a).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CatalogPrinter {
+    pub id: String,
+    pub brand: String,
+    pub model: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub family: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nozzles: Vec<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub build_volume: Option<BuildVolume>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_plate: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub firmware: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_nozzle_temp: Option<f64>,
+    /// Frame type from the slicer profile: "i3" (bed slinger), "corexy", "hbot", "delta".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub structure: Option<String>,
+    /// The slicer profile says the printer can set and hold a chamber temperature.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chamber_control: Option<bool>,
+    /// The slicer profile says the printer has air filtration.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub air_filtration: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_speed: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_accel: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub default_filaments: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<String>,
+    /// Ways SpoolBook could connect to it (from research/printer-control.md).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub control: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub machine_presets: Vec<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BuildVolume {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+}
+
+pub const COMPANION_SCHEMA: u32 = 1;
+
+/// One of your printers (spec §4.2). Starts from a catalog model.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Companion {
+    pub id: String,
+    #[serde(default = "one")]
+    pub schema: u32,
+    /// Your name for it, e.g. "Sparky".
+    pub nickname: String,
+    /// Catalog printer it's based on (`CatalogPrinter::id`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub catalog_id: Option<String>,
+    pub brand: String,
+    pub model: String,
+    /// Nozzles you own for it, e.g. ["0.4 hardened", "0.6"].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nozzles: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub plates: Vec<String>,
+    /// Multi-material unit, e.g. "AMS Lite", "ACE Pro", "QuarTeks".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    /// Every way filament reaches the head: units, the spool holder, a side
+    /// port, a direct-to-head mount. Empty means one feed made from `unit`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub feeds: Vec<Feed>,
+    /// Nozzles that print independently (an H2D has 2). None means 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heads: Option<u32>,
+    /// `open`, `enclosed` (passive: the bed warms the chamber) or `heated`
+    /// (an active chamber heater), stock or added later. None means not set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enclosure: Option<String>,
+    /// Manual feeds switched in right now, by feed id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub manual_in_use: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// One filament feed on a printer (spec §4.2b).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Feed {
+    /// Stable id; spools refer to it. The first feed of older printers is "main".
+    pub id: String,
+    /// e.g. "AMS Lite", "Side port", "Top TPU mount".
+    pub name: String,
+    /// `unit`, `holder`, `port`, `direct` or `other`.
+    #[serde(default = "other_kind")]
+    pub kind: String,
+    #[serde(default = "one")]
+    pub slots: u32,
+    /// One of [`STORAGE`]. None means the usual for this kind of feed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<String>,
+    /// Switched over by hand (a spool holder or a top TPU mount on a printer
+    /// with a unit): while it's in use, the automatic feeds on its nozzle pause.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub manual: bool,
+    /// Which nozzle (print head) it feeds, from 1, on printers with more than one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub head: Option<u32>,
+    /// A box that feeds several nozzles: the nozzle for each slot, in slot
+    /// order (`[1, 2]` is 1 to 1). Empty means every slot goes to `head`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub slot_heads: Vec<u32>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A filament you own, in the Stash (spec §4.2b): which reagent, and which
+/// colors. Each physical spool is its own [`Spool`] record; `spools` on a
+/// color only counts older spools that don't have one yet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct StashFilament {
+    /// Same as the reagent id it points to.
+    pub id: String,
+    #[serde(default = "one")]
+    pub schema: u32,
+    pub reagent_id: String,
+    #[serde(default)]
+    pub colors: Vec<OwnedColor>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OwnedColor {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hex: Option<String>,
+    /// Spools of this color without their own [`Spool`] record (libraries
+    /// made before individual spools). SpoolBook turns them into records the
+    /// next time you edit the filament, and writes 0 here.
+    #[serde(default = "one")]
+    pub spools: u32,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// One physical spool (spec §4.2b, §6a Barcodes), in `stash/spools/<id>.json`.
+/// Where it is lives here and only here: no `location` means the Stash.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Spool {
+    /// e.g. "sunlu-petg-black-3".
+    pub id: String,
+    #[serde(default = "one")]
+    pub schema: u32,
+    pub reagent_id: String,
+    /// Color name, matching the color in the stash filament.
+    pub color: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hex: Option<String>,
+    /// Filament on a full spool, in grams (usually 1000).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weight_g: Option<f64>,
+    /// The empty spool, so a weighing on a kitchen scale gives what's left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spool_weight_g: Option<f64>,
+    /// Filament left, in grams. None means not weighed yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remaining_g: Option<f64>,
+    /// Barcode of the package it came in, as a 14-digit GTIN.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gtin: Option<String>,
+    /// Dates (YYYY-MM-DD).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub added: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opened: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub emptied: Option<String>,
+    /// When it last moved (YYYY-MM-DD), so time in open air can be counted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved: Option<String>,
+    /// Last time it was dried.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dried: Option<String>,
+    /// Loaded on a printer or kept in a place. None means it's on the shelf.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<SpoolLocation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    /// What you paid for this spool, in the library's currency.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub price: Option<f64>,
+    /// Weighings over its life (spec §4.2e), oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub weighings: Vec<Weighing>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Where a spool is: loaded in a printer slot, or in one of your storage
+/// places. A spool with no location is on the shelf (the Stash).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SpoolLocation {
+    /// Companion id, when loaded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub companion: Option<String>,
+    /// Which of the printer's filament feeds (an AMS, the spool holder, a side
+    /// port...), by feed id. None means its first feed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feed: Option<String>,
+    /// Slot number from 1 within that feed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slot: Option<u32>,
+    /// Storage place id (`stash/places/<id>.json`), when stored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<String>,
+}
+
+/// Kinds of storage place. Free text is allowed too; these are the ones the app offers.
+pub const PLACE_KINDS: &[&str] = &["shelf", "dry_box", "humidity_bin", "dryer", "vacuum_bag", "cabinet", "other"];
+
+/// A place where you keep spools (spec §4.2b): a shelf, a dry box, a dryer...
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Place {
+    pub id: String,
+    #[serde(default = "one")]
+    pub schema: u32,
+    /// Your name for it, e.g. "Garage rack, top shelf".
+    pub name: String,
+    /// One of [`PLACE_KINDS`]. Spools leaving a `dryer` get a dried date.
+    #[serde(default = "other_kind")]
+    pub kind: String,
+    /// How many spools fit. None means no limit (an open shelf).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slots: Option<u32>,
+    /// One of [`STORAGE`]. None means the usual for its kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage: Option<String>,
+    /// Target humidity in %, for dry boxes and controlled bins.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub humidity_pct: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// How well a place or a printer's filament feed keeps moisture out, used for
+/// "been in open air for N days" notes: `open`, `enclosed` (no desiccant),
+/// `desiccant` (enclosed with desiccant) or `drying` (heated or humidity-controlled).
+pub const STORAGE: &[&str] = &["open", "enclosed", "desiccant", "drying"];
+
+fn other_kind() -> String {
+    "other".into()
+}
+
+impl Spool {
+    pub fn check(&self) -> std::result::Result<(), String> {
+        if let Some(p) = self.price {
+            if !p.is_finite() || p < 0.0 {
+                return Err("price can't be negative".into());
+            }
+        }
+        for w in &self.weighings {
+            if !WEIGH_STEPS.contains(&w.step.as_str()) {
+                return Err(format!("weighing step {:?} must be one of {WEIGH_STEPS:?}", w.step));
+            }
+            for v in [Some(w.gross_g), w.tare_g, w.net_g].into_iter().flatten() {
+                if !v.is_finite() || v < 0.0 {
+                    return Err("weights can't be negative".into());
+                }
+            }
+        }
+        if self.reagent_id.is_empty() {
+            return Err("a spool needs a filament (reagent_id)".into());
+        }
+        if self.color.trim().is_empty() {
+            return Err("a spool needs a color".into());
+        }
+        for (name, v) in [("weight_g", self.weight_g), ("spool_weight_g", self.spool_weight_g), ("remaining_g", self.remaining_g)] {
+            if let Some(v) = v {
+                if !v.is_finite() || v < 0.0 {
+                    return Err(format!("{name} can't be negative"));
+                }
+            }
+        }
+        if let Some(l) = &self.location {
+            match (&l.companion, &l.place) {
+                (Some(c), None) if !c.is_empty() && l.slot != Some(0) => {}
+                (None, Some(p)) if !p.is_empty() && l.slot.is_none() && l.feed.is_none() => {}
+                _ => return Err("a spool is either loaded in a printer slot (from 1) or in one place".into()),
+            }
+            if self.emptied.is_some() {
+                return Err("a used up spool can't be loaded or stored".into());
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Characters a label code may use: no 0/O, 1/I/L, so a code can be read
+/// off a scuffed sticker and typed in (spec §6e). Stored lowercase.
+pub const LABEL_ALPHABET: &str = "23456789abcdefghjkmnpqrstuvwxyz";
+/// What a label can be stuck on.
+pub const LABEL_TARGETS: &[&str] = &["spool", "place", "slot", "companion", "item"];
+
+/// A label code: 6 characters from [`LABEL_ALPHABET`].
+pub fn is_label_code(s: &str) -> bool {
+    s.len() == 6 && s.chars().all(|c| LABEL_ALPHABET.contains(c))
+}
+
+/// When a spool was weighed.
+pub const WEIGH_STEPS: [&str; 5] = ["added", "opened", "stored", "check", "used_up"];
+
+/// One reading from a scale, portable to Spoolman and OpenPrintTag: the
+/// spool on the scale (`gross_g`), the empty spool (`tare_g`) and the
+/// filament (`net_g`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Weighing {
+    pub at: String,
+    pub step: String,
+    pub gross_g: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tare_g: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_g: Option<f64>,
+    /// "manual", or the scale's id.
+    #[serde(default = "manual")]
+    pub source: String,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+fn manual() -> String {
+    "manual".into()
+}
+
+/// Issue tags for Journal entries.
+pub const JOURNAL_ISSUES: [&str; 12] = [
+    "tangle", "brittle", "wet", "clog", "adhesion", "stringing", "warping", "diameter", "color", "spool", "feed", "other",
+];

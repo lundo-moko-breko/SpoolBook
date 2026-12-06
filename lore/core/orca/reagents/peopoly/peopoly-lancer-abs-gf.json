@@ -1,0 +1,49 @@
+{
+  "id": "peopoly-lancer-abs-gf",
+  "schema": 1,
+  "brand": "Peopoly",
+  "name": "Lancer ABS-GF",
+  "family": "ABS",
+  "material": "ABS",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 100,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 35,
+  "flow_ratio": 0.91,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 30
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Peopoly",
+      "preset": "Peopoly Lancer ABS-GF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFj64R5U",
+      "tuned_for": [
+        "Peopoly Magneto X"
+      ]
+    }
+  ]
+}

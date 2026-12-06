@@ -1,0 +1,17 @@
+{
+ "id": "primacreator-pa6",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA6/pa6", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

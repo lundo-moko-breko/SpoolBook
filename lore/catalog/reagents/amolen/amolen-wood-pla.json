@@ -1,0 +1,30 @@
+{
+ "id": "amolen-wood-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 210, "recommended": 195},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Bamboo Wood", "hex": "#baa679", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/bamboo_wood", "openprinttag": "amolen-pla-wood-bamboo-wood"}},
+  {"name": "Cherry Wood", "hex": "#ad7032", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/cherry_wood", "openprinttag": "amolen-pla-wood-cherry-wood"}},
+  {"name": "Ebony Wood", "hex": "#5e6345", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/ebony_wood", "openprinttag": "amolen-pla-wood-ebony-wood"}},
+  {"name": "Grain Wood", "hex": "#c65e0a", "hex_source": "community", "hexes": ["#c65e0a", "#bd917e"], "traits": ["multicolor", "wood"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/wood_pla/grain_wood", "openprinttag": "amolen-pla-wood-grain-wood"}},
+  {"name": "Red Cedar", "hex": "#f6a25c", "hex_source": "community", "hexes": ["#f6a25c", "#ff9100"], "traits": ["multicolor", "wood"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/wood_pla/red_cedar", "openprinttag": "amolen-pla-wood-red-cedar"}},
+  {"name": "Rose Wood", "hex": "#613b3a", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/rose_wood", "openprinttag": "amolen-pla-wood-rose-wood"}},
+  {"name": "Tigerwood", "hex": "#8b3a3a", "hex_source": "community", "hexes": ["#8b3a3a", "#913f1f", "#452f25"], "traits": ["multicolor", "wood"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/wood_pla/tigerwood", "openprinttag": "amolen-pla-wood-tigerwood"}},
+  {"name": "Walnut Wood", "hex": "#ad7032", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/walnut_wood", "openprinttag": "amolen-pla-wood-walnut-wood"}},
+  {"name": "Yellow Pearwood", "hex": "#a6662e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "amolen/PLA/wood_pla/yellow_pearwood", "openprinttag": "amolen-pla-wood-yellow-pearwood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-wood-bamboo-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-wood-bamboo-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-wood-cherry-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-wood-cherry-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-wood-ebony-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-wood-ebony-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

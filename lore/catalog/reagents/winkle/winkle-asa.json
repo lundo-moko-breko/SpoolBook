@@ -1,0 +1,25 @@
+{
+ "id": "winkle-asa",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Ash Gray", "hex": "#7a838e", "hex_source": "community", "catalog": {"ofd": "winkle/ASA/asa/ash_gray", "spoolmandb": "winkle_asa_ashgray_1000_175_n", "openprinttag": "winkle-asa-ash-gray"}},
+  {"name": "Jet Black", "hex": "#292824", "hex_source": "community", "catalog": {"ofd": "winkle/ASA/asa/jet_black", "spoolmandb": "winkle_asa_jetblack_1000_175_n", "openprinttag": "winkle-asa-jet-black"}},
+  {"name": "Natural", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"ofd": "winkle/ASA/asa/natural", "spoolmandb": "winkle_asa_natural_1000_175_n", "openprinttag": "winkle-asa-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-asa-ash-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-asa-ash-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-asa-jet-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-asa-jet-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

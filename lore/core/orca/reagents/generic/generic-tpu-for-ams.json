@@ -1,0 +1,64 @@
+{
+  "id": "generic-tpu-for-ams",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "TPU for AMS",
+  "family": "TPU",
+  "material": "TPU-AMS",
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 10.5,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 100
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "BBL",
+      "preset": "Generic TPU for AMS @BBL A1",
+      "variants": 13,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFmN2lvw",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D"
+      ]
+    }
+  ]
+}

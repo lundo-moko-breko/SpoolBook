@@ -1,0 +1,21 @@
+{
+ "id": "fiberthree-tpu-f3-80a",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "TPU F3 80A",
+ "family": "TPU",
+ "traits": ["80a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 0, "range": [0, 0]},
+ "density": 1.09,
+ "colors": [
+  {"name": "Red", "hex": "#ac1a17", "hex_source": "community", "catalog": {"ofd": "fiberthree/TPU/f3_80a/red", "openprinttag": "fiberthree-f3-tpu-80a-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/TPU/f3_80a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/TPU/f3_80a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-tpu-80a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-tpu-80a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_TPU_80A_English_vers_12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

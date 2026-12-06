@@ -1,0 +1,31 @@
+{
+ "id": "tinmorry-rapid-pla",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Rapid PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Apple Green", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-apple-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-black"}},
+  {"name": "Cold white", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-cold-white"}},
+  {"name": "Grey", "hex": "#949a9e", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-grey"}},
+  {"name": "Magenta", "hex": "#e23288", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-magenta"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-orange"}},
+  {"name": "Pure Green", "hex": "#509f45", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-pure-green"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-red"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-regular-silver"}},
+  {"name": "Royal Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-royal-blue"}},
+  {"name": "Sky Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-sky-blue"}},
+  {"name": "Transparent", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "tinmorry-rapid-pla-transparent"}},
+  {"name": "Yellow", "hex": "#f2de00", "hex_source": "community", "catalog": {"openprinttag": "tinmorry-rapid-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-rapid-pla-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-rapid-pla-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-rapid-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-rapid-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-rapid-pla-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-rapid-pla-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

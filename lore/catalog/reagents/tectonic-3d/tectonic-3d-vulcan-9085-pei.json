@@ -1,0 +1,22 @@
+{
+ "id": "tectonic-3d-vulcan-9085-pei",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "Vulcan 9085 PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 340, "max": 380, "recommended": 360},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.27,
+ "drying": {"temp": 120},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"ofd": "tectonic_3d/PEI/vulcan_9085_pei/natural", "spoolmandb": "tectonic3d_pei_vulcan9085natural_1000_175_n", "openprinttag": "tectonic-3d-vulcan-pei-9085-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PEI/vulcan_9085_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PEI/vulcan_9085_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · Vulcan 9085 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-vulcan-pei-9085-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-vulcan-pei-9085-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

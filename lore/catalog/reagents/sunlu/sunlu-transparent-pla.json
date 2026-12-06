@@ -1,0 +1,33 @@
+{
+ "id": "sunlu-transparent-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Transparent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.23,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Mist Black", "hex": "#000000", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentmistblack_1000_175_p"}},
+  {"name": "Strawberry Jam", "hex": "#f87272", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentstrawberryjam_1000_175_p"}},
+  {"name": "Orange Juice", "hex": "#ffc867", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentorangejuice_1000_175_p"}},
+  {"name": "Mint Ice", "hex": "#7ecdb6", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentmintice_1000_175_p"}},
+  {"name": "Ocean Haze", "hex": "#75aabe", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentoceanhaze_1000_175_p"}},
+  {"name": "Grape Jelly", "hex": "#c5b5e4", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_transparentgrapejelly_1000_175_p"}},
+  {"name": "Blue", "hex": "#0066d9", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-blue"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-green"}},
+  {"name": "Orange", "hex": "#f67405", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-orange"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-purple"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-red"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "sunlu-pla-transparent-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Transparent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-transparent-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-transparent-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "protopasta-totally-translucent-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Totally Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Yellow", "hex": "#fed839", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "protopasta_pla_totallytranslucentyellow_500_175_c"}},
+  {"name": "Yellow HTPLA", "hex": "#ffd342", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "protopasta-totally-translucent-yellow-htpla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Totally Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-totally-translucent-yellow-htpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-totally-translucent-yellow-htpla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

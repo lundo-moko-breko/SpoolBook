@@ -1,0 +1,47 @@
+{
+  "id": "polymaker-fiberon-pps-gf20",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "Fiberon PPS-GF20",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 330,
+    "recommended": 300,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100,
+    "engineering": 100
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1.03,
+  "fan": {
+    "min": 0,
+    "max": 10,
+    "overhang": 40
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Fiberon PPS-GF20 @Snapmaker U1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFeVzkSU",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

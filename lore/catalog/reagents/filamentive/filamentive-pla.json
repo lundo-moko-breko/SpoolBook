@@ -1,0 +1,35 @@
+{
+ "id": "filamentive-pla",
+ "schema": 1,
+ "brand": "Filamentive",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#292929", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/black", "openprinttag": "filamentive-black-pla"}},
+  {"name": "Dark Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/dark_blue", "openprinttag": "filamentive-dark-blue-pla"}},
+  {"name": "Green", "hex": "#91db01", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/green", "openprinttag": "filamentive-green-pla"}},
+  {"name": "Grey", "hex": "#7a838e", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/grey", "openprinttag": "filamentive-grey-pla"}},
+  {"name": "Light Grey", "hex": "#d6d7d8", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/light_grey", "openprinttag": "filamentive-light-grey-pla"}},
+  {"name": "Natural Transparent", "hex": "#f9f3e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentive/PLA/pla/natural_transparent", "openprinttag": "filamentive-natural-transparent-pla"}},
+  {"name": "Orange", "hex": "#ffb031", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/orange", "openprinttag": "filamentive-orange-pla"}},
+  {"name": "Pink", "hex": "#ff1a8e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/PLA/pla/pink"}},
+  {"name": "Purple", "hex": "#c498d7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/PLA/pla/purple"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/red", "openprinttag": "filamentive-red-pla"}},
+  {"name": "Silver", "hex": "#aeb8c1", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/silver", "openprinttag": "filamentive-silver-pla"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/white", "openprinttag": "filamentive-white-pla"}},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "filamentive/PLA/pla/yellow", "openprinttag": "filamentive-yellow-pla"}},
+  {"name": "Black Tough", "hex": "#24292a", "hex_source": "community", "catalog": {"openprinttag": "filamentive-black-pla-tough"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentive/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentive/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentive/filamentive-black-pla-tough.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentive/filamentive-black-pla-tough.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentive/filamentive-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentive/filamentive-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentive/filamentive-dark-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentive/filamentive-dark-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Filamentive data sheet", "url": "https://www.filamentive.com/wp-content/uploads/2025/04/rPLA-TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

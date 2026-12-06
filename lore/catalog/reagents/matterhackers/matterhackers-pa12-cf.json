@@ -1,0 +1,25 @@
+{
+ "id": "matterhackers-pa12-cf",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "PA12 CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 265, "recommended": 260},
+ "bed_temp": {"default": 60, "range": [60, 65]},
+ "density": 1.0,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "NylonX Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "matterhackers/PA12/cf_pa12/nylonx_carbon_fiber"}},
+  {"name": "NylonX", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "matterhackers-nylonx-carbon-fiber-pa12"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PA12/cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PA12/cf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-nylonx-carbon-fiber-pa12.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-nylonx-carbon-fiber-pa12.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "MatterHackers data sheet", "url": "https://www.matterhackers.com/r/9UK0fw"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

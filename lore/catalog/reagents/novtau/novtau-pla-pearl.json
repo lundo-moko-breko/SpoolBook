@@ -1,0 +1,28 @@
+{
+ "id": "novtau-pla-pearl",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Pearl",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Pearl Blue", "hex": "#78cfe4", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_pearl/pearl_blue"}},
+  {"name": "Pearl Green", "hex": "#93cab7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_pearl/pearl_green"}},
+  {"name": "Pearl Pink", "hex": "#e38eaa", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_pearl/pearl_pink"}},
+  {"name": "Pearl Purple", "hex": "#885cbf", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_pearl/pearl_purple"}},
+  {"name": "Pearl Yellow", "hex": "#eecc38", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_pearl/pearl_yellow"}},
+  {"name": "Pink", "hex": "#e38eaa", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_pearlpink_1000_175_p"}},
+  {"name": "Purple", "hex": "#885cbf", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_pearlpurple_1000_175_p"}},
+  {"name": "Green", "hex": "#93cab7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_pearlgreen_1000_175_p"}},
+  {"name": "Blue", "hex": "#78cfe4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_pearlblue_1000_175_p"}},
+  {"name": "Yellow", "hex": "#eecc38", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_pearlyellow_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_pearl", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_pearl", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Pearl {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "3dea-tpu-95a",
+ "schema": 1,
+ "brand": "3DEA",
+ "name": "TPU 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

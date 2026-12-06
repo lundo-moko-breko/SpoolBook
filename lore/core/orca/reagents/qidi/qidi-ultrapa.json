@@ -1,0 +1,56 @@
+{
+  "id": "qidi-ultrapa",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "UltraPA",
+  "family": "ULTRAPA",
+  "material": "UltraPA",
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 4,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 20,
+    "max": 40,
+    "overhang": 100
+  },
+  "drying": {
+    "temp": 40,
+    "hours": 8
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI UltraPA @Qidi Q2 0.4 nozzle",
+      "variants": 15,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFWDe7YH",
+      "tuned_for": [
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-Max 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

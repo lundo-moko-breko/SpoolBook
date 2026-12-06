@@ -1,0 +1,22 @@
+{
+ "id": "print-with-smile-pa12-cf",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "PA12 CF",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.01,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "CF15", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "print_with_smile/PA12/cf_pa12/cf15"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PA12/cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PA12/cf_pa12", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

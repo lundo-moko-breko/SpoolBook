@@ -1,0 +1,31 @@
+{
+ "id": "extrudr-durapro-pa6",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "DuraPro PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.17,
+ "drying": {"temp": 65},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF black | RAL 9017", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 2000, "diameter": 1.75, "gtin": "9010241601127", "source": "openprinttag"}, {"weight_g": 800, "diameter": 1.75, "gtin": "9010241601110", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-cf-black-ral-9017"}},
+  {"name": "GF anthracite | RAL 7016", "hex": "#55555e", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601165", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-anthracite-ral-7016"}},
+  {"name": "GF black | RAL 9017", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601141", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-black-ral-9017"}},
+  {"name": "GF nature | RAL 1013", "hex": "#efe8d8", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601158", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-nature-ral-1013"}},
+  {"name": "GF neon green | RAL 6038", "hex": "#9aed51", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601196", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-neon-green-ral-6038"}},
+  {"name": "GF neon orange | RAL 2005", "hex": "#f67405", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601189", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-neon-orange-ral-2005"}},
+  {"name": "GF neon yellow | RAL 1026", "hex": "#fffb00", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601202", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-neon-yellow-ral-1026"}},
+  {"name": "GF silver | RAL 9006", "hex": "#a8b0bd", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601172", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-silver-ral-9006"}},
+  {"name": "GF white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601219", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-white-ral-9003"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

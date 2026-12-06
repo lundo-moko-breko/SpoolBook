@@ -1,0 +1,25 @@
+{
+ "id": "lineboss-filament-silk-pla",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 50},
+ "colors": [
+  {"name": "Blue", "hex": "#337ee1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "lineboss_filament/PLA/silk_pla/silk_blue"}},
+  {"name": "Green", "hex": "#76d453", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "lineboss_filament/PLA/silk_pla/silk_green"}},
+  {"name": "Purple", "hex": "#8476b2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "lineboss_filament/PLA/silk_pla/silk_purple"}},
+  {"name": "Red", "hex": "#cd453a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "lineboss_filament/PLA/silk_pla/silk_red"}},
+  {"name": "Yellow", "hex": "#d7ce63", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "lineboss_filament/PLA/silk_pla/silk_yellow"}}
+ ],
+ "notes": "Maker lists up to 120 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

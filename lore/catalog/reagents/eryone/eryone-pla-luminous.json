@@ -1,0 +1,26 @@
+{
+ "id": "eryone-pla-luminous",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Luminous",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Blue", "hex": "#85eff9", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/blue"}},
+  {"name": "firefly green", "hex": "#00c07d", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/firefly_green"}},
+  {"name": "Green", "hex": "#89f4be", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/green"}},
+  {"name": "Orange-red", "hex": "#feb1a0", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/orange_red"}},
+  {"name": "Orange-yellow", "hex": "#ffc796", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/orange_yellow"}},
+  {"name": "Purple", "hex": "#c6adff", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/purple"}},
+  {"name": "Rainbow", "hex": "#ade9fe", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_luminous/rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_luminous", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_luminous", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Glow_in_the_dark_PLA-TDS.pdf?v=1747276884"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

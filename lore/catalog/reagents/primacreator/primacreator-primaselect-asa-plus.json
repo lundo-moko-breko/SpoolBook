@@ -1,0 +1,23 @@
+{
+ "id": "primacreator-primaselect-asa-plus",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect ASA+",
+ "family": "ASA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102528", "source": "ofd"}], "catalog": {"ofd": "primaselect/ASA/asa+/black"}},
+  {"name": "Dark Blue", "hex": "#0b0b60", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102535", "source": "ofd"}], "catalog": {"ofd": "primaselect/ASA/asa+/dark_blue"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102542", "source": "ofd"}], "catalog": {"ofd": "primaselect/ASA/asa+/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102559", "source": "ofd"}], "catalog": {"ofd": "primaselect/ASA/asa+/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/ASA/asa+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/ASA/asa+", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

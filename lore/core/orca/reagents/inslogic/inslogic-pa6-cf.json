@@ -1,0 +1,59 @@
+{
+  "id": "inslogic-pa6-cf",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PA6-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.12,
+  "nozzle_temp": {
+    "min": 270,
+    "max": 290,
+    "recommended": 275,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "engineering": 65
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 100,
+    "overhang": 95
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "INSLOGIC PA6-CF @BBL P2S",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDkHRsW",
+      "tuned_for": [
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Prusa CORE One",
+        "Prusa CORE One L"
+      ]
+    }
+  ]
+}

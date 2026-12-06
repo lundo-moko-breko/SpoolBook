@@ -1,0 +1,30 @@
+{
+ "id": "gizmo-dorks-fluorescent-pla",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "Fluorescent PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue (Black Light Reactive)", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PLA/fluorescent_pla/blue_black_light_reactive"}},
+  {"name": "Green (Black Light Reactive)", "hex": "#9aee6c", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PLA/fluorescent_pla/green_black_light_reactive"}},
+  {"name": "Orange (Black Light Reactive)", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PLA/fluorescent_pla/orange_black_light_reactive"}},
+  {"name": "Red (Black Light Reactive)", "hex": "#ed1536", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PLA/fluorescent_pla/red_black_light_reactive"}},
+  {"name": "Yellow (Black Light Reactive)", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PLA/fluorescent_pla/yellow_black_light_reactive"}},
+  {"name": "Blue (Black Light Reactive", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-pla-fluorescent-blue-black-light-reactive"}},
+  {"name": "Green (Black Light Reactive", "hex": "#9aee6c", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-pla-fluorescent-green-black-light-reactive"}},
+  {"name": "Orange (Black Light Reactive", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-pla-fluorescent-orange-black-light-reactive"}},
+  {"name": "Red (Black Light Reactive", "hex": "#ed1536", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-pla-fluorescent-red-black-light-reactive"}},
+  {"name": "Yellow (Black Light Reactive", "hex": "#fffb00", "hex_source": "community", "catalog": {"openprinttag": "gizmo-dorks-pla-fluorescent-yellow-black-light-reactive"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PLA/fluorescent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PLA/fluorescent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-blue-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-blue-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-green-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-green-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-orange-black-light-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-pla-fluorescent-orange-black-light-reactive.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

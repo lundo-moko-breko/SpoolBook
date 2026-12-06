@@ -1,0 +1,22 @@
+{
+ "id": "mosaic-abs",
+ "schema": 1,
+ "brand": "Mosaic",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 275, "max": 275, "recommended": 275},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.12,
+ "drying": {"temp": 70, "hours": 6},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "mosaic/ABS/abs/white", "openprinttag": "mosaic-abs-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "mosaic/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/mosaic/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mosaic/mosaic-abs-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mosaic/mosaic-abs-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Mosaic data sheet", "url": "https://mosaicmfg.com/wp-content/uploads/2026/01/MMTDS-ABS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

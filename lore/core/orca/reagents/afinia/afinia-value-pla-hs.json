@@ -1,0 +1,46 @@
+{
+  "id": "afinia-value-pla-hs",
+  "schema": 1,
+  "brand": "Afinia",
+  "name": "Value PLA@HS",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 190,
+    "first_layer": 190
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 21,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Afinia",
+      "preset": "Afinia Value PLA@HS",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFgHh8ly",
+      "tuned_for": [
+        "Afinia H+1(HS)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "esun-pla-silk-candy",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Silk Candy",
+ "family": "PLA",
+ "density": 1.21,
+ "colors": [
+  {"name": "Blue+Green", "hex": "#042b16", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/blue+green"}},
+  {"name": "Blue Green", "hex": "#0078bf", "hex_source": "community", "hexes": ["#0078bf", "#06924d"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/blue_green", "openprinttag": "esun-pla-silk-candy-blue-green"}},
+  {"name": "Gold Blue Green", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#06b100", "#0078bf"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/gold_blue_green", "openprinttag": "esun-pla-silk-candy-gold-blue-green"}},
+  {"name": "Red+Gold+Blue", "hex": "#c5532e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/red+gold+blue"}},
+  {"name": "Red+Gold+Green", "hex": "#ccaa46", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/red+gold+green"}},
+  {"name": "Red+Gold", "hex": "#ff4945", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/red+gold"}},
+  {"name": "Red Gold", "hex": "#ed1536", "hex_source": "community", "hexes": ["#ed1536", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/red_gold", "openprinttag": "esun-pla-silk-candy-red-gold"}},
+  {"name": "Red Gold Blue", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#f00c00", "#2e56f1"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/red_gold_blue", "openprinttag": "esun-pla-silk-candy-red-gold-blue"}},
+  {"name": "Silver+Black", "hex": "#6b747b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/silver+black"}},
+  {"name": "Silver+Blue", "hex": "#19479c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/silver+blue"}},
+  {"name": "Silver Black", "hex": "#c9d0d4", "hex_source": "community", "hexes": ["#c9d0d4", "#000000"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "esun_3d/PLA/pla_silk_candy/silver_black", "openprinttag": "esun-pla-silk-candy-silver-black"}},
+  {"name": "Silver Blue", "hex": "#c9d0d4", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c9d0d4", "#2c45d7"], "pattern": "gradient", "catalog": {"openprinttag": "esun-pla-silk-candy-silver-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk_candy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk_candy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-candy-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-candy-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-candy-gold-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-candy-gold-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-candy-red-gold-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-candy-red-gold-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

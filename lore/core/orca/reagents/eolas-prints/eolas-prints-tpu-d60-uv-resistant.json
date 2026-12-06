@@ -1,0 +1,44 @@
+{
+  "id": "eolas-prints-tpu-d60-uv-resistant",
+  "schema": 1,
+  "brand": "Eolas Prints",
+  "name": "TPU D60 UV Resistant",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.16,
+  "nozzle_temp": {
+    "min": 215,
+    "max": 245,
+    "recommended": 225,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 55,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Eolas Prints TPU D60 UV Resistant @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFvVy7yo"
+    }
+  ]
+}

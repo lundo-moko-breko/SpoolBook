@@ -1,0 +1,41 @@
+{
+ "id": "filamentworld-silk-pla",
+ "schema": 1,
+ "brand": "Filamentworld",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/black"}},
+  {"name": "Copper", "hex": "#e87a27", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/copper"}},
+  {"name": "Dark Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/dark_blue"}},
+  {"name": "Gold", "hex": "#f3b400", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/gold", "openprinttag": "filamentworld-pla-silk-gold"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601880", "source": "openprinttag"}]},
+  {"name": "Magic Blue-Green", "hex": "#0066d9", "hex_source": "community", "hexes": ["#0066d9", "#1daf5e"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "filamentworld/PLA/silk_pla/magic_blue_green"}},
+  {"name": "Magic Blue-Yellow", "hex": "#0078bf", "hex_source": "community", "hexes": ["#0078bf", "#fbf942"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "filamentworld/PLA/silk_pla/magic_blue_yellow"}},
+  {"name": "Magic ​​Gold-Violet", "hex": "#f6c500", "hex_source": "community", "hexes": ["#f6c500", "#9d00b1"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "filamentworld/PLA/silk_pla/magic_gold_violet"}},
+  {"name": "Magic Red Gold", "hex": "#ec0000", "hex_source": "community", "hexes": ["#ec0000", "#f6c500"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "filamentworld/PLA/silk_pla/magic_red_gold"}},
+  {"name": "Magic Red-Green", "hex": "#ec0000", "hex_source": "community", "hexes": ["#ec0000", "#1daf5e"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "filamentworld/PLA/silk_pla/magic_red_green"}},
+  {"name": "Purple", "hex": "#7894f2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/purple"}},
+  {"name": "Red", "hex": "#f14147", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/red"}},
+  {"name": "Silver Grey", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/silver_grey"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "filamentworld/PLA/silk_pla/white"}},
+  {"name": "Dunkelblau", "hex": "#0353ba", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601842", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849601859", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-dunkelblau"}},
+  {"name": "Kupfer", "hex": "#e87a27", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601941", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849601958", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-kupfer"}},
+  {"name": "Rot", "hex": "#f14147", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849601989", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-rot"}},
+  {"name": "Schwarz", "hex": "#3e413f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849602290", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-schwarz"}},
+  {"name": "Silbergrau", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849602023", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "4251849602030", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-silbergrau"}},
+  {"name": "Violett", "hex": "#7894f2", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849602047", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-violett"}},
+  {"name": "Weiß", "hex": "#f5f5f5", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849602061", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-pla-silk-weiss"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-silk-dunkelblau.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-silk-dunkelblau.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-silk-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-silk-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-pla-silk-kupfer.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-pla-silk-kupfer.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

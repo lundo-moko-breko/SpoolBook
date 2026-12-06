@@ -1,0 +1,50 @@
+{
+  "id": "anycubic-pet-cf",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PET-CF",
+  "family": "PET",
+  "material": "PET-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 300,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "supertack": 35
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic PET-CF @Anycubic Kobra S1 Max 0.4 nozzle",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRhCTUg",
+      "tuned_for": [
+        "Anycubic Kobra S1 Max"
+      ]
+    }
+  ]
+}

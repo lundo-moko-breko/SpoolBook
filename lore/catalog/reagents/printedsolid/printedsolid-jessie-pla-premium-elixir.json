@@ -1,0 +1,29 @@
+{
+ "id": "printedsolid-jessie-pla-premium-elixir",
+ "schema": 1,
+ "brand": "PrintedSolid",
+ "name": "Jessie PLA Premium Elixir",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.19,
+ "colors": [
+  {"name": "Gold Rush", "hex": "#cd9c47", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 182, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "16627550064", "source": "openprinttag"}], "catalog": {"ofd": "jessie/PLA/premium_elixir/gold_rush", "openprinttag": "printedsolid-jessie-premium-elixir-gold-rush"}, "traits": ["silk"]},
+  {"name": "Royal Ruby", "hex": "#a8393a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 182, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "16627550026", "source": "openprinttag"}], "catalog": {"ofd": "jessie/PLA/premium_elixir/royal_ruby", "openprinttag": "printedsolid-jessie-premium-elixir-royal-ruby"}, "traits": ["silk"]},
+  {"name": "Abyss", "hex": "#646b6c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550033", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-abyss"}},
+  {"name": "Aquamarine", "hex": "#61a7bf", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550040", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-aquamarine"}},
+  {"name": "Bronze", "hex": "#878260", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550071", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-bronze"}},
+  {"name": "Electric Lemonade", "hex": "#b6b56c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550095", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-electric-lemonade"}},
+  {"name": "Misty Green", "hex": "#158d75", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550057", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-misty-green"}},
+  {"name": "Natural", "hex": "#c9d5d4", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550088", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-natural"}},
+  {"name": "Nightshade", "hex": "#4a3c7a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550019", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-nightshade"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jessie/PLA/premium_elixir", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jessie/PLA/premium_elixir", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

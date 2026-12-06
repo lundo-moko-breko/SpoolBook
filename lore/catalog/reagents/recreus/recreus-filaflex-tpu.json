@@ -1,0 +1,31 @@
+{
+ "id": "recreus-filaflex-tpu",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "Filaflex TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Foamy Black", "hex": "#545252", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_black", "openprinttag": "recreus-filaflex-foamy-black"}},
+  {"name": "Foamy Denim", "hex": "#033877", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_denim", "openprinttag": "recreus-filaflex-foamy-denim"}},
+  {"name": "Foamy Footwearology Edition Azure", "hex": "#d3f1e9", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_footwearology_edition_azure", "openprinttag": "recreus-filaflex-foamy-footwearology-edition-azure"}},
+  {"name": "Foamy Footwearology Edition Dusk", "hex": "#cebbcf", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_footwearology_edition_dusk", "openprinttag": "recreus-filaflex-foamy-footwearology-edition-dusk"}},
+  {"name": "Foamy Footwearology Edition Lavender", "hex": "#dabcc8", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_footwearology_edition_lavender", "openprinttag": "recreus-filaflex-foamy-footwearology-edition-lavender"}},
+  {"name": "Foamy Footwearology Edition Mint", "hex": "#c5d5c1", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_footwearology_edition_mint"}},
+  {"name": "Foamy Footwearology Edition Oat", "hex": "#f1e6b2", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_footwearology_edition_oat", "openprinttag": "recreus-filaflex-foamy-footwearology-edition-oat"}},
+  {"name": "Foamy Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_natural", "openprinttag": "recreus-filaflex-foamy-natural"}},
+  {"name": "Foamy Nude", "hex": "#fec8a4", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_nude", "openprinttag": "recreus-filaflex-foamy-nude"}},
+  {"name": "Foamy Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "recreus/TPU/filaflex_tpu/foamy_red", "openprinttag": "recreus-filaflex-foamy-red"}},
+  {"name": "Purifier", "hex": "#ded9d4", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_tpu/purifier", "openprinttag": "recreus-filaflex-purifier"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-foamy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-foamy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-foamy-denim.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-foamy-denim.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-foamy-footwearology-edition-azure.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-foamy-footwearology-edition-azure.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

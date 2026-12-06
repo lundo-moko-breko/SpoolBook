@@ -1,0 +1,183 @@
+import Combine
+import SwiftUI
+import UIKit
+import WebKit
+
+/// What the phone read: codes (with Vision's symbology names) and the printed text in view.
+struct Reading: Equatable {
+    var codes: [(text: String, format: String)]
+    var lines: [String]
+
+    static func == (a: Reading, b: Reading) -> Bool {
+        a.lines == b.lines && a.codes.map(\.text) == b.codes.map(\.text)
+    }
+
+    var json: [String: Any] {
+        ["codes": codes.map { ["text": $0.text, "format": $0.format] }, "lines": lines]
+    }
+}
+
+enum ScanMode: String, Identifiable {
+    /// Barcodes and QR codes, sent to the page as each new one comes into view.
+    case codes
+    /// The whole label: every code and the printed text, sent when the user taps Read.
+    case label
+    /// One QR code (pairing).
+    case qr
+    var id: String { rawValue }
+}
+
+struct OneShotRequest: Identifiable {
+    let id = UUID()
+    let mode: ScanMode
+    let done: (Reading?) -> Void
+}
+
+/// Connects the web app to the phone: the scanner panel, one-off scans, NFC, haptics.
+@MainActor
+final class Bridge: ObservableObject {
+    /// The live scanner panel above the page, while scanning.
+    @Published var panel: ScanMode?
+    @Published var oneShot: OneShotRequest?
+    let forgot = PassthroughSubject<Void, Never>()
+    weak var web: WKWebView?
+    let localNetwork = LocalNetwork()
+    /// The address the page last loaded from, saved by ContentView.
+    @Published var origin: String?
+
+    /// Made available to the page as `window.spoolbookNative`.
+    static func script(token: String?) -> String {
+        let t = token.map { quote($0) } ?? "null"
+        return """
+    (() => {
+      if (window.spoolbookNative) return;
+      const post = (cmd, args) => window.webkit.messageHandlers.spoolbook.postMessage(Object.assign({ cmd }, args || {}));
+      window.spoolbookNative = {
+        version: 1,
+        token: \(t),
+        platform: "ios",
+        startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),
+        stopScanning: () => post("stopScanning"),
+        scanOnce: (mode) => post("scanOnce", { mode: mode || "label" }),
+        readTag: () => post("readTag"),
+        writeTag: (job) => post("writeTag", job || {}),
+        haptic: (kind) => post("haptic", { kind: kind || "success" }),
+        forget: () => post("forget"),
+        saveToken: (token) => post("saveToken", { token: String(token) }),
+        addresses: (urls) => post("addresses", { urls: Array.from(urls || []).map(String) }),
+        openSettings: () => post("openSettings"),
+        copy: (text) => post("copy", { text: String(text) }),
+        open: (url) => post("open", { url: String(url) }),
+      };
+      window.dispatchEvent(new Event("spoolbook-native"));
+    })();
+    """
+    }
+
+    func scanOnce(_ mode: ScanMode, done: @escaping (Reading?) -> Void) {
+        oneShot = OneShotRequest(mode: mode, done: done)
+    }
+
+    /// Sends a reading from the live panel to the page.
+    func send(_ reading: Reading, kind: String) {
+        var detail = reading.json
+        detail["kind"] = kind
+        emit("spoolbook-scan", detail)
+    }
+
+    func emit(_ name: String, _ detail: Any?) {
+        guard let web else { return }
+        let data = (try? JSONSerialization.data(withJSONObject: detail ?? NSNull(), options: [.fragmentsAllowed])) ?? Data("null".utf8)
+        let json = String(decoding: data, as: UTF8.self)
+        web.evaluateJavaScript("window.dispatchEvent(new CustomEvent(\(Self.quote(name)), { detail: \(json) }))")
+    }
+
+    func stopPanel() {
+        guard panel != nil else { return }
+        panel = nil
+        emit("spoolbook-scan-stop", nil)
+    }
+
+    func forget() {
+        HubTrust.forgetAll()
+        TokenStore.clear()
+        HubAddresses.clear()
+        WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
+        panel = nil
+        forgot.send()
+    }
+
+    func haptic(_ kind: String) {
+        switch kind {
+        case "error": UINotificationFeedbackGenerator().notificationOccurred(.error)
+        case "tap": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        default: UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+    }
+
+    /// A call from the page; the reply resolves its promise.
+    func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+        let cmd = body["cmd"] as? String ?? ""
+        switch cmd {
+        case "startScanning":
+            guard Scanner.available else { return reply(nil, Scanner.unavailableReason) }
+            panel = ScanMode(rawValue: body["mode"] as? String ?? "codes") ?? .codes
+            reply(true, nil)
+        case "stopScanning":
+            panel = nil
+            reply(true, nil)
+        case "scanOnce":
+            guard Scanner.available else { return reply(nil, Scanner.unavailableReason) }
+            let mode = ScanMode(rawValue: body["mode"] as? String ?? "label") ?? .label
+            scanOnce(mode) { reply($0?.json ?? NSNull(), nil) }
+        case "readTag":
+            TagReader.shared.read { result in
+                switch result {
+                case .success(let tag): reply(tag, nil)
+                case .failure(let e): reply(nil, e.localizedDescription)
+                }
+            }
+        case "writeTag":
+            var job = TagReader.WriteJob()
+            job.expectUid = body["expectUid"] as? String
+            job.ndef = (body["ndef"] as? String).flatMap { Data(base64Encoded: $0) }
+            job.pages = (body["pages"] as? String).flatMap { Data(base64Encoded: $0) }
+            job.startPage = body["startPage"] as? Int ?? 4
+            TagReader.shared.write(job) { result in
+                switch result {
+                case .success(let tag): reply(tag, nil)
+                case .failure(let e): reply(nil, e.localizedDescription)
+                }
+            }
+        case "haptic":
+            haptic(body["kind"] as? String ?? "success")
+            reply(true, nil)
+        case "saveToken":
+            if let t = body["token"] as? String, !t.isEmpty { TokenStore.save(t) }
+            reply(true, nil)
+        case "addresses":
+            HubAddresses.add(body["urls"] as? [String] ?? [])
+            reply(true, nil)
+        case "openSettings":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            reply(true, nil)
+        case "copy":
+            UIPasteboard.general.string = body["text"] as? String ?? ""
+            reply(true, nil)
+        case "open":
+            // Back to the Hub from an error page (which has no address of its own).
+            if let url = URL(string: body["url"] as? String ?? ""), url.scheme == "https" { web?.load(URLRequest(url: url)) }
+            reply(true, nil)
+        case "forget":
+            forget()
+            reply(true, nil)
+        default:
+            reply(nil, "SpoolBook for iPhone doesn't know \(cmd) yet. Update the app.")
+        }
+    }
+
+    static func quote(_ s: String) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: s, options: [.fragmentsAllowed])) ?? Data("\"\"".utf8)
+        return String(decoding: data, as: UTF8.self)
+    }
+}

@@ -1,0 +1,29 @@
+{
+ "id": "gst3d-silk-pla",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Blue", "hex": "#3264cc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkblue_1000_175_p"}},
+  {"name": "Gold", "hex": "#f5b800", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkgold_1000_175_p"}},
+  {"name": "Gold Rose", "hex": "#c28c69", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkgoldrose_1000_175_p"}},
+  {"name": "Green", "hex": "#3e9f84", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkgreen_1000_175_p"}},
+  {"name": "Sand", "hex": "#b7a377", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silksand_1000_175_p"}},
+  {"name": "Aluminium", "hex": "#999999", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkaluminium_1000_175_p"}},
+  {"name": "Fuchsia", "hex": "#f336d9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkfuchsia_1000_175_p"}},
+  {"name": "Graphite", "hex": "#707070", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkgraphite_1000_175_p"}},
+  {"name": "Peach", "hex": "#d13113", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkpeach_1000_175_p"}},
+  {"name": "Purple", "hex": "#a21aa5", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkpurple_1000_175_p"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "gst3d_pla_silkred_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "gst3d.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/gst3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

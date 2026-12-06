@@ -1,0 +1,51 @@
+{
+  "id": "meltingplot-asa",
+  "schema": 1,
+  "brand": "Meltingplot",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 2.85,
+  "density": 1.11,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 33,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Meltingplot",
+      "preset": "Meltingplot ASA",
+      "variants": 5,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRdywGp",
+      "tuned_for": [
+        "Meltingplot CHX 350",
+        "Meltingplot MBL 133",
+        "Meltingplot MBL 136",
+        "Meltingplot MBL 308",
+        "Meltingplot MBL 480"
+      ]
+    }
+  ]
+}

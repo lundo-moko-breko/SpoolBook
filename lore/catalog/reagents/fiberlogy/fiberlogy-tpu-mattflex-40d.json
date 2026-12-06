@@ -1,0 +1,25 @@
+{
+ "id": "fiberlogy-tpu-mattflex-40d",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "TPU MattFlex 40D",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.16,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991109", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/TPU/mattflex_40d/black", "openprinttag": "fiberlogy-mattflex-40d-black"}, "traits": ["matte"]},
+  {"name": "Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991123", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-mattflex-40d-blue"}},
+  {"name": "Graphite", "hex": "#959fa1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991147", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-mattflex-40d-graphite"}},
+  {"name": "Red", "hex": "#f00c00", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991130", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-mattflex-40d-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991116", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-mattflex-40d-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/mattflex_40d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/mattflex_40d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-mattflex-40d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-mattflex-40d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-mattflex-40d-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-mattflex-40d-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-mattflex-40d-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-mattflex-40d-graphite.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

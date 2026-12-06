@@ -1,0 +1,68 @@
+{
+  "id": "inslogic-high-speed-pla-pro",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "High-Speed PLA Pro",
+  "family": "PLA",
+  "traits": [
+    "high_speed",
+    "plus"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 260,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    },
+    {
+      "name": "White",
+      "hex": "#ffffff"
+    },
+    {
+      "name": "Grey",
+      "hex": "#a7a8a9"
+    },
+    {
+      "name": "Blue",
+      "hex": "#0032a0"
+    },
+    {
+      "name": "Yellow",
+      "hex": "#f8e600"
+    },
+    {
+      "name": "Red",
+      "hex": "#cd001a"
+    },
+    {
+      "name": "Green",
+      "hex": "#00aa13"
+    }
+  ],
+  "notes": "Maker lists up to 600 mm/s.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/high-speed-pla-pro-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

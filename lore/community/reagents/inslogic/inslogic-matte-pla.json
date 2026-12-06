@@ -1,0 +1,95 @@
+{
+  "id": "inslogic-matte-pla",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "Matte PLA",
+  "family": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 245,
+    "recommended": 225
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#101820"
+    },
+    {
+      "name": "White",
+      "hex": "#ffffff"
+    },
+    {
+      "name": "Grey",
+      "hex": "#a7a8a9"
+    },
+    {
+      "name": "Red",
+      "hex": "#cd001a"
+    },
+    {
+      "name": "Blue",
+      "hex": "#0032a0"
+    },
+    {
+      "name": "Green",
+      "hex": "#00aa13"
+    },
+    {
+      "name": "Yellow",
+      "hex": "#f8e600"
+    },
+    {
+      "name": "Bone White",
+      "hex": "#f1f0e8"
+    },
+    {
+      "name": "Olive Green",
+      "hex": "#67823a"
+    },
+    {
+      "name": "Purple",
+      "hex": "#7b61a8"
+    },
+    {
+      "name": "Orange",
+      "hex": "#ff6a14"
+    },
+    {
+      "name": "Wood Like",
+      "hex": "#b8a891"
+    },
+    {
+      "name": "Light Blue",
+      "hex": "#99d6ea"
+    },
+    {
+      "name": "Clay",
+      "hex": "#a89a8e"
+    }
+  ],
+  "notes": "Works in a Bambu AMS.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/matte-pla-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "id": "filkemp-petg",
+ "schema": 1,
+ "brand": "Filkemp",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filkemp/PETG/petg/black", "openprinttag": "filkemp-petg-black"}},
+  {"name": "Natural", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filkemp/PETG/petg/natural", "openprinttag": "filkemp-petg-natural"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "filkemp/PETG/petg/red", "openprinttag": "filkemp-petg-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filkemp/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filkemp/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-petg-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-petg-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-petg-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-petg-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

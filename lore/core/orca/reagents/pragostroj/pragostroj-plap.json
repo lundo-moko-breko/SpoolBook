@@ -1,0 +1,47 @@
+{
+  "id": "pragostroj-plap",
+  "schema": 1,
+  "brand": "Pragostroj",
+  "name": "PLAP",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 14,
+  "flow_ratio": 0.93,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Pragostroj",
+      "preset": "Pragostroj PLAP @Pragostroj",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFjKU9JG",
+      "tuned_for": [
+        "KINARB 1HB",
+        "KINARB 2HB"
+      ]
+    }
+  ]
+}

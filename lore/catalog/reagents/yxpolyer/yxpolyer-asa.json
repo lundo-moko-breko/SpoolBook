@@ -1,0 +1,31 @@
+{
+ "id": "yxpolyer-asa",
+ "schema": 1,
+ "brand": "YXPOLYER",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "density": 1.08,
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Brown Beige", "hex": "#997856", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/brown_beige", "openprinttag": "yxpolyer-asa-brown-beige"}},
+  {"name": "Grey Beige", "hex": "#a39887", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/grey_beige", "openprinttag": "yxpolyer-asa-grey-beige"}},
+  {"name": "Lavender Purple", "hex": "#a794c9", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/lavender_purple", "openprinttag": "yxpolyer-asa-lavender-purple"}},
+  {"name": "Lemon Yellow", "hex": "#d0c064", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/lemon_yellow", "openprinttag": "yxpolyer-asa-lemon-yellow"}},
+  {"name": "Light Ivory", "hex": "#ddd3c2", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/light_ivory", "openprinttag": "yxpolyer-asa-light-ivory"}},
+  {"name": "Mint Green", "hex": "#96d4d2", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/mint_green", "openprinttag": "yxpolyer-asa-mint-green"}},
+  {"name": "Misty Blue", "hex": "#799dbb", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/misty_blue", "openprinttag": "yxpolyer-asa-misty-blue"}},
+  {"name": "Olive Green", "hex": "#464e3c", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/olive_green", "openprinttag": "yxpolyer-asa-olive-green"}},
+  {"name": "Purple", "hex": "#8369b4", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/purple", "openprinttag": "yxpolyer-asa-purple"}},
+  {"name": "Sand Yellow", "hex": "#cfc490", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/sand_yellow", "openprinttag": "yxpolyer-asa-sand-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "sakata-3d-wood-pla",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Arce", "hex": "#ead7b8", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sakata_3d/PLA/wood_pla/arce", "openprinttag": "sakata-3d-pla-wood-arce"}},
+  {"name": "Oak", "hex": "#c69581", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sakata_3d/PLA/wood_pla/oak", "openprinttag": "sakata-3d-pla-wood-oak"}},
+  {"name": "White", "hex": "#e6dddb", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sakata_3d/PLA/wood_pla/white", "openprinttag": "sakata-3d-pla-wood-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-wood-arce.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-wood-arce.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-wood-oak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-wood-oak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-wood-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-wood-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

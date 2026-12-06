@@ -1,0 +1,30 @@
+{
+ "id": "filamentive-petg-rpetg",
+ "schema": 1,
+ "brand": "Filamentive",
+ "name": "PETG rPETg",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 255, "recommended": 230},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "chamber_temp": 45,
+ "colors": [
+  {"name": "Black", "hex": "#0e1709", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/black"}},
+  {"name": "Blue", "hex": "#2a8dc5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/blue"}},
+  {"name": "Frost White", "hex": "#fafafa", "hex_source": "community", "packages": [{"weight_g": 2300, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/frost_white"}},
+  {"name": "Green", "hex": "#d1ff41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/green"}},
+  {"name": "Grey", "hex": "#9e9e9e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/grey"}},
+  {"name": "Orange", "hex": "#ff862c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/orange"}},
+  {"name": "Red", "hex": "#cc000d", "hex_source": "community", "packages": [{"weight_g": 1002, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/red"}},
+  {"name": "Silver", "hex": "#dedede", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/silver"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 34, "refill": true, "source": "ofd"}], "catalog": {"ofd": "filamentive/PETG/rpetg/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentive/PETG/rpetg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentive/PETG/rpetg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Filamentive data sheet", "url": "https://www.filamentive.com/wp-content/uploads/2025/02/Filamentive_TDS_rPETg.pdf"},
+  {"kind": "safety_sheet", "name": "Filamentive safety data sheet", "url": "https://www.filamentive.com/wp-content/uploads/2025/04/rPETg-MSDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

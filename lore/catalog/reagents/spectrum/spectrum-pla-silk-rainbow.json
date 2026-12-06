@@ -1,0 +1,29 @@
+{
+ "id": "spectrum-pla-silk-rainbow",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA SILK Rainbow",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Ancient", "hex": "#9fa998", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403562", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400851", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/ancient", "openprinttag": "spectrum-pla-silk-rainbow-ancient"}, "hexes": ["#d8c094", "#b4bab0", "#b87f6a"], "pattern": "gradient"},
+  {"name": "Earth Blend", "hex": "#ddd0a2", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403555", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400868", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/earth_blend", "openprinttag": "spectrum-pla-silk-rainbow-earth-blend"}, "hexes": ["#ce5d4c", "#999596", "#dede00"], "pattern": "gradient"},
+  {"name": "Fire Red", "hex": "#f4812a", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403524", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400820", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/fire_red", "openprinttag": "spectrum-pla-silk-rainbow-fire-red"}, "hexes": ["#e6b535", "#e94b3c"], "pattern": "gradient"},
+  {"name": "Frost Gloss", "hex": "#73cf74", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403548", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400875", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/frost_gloss", "openprinttag": "spectrum-pla-silk-rainbow-frost-gloss"}, "hexes": ["#e4e46d", "#91a0b6", "#02a76b", "#0099b2"], "pattern": "gradient"},
+  {"name": "Fusion", "hex": "#ba5a53", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403517", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400813", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/fusion", "openprinttag": "spectrum-pla-silk-rainbow-fusion"}, "hexes": ["#1daf5e", "#acb1ba", "#d02727", "#ffe17f"], "pattern": "gradient"},
+  {"name": "Ocean Melange", "hex": "#3aae81", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403531", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991400837", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk_rainbow/ocean_melange", "openprinttag": "spectrum-pla-silk-rainbow-ocean-melange"}, "hexes": ["#75cb5d", "#2fbabc"], "pattern": "gradient"}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-rainbow-ancient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-rainbow-ancient.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-rainbow-earth-blend.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-rainbow-earth-blend.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-rainbow-fire-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-rainbow-fire-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/05/en_tds_spectrum_pla_silk_rainbow.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/05/en_msds_spectrum_pla_silk_rainbow.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

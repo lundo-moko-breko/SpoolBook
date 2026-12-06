@@ -1,0 +1,58 @@
+{
+  "id": "generic-pet",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PET",
+  "family": "PET",
+  "material": "PET",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 70
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 20,
+    "max": 60,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Elegoo",
+      "preset": "Generic PET @Elegoo Centauri",
+      "variants": 17,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF6MOPWx",
+      "tuned_for": [
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Elegoo Centauri",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

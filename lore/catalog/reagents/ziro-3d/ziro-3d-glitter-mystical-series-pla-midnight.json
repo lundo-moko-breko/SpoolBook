@@ -1,0 +1,23 @@
+{
+ "id": "ziro-3d-glitter-mystical-series-pla-midnight",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Glitter Mystical Series PLA Midnight",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#39245f", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-mystical-series-pla-midnight-blue"}},
+  {"name": "Gold", "hex": "#615e41", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-mystical-series-pla-midnight-gold"}},
+  {"name": "Green", "hex": "#004036", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-mystical-series-pla-midnight-green"}},
+  {"name": "Purple", "hex": "#582450", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-mystical-series-pla-midnight-purple"}},
+  {"name": "Silver", "hex": "#5d676f", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-mystical-series-pla-midnight-silver"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-mystical-series-pla-midnight-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

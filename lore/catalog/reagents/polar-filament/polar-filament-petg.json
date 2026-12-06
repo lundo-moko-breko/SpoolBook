@@ -1,0 +1,32 @@
+{
+ "id": "polar-filament-petg",
+ "schema": 1,
+ "brand": "Polar Filament",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Candy Red", "hex": "#de1619", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/candy_red", "spoolmandb": "polarfilament_petg_candyred_1000_175_c", "openprinttag": "polar-filament-candy-red-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Classic Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/classic_black", "spoolmandb": "polarfilament_petg_classicblack_1000_175_c", "openprinttag": "polar-filament-classic-black-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Natural (Clear)", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "polar_filament/PETG/petg/natural_clear", "spoolmandb": "polarfilament_petg_natural(clear)_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Polar White", "hex": "#f0ebe5", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/polar_white", "spoolmandb": "polarfilament_petg_polarwhite_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Purplex", "hex": "#6c47b2", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/purplex", "spoolmandb": "polarfilament_petg_purplex_1000_175_c", "openprinttag": "polar-filament-purplex-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Regulation Gray", "hex": "#91a0b6", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/regulation_gray", "spoolmandb": "polarfilament_petg_regulationgray_1000_175_c", "openprinttag": "polar-filament-regulation-gray-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Royal Blue", "hex": "#436176", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/royal_blue", "spoolmandb": "polarfilament_petg_royalblue_1000_175_c", "openprinttag": "polar-filament-royal-blue-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Sunshine Yellow", "hex": "#efdc4c", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/sunshine_yellow", "spoolmandb": "polarfilament_petg_sunshineyellow_1000_175_c", "openprinttag": "polar-filament-sunshine-yellow-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Vivid Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "polar_filament/PETG/petg/vivid_orange", "spoolmandb": "polarfilament_petg_vividorange_1000_175_c", "openprinttag": "polar-filament-vivid-orange-petg"}, "packages": [{"weight_g": 1000, "spool_weight_g": 190.0, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Natural (Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "polar-filament-natural-clear-petg"}},
+  {"name": "White PETG", "hex": "#f0ebe5", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-polar-white-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polarfilament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polarfilament.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-candy-red-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-candy-red-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-classic-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-classic-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-natural-clear-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-natural-clear-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

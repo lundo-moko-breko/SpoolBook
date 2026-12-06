@@ -1,0 +1,20 @@
+{
+ "id": "3djake-eco-matte-pla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "eco Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 225, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.38,
+ "colors": [
+  {"name": "Matt Moss Grey", "hex": "#8e8d71", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PLA/eco_matte_pla/matt_moss_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/eco_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/eco_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_ecoPLA_Matt.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

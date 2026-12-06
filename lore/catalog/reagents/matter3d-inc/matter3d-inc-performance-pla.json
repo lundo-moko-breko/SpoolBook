@@ -1,0 +1,32 @@
+{
+ "id": "matter3d-inc-performance-pla",
+ "schema": 1,
+ "brand": "Matter3D Inc",
+ "name": "Performance PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/black", "spoolmandb": "matter3dinc_pla_performanceblack_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-black"}},
+  {"name": "Blue", "hex": "#0000b3", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/blue", "spoolmandb": "matter3dinc_pla_performanceblue_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-blue"}},
+  {"name": "Brown", "hex": "#883800", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/brown", "spoolmandb": "matter3dinc_pla_performancebrown_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-brown"}},
+  {"name": "Green", "hex": "#206233", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/green", "spoolmandb": "matter3dinc_pla_performancegreen_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-green"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/grey", "spoolmandb": "matter3dinc_pla_performancegrey_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-grey"}},
+  {"name": "Orange", "hex": "#ff8400", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/orange", "spoolmandb": "matter3dinc_pla_performanceorange_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-orange"}},
+  {"name": "Pink", "hex": "#fc6d8e", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/pink", "spoolmandb": "matter3dinc_pla_performancepink_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-pink"}},
+  {"name": "Purple", "hex": "#c00698", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/purple", "spoolmandb": "matter3dinc_pla_performancepurple_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/red", "spoolmandb": "matter3dinc_pla_performancered_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/white", "spoolmandb": "matter3dinc_pla_performancewhite_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-white"}},
+  {"name": "Yellow", "hex": "#fffc25", "hex_source": "community", "catalog": {"ofd": "matter3d_inc/PLA/performance_pla/yellow", "spoolmandb": "matter3dinc_pla_performanceyellow_1000_175_n", "openprinttag": "matter3d-inc-performance-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PLA/performance_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PLA/performance_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Performance {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-performance-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-performance-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

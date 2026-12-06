@@ -1,0 +1,52 @@
+{
+  "id": "anycubic-abs",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.05,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 95,
+    "smooth_pei": 95,
+    "cool_plate": 35,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 1,
+    "max": 15,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Anycubic",
+      "preset": "Anycubic ABS @Anycubic Kobra 3 Max 0.4 nozzle",
+      "variants": 14,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF223rZv",
+      "tuned_for": [
+        "Anycubic Kobra 3 Max",
+        "Anycubic Kobra 3 Max V2",
+        "Anycubic Kobra 3 V2",
+        "Anycubic Kobra S1",
+        "Anycubic Kobra S1 Max",
+        "Anycubic Kobra X"
+      ]
+    }
+  ]
+}

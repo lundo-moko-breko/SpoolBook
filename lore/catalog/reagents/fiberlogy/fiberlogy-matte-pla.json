@@ -1,0 +1,35 @@
+{
+ "id": "fiberlogy-matte-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Beige", "hex": "#e6d2b5", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995329", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-beige"}},
+  {"name": "Black", "hex": "#020203", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995374", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-black"}},
+  {"name": "Blue", "hex": "#0079a7", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995350", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-blue"}},
+  {"name": "Gray", "hex": "#c1c1c1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995336", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-gray"}},
+  {"name": "Pastel Blue", "hex": "#a4d0df", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560996968", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-pastel-blue"}},
+  {"name": "Pastel Lilac", "hex": "#b967cd", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560996975", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-pastel-lilac"}},
+  {"name": "Pastel Mint", "hex": "#7be0d0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560996982", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-pastel-mint"}},
+  {"name": "Pastel Pink", "hex": "#f092b3", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995398", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-pastel-pink"}},
+  {"name": "Pastel Yellow", "hex": "#f7e2c1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995381", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-pastel-yellow"}},
+  {"name": "Red", "hex": "#ed1536", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995367", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-red"}},
+  {"name": "Skin Tone 1", "hex": "#e3b6ac", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560996999", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-skin-tone-1"}},
+  {"name": "Skin Tone 2", "hex": "#dda68e", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997002", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-skin-tone-2"}},
+  {"name": "Skin Tone 3", "hex": "#b38875", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997019", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-skin-tone-3"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995312", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-matte-pla-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-matte-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-matte-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-matte-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-matte-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

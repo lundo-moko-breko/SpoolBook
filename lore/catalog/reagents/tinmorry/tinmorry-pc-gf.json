@@ -1,0 +1,32 @@
+{
+ "id": "tinmorry-pc-gf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PC GF",
+ "family": "PC",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.3,
+ "drying": {"temp": 80, "hours": 8},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Apricot", "hex": "#bf9b7b", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/apricot"}},
+  {"name": "Carter Yellow", "hex": "#f6be0e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/carter_yellow"}},
+  {"name": "Frosted Black", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/frosted_black"}},
+  {"name": "Frosted White", "hex": "#e2e0db", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/frosted_white", "openprinttag": "tinmorry-pc-gf-frosted-white"}},
+  {"name": "Light Grey", "hex": "#b0b5b0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/light_grey"}},
+  {"name": "Signal Green", "hex": "#0a863c", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/signal_green"}},
+  {"name": "Traffic Red", "hex": "#e8342b", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/traffic_red"}},
+  {"name": "Turquoise Blue", "hex": "#01948d", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "tinmorry/PC/gf_pc/turquoise_blue"}}
+ ],
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PC/gf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PC/gf_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Tinmorry data sheet", "url": "https://github.com/TINMORRY/TDS/blob/main/TINMORRY%20PC-GF_TDS%20(Technology%20Data%20Sheet).pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "printonion-pbt-pbt",
+ "schema": 1,
+ "brand": "PrintOnion",
+ "name": "PBT PBT",
+ "family": "PBT",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Carbon Fiber Black", "hex": "#141414", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "printonion-pbt-carbon-fiber-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PBT family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printonion/printonion-pbt-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printonion/printonion-pbt-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

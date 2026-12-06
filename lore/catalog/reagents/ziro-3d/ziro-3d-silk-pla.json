@@ -1,0 +1,34 @@
+{
+ "id": "ziro-3d-silk-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#55449f", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-blue"}},
+  {"name": "Bronze", "hex": "#9ba759", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-bronze"}},
+  {"name": "Christmas Green", "hex": "#00c456", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-christmas-green"}},
+  {"name": "Gold", "hex": "#f8d33f", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-gold"}},
+  {"name": "Green", "hex": "#57e4b0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-green"}},
+  {"name": "Orange", "hex": "#ff3c00", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-orange"}},
+  {"name": "Purple", "hex": "#cd00d7", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-purple"}},
+  {"name": "Red Copper", "hex": "#d48951", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-red-copper"}},
+  {"name": "Red", "hex": "#ed1536", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-red"}},
+  {"name": "Rose Gold", "hex": "#e9c4c3", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-rose-gold"}},
+  {"name": "Rose", "hex": "#ff0086", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-rose"}},
+  {"name": "Silver Black", "hex": "#595a69", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-silver-black"}},
+  {"name": "Silver Gray", "hex": "#90869f", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-silver-gray"}},
+  {"name": "Silver", "hex": "#c3c1cf", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-silver"}},
+  {"name": "Violet", "hex": "#baa9da", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-violet"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "ziro-3d-silk-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-silk-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-silk-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-silk-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-silk-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-silk-pla-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-silk-pla-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "azurefilm-pla-lumberlay",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "PLA LumberLay",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Bamboo", "hex": "#dfbf9f", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063544763", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-bamboo"}},
+  {"name": "Black Ebony", "hex": "#1d1d1d", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063544879", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-black-ebony"}},
+  {"name": "Cork", "hex": "#876857", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063546279", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-cork"}},
+  {"name": "Glitter Cork", "hex": "#8e7b63", "hex_source": "community", "traits": ["glitter", "wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063543148", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-glitter-cork"}},
+  {"name": "Green Poplar", "hex": "#afb19f", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063543681", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-green-poplar"}},
+  {"name": "Grey Oak", "hex": "#b4aaa2", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063544688", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-grey-oak"}},
+  {"name": "Pine", "hex": "#d4b6a3", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063545906", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-pine"}},
+  {"name": "Unset", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063544756", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-unset"}},
+  {"name": "White Wood", "hex": "#e4caca", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "3830063543773", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-lumberlay-white-wood"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-lumberlay-bamboo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-lumberlay-bamboo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-lumberlay-black-ebony.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-lumberlay-black-ebony.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-lumberlay-cork.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-lumberlay-cork.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

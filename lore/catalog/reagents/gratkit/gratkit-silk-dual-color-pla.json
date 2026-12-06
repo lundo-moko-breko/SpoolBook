@@ -1,0 +1,30 @@
+{
+ "id": "gratkit-silk-dual-color-pla",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "Silk Dual Color PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black + Gold", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#ffcb47"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-black-gold"}},
+  {"name": "Black + Green", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#1d7c6a"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-black-green"}},
+  {"name": "Black + Purple", "hex": "#a000ca", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#a000ca", "#000000"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-black-purple"}},
+  {"name": "Black + Red", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#fc0000"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-black-red"}},
+  {"name": "Blue + Green", "hex": "#6711f2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#6711f2", "#00f263"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-blue-green"}},
+  {"name": "Gold + Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#abacb0", "#f6c500"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-gold-silver"}},
+  {"name": "Green + Yellow", "hex": "#01e041", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#01e041", "#e4ff33"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-green-yellow"}},
+  {"name": "Light Blue + Pink", "hex": "#f600c7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f600c7", "#6711f2"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-light-blue-pink"}},
+  {"name": "Purple + Gold", "hex": "#a000ca", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#a000ca", "#ebb83a"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-purple-gold"}},
+  {"name": "Purple + Orange", "hex": "#bf4427", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#bf4427", "#9d00b1"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-purple-orange"}},
+  {"name": "Red + Blue", "hex": "#bf0049", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#bf0049", "#6600cc"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-red-blue"}},
+  {"name": "Red + Gold", "hex": "#fb0046", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fb0046", "#ebb83a"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-dual-color-pla-red-gold"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-dual-color-pla-black-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-dual-color-pla-black-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-dual-color-pla-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-dual-color-pla-black-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-dual-color-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-dual-color-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

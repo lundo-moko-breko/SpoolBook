@@ -1,0 +1,32 @@
+{
+ "id": "eryone-pla-burnt-titanium",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Burnt Titanium",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Blue", "hex": "#2b548d", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/blue", "openprinttag": "eryone-pla-burnt-titanium-blue"}, "traits": ["silk"]},
+  {"name": "Blue Purple", "hex": "#2f4a81", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/blue_purple", "openprinttag": "eryone-pla-burnt-titanium-blue-purple"}, "traits": ["silk"]},
+  {"name": "Dark Gold", "hex": "#846f49", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/dark_gold", "openprinttag": "eryone-pla-burnt-titanium-dark-gold"}, "traits": ["silk"]},
+  {"name": "Green", "hex": "#387e74", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/green", "openprinttag": "eryone-pla-burnt-titanium-green"}, "traits": ["silk"]},
+  {"name": "Red", "hex": "#826d6d", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/red", "openprinttag": "eryone-pla-burnt-titanium-red"}, "traits": ["silk"]},
+  {"name": "Technology Blue", "hex": "#153747", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium/technology_blue", "openprinttag": "eryone-pla-burnt-titanium-technology-blue"}, "traits": ["multicolor", "silk"], "hexes": ["#003b80", "#7142a3"], "pattern": "split"},
+  {"name": "Constellation", "hex": "#87366b", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#87366b", "#40382d"], "catalog": {"openprinttag": "eryone-pla-burnt-titanium-constellation"}},
+  {"name": "Galaxy", "hex": "#005da4", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#005da4", "#34695a", "#bb264d"], "pattern": "split", "catalog": {"openprinttag": "eryone-pla-burnt-titanium-galaxy"}},
+  {"name": "Interstellar", "hex": "#09048e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#09048e", "#373737"], "catalog": {"openprinttag": "eryone-pla-burnt-titanium-interstellar"}},
+  {"name": "Nebula", "hex": "#008059", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#008059", "#af7d00", "#003b80"], "pattern": "gradient", "catalog": {"openprinttag": "eryone-pla-burnt-titanium-nebula"}},
+  {"name": "Wormhole", "hex": "#008059", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#008059", "#40382d"], "catalog": {"openprinttag": "eryone-pla-burnt-titanium-wormhole"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-burnt-titanium-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-burnt-titanium-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-burnt-titanium-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-burnt-titanium-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-burnt-titanium-constellation.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-burnt-titanium-constellation.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Burnt_Titanium_PLA-TDS.pdf?v=1747276429"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

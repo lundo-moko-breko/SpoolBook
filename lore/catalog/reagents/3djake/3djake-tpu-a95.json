@@ -1,0 +1,35 @@
+{
+ "id": "3djake-tpu-a95",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "TPU A95",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/black", "openprinttag": "3djake-tpu-a95-black"}, "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "9120099286732", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "9120099286671", "source": "openprinttag"}]},
+  {"name": "Dark Blue", "hex": "#2c3294", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/dark_blue", "openprinttag": "3djake-tpu-a95-dark-blue"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099286701", "source": "openprinttag"}]},
+  {"name": "Dark Green", "hex": "#1e5a4f", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/dark_green", "openprinttag": "3djake-tpu-a95-dark-green"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010707001560", "source": "openprinttag"}]},
+  {"name": "Dark Grey", "hex": "#3f4647", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/dark_grey", "openprinttag": "3djake-tpu-a95-dark-grey"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099286718", "source": "openprinttag"}]},
+  {"name": "Light Blue", "hex": "#0066d9", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/light_blue", "openprinttag": "3djake-tpu-a95-light-blue"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099287128", "source": "openprinttag"}]},
+  {"name": "Light Green", "hex": "#58c91b", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/light_green", "openprinttag": "3djake-tpu-a95-light-green"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099287135", "source": "openprinttag"}]},
+  {"name": "Light Grey", "hex": "#d6d7d8", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/light_grey", "openprinttag": "3djake-tpu-a95-light-grey"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099287159", "source": "openprinttag"}]},
+  {"name": "Orange", "hex": "#ff8e24", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/orange", "openprinttag": "3djake-tpu-a95-orange"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099287142", "source": "openprinttag"}]},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/purple", "openprinttag": "3djake-tpu-a95-purple"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010707001584", "source": "openprinttag"}]},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/red", "openprinttag": "3djake-tpu-a95-red"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099286695", "source": "openprinttag"}]},
+  {"name": "Silver", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/silver", "openprinttag": "3djake-tpu-a95-silver"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099286688", "source": "openprinttag"}]},
+  {"name": "Transparent", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "3djake/TPU/a95/transparent", "openprinttag": "3djake-tpu-a95-transparent"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9120099286787", "source": "openprinttag"}]},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/white", "openprinttag": "3djake-tpu-a95-white"}, "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "9120099286725", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "9120099286664", "source": "openprinttag"}]},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/yellow", "openprinttag": "3djake-tpu-a95-yellow"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010707001546", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/TPU/a95", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/TPU/a95", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/Technical_Data_Sheet_TPU_A95_V2.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

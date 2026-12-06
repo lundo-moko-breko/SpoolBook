@@ -1,0 +1,20 @@
+{
+ "id": "esun-pla-cf",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-CF",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#2d2f2c", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204331", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_cf/black", "openprinttag": "esun-carbon-fiber-pla-black"}},
+  {"name": "Brown", "hex": "#756e5b", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204706", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_cf/brown", "openprinttag": "esun-carbon-fiber-pla-brown"}},
+  {"name": "Green", "hex": "#2d3837", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204713", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_cf/green", "openprinttag": "esun-carbon-fiber-pla-green"}},
+  {"name": "Purple", "hex": "#353541", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204737", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_cf/purple", "openprinttag": "esun-carbon-fiber-pla-purple"}},
+  {"name": "Red", "hex": "#382618", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204720", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_cf/red", "openprinttag": "esun-carbon-fiber-pla-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-carbon-fiber-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-carbon-fiber-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-carbon-fiber-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-carbon-fiber-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-carbon-fiber-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-carbon-fiber-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

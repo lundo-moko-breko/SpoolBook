@@ -1,0 +1,27 @@
+{
+ "id": "professional-lab-hyper-hs-pla",
+ "schema": 1,
+ "brand": "Professional LAB",
+ "name": "Hyper HS-PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918362", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-black"}},
+  {"name": "Blue", "hex": "#1756ac", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918409", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-blue"}},
+  {"name": "Gray", "hex": "#70706d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918386", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-gray"}},
+  {"name": "Orange", "hex": "#fa7f1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918430", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-orange"}},
+  {"name": "Red", "hex": "#b6111c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918393", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-red"}},
+  {"name": "Transparent", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918447", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-transparent"}},
+  {"name": "White", "hex": "#d9d8dc", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918379", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-white"}},
+  {"name": "Yellow", "hex": "#f3c90d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707918423", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-hyper-hs-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-hyper-hs-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-hyper-hs-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-hyper-hs-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-hyper-hs-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-hyper-hs-pla-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-hyper-hs-pla-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

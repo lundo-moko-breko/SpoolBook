@@ -1,0 +1,51 @@
+{
+  "id": "generic-tpu-64d",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "TPU 64D",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.15,
+  "nozzle_temp": {
+    "min": 215,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 40,
+    "smooth_pei": 40,
+    "cool_plate": 40,
+    "engineering": 35
+  },
+  "chamber_temp": 35,
+  "max_volumetric_speed": 2,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic TPU 64D @K2 Plus-all",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFF3cuzT",
+      "tuned_for": [
+        "Creality K2 Plus",
+        "Creality SPARKX i7",
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro"
+      ]
+    }
+  ]
+}

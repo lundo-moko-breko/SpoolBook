@@ -1,0 +1,48 @@
+{
+  "id": "generic-pla-speedbenchy",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PLA SPEEDBENCHY",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 65,
+    "cool_plate": 60,
+    "engineering": 60,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 50,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Sovol",
+      "preset": "Generic PLA SPEEDBENCHY @Sovol Zero",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFIUkWYN",
+      "tuned_for": [
+        "Sovol Zero"
+      ]
+    }
+  ]
+}

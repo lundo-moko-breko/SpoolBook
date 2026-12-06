@@ -1,0 +1,27 @@
+{
+ "id": "smartprint-pla-meta",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Meta",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919956", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/black", "openprinttag": "smart-print-pla-meta-black"}},
+  {"name": "Blue", "hex": "#0061ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919994", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/blue", "openprinttag": "smart-print-pla-meta-blue"}},
+  {"name": "Gray", "hex": "#919191", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919970", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/gray", "openprinttag": "smart-print-pla-meta-gray"}},
+  {"name": "Green", "hex": "#96d35f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920013", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/green", "openprinttag": "smart-print-pla-meta-green"}},
+  {"name": "Red", "hex": "#ff2600", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919987", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/red", "openprinttag": "smart-print-pla-meta-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919963", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/white", "openprinttag": "smart-print-pla-meta-white"}},
+  {"name": "Yellow", "hex": "#f5ec00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920006", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PLA/pla_meta/yellow", "openprinttag": "smart-print-pla-meta-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_meta", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_meta", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-meta-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-meta-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-meta-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-meta-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-meta-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-meta-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

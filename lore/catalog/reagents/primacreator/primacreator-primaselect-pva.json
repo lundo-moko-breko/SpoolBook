@@ -1,0 +1,19 @@
+{
+ "id": "primacreator-primaselect-pva",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 210, "recommended": 195},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Natural", "hex": "#ddb95d", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "primacreator/PVA/primaselect_pva/natural", "openprinttag": "primacreator-primaselect-pva-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PVA/primaselect_pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PVA/primaselect_pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pva-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pva-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

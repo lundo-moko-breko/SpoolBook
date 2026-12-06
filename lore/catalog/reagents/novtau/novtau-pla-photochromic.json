@@ -1,0 +1,23 @@
+{
+ "id": "novtau-pla-photochromic",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Photochromic",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "UV Blue", "hex": "#dbe2e7", "hex_source": "community", "hexes": ["#dbe2e7", "#6cabe5"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_photochromic/uv_blue", "spoolmandb": "novtau_pla_photochromicuvblue_1000_175_p"}},
+  {"name": "UV Purple-Red", "hex": "#b468d4", "hex_source": "community", "hexes": ["#b468d4", "#ea689e"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_photochromic/uv_purple_red", "spoolmandb": "novtau_pla_photochromicuvpurple-red_1000_175_p"}},
+  {"name": "UV Red", "hex": "#e9d5d4", "hex_source": "community", "hexes": ["#e9d5d4", "#ec5e76"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_photochromic/uv_red", "spoolmandb": "novtau_pla_photochromicuvred_1000_175_p"}},
+  {"name": "UV White to Green", "hex": "#d5dbcd", "hex_source": "community", "hexes": ["#d5dbcd", "#6e9d6a"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_photochromic/uv_white_to_green", "spoolmandb": "novtau_pla_photochromicuvwhitetogreen_1000_175_p"}},
+  {"name": "UV White to Yellow", "hex": "#edebe6", "hex_source": "community", "hexes": ["#edebe6", "#f2dc68"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_photochromic/uv_white_to_yellow", "spoolmandb": "novtau_pla_photochromicuvwhitetoyellow_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_photochromic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_photochromic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Photochromic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

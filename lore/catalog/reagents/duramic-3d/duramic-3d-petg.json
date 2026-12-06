@@ -1,0 +1,41 @@
+{
+ "id": "duramic-3d-petg",
+ "schema": 1,
+ "brand": "DuramiC 3D",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Army Blue", "hex": "#1f2761", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-army-blue"}},
+  {"name": "Army Green", "hex": "#314a31", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-army-green"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-black"}},
+  {"name": "Blue", "hex": "#09048e", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-blue"}},
+  {"name": "Clear", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "duramic-3d-petg-clear"}},
+  {"name": "Cyan Blue", "hex": "#00e3e2", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-cyan-blue"}},
+  {"name": "Electric Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-electric-blue"}},
+  {"name": "Gold", "hex": "#cba613", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-gold"}},
+  {"name": "Green", "hex": "#26a648", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-green"}},
+  {"name": "Grey", "hex": "#b2b2b2", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-grey"}},
+  {"name": "Lime Green", "hex": "#b5ff30", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-lime-green"}},
+  {"name": "Magenta", "hex": "#fe0194", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-magenta"}},
+  {"name": "Marble", "hex": "#edf0f2", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "duramic-3d-petg-marble"}},
+  {"name": "Orange", "hex": "#fe5b00", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-orange"}},
+  {"name": "Pink", "hex": "#f87fb5", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-pink"}},
+  {"name": "Purple", "hex": "#a000ca", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-purple"}},
+  {"name": "Red", "hex": "#f00c00", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-red"}},
+  {"name": "Silver", "hex": "#5e6c6f", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-silver"}},
+  {"name": "Translucent Blue", "hex": "#3f017f", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "duramic-3d-petg-translucent-blue"}},
+  {"name": "Translucent Green", "hex": "#089a45", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "duramic-3d-petg-translucent-green"}},
+  {"name": "Translucent Red", "hex": "#c00000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "duramic-3d-petg-translucent-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-white"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "catalog": {"openprinttag": "duramic-3d-petg-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-petg-army-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-petg-army-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

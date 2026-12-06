@@ -1,0 +1,50 @@
+{
+  "id": "snapmaker-pla-matte",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "PLA Matte",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "density": 1.32,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 215,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 65,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 22,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker PLA Matte @U1",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFF9cgY5",
+      "tuned_for": [
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-blend-nfc-pc",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Blend (NFC) PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"min": 265, "max": 285, "recommended": 275},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Jet Black", "hex": "#24292a", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendjetblack(nfc)_900_175_p"}},
+  {"name": "Light Grey", "hex": "#aeb0ae", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendlightgrey(nfc)_900_175_p"}},
+  {"name": "Natural", "hex": "#dfdfd1", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendnatural(nfc)_900_175_p"}},
+  {"name": "Prusa Orange", "hex": "#ea5e19", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendprusaorange(nfc)_900_175_p"}},
+  {"name": "Prusa Pro Green", "hex": "#5aeccb", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendprusaprogreen(nfc)_900_175_p"}},
+  {"name": "Urban Grey", "hex": "#999595", "hex_source": "community", "packages": [{"weight_g": 900, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pc_blendurbangrey(nfc)_900_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Blend {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

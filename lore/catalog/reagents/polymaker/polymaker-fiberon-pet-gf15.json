@@ -1,0 +1,31 @@
+{
+ "id": "polymaker-fiberon-pet-gf15",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PET-GF15",
+ "family": "PET",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 310, "recommended": 295},
+ "density": 1.43,
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "drying": {"temp": 100, "hours": 10.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716716", "source": "openprinttag"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716723", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-black"}},
+  {"name": "Blue", "hex": "#6e9eff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716761", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-blue"}},
+  {"name": "Dark Grey", "hex": "#0f191f", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716754", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-dark-grey"}},
+  {"name": "Light Grey", "hex": "#a9abaf", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716747", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-light-grey"}},
+  {"name": "Red", "hex": "#cc0033", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716778", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716730", "source": "openprinttag"}], "catalog": {"openprinttag": "polymaker-fiberon-pet-gf15-white"}}
+ ],
+ "notes": "Maker lists up to 250 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PET/pet_gf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PET/pet_gf15", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_FIBERON_PET-GF15_Compressed-compressed.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

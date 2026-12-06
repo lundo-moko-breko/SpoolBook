@@ -1,0 +1,24 @@
+{
+ "id": "iiid-max-pla-plus",
+ "schema": 1,
+ "brand": "IIID MAX",
+ "name": "PLA+",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "iiid-max-black-pla"}},
+  {"name": "Crystal Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "iiid-max-crystal-clear-pla"}},
+  {"name": "Mystic Purple", "hex": "#9d00b1", "hex_source": "community", "catalog": {"openprinttag": "iiid-max-mystic-purple-pla"}},
+  {"name": "Silver", "hex": "#abacb0", "hex_source": "community", "catalog": {"openprinttag": "iiid-max-silver-pla"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "iiid-max-white-pla"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"openprinttag": "iiid-max-yellow-pla"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/iiid-max/iiid-max-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/iiid-max/iiid-max-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/iiid-max/iiid-max-crystal-clear-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/iiid-max/iiid-max-crystal-clear-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/iiid-max/iiid-max-mystic-purple-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/iiid-max/iiid-max-mystic-purple-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

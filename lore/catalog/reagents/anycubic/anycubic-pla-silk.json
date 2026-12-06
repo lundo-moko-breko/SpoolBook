@@ -1,0 +1,43 @@
+{
+ "id": "anycubic-pla-silk",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Blue", "hex": "#0067b9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "anycubic/PLA/pla_silk/blue", "openprinttag": "anycubic-pla-silk-blue"}},
+  {"name": "Christmas Green", "hex": "#008755", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352637", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/christmas_green", "openprinttag": "anycubic-pla-silk-christmas-green"}},
+  {"name": "Christmas Red", "hex": "#d22630", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352620", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/christmas_red", "openprinttag": "anycubic-pla-silk-christmas-red"}},
+  {"name": "Copper", "hex": "#af5c37", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352552", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/copper", "openprinttag": "anycubic-pla-silk-copper"}},
+  {"name": "Green", "hex": "#52d2bc", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "anycubic/PLA/pla_silk/green", "openprinttag": "anycubic-pla-silk-green"}},
+  {"name": "Light Gold", "hex": "#d19000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "anycubic/PLA/pla_silk/light_gold"}},
+  {"name": "Pink", "hex": "#fcafc0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "anycubic/PLA/pla_silk/pink", "openprinttag": "anycubic-pla-silk-pink"}},
+  {"name": "Purple", "hex": "#8b84d7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "anycubic/PLA/pla_silk/purple", "openprinttag": "anycubic-pla-silk-purple"}},
+  {"name": "Rainbow", "hex": "#ff41b8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352743", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/rainbow"}},
+  {"name": "Shiny Gold", "hex": "#f2a900", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352613", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/shiny_gold", "openprinttag": "anycubic-pla-silk-shiny-gold"}},
+  {"name": "Silver", "hex": "#8d9093", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352545", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/silver", "openprinttag": "anycubic-pla-silk-silver"}},
+  {"name": "White", "hex": "#e9e9e7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352569", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk/white", "openprinttag": "anycubic-pla-silk-white"}},
+  {"name": "Dual Color Black Blue", "hex": "#212721", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#212721", "#003594"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-black-blue"}},
+  {"name": "Dual Color Black Gold", "hex": "#212721", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#212721", "#c8b643"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-black-gold"}},
+  {"name": "Dual Color Black Green", "hex": "#212721", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#212721", "#006f44"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-black-green"}},
+  {"name": "Dual Color Black Purple", "hex": "#212721", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#212721", "#7249c7"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-black-purple"}},
+  {"name": "Dual Color Black Red", "hex": "#212721", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#212721", "#d22630"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-black-red"}},
+  {"name": "Dual Color Blue Green", "hex": "#003594", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#003594", "#006f44"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-blue-green"}},
+  {"name": "Dual Color Pink Gold", "hex": "#f67599", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f67599", "#f2a900"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-pink-gold"}},
+  {"name": "Dual Color Red Blue", "hex": "#e63888", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e63888", "#003594"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-red-blue"}},
+  {"name": "Dual Color Red Gold", "hex": "#d22630", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d22630", "#ffc600"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-dual-color-red-gold"}},
+  {"name": "Gold", "hex": "#d19000", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "anycubic-pla-silk-gold"}},
+  {"name": "Tri Color Blue Green Purple", "hex": "#003594", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#003594", "#006f44", "#452b6f"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-tri-color-blue-green-purple"}},
+  {"name": "Tri Color Red Blue Yellow", "hex": "#c8102e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c8102e", "#003594", "#f3e500"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-tri-color-red-blue-yellow"}},
+  {"name": "Tri Color Red Yellow Green", "hex": "#d22630", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d22630", "#f3d03e", "#006f44"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-tri-color-red-yellow-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-christmas-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-christmas-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_PLA_silk_V3.0.pdf?v=1758526566"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/EN_SDS_PLA_Silk_Filament_CANEC25014243401_SZP25-029821_-Final_8be6b64f-95cd-4353-953e-daa864fa7c97.pdf?v=1758526608"}
+ ]
+}

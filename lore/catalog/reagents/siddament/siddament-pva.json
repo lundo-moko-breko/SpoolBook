@@ -1,0 +1,16 @@
+{
+ "id": "siddament-pva",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "PVA", "hex": "#d0dcaa", "hex_source": "community", "catalog": {"openprinttag": "siddament-pva"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PVA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pva.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pva.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

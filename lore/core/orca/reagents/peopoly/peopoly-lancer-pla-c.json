@@ -1,0 +1,45 @@
+{
+  "id": "peopoly-lancer-pla-c",
+  "schema": 1,
+  "brand": "Peopoly",
+  "name": "Lancer PLA-C",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210,
+    "first_layer": 215
+  },
+  "bed_temp": {
+    "smooth_pei": 70,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 35,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 100,
+    "max": 50,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Peopoly",
+      "preset": "Peopoly Lancer PLA-C",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFEnbt6D",
+      "tuned_for": [
+        "Peopoly Magneto X"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "sainsmart-creality-hyper-rfid-pla",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Creality Hyper RFID PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-creality-hyper-rfid-pla-black"}},
+  {"name": "Green", "hex": "#62e480", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-creality-hyper-rfid-pla-green"}},
+  {"name": "Grey", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-creality-hyper-rfid-pla-grey"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-creality-hyper-rfid-pla-orange"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-creality-hyper-rfid-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-creality-hyper-rfid-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-creality-hyper-rfid-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-creality-hyper-rfid-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-creality-hyper-rfid-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-creality-hyper-rfid-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-creality-hyper-rfid-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

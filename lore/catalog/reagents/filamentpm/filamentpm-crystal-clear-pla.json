@@ -1,0 +1,23 @@
+{
+ "id": "filamentpm-crystal-clear-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Crystal Clear PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Amethyst Purple", "hex": "#8846ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/amethyst_purple"}},
+  {"name": "Iceland Blue", "hex": "#82e3ec", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/iceland_blue"}},
+  {"name": "Kiwi Green", "hex": "#bbdb4b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/kiwi_green"}},
+  {"name": "Smaragd Green", "hex": "#00a594", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/smaragd_green"}},
+  {"name": "Tangerine Orange", "hex": "#ffb031", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/tangerine_orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/crystal_clear_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/crystal_clear_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

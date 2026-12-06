@@ -1,0 +1,22 @@
+{
+ "id": "bambu-lab-pla-lite",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Lite",
+ "family": "PLA",
+ "colors": [
+  {"name": "Red", "hex": "#c6001a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 220, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/pla_lite/red", "spoolmandb": "bambulab_pla_litered_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_litewhite_1000_175_n"}},
+  {"name": "Gray", "hex": "#999d9d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_litegray_1000_175_n"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_liteblack_1000_175_n"}},
+  {"name": "Yellow", "hex": "#efe255", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_liteyellow_1000_175_n"}},
+  {"name": "Cyan", "hex": "#4dafda", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_litecyan_1000_175_n"}},
+  {"name": "Blue", "hex": "#004ea8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_liteblue_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/pla_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/pla_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Lite {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://www.bigdipper.com.ar/File/hojas-de-datos/BL-A18-D0-1.75-1000-SPL.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://pro.m.jd.com/mall/active/37K64zyenq9gQNR7WTvYZf1VvNk/index.html"}
+ ]
+}

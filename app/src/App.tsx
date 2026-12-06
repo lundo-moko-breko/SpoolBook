@@ -1,0 +1,332 @@
+import { setCustomLayouts, type Layout } from "./labels";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, hubToken, inHub, isPreview, NotPaired } from "./api";
+import PairPage from "./pages/Pair";
+import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
+import { WorkshopContext, type Page, type Workshop } from "./workshop";
+import { filamentCount, repairOrphanSpools } from "./spools";
+import MyPrintersPage from "./pages/MyPrinters";
+import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
+import EditSpoolsPage from "./pages/EditSpools";
+import SettingsPage from "./pages/Settings";
+import Icon from "./components/Icon";
+import { NAV } from "./nav";
+import { useNavPrefs } from "./theme";
+import MyFilamentsPage from "./pages/MyFilaments";
+import ReagentsPage from "./pages/Reagents";
+import PrintersPage from "./pages/Printers";
+import LorePage from "./pages/Lore";
+import HomePage from "./pages/Home";
+import HubLink from "./components/HubLink";
+import HerePicker from "./components/HerePicker";
+import FieldNav from "./components/FieldNav";
+import ToolPage from "./tools/ToolPage";
+import LabelsPage from "./pages/Labels";
+import PresetsPage from "./pages/Presets";
+import PlacesPage from "./pages/Places";
+
+// A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
+const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
+// A phone opening the Hub starts on the Scan station.
+const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+
+export default function App() {
+  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? "home" : "my-printers");
+  const [focus, setFocus] = useState<string | undefined>();
+  // On a phone: show the pairing page until this device is paired.
+  const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [companions, setCompanions] = useState<StoredRecord<Companion>[]>([]);
+  const [stash, setStash] = useState<StoredRecord<StashFilament>[]>([]);
+  const [spoolRecs, setSpoolRecs] = useState<StoredRecord<SpoolRecord>[]>([]);
+  const [places, setPlaces] = useState<StoredRecord<Place>[]>([]);
+  const [settings, setSettings] = useState<StoredRecord<StashSettings | LabelSettings>[]>([]);
+  const [labels, setLabels] = useState<StoredRecord<LabelRecord>[]>([]);
+  const [journal, setJournal] = useState<StoredRecord<JournalEntry>[]>([]);
+  const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      const [r, c, s, sp, pl, st, lb, jn, pk] = await Promise.all([
+        api.reagents(),
+        api.listRecords<Companion>("companion"),
+        api.listRecords<StashFilament>("stash_filament"),
+        api.listRecords<SpoolRecord>("spool"),
+        api.listRecords<Place>("place"),
+        api.listRecords<StashSettings | LabelSettings>("setting"),
+        api.listRecords<LabelRecord>("label"),
+        api.listRecords<JournalEntry>("journal"),
+        // An older Hub doesn't know packs yet: just none.
+        api.listRecords<PackRecord>("pack").catch(() => ({ records: [] as StoredRecord<PackRecord>[], problems: [] })),
+      ]);
+      setPacks(pk.records);
+      setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
+      setLabels(lb.records);
+      setLoaded(r);
+      setCompanions(c.records);
+      // Spools whose filament lost its "you own this" record would be invisible: make it again.
+      const fixed = await repairOrphanSpools(s.records, sp.records).catch(() => []);
+      setStash(fixed.length ? (await api.listRecords<StashFilament>("stash_filament")).records : s.records);
+      setSpoolRecs(sp.records);
+      setSettings(st.records);
+      setPlaces(pl.records.sort((a, b) => a.record.name.localeCompare(b.record.name)));
+    } catch (e) {
+      if (e instanceof NotPaired) setPairing({ message: e.message });
+      else setError(String(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (pairing) return;
+    (async () => {
+      try {
+        const s = await api.status();
+        setStatus(s);
+        if (!s.library) setPage(inHub ? "settings" : "library");
+        setCatalog(await api.printers());
+        await reload();
+      } catch (e) {
+        if (e instanceof NotPaired) setPairing({ message: e.message });
+        else setError(String(e));
+      }
+    })();
+  }, [reload, pairing]);
+
+  // Changes made elsewhere (the phone through the Hub, another computer on the same library):
+  // read the library again when this window comes back to the front, unless you're typing in a field.
+  useEffect(() => {
+    if (pairing) return;
+    let last = Date.now();
+    const again = (min: number) => {
+      if (document.hidden || Date.now() - last < min) return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && el.matches("input, textarea, select, [contenteditable]")) return;
+      last = Date.now();
+      reload();
+    };
+    const onFront = () => again(3000);
+    // The desktop reads its own library folder (cheap): check every 30 s for other computers'
+    // changes. Phones and browsers fetch over the network, so they refresh when brought back.
+    const desktop = "__TAURI_INTERNALS__" in window;
+    const tick = desktop ? setInterval(() => again(30000), 5000) : undefined;
+    // On the computer running the Hub, a save from the phone says so right away.
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    let unlisten: (() => void) | undefined;
+    let gone = false;
+    if (desktop)
+      import("@tauri-apps/api/event")
+        .then(({ listen }) =>
+          listen("library-changed", () => {
+            clearTimeout(soon);
+            soon = setTimeout(() => {
+              last = Date.now();
+              reload();
+            }, 400);
+          }),
+        )
+        .then((u) => (gone ? u() : (unlisten = u)))
+        .catch(() => {});
+    window.addEventListener("focus", onFront);
+    document.addEventListener("visibilitychange", onFront);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(soon);
+      gone = true;
+      unlisten?.();
+      window.removeEventListener("focus", onFront);
+      document.removeEventListener("visibilitychange", onFront);
+    };
+  }, [reload, pairing]);
+
+  const stashSettings = settings.find((x) => x.record.id === "stash") as StoredRecord<StashSettings> | undefined;
+  const labelSettings = settings.find((x) => x.record.id === "labels") as StoredRecord<LabelSettings> | undefined;
+  // Your own label stocks join the built-in ones everywhere a stock is picked.
+  setCustomLayouts(labelSettings?.record.stocks as Layout[] | undefined);
+  const hubRecord = (settings.find((x) => x.record.id === ("hub" as string)) as StoredRecord<HubRecord> | undefined)?.record;
+  const colorsOnly = stashSettings?.record.inventory === "colors";
+  const ws: Workshop = useMemo(
+    () => ({
+      stashSettings,
+      colorsOnly,
+      labels,
+      labelSettings,
+      hubRecord,
+      journal,
+      packs,
+      currency: stashSettings?.record.currency ?? "USD",
+      status,
+      loaded,
+      catalog,
+      companions,
+      stash,
+      spools: spoolRecs,
+      places,
+      reagentById: new Map((loaded?.reagents ?? []).map((r) => [r.id, r])),
+      stashById: new Map(stash.map((s) => [s.record.id, s])),
+      reload,
+      go: (p, f) => {
+        setPage(p);
+        setFocus(f);
+        setMenuOpen(false);
+      },
+    }),
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, reload],
+  );
+
+  const spools = stash.reduce((n, s) => n + filamentCount(spoolRecs, s.record), 0);
+  const nav = useNavPrefs();
+  const [bounce, setBounce] = useState<{ id: string; n: number } | null>(null);
+  const counts: Partial<Record<Page, string | undefined>> = {
+    "my-printers": String(companions.length),
+    "my-filaments": colorsOnly ? `${stash.length}` : `${spools}`,
+    scan: labels.length ? `${labels.length}` : undefined,
+    filaments: loaded?.reagents.length.toLocaleString(),
+    printers: catalog?.printers.length.toLocaleString(),
+  };
+  const navBtn = (id: Page, label: string, icon: string, count?: string) => (
+    <button key={id} className={`nav-btn ${page === id || (id === "settings" && page === "library") ? "active" : ""}`} onClick={() => ws.go(id)}>
+      <Icon name={icon} />
+      <span className="nav-label">{label}</span>
+      {count !== undefined && <span className="nav-count">{count}</span>}
+    </button>
+  );
+
+  if (pairing)
+    return (
+      <PairPage
+        message={pairing.message}
+        onPaired={() => {
+          setPairing(null);
+          setError(null);
+        }}
+      />
+    );
+
+  const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
+  return (
+    <WorkshopContext.Provider value={ws}>
+      <div className={`app ${menuOpen ? "menu-open" : ""}`}>
+        <div className="phone-bar">
+          <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+          <img src="/emblem.png" alt="" width={28} height={28} />
+          <span className="phone-title">{title}</span>
+          {!colorsOnly && <HerePicker compact />}
+          <HubLink />
+        </div>
+        {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
+        <aside className="sidebar">
+          <div className="brand">
+            <img src="/emblem.png" alt="" />
+            <div>
+              <div className="brand-name">SpoolBook</div>
+              <div className="brand-tag">Your filament spellbook</div>
+            </div>
+          </div>
+          <nav className="nav-scroll">
+            {NAV.map((sec) => {
+              const items = sec.items.filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly));
+              if (!items.length) return null;
+              const holdsPage = items.some((n) => n.id === page);
+              const shut = nav.collapsed.has(sec.id) && !holdsPage;
+              const bouncing = bounce?.id === sec.id;
+              return (
+                <div key={sec.id} className={`nav-group ${bouncing ? "bounce" : ""}`} onAnimationEnd={(e) => { if (e.animationName === "nav-bounce") setBounce(null); }}>
+                  <button
+                    className="nav-section"
+                    aria-expanded={!shut}
+                    title={holdsPage ? "Stays open while you're on one of its pages" : undefined}
+                    onClick={() => {
+                      // A section holding the page you're on can't fold: show it trying.
+                      if (holdsPage) {
+                        if (nav.collapsed.has(sec.id)) nav.toggleSection(sec.id);
+                        setBounce({ id: sec.id, n: (bounce?.n ?? 0) + 1 });
+                      } else nav.toggleSection(sec.id);
+                    }}
+                  >
+                    <svg key={bouncing ? `c${bounce.n}` : "caret"} className={`nav-caret ${shut ? "" : "open"}`} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {sec.title}
+                  </button>
+                  {!shut && (
+                    <div className="nav-items" key={bouncing ? `b${bounce.n}` : "items"}>
+                      {items.map((n) => navBtn(n.id, colorsOnly && n.colorsLabel ? n.colorsLabel : n.label, n.icon, counts[n.id]))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+          <div className="nav-bottom">
+            {navBtn("settings", "Settings", "rune")}
+          </div>
+          <div className="sidebar-foot">
+            {isPreview ? (
+              <span className="lib-none">Browser preview: changes aren't saved</span>
+            ) : inHub && status?.library ? (
+              <span className="lib-name">
+                <HubLink compact /> Hub: <b>{status.library.name}</b>
+              </span>
+            ) : status?.library ? (
+              <button className="lib-name" onClick={() => ws.go("library")} title="Your library's name. Rename it in Settings, Library.">
+                <span className="lib-ok">●</span> Library: <b>{status.library.name}</b>
+              </button>
+            ) : (
+              <span className="lib-none">No library folder yet</span>
+            )}
+          </div>
+        </aside>
+        <main className="main">
+          {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
+          {page === "my-printers" && <MyPrintersPage focus={focus} />}
+          {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
+          {page === "home" && <HomePage />}
+          {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
+          {page === "labels" && <LabelsPage />}
+          {page === "places" && <PlacesPage focus={focus} />}
+          {page === "presets" && <PresetsPage key={focus ?? ""} focus={focus} />}
+          {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}
+          {page === "bulk-add" && <ScanPage key="bulk" bulk />}
+          {page === "edit-spools" && <EditSpoolsPage from={focus} />}
+          {(page === "settings" || page === "library") && (
+            <SettingsPage
+              tab={page === "library" ? "library" : focus}
+              onChanged={async (s) => {
+                setStatus(s);
+                await reload();
+              }}
+            />
+          )}
+          {page === "filaments" && <ReagentsPage focus={focus} />}
+          {page === "printers" && <PrintersPage />}
+          {page === "lore" && <LorePage />}
+        </main>
+        {/* Phones: the everyday pages one thumb away; everything else under More. */}
+        <FieldNav />
+        <nav className="tab-bar" aria-label="Main">
+          {([
+            ["home", "Home", "tower"],
+            ["tool", "Scan", "orb"],
+            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
+            ["my-printers", "Printers", "anvil"],
+          ] as [Page, string, string][]).map(([id, label, icon]) => (
+            <button key={id} className={page === id && !menuOpen ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
+              <Icon name={icon} size={22} />
+              <span>{label}</span>
+            </button>
+          ))}
+          <button className={menuOpen ? "on" : ""} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            <span>More</span>
+          </button>
+        </nav>
+      </div>
+    </WorkshopContext.Provider>
+  );
+}

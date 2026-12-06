@@ -1,0 +1,29 @@
+{
+ "id": "fiberlogy-easy-abs",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "EASY ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "density": 1.09,
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "drying": {"temp": 60, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Blue Transparent", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996555", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/blue_transparent", "openprinttag": "fiberlogy-easy-abs-blue-transparent"}, "traits": ["translucent"]},
+  {"name": "Burgundy Transparent", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996548", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/burgundy_transparent", "openprinttag": "fiberlogy-easy-abs-transparent-burgundy"}, "traits": ["translucent"]},
+  {"name": "Light Green Transparent", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996531", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/light_green_transparent", "openprinttag": "fiberlogy-easy-abs-transparent-light-green"}, "traits": ["translucent"]},
+  {"name": "Navy Blue Transparent", "hex": "#10069f", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996524", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/navy_blue_transparent", "openprinttag": "fiberlogy-easy-abs-navy-blue-transparent"}, "traits": ["translucent"]},
+  {"name": "Orange Transparent", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996517", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/orange_transparent", "openprinttag": "fiberlogy-easy-abs-transparent-orange"}, "traits": ["translucent"]},
+  {"name": "Pure Transparent", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996500", "spool_weight_g": 320, "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5902560992069", "source": "openprinttag"}], "catalog": {"ofd": "fiberlogy/ABS/easy_abs/pure_transparent", "openprinttag": "fiberlogy-easy-abs-pure-transparent"}, "traits": ["translucent"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/ABS/easy_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/ABS/easy_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-abs-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-abs-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-abs-navy-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-abs-navy-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-easy-abs-pure-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-easy-abs-pure-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_EASYABS_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

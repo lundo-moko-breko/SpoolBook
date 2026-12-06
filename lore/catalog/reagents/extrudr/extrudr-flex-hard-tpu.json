@@ -1,0 +1,31 @@
+{
+ "id": "extrudr-flex-hard-tpu",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "FLEX Hard TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [50, 90]},
+ "density": 1.2,
+ "max_volumetric_speed": 4.6,
+ "fan": {"min": 0, "max": 30},
+ "drying": {"temp": 60},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241162024", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241161027", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "9010241172023", "source": "ofd"}, {"weight_g": 2000, "diameter": 2.85, "gtin": "9010241171026", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/TPU/flex_hard_tpu/black", "spoolmandb": "extrudr_tpu_flex-blackhard_750_175_p", "openprinttag": "extrudr-flex-hard-black-ral-9017"}},
+  {"name": "Transparent", "hex": "#efe8d8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241162000", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241161003", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "9010241172009", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/TPU/flex_hard_tpu/transparent", "spoolmandb": "extrudr_tpu_flex-transparenthard_750_175_p", "openprinttag": "extrudr-flex-hard-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241162017", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241161010", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "9010241172016", "source": "ofd"}, {"weight_g": 2000, "diameter": 2.85, "gtin": "9010241171019", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "extrudr/TPU/flex_hard_tpu/white", "spoolmandb": "extrudr_tpu_flex-whitehard_750_175_p", "openprinttag": "extrudr-flex-hard-white-ral-9003"}},
+  {"name": "Pro black | RAL 9017", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241601226", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-flex-hard-pro-black-ral-9017"}},
+  {"name": "Pro white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241601233", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-flex-hard-pro-white-ral-9003"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/TPU/flex_hard_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/TPU/flex_hard_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · FLEX - {color_name} Hard", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/flex-hard-TDS-en.pdf"},
+  {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/flex-hard-MSDS-en.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

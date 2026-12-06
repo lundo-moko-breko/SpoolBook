@@ -1,0 +1,22 @@
+{
+ "id": "paramount-3d-silk-pla",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "(Aztec Gold)", "hex": "#f3b400", "hex_source": "community", "hexes": ["#f3b400", "#ab2614"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "paramount_3d/PLA/silk_pla/aztec_gold"}},
+  {"name": "(Chameleon)", "hex": "#00cc00", "hex_source": "community", "hexes": ["#00cc00", "#0099e6"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "paramount_3d/PLA/silk_pla/chameleon"}},
+  {"name": "(Colossus Copper)", "hex": "#f9cb95", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "paramount_3d/PLA/silk_pla/colossus_copper"}},
+  {"name": "(Ultraviolet)", "hex": "#413a7a", "hex_source": "community", "hexes": ["#413a7a", "#e23288"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "paramount_3d/PLA/silk_pla/ultraviolet"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

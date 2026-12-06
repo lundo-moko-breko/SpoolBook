@@ -1,0 +1,25 @@
+{
+ "id": "matterhackers-glow-pla",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Glow in the Dark MH Build Series", "hex": "#82e3ec", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "matterhackers/PLA/glow_pla/blue_glow_in_the_dark_mh_build_series"}},
+  {"name": "MH Build Series", "hex": "#9aed51", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "matterhackers/PLA/glow_pla/mh_build_series"}},
+  {"name": "Series", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "matterhackers/PLA/glow_pla/series"}},
+  {"name": "MH Build Series PLA", "hex": "#9aed51", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "matterhackers-glow-in-the-dark-mh-build-series-pla"}},
+  {"name": "PRO Series PLA", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "matterhackers-glow-in-the-dark-pro-series-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

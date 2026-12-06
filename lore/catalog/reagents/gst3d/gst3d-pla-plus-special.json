@@ -1,0 +1,26 @@
+{
+ "id": "gst3d-pla-plus-special",
+ "schema": 1,
+ "brand": "GST3D",
+ "name": "PLA+ Special",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Aquamarine", "hex": "#46725b", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/aquamarine"}},
+  {"name": "Firefly", "hex": "#98e65f", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/firefly"}},
+  {"name": "Fluor green", "hex": "#71f08c", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/fluor_green"}},
+  {"name": "Fluor Orange", "hex": "#ff985b", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/fluor_orange"}},
+  {"name": "Fluor yellow", "hex": "#c9ea55", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/fluor_yellow"}},
+  {"name": "Ice Blue", "hex": "#2d6e8c", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/ice_blue"}},
+  {"name": "Marble", "hex": "#eeeff3", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/marble"}},
+  {"name": "Mellow yellow", "hex": "#fbf4a9", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/mellow_yellow"}},
+  {"name": "Mustard", "hex": "#594e15", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_special/mustard"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_special", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_special", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

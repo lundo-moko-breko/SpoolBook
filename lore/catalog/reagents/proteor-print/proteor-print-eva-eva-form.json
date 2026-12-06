@@ -1,0 +1,21 @@
+{
+ "id": "proteor-print-eva-eva-form",
+ "schema": 1,
+ "brand": "Proteor Print",
+ "name": "EVA EVA-FORM",
+ "family": "EVA",
+ "diameter": 1.75,
+ "density": 0.92,
+ "colors": [
+  {"name": "Black", "hex": "#0d0d0d", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva_form/black"}},
+  {"name": "Blue", "hex": "#00aaff", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva_form/blue"}},
+  {"name": "Pink", "hex": "#ff57e9", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva_form/pink"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses EVA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/EVA/eva_form", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/EVA/eva_form", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://acrobat.adobe.com/id/urn:aaid:sc:US:ce6e9f14-ea68-4fab-a04e-c76793ea0fca"},
+  {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://acrobat.adobe.com/id/urn:aaid:sc:US:d1a12dac-2ee6-4c43-9a89-c25310991933?viewer%21megaVerb=group-discover"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

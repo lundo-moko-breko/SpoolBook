@@ -1,0 +1,25 @@
+{
+ "id": "3dxtech-pc-3dxmax",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PC 3DXMax",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 280, "max": 310, "recommended": 295},
+ "bed_temp": {"default": 115, "range": [110, 120]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/3dxmax/black", "spoolmandb": "3dxtech_pc_3dxmaxblack_500_175_p", "openprinttag": "3dxtech-3dxmax-pc-black"}, "packages": [{"weight_g": 500, "spool_weight_g": 240.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "3dxtech/PC/3dxmax/white", "spoolmandb": "3dxtech_pc_3dxmaxwhite_500_175_p", "openprinttag": "3dxtech-3dxmax-pc-white"}, "packages": [{"weight_g": 500, "spool_weight_g": 240.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 240.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc_3dxmaxred_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/3dxmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/3dxmax", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · 3DXMAX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-pc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-pc-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-pc-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-pc-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/3DXMAX_PC_TDS_v3.pdf?v=1723942764"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

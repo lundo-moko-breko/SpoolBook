@@ -1,0 +1,13 @@
+{
+ "id": "addnorth-pa-adura-fda",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PA Adura FDA",
+ "family": "PA",
+ "colors": [
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pa_adurafda-clear_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Adura FDA - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

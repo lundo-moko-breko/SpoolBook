@@ -1,0 +1,19 @@
+{
+ "id": "prusa-polymers-pla-recycled",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PLA Recycled",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "PLA Recycled", "hex": "#808577", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/pla_recycled/pla_recycled"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/pla_recycled", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/pla_recycled", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://prusament.com/wp-content/uploads/2021/12/7_PLA-Recycled_Prusament_TDS_2021_V4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

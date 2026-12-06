@@ -1,0 +1,15 @@
+{
+ "id": "snapmaker-pla-glow",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Glow",
+ "family": "PLA",
+ "colors": [
+  {"name": "Glow Green", "hex": "#c8e6a0", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "snapmaker/PLA/glow_pla/glow_green"}},
+  {"name": "Green", "hex": "#3cb371", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_glow-in-the-darkgreen_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Glow-in-the-dark {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

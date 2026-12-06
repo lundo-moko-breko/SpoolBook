@@ -1,0 +1,27 @@
+{
+ "id": "ic3d-abs",
+ "schema": 1,
+ "brand": "IC3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/black", "openprinttag": "ic3d-abs-black"}},
+  {"name": "Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/blue", "openprinttag": "ic3d-abs-blue"}},
+  {"name": "Grey", "hex": "#6f727e", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/grey", "openprinttag": "ic3d-abs-grey"}},
+  {"name": "Natural", "hex": "#fadca4", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/natural", "openprinttag": "ic3d-abs-natural"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/white", "openprinttag": "ic3d-abs-white"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"ofd": "ic3d/ABS/abs/yellow", "openprinttag": "ic3d-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ic3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ic3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-abs-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-abs-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

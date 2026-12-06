@@ -1,0 +1,21 @@
+{
+ "id": "kimya-pekk",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "PEKK",
+ "family": "PEKK",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "PEKK-A Natural", "hex": "#e9cb9b", "hex_source": "community", "catalog": {"openprinttag": "kimya-pekk-a-natural"}},
+  {"name": "Carbon Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "kimya-pekk-carbon-grey"}},
+  {"name": "PEKK-SC Natural", "hex": "#caac78", "hex_source": "community", "catalog": {"openprinttag": "kimya-pekk-sc-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PEKK family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pekk-a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pekk-a-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pekk-carbon-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pekk-carbon-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pekk-sc-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pekk-sc-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

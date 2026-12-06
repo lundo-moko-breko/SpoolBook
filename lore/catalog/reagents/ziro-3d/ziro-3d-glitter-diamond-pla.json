@@ -1,0 +1,34 @@
+{
+ "id": "ziro-3d-glitter-diamond-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Glitter Diamond PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Purple", "hex": "#660c66", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "ziro_3d/PLA/diamond_pla/purple", "openprinttag": "ziro-3d-glitter-diamond-pla-purple"}},
+  {"name": "Black", "hex": "#1c1c1c", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-black"}},
+  {"name": "Blue", "hex": "#270068", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-blue"}},
+  {"name": "Brass Sparkle", "hex": "#abb164", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#abb164", "#926d43", "#2a3940"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-brass-sparkle"}},
+  {"name": "Emerald Green", "hex": "#0ccf81", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-emerald-green"}},
+  {"name": "Green", "hex": "#00af66", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-green"}},
+  {"name": "Iron Sparkle", "hex": "#193153", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#193153", "#684257"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-iron-sparkle"}},
+  {"name": "Lavender", "hex": "#a288b6", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-lavender"}},
+  {"name": "Lilac Sparkle", "hex": "#800080", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#800080", "#3f017f"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-lilac-sparkle"}},
+  {"name": "Red", "hex": "#b7293e", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-red"}},
+  {"name": "Silver Gray", "hex": "#9993a3", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-silver-gray"}},
+  {"name": "Silver", "hex": "#9fa4a8", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-silver"}},
+  {"name": "Stardust Sparkle", "hex": "#754f94", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#754f94", "#a05562"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-stardust-sparkle"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ziro_3d/PLA/diamond_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ziro_3d/PLA/diamond_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

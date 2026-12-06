@@ -1,0 +1,18 @@
+{
+ "id": "recreus-petg",
+ "schema": 1,
+ "brand": "Recreus",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 255, "recommended": 250},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "PET-G HF Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "recreus/PETG/petg/pet_g_hf_transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

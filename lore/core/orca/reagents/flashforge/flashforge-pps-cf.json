@@ -1,0 +1,57 @@
+{
+  "id": "flashforge-pps-cf",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PPS-CF",
+  "family": "PPS",
+  "material": "PPS-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 320,
+    "recommended": 305,
+    "first_layer": 305
+  },
+  "bed_temp": {
+    "textured_pei": 85,
+    "smooth_pei": 90,
+    "cool_plate": 85,
+    "engineering": 85,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 5,
+  "flow_ratio": 0.99,
+  "fan": {
+    "min": 10,
+    "max": 30,
+    "overhang": 20
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PPS-CF",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFTSXxzE",
+      "tuned_for": [
+        "Flashforge AD5X",
+        "Flashforge Adventurer 5M",
+        "Flashforge Adventurer 5M Pro",
+        "Flashforge Creator 5",
+        "Flashforge Creator 5 Pro",
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

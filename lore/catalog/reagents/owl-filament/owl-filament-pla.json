@@ -1,0 +1,17 @@
+{
+ "id": "owl-filament-pla",
+ "schema": 1,
+ "brand": "OWL Filament",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 215, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "notes": "Maker lists up to 60 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "owl_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/owl_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "OWL Filament data sheet", "url": "https://owl-filament.de/info/temperatur-und-druckprofile.html"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

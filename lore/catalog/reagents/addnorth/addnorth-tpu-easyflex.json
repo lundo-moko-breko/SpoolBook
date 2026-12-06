@@ -1,0 +1,25 @@
+{
+ "id": "addnorth-tpu-easyflex",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "TPU EasyFlex",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182902802", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/black", "openprinttag": "addnorth-easyflex-black"}},
+  {"name": "Clear", "hex": "#f4fafc", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182902963", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/clear", "openprinttag": "addnorth-easyflex-clear"}},
+  {"name": "Green", "hex": "#008000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182902987", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/green", "openprinttag": "addnorth-easyflex-green"}},
+  {"name": "Light Grey", "hex": "#d3d3d3", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182902994", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/light_grey", "openprinttag": "addnorth-easyflex-light-grey"}},
+  {"name": "Medium Blue", "hex": "#0000cd", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903007", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/medium_blue", "openprinttag": "addnorth-easyflex-medium-blue"}},
+  {"name": "Orange", "hex": "#ffa500", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903281", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/orange", "openprinttag": "addnorth-easyflex-orange"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903380", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/red", "openprinttag": "addnorth-easyflex-red"}},
+  {"name": "Tropical Turquoise", "hex": "#009eab", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903397", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/tropical_turquoise", "openprinttag": "addnorth-easyflex-tropical-turquoise"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903533", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/white", "openprinttag": "addnorth-easyflex-white"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903540", "source": "ofd"}], "catalog": {"ofd": "add_north/TPU/easyflex/yellow", "openprinttag": "addnorth-easyflex-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/easyflex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/easyflex", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-easyflex-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-easyflex-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-easyflex-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-easyflex-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-easyflex-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-easyflex-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "id": "sunlu-asa",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "ASA",
+ "family": "ASA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582310219", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/ASA/asa/black", "spoolmandb": "sunlu_asa_black_1000_175_p", "openprinttag": "sunlu-asa-black"}},
+  {"name": "Blue", "hex": "#1825c8", "hex_source": "community", "catalog": {"ofd": "sunlu/ASA/asa/blue", "openprinttag": "sunlu-asa-blue"}},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582310264", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/ASA/asa/green", "spoolmandb": "sunlu_asa_green_1000_175_p", "openprinttag": "sunlu-asa-green"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582310271", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/ASA/asa/grey", "spoolmandb": "sunlu_asa_grey_1000_175_p", "openprinttag": "sunlu-asa-grey"}},
+  {"name": "Natural", "hex": "#f2ebdd", "hex_source": "community", "catalog": {"ofd": "sunlu/ASA/asa/natural", "spoolmandb": "sunlu_asa_natural_1000_175_p", "openprinttag": "sunlu-asa-natural"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"ofd": "sunlu/ASA/asa/orange", "openprinttag": "sunlu-asa-orange"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "catalog": {"ofd": "sunlu/ASA/asa/purple", "openprinttag": "sunlu-asa-purple"}},
+  {"name": "Red", "hex": "#f61f1f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582310233", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/ASA/asa/red", "spoolmandb": "sunlu_asa_red_1000_175_p", "openprinttag": "sunlu-asa-red"}},
+  {"name": "White", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582317515", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/ASA/asa/white", "spoolmandb": "sunlu_asa_white_1000_175_p", "openprinttag": "sunlu-asa-white"}},
+  {"name": "Blue (Klein Blue)", "hex": "#1729ab", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_asa_blue(kleinblue)_1000_175_p"}},
+  {"name": "Yellow", "hex": "#fff13f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_asa_yellow_1000_175_p"}},
+  {"name": "Lavender Purple", "hex": "#685bc7", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_asa_lavenderpurple_1000_175_p"}},
+  {"name": "Mocha Mousse", "hex": "#a47b67", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_asa_mochamousse_1000_175_p"}},
+  {"name": "Sunny Orange", "hex": "#ed7334", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_asa_sunnyorange_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-asa-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-asa-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS"}
+ ]
+}

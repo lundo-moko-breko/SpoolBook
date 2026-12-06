@@ -1,0 +1,39 @@
+{
+ "id": "3dhojor-pla-matte",
+ "schema": 1,
+ "brand": "3DHoJor",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.17,
+ "colors": [
+  {"name": "Almond Yellow", "hex": "#fef18c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/almond_yellow", "spoolmandb": "3dhojor_pla_mattealmondyellow_1000_175_n", "openprinttag": "3dhojor-matte-pla-almond-yellow"}, "traits": ["matte"]},
+  {"name": "Brown", "hex": "#826563", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/brown", "spoolmandb": "3dhojor_pla_mattebrown_1000_175_n"}, "traits": ["matte"]},
+  {"name": "Dark Grey", "hex": "#4d596a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/dark_grey", "spoolmandb": "3dhojor_pla_mattedarkgrey_1000_175_n", "openprinttag": "3dhojor-matte-pla-dark-grey"}, "traits": ["matte"]},
+  {"name": "Deep Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/deep_black", "spoolmandb": "3dhojor_pla_mattedeepblack_1000_175_n", "openprinttag": "3dhojor-matte-pla-deep-black"}, "traits": ["matte"]},
+  {"name": "Fire Engine Red", "hex": "#c8292a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/fire_engine_red", "spoolmandb": "3dhojor_pla_mattefireenginered_1000_175_n"}, "traits": ["matte"]},
+  {"name": "Light Blue", "hex": "#3dd0fa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/light_blue", "spoolmandb": "3dhojor_pla_mattelightblue_1000_175_n", "openprinttag": "3dhojor-matte-pla-light-blue"}, "traits": ["matte"]},
+  {"name": "Light Khaki", "hex": "#ffecd5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/light_khaki", "spoolmandb": "3dhojor_pla_mattelightkhaki_1000_175_n", "openprinttag": "3dhojor-matte-pla-light-khaki"}, "traits": ["matte"]},
+  {"name": "Milky White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/milky_white", "spoolmandb": "3dhojor_pla_mattemilkywhite_1000_175_n", "openprinttag": "3dhojor-matte-pla-milky-white"}, "traits": ["matte"]},
+  {"name": "Mint Green", "hex": "#a7e9c6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/mint_green", "spoolmandb": "3dhojor_pla_mattemintgreen_1000_175_n", "openprinttag": "3dhojor-matte-pla-mint-green"}, "traits": ["matte"]},
+  {"name": "Morandi Green", "hex": "#154654", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/morandi_green", "spoolmandb": "3dhojor_pla_mattemorandigreen_1000_175_n"}, "traits": ["matte"]},
+  {"name": "Morandi Purple", "hex": "#c26367", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/morandi_purple", "spoolmandb": "3dhojor_pla_mattemorandipurple_1000_175_n", "openprinttag": "3dhojor-matte-pla-morandi-purple"}, "traits": ["matte"]},
+  {"name": "Olive Green", "hex": "#69755c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/olive_green", "spoolmandb": "3dhojor_pla_matteolivegreen_1000_175_n"}, "traits": ["matte"]},
+  {"name": "Peach Pink", "hex": "#ffbfcb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/peach_pink", "spoolmandb": "3dhojor_pla_mattepeachpink_1000_175_n", "openprinttag": "3dhojor-matte-pla-peach-pink"}, "traits": ["matte"]},
+  {"name": "Strawberry red", "hex": "#ed6975", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/strawberry_red", "spoolmandb": "3dhojor_pla_mattestrawberryred_1000_175_n"}, "traits": ["matte"]},
+  {"name": "Tangerine", "hex": "#fe8902", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/tangerine", "spoolmandb": "3dhojor_pla_mattetangerine_1000_175_n", "openprinttag": "3dhojor-matte-pla-tangerine"}, "traits": ["matte"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PLA/light_khaki", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PLA/light_khaki", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DHoJor data sheet", "url": "https://3dhojor.com/products/3dprinting-matte-pla-filament?variant=44277136851044"},
+  {"kind": "safety_sheet", "name": "3DHoJor safety data sheet", "url": "https://3dhojor.com/products/3dprinting-matte-pla-filament?variant=44277136851044"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

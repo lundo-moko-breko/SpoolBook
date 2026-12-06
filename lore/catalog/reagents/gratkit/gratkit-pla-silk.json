@@ -1,0 +1,30 @@
+{
+ "id": "gratkit-pla-silk",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Rainbow PLA Candy", "hex": "#01e041", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#01e041", "#fe00af", "#ecea39", "#40e0d0", "#3a00b9"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-silk-rainbow-pla-candy"}},
+  {"name": "Tri-Color PLA Blue/Gold/Red", "hex": "#ff351e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff351e", "#ddda51", "#23cfd2"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-blue-gold-red"}},
+  {"name": "Tri-Color PLA Blue/Purple/Black", "hex": "#a000ca", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#a000ca", "#000000", "#5d00ce"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-blue-purple-black"}},
+  {"name": "Tri-Color PLA Gold/Black/Purple", "hex": "#9d00b1", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#9d00b1", "#000000", "#ffcb47"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-gold-black-purple"}},
+  {"name": "Tri Color PLA Gold/Copper/Silver", "hex": "#dcd92d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#dcd92d", "#b9bcc1", "#a24016"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-gold-copper-silver"}},
+  {"name": "Tri-Color PLA Orange/Blue/Green", "hex": "#38c04e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#38c04e", "#de6300", "#005da4"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-orange-blue-green"}},
+  {"name": "Tri-Color PLA Pink/Blue/Silver", "hex": "#9993a3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#9993a3", "#ec008c", "#3a00b9"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-pink-blue-silver"}},
+  {"name": "Tri-Color PLA Purple/Orange/Green", "hex": "#9d00b1", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#9d00b1", "#dc6e38", "#02a76b"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-purple-orange-green"}},
+  {"name": "Tri-Color PLA Red/Blue/Green", "hex": "#0066d9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0066d9", "#08d461", "#ce0058"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-red-blue-green"}},
+  {"name": "Tri-Color PLA Red/Gold/Black", "hex": "#f4ac23", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f4ac23", "#ff2c29", "#27292b"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-red-gold-black"}},
+  {"name": "Tri-Color PLA Red/Gold/Purple", "hex": "#f6c500", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6c500", "#ec0000", "#cd00d7"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-red-gold-purple"}},
+  {"name": "Tri-Color PLA Red/Yellow/Blue", "hex": "#bf3922", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#bf3922", "#f6fb38", "#5d00ce"], "pattern": "split", "catalog": {"openprinttag": "gratkit-silk-tri-color-pla-red-yellow-blue"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-rainbow-pla-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-rainbow-pla-candy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-tri-color-pla-blue-gold-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-tri-color-pla-blue-gold-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-silk-tri-color-pla-blue-purple-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-silk-tri-color-pla-blue-purple-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "nebula-petg-art-chameleon",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "PETG Art Chameleon",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Chameleon Black", "hex": "#504f54", "hex_source": "community", "catalog": {"ofd": "nebula/PETG/petg_art_chameleon/chameleon_black"}},
+  {"name": "Chameleon Light", "hex": "#e9eaec", "hex_source": "community", "catalog": {"ofd": "nebula/PETG/petg_art_chameleon/chameleon_light"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PETG/petg_art_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PETG/petg_art_chameleon", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2024/12/TDS-PETG-CHAMELEON.pdf"},
+  {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2024/12/Karta-charakterystyki-msds-PET-G-CHAMELEON-Nebula.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

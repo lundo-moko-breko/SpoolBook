@@ -1,0 +1,57 @@
+/**
+ * SpoolBook for iPhone (ios/) shows this same web app and adds the phone's own
+ * scanner and NFC reader as `window.spoolbookNative`. In a browser it's absent.
+ */
+export interface NativeReading {
+  codes: { text: string; format: string }[];
+  lines: string[];
+}
+export interface NativeTag {
+  cancelled?: boolean;
+  uid?: string;
+  kind?: string;
+  records?: { tnf: number; type: string; payload: string; uri?: string; text?: string }[];
+  /** "NTAG213" | "NTAG215" | "NTAG216", from the chip's GET_VERSION answer. */
+  model?: string;
+  /** NDEF bytes the chip holds, as the phone reports it. */
+  capacity?: number;
+  writable?: boolean;
+  /** NTAG / Ultralight pages 4–31, base64 (where the ACE format lives). */
+  pages?: string;
+}
+/** What to write: an NDEF message, or raw pages from `startPage` (base64). Only to the chip with `expectUid`. */
+export interface NativeWriteJob {
+  expectUid?: string;
+  ndef?: string;
+  pages?: string;
+  startPage?: number;
+}
+export interface Native {
+  version: number;
+  platform: string;
+  /** Opens the live scanner above the page; readings arrive as `spoolbook-scan` events. */
+  startScanning(mode?: "codes" | "label"): Promise<boolean>;
+  stopScanning(): Promise<boolean>;
+  scanOnce(mode?: "label" | "qr"): Promise<NativeReading | null>;
+  readTag(): Promise<NativeTag>;
+  /** Newer iPhone app builds only. */
+  writeTag?(job: NativeWriteJob): Promise<NativeTag>;
+  haptic(kind?: "success" | "error" | "tap"): Promise<boolean>;
+  forget(): Promise<boolean>;
+}
+export interface NativeScanEvent extends NativeReading {
+  /** "code": a code came into view. "label": the user asked for everything in view. */
+  kind: "code" | "label";
+}
+
+export function native(): Native | null {
+  return typeof window !== "undefined" ? ((window as unknown as { spoolbookNative?: Native }).spoolbookNative ?? null) : null;
+}
+
+/** Apple Vision's symbology names ("VNBarcodeSymbologyEAN13") to the web scanner's ("ean_13"). */
+export function visionFormat(format: string, text: string): { text: string; format: string } {
+  const f = format.replace(/^VNBarcodeSymbology/, "").toLowerCase();
+  const name = ({ ean13: "ean_13", ean8: "ean_8", upce: "upc_e", code128: "code_128", code39: "code_39", qr: "qr_code", datamatrix: "data_matrix", pdf417: "pdf417", aztec: "aztec", itf14: "itf" } as Record<string, string>)[f] ?? f;
+  // Vision reads a UPC-A as a 13-digit EAN with a leading 0; show it the way the box prints it.
+  return name === "ean_13" && /^0\d{12}$/.test(text) ? { text: text.slice(1), format: "upc_a" } : { text, format: name };
+}

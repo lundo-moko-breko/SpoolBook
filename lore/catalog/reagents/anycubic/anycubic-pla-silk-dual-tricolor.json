@@ -1,0 +1,29 @@
+{
+ "id": "anycubic-pla-silk-dual-tricolor",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA Silk Dual-Tricolor",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 60, "range": [55, 65]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Black-Blue", "hex": "#212721", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/black_blue"}},
+  {"name": "Black-Gold", "hex": "#212721", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/black_gold"}},
+  {"name": "Black-Green", "hex": "#212721", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/black_green"}},
+  {"name": "Black-Purple", "hex": "#212721", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/black_purple"}},
+  {"name": "Blue-Green-Purple", "hex": "#003594", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/blue_green_purple"}},
+  {"name": "Pink-Gold", "hex": "#f67599", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/pink_gold"}},
+  {"name": "Red-Blue", "hex": "#e63888", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/red_blue"}},
+  {"name": "Red-Gold", "hex": "#e10600", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/red_gold"}},
+  {"name": "Yellow-Green", "hex": "#fddb27", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/yellow_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk_dual_tricolor", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk_dual_tricolor", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_silk_V3.0.pdf?v=1757561075"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_PLA_Silk_Filament_CANEC25014243401_SZP25-029821_-Final.pdf?v=1757561038"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

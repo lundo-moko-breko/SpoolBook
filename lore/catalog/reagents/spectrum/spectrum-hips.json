@@ -1,0 +1,17 @@
+{
+ "id": "spectrum-hips",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.05,
+ "fan": {"min": 0, "max": 20},
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/HIPS/hips", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "formfutura-ppsu",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PPSU",
+ "family": "PPSU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 360, "max": 400, "recommended": 380},
+ "density": 1.29,
+ "colors": [
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "formfutura/PPSU/ppsu/natural", "openprinttag": "formfutura-ppsu-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PPSU/ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PPSU/ppsu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-ppsu-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-ppsu-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256605?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

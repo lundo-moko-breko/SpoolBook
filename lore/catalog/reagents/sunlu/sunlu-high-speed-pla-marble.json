@@ -1,0 +1,37 @@
+{
+ "id": "sunlu-high-speed-pla-marble",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "High Speed PLA Marble",
+ "family": "PLA",
+ "traits": ["speckle", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 260, "recommended": 235},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Ashen Concrete", "hex": "#757474", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313944", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/ashen_concrete"}},
+  {"name": "Brick Red", "hex": "#512424", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313999", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/brick_red", "spoolmandb": "sunlu_pla_highspeedbrickredmarble_1000_175_p", "openprinttag": "sunlu-high-speed-marble-pla-brick-red"}},
+  {"name": "Chestnut Brown", "hex": "#3e2b2e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313975", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/chestnut_brown", "spoolmandb": "sunlu_pla_highspeedchestnutbrownmarble_1000_175_p"}},
+  {"name": "Forest Green", "hex": "#dbe4df", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313982", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/forest_green", "spoolmandb": "sunlu_pla_highspeedforestgreenmarble_1000_175_p"}},
+  {"name": "Oreo Marble", "hex": "#e1e1e1", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313968", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/oreo_marble"}},
+  {"name": "Roasted Chestnut", "hex": "#3e2b2e", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/roasted_chestnut"}},
+  {"name": "Shadow Storm", "hex": "#e1e1df", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582313951", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla_marble/shadow_storm", "spoolmandb": "sunlu_pla_highspeedshadowstormmarble_1000_175_p"}},
+  {"name": "Oreo", "hex": "#dddfe3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_highspeedoreomarble_1000_175_p"}},
+  {"name": "Ashen", "hex": "#838383", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_highspeedashenmarble_1000_175_p"}},
+  {"name": "Bone Beige", "hex": "#efefef", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-high-speed-marble-pla-bone-beige"}},
+  {"name": "Cement Grey", "hex": "#acb1ba", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-high-speed-marble-pla-cement-grey"}},
+  {"name": "Cool White", "hex": "#efefef", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-high-speed-marble-pla-cool-white"}},
+  {"name": "Light Cyan", "hex": "#d7ede6", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-high-speed-marble-pla-light-cyan"}},
+  {"name": "Light Grey", "hex": "#e0e0dc", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-high-speed-marble-pla-light-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/high_speed_pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/high_speed_pla_marble", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · High Speed {color_name} Marble", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-marble-pla-bone-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-marble-pla-bone-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-marble-pla-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-marble-pla-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-marble-pla-cement-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-marble-pla-cement-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/02f59eef-2adc-4bae-8b08-bfd1a8a278fe.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

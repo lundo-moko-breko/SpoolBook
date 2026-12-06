@@ -1,0 +1,24 @@
+{
+ "id": "polymaker-metallic-polylite-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Metallic PolyLite PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/black"}},
+  {"name": "Blue", "hex": "#033877", "hex_source": "community", "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/blue"}},
+  {"name": "Bronze", "hex": "#b5522b", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/bronze"}},
+  {"name": "Chrome", "hex": "#545f67", "hex_source": "community", "traits": ["metal"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936711018", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/chrome"}},
+  {"name": "Dark Red", "hex": "#aa0101", "hex_source": "community", "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/dark_red"}},
+  {"name": "Gold", "hex": "#aa6500", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_pla/gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/metallic_polylite_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/metallic_polylite_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

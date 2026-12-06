@@ -1,0 +1,508 @@
+{
+  "id": "inland-abs",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "ABS",
+  "family": "ABS",
+  "traits": [
+    "standard"
+  ],
+  "diameter": 1.75,
+  "density": 1.07,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 260,
+    "recommended": 255
+  },
+  "bed_temp": {
+    "default": 100,
+    "range": [
+      80,
+      110
+    ]
+  },
+  "max_volumetric_speed": 11.0,
+  "fan": {
+    "min": 20,
+    "max": 20
+  },
+  "abrasive": false,
+  "needs_enclosure": true,
+  "per_spool_overrides": true,
+  "notes": "Enclosure and ventilation. Inland is made by several OEMs (reportedly Polymaker and eSUN), so check the spool label.",
+  "sources": [
+    {
+      "kind": "community_profile",
+      "name": "DIY141/Inland-Filament-Profiles",
+      "url": "https://github.com/DIY141/Inland-Filament-Profiles",
+      "file": "Inland ABS.ini",
+      "date": "2021-01-27",
+      "note": "PrusaSlicer, tuned on Prusa printers"
+    },
+    {
+      "kind": "community_summary",
+      "name": "Inland line temperature ranges (collected by Lundo, 2026-12-01)",
+      "note": "draft, unverified"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  },
+  "colors": [
+    {
+      "name": "UV Luminous Yellow",
+      "hex": "#f2c531",
+      "hex_source": "estimated",
+      "traits": [
+        "uv_color_change"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557330",
+          "item": "664842",
+          "price": {
+            "now": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dark Purple",
+      "hex": "#3e2a5e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656074",
+          "item": "675740",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Light Blue",
+      "hex": "#7cc3ef",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "418319",
+          "item": "486360",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "UV Luminous Orange",
+      "hex": "#ee7d2b",
+      "hex_source": "estimated",
+      "traits": [
+        "uv_color_change"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557348",
+          "item": "664843",
+          "price": {
+            "now": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Galaxy Black",
+      "hex": "#1e1e24",
+      "hex_source": "estimated",
+      "traits": [
+        "glitter"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656090",
+          "item": "675742",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407619",
+          "item": "485645",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407759",
+          "item": "485653",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407734",
+          "item": "485651",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sparkle Purple",
+      "hex": "#7a46b8",
+      "hex_source": "estimated",
+      "traits": [
+        "glitter"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "518522",
+          "item": "660588",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Neon Green",
+      "hex": "#5aff3a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656082",
+          "item": "675741",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407635",
+          "item": "485646",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sparkle Gray",
+      "hex": "#8a8d91",
+      "hex_source": "estimated",
+      "traits": [
+        "glitter"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "518530",
+          "item": "660589",
+          "price": {
+            "now": 14.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "094383",
+          "item": "621917",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407726",
+          "item": "485650",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Green",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407601",
+          "item": "485644",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purple",
+      "hex": "#7a46b8",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "095984",
+          "item": "621918",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Natural",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407775",
+          "item": "485654",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "UV Luminous White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "traits": [
+        "uv_color_change"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557314",
+          "item": "664840",
+          "price": {
+            "now": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "UV Luminous Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "traits": [
+        "uv_color_change"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557322",
+          "item": "664841",
+          "price": {
+            "now": 19.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Silver",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "416750",
+          "item": "486260",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "407593",
+          "item": "485643",
+          "price": {
+            "now": 11.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ]
+}

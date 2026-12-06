@@ -1,0 +1,51 @@
+{
+  "id": "lh-stinger-lhs-pc-cf",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS PC CF",
+  "family": "PC",
+  "material": "PC",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.18,
+  "nozzle_temp": {
+    "min": 270,
+    "max": 300,
+    "recommended": 300,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 105,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 35,
+  "flow_ratio": 0.945,
+  "fan": {
+    "min": 5,
+    "max": 5,
+    "overhang": 35
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS PC CF",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFu0fjPJ",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

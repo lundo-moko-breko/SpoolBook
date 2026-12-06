@@ -1,0 +1,48 @@
+{
+  "id": "wondermaker-abs",
+  "schema": 1,
+  "brand": "WonderMaker",
+  "name": "ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 270,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 28.6,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "WonderMaker",
+      "preset": "WonderMaker ABS",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFjHrAX0",
+      "tuned_for": [
+        "WonderMaker ZR",
+        "WonderMaker ZR Ultra",
+        "WonderMaker ZR Ultra S"
+      ]
+    }
+  ]
+}

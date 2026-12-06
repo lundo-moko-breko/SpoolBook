@@ -1,0 +1,30 @@
+{
+ "id": "american-filament-pctg",
+ "schema": 1,
+ "brand": "American Filament",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Army Green", "hex": "#515234", "hex_source": "community", "catalog": {"ofd": "american_filament/PCTG/pctg/army_green"}},
+  {"name": "Blizzard White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "american_filament/PCTG/pctg/blizzard_white"}},
+  {"name": "Gunmetal Gray", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "american_filament/PCTG/pctg/gunmetal_gray"}},
+  {"name": "Obsidian Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "american_filament/PCTG/pctg/obsidian_black"}},
+  {"name": "Army Green AF", "hex": "#515234", "hex_source": "community", "catalog": {"openprinttag": "american-filament-army-green-af-pctg"}},
+  {"name": "Blizzard White AF", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "american-filament-blizzard-white-af-pctg"}},
+  {"name": "Gunmetal Gray AF", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"openprinttag": "american-filament-gunmetal-gray-af-pctg"}},
+  {"name": "Obsidian Black AF", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "american-filament-obsidian-black-af-pctg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-army-green-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-army-green-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-blizzard-white-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-blizzard-white-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-gunmetal-gray-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-gunmetal-gray-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "American Filament data sheet", "url": "https://cdn.shopify.com/s/files/1/0560/2741/4702/files/AF_PCTG_Technical_Data_Sheet_-_TDS.pdf"},
+  {"kind": "safety_sheet", "name": "American Filament safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0560/2741/4702/files/AF_PCTG_US_Material_Safety_Data_Sheet_-_MSDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

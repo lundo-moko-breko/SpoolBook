@@ -1,0 +1,43 @@
+{
+  "id": "overture-abs-basic",
+  "schema": 1,
+  "brand": "Overture",
+  "name": "ABS Basic",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.15,
+  "nozzle_temp": {
+    "min": 245,
+    "max": 265,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Overture ABS Basic @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDvqJ6n"
+    }
+  ]
+}

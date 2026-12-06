@@ -1,0 +1,26 @@
+{
+ "id": "siddament-hs-metallic-petg",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "HS Metallic PETG",
+ "family": "PETG",
+ "traits": ["metal", "high_speed"],
+ "diameter": 1.75,
+ "density": 1.23,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 70},
+ "colors": [
+  {"name": "Gold", "hex": "#7b5b42", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicgold_1000_175_p"}},
+  {"name": "Purple", "hex": "#39022b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicpurple_1000_175_p"}},
+  {"name": "Red", "hex": "#88393f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicred_1000_175_p"}},
+  {"name": "Blue", "hex": "#4276a2", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicblue_1000_175_p"}},
+  {"name": "Bright Gold", "hex": "#ffe369", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicbrightgold_1000_175_p"}},
+  {"name": "Green", "hex": "#346235", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicgreen_1000_175_p"}},
+  {"name": "Grey", "hex": "#4d4d4b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicgrey_1000_175_p"}},
+  {"name": "Silver", "hex": "#cbcacd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicsilver_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · HS Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "print-with-smile-re-petg",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "RE PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Army GREEN", "hex": "#6e8451", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/army_green", "openprinttag": "print-with-smile-re-petg-army-green"}},
+  {"name": "Canary YELLOW", "hex": "#f2de00", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/canary_yellow", "openprinttag": "print-with-smile-re-petg-canary-yellow"}},
+  {"name": "Coral NEON RED", "hex": "#ff854d", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/coral_neon_red", "openprinttag": "print-with-smile-re-petg-coral-neon-red"}},
+  {"name": "Metal GREY", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/metal_grey", "openprinttag": "print-with-smile-re-petg-metal-grey"}},
+  {"name": "Persian BLUE", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/persian_blue", "openprinttag": "print-with-smile-re-petg-persian-blue"}},
+  {"name": "Petrol BLUE", "hex": "#178b9f", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/petrol_blue", "openprinttag": "print-with-smile-re-petg-petrol-blue"}},
+  {"name": "Petrol GREEN", "hex": "#178b9f", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/petrol_green", "openprinttag": "print-with-smile-re-petg-petrol-green"}},
+  {"name": "Pure BLACK", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/pure_black", "openprinttag": "print-with-smile-re-petg-pure-black"}},
+  {"name": "Royal BLUE", "hex": "#2c3294", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/royal_blue", "openprinttag": "print-with-smile-re-petg-royal-blue"}},
+  {"name": "Scarlet RED", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/scarlet_red", "openprinttag": "print-with-smile-re-petg-scarlet-red"}},
+  {"name": "SILVER", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/silver", "openprinttag": "print-with-smile-re-petg-silver"}},
+  {"name": "Smaragd GREEN", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/smaragd_green", "openprinttag": "print-with-smile-re-petg-smaragd-green"}},
+  {"name": "Sugar PINK", "hex": "#ffcccd", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/sugar_pink", "openprinttag": "print-with-smile-re-petg-sugar-pink"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PETG/re_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PETG/re_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

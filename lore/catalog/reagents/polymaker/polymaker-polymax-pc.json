@@ -1,0 +1,30 @@
+{
+ "id": "polymaker-polymax-pc",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Polymax PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 105]},
+ "density": 1.19,
+ "fan": {"min": 0, "max": 0},
+ "drying": {"temp": 75, "hours": 6},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936712770", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "6938936711773", "source": "ofd"}, {"weight_g": 3000, "diameter": 2.85, "gtin": "6938936712794", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 750, "diameter": 1.75, "gtin": "6938936710554", "source": "openprinttag"}], "catalog": {"ofd": "polymaker/PC/polymax_pc/black", "spoolmandb": "polymaker_pc_polymaxblack_750_175_c", "openprinttag": "polymaker-polymax-pc-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936713012", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "polymaker/PC/polymax_pc/blue", "spoolmandb": "polymaker_pc_polymaxblue_750_175_c", "openprinttag": "polymaker-polymax-pc-blue"}},
+  {"name": "Grey", "hex": "#acb1ba", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936712442", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936707608", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "polymaker/PC/polymax_pc/grey", "spoolmandb": "polymaker_pc_polymaxgrey_750_175_c", "openprinttag": "polymaker-polymax-pc-grey"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936713005", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "polymaker/PC/polymax_pc/red", "spoolmandb": "polymaker_pc_polymaxred_750_175_c", "openprinttag": "polymaker-polymax-pc-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936710561", "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "6938936711780", "source": "ofd"}, {"weight_g": 3000, "diameter": 2.85, "gtin": "6938936712787", "source": "ofd"}, {"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936712763", "source": "openprinttag"}], "catalog": {"ofd": "polymaker/PC/polymax_pc/white", "spoolmandb": "polymaker_pc_polymaxwhite_750_175_c", "openprinttag": "polymaker-polymax-pc-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PC/polymax_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PC/polymax_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyMax™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymax-pc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymax-pc-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymax-pc-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymax-pc-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymax-pc-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymax-pc-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyMax_PC_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

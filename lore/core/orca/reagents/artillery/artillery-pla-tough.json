@@ -1,0 +1,51 @@
+{
+  "id": "artillery-pla-tough",
+  "schema": 1,
+  "brand": "Artillery",
+  "name": "PLA Tough",
+  "family": "PLA",
+  "material": "PLA Tough",
+  "traits": [
+    "tough"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 65,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 21,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 80,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Artillery",
+      "preset": "Artillery PLA Tough",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF0R5Wc7",
+      "tuned_for": [
+        "Artillery Sidewinder X3 Plus",
+        "Artillery Sidewinder X3 Pro",
+        "Artillery Sidewinder X4 Plus",
+        "Artillery Sidewinder X4 Pro"
+      ]
+    }
+  ]
+}

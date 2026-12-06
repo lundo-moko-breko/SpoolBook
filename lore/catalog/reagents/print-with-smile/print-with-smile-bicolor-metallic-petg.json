@@ -1,0 +1,27 @@
+{
+ "id": "print-with-smile-bicolor-metallic-petg",
+ "schema": 1,
+ "brand": "Print With Smile",
+ "name": "Bicolor Metallic PETG",
+ "family": "PETG",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "GREEN BROWN", "hex": "#705939", "hex_source": "community", "hexes": ["#705939", "#739549"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "print_with_smile/PETG/bicolor_metallic_petg/green_brown"}},
+  {"name": "VIOLET SILVER", "hex": "#4e486a", "hex_source": "community", "hexes": ["#4e486a", "#a8b0bd"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "print_with_smile/PETG/bicolor_metallic_petg/violet_silver"}},
+  {"name": "VIOLET SPARKLE", "hex": "#4e486a", "hex_source": "community", "hexes": ["#4e486a", "#705939"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "print_with_smile/PETG/bicolor_metallic_petg/violet_sparkle"}},
+  {"name": "PET-G GREEN BROWN", "hex": "#705939", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#705939", "#739549"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pet-g-green-brown"}},
+  {"name": "PET-G VIOLET SILVER", "hex": "#4e486a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#4e486a", "#a8b0bd"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pet-g-violet-silver"}},
+  {"name": "PET-G VIOLET SPARKLE", "hex": "#4e486a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#4e486a", "#705939"], "pattern": "split", "catalog": {"openprinttag": "print-with-smile-bicolor-metallic-pet-g-violet-sparkle"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PETG/bicolor_metallic_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PETG/bicolor_metallic_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-green-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-green-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-violet-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-violet-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-violet-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-bicolor-metallic-pet-g-violet-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

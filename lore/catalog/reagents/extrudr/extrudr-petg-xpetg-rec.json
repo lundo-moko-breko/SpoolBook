@@ -1,0 +1,19 @@
+{
+ "id": "extrudr-petg-xpetg-rec",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "PETG XPETG REC",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "colors": [
+  {"name": "transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241380008", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-xpetg-rec-transparent"}},
+  {"name": "white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241380015", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-xpetg-rec-white-ral-9003"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-rec-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-rec-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-rec-white-ral-9003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-rec-white-ral-9003.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

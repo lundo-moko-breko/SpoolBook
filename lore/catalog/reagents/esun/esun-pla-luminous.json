@@ -1,0 +1,25 @@
+{
+ "id": "esun-pla-luminous",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Luminous",
+ "family": "PLA",
+ "density": 1.2,
+ "colors": [
+  {"name": "eStars Luminous Shiny Galaxy Black", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#206233"], "traits": ["abrasive", "glitter", "glow", "multicolor"], "catalog": {"ofd": "esun_3d/PLA/pla_luminous/estars_luminous_shiny_galaxy_black"}},
+  {"name": "Luminous Blue", "hex": "#007bd5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204447", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_luminous/luminous_blue"}},
+  {"name": "Luminous Green", "hex": "#01dc8a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204454", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_luminous/luminous_green"}},
+  {"name": "Luminous Rainbow", "hex": "#f297da", "hex_source": "community", "hexes": ["#f297da", "#62e480", "#a67dff", "#ffffff", "#1adafb"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "esun_3d/PLA/pla_luminous/luminous_rainbow"}},
+  {"name": "Green", "hex": "#3c4242", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_luminousgreen_1000_175_c", "openprinttag": "esun-pla-luminous-green"}, "traits": ["abrasive", "multicolor"], "hexes": ["#46df55", "#e5e9e3"]},
+  {"name": "Blue", "hex": "#2c95cc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 170, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "esun_pla_luminousblue_1000_175_c", "openprinttag": "esun-pla-luminous-blue"}, "traits": ["abrasive", "multicolor"], "hexes": ["#dbd8d1", "#0099e6"]},
+  {"name": "Rainbow", "hex": "#62e480", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#62e480", "#a67dff", "#ffffff", "#f297da", "#1adafb"], "pattern": "gradient", "catalog": {"openprinttag": "esun-pla-luminous-rainbow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_luminous", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_luminous", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · Luminous {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-luminous-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-luminous-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-luminous-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-luminous-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-luminous-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-luminous-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Luminous/eSUN_PLA_Luminous_Filament_TDS_V4.0_1.pdf"}
+ ]
+}

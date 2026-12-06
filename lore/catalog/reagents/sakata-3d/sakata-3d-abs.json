@@ -1,0 +1,32 @@
+{
+ "id": "sakata-3d-abs",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "E Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_black"}},
+  {"name": "E Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_blue"}},
+  {"name": "E Caramel", "hex": "#d8ba64", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_caramel"}},
+  {"name": "E Green", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_green"}},
+  {"name": "E Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_grey"}},
+  {"name": "E Light Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_light_blue"}},
+  {"name": "E Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_natural"}},
+  {"name": "E Purple", "hex": "#a67dff", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_purple"}},
+  {"name": "E Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_red"}},
+  {"name": "E Silver", "hex": "#cacaca", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_silver"}},
+  {"name": "E Surf Green", "hex": "#67d8bc", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_surf_green"}},
+  {"name": "E TILE", "hex": "#a54830", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_tile"}},
+  {"name": "E White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_white"}},
+  {"name": "E Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

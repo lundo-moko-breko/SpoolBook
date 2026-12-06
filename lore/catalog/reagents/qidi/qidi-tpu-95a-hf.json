@@ -1,0 +1,15 @@
+{
+ "id": "qidi-tpu-95a-hf",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "TPU 95A-HF",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/TPU/95a_hf/black", "spoolmandb": "qiditech_tpu-95a_hfblack_1000_175_n"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/TPU/95a_hf/white", "spoolmandb": "qiditech_tpu-95a_hfwhite_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/TPU/95a_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/TPU/95a_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

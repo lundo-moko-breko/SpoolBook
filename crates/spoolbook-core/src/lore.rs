@@ -1,0 +1,379 @@
+//! Lore layers (spec §5): Core ships with the app (OrcaSlicer's profiles),
+//! Catalog is imported from the open filament databases, Community comes from
+//! the Great Library, Guild is shared by a team, Personal is yours. Later layers
+//! win field by field, and the app always shows where each value came from.
+
+use std::collections::BTreeMap;
+
+use serde::Serialize;
+use serde_json::{Map, Value};
+
+use crate::error::Result;
+use crate::model::Reagent;
+use crate::store::{is_sync_conflict_name, Store};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Layer {
+    Core,
+    Catalog,
+    Community,
+    Guild,
+    Personal,
+}
+
+/// One place records are read from: a store, a folder inside it, and its layer.
+pub struct Source<'a> {
+    pub layer: Layer,
+    pub store: &'a dyn Store,
+    /// Folder holding the records, e.g. "core" or "reagents".
+    pub dir: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Hit {
+    pub layer: Layer,
+    pub path: String,
+    /// Content version, used as the expected version when saving over it.
+    pub version: String,
+}
+
+/// A reagent after all layers are applied.
+#[derive(Debug, Clone, Serialize)]
+pub struct ResolvedReagent {
+    pub id: String,
+    /// The merged record.
+    pub reagent: Value,
+    /// Every file that contributed, lowest layer first.
+    pub hits: Vec<Hit>,
+    /// Which layer each top-level field came from.
+    pub field_layers: BTreeMap<String, Layer>,
+    /// For a variant (`variant_of`), the fields it takes from its base
+    /// reagent instead of setting them itself.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub inherited: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Issue {
+    pub layer: Layer,
+    pub path: String,
+    pub message: String,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Loaded {
+    pub reagents: Vec<ResolvedReagent>,
+    pub issues: Vec<Issue>,
+}
+
+/// True for record files under `dir`: JSON files whose path contains a
+/// `reagents` folder.
+fn is_reagent_path(path: &str) -> bool {
+    path.ends_with(".json") && path.split('/').any(|p| p == "reagents")
+}
+
+/// Loads reagents from every source and merges them by id.
+pub fn load_reagents(sources: &[Source<'_>]) -> Result<Loaded> {
+    let mut out = Loaded::default();
+    type Layered = Vec<(Hit, Map<String, Value>)>;
+    let mut by_id: BTreeMap<String, Layered> = BTreeMap::new();
+
+    let mut ordered: Vec<&Source> = sources.iter().collect();
+    ordered.sort_by_key(|s| s.layer);
+    for src in ordered {
+        let mut seen_in_layer: BTreeMap<String, String> = BTreeMap::new();
+        for entry in src.store.list(&src.dir)? {
+            if !is_reagent_path(&entry.path) {
+                continue;
+            }
+            let issue = |msg: String| Issue { layer: src.layer, path: entry.path.clone(), message: msg };
+            let file_name = entry.path.rsplit('/').next().unwrap_or("");
+            if is_sync_conflict_name(file_name) {
+                out.issues.push(issue(
+                    "Looks like a sync conflict copy made by your cloud drive. Compare it with the original and delete the one you don't want.".into(),
+                ));
+                continue;
+            }
+            let Some(bytes) = src.store.read(&entry.path)? else { continue };
+            let obj = match serde_json::from_slice::<Value>(&bytes) {
+                Ok(Value::Object(m)) => m,
+                Ok(_) => {
+                    out.issues.push(issue("Not a JSON object".into()));
+                    continue;
+                }
+                Err(e) => {
+                    out.issues.push(issue(format!("Invalid JSON: {e}")));
+                    continue;
+                }
+            };
+            if let Err(e) = serde_json::from_value::<Reagent>(Value::Object(obj.clone())) {
+                out.issues.push(issue(format!("Not a valid reagent: {e}")));
+                continue;
+            }
+            let id = obj.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+            if let Some(first) = seen_in_layer.insert(id.clone(), entry.path.clone()) {
+                out.issues.push(issue(format!("Same id \"{id}\" as {first}; this copy is ignored.")));
+                seen_in_layer.insert(id.clone(), first);
+                continue;
+            }
+            let hit = Hit { layer: src.layer, path: entry.path.clone(), version: crate::store::version_of(&bytes) };
+            by_id.entry(id).or_default().push((hit, obj));
+        }
+    }
+
+    for (id, layers) in by_id {
+        let mut merged = Map::new();
+        let mut field_layers = BTreeMap::new();
+        let mut sources: Vec<Value> = Vec::new();
+        let mut hits = Vec::new();
+        for (hit, obj) in layers {
+            for (k, v) in obj {
+                if v.is_null() {
+                    continue; // "not known here" never erases a lower layer's value
+                }
+                if k == "colors" {
+                    // Colors from different layers add up: same name (ignoring case)
+                    // merges field by field, later layer winning; new names append.
+                    if let (Some(Value::Array(have)), Value::Array(add)) = (merged.get_mut("colors"), &v) {
+                        merge_colors(have, add);
+                        field_layers.insert(k, hit.layer);
+                        continue;
+                    }
+                }
+                if k == "sources" {
+                    if let Value::Array(a) = &v {
+                        for s in a {
+                            if !sources.contains(s) {
+                                sources.push(s.clone());
+                            }
+                        }
+                    }
+                    field_layers.insert(k, hit.layer);
+                    continue;
+                }
+                field_layers.insert(k.clone(), hit.layer);
+                merged.insert(k, v);
+            }
+            hits.push(hit);
+        }
+        if !sources.is_empty() {
+            merged.insert("sources".into(), Value::Array(sources));
+        }
+        out.reagents.push(ResolvedReagent { id, reagent: Value::Object(merged), hits, field_layers, inherited: Vec::new() });
+    }
+    apply_variants(&mut out);
+    Ok(out)
+}
+
+fn color_key(c: &Value) -> Option<String> {
+    c.get("name").and_then(Value::as_str).map(|n| n.trim().to_lowercase())
+}
+
+/// Adds `add` into `have`: entries with the same name merge field by field
+/// (non-null fields in `add` win), and new names are appended in order.
+fn merge_colors(have: &mut Vec<Value>, add: &[Value]) {
+    for c in add {
+        let key = color_key(c);
+        let existing = key.as_ref().and_then(|k| have.iter_mut().find(|h| color_key(h).as_ref() == Some(k)));
+        match (existing, c) {
+            (Some(Value::Object(h)), Value::Object(n)) => {
+                for (k, v) in n {
+                    if !v.is_null() {
+                        h.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+            _ => have.push(c.clone()),
+        }
+    }
+}
+
+/// A variant is your own copy of a reagent ("SUNLU PETG, tuned for Sparky")
+/// that only stores what differs. Missing fields come from the base, so base
+/// updates still reach it. One level only: a variant of a variant is refused.
+fn apply_variants(out: &mut Loaded) {
+    type Base = (Map<String, Value>, BTreeMap<String, Layer>);
+    let bases: BTreeMap<String, Base> = out
+        .reagents
+        .iter()
+        .filter(|r| r.reagent.get("variant_of").is_none())
+        .filter_map(|r| r.reagent.as_object().map(|o| (r.id.clone(), (o.clone(), r.field_layers.clone()))))
+        .collect();
+    for r in &mut out.reagents {
+        let Some(base_id) = r.reagent.get("variant_of").and_then(Value::as_str).map(str::to_string) else {
+            continue;
+        };
+        let Some((base, base_layers)) = bases.get(&base_id) else {
+            let path = r.hits.last().map(|h| h.path.clone()).unwrap_or_default();
+            out.issues.push(Issue {
+                layer: r.hits.last().map(|h| h.layer).unwrap_or(Layer::Personal),
+                path,
+                message: format!("Variant of \"{base_id}\", which isn't in the library (or is itself a variant)."),
+            });
+            continue;
+        };
+        let Value::Object(obj) = &mut r.reagent else { continue };
+        for (k, v) in base {
+            if matches!(k.as_str(), "id" | "updated_at" | "updated_by" | "confidence") || obj.contains_key(k) {
+                continue;
+            }
+            obj.insert(k.clone(), v.clone());
+            if let Some(l) = base_layers.get(k) {
+                r.field_layers.insert(k.clone(), *l);
+            }
+            r.inherited.push(k.clone());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::store::{Expect, FolderStore};
+    use serde_json::json;
+
+    fn put(s: &FolderStore, path: &str, v: Value) {
+        s.write(path, &serde_json::to_vec(&v).unwrap(), Expect::Any).unwrap();
+    }
+
+    #[test]
+    fn later_layers_win_field_by_field() {
+        let bundled = tempfile::tempdir().unwrap();
+        let personal = tempfile::tempdir().unwrap();
+        let b = FolderStore::new(bundled.path());
+        let p = FolderStore::new(personal.path());
+        put(&b, "core/orca/reagents/sunlu/sunlu-petg.json", json!({
+            "id": "sunlu-petg", "brand": "SUNLU", "name": "PETG", "family": "PETG",
+            "max_volumetric_speed": 14, "density": 1.27,
+            "sources": [{"kind": "orca"}]
+        }));
+        put(&b, "community/reagents/sunlu/sunlu-petg.json", json!({
+            "id": "sunlu-petg", "brand": "SUNLU", "name": "PETG", "family": "PETG",
+            "max_volumetric_speed": 12, "density": null,
+            "sources": [{"kind": "community"}]
+        }));
+        put(&p, "reagents/sunlu/sunlu-petg.json", json!({
+            "id": "sunlu-petg", "brand": "SUNLU", "name": "PETG", "family": "PETG",
+            "notes": "Dry it first"
+        }));
+        put(&p, "reagents/sunlu/sunlu-petg (1).json", json!({"id": "sunlu-petg"}));
+        put(&p, "reagents/broken.json", json!({"id": "x"}));
+
+        let loaded = load_reagents(&[
+            Source { layer: Layer::Personal, store: &p, dir: "reagents".into() },
+            Source { layer: Layer::Core, store: &b, dir: "core".into() },
+            Source { layer: Layer::Community, store: &b, dir: "community".into() },
+        ])
+        .unwrap();
+
+        assert_eq!(loaded.reagents.len(), 1);
+        let r = &loaded.reagents[0];
+        assert_eq!(r.reagent["max_volumetric_speed"], 12);
+        assert_eq!(r.reagent["density"], 1.27, "null must not erase Core's value");
+        assert_eq!(r.reagent["notes"], "Dry it first");
+        assert_eq!(r.field_layers["max_volumetric_speed"], Layer::Community);
+        assert_eq!(r.field_layers["density"], Layer::Core);
+        assert_eq!(r.field_layers["notes"], Layer::Personal);
+        assert_eq!(r.reagent["sources"].as_array().unwrap().len(), 2);
+        assert_eq!(r.hits.len(), 3);
+        assert_eq!(loaded.issues.len(), 2, "{:?}", loaded.issues);
+    }
+
+    #[test]
+    fn variants_take_missing_fields_from_their_base() {
+        let bundled = tempfile::tempdir().unwrap();
+        let personal = tempfile::tempdir().unwrap();
+        let b = FolderStore::new(bundled.path());
+        let p = FolderStore::new(personal.path());
+        put(&b, "core/reagents/sunlu-petg.json", json!({
+            "id": "sunlu-petg", "brand": "SUNLU", "name": "PETG", "family": "PETG",
+            "max_volumetric_speed": 14, "density": 1.27, "sources": [{"kind": "orca"}]
+        }));
+        put(&p, "reagents/sunlu/sunlu-petg-sparky.json", json!({
+            "id": "sunlu-petg-sparky", "brand": "SUNLU", "name": "PETG (Sparky)", "family": "PETG",
+            "variant_of": "sunlu-petg", "max_volumetric_speed": 11
+        }));
+        put(&p, "reagents/x/orphan.json", json!({
+            "id": "orphan", "brand": "X", "name": "Y", "family": "PLA", "variant_of": "missing"
+        }));
+        let loaded = load_reagents(&[
+            Source { layer: Layer::Core, store: &b, dir: "core".into() },
+            Source { layer: Layer::Personal, store: &p, dir: "reagents".into() },
+        ])
+        .unwrap();
+        let v = loaded.reagents.iter().find(|r| r.id == "sunlu-petg-sparky").unwrap();
+        assert_eq!(v.reagent["max_volumetric_speed"], 11);
+        assert_eq!(v.reagent["density"], 1.27);
+        assert_eq!(v.field_layers["density"], Layer::Core);
+        assert_eq!(v.field_layers["max_volumetric_speed"], Layer::Personal);
+        assert!(v.inherited.contains(&"density".to_string()));
+        assert_eq!(loaded.issues.len(), 1);
+    }
+
+    #[test]
+    fn colors_add_up_across_layers() {
+        let a = tempfile::tempdir().unwrap();
+        let st = FolderStore::new(a.path());
+        let core = json!({"id": "x-pla", "schema": 1, "brand": "X", "name": "PLA", "family": "PLA",
+            "colors": [{"name": "Black", "hex": "#000000"}, {"name": "Red"}]});
+        let cat = json!({"id": "x-pla", "schema": 1, "brand": "X", "name": "PLA", "family": "PLA",
+            "colors": [{"name": "red", "hex": "#ff0000", "hex_source": "community"}, {"name": "Blue", "hex": "#0000ff"}]});
+        st.write("core/reagents/x/x-pla.json", &serde_json::to_vec(&core).unwrap(), Expect::Any).unwrap();
+        st.write("catalog/reagents/x/x-pla.json", &serde_json::to_vec(&cat).unwrap(), Expect::Any).unwrap();
+        let out = load_reagents(&[
+            Source { layer: Layer::Core, store: &st, dir: "core".into() },
+            Source { layer: Layer::Catalog, store: &st, dir: "catalog".into() },
+        ])
+        .unwrap();
+        let colors = out.reagents[0].reagent["colors"].as_array().unwrap().clone();
+        let names: Vec<&str> = colors.iter().map(|c| c["name"].as_str().unwrap()).collect();
+        assert_eq!(names, vec!["Black", "red", "Blue"]);
+        assert_eq!(colors[1]["hex"], "#ff0000");
+        assert_eq!(out.reagents[0].field_layers["colors"], Layer::Catalog);
+    }
+}
+
+/// The printer catalog: OrcaSlicer's snapshot (`core/orca/printers.json`)
+/// plus printers Orca doesn't have yet, taken from other slicers
+/// (`core/added/printers.json`). Orca wins: an added printer whose id Orca
+/// already has is left out, so it retires itself on the next Orca update.
+pub fn printer_catalog(lore_dir: &std::path::Path) -> std::result::Result<serde_json::Value, String> {
+    let read = |p: std::path::PathBuf| -> std::result::Result<Option<serde_json::Value>, String> {
+        match std::fs::read(&p) {
+            Ok(b) => serde_json::from_slice(&b).map(Some).map_err(|e| format!("{}: {e}", p.display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(format!("{}: {e}", p.display())),
+        }
+    };
+    let main = lore_dir.join("core/orca/printers.json");
+    let mut cat = read(main.clone())?.ok_or_else(|| format!("{}: not found", main.display()))?;
+    if let Some(added) = read(lore_dir.join("core/added/printers.json"))? {
+        let extra = added.get("printers").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        if let Some(list) = cat.get_mut("printers").and_then(|v| v.as_array_mut()) {
+            let have: std::collections::HashSet<String> = list.iter().filter_map(|p| p.get("id")?.as_str().map(str::to_string)).collect();
+            for p in extra {
+                if p.get("id").and_then(|v| v.as_str()).is_some_and(|id| !have.contains(id)) {
+                    list.push(p);
+                }
+            }
+        }
+    }
+    Ok(cat)
+}
+
+#[cfg(test)]
+mod printer_catalog_tests {
+    #[test]
+    fn adds_printers_orca_lacks() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("core/orca")).unwrap();
+        std::fs::create_dir_all(d.path().join("core/added")).unwrap();
+        std::fs::write(d.path().join("core/orca/printers.json"), r#"{"printers":[{"id":"a"}]}"#).unwrap();
+        std::fs::write(d.path().join("core/added/printers.json"), r#"{"printers":[{"id":"a","x":1},{"id":"b"}]}"#).unwrap();
+        let c = super::printer_catalog(d.path()).unwrap();
+        let ids: Vec<_> = c["printers"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap().to_string()).collect();
+        assert_eq!(ids, ["a", "b"]);
+        assert!(c["printers"][0].get("x").is_none(), "Orca's own entry wins");
+    }
+}

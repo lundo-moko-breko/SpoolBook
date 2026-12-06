@@ -1,0 +1,24 @@
+{
+ "id": "rosa3d-filaments-refill-silk-pla",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "ReFill Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 235, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Rainbow", "hex": "#8d65c7", "hex_source": "community", "hexes": ["#8d65c7", "#91c2cc", "#62e480", "#e4d77e"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133021", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/refill_silk_pla/rainbow", "openprinttag": "rosa3d-filaments-pla-rainbow-silk"}},
+  {"name": "Rainbow Ocean", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#80e0a7", "#006272"], "traits": ["multicolor", "silk"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135124", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/refill_silk_pla/rainbow_ocean", "openprinttag": "rosa3d-filaments-pla-rainbow-silk-ocean"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/refill_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/refill_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-ocean.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk-ocean.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-rainbow-silk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-refill-pla-rainbow-silk-ocean.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-refill-pla-rainbow-silk-ocean.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

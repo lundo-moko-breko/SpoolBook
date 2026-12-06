@@ -1,0 +1,39 @@
+{
+ "id": "smartprint-pla-silk-dual",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Silk Dual",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Black Blue", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#3a88fe"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/black_blue"}},
+  {"name": "Black Gold", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/black_gold"}},
+  {"name": "Black Green", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#96d35f"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/black_green"}},
+  {"name": "Black Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#800080"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/black_purple"}},
+  {"name": "Oceans Embrace", "hex": "#008cb4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/oceans_embrace"}},
+  {"name": "Pink Gold", "hex": "#ff40ff", "hex_source": "community", "hexes": ["#ff40ff", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/pink_gold"}},
+  {"name": "Red Blue", "hex": "#e32400", "hex_source": "community", "hexes": ["#e32400", "#0056d6"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/red_blue"}},
+  {"name": "Red Gold", "hex": "#e32400", "hex_source": "community", "hexes": ["#e32400", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/red_gold"}},
+  {"name": "Twilight Serenity", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#831100"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_dual/twilight_serenity"}},
+  {"name": "Color Black Blue", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920174", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-black-blue"}},
+  {"name": "Color Black Gold", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920129", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-black-gold"}},
+  {"name": "Color Black Green", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920150", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-black-green"}},
+  {"name": "Color Black Purple", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920167", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-black-purple"}},
+  {"name": "Color Pink Gold", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920136", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-pink-gold"}},
+  {"name": "Color Red Blue", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920112", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-red-blue"}},
+  {"name": "Color Red Gold", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920143", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-red-gold"}},
+  {"name": "Color Storms Whisper", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920297", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-storms-whisper"}},
+  {"name": "Color Twilight Serenity", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920280", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-dual-color-twilight-serenity"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_silk_dual", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_silk_dual", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-dual-color-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-dual-color-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-dual-color-black-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-dual-color-black-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-dual-color-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-dual-color-black-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

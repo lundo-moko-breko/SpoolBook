@@ -1,0 +1,46 @@
+{
+  "id": "esun-pla-st",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-ST",
+  "family": "PLA",
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 230,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Natural"
+    }
+  ],
+  "notes": "Tougher PLA with PLA printability. TDS: https://www.esun3d.com/media/esun/catalog/certification/product/PLA-ST/eSUN_PLA-ST_Filament_TDS_V4.0_1.pdf.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pla-st",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

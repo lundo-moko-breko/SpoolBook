@@ -1,0 +1,48 @@
+{
+  "id": "iq-materials-grauts-hpp4gf25-p1",
+  "schema": 1,
+  "brand": "iQ Materials",
+  "name": "Grauts HPP4GF25 P1",
+  "family": "HPP4GF25",
+  "material": "HPP4GF25",
+  "diameter": 1.75,
+  "density": 1.09,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 280,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 105,
+    "smooth_pei": 110,
+    "cool_plate": 105,
+    "engineering": 105,
+    "supertack": 35
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "iQ",
+      "preset": "Grauts HPP4GF25 P1 @iQ TiQ2 0.4 Nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFXJ9iom",
+      "tuned_for": [
+        "TiQ2"
+      ]
+    }
+  ]
+}

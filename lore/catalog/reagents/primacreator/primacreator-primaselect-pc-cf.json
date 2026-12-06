@@ -1,0 +1,23 @@
+{
+ "id": "primacreator-primaselect-pc-cf",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PC CF",
+ "family": "PC",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 85, "range": [70, 100]},
+ "density": 1.32,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PC/primaselect_cf_pc/black", "openprinttag": "primacreator-primaselect-pc-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PC/primaselect_cf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PC/primaselect_cf_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pc-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pc-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PC-CF.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

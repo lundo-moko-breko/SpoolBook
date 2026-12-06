@@ -1,0 +1,30 @@
+{
+ "id": "prusa-polymers-blend-silk-pla",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "Blend Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 225, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "chamber_temp": 20,
+ "drying": {"temp": 45, "hours": 6.0},
+ "colors": [
+  {"name": "Lime Green", "hex": "#a7b853", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675261", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675261", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/lime_green", "openprinttag": "prusament-pla-blend-lime-green"}},
+  {"name": "Ms. Pink", "hex": "#e34a94", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675063", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675063", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/ms_pink", "openprinttag": "prusament-pla-blend-ms-pink"}},
+  {"name": "My Silverness", "hex": "#aeb8c1", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675704", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675704", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/my_silverness", "openprinttag": "prusament-pla-blend-my-silverness"}},
+  {"name": "Oh My Gold", "hex": "#ce9f2e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675452", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675452", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/oh_my_gold", "openprinttag": "prusament-pla-blend-oh-my-gold"}},
+  {"name": "Pearl White", "hex": "#d0d7d8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675278", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675278", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/pearl_white", "openprinttag": "prusament-pla-blend-pearl-white"}},
+  {"name": "Royal Blue", "hex": "#00518f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675254", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675254", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/royal_blue", "openprinttag": "prusament-pla-blend-royal-blue"}},
+  {"name": "Viva La Bronze", "hex": "#b38e3f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675469", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675469", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/viva_la_bronze", "openprinttag": "prusament-pla-blend-viva-la-bronze"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/blend_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/blend_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-lime-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-lime-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-ms-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-ms-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-my-silverness.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-my-silverness.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,17 @@
+{
+ "id": "kexcelled-petg",
+ "schema": 1,
+ "brand": "Kexcelled",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "THE K6™ Clear White", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kexcelled-the-k6-petg-clear-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kexcelled/kexcelled-the-k6-petg-clear-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kexcelled/kexcelled-the-k6-petg-clear-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

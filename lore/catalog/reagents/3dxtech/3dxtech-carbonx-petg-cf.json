@@ -1,0 +1,22 @@
+{
+ "id": "3dxtech-carbonx-petg-cf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "CarbonX™ PETG-CF",
+ "family": "PETG",
+ "material": "PETG-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.34,
+ "nozzle_temp": {"recommended": 245},
+ "bed_temp": {"default": 80},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_petg-cf_carbonxblack_750_175_p", "openprinttag": "3dxtech-carbonx-petgcf-black"}, "traits": ["abrasive", "cf"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · CarbonX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-petgcf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-petgcf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

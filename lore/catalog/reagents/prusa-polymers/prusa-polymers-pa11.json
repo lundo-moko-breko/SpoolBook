@@ -1,0 +1,24 @@
+{
+ "id": "prusa-polymers-pa11",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PA11",
+ "family": "PA",
+ "material": "PA11",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 265, "max": 285, "recommended": 275},
+ "bed_temp": {"default": 105, "range": [95, 115]},
+ "density": 1.03,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#181511", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "8594173672420", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pa11-black"}},
+  {"name": "Grey", "hex": "#d3d3d3", "hex_source": "community", "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "8594173674820", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pa11-grey"}},
+  {"name": "Natural", "hex": "#f2f2f2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "8594173676671", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pa11-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pa11-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pa11-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pa11-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pa11-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pa11-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pa11-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "esun-pla-silk-mystic",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Silk Mystic",
+ "family": "PLA",
+ "density": 1.23,
+ "colors": [
+  {"name": "Blue Orange Green", "hex": "#60ab61", "hex_source": "community", "hexes": ["#60ab61", "#bb6d48", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/blue_orange_green", "spoolmandb": "esun_pla_silkmysticblueorangegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Blue Red Purple", "hex": "#0e21ae", "hex_source": "community", "hexes": ["#0e21ae", "#ed1536", "#8846ae"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/blue_red_purple", "spoolmandb": "esun_pla_silkmysticblueredpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Bronze Purple Green", "hex": "#1d7c6a", "hex_source": "community", "hexes": ["#1d7c6a", "#926043", "#6c47b2"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/bronze_purple_green"}},
+  {"name": "Gold Silver Copper", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#c9d0d4", "#863938"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/gold_silver_copper", "spoolmandb": "esun_pla_silkmysticgoldsilvercopper_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red Black Gold", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#000000", "#c01616"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/red_black_gold", "spoolmandb": "esun_pla_silkmysticredblackgold_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red Gold Purple", "hex": "#ffcb47", "hex_source": "community", "hexes": ["#ffcb47", "#e03f26", "#8846ae"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/red_gold_purple", "spoolmandb": "esun_pla_silkmysticredgoldpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red Green Blue", "hex": "#206233", "hex_source": "community", "hexes": ["#206233", "#386dff", "#e34a94"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/red_green_blue", "spoolmandb": "esun_pla_silkmysticredgreenblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Red Yellow Blue", "hex": "#386dff", "hex_source": "community", "hexes": ["#386dff", "#c01616", "#fbe200"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "esun_3d/PLA/pla_silk_mystic/red_yellow_blue", "spoolmandb": "esun_pla_silkmysticredyellowblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "GOLD BLUE PURPLE", "hex": "#3f409a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_pla_silkmysticgoldbluepurple_1000_175_n"}},
+  {"name": "GOLD GREEN BLACK", "hex": "#534737", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_pla_silkmysticgoldgreenblack_1000_175_n"}},
+  {"name": "GOLD GREEN PURPLE", "hex": "#c58a0c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_pla_silkmysticgoldgreenpurple_1000_175_n"}},
+  {"name": "GOLD RED GREEN", "hex": "#b5334d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_pla_silkmysticgoldredgreen_1000_175_n"}},
+  {"name": "COPPER PURPLE GREEN", "hex": "#7c5f95", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "esun_pla_silkmysticcopperpurplegreen_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk_mystic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk_mystic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · Silk Mystic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Silk_Mystic/eSUN_PLA-Silk_Mystic_Filament_TDS_V4.0.pdf"}
+ ]
+}

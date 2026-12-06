@@ -1,0 +1,32 @@
+{
+ "id": "rosa3d-filaments-abs",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "drying": {"temp": 80, "hours": 2.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#050503", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 700, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_black_1000_175_p"}},
+  {"name": "White", "hex": "#f6fcfc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_white_1000_175_p"}},
+  {"name": "Gray", "hex": "#6b7377", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_gray_1000_175_p"}},
+  {"name": "Juicy Orange", "hex": "#fc5e2e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_juicyorange_1000_175_p"}},
+  {"name": "Red", "hex": "#d6181b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_red_1000_175_p"}},
+  {"name": "Yellow", "hex": "#fdf849", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_yellow_1000_175_p"}},
+  {"name": "Green", "hex": "#63bf59", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_green_1000_175_p"}},
+  {"name": "Dark Blue", "hex": "#2c62c0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "rosa3d_abs_darkblue_1000_175_p"}},
+  {"name": "Medical Natural", "hex": "#f9fddd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138149", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-abs-medical-natural"}},
+  {"name": "R-ABS Black", "hex": "#161619", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138019", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-r-abs-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "rosa3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/rosa3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-abs-medical-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-abs-medical-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-r-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-r-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

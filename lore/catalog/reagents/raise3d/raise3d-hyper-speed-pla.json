@@ -1,0 +1,30 @@
+{
+ "id": "raise3d-hyper-speed-pla",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "Hyper Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "density": 1.21,
+ "colors": [
+  {"name": "Black - RFID", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-black-rfid"}},
+  {"name": "Blue - RFID", "hex": "#2e4462", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-blue-rfid"}},
+  {"name": "Grey - RFID", "hex": "#888b8d", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-grey-rfid"}},
+  {"name": "Orange - RFID", "hex": "#ff9a44", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-orange-rfid"}},
+  {"name": "Pro Black - RFID", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-pla-pro-black-rfid"}},
+  {"name": "Pro Brick Red - RFID", "hex": "#6d342d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-pla-pro-brick-red-rfid"}},
+  {"name": "Pro Dark Blue - RFID", "hex": "#2a3756", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-pla-pro-dark-blue-rfid"}},
+  {"name": "Pro Dark Green - RFID", "hex": "#1f4e3a", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "raise3d-hyper-speed-pla-pro-dark-green-rfid"}},
+  {"name": "Red - RFID", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-red-rfid"}},
+  {"name": "White - RFID", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-white-rfid"}},
+  {"name": "Yellow - RFID", "hex": "#fce300", "hex_source": "community", "catalog": {"openprinttag": "raise3d-hyper-speed-pla-yellow-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-pla-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-pla-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-pla-blue-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-pla-blue-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-speed-pla-grey-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-speed-pla-grey-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "protopasta-glow-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Nebula Night HT", "hex": "#a38496", "hex_source": "community", "hexes": ["#a38496", "#0353ba", "#b33174"], "traits": ["glitter", "glow", "multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "protopasta/PLA/glow_pla/nebula_night_ht"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

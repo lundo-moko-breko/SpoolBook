@@ -1,0 +1,25 @@
+{
+ "id": "filamentpm-timberfill-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Timberfill PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Champagne", "hex": "#dac7a0", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/champagne"}},
+  {"name": "Charcoal", "hex": "#45444a", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/charcoal"}},
+  {"name": "Cinnamon", "hex": "#c38c7b", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/cinnamon"}},
+  {"name": "Light Wood Tone", "hex": "#f1d7b8", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/light_wood_tone"}},
+  {"name": "Redheart", "hex": "#983b4e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/redheart"}},
+  {"name": "Rosewood", "hex": "#6a5346", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/rosewood"}},
+  {"name": "Southern Pine", "hex": "#be6730", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/southern_pine"}},
+  {"name": "Teracotta", "hex": "#cd5a2e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "filamentpm/PLA/timberfill_pla/teracotta"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/timberfill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/timberfill_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "patron-eg-petg-hs",
+ "schema": 1,
+ "brand": "Patron EG",
+ "name": "PETG HS",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.26,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "patron_eg/PETG/petg_hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/patron_eg/PETG/petg_hs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

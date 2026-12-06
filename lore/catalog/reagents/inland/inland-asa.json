@@ -1,0 +1,15 @@
+{
+ "id": "inland-asa",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "ASA",
+ "family": "ASA",
+ "density": 1.1,
+ "drying": {"temp": 70, "hours": 7.0},
+ "colors": [
+  {"name": "PolyLite Black", "hex": "#17161a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996741564", "source": "openprinttag"}], "catalog": {"openprinttag": "inland-asa-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

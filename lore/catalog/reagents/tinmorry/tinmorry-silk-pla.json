@@ -1,0 +1,30 @@
+{
+ "id": "tinmorry-silk-pla",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Bronze", "hex": "#999f89", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/bronze", "spoolmandb": "tinmorry_pla_silkbronze_1000_175_n", "openprinttag": "tinmorry-silk-pla-bronze"}},
+  {"name": "Copper", "hex": "#c25c56", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/copper", "spoolmandb": "tinmorry_pla_silkcopper_1000_175_n", "openprinttag": "tinmorry-silk-pla-copper"}},
+  {"name": "Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/gold", "spoolmandb": "tinmorry_pla_silkgold_1000_175_n", "openprinttag": "tinmorry-silk-pla-gold"}},
+  {"name": "Iron Black", "hex": "#4c4e56", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/iron_black", "spoolmandb": "tinmorry_pla_silkironblack_1000_175_n", "openprinttag": "tinmorry-silk-pla-iron-black"}},
+  {"name": "Light Gold (like Green Gold)", "hex": "#a38d00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/light_gold_like_green_gold", "spoolmandb": "tinmorry_pla_silklightgold(likegreengold)_1000_175_n"}},
+  {"name": "Red", "hex": "#cf4042", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/red", "spoolmandb": "tinmorry_pla_silkred_1000_175_n", "openprinttag": "tinmorry-silk-pla-red"}},
+  {"name": "Silver", "hex": "#aabccf", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "tinmorry/PLA/silk_pla/silver", "spoolmandb": "tinmorry_pla_silksilver_1000_175_n", "openprinttag": "tinmorry-silk-pla-silver"}},
+  {"name": "Light Gold (like Green Gold", "hex": "#a38d00", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "tinmorry-silk-pla-light-gold-like-green-gold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

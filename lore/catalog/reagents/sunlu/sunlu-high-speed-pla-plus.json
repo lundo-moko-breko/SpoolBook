@@ -1,0 +1,24 @@
+{
+ "id": "sunlu-high-speed-pla-plus",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "High Speed PLA+",
+ "family": "PLA",
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314170", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/black"}},
+  {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314446", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/blue"}},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314477", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/green"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314439", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/grey"}},
+  {"name": "Olive Green", "hex": "#bab86c", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314491", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/olive_green"}},
+  {"name": "Orange", "hex": "#ff8a00", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314507", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/orange"}},
+  {"name": "Pink", "hex": "#ff8a00", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314484", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/pink"}},
+  {"name": "Red", "hex": "#f61f1f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314453", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314187", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/white"}},
+  {"name": "Yellow", "hex": "#f7ea48", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314460", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/1cc08af0-45a6-41af-9b5a-07533ce567f3.pdf?filename=TDS"}
+ ]
+}

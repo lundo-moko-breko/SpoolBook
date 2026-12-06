@@ -1,0 +1,29 @@
+{
+ "id": "geeetech-luminous-glow-pla",
+ "schema": 1,
+ "brand": "Geeetech",
+ "name": "Luminous Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "geeetech/PLA/luminous_glow_pla/blue", "spoolmandb": "geeetech_pla_luminousblue_1000_175_p", "openprinttag": "geeetech-luminous-pla-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}]},
+  {"name": "Multicolor", "hex": "#ce92ce", "hex_source": "community", "hexes": ["#ce92ce", "#9dbd8b", "#bba0da"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "geeetech/PLA/luminous_glow_pla/multicolor", "openprinttag": "geeetech-luminous-pla-multicolor"}},
+  {"name": "Green", "hex": "#00bc00", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminousgreen_1000_175_p"}},
+  {"name": "Yellow", "hex": "#f0b200", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminousyellow_1000_175_p"}},
+  {"name": "Orange", "hex": "#f39f00", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminousorange_1000_175_p"}},
+  {"name": "White", "hex": "#97a2c2", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminouswhite_1000_175_p"}},
+  {"name": "Purple", "hex": "#1429d2", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminouspurple_1000_175_p"}},
+  {"name": "Rose red", "hex": "#d857df", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminousrosered_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/luminous_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/luminous_glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "geeetech.json · Luminous {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/geeetech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

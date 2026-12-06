@@ -1,0 +1,30 @@
+{
+ "id": "ovv3d-matte-pla",
+ "schema": 1,
+ "brand": "OVV3D",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Rainbow Macaron", "hex": "#bbdb4b", "hex_source": "community", "hexes": ["#bbdb4b", "#91cb67", "#d3c6ff", "#f6abd7", "#9be0e5"], "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "ovv3d/PLA/matte_pla/rainbow_macaron"}},
+  {"name": "Rainbow Macaron Blue Purple", "hex": "#bed9eb", "hex_source": "community", "hexes": ["#bed9eb", "#d3c6ff", "#9be0e5"], "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "ovv3d/PLA/matte_pla/rainbow_macaron_blue_purple"}},
+  {"name": "Rainbow Tri-Color Red Yellow Blue", "hex": "#fbe200", "hex_source": "community", "hexes": ["#fbe200", "#fb6066", "#0099e6"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "ovv3d/PLA/matte_pla/rainbow_tri_color_red_yellow_blue"}},
+  {"name": "Teak Wood", "hex": "#d2a273", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"ofd": "ovv3d/PLA/matte_pla/teak_wood"}},
+  {"name": "Tri-Color Macaron", "hex": "#fce575", "hex_source": "community", "hexes": ["#fce575", "#9ef9ff", "#f6abd7"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "ovv3d/PLA/matte_pla/tri_color_macaron", "openprinttag": "ovv3d-matte-pla-tri-color-macaron"}},
+  {"name": "Wood Cherry", "hex": "#8e5850", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"ofd": "ovv3d/PLA/matte_pla/wood_cherry"}},
+  {"name": "Wood Oak", "hex": "#dbc9ad", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"ofd": "ovv3d/PLA/matte_pla/wood_oak"}},
+  {"name": "Rainbow PLA Macaron Blue Purple", "hex": "#bed9eb", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bed9eb", "#d3c6ff", "#9be0e5"], "pattern": "gradient", "catalog": {"openprinttag": "ovv3d-matte-rainbow-pla-macaron-blue-purple"}},
+  {"name": "Rainbow PLA Macaron", "hex": "#bbdb4b", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bbdb4b", "#91cb67", "#d3c6ff", "#f6abd7", "#9be0e5"], "pattern": "gradient", "catalog": {"openprinttag": "ovv3d-matte-rainbow-pla-macaron"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

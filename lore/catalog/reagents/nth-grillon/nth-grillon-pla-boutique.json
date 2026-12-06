@@ -1,0 +1,35 @@
+{
+ "id": "nth-grillon-pla-boutique",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA Boutique",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Acqua", "hex": "#2cc9d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653549", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-acqua"}},
+  {"name": "Arena", "hex": "#e8d96a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654249", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-arena"}},
+  {"name": "Carbón", "hex": "#3a3a3a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653594", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-carbon"}},
+  {"name": "Caribe", "hex": "#1fa8c9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653556", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-caribe"}},
+  {"name": "Chocolate", "hex": "#57361c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653563", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-chocolate"}},
+  {"name": "Crema del Cielo", "hex": "#3ec6e0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654270", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-crema-del-cielo"}},
+  {"name": "Dulce de Leche", "hex": "#8b5e3c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654256", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-dulce-de-leche"}},
+  {"name": "Esmeralda", "hex": "#44ca6b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653600", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-esmeralda"}},
+  {"name": "Frutilla", "hex": "#d6007f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654263", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-frutilla"}},
+  {"name": "Lavanda", "hex": "#d696ee", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653525", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-lavanda"}},
+  {"name": "Perla Frío", "hex": "#f3f2ec", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049657448", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-perla-frio"}},
+  {"name": "Perla", "hex": "#f3f6e4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653518", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-perla"}},
+  {"name": "Rubí", "hex": "#9b111e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653570", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-rubi"}},
+  {"name": "Salmón", "hex": "#fa8072", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653532", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-salmon"}},
+  {"name": "Verde Aviador", "hex": "#2f4f3e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654287", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-verde-aviador"}},
+  {"name": "Zafiro", "hex": "#002cff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653587", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-boutique-zafiro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-boutique-acqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-boutique-acqua.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-boutique-arena.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-boutique-arena.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-boutique-carbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-boutique-carbon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

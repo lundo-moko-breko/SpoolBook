@@ -1,0 +1,41 @@
+{
+  "id": "esun-tpu-95a",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "TPU-95A",
+  "family": "TPU",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 235
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "drying": {
+    "temp": 60.0,
+    "hours": 8.0
+  },
+  "notes": "Print slowly, direct drive recommended.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/tpu-95a",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

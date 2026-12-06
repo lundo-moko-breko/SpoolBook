@@ -1,0 +1,25 @@
+{
+ "id": "fiberthree-f3-pa-pure",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "F3 PA Pure",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 280, "recommended": 275},
+ "bed_temp": {"default": 40, "range": [0, 80]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#e3e0d3", "hex_source": "community", "catalog": {"ofd": "fiberthree/PA6/f3_pa_pure/natural"}},
+  {"name": "Lite", "hex": "#e3e0d3", "hex_source": "community", "catalog": {"openprinttag": "fiberthree-f3-pa-pure-lite"}},
+  {"name": "Pro", "hex": "#e3e0d3", "hex_source": "community", "catalog": {"openprinttag": "fiberthree-f3-pa-pure-pro"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_pure", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_pure", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-pure-lite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-pure-lite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-pure-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-pure-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_Pure_Pro_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

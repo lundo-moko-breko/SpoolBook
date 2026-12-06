@@ -1,0 +1,20 @@
+{
+ "id": "creality-hyper-petg",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Hyper PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#030304", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/black"}},
+  {"name": "Blue", "hex": "#09176e", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/blue"}},
+  {"name": "Green", "hex": "#52a66e", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/green"}},
+  {"name": "Grey", "hex": "#c9c6be", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/grey"}},
+  {"name": "Red", "hex": "#e70a10", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/red"}},
+  {"name": "Transparent", "hex": "#dcd6d3", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/transparent"}},
+  {"name": "White", "hex": "#eae5e3", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/white"}},
+  {"name": "Yellow", "hex": "#fdeb64", "hex_source": "community", "catalog": {"ofd": "creality/PETG/hyper_petg/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/hyper_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/hyper_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

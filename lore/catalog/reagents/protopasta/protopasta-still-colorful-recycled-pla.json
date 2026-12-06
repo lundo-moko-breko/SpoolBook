@@ -1,0 +1,29 @@
+{
+ "id": "protopasta-still-colorful-recycled-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Still Colorful Recycled PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "022", "hex": "#b894e2", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/022", "openprinttag": "protopasta-still-colorful-recycled-pla-022"}},
+  {"name": "023", "hex": "#15817b", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/023", "openprinttag": "protopasta-still-colorful-recycled-pla-023"}},
+  {"name": "024", "hex": "#7659b5", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/024", "openprinttag": "protopasta-still-colorful-recycled-pla-024"}},
+  {"name": "028", "hex": "#983b4e", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/028", "openprinttag": "protopasta-still-colorful-recycled-pla-028"}},
+  {"name": "029", "hex": "#3292b2", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/029", "openprinttag": "protopasta-still-colorful-recycled-pla-029"}},
+  {"name": "030", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/030", "openprinttag": "protopasta-still-colorful-recycled-pla-030"}},
+  {"name": "031", "hex": "#ccd6e2", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/031", "openprinttag": "protopasta-still-colorful-recycled-pla-031"}},
+  {"name": "032", "hex": "#cb4726", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/032", "openprinttag": "protopasta-still-colorful-recycled-pla-032"}},
+  {"name": "033", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/still_colorful_recycled_pla/033", "openprinttag": "protopasta-still-colorful-recycled-pla-033"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/still_colorful_recycled_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/still_colorful_recycled_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-still-colorful-recycled-pla-022.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-still-colorful-recycled-pla-022.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-still-colorful-recycled-pla-023.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-still-colorful-recycled-pla-023.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-still-colorful-recycled-pla-024.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-still-colorful-recycled-pla-024.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

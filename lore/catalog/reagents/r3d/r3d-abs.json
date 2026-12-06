@@ -1,0 +1,17 @@
+{
+ "id": "r3d-abs",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "ABS-CF Carbon Black", "hex": "#020203", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "r3d-abs-cf-carbon-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-cf-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-cf-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

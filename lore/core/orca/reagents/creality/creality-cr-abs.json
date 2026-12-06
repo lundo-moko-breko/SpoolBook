@@ -1,0 +1,71 @@
+{
+  "id": "creality-cr-abs",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "CR-ABS",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 105,
+    "engineering": 105
+  },
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 20,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "CR-ABS @Ender-2 Pro-all",
+      "variants": 25,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFGwZmgS",
+      "tuned_for": [
+        "Creality Ender-2 Pro",
+        "Creality Ender-3",
+        "Creality Ender-3 S1",
+        "Creality Ender-3 S1 Plus",
+        "Creality Ender-3 S1 Pro",
+        "Creality Ender-3 S1 Sonic",
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 KE",
+        "Creality Ender-3 V3 Plus",
+        "Creality Ender-3 V4",
+        "Creality Ender-5 S1",
+        "Creality Ender-5 S1 Sonic",
+        "Creality Hi",
+        "Creality K1 Max_CFS-C",
+        "Creality K1 SE",
+        "Creality K1 SE_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality K2 SE",
+        "Creality Sermoon D3 Pro",
+        "Creality Sermoon M300"
+      ]
+    }
+  ]
+}

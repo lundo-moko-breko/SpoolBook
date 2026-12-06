@@ -1,0 +1,36 @@
+{
+ "id": "kiwifil-petg",
+ "schema": 1,
+ "brand": "KiwiFil",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 250, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 85]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black r", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/black_r"}},
+  {"name": "Bone White r", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/bone_white_r"}},
+  {"name": "Bottle Green r", "hex": "#214327", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "kiwifil/PETG/petg/bottle_green_r"}},
+  {"name": "Clear r", "hex": "#e4e7e5", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/clear_r"}},
+  {"name": "Cola Brown r", "hex": "#623412", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "kiwifil/PETG/petg/cola_brown_r"}},
+  {"name": "Dark Brown r", "hex": "#281612", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/dark_brown_r"}},
+  {"name": "Emerald Green r", "hex": "#00a594", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/emerald_green_r"}},
+  {"name": "Light Brown r", "hex": "#be6730", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/light_brown_r"}},
+  {"name": "Machinery Grey r", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/machinery_grey_r"}},
+  {"name": "Midnight Blue r", "hex": "#0e21ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "kiwifil/PETG/petg/midnight_blue_r"}},
+  {"name": "Orange r", "hex": "#ff7a33", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/orange_r"}},
+  {"name": "Peachy Beige r", "hex": "#d7a86a", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/peachy_beige_r"}},
+  {"name": "\"Powertool Green\" r", "hex": "#e4ff33", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/powertool_green_r"}},
+  {"name": "Race Car Red r", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/race_car_red_r"}},
+  {"name": "Silver Grey r", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/silver_grey_r"}},
+  {"name": "Sky Blue r", "hex": "#0078bf", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/sky_blue_r"}},
+  {"name": "\"Tail Light Red\" r", "hex": "#d21b3c", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "kiwifil/PETG/petg/tail_light_red_r"}},
+  {"name": "White r", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/white_r"}},
+  {"name": "Yellow r", "hex": "#eeea44", "hex_source": "community", "catalog": {"ofd": "kiwifil/PETG/petg/yellow_r"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

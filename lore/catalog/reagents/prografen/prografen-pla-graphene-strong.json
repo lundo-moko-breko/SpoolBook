@@ -1,0 +1,17 @@
+{
+ "id": "prografen-pla-graphene-strong",
+ "schema": 1,
+ "brand": "Prografen",
+ "name": "PLA Graphene Strong",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "density": 1.24,
+ "colors": [
+  {"name": "Jet Black", "hex": "#0c0c0e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5904433780117", "source": "ofd"}], "catalog": {"ofd": "prografen/PLA/graphene_strong/jet_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prografen/PLA/graphene_strong", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prografen/PLA/graphene_strong", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

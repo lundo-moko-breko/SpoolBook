@@ -1,0 +1,21 @@
+{
+ "id": "rosa3d-filaments-high-speed-glow-petg",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "High Speed Glow PETG",
+ "family": "PETG",
+ "traits": ["glow", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 270, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.29,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Green", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#efeadf"], "traits": ["glow", "high_speed", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132079", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137814", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/PETG/high_speed_glow_petg/green", "openprinttag": "rosa3d-filaments-pet-g-standard-hs-glow-in-the-dark-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PETG/high_speed_glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PETG/high_speed_glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pet-g-standard-hs-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

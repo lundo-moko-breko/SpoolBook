@@ -1,0 +1,26 @@
+{
+ "id": "spectrum-hips-x",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "HIPS-X",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 245, "recommended": 240},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.05,
+ "fan": {"min": 0, "max": 20},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Bahama Yellow", "hex": "#fad455", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175658029", "source": "ofd"}], "catalog": {"ofd": "spectrum/HIPS/hips_x/bahama_yellow", "openprinttag": "spectrum-hips-x-bahama-yellow"}},
+  {"name": "Deep Black", "hex": "#323335", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175658043", "source": "ofd"}], "catalog": {"ofd": "spectrum/HIPS/hips_x/deep_black", "openprinttag": "spectrum-hips-x-deep-black"}},
+  {"name": "Dragon Red", "hex": "#b84b51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175658036", "source": "ofd"}], "catalog": {"ofd": "spectrum/HIPS/hips_x/dragon_red", "openprinttag": "spectrum-hips-x-dragon-red"}},
+  {"name": "Gypsum White", "hex": "#e7e8e3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175658012", "source": "ofd"}], "catalog": {"ofd": "spectrum/HIPS/hips_x/gypsum_white", "openprinttag": "spectrum-hips-x-gypsum-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/HIPS/hips_x", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/HIPS/hips_x", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-hips-x-bahama-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-hips-x-bahama-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-hips-x-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-hips-x-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-hips-x-dragon-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-hips-x-dragon-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

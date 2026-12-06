@@ -1,0 +1,22 @@
+{
+ "id": "sakata-3d-flex-920",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "Sakata 3D FleX-920",
+ "family": "TPU",
+ "material": "TPE",
+ "traits": ["96a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 245, "recommended": 230},
+ "density": 1.24,
+ "colors": [
+  {"name": "NATURAL", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436618231536", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sakata_3d/TPE/sakata_3d_flex_920_blanco/blanco"}},
+  {"name": "SLATE", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436618231550", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sakata_3d/TPE/sakata_3d_flex_920_blanco/slate"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/TPE/sakata_3d_flex_920_blanco", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/TPE/sakata_3d_flex_920_blanco", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Sakata 3D data sheet", "url": "https://drive.google.com/file/d/1KvrC-6dK4_arznkr2pzel4Smx-qmK5Hf/view"},
+  {"kind": "safety_sheet", "name": "Sakata 3D safety data sheet", "url": "https://drive.google.com/file/d/1SMRDn1slKukXyafmvPHcvuCRRF9JuCbE"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

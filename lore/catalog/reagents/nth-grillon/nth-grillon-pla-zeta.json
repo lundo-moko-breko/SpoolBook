@@ -1,0 +1,26 @@
+{
+ "id": "nth-grillon-pla-zeta",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA Zeta",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Amarillo", "hex": "#ffe802", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-zeta-amarillo"}},
+  {"name": "Azabache", "hex": "#232323", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653617", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-zeta-azabache"}},
+  {"name": "Azul", "hex": "#509aff", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-zeta-azul"}},
+  {"name": "Cristal", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653624", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-zeta-cristal"}},
+  {"name": "Rojo", "hex": "#e9301e", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-zeta-rojo"}},
+  {"name": "Turquesa", "hex": "#058b8c", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-zeta-turquesa"}},
+  {"name": "Verde", "hex": "#00c26b", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-zeta-verde"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-zeta-amarillo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-zeta-amarillo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-zeta-azabache.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-zeta-azabache.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-zeta-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-zeta-azul.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

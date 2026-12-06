@@ -1,0 +1,52 @@
+{
+  "id": "snapmaker-tpu",
+  "schema": 1,
+  "brand": "Snapmaker",
+  "name": "TPU",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "smooth_pei": 40
+  },
+  "max_volumetric_speed": 2.8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 70,
+    "max": 70,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "Snapmaker TPU",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF65InrS",
+      "tuned_for": [
+        "Snapmaker A250",
+        "Snapmaker A250 BKit",
+        "Snapmaker A250 QS+B Kit",
+        "Snapmaker A250 QSKit",
+        "Snapmaker A350",
+        "Snapmaker A350 BKit",
+        "Snapmaker A350 QS+B Kit",
+        "Snapmaker A350 QSKit",
+        "Snapmaker U1"
+      ]
+    }
+  ]
+}

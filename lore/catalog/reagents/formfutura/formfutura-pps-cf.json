@@ -1,0 +1,23 @@
+{
+ "id": "formfutura-pps-cf",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "PPS CF",
+ "family": "PPS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 295, "max": 345, "recommended": 320},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.51,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "LUVOCOM 3F CF 9938 Black", "hex": "#373737", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "formfutura/PPS/cf_pps/luvocom_3f_cf_9938_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PPS/cf_pps", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PPS/cf_pps", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256586?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256587?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,19 @@
+{
+ "id": "professional-lab-pa12",
+ "schema": 1,
+ "brand": "Professional LAB",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 275, "recommended": 265},
+ "bed_temp": {"default": 80, "range": [70, 85]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "catalog": {"openprinttag": "professional-lab-pa12-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pa12-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pa12-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

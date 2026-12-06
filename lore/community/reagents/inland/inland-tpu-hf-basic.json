@@ -1,0 +1,176 @@
+{
+  "id": "inland-tpu-hf-basic",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "TPU HF Basic",
+  "family": "TPU",
+  "diameter": 1.75,
+  "traits": [
+    "high_flow",
+    "upcoming"
+  ],
+  "notes": "Looks like a line Micro Center has listed but isn't selling yet: its page has only the name and codes. Details come when a full page appears.",
+  "colors": [
+    {
+      "name": "Blue",
+      "hex": "#2a5fc9",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996800162"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090480",
+          "item": "715095",
+          "part": "MCTPUHFBASICBL1",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clear",
+      "hex": "#e8f1f4",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "086355",
+          "item": "715093",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "086363",
+          "item": "715094",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grey",
+      "hex": "#8a8d91",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090787",
+          "item": "715092",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090761",
+          "item": "715090",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "090779",
+          "item": "715091",
+          "price": {
+            "now": 16.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland TPU HF Basic Blue, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/715095",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "status": "upcoming"
+}

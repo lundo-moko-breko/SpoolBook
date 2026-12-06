@@ -1,0 +1,31 @@
+{
+ "id": "sunlu-tpu95a",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "TPU95A",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Azure Blue", "hex": "#008be4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582320201", "spool_weight_g": 220, "source": "ofd"}], "catalog": {"ofd": "sunlu/TPU/tpu95a/azure_blue"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/black"}},
+  {"name": "Blue", "hex": "#1825c8", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/blue"}},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/green"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/grey"}},
+  {"name": "Orange", "hex": "#ff6a14", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/orange"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/pink"}},
+  {"name": "Red", "hex": "#f61f1f", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/red"}},
+  {"name": "Transparent", "hex": "#f7fbfc", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent"}},
+  {"name": "Transparent Purple", "hex": "#772583", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent_purple"}},
+  {"name": "Transparent Red", "hex": "#cd001a", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent_red"}},
+  {"name": "White", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/white"}},
+  {"name": "Yellow", "hex": "#ffc347", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

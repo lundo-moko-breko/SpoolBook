@@ -1,0 +1,42 @@
+{
+ "id": "duramic-3d-matte-pla",
+ "schema": 1,
+ "brand": "DuramiC 3D",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.3,
+ "colors": [
+  {"name": "Beige", "hex": "#eccea7", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-black"}},
+  {"name": "Blue", "hex": "#0066d9", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-blue"}},
+  {"name": "Brick Red", "hex": "#fb637e", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-brick-red"}},
+  {"name": "Chocolate", "hex": "#a67865", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-chocolate"}},
+  {"name": "Cyan Blue", "hex": "#00fede", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-cyan-blue"}},
+  {"name": "Dark Blue", "hex": "#1f2761", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-dark-blue"}},
+  {"name": "Grey", "hex": "#9fa4a8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-grey"}},
+  {"name": "Jeans Blue", "hex": "#8997c4", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-jeans-blue"}},
+  {"name": "Light Blue", "hex": "#66dcf8", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-light-blue"}},
+  {"name": "Light Yellow", "hex": "#ceff5c", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-light-yellow"}},
+  {"name": "Mustard Yellow", "hex": "#e4e46d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-mustard-yellow"}},
+  {"name": "Olive Green", "hex": "#6c8c59", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-olive-green"}},
+  {"name": "Orange", "hex": "#fa7f1b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-orange"}},
+  {"name": "Pea Green", "hex": "#0ccf81", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-pea-green"}},
+  {"name": "Pink", "hex": "#ffb2e1", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-pink"}},
+  {"name": "Purple", "hex": "#c075e5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-purple"}},
+  {"name": "Red", "hex": "#e31a1f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-red"}},
+  {"name": "Rust Red", "hex": "#d41754", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-rust-red"}},
+  {"name": "Skin", "hex": "#f0ddc2", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-skin"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-white"}},
+  {"name": "Wood", "hex": "#e6ba83", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-wood"}},
+  {"name": "Yellow", "hex": "#f9e352", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "duramic-3d-matte-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-matte-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-matte-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-matte-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-matte-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

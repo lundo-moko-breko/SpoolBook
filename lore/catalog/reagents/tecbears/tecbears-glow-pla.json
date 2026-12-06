@@ -1,0 +1,27 @@
+{
+ "id": "tecbears-glow-pla",
+ "schema": 1,
+ "brand": "TECBEARS",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "tecbears/PLA/glow_pla/blue", "spoolmandb": "tecbears_pla_glowblue_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-pla-blue"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "tecbears/PLA/glow_pla/green", "spoolmandb": "tecbears_pla_glowgreen_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-pla-green"}},
+  {"name": "White to Glow Blue", "hex": "#1adafb", "hex_source": "community", "hexes": ["#1adafb", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "tecbears/PLA/glow_pla/white_to_glow_blue", "spoolmandb": "tecbears_pla_glowwhitetoglowblue_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-pla-white-to-glow-blue"}},
+  {"name": "White to Glow Green", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#00cc00"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "tecbears/PLA/glow_pla/white_to_glow_green", "spoolmandb": "tecbears_pla_glowwhitetoglowgreen_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-pla-white-to-glow-green"}},
+  {"name": "Yellow", "hex": "#ebff57", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "tecbears/PLA/glow_pla/yellow", "spoolmandb": "tecbears_pla_glowyellow_1000_175_n", "openprinttag": "tecbears-glow-in-the-dark-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tecbears.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tecbears.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-glow-in-the-dark-pla-white-to-glow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-glow-in-the-dark-pla-white-to-glow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

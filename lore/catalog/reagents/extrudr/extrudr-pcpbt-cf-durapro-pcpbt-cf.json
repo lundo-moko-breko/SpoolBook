@@ -1,0 +1,22 @@
+{
+ "id": "extrudr-pcpbt-cf-durapro-pcpbt-cf",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "PCPBT-CF DuraPro PCPBT-CF",
+ "family": "PC",
+ "material": "PCPBT-CF",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.2,
+ "nozzle_temp": {"recommended": 290},
+ "bed_temp": {"default": 110},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#1e1e1e", "hex_source": "community", "packages": [{"weight_g": 700, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_pcpbt-cf_durapro-black_700_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · DuraPro - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

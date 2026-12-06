@@ -1,0 +1,278 @@
+{
+  "id": "inland-petg-plus-hs",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "PETG+ High Speed",
+  "family": "PETG",
+  "diameter": 1.75,
+  "traits": [
+    "high_speed"
+  ],
+  "colors": [
+    {
+      "name": "Translucent Orange",
+      "hex": "#ee7d2b",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996769452",
+          "spool_diameter_mm": 213.11,
+          "spool_width_mm": 65.77,
+          "spool_hub_mm": 50.8
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607523",
+          "item": "670225",
+          "part": "MCPETG+HS175O1",
+          "price": {
+            "now": 13.99,
+            "regular": 22.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Translucent Blue",
+      "hex": "#2a5fc9",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607515",
+          "item": "670224",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Silver",
+      "hex": "#c4c7cc",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607473",
+          "item": "670220",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transparent Green",
+      "hex": "#2f9b4b",
+      "hex_source": "estimated",
+      "traits": [
+        "translucent"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607507",
+          "item": "670223",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607424",
+          "item": "670216",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "hex": "#f4f4f1",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607432",
+          "item": "670217",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grey",
+      "hex": "#8a8d91",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607465",
+          "item": "670219",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Red",
+      "hex": "#c8312b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607481",
+          "item": "670221",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "hex": "#2a5fc9",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "607499",
+          "item": "670222",
+          "price": {
+            "now": 13.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland PETG+ High Speed Translucent Orange, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/670225",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 230,
+    "max": 250
+  },
+  "bed_temp": {
+    "default": 80
+  },
+  "density": 1.23,
+  "tensile_mpa": 49,
+  "elongation_pct": 228,
+  "diameter_tolerance": 0.02
+}

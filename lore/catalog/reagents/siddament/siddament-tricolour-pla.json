@@ -1,0 +1,25 @@
+{
+ "id": "siddament-tricolour-pla",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "Tricolour PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black/Purple/Copper", "hex": "#000000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#000000", "#8a1519", "#7f068c"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-blackpurplecopper"}},
+  {"name": "Gold/Silver/Copper", "hex": "#ac612b", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ac612b", "#a78c2f", "#5b6171"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-goldsilvercopper"}},
+  {"name": "Orange/Blue/Green", "hex": "#00cc00", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#00cc00", "#e0493e", "#09048e"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-orangebluegreen"}},
+  {"name": "Purple/Gold/Black", "hex": "#45004b", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#45004b", "#000000", "#c3b626"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-purplegoldblack"}},
+  {"name": "Red/Gold/Purple", "hex": "#ec0000", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ec0000", "#9a8524", "#ba06ae"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-redgoldpurple"}},
+  {"name": "Red/Green/Blue", "hex": "#38c04e", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#38c04e", "#b02455", "#005da4"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-redgreenblue"}},
+  {"name": "Red/Green/Purple", "hex": "#aa0101", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#aa0101", "#06b100", "#924293"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-redgreenpurple"}},
+  {"name": "Red/Yellow/Blue", "hex": "#ed1536", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ed1536", "#c3b626", "#150074"], "pattern": "split", "catalog": {"openprinttag": "siddament-tricolour-pla-redyellowblue"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-tricolour-pla-blackpurplecopper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-tricolour-pla-blackpurplecopper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-tricolour-pla-goldsilvercopper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-tricolour-pla-goldsilvercopper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-tricolour-pla-orangebluegreen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-tricolour-pla-orangebluegreen.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

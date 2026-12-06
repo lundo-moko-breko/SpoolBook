@@ -1,0 +1,16 @@
+{
+ "id": "polymaker-fiberon-pps-gf20",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PPS-GF20",
+ "family": "ABS",
+ "drying": {"temp": 100, "hours": 10},
+ "colors": [
+  {"name": "Grey", "hex": "#615d5c", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716488", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "6938936716471", "source": "ofd"}], "catalog": {"ofd": "fiberon/PPS/pps_gf20/grey", "openprinttag": "polymaker-fiberon-pps-gf20-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PPS/pps_gf20", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PPS/pps_gf20", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pps-gf20-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pps-gf20-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_FIBERON_PPS-GF20_V1.1.pdf?v=1752777698"}
+ ]
+}

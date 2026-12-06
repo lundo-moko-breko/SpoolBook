@@ -1,0 +1,20 @@
+{
+ "id": "creality-ppa-cf",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "PPA-CF",
+ "family": "PPA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.06,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "PPA-CF", "hex": "#242527", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "creality/PPA/ppa_cf/ppa_cf"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PPA/ppa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PPA/ppa_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

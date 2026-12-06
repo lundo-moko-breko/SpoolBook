@@ -1,0 +1,26 @@
+{
+ "id": "ovv3d-pla",
+ "schema": 1,
+ "brand": "OVV3D",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Metal Silver", "hex": "#c9d0d4", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "ovv3d/PLA/pla/metal_silver"}},
+  {"name": "Walnut Wood", "hex": "#81615d", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "ovv3d/PLA/pla/walnut_wood", "openprinttag": "ovv3d-pla-walnut-wood"}},
+  {"name": "Rainbow Matte Tri-Color Red Yellow Blue", "hex": "#fbe200", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fbe200", "#fb6066", "#0099e6"], "pattern": "split", "catalog": {"openprinttag": "ovv3d-pla-rainbow-matte-tri-color-red-yellow-blue"}},
+  {"name": "Teak Wood", "hex": "#d2a273", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "ovv3d-pla-teak-wood"}},
+  {"name": "Wood Cherry", "hex": "#8e5850", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "ovv3d-pla-wood-cherry"}},
+  {"name": "Wood Oak", "hex": "#dbc9ad", "hex_source": "community", "traits": ["matte", "wood"], "catalog": {"openprinttag": "ovv3d-pla-wood-oak"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-pla-rainbow-matte-tri-color-red-yellow-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-pla-rainbow-matte-tri-color-red-yellow-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-pla-teak-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-pla-teak-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-pla-walnut-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-pla-walnut-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

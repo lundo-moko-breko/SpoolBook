@@ -1,0 +1,25 @@
+{
+ "id": "ambrosia-abs",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "ABS",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.03,
+ "nozzle_temp": {"min": 230, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [75, 115]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#25282a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_black_1000_175_c"}},
+  {"name": "Galactic Black", "hex": "#454546", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_galacticblack_1000_175_c"}},
+  {"name": "Voron Red", "hex": "#a12336", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_voronred_1000_175_c"}},
+  {"name": "Hot Pink", "hex": "#fa008a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_hotpink_1000_175_c"}},
+  {"name": "British Racing Green", "hex": "#2d6467", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_britishracinggreen_1000_175_c"}},
+  {"name": "Grey Abyss", "hex": "#4b4747", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_abs_greyabyss_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

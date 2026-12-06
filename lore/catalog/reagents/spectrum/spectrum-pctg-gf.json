@@ -1,0 +1,20 @@
+{
+ "id": "spectrum-pctg-gf",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PCTG GF",
+ "family": "PCTG",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.31,
+ "abrasive": true,
+ "colors": [
+  {"name": "GF10 Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "spectrum/PCTG/gf_pctg/gf10_natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PCTG/gf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PCTG/gf_pctg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

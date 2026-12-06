@@ -1,0 +1,211 @@
+{
+  "id": "inland-lw-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Lightweight PLA (LW-PLA)",
+  "family": "PLA",
+  "traits": [
+    "foaming",
+    "lightweight"
+  ],
+  "diameter": 1.75,
+  "notes": "Foaming lightweight PLA on 0.8 kg spools (LW-PLA on the box). Not the same as Lite PLA.",
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996755462"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532192",
+          "item": "662243",
+          "part": "LW-PLA175B1",
+          "price": {
+            "now": 24.99,
+            "regular": 34.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orange",
+      "hex": "#f26a1a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532218",
+          "item": "662245",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bright Red",
+      "hex": "#f0302a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "656546",
+          "item": "675753",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gray",
+      "hex": "#b9bcc0",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532200",
+          "item": "662244",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Green",
+      "hex": "#8ccf2a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532226",
+          "item": "662246",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "White",
+      "hex": "#efefea",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532184",
+          "item": "662242",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "hex": "#f2b62a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 800,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "532234",
+          "item": "662247",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Lightweight PLA (LW-PLA) Black, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/662243",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 190,
+    "max": 210
+  },
+  "bed_temp": {
+    "range": [
+      30,
+      50
+    ]
+  },
+  "diameter_tolerance": 0.05
+}

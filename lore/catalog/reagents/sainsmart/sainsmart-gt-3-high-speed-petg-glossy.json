@@ -1,0 +1,22 @@
+{
+ "id": "sainsmart-gt-3-high-speed-petg-glossy",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "GT-3 High Speed PETG Glossy",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 280, "recommended": 260},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550028568", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-petg-glossy-black"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["silk", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550028544", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-petg-glossy-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550028551", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-gt-3-high-speed-petg-glossy-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-petg-glossy-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "bambu-lab-tpu-85a",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "TPU 85A",
+ "family": "TPU",
+ "drying": {"temp": 70, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/85a/black", "openprinttag": "bambulab-tpu-85a-black"}},
+  {"name": "Light Cyan", "hex": "#c2efe8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252428507", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/85a/light_cyan", "spoolmandb": "bambulab_tpu-85a_lightcyan_1000_175_n", "openprinttag": "bambulab-tpu-85a-light-cyan"}},
+  {"name": "Lime Green", "hex": "#cdea80", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/85a/lime_green", "openprinttag": "bambulab-tpu-85a-lime-green"}},
+  {"name": "Neon Orange", "hex": "#fa8423", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285500762", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/85a/neon_orange", "spoolmandb": "bambulab_tpu-85a_neonorange_1000_175_n", "openprinttag": "bambulab-tpu-85a-neon-orange"}},
+  {"name": "Rose Beige/Flesh", "hex": "#f3cfb2", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/85a/rose_beige_flesh"}},
+  {"name": "Flesh", "hex": "#f3cfb2", "hex_source": "community", "catalog": {"openprinttag": "bambulab-tpu-85a-flesh"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/85a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-85a-flesh.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-85a-flesh.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-85a-light-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-85a-light-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_TPU_85A_Technical_Data_Sheet_a7233668-497b-487f-af8a-3adb49fafaa1.pdf?v=1741314674"}
+ ]
+}

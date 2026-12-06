@@ -1,0 +1,16 @@
+{
+ "id": "azurefilm-pet",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Carbon Fiber", "hex": "#272e29", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "3830063544015", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-carbon-fiber-pet"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-carbon-fiber-pet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-carbon-fiber-pet.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

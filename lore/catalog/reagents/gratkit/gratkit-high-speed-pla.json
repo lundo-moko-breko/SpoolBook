@@ -1,0 +1,26 @@
+{
+ "id": "gratkit-high-speed-pla",
+ "schema": 1,
+ "brand": "GratKit",
+ "name": "High Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-black"}},
+  {"name": "Green", "hex": "#31feb5", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-green"}},
+  {"name": "Grey", "hex": "#9fa4a8", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-grey"}},
+  {"name": "Orange", "hex": "#ff7d7a", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-orange"}},
+  {"name": "Red", "hex": "#fb0046", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "gratkit-high-speed-pla-white"}},
+  {"name": "Matte PLA Rainbow Macaron", "hex": "#74e5ea", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#74e5ea", "#f5f3d1", "#77f0a2", "#adb4e6"], "pattern": "gradient", "catalog": {"openprinttag": "gratkit-hs-matte-pla-rainbow-macaron"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-high-speed-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-high-speed-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-high-speed-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-high-speed-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-high-speed-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-high-speed-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

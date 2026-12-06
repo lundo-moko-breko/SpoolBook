@@ -1,0 +1,20 @@
+{
+ "id": "eryone-pla-ultra-silk",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "pla-Ultra Silk",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#555555", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/black"}},
+  {"name": "Bronze", "hex": "#f2e767", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/bronze"}},
+  {"name": "Copper", "hex": "#fa7d45", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/copper"}},
+  {"name": "Dark Gold", "hex": "#9d6d60", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/dark_gold"}},
+  {"name": "Gold", "hex": "#ffe880", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/gold"}},
+  {"name": "Red", "hex": "#ff2131", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/red"}},
+  {"name": "Silver", "hex": "#84aabd", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_ultra_silk/silver"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_ultra_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_ultra_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Silk_PLA_Dual-Color-TDS.pdf?v=1747277692"}
+ ]
+}

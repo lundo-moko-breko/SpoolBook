@@ -1,0 +1,34 @@
+{
+ "id": "fillamentum-flexfill-tpu-98a",
+ "schema": 1,
+ "brand": "Fillamentum",
+ "name": "Flexfill TPU 98A",
+ "family": "TPU",
+ "traits": ["98a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "drying": {"temp": 100, "hours": 3.0},
+ "colors": [
+  {"name": "\"Blue Transparent\"", "hex": "#40b6e4", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827283", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826248", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-blue-transparent"}},
+  {"name": "\"Carrot Orange\"", "hex": "#f67405", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827276", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826231", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-carrot-orange"}},
+  {"name": "\"Luminous Green\"", "hex": "#62e480", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827139", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826033", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-luminous-green"}},
+  {"name": "\"Metallic Grey\"", "hex": "#c5c5bf", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827153", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826019", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-metallic-grey"}},
+  {"name": "\"Natural\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827108", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826057", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-natural"}},
+  {"name": "\"Pistachio Green\"", "hex": "#a0fd62", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827252", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826163", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-pistachio-green"}},
+  {"name": "\"Powder Beige\"", "hex": "#e9cb9b", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827238", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826071", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-powder-beige"}},
+  {"name": "\"Signal Red\"", "hex": "#df3303", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827146", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826026", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-signal-red"}},
+  {"name": "\"Signal Yellow\"", "hex": "#fbe200", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827122", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826064", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-signal-yellow"}},
+  {"name": "\"Sky Blue\"", "hex": "#69b3e7", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827115", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826040", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-sky-blue"}},
+  {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827009", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826002", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-traffic-black"}},
+  {"name": "\"Traffic White\"", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827245", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826088", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-traffic-white"}},
+  {"name": "\"Vertigo Grey\"", "hex": "#6a6c6e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 2.85, "gtin": "8595632827269", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8595632826170", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpu-98a-vertigo-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpu-98a-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpu-98a-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpu-98a-carrot-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpu-98a-carrot-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpu-98a-luminous-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpu-98a-luminous-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

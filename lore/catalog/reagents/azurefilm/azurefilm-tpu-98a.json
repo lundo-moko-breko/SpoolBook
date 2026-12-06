@@ -1,0 +1,27 @@
+{
+ "id": "azurefilm-tpu-98a",
+ "schema": 1,
+ "brand": "AzureFilm",
+ "name": "TPU-98A",
+ "family": "TPU",
+ "material": "TPU-98A",
+ "traits": ["98a"],
+ "diameter": 1.75,
+ "density": 1.16,
+ "nozzle_temp": {"recommended": 230},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "TRANSPARENT", "hex": "#ebeeef", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_transparent_1000_175_n"}},
+  {"name": "WHITE", "hex": "#edf6f2", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_white_1000_175_n"}},
+  {"name": "NEON YELLOW", "hex": "#d1dd5e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_neonyellow_1000_175_n"}},
+  {"name": "NEON ORANGE", "hex": "#eaa150", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_neonorange_1000_175_n"}},
+  {"name": "RED", "hex": "#bc3635", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_red_1000_175_n"}},
+  {"name": "NEON GREEN", "hex": "#7cba56", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_neongreen_1000_175_n"}},
+  {"name": "BLUE", "hex": "#4059a6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_blue_1000_175_n"}},
+  {"name": "BLACK", "hex": "#101313", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 164, "source": "spoolmandb"}], "catalog": {"spoolmandb": "azurefilm_tpu-98a_black_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

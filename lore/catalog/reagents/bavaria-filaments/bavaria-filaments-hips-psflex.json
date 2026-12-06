@@ -1,0 +1,22 @@
+{
+ "id": "bavaria-filaments-hips-psflex",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "HIPS PSflex",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 235, "recommended": 220},
+ "bed_temp": {"default": 70, "range": [60, 85]},
+ "density": 1.02,
+ "colors": [
+  {"name": "Grün", "hex": "#3b875e", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/HIPS/psflex/gruen"}},
+  {"name": "Hellgrau", "hex": "#e1e8ef", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/HIPS/psflex/hellgrau"}},
+  {"name": "Mittelgrau", "hex": "#838381", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/HIPS/psflex/mittelgrau"}},
+  {"name": "Rot", "hex": "#bf3736", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/HIPS/psflex/rot"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "bavaria_filaments/HIPS/psflex/transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/HIPS/psflex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/HIPS/psflex", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

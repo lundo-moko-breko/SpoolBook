@@ -1,0 +1,19 @@
+{
+ "id": "tectonic-3d-hips",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 250, "recommended": 230},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.04,
+ "drying": {"temp": 60},
+ "colors": [
+  {"name": "PROTEOS Breakaway Support", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-proteos-breakaway-support"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-proteos-breakaway-support.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-proteos-breakaway-support.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

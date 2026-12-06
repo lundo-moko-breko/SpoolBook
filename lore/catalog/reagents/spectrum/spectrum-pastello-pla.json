@@ -1,0 +1,34 @@
+{
+ "id": "spectrum-pastello-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Pastello PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Apricot Orange", "hex": "#f8c394", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403579", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654885", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/apricot_orange", "openprinttag": "spectrum-pastello-pla-apricot-orange"}},
+  {"name": "Atmospheric Blue", "hex": "#bbe3ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403586", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654915", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/atmospheric_blue", "openprinttag": "spectrum-pastello-pla-atmospheric-blue"}},
+  {"name": "Bonbon Rose", "hex": "#e3c1d2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403593", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654861", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/bonbon_rose", "openprinttag": "spectrum-pastello-pla-bonbon-rose"}},
+  {"name": "Cocktail Green", "hex": "#bddfbe", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403609", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654878", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/cocktail_green", "openprinttag": "spectrum-pastello-pla-coctail-green"}},
+  {"name": "Coctail Green", "hex": "#daecd8", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/pastello_pla/coctail_green"}},
+  {"name": "Cosmetic Mauve", "hex": "#d3c2d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403616", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654854", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/cosmetic_mauve", "openprinttag": "spectrum-pastello-pla-cosmetic-mauve"}},
+  {"name": "Flamingo Red", "hex": "#f49d93", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403623", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655196", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/flamingo_red", "openprinttag": "spectrum-pastello-pla-flamingo-red"}},
+  {"name": "Holland Red", "hex": "#e64a45", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403630", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175659606", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/holland_red", "openprinttag": "spectrum-pastello-pla-holland-red"}},
+  {"name": "Lemon Cream", "hex": "#f3da80", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403647", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655202", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/lemon_cream", "openprinttag": "spectrum-pastello-pla-lemon-cream"}},
+  {"name": "Pale Salmon", "hex": "#f6c8b9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403654", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654908", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/pale_salmon", "openprinttag": "spectrum-pastello-pla-pale-salmon"}},
+  {"name": "Pink Pastel", "hex": "#e7c6c7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403661", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654892", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/pink_pastel", "openprinttag": "spectrum-pastello-pla-pink-pastel"}},
+  {"name": "Water Blue", "hex": "#b4e0df", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403678", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654847", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pastello_pla/water_blue", "openprinttag": "spectrum-pastello-pla-water-blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pastello_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pastello_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pastello-pla-apricot-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pastello-pla-apricot-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pastello-pla-atmospheric-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pastello-pla-atmospheric-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pastello-pla-bonbon-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pastello-pla-bonbon-rose.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_tds_spectrum_pla_pastello.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2023/10/en_msds_spectrum_pla_pastello.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

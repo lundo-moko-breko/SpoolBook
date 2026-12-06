@@ -1,0 +1,28 @@
+{
+ "id": "creality-soleyin-ultra-pla",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Soleyin Ultra PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Almond Purple", "hex": "#d1c9dc", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/almond_purple"}},
+  {"name": "Black", "hex": "#343a3c", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/black"}},
+  {"name": "Gray", "hex": "#afc2ca", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/gray"}},
+  {"name": "Greenery", "hex": "#b9b891", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/greenery"}},
+  {"name": "Light Green", "hex": "#afe1d7", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/light_green"}},
+  {"name": "Matte Black", "hex": "#3b4143", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_black"}},
+  {"name": "Matte Fluonte", "hex": "#98b2d9", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_fluonte"}},
+  {"name": "Matte Gray", "hex": "#b8cad1", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_gray"}},
+  {"name": "Matte Moonstone", "hex": "#53dee6", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_moonstone"}},
+  {"name": "Matte Rose Stone", "hex": "#d1bae2", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_rose_stone"}},
+  {"name": "Matte White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/matte_white"}},
+  {"name": "Ocean Blue", "hex": "#c6ebeb", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/ocean_blue"}},
+  {"name": "Pineapple Yellow", "hex": "#e6dfa2", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/pineapple_yellow"}},
+  {"name": "Rosehip", "hex": "#ff7f37", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/rosehip"}},
+  {"name": "Strawberry Milk", "hex": "#fc574b", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/strawberry_milk"}},
+  {"name": "White", "hex": "#e2e4e4", "hex_source": "community", "catalog": {"ofd": "creality/PLA/soleyin_ultra_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/soleyin_ultra_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/soleyin_ultra_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

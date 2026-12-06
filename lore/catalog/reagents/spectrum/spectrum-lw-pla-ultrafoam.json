@@ -1,0 +1,29 @@
+{
+ "id": "spectrum-lw-pla-ultrafoam",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "LW-PLA UltraFoam",
+ "family": "PLA",
+ "traits": ["foaming"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 250, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Dark Grey", "hex": "#65797a", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400622", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403633", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/dark_grey", "openprinttag": "spectrum-lw-pla-ultrafoam-dark-grey"}},
+  {"name": "Light Grey", "hex": "#c3c4be", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400639", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403640", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/light_grey", "openprinttag": "spectrum-lw-pla-ultrafoam-light-grey"}},
+  {"name": "Lion Orange", "hex": "#ff9837", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400646", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403626", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/lion_orange", "openprinttag": "spectrum-lw-pla-ultrafoam-lion-orange"}},
+  {"name": "Persian Blue", "hex": "#0052c4", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400653", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403657", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/persian_blue", "openprinttag": "spectrum-lw-pla-ultrafoam-persian-blue"}},
+  {"name": "Pure Red", "hex": "#d41225", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400660", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403602", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/pure_red", "openprinttag": "spectrum-lw-pla-ultrafoam-pure-red"}},
+  {"name": "Pure White", "hex": "#eaebe6", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400677", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403664", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/pure_white", "openprinttag": "spectrum-lw-pla-ultrafoam-pure-white"}},
+  {"name": "Traffic Black", "hex": "#161817", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991400615", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138403596", "refill": true, "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/lw_pla_ultrafoam/traffic_black", "openprinttag": "spectrum-lw-pla-ultrafoam-traffic-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/lw_pla_ultrafoam", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/lw_pla_ultrafoam", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-pla-ultrafoam-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-pla-ultrafoam-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-pla-ultrafoam-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-pla-ultrafoam-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-pla-ultrafoam-lion-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-pla-ultrafoam-lion-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_tds_spectrum_lw-pla_ultrafoam.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

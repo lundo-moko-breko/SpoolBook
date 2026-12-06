@@ -1,0 +1,21 @@
+{
+ "id": "3dxtech-pei-3dxstat-esd",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PEI 3DXStat ESD",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 360, "max": 390, "recommended": 375},
+ "bed_temp": {"default": 150, "range": [140, 160]},
+ "density": 1.34,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Ultem 1010 Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/3dxstat_esd/ultem_1010_black", "openprinttag": "3dxtech-3dxstat-esd-pei-ultem-1010-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/3dxstat_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/3dxstat_esd", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxstat-esd-pei-ultem-1010-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxstat-esd-pei-ultem-1010-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/3DXSTAT_ESD_Ultem1010_TDS_v3.1.pdf?v=1723942767"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

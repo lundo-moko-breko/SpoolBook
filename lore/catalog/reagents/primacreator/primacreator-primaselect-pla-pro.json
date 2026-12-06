@@ -1,0 +1,23 @@
+{
+ "id": "primacreator-primaselect-pla-pro",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PrimaSelect PLA PRO",
+ "family": "PLA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102603", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/black"}},
+  {"name": "Blue", "hex": "#2196f3", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102634", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/blue"}},
+  {"name": "Grey", "hex": "#9e9e9e", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102658", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/grey"}},
+  {"name": "Light Grey", "hex": "#c5c7c4", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102641", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/light_grey"}},
+  {"name": "Red", "hex": "#d50000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102627", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002102610", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_pro/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla_pro", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

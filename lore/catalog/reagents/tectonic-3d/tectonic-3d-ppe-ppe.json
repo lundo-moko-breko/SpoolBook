@@ -1,0 +1,14 @@
+{
+ "id": "tectonic-3d-ppe-ppe",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PPE PPE",
+ "family": "PPE",
+ "diameter": 1.75,
+ "density": 1.11,
+ "notes": "The open databases list this line but no print settings; uses PPE family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PPE/ppe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PPE/ppe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

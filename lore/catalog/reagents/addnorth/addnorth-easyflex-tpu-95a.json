@@ -1,0 +1,29 @@
+{
+ "id": "addnorth-easyflex-tpu-95a",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "EasyFlex TPU-95A",
+ "family": "TPU",
+ "material": "TPU-95A",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "density": 1.21,
+ "nozzle_temp": {"recommended": 240},
+ "bed_temp": {"default": 60},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-black_500_175_p"}},
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-clear_500_175_p"}},
+  {"name": "Green", "hex": "#2dac33", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-green_500_175_p"}},
+  {"name": "Light Grey", "hex": "#c0c3c4", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-lightgrey_500_175_p"}},
+  {"name": "Medium Blue", "hex": "#4766b2", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-mediumblue_500_175_p"}},
+  {"name": "Orange", "hex": "#e96f25", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-orange_500_175_p"}},
+  {"name": "Red", "hex": "#fe2a31", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-red_500_175_p"}},
+  {"name": "Tropical Turquoise", "hex": "#1ac6b6", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-tropicalturquoise_500_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-white_500_175_p"}},
+  {"name": "Yellow", "hex": "#fcfb2c", "hex_source": "community", "packages": [{"weight_g": 500, "spool_weight_g": 175, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_tpu-95a_easyflex-yellow_500_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · EasyFlex - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

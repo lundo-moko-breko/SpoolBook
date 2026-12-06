@@ -1,0 +1,51 @@
+{
+  "id": "esun-abs-plus",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "ABS+",
+  "family": "ABS",
+  "material": "ABS",
+  "traits": [
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.08,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "cool_plate": 100,
+    "engineering": 105
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 60,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "eSUN ABS+ @K2 Plus-all",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFTXduCM",
+      "tuned_for": [
+        "Creality K2 Plus"
+      ]
+    }
+  ]
+}

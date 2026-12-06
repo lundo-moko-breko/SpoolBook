@@ -1,0 +1,58 @@
+{
+  "id": "jayo-pla-plus-2-0",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PLA+ 2.0",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "nozzle_temp": {
+    "min": 205,
+    "max": 245,
+    "recommended": 215
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      55,
+      65
+    ]
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Blue"
+    },
+    {
+      "name": "Gray"
+    }
+  ],
+  "notes": "JAYO lists 205-215 °C on the product page (under a \"PLA+\" heading); the SimplyPrint database lists 205-245 °C. Start at 215 °C. 29 colors; only some are named here.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/filament/products/eu-onlyjayo-1-1kg-pla-2-0-3d-printer-filament",
+      "retrieved": "2026-12-01"
+    },
+    {
+      "kind": "community_db",
+      "name": "SimplyPrint filament database (JAYO)",
+      "url": "https://simplyprint.io/filaments/jayo",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

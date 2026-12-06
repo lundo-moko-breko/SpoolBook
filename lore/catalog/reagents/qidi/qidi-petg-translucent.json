@@ -1,0 +1,22 @@
+{
+ "id": "qidi-petg-translucent",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#333333", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/black", "spoolmandb": "qiditech_petg_translucentblack_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-black"}},
+  {"name": "Blue", "hex": "#3399ff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/blue", "spoolmandb": "qiditech_petg_translucentblue_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-blue"}},
+  {"name": "Clear", "hex": "#e0e0e0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/clear", "spoolmandb": "qiditech_petg_translucentclear_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-clear"}},
+  {"name": "Purple", "hex": "#9933ff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/purple", "spoolmandb": "qiditech_petg_translucentpurple_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-purple"}},
+  {"name": "Red", "hex": "#ff4d4d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/red", "spoolmandb": "qiditech_petg_translucentred_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-red"}},
+  {"name": "Yellow", "hex": "#ffff33", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/translucent/yellow", "spoolmandb": "qiditech_petg_translucentyellow_1000_175_n", "openprinttag": "qidi-tech-petg-translucent-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PETG/translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PETG/translucent", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-translucent-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-translucent-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-translucent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-translucent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tech-petg-translucent-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tech-petg-translucent-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

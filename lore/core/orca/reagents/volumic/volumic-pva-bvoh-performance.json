@@ -1,0 +1,54 @@
+{
+  "id": "volumic-pva-bvoh-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "PVA-BVOH (Performance)",
+  "family": "PVA",
+  "material": "PVA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 20,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic PVA-BVOH (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRkjhxK",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

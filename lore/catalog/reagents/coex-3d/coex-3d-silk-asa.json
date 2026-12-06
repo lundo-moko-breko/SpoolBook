@@ -1,0 +1,20 @@
+{
+ "id": "coex-3d-silk-asa",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "Silk ASA",
+ "family": "ASA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Metallic Silver Prime", "hex": "#848484", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "coex_3d/ASA/silk_asa/metallic_silver_prime"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/ASA/silk_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/ASA/silk_asa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

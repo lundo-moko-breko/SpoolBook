@@ -1,0 +1,34 @@
+{
+ "id": "overture-pla-cream",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "PLA Cream",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.16,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/black", "openprinttag": "overture-cream-pla-black"}},
+  {"name": "Blue", "hex": "#0266bb", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/blue", "openprinttag": "overture-cream-pla-blue"}},
+  {"name": "Grass Green", "hex": "#d0ff61", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/grass_green", "openprinttag": "overture-cream-pla-grass-green"}},
+  {"name": "Gray", "hex": "#bcbfc2", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/gray", "openprinttag": "overture-cream-pla-gray"}},
+  {"name": "Green", "hex": "#60ab61", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/green", "openprinttag": "overture-cream-pla-green"}},
+  {"name": "Light Blue", "hex": "#8ed9f9", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/light_blue", "openprinttag": "overture-cream-pla-light-blue"}},
+  {"name": "Light Brown", "hex": "#d8c094", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/light_brown", "openprinttag": "overture-cream-pla-light-brown"}},
+  {"name": "Light Gray", "hex": "#e0e0dc", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/light_gray", "openprinttag": "overture-cream-pla-light-gray"}},
+  {"name": "Orange", "hex": "#ff9a14", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/orange", "openprinttag": "overture-cream-pla-orange"}},
+  {"name": "Pink", "hex": "#e8bedd", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/pink", "openprinttag": "overture-cream-pla-pink"}},
+  {"name": "Purple", "hex": "#8d65c7", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/purple", "openprinttag": "overture-cream-pla-purple"}},
+  {"name": "Red", "hex": "#fc496d", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/red", "openprinttag": "overture-cream-pla-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/white", "openprinttag": "overture-cream-pla-white"}},
+  {"name": "Yellow", "hex": "#f5e457", "hex_source": "community", "catalog": {"ofd": "overture/PLA/cream/yellow", "openprinttag": "overture-cream-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/cream", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/cream", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-cream-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-cream-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-cream-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-cream-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-cream-pla-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-cream-pla-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

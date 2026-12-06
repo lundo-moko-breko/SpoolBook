@@ -1,0 +1,32 @@
+{
+ "id": "ziro-3d-tri-color-matte-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Tri-color Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Afterglow", "hex": "#ea27c2", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#ea27c2", "#fcb712", "#ec0000"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-afterglow"}},
+  {"name": "Desert", "hex": "#f7a30a", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f7a30a", "#b8bab8", "#df3303"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-desert"}},
+  {"name": "Frosted Berry", "hex": "#e71280", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#e71280", "#480199", "#f5f5f5"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-frosted-berry"}},
+  {"name": "Indigo Space", "hex": "#8d078c", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#8d078c", "#63646b", "#480199"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-indigo-space"}},
+  {"name": "Maple Forest", "hex": "#63d6d6", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#63d6d6", "#ff0078", "#ffb031"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-maple-forest"}},
+  {"name": "Mist", "hex": "#f2fecf", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f2fecf", "#32cabd", "#f7a4bd"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-mist"}},
+  {"name": "Neon", "hex": "#4e00f1", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#4e00f1", "#ebff57", "#ff2c29"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-neon"}},
+  {"name": "Purple Sunset", "hex": "#2941bd", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#2941bd", "#e400be", "#de6300"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-purple-sunset"}},
+  {"name": "Rosy Cloud", "hex": "#fe00af", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fe00af", "#dbfc00", "#6299df"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-rosy-cloud"}},
+  {"name": "Rusted Jungle", "hex": "#fa7f1b", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#fa7f1b", "#00af66", "#6000b0"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-rusted-jungle"}},
+  {"name": "Shadow", "hex": "#63646b", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#63646b", "#dad4dc", "#3b353a"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-shadow"}},
+  {"name": "Snow Mountain", "hex": "#eaecf5", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#eaecf5", "#4e00f1", "#4e6a84"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-snow-mountain"}},
+  {"name": "Sunbeam Forest", "hex": "#edfe00", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#edfe00", "#3a00b9", "#02b332"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-sunbeam-forest"}},
+  {"name": "Volcano", "hex": "#f2b70a", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f2b70a", "#aa0101", "#0e0e10"], "pattern": "split", "catalog": {"openprinttag": "ziro-3d-tri-color-matte-pla-volcano"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-matte-pla-afterglow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-matte-pla-afterglow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-matte-pla-desert.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-matte-pla-desert.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-tri-color-matte-pla-frosted-berry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-tri-color-matte-pla-frosted-berry.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

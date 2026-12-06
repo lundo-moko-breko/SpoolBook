@@ -1,0 +1,23 @@
+{
+ "id": "hatchbox-uv-color-changing-pla",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "UV Color Changing PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#617fcc"], "traits": ["multicolor"], "catalog": {"ofd": "hatchbox/PLA/uv_color_changing_pla/blue"}},
+  {"name": "Purple", "hex": "#cc52cf", "hex_source": "community", "hexes": ["#cc52cf", "#ffffff"], "traits": ["multicolor"], "catalog": {"ofd": "hatchbox/PLA/uv_color_changing_pla/purple"}},
+  {"name": "Blue PLA", "hex": "#ffffff", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#ffffff", "#617fcc"], "catalog": {"openprinttag": "hatchbox-uv-color-changing-blue-pla"}},
+  {"name": "Purple PLA", "hex": "#cc52cf", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#cc52cf", "#ffffff"], "catalog": {"openprinttag": "hatchbox-uv-color-changing-purple-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/uv_color_changing_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/uv_color_changing_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-uv-color-changing-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-uv-color-changing-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-uv-color-changing-purple-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-uv-color-changing-purple-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

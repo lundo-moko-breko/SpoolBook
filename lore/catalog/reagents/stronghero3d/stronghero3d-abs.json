@@ -1,0 +1,17 @@
+{
+ "id": "stronghero3d-abs",
+ "schema": 1,
+ "brand": "StrongHero3D",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Rainbow", "hex": "#1e2f5a", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#1e2f5a", "#a05562", "#488d94", "#ffe15b", "#70a641", "#6e485f"], "pattern": "gradient", "catalog": {"openprinttag": "stronghero3d-abs-rainbow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/stronghero3d/stronghero3d-abs-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/stronghero3d/stronghero3d-abs-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

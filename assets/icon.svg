@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2a6b"/>
+      <stop offset="1" stop-color="#1b1433"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf3dc"/>
+      <stop offset="1" stop-color="#e9d9ae"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- open book -->
+  <path d="M512 330 C430 280 300 270 200 290 L200 740 C300 720 430 730 512 780 Z" fill="url(#page)"/>
+  <path d="M512 330 C594 280 724 270 824 290 L824 740 C724 720 594 730 512 780 Z" fill="url(#page)"/>
+  <path d="M512 330 L512 780" stroke="#c9b27a" stroke-width="10"/>
+  <!-- spool on the right page -->
+  <circle cx="668" cy="500" r="120" fill="#e0703a"/>
+  <circle cx="668" cy="500" r="120" fill="none" stroke="#9e4720" stroke-width="14"/>
+  <circle cx="668" cy="500" r="82" fill="none" stroke="#f3a272" stroke-width="10"/>
+  <circle cx="668" cy="500" r="34" fill="#fbf3dc" stroke="#9e4720" stroke-width="10"/>
+  <!-- filament trailing onto the left page -->
+  <path d="M560 560 C500 600 450 520 390 560 S300 620 270 580" fill="none" stroke="#e0703a" stroke-width="16" stroke-linecap="round"/>
+  <!-- sparkle -->
+  <path d="M330 400 l18 42 42 18 -42 18 -18 42 -18 -42 -42 -18 42 -18z" fill="#f5c542"/>
+</svg>

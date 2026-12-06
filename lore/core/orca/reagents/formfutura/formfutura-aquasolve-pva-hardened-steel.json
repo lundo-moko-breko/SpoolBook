@@ -1,0 +1,54 @@
+{
+  "id": "formfutura-aquasolve-pva-hardened-steel",
+  "schema": 1,
+  "brand": "FORMFUTURA",
+  "name": "Aquasolve PVA Hardened Steel",
+  "family": "PVA",
+  "material": "PVA",
+  "diameter": 1.75,
+  "density": 1.23,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 250,
+    "recommended": 205,
+    "first_layer": 205
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 55,
+    "engineering": 55
+  },
+  "chamber_temp": 28,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 40,
+    "max": 40,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": true,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FELIX Printers",
+      "preset": "FORMFUTURA Aquasolve PVA Hardened Steel @ 0.25mm",
+      "variants": 4,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFQ3GEWL",
+      "tuned_for": [
+        "FELIX Pro 3",
+        "FELIX Pro L 3.0",
+        "FELIX Pro XL 3.0",
+        "FELIX Tec 4"
+      ]
+    }
+  ]
+}

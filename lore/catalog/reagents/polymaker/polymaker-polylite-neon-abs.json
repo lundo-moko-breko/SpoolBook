@@ -1,0 +1,21 @@
+{
+ "id": "polymaker-polylite-neon-abs",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite Neon ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.12,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Green", "hex": "#90ed74", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/neon_abs/green"}},
+  {"name": "Magenta", "hex": "#d7025d", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/neon_abs/magenta"}},
+  {"name": "Orange", "hex": "#febd1d", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/neon_abs/orange"}},
+  {"name": "Yellow", "hex": "#feda04", "hex_source": "community", "catalog": {"ofd": "polylite/ABS/neon_abs/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/ABS/neon_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/ABS/neon_abs", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

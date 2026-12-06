@@ -1,0 +1,23 @@
+{
+ "id": "numakers-pla-starlight",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PLA Starlight",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Comet", "hex": "#3b665e", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "numakers-pla-starlight-comet"}},
+  {"name": "Midnight", "hex": "#324485", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "numakers-pla-starlight-midnight"}},
+  {"name": "Nebula", "hex": "#663d7e", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "numakers-pla-starlight-nebula"}},
+  {"name": "Neptune", "hex": "#007987", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "numakers-pla-starlight-neptune"}},
+  {"name": "Titan", "hex": "#546b4e", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"openprinttag": "numakers-pla-starlight-titan"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-starlight-comet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-starlight-comet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-starlight-midnight.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-starlight-midnight.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-starlight-nebula.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-starlight-nebula.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

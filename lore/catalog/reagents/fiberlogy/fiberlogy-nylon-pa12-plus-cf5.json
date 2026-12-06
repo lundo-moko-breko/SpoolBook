@@ -1,0 +1,21 @@
+{
+ "id": "fiberlogy-nylon-pa12-plus-cf5",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Nylon PA12+CF5",
+ "family": "PA",
+ "material": "PA12",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.05,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560992939", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PA12/nylon_pa12+cf5/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_pa12+cf5", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_pa12+cf5", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,34 @@
+{
+ "id": "buddy3d-silk-pla",
+ "schema": 1,
+ "brand": "Buddy3D",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 215, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "chamber_temp": 20,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673885", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/black", "openprinttag": "buddy3d-pla-silk-black"}},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673489", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/blue", "openprinttag": "buddy3d-pla-silk-blue"}},
+  {"name": "Bronze", "hex": "#8c7354", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673502", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/bronze", "openprinttag": "buddy3d-pla-silk-bronze"}},
+  {"name": "Copper", "hex": "#863938", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673496", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/copper", "openprinttag": "buddy3d-pla-silk-copper"}},
+  {"name": "Dark gold", "hex": "#f3b400", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673441", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/dark_gold", "openprinttag": "buddy3d-pla-silk-dark-gold"}},
+  {"name": "Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673434", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/gold", "openprinttag": "buddy3d-pla-silk-gold"}},
+  {"name": "Ice Blue", "hex": "#39b9db", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673892", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/ice_blue", "openprinttag": "buddy3d-pla-silk-ice-blue"}},
+  {"name": "Pink", "hex": "#fc6d8e", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673915", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/pink", "openprinttag": "buddy3d-pla-silk-pink"}},
+  {"name": "Red", "hex": "#ff0505", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673465", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/red", "openprinttag": "buddy3d-pla-silk-red"}},
+  {"name": "Rose", "hex": "#d93382", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673458", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/rose", "openprinttag": "buddy3d-pla-silk-rose"}},
+  {"name": "Ultra Violet", "hex": "#7769bc", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673908", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/ultra_violet", "openprinttag": "buddy3d-pla-silk-ultra-violet"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673472", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/silk_pla/white", "openprinttag": "buddy3d-pla-silk-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-silk-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-silk-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

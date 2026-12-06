@@ -1,0 +1,38 @@
+{
+ "id": "numakers-petg",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "colors": [
+  {"name": "Pitch Black", "hex": "#343338", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_pitchblack_1000_175_n"}},
+  {"name": "Pure White", "hex": "#eff1f0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_purewhite_1000_175_n"}},
+  {"name": "Lemon Yellow", "hex": "#e7ac29", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_lemonyellow_1000_175_n"}},
+  {"name": "Mauve Purple", "hex": "#8b4b83", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_mauvepurple_1000_175_n"}},
+  {"name": "Nuclear Red", "hex": "#b22433", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_nuclearred_1000_175_n"}},
+  {"name": "Outrageous Orange", "hex": "#db6937", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_outrageousorange_1000_175_n"}},
+  {"name": "Royal Blue", "hex": "#1f3575", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_royalblue_1000_175_n"}},
+  {"name": "Light Grey", "hex": "#96a2aa", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_lightgrey_1000_175_n"}},
+  {"name": "Grass Green", "hex": "#6ea244", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 200, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_petg_grassgreen_1000_175_n"}},
+  {"name": "Translucent Arctic", "hex": "#abd3cc", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-arctic"}},
+  {"name": "Translucent Blue", "hex": "#003287", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-blue"}},
+  {"name": "Translucent Green", "hex": "#009639", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-green"}},
+  {"name": "Translucent Hot Pink", "hex": "#fe016d", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-hot-pink"}},
+  {"name": "Translucent Ice Blue", "hex": "#0378d0", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-ice-blue"}},
+  {"name": "Translucent Orange", "hex": "#f97429", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-orange"}},
+  {"name": "Translucent Pink", "hex": "#f04c9a", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-pink"}},
+  {"name": "Translucent Red", "hex": "#e60000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-red"}},
+  {"name": "Translucent Yellow", "hex": "#f9da07", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "numakers-petg-translucent-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "Numakers.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/Numakers.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-translucent-arctic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-translucent-arctic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-translucent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-translucent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-petg-translucent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-petg-translucent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

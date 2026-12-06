@@ -1,0 +1,13 @@
+{
+ "id": "anycubic-pla",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#212721", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "anycubic_pla_black_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "anycubic.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/anycubic.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

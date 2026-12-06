@@ -1,0 +1,18 @@
+{
+ "id": "sunlu-pva",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PVA",
+ "family": "PVA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "density": 1.19,
+ "colors": [
+  {"name": "Transparent Yellow", "hex": "#f5ebb4", "hex_source": "community", "catalog": {"ofd": "sunlu/PVA/pva/transparent_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/6f3c0e89-fa56-46b2-ab3d-601ee6b70cf9.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

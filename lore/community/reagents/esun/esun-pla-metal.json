@@ -1,0 +1,36 @@
+{
+  "id": "esun-pla-metal",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-Metal",
+  "family": "PLA",
+  "traits": [
+    "metal"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 220,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      45,
+      65
+    ]
+  },
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pla-metal",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

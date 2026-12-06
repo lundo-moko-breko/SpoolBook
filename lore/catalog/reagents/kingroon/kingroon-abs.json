@@ -1,0 +1,31 @@
+{
+ "id": "kingroon-abs",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/black", "openprinttag": "kingroon-abs-black"}},
+  {"name": "Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/blue", "openprinttag": "kingroon-abs-blue"}},
+  {"name": "Gray", "hex": "#808080", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/gray", "openprinttag": "kingroon-abs-gray"}},
+  {"name": "Green", "hex": "#32a584", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/green", "openprinttag": "kingroon-abs-green"}},
+  {"name": "Orange", "hex": "#f55928", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/orange", "openprinttag": "kingroon-abs-orange"}},
+  {"name": "Pink", "hex": "#f09bb5", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/pink", "openprinttag": "kingroon-abs-pink"}},
+  {"name": "Red", "hex": "#ac1a17", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/red", "openprinttag": "kingroon-abs-red"}},
+  {"name": "Silver", "hex": "#5a696c", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/silver", "openprinttag": "kingroon-abs-silver"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/white", "openprinttag": "kingroon-abs-white"}},
+  {"name": "Yellow", "hex": "#e2ff4d", "hex_source": "community", "catalog": {"ofd": "kingroon/ABS/abs/yellow", "openprinttag": "kingroon-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-abs-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-abs-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

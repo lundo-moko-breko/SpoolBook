@@ -1,0 +1,47 @@
+{
+  "id": "school-house-spools-matte-pla",
+  "schema": 1,
+  "brand": "School House Spools",
+  "name": "Matte PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "density": 1.32,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "School House Spools Matte PLA @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFJe1Nqi"
+    }
+  ]
+}

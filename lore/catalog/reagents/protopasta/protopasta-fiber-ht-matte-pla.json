@@ -1,0 +1,30 @@
+{
+ "id": "protopasta-fiber-ht-matte-pla",
+ "schema": 1,
+ "brand": "Protopasta",
+ "name": "Fiber HT Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [55, 55]},
+ "density": 1.14,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/black"}},
+  {"name": "Daffodil Wood", "hex": "#caac78", "hex_source": "community", "traits": ["matte", "wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970864518", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/daffodil_wood"}},
+  {"name": "Gray", "hex": "#949a9e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/gray"}},
+  {"name": "Matte Fiber Black", "hex": "#29292b", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970862422", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_black"}},
+  {"name": "Matte Fiber Daffodil", "hex": "#d5a76f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_daffodil"}},
+  {"name": "Matte Fiber Gray", "hex": "#77818a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970862507", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_gray"}},
+  {"name": "Matte Fiber Mahogany", "hex": "#905f51", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_mahogany"}},
+  {"name": "Matte Fiber Walnut", "hex": "#78635a", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_walnut"}},
+  {"name": "Matte Fiber White", "hex": "#f6f5f1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970862484", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "640970862569", "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "640970862491", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/matte_fiber_white"}},
+  {"name": "Walnut Wood", "hex": "#6a5346", "hex_source": "community", "traits": ["matte", "wood"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "640970864471", "source": "ofd"}], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/walnut_wood"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "protopasta/PLA/fiber_ht_matte_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/fiber_ht_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/fiber_ht_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Matte_Fiber_HTPLA_1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,16 @@
+{
+ "id": "zyltech-pla-composite",
+ "schema": 1,
+ "brand": "Zyltech",
+ "name": "PLA Composite",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Wood+", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "zyltech-wood-pla-composite"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-wood-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-wood-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

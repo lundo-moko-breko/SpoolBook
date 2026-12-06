@@ -1,0 +1,25 @@
+{
+ "id": "ninjatek-tpu",
+ "schema": 1,
+ "brand": "NinjaTek",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 230, "recommended": 225},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.18,
+ "colors": [
+  {"name": "NinjaTek Eel - Midnight Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/tpu/ninjatek_eel_midnight_black"}},
+  {"name": "TPE NinjaTek Edge - Midnight Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ninjatek-tpe-ninjatek-edge-midnight-black"}},
+  {"name": "TPE NinjaTek Edge - Snow White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "ninjatek-tpe-ninjatek-edge-snow-white"}},
+  {"name": "Eel - Midnight Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ninjatek-tpu-ninjatek-eel-midnight-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpe-ninjatek-edge-midnight-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpe-ninjatek-edge-midnight-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpe-ninjatek-edge-snow-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpe-ninjatek-edge-snow-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-eel-midnight-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-eel-midnight-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "NinjaTek data sheet", "url": "https://ninjatek.com/wp-content/uploads/TDS_EEL-Revision1_26-06_V1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

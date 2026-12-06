@@ -1,0 +1,20 @@
+{
+ "id": "22-network-glow-pla",
+ "schema": 1,
+ "brand": "22 Network",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [22, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Luminous Blue", "hex": "#00bfff", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "22_network/PLA/glow_pla/luminous_blue"}},
+  {"name": "Luminous Green", "hex": "#39ff14", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "22_network/PLA/glow_pla/luminous_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "22_network/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/22_network/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

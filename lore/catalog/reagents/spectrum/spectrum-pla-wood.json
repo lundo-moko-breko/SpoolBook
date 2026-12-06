@@ -1,0 +1,27 @@
+{
+ "id": "spectrum-pla-wood",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PLA WOOD",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 20, "range": [0, 45]},
+ "density": 1.15,
+ "colors": [
+  {"name": "Ebony Black", "hex": "#1b1a18", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650054", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175650061", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/wood/ebony_black", "openprinttag": "spectrum-wood-ebony-black"}, "traits": ["wood"]},
+  {"name": "Natural", "hex": "#d1976f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651365", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651341", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/wood/natural", "openprinttag": "spectrum-wood-natural"}, "traits": ["wood"]},
+  {"name": "Oak", "hex": "#d3b9a2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652744", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175652751", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/wood/oak", "openprinttag": "spectrum-wood-oak"}, "traits": ["wood"]},
+  {"name": "Ash", "hex": "#dac7a0", "hex_source": "community", "catalog": {"openprinttag": "spectrum-the-filament-pla-wood-ash"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/wood", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-the-filament-pla-wood-ash.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-the-filament-pla-wood-ash.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-wood-ebony-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-wood-ebony-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-wood-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-wood-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_wood.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_wood.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

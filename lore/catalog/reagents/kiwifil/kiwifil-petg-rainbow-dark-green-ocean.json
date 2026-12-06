@@ -1,0 +1,20 @@
+{
+ "id": "kiwifil-petg-rainbow-dark-green-ocean",
+ "schema": 1,
+ "brand": "KiwiFil",
+ "name": "PETG Rainbow \"Dark Green Ocean\"",
+ "family": "PETG",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 250, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [70, 85]},
+ "density": 1.27,
+ "colors": [
+  {"name": "rPETG", "hex": "#67c993", "hex_source": "community", "hexes": ["#67c993", "#0353ba"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PETG/rainbow_dark_green_ocean/rpetg", "openprinttag": "kiwifil-rainbow-dark-green-ocean-rpetg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/rainbow_dark_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/rainbow_dark_green_ocean", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

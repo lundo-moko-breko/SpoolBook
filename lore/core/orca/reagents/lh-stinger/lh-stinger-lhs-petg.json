@@ -1,0 +1,48 @@
+{
+  "id": "lh-stinger-lhs-petg",
+  "schema": 1,
+  "brand": "LH Stinger",
+  "name": "LHS PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 300,
+    "recommended": 260,
+    "first_layer": 260
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 80,
+    "cool_plate": 35,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 27,
+  "flow_ratio": 0.923,
+  "fan": {
+    "min": 35,
+    "max": 65,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "LH",
+      "preset": "LHS PETG",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRJ325z",
+      "tuned_for": [
+        "LH Stinger",
+        "LH Stinger MMU"
+      ]
+    }
+  ]
+}

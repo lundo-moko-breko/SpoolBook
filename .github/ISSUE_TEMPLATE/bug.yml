@@ -1,0 +1,27 @@
+name: Something's wrong
+description: A bug, a crash, or something that doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SpoolBook version
+      description: The version in the download, or the commit if you built it yourself.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options: [macOS, Windows, Linux, iPhone app, Phone browser (through the Hub)]
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Printer, slicer, label stock or tag type, if it's about one. Please leave out IP addresses, access codes and personal details.

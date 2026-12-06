@@ -1,0 +1,19 @@
+{
+ "id": "prusa-polymers-petg-tungsten",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "PETG Tungsten",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 4,
+ "colors": [
+  {"name": "75%", "hex": "#535353", "hex_source": "community", "catalog": {"ofd": "prusament/PETG/petg_tungsten/75_percent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PETG/petg_tungsten", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PETG/petg_tungsten", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://prusament.com/wp-content/uploads/2023/03/TDS_Prusament-PETG-Tungsten-75_EN-1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

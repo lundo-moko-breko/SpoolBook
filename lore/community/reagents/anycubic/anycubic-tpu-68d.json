@@ -1,0 +1,57 @@
+{
+  "id": "anycubic-tpu-68d",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "TPU 68D",
+  "family": "TPU",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 250,
+    "recommended": 230
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      35,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Blue"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Neon Green"
+    }
+  ],
+  "notes": "Hard TPU (shore 68D). Needs a 0.4 mm or larger nozzle. Drying before printing is required.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Anycubic product page",
+      "url": "https://store.anycubic.com/collections/filaments",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

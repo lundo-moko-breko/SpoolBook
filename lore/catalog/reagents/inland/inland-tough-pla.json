@@ -1,0 +1,41 @@
+{
+ "id": "inland-tough-pla",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "Tough PLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughblack_1000_175_n"}},
+  {"name": "Blue", "hex": "#0544ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughblue_1000_175_n"}},
+  {"name": "Brown", "hex": "#6e432d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughbrown_1000_175_n"}},
+  {"name": "Cold White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughcoldwhite_1000_175_n"}},
+  {"name": "Dark Blue", "hex": "#1d65a0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughdarkblue_1000_175_n"}},
+  {"name": "Dark Gray", "hex": "#696969", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughdarkgray_1000_175_n"}},
+  {"name": "Gray", "hex": "#acacac", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughgray_1000_175_n"}},
+  {"name": "Green", "hex": "#047106", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughgreen_1000_175_n"}},
+  {"name": "Illuminated Blue", "hex": "#0095ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughilluminatedblue_1000_175_n"}},
+  {"name": "Khaki", "hex": "#bfb688", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughkhaki_1000_175_n"}},
+  {"name": "Light Blue", "hex": "#81d3f8", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughlightblue_1000_175_n"}},
+  {"name": "Light Gray", "hex": "#e1e1e1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughlightgray_1000_175_n"}},
+  {"name": "Light Olive", "hex": "#c6cd34", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughlightolive_1000_175_n"}},
+  {"name": "Metallic Bronze", "hex": "#935100", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmetallicbronze_1000_175_n"}},
+  {"name": "Metallic Dark Red", "hex": "#8b3a3a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmetallicdarkred_1000_175_n"}},
+  {"name": "Metallic Dk Blue", "hex": "#043b62", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmetallicdkblue_1000_175_n"}},
+  {"name": "Metallic Gold", "hex": "#de9b3b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmetallicgold_1000_175_n"}},
+  {"name": "Metallic Silver", "hex": "#b2b2b0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmetallicsilver_1000_175_n"}},
+  {"name": "Military Green", "hex": "#5b6d38", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughmilitarygreen_1000_175_n"}},
+  {"name": "Orange", "hex": "#ff8000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughorange_1000_175_n"}},
+  {"name": "Pearl White", "hex": "#f1f5f9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughpearlwhite_1000_175_n"}},
+  {"name": "Pink", "hex": "#fc97b0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughpink_1000_175_n"}},
+  {"name": "Purple", "hex": "#7832e2", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughpurple_1000_175_n"}},
+  {"name": "Raspberry Red", "hex": "#df0c16", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughraspberryred_1000_175_n"}},
+  {"name": "Red", "hex": "#b53322", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughred_1000_175_n"}},
+  {"name": "True Red", "hex": "#b13137", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughtruered_1000_175_n"}},
+  {"name": "White", "hex": "#e0e3e5", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughwhite_1000_175_n"}},
+  {"name": "White Marble", "hex": "#bdbdbd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughwhitemarble_1000_175_n"}},
+  {"name": "Yellow", "hex": "#ffbb3f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_toughyellow_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inland.json · Tough {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inland.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ]
+}

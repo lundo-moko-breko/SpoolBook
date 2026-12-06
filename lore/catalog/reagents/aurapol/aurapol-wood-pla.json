@@ -1,0 +1,24 @@
+{
+ "id": "aurapol-wood-pla",
+ "schema": 1,
+ "brand": "AURAPOL",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "BAMBOO", "hex": "#918358", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "739988435749", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/wood_pla/bamboo", "openprinttag": "aurapol-pla-wood-bamboo"}, "traits": ["wood"]},
+  {"name": "CORK", "hex": "#705939", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "739988435756", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/wood_pla/cork", "openprinttag": "aurapol-pla-wood-cork"}, "traits": ["wood"]},
+  {"name": "PINE", "hex": "#baa679", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "739988435763", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/wood_pla/pine", "openprinttag": "aurapol-pla-wood-pine"}, "traits": ["wood"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-wood-bamboo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-wood-bamboo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-wood-cork.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-wood-cork.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-wood-pine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-wood-pine.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

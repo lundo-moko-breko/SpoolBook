@@ -1,0 +1,24 @@
+{
+ "id": "raise3d-premium-tpu-95a",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "Premium TPU-95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black - RFID", "hex": "#30312f", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-tpu-95a-black-rfid"}},
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-tpu-95a-black"}},
+  {"name": "Natural - RFID", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "raise3d-premium-tpu-95a-natural-rfid"}},
+  {"name": "Natural", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "raise3d-premium-tpu-95a-natural"}},
+  {"name": "White - RFID", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-tpu-95a-white-rfid"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "raise3d-premium-tpu-95a-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-tpu-95a-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-tpu-95a-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-tpu-95a-natural-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-tpu-95a-natural-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

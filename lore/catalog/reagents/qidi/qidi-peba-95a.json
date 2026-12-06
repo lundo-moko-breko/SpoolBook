@@ -1,0 +1,15 @@
+{
+ "id": "qidi-peba-95a",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "PEBA 95A",
+ "family": "PEBA",
+ "colors": [
+  {"name": "Black", "hex": "#070809", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PEBA/95a/black", "spoolmandb": "qiditech_peba_95ablack_1000_175_n", "openprinttag": "qidi-peba-95a-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PEBA/95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PEBA/95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · 95A {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-peba-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-peba-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

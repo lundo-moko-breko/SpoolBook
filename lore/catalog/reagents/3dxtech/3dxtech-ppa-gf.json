@@ -1,0 +1,20 @@
+{
+ "id": "3dxtech-ppa-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PPA GF",
+ "family": "PPA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "FibreX +GF15 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PPA/gf_ppa/fibrex_gf15_black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PPA/gf_ppa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PPA/gf_ppa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

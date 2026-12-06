@@ -1,0 +1,21 @@
+{
+ "id": "tinmorry-matte-pp-cf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Matte PP CF",
+ "family": "PP",
+ "traits": ["matte", "cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 280, "recommended": 255},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 0.94,
+ "abrasive": true,
+ "colors": [
+  {"name": "Polypropylene Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "tinmorry/PP/matte_cf_pp/polypropylene_black", "spoolmandb": "tinmorry_pp-cf_mattepolypropyleneblack_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PP/matte_cf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PP/matte_cf_pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

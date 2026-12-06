@@ -1,0 +1,31 @@
+{
+ "id": "bambu-lab-pla-sparkle",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Sparkle",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Alpine Green Sparkle", "hex": "#3f5443", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031208", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/alpine_green_sparkle"}},
+  {"name": "Classic Gold Sparkle", "hex": "#cea629", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337035947", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/classic_gold_sparkle"}},
+  {"name": "Crimson Red Sparkle", "hex": "#792b36", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031215", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/crimson_red_sparkle"}},
+  {"name": "Onyx Black Sparkle", "hex": "#2d2b28", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337031192", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/onyx_black_sparkle"}},
+  {"name": "Royal Purple Sparkle", "hex": "#483d8b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032120", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/royal_purple_sparkle"}},
+  {"name": "Slate Gray Sparkle", "hex": "#8e9089", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337032137", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PLA/sparkle/slate_gray_sparkle"}},
+  {"name": "Classic Gold", "hex": "#cea629", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_classicgoldsparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-classic-gold"}, "traits": ["glitter"]},
+  {"name": "Slate Gray", "hex": "#8e9089", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_slategraysparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-slate-gray"}, "traits": ["glitter"]},
+  {"name": "Crimson Red", "hex": "#792b36", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_crimsonredsparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-crimson-red"}, "traits": ["glitter"]},
+  {"name": "Royal Purple", "hex": "#483d8b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_royalpurplesparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-royal-purple"}, "traits": ["glitter"]},
+  {"name": "Alpine Green", "hex": "#3f5443", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_alpinegreensparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-alpine-green"}, "traits": ["glitter"]},
+  {"name": "Onyx Black", "hex": "#2d2b28", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"spoolmandb": "bambulab_pla_onyxblacksparkle_1000_175_n", "openprinttag": "bambulab-pla-sparkle-onyx-black"}, "traits": ["glitter"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/sparkle", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/sparkle", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name} Sparkle", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-sparkle-alpine-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-sparkle-alpine-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-sparkle-classic-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-sparkle-classic-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-sparkle-crimson-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-sparkle-crimson-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopifycdn.net/s/files/1/0584/7236/6216/files/Bambu_PLA_Sparkle-Technical_Data_Sheet.pdf"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopifycdn.net/s/files/1/0617/5798/0835/files/Bambu_PLA_Sparkle_MSDS.pdf?v=1696924498"}
+ ]
+}

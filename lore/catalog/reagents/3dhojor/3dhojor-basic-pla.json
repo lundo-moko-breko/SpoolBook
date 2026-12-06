@@ -1,0 +1,35 @@
+{
+ "id": "3dhojor-basic-pla",
+ "schema": 1,
+ "brand": "3DHoJor",
+ "name": "Basic PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Fire Engine Red", "hex": "#83282d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicfireenginered_1000_175_n", "openprinttag": "3dhojor-basic-pla-fire-engine-red"}},
+  {"name": "Blue", "hex": "#1b4a95", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicblue_1000_175_n", "openprinttag": "3dhojor-basic-pla-blue"}},
+  {"name": "Cold White", "hex": "#d8dde6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basiccoldwhite_1000_175_n", "openprinttag": "3dhojor-basic-pla-cold-white"}},
+  {"name": "White", "hex": "#e3e0dc", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicwhite_1000_175_n", "openprinttag": "3dhojor-basic-pla-white"}},
+  {"name": "Silver", "hex": "#b1b0ae", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicsilver_1000_175_n", "openprinttag": "3dhojor-basic-pla-silver"}},
+  {"name": "Black", "hex": "#111111", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicblack_1000_175_n", "openprinttag": "3dhojor-basic-pla-black"}},
+  {"name": "Grey", "hex": "#495760", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicgrey_1000_175_n", "openprinttag": "3dhojor-basic-pla-grey"}},
+  {"name": "Light Gray", "hex": "#567484", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basiclightgray_1000_175_n", "openprinttag": "3dhojor-basic-pla-light-gray"}},
+  {"name": "Pink", "hex": "#ff5e6b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicpink_1000_175_n", "openprinttag": "3dhojor-basic-pla-pink"}},
+  {"name": "Light Blue", "hex": "#7cbbf9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basiclightblue_1000_175_n", "openprinttag": "3dhojor-basic-pla-light-blue"}},
+  {"name": "Orange", "hex": "#f8632a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicorange_1000_175_n", "openprinttag": "3dhojor-basic-pla-orange"}},
+  {"name": "Purple", "hex": "#c72f8c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicpurple_1000_175_n", "openprinttag": "3dhojor-basic-pla-purple"}},
+  {"name": "Green", "hex": "#19912e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_basicgreen_1000_175_n", "openprinttag": "3dhojor-basic-pla-green"}},
+  {"name": "Yellow", "hex": "#fff700", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-basic-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-basic-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-basic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-basic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-basic-pla-cold-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-basic-pla-cold-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

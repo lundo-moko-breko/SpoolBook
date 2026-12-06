@@ -1,0 +1,25 @@
+{
+ "id": "addnorth-petg-rigid-x",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PETG Rigid X",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 265, "recommended": 255},
+ "bed_temp": {"default": 70, "range": [70, 70]},
+ "density": 1.32,
+ "drying": {"temp": 65, "hours": 6},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903373", "spool_weight_g": 238, "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rigid_x/black", "openprinttag": "addnorth-rigid-x-black"}},
+  {"name": "Charcoal Blue", "hex": "#67778a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904141", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rigid_x/charcoal_blue", "openprinttag": "addnorth-rigid-x-charcoal-blue"}},
+  {"name": "Green Camo", "hex": "#78866b", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901607", "spool_weight_g": 238, "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rigid_x/green_camo", "openprinttag": "addnorth-rigid-x-green-camo"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/rigid_x", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/rigid_x", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rigid-x-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rigid-x-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rigid-x-charcoal-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rigid-x-charcoal-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rigid-x-green-camo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rigid-x-green-camo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/TDS_rigidX_10waLr.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

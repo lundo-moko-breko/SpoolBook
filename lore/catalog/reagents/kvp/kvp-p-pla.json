@@ -1,0 +1,21 @@
+{
+ "id": "kvp-p-pla",
+ "schema": 1,
+ "brand": "KVP",
+ "name": "P-PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#27292b", "hex_source": "community", "catalog": {"openprinttag": "kvp-p-pla-black"}},
+  {"name": "Blue", "hex": "#005eb8", "hex_source": "community", "catalog": {"openprinttag": "kvp-p-pla-blue"}},
+  {"name": "Dark Gray", "hex": "#63646b", "hex_source": "community", "catalog": {"openprinttag": "kvp-p-pla-dark-gray"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "kvp-p-pla-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-p-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-p-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-p-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-p-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-p-pla-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-p-pla-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

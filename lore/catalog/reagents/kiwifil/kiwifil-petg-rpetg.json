@@ -1,0 +1,36 @@
+{
+ "id": "kiwifil-petg-rpetg",
+ "schema": 1,
+ "brand": "KiwiFil",
+ "name": "PETG rPETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-black-rpetg"}},
+  {"name": "Bone White", "hex": "#efe8d8", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-bone-white-rpetg"}},
+  {"name": "Bottle Green", "hex": "#214327", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kiwifil-bottle-green-rpetg"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-clear-rpetg"}},
+  {"name": "Cola Brown", "hex": "#623412", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kiwifil-cola-brown-rpetg"}},
+  {"name": "Dark Brown", "hex": "#281612", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-dark-brown-rpetg"}},
+  {"name": "Emerald Green", "hex": "#00a594", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-emerald-green-rpetg"}},
+  {"name": "Light Brown", "hex": "#be6730", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-light-brown-rpetg"}},
+  {"name": "Machinery Grey", "hex": "#5a696c", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-machinery-grey-rpetg"}},
+  {"name": "Midnight Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kiwifil-midnight-blue-rpetg"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-orange-rpetg"}},
+  {"name": "Peachy Beige", "hex": "#d7a86a", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-peachy-beige-rpetg"}},
+  {"name": "\"Powertool Green\"", "hex": "#e4ff33", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-powertool-green-rpetg"}},
+  {"name": "Race Car Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-race-car-red-rpetg"}},
+  {"name": "Silver Grey", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-silver-grey-rpetg"}},
+  {"name": "Sky Blue", "hex": "#0078bf", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-sky-blue-rpetg"}},
+  {"name": "\"Tail Light Red\"", "hex": "#d21b3c", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kiwifil-tail-light-red-rpetg"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-white-rpetg"}},
+  {"name": "Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"openprinttag": "kiwifil-yellow-rpetg"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-black-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-black-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-bone-white-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-bone-white-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-bottle-green-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-bottle-green-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

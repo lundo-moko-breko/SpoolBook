@@ -1,0 +1,26 @@
+{
+ "id": "3dxtech-thermax-pei",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "Thermax PEI",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 340, "max": 380, "recommended": 360},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "1010 Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/thermax_pei/1010_black", "openprinttag": "3dxtech-thermax-pei-1010-black"}},
+  {"name": "1010 Natural", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/thermax_pei/1010_natural", "openprinttag": "3dxtech-thermax-pei-1010-natural"}},
+  {"name": "9085 Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/thermax_pei/9085_black", "openprinttag": "3dxtech-thermax-pei-9085-black"}},
+  {"name": "9085 Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/thermax_pei/9085_natural", "openprinttag": "3dxtech-thermax-pei-9085-natural"}},
+  {"name": "9085 Red", "hex": "#c01616", "hex_source": "community", "catalog": {"ofd": "3dxtech/PEI/thermax_pei/9085_red", "openprinttag": "3dxtech-thermax-pei-9085-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/thermax_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/thermax_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-pei-1010-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-pei-1010-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-pei-1010-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-pei-1010-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-pei-9085-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-pei-9085-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

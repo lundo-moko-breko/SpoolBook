@@ -1,0 +1,16 @@
+{
+ "id": "overture-pc",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 300, "recommended": 280},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PC/pc", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,34 @@
+{
+  "id": "esun-pa6",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PA6",
+  "family": "PA",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290,
+    "recommended": 270
+  },
+  "bed_temp": {
+    "default": 80,
+    "range": [
+      70,
+      90
+    ]
+  },
+  "needs_enclosure": true,
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/pa6-pa",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

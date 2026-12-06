@@ -1,0 +1,36 @@
+{
+ "id": "jayo-pla-plus-2-0",
+ "schema": 1,
+ "brand": "JAYO",
+ "name": "PLA+ 2.0",
+ "family": "PLA",
+ "density": 1.21,
+ "max_volumetric_speed": 20,
+ "fan": {"min": 80, "max": 100},
+ "drying": {"temp": 50, "hours": 6},
+ "colors": [
+  {"name": "Beige", "hex": "#fad8c7", "hex_source": "community", "td": 6, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "td": 0.4, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/black"}},
+  {"name": "Blue", "hex": "#2f4ce4", "hex_source": "community", "td": 1, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/blue"}},
+  {"name": "Blue Gray", "hex": "#3f74d0", "hex_source": "community", "td": 3, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/blue_gray"}},
+  {"name": "Cherry Red", "hex": "#f34550", "hex_source": "community", "td": 4.7, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/cherry_red"}},
+  {"name": "Chocolate", "hex": "#6d493d", "hex_source": "community", "td": 1.5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/chocolate"}},
+  {"name": "Coffee", "hex": "#7d6445", "hex_source": "community", "td": 1.8, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/coffee"}},
+  {"name": "Cyan", "hex": "#32cdea", "hex_source": "community", "td": 5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/cyan"}},
+  {"name": "Fuchsia", "hex": "#ea39bb", "hex_source": "community", "td": 5.5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/fuchsia"}},
+  {"name": "Gold", "hex": "#db9b3d", "hex_source": "community", "td": 4, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/gold"}},
+  {"name": "Grass Green", "hex": "#287761", "hex_source": "community", "td": 3.2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/grass_green"}},
+  {"name": "Mint Green", "hex": "#37cbbb", "hex_source": "community", "td": 6, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/grass_green_copy"}},
+  {"name": "Green", "hex": "#1fe13e", "hex_source": "community", "td": 3.7, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/green"}},
+  {"name": "Gray", "hex": "#727272", "hex_source": "community", "td": 2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/grey"}},
+  {"name": "Lemon Yellow", "hex": "#e4e15c", "hex_source": "community", "td": 7.2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/lemon_yellow"}},
+  {"name": "Red", "hex": "#bc2726", "hex_source": "community", "td": 3, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/red"}},
+  {"name": "Sky Blue", "hex": "#30bae3", "hex_source": "community", "td": 6.2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/sky_blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "td": 5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla_2_0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "JAYO data sheet", "url": "https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS](https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS"},
+  {"kind": "safety_sheet", "name": "JAYO safety data sheet", "url": "https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf](https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf"}
+ ]
+}

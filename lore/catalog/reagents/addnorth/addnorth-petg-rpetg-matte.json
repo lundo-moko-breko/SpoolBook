@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-petg-rpetg-matte",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "PETG rPETG Matte",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904158", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rpetg_matte/black", "spoolmandb": "add:north_petg_rpetgmatte-black_750_175_p", "openprinttag": "addnorth-rpetg-matte-black"}},
+  {"name": "Grey", "hex": "#d3d3d3", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904165", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rpetg_matte/grey", "spoolmandb": "add:north_petg_rpetgmatte-grey_750_175_p", "openprinttag": "addnorth-rpetg-matte-grey"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904172", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/rpetg_matte/white", "spoolmandb": "add:north_petg_rpetgmatte-white_750_175_p", "openprinttag": "addnorth-rpetg-matte-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/rpetg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/rpetg_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · rPETG Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rpetg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rpetg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rpetg-matte-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rpetg-matte-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rpetg-matte-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rpetg-matte-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

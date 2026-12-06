@@ -1,0 +1,15 @@
+{
+ "id": "polymaker-fiberon-pet-cf17",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PET-CF17",
+ "family": "PET",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716136", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "6938936714590", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936718352", "source": "ofd"}], "catalog": {"ofd": "fiberon/PET/pet_cf17/black", "openprinttag": "polymaker-fiberon-pet-cf17-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PET/pet_cf17", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PET/pet_cf17", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-cf17-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-cf17-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PET-CF17_V1.0_EN-1.pdf"}
+ ]
+}

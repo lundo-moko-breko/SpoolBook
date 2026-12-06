@@ -1,0 +1,38 @@
+{
+  "id": "anycubic-pla-silk-dual-tri-color",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA Silk Dual/Tri-Color",
+  "family": "PLA",
+  "traits": [
+    "silk",
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 240,
+    "recommended": 225
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      55,
+      65
+    ]
+  },
+  "notes": "Dual and tri-color silk. Needs a 0.4 mm or larger nozzle. Anycubic says to dry it before printing.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Anycubic product page",
+      "url": "https://store.anycubic.com/collections/filaments",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

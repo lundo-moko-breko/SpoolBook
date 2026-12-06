@@ -1,0 +1,61 @@
+{
+  "id": "inland-petg-esd",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "PETG-ESD",
+  "family": "PETG",
+  "diameter": 1.75,
+  "traits": [
+    "esd"
+  ],
+  "notes": "Static-dissipative PETG.",
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996742448"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "301440",
+          "item": "639678",
+          "part": "MCPETG-ESDB1",
+          "price": {
+            "now": 27.99,
+            "regular": 59.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland PETG-ESD Black, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/639678",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260
+  },
+  "diameter_tolerance": 0.03
+}

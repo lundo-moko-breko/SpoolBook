@@ -1,0 +1,18 @@
+{
+ "id": "overture-easy-nylon",
+ "schema": 1,
+ "brand": "Overture",
+ "name": "Easy Nylon",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 245, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.12,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PA6/easy_nylon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PA6/easy_nylon", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_EASY_NYLON_TDS_EN_V5.1_b6ce0042-6686-42dd-a5ab-696d2cc734b8.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

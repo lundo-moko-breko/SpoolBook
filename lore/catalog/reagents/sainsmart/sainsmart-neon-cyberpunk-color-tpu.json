@@ -1,0 +1,22 @@
+{
+ "id": "sainsmart-neon-cyberpunk-color-tpu",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Neon Cyberpunk Color TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Cyan", "hex": "#00e3e2", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/neon_cyberpunk_color_tpu/cyan"}},
+  {"name": "Green", "hex": "#4dff64", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/neon_cyberpunk_color_tpu/green"}},
+  {"name": "Magenta", "hex": "#db3fa9", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/neon_cyberpunk_color_tpu/magenta"}},
+  {"name": "Scarlet", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/neon_cyberpunk_color_tpu/scarlet"}},
+  {"name": "Yellow", "hex": "#f2de00", "hex_source": "community", "catalog": {"ofd": "sainsmart/TPU/neon_cyberpunk_color_tpu/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/neon_cyberpunk_color_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/neon_cyberpunk_color_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

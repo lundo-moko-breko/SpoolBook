@@ -1,0 +1,23 @@
+{
+ "id": "siraya-tech-fibreheart-tpu-gf",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart TPU-GF",
+ "family": "TPU",
+ "traits": ["67d", "gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.32,
+ "drying": {"temp": 60, "hours": 6.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/TPU/fibreheart_tpu_gf/black", "openprinttag": "siraya-tech-fibreheart-tpu-gf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/TPU/fibreheart_tpu_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/TPU/fibreheart_tpu_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-tpu-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-tpu-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/fibreheart-tpu-gf-filament-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

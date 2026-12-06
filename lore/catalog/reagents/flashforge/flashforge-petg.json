@@ -1,0 +1,22 @@
+{
+ "id": "flashforge-petg",
+ "schema": 1,
+ "brand": "Flashforge",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/black"}},
+  {"name": "Burnt Titanium", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#003287"], "traits": ["multicolor", "silk"], "catalog": {"ofd": "flashforge/PETG/petg/burnt_titanium"}},
+  {"name": "Clear/Natural", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "flashforge/PETG/petg/clearnatural", "openprinttag": "flashforge-petg-clearnatural"}},
+  {"name": "Green", "hex": "#7ab352", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/green"}},
+  {"name": "Grey", "hex": "#82959b", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/grey"}},
+  {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/natural"}},
+  {"name": "Purple", "hex": "#663d7e", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/purple"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/red"}},
+  {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"ofd": "flashforge/PETG/petg/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-petg-clearnatural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-petg-clearnatural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

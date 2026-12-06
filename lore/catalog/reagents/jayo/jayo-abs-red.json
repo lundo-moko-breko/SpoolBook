@@ -1,0 +1,16 @@
+{
+ "id": "jayo-abs-red",
+ "schema": 1,
+ "brand": "JAYO",
+ "name": "Jayo ABS Red",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 260, "recommended": 255},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.24,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/ABS/jayo_abs_red", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/ABS/jayo_abs_red", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

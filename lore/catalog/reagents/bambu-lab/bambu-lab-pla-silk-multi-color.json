@@ -1,0 +1,33 @@
+{
+ "id": "bambu-lab-pla-silk-multi-color",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PLA Silk Multi-Color",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 40, "range": [35, 45]},
+ "density": 1.32,
+ "drying": {"temp": 55, "hours": 8},
+ "colors": [
+  {"name": "Aurora Purple", "hex": "#473fc9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#473fc9", "#7f068c"], "pattern": "gradient", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-aurora-purple"}},
+  {"name": "Blue Hawaii", "hex": "#6291e7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#6291e7", "#31feb5"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-blue-hawaii"}},
+  {"name": "Dawn Radiance", "hex": "#e65a9d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e65a9d", "#9d00b1", "#00a594", "#e39951"], "pattern": "gradient", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-dawn-radiance"}},
+  {"name": "Gilded Rose", "hex": "#ff8e24", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff8e24", "#f87fb5"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-gilded-rose"}},
+  {"name": "Midnight Blaze", "hex": "#3a00b9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#3a00b9", "#751a39", "#890047"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-midnight-blaze"}},
+  {"name": "Mystic Magenta", "hex": "#c00698", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#c00698", "#2d9e59"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-mystic-magenta"}},
+  {"name": "Neon City", "hex": "#d200a5", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d200a5", "#4921c1"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-neon-city"}},
+  {"name": "Phantom Blue", "hex": "#005da4", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#005da4", "#000000"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-phantom-blue"}},
+  {"name": "South Beach", "hex": "#00bfb3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00bfb3", "#ce0058"], "pattern": "gradient", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-south-beach"}},
+  {"name": "Velvet Eclipse", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#98282f"], "pattern": "split", "catalog": {"openprinttag": "bambulab-pla-silk-multi-color-velvet-eclipse"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PLA/pla_silk_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PLA/pla_silk_multi_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-silk-multi-color-aurora-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-silk-multi-color-aurora-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-silk-multi-color-blue-hawaii.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-silk-multi-color-blue-hawaii.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pla-silk-multi-color-dawn-radiance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pla-silk-multi-color-dawn-radiance.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Silk_Dual_Color_Technical_Data_Sheet.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

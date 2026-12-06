@@ -1,0 +1,47 @@
+{
+  "id": "fillamentum-pla-concret-grey",
+  "schema": 1,
+  "brand": "Fillamentum",
+  "name": "PLA Concret Grey",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 50,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Pragostroj",
+      "preset": "Fillamentum PLA Concret Grey @Pragostroj 330 AWD 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyKW1DX",
+      "tuned_for": [
+        "KINARB 1HB",
+        "KINARB 2HB"
+      ]
+    }
+  ]
+}

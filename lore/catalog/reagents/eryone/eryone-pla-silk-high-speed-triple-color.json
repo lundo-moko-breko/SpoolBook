@@ -1,0 +1,26 @@
+{
+ "id": "eryone-pla-silk-high-speed-triple-color",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PLA Silk High-Speed Triple-Color",
+ "family": "PLA",
+ "traits": ["silk", "high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 60, "range": [55, 70]},
+ "density": 1.32,
+ "colors": [
+  {"name": "Black & Blue & Purple", "hex": "#8378ae", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/black_blue_purple"}},
+  {"name": "Black & Red & Gold", "hex": "#c06370", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/black_red_gold"}},
+  {"name": "Dark Green & Midnight Blue & Black", "hex": "#162252", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/dark_green_midnight_blue_black"}},
+  {"name": "Orange & Blue & Green", "hex": "#cc9aa6", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/orange_blue_green"}},
+  {"name": "Red & Blue & Green", "hex": "#73788d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/red_blue_green"}},
+  {"name": "Red & Purple & Gold", "hex": "#f598b3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/red_purple_gold"}},
+  {"name": "Red & Yellow & Blue", "hex": "#b58595", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_triple_color/red_yellow_blue"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_triple_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_triple_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Silk_PLA-TDS.pdf?v=1747277768"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

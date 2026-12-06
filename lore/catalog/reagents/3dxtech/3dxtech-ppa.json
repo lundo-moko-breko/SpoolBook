@@ -1,0 +1,17 @@
+{
+ "id": "3dxtech-ppa",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PPA",
+ "family": "PPA",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "FibreX PPA+GF15 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-fibrex-ppagf15-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-ppagf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-ppagf15-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

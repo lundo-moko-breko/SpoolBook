@@ -1,0 +1,19 @@
+{
+ "id": "qidi-abs-rapido-metal",
+ "schema": 1,
+ "brand": "QIDI",
+ "name": "ABS Rapido Metal",
+ "family": "ABS",
+ "colors": [
+  {"name": "Champagne Gold", "hex": "#c9c6a5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/metal_rapido/champagne_gold", "spoolmandb": "qiditech_abs_metalrapidochampagnegold_1000_175_n", "openprinttag": "qidi-abs-rapido-metal-champagne-gold"}, "traits": ["metal"]},
+  {"name": "Midnight Green", "hex": "#40746d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/metal_rapido/midnight_green", "spoolmandb": "qiditech_abs_metalrapidomidnightgreen_1000_175_n", "openprinttag": "qidi-abs-rapido-metal-midnight-green"}, "traits": ["metal"]},
+  {"name": "Silver", "hex": "#adadad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/ABS/metal_rapido/silver", "spoolmandb": "qiditech_abs_metalrapidosilver_1000_175_n", "openprinttag": "qidi-abs-rapido-metal-silver"}, "traits": ["metal"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ABS/metal_rapido", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ABS/metal_rapido", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · Metal Rapido {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-metal-champagne-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-metal-champagne-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-metal-midnight-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-metal-midnight-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-abs-rapido-metal-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-abs-rapido-metal-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "id": "3dxtech-tpi-tpi",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "TPI TPI",
+ "family": "TPI",
+ "diameter": 1.75,
+ "density": 1.3,
+ "colors": [
+  {"name": "ThermaX Natural", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "3dxtech/TPI/tpi/thermax_natural", "openprinttag": "3dxtech-thermax-tpi-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPI family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/TPI/tpi", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/TPI/tpi", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-thermax-tpi-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-thermax-tpi-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/Thermax_TPI_TDS_TDS_v1.pdf?v=1723942769"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

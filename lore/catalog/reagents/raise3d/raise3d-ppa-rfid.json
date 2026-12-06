@@ -1,0 +1,22 @@
+{
+ "id": "raise3d-ppa-rfid",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PPA - RFID",
+ "family": "PPA",
+ "diameter": 1.75,
+ "density": 1.23,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Hyper Core PPA CF25 Black", "hex": "#27292b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-hyper-core-ppa-cf25-black-rfid"}},
+  {"name": "Industrial PPA CF Black", "hex": "#30312f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-ppa-cf-black-rfid"}},
+  {"name": "Hyper Core GF25 White", "hex": "#e3d9c6", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "raise3d-hyper-core-ppa-gf25-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-core-ppa-cf25-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-core-ppa-cf25-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-hyper-core-ppa-gf25-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-hyper-core-ppa-gf25-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,36 @@
+{
+ "id": "3dxtech-obsidian-pa6-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "Obsidian™ PA6-GF",
+ "family": "PA",
+ "material": "PA6-GF",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1.22,
+ "nozzle_temp": {"recommended": 275},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidiansilver_1000_175_p"}},
+  {"name": "Snow", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidiansnow_1000_175_p"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidianred_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-red"}, "traits": ["abrasive", "gf"]},
+  {"name": "Orange", "hex": "#ffa500", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidianorange_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-orange"}, "traits": ["abrasive", "gf"]},
+  {"name": "Flat Dark Earth", "hex": "#8b4513", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidianflatdarkearth_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-flat-dark-earth"}, "traits": ["abrasive", "gf"]},
+  {"name": "Tactical Tan", "hex": "#d2b48c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidiantacticaltan_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-tactical-tan"}, "traits": ["abrasive", "gf"]},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidianyellow_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-yellow"}, "traits": ["abrasive", "gf"]},
+  {"name": "O.D. Green", "hex": "#556b2f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidiano.d.green_1000_175_p"}},
+  {"name": "Blue", "hex": "#0000ff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pa6-gf_obsidianblue_1000_175_p", "openprinttag": "3dxtech-obsidian-gfpa6-blue"}, "traits": ["abrasive", "gf"]},
+  {"name": "Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-obsidian-gfpa6-metallic-silver"}},
+  {"name": "OD GREEN", "hex": "#5d6844", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-obsidian-gfpa6-od-green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "3dxtech-obsidian-gfpa6-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · Obsidian™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-obsidian-gfpa6-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-obsidian-gfpa6-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-obsidian-gfpa6-flat-dark-earth.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-obsidian-gfpa6-flat-dark-earth.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-obsidian-gfpa6-metallic-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-obsidian-gfpa6-metallic-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

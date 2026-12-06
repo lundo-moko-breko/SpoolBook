@@ -1,0 +1,51 @@
+{
+  "id": "elegoo-pet-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "PET-CF",
+  "family": "PET",
+  "material": "PET-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.25,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 290,
+    "recommended": 270,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 70,
+    "engineering": 70,
+    "supertack": 70
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo PET-CF @System",
+      "variants": 3,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFe98A1y",
+      "tuned_for": [
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon 2"
+      ]
+    }
+  ]
+}

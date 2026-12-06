@@ -1,0 +1,20 @@
+{
+ "id": "professional-lab-abs",
+ "schema": 1,
+ "brand": "Professional LAB",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "density": 1.05,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}], "catalog": {"spoolmandb": "professionallab_abs_black_1000_175_n"}},
+  {"name": "Blue", "hex": "#0056d6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}], "catalog": {"spoolmandb": "professionallab_abs_blue_1000_175_n"}},
+  {"name": "Brown", "hex": "#7c2a00", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 180, "source": "spoolmandb"}], "catalog": {"spoolmandb": "professionallab_abs_brown_1000_175_n"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

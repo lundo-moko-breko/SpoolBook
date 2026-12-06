@@ -1,0 +1,50 @@
+{
+  "id": "volumic-flex93-ultra-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "FLEX93 Ultra (Performance)",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "recommended": 235,
+    "first_layer": 235
+  },
+  "bed_temp": {
+    "textured_pei": 45,
+    "smooth_pei": 45,
+    "cool_plate": 45,
+    "engineering": 45
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic FLEX93 Ultra (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFUH1aee",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

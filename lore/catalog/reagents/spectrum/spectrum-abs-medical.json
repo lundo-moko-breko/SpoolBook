@@ -1,0 +1,23 @@
+{
+ "id": "spectrum-abs-medical",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "ABS Medical",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.06,
+ "fan": {"min": 0, "max": 25},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#eae3d1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175650924", "source": "ofd"}], "catalog": {"ofd": "spectrum/ABS/abs_medical/natural", "openprinttag": "spectrum-abs-medical-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ABS/abs_medical", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ABS/abs_medical", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-abs-medical-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-abs-medical-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_tds_spectrum_medical.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_abs_medical.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

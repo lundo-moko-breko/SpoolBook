@@ -1,0 +1,17 @@
+{
+ "id": "coex-3d-tpu-60a",
+ "schema": 1,
+ "brand": "COEX 3D",
+ "name": "TPU 60A",
+ "family": "TPU",
+ "colors": [
+  {"name": "Black CoexFlex™", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-black-coexflex-60a-tpu"}},
+  {"name": "Natural CoexFlex™", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-natural-coexflex-60a-tpu"}},
+  {"name": "White CoexFlex™", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-white-coexflex-60a-tpu"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-coexflex-60a-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-coexflex-60a-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-natural-coexflex-60a-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-natural-coexflex-60a-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-white-coexflex-60a-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-white-coexflex-60a-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

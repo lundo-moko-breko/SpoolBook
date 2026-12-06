@@ -1,0 +1,23 @@
+{
+ "id": "tm3d-pla-antimicrobial",
+ "schema": 1,
+ "brand": "TM3D",
+ "name": "PLA Antimicrobial -",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#313132", "hex_source": "community", "catalog": {"openprinttag": "tm3d-pla-antimicrobial-black"}},
+  {"name": "Blue", "hex": "#005b8d", "hex_source": "community", "catalog": {"openprinttag": "tm3d-pla-antimicrobial-blue"}},
+  {"name": "Grey", "hex": "#5d5d5c", "hex_source": "community", "catalog": {"openprinttag": "tm3d-pla-antimicrobial-grey"}},
+  {"name": "Red", "hex": "#b7231e", "hex_source": "community", "catalog": {"openprinttag": "tm3d-pla-antimicrobial-red"}},
+  {"name": "White", "hex": "#e6e5ea", "hex_source": "community", "catalog": {"openprinttag": "tm3d-pla-antimicrobial-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-antimicrobial-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-antimicrobial-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-antimicrobial-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-antimicrobial-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-antimicrobial-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-antimicrobial-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

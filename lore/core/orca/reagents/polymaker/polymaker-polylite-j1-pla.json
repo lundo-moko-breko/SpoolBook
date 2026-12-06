@@ -1,0 +1,44 @@
+{
+  "id": "polymaker-polylite-j1-pla",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "PolyLite J1 PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 210,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "smooth_pei": 60
+  },
+  "max_volumetric_speed": 15,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Snapmaker",
+      "preset": "PolyLite J1 PLA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF7SliVn",
+      "tuned_for": [
+        "Snapmaker J1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "id": "sunlu-high-speed-matte-petg",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "High Speed Matte PETG",
+  "family": "PETG",
+  "traits": [
+    "matte",
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 205,
+    "max": 270,
+    "recommended": 240
+  },
+  "bed_temp": {
+    "default": 65,
+    "range": [
+      60,
+      70
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        205,
+        215
+      ],
+      "speed": [
+        50,
+        100
+      ]
+    },
+    {
+      "nozzle": [
+        240,
+        250
+      ],
+      "speed": [
+        100,
+        300
+      ]
+    },
+    {
+      "nozzle": [
+        260,
+        270
+      ],
+      "speed": [
+        300,
+        600
+      ]
+    }
+  ],
+  "drying": {
+    "temp": 50.0
+  },
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Lavender Purple"
+    },
+    {
+      "name": "Klein Blue"
+    },
+    {
+      "name": "Mocha Mousse"
+    },
+    {
+      "name": "Sky Blue"
+    },
+    {
+      "name": "Magenta"
+    },
+    {
+      "name": "Coral Pink"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Yellow"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Green"
+    },
+    {
+      "name": "Mint Green"
+    }
+  ],
+  "notes": "Maker lists up to 600 mm/s. Maker pairs temperature with speed: 205-215 °C at 50-100 mm/s, 240-250 °C at 100-300 mm/s, 260-270 °C at 300-600 mm/s. Page conflicts: the feature list says bed 70-80 °C, and the settings table puts 100-200 mm/s on both upper tiers. Speed tiers follow the feature list.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/high-speed-matte-petg-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

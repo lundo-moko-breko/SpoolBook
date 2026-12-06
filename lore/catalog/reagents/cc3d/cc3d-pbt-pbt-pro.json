@@ -1,0 +1,22 @@
+{
+ "id": "cc3d-pbt-pbt-pro",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "PBT PBT Pro",
+ "family": "PBT",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 60, "range": [60, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975354040078", "source": "openprinttag"}], "catalog": {"openprinttag": "cc3d-pbt-pro-black"}},
+  {"name": "Blue", "hex": "#066cd1", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "cc3d-pbt-pro-blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975354040993", "source": "openprinttag"}], "catalog": {"openprinttag": "cc3d-pbt-pro-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pbt-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pbt-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pbt-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pbt-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pbt-pro-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pbt-pro-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

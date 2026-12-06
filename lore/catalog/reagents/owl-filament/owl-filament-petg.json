@@ -1,0 +1,17 @@
+{
+ "id": "owl-filament-petg",
+ "schema": 1,
+ "brand": "OWL Filament",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 245, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.24,
+ "notes": "Maker lists up to 50 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "owl_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/owl_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "OWL Filament data sheet", "url": "https://owl-filament.de/info/temperatur-und-druckprofile.html"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

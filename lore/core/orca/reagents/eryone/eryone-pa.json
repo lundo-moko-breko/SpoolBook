@@ -1,0 +1,47 @@
+{
+  "id": "eryone-pa",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "PA",
+  "family": "PA",
+  "material": "PA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 265,
+    "first_layer": 270
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 115,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.92,
+  "fan": {
+    "min": 10,
+    "max": 20,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone PA",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFS4jbj3",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

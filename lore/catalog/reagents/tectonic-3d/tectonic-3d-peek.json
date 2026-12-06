@@ -1,0 +1,20 @@
+{
+ "id": "tectonic-3d-peek",
+ "schema": 1,
+ "brand": "Tectonic 3D",
+ "name": "PEEK",
+ "family": "PEEK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 420, "max": 450, "recommended": 435},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.36,
+ "drying": {"temp": 120},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "KRATIR rPEEK CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-rpeek-cf-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-rpeek-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-rpeek-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

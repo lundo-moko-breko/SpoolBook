@@ -1,0 +1,25 @@
+{
+ "id": "polymaker-polylite-pc",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 105]},
+ "density": 1.19,
+ "fan": {"min": 0, "max": 0},
+ "drying": {"temp": 75, "hours": 6},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Clear", "hex": "#dbd5d6", "hex_source": "community", "catalog": {"ofd": "polylite/PC/pc/clear", "spoolmandb": "polymaker_pc_polyliteclear_1000_175_c", "openprinttag": "polymaker-polylite-pc-transparent"}, "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936710424", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936712688", "source": "ofd"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "6938936701910", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 3000, "spool_weight_g": 425.0, "source": "spoolmandb", "spool_type": "cardboard"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PC/polylite_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PC/polylite_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyLite™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-pc-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-pc-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyLite_PC_TDS_EN_V5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

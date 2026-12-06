@@ -1,0 +1,27 @@
+{
+ "id": "paramount-3d-tpu",
+ "schema": 1,
+ "brand": "Paramount 3D",
+ "name": "TPU",
+ "family": "TPU",
+ "traits": ["92a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "(Black)", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "paramount_3d/TPU/tpu/black"}},
+  {"name": "(Iron Red)", "hex": "#932721", "hex_source": "community", "catalog": {"ofd": "paramount_3d/TPU/tpu/iron_red"}},
+  {"name": "(Mid Century Teal)", "hex": "#3292b2", "hex_source": "community", "catalog": {"ofd": "paramount_3d/TPU/tpu/mid_century_teal"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-tpu-black"}},
+  {"name": "Iron Red", "hex": "#932721", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-tpu-iron-red"}},
+  {"name": "Mid Century Teal", "hex": "#3292b2", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-tpu-mid-century-teal"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

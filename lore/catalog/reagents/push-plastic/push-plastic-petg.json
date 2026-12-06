@@ -1,0 +1,38 @@
+{
+ "id": "push-plastic-petg",
+ "schema": 1,
+ "brand": "Push Plastic",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/black", "openprinttag": "push-plastic-petg-black"}},
+  {"name": "Desert Tan", "hex": "#e0dabb", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/desert_tan", "openprinttag": "push-plastic-petg-desert-tan"}},
+  {"name": "Green", "hex": "#089a45", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/green", "openprinttag": "push-plastic-petg-green"}},
+  {"name": "Light Grey", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/light_grey", "openprinttag": "push-plastic-petg-light-grey"}},
+  {"name": "Natural", "hex": "#d9d8de", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/natural", "openprinttag": "push-plastic-petg-natural"}},
+  {"name": "Orange", "hex": "#ff5f2e", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/orange", "openprinttag": "push-plastic-petg-orange"}},
+  {"name": "PUSCH Green", "hex": "#2a4552", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/pusch_green", "openprinttag": "push-plastic-petg-pusch-green"}},
+  {"name": "PWalt Yellow", "hex": "#ffb031", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/pwalt_yellow", "openprinttag": "push-plastic-petg-pwalt-yellow"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/red", "openprinttag": "push-plastic-petg-red"}},
+  {"name": "Rust", "hex": "#a54830", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/rust", "openprinttag": "push-plastic-petg-rust"}},
+  {"name": "Safety Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/safety_yellow", "openprinttag": "push-plastic-petg-safety-yellow"}},
+  {"name": "Silver Metallic", "hex": "#949597", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/silver_metallic", "openprinttag": "push-plastic-petg-silver-metallic"}},
+  {"name": "Translucent Amber", "hex": "#ff9a14", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PETG/petg/translucent_amber", "openprinttag": "push-plastic-petg-translucent-amber"}},
+  {"name": "Translucent Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PETG/petg/translucent_blue", "openprinttag": "push-plastic-petg-translucent-blue"}},
+  {"name": "Translucent Green", "hex": "#00a594", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PETG/petg/translucent_green", "openprinttag": "push-plastic-petg-translucent-green"}},
+  {"name": "Translucent Red", "hex": "#e60000", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PETG/petg/translucent_red", "openprinttag": "push-plastic-petg-translucent-red"}},
+  {"name": "Ultra Blue", "hex": "#0022ff", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/ultra_blue", "openprinttag": "push-plastic-petg-ultra-blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "push_plastic/PETG/petg/white", "openprinttag": "push-plastic-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-petg-desert-tan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-petg-desert-tan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-petg-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-petg-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

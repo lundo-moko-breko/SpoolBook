@@ -1,0 +1,25 @@
+{
+ "id": "everloop-petg",
+ "schema": 1,
+ "brand": "EverLoop",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.275,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Pastel Aqua", "hex": "#007898", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785999", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919013", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-pastel-aqua"}},
+  {"name": "Pastel Coral", "hex": "#9b473f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886789775", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919167", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-pastel-coral"}},
+  {"name": "Pastel Mint", "hex": "#178e7f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785944", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919006", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-pastel-mint"}},
+  {"name": "Translucent Burned Amber", "hex": "#291d1c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785906", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357918993", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-translucent-burned-amber"}},
+  {"name": "Translucent Dark Emerald", "hex": "#0f1917", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785869", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357918979", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-translucent-dark-emerald"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-aqua.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-coral.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-coral.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-mint.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

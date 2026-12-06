@@ -1,0 +1,25 @@
+{
+ "id": "amolen-transparent-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "Transparent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue Green", "hex": "#5aeb90", "hex_source": "community", "hexes": ["#5aeb90", "#5feff9"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/transparent_pla/blue_green", "openprinttag": "amolen-pla-transparent-blue-green"}},
+  {"name": "Blue Purple", "hex": "#ae00ff", "hex_source": "community", "hexes": ["#ae00ff", "#0353ba"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/transparent_pla/blue_purple", "openprinttag": "amolen-pla-transparent-blue-purple"}},
+  {"name": "Blue White", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#1adafb"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/transparent_pla/blue_white", "openprinttag": "amolen-pla-transparent-blue-white"}},
+  {"name": "Yellow Green Red", "hex": "#00a594", "hex_source": "community", "hexes": ["#00a594", "#00cc00", "#ed2602", "#ffbf00", "#611a1f"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/transparent_pla/yellow_green_red", "openprinttag": "amolen-pla-transparent-yellow-green-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/transparent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/transparent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-transparent-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-transparent-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-transparent-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-transparent-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-transparent-blue-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-transparent-blue-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

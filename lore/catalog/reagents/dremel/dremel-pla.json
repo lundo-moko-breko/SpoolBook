@@ -1,0 +1,27 @@
+{
+ "id": "dremel-pla",
+ "schema": 1,
+ "brand": "Dremel",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Silver", "hex": "#818184", "hex_source": "community", "catalog": {"ofd": "dremel/PLA/pla/silver", "openprinttag": "dremel-pla-silver"}},
+  {"name": "DF04-01 Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"openprinttag": "dremel-df04-01-pla-orange"}},
+  {"name": "DF05-01 Purple", "hex": "#771b6b", "hex_source": "community", "catalog": {"openprinttag": "dremel-df05-01-pla-purple"}},
+  {"name": "DF07-01 Green", "hex": "#06924d", "hex_source": "community", "catalog": {"openprinttag": "dremel-df07-01-pla-green"}},
+  {"name": "DF51-01 Gold", "hex": "#e3b145", "hex_source": "community", "catalog": {"openprinttag": "dremel-df51-01-pla-gold"}},
+  {"name": "PLA-NAV-01 Matte Navy Blue", "hex": "#1e2c73", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "dremel-pla-nav-01-matte-navy-blue"}},
+  {"name": "SLK-COP-01 Silk Copper", "hex": "#c9774b", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "dremel-slk-cop-01-silk-copper"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-df04-01-pla-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-df04-01-pla-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-df05-01-pla-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-df05-01-pla-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-df07-01-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-df07-01-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

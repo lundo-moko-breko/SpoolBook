@@ -1,0 +1,21 @@
+{
+ "id": "filamentpm-pastel-edition-pla",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Pastel Edition PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 40, "range": [20, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Baby Blue", "hex": "#c6f3fd", "hex_source": "community", "catalog": {"ofd": "filamentpm/PLA/pastel_edition_pla/baby_blue"}},
+  {"name": "Banana Yellow", "hex": "#fce575", "hex_source": "community", "catalog": {"ofd": "filamentpm/PLA/pastel_edition_pla/banana_yellow"}},
+  {"name": "Bubblegum Pink", "hex": "#ffcccd", "hex_source": "community", "catalog": {"ofd": "filamentpm/PLA/pastel_edition_pla/bubblegum_pink"}},
+  {"name": "Sweet Mint", "hex": "#cafbe6", "hex_source": "community", "catalog": {"ofd": "filamentpm/PLA/pastel_edition_pla/sweet_mint"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/pastel_edition_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/pastel_edition_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,40 @@
+{
+  "id": "inslogic-peek",
+  "schema": 1,
+  "brand": "INSLOGIC",
+  "name": "PEEK",
+  "family": "PEEK",
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 390,
+    "max": 420,
+    "recommended": 405
+  },
+  "bed_temp": {
+    "default": 110,
+    "range": [
+      100,
+      120
+    ]
+  },
+  "colors": [
+    {
+      "name": "Natural",
+      "hex": "#e5d4c5"
+    }
+  ],
+  "notes": "Needs an all-metal hotend that reaches 420 °C and a heated chamber.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "INSLOGIC product page",
+      "url": "https://store.inslogic3d.com/products/peek-filament",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

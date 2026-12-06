@@ -1,0 +1,16 @@
+{
+ "id": "sainsmart-asa",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/ASA/high_speed_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/ASA/high_speed_asa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

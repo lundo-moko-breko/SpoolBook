@@ -1,0 +1,50 @@
+{
+  "id": "generic-pla-wood",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PLA Wood",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "wood"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 55,
+    "engineering": 55
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.88,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic PLA Wood @Creality Hi-all",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFIKZxPF",
+      "tuned_for": [
+        "Creality Hi"
+      ]
+    }
+  ]
+}

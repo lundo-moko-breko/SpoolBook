@@ -1,0 +1,19 @@
+{
+ "id": "3d-prima-basic-recycle-pla",
+ "schema": 1,
+ "brand": "3D Prima Basic",
+ "name": "Recycle PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002118178", "source": "ofd"}], "catalog": {"ofd": "3d_prima_basic/PLA/recycle_pla/black"}},
+  {"name": "Dark Grey", "hex": "#545454", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002118192", "source": "ofd"}], "catalog": {"ofd": "3d_prima_basic/PLA/recycle_pla/dark_grey"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340002118185", "source": "ofd"}], "catalog": {"ofd": "3d_prima_basic/PLA/recycle_pla/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_prima_basic/PLA/recycle_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_prima_basic/PLA/recycle_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

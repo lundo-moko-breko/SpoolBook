@@ -1,0 +1,28 @@
+{
+ "id": "spectrum-lw-asa-ultrafoam",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "LW-ASA UltraFoam",
+ "family": "ASA",
+ "traits": ["foaming"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 285, "recommended": 250},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.08,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Bloody Red", "hex": "#ec0000", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402162", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-bloody-red"}},
+  {"name": "Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138403015", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402209", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-dark-grey"}},
+  {"name": "Light Grey", "hex": "#d6d7d8", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402995", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402186", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-light-grey"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402957", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402148", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-natural"}},
+  {"name": "Navy Blue", "hex": "#2c365e", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402988", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402179", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-navy-blue"}},
+  {"name": "Pure White", "hex": "#efefef", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138402964", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402155", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-pure-white"}},
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5907138403022", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5907138402216", "source": "openprinttag"}], "catalog": {"openprinttag": "spectrum-lw-asa-ultrafoam-traffic-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-asa-ultrafoam-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-asa-ultrafoam-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-asa-ultrafoam-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-asa-ultrafoam-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-lw-asa-ultrafoam-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-lw-asa-ultrafoam-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

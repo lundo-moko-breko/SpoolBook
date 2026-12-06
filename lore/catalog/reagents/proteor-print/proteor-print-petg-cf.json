@@ -1,0 +1,17 @@
+{
+ "id": "proteor-print-petg-cf",
+ "schema": 1,
+ "brand": "Proteor Print",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 290, "recommended": 260},
+ "bed_temp": {"default": 90, "range": [70, 110]},
+ "density": 1.24,
+ "abrasive": true,
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

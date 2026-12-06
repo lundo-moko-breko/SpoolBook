@@ -1,0 +1,20 @@
+{
+ "id": "greengate3d-petg-sparkles",
+ "schema": 1,
+ "brand": "GreenGate3D",
+ "name": "PETG Sparkles",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Pink Grapefruit: High Temperature Virgin PET-G with", "hex": "#fc6d8e", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "greengate3d-pink-grapefruit-high-temperature-virgin-pet-g-with-sparkles"}},
+  {"name": "Starburst: Recycled Clear PET-G with", "hex": "#e2dedb", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "greengate3d-starburst-recycled-clear-pet-g-with-sparkles"}},
+  {"name": "Twinkle-Twinkle: Recycled PET-G Shadow with", "hex": "#595959", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "greengate3d-twinkle-twinkle-recycled-pet-g-shadow-with-sparkles"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-pink-grapefruit-high-temperature-virgin-pet-g-with-sparkles.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-pink-grapefruit-high-temperature-virgin-pet-g-with-sparkles.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-starburst-recycled-clear-pet-g-with-sparkles.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-starburst-recycled-clear-pet-g-with-sparkles.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-twinkle-twinkle-recycled-pet-g-shadow-with-sparkles.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-twinkle-twinkle-recycled-pet-g-shadow-with-sparkles.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

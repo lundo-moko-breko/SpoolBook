@@ -1,0 +1,20 @@
+{
+ "id": "voolt3d-pctg-alta-performance",
+ "schema": 1,
+ "brand": "Voolt3D",
+ "name": "PCTG Alta Performance",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "PCTG Branco", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-pctg-branco-alta-performance"}},
+  {"name": "PCTG Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "voolt3d-pctg-natural-alta-performance"}},
+  {"name": "PCTG Preto", "hex": "#16161a", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-pctg-preto-alta-performance"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PCTG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

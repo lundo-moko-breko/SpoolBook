@@ -1,0 +1,40 @@
+{
+ "id": "ziro-3d-fast-gradient-silk-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Fast Gradient Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "high_speed", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Aqua Sky", "hex": "#32cabd", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#32cabd", "#e25dc0", "#3555b7"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-aqua-sky"}},
+  {"name": "Candy", "hex": "#fc9fd3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fc9fd3", "#b0cef0", "#f9e352", "#b3ff94"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-candy"}},
+  {"name": "Chroma Ribbon", "hex": "#f67405", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f67405", "#fb0046", "#7a838e", "#e7ec7c"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-chroma-ribbon"}},
+  {"name": "Creamy Teal", "hex": "#00b19f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00b19f", "#e5b48d", "#c1cf9d"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-creamy-teal"}},
+  {"name": "Earth Tone", "hex": "#dad4dc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#dad4dc", "#e8bedd", "#e3b899", "#d3c3e7"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-earth-tone"}},
+  {"name": "Ember", "hex": "#e7935c", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e7935c", "#e1c48c", "#a64050", "#846c7b"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-ember"}},
+  {"name": "Forest Gleam", "hex": "#8bd77a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#8bd77a", "#009cde", "#e0cea8"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-forest-gleam"}},
+  {"name": "Ice Blue", "hex": "#295ad9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#295ad9", "#00b3eb", "#eaecf5"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-ice-blue"}},
+  {"name": "Iridescent Prism", "hex": "#0266bb", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0266bb", "#ba06ae", "#41af66", "#f79e74", "#fff5b5"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-iridescent-prism"}},
+  {"name": "Lemon Shimmer", "hex": "#00e3e2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00e3e2", "#e4ff33", "#00ff90"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-lemon-shimmer"}},
+  {"name": "Mellow Horizon", "hex": "#fe5000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fe5000", "#6f9aaa", "#e07789", "#e9e0ad"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-mellow-horizon"}},
+  {"name": "Metallic Fusion", "hex": "#94a7b7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#94a7b7", "#d09131", "#d0c368"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-metallic-fusion"}},
+  {"name": "Pastel Pearl", "hex": "#eac2b7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#eac2b7", "#a598e3", "#94d0c0", "#cd81cb", "#4fa9e4"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-pastel-pearl"}},
+  {"name": "Peach Blush", "hex": "#fe0194", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fe0194", "#c4299d"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-peach-blush"}},
+  {"name": "Personality Series- Passionate", "hex": "#ff0006", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff0006", "#fcb712"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-personality-series-passionate"}},
+  {"name": "Personality Series-Pure", "hex": "#00f4c2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00f4c2", "#3680e4", "#abbae5"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-personality-series-pure"}},
+  {"name": "Personality Series- Romantic", "hex": "#ff00cc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff00cc", "#a000ca"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-personality-series-romantic"}},
+  {"name": "Personality Series- Steady", "hex": "#2941bd", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#2941bd", "#9fa0b4", "#833f4d", "#532160"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-personality-series-steady"}},
+  {"name": "Personality Series- Sweet", "hex": "#ff6dd0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff6dd0", "#ffa543"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-personality-series-sweet"}},
+  {"name": "Rainbow", "hex": "#1daf5e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1daf5e", "#ff512c", "#5cadbf", "#921888"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-rainbow"}},
+  {"name": "Steel Violet", "hex": "#8600bd", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#8600bd", "#b0c799", "#abd5f3"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-steel-violet"}},
+  {"name": "Vital Heat", "hex": "#ff007f", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff007f", "#ff9f31", "#9ecb86", "#e3df83"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-fast-gradient-silk-pla-vital-heat"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-aqua-sky.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-aqua-sky.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-candy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-chroma-ribbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-fast-gradient-silk-pla-chroma-ribbon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

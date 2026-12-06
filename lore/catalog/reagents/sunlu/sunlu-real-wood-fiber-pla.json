@@ -1,0 +1,24 @@
+{
+ "id": "sunlu-real-wood-fiber-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Real Wood Fiber PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.26,
+ "colors": [
+  {"name": "Cherry", "hex": "#bf8c81", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sunlu/PLA/real_wood_fiber_pla/cherry", "openprinttag": "sunlu-real-wood-fiber-wood-pla-cherry"}},
+  {"name": "Maple", "hex": "#eccea7", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sunlu/PLA/real_wood_fiber_pla/maple", "openprinttag": "sunlu-real-wood-fiber-wood-pla-maple"}},
+  {"name": "Walnut", "hex": "#5b4c49", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "sunlu/PLA/real_wood_fiber_pla/walnut", "openprinttag": "sunlu-real-wood-fiber-wood-pla-walnut"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/real_wood_fiber_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/real_wood_fiber_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-real-wood-fiber-wood-pla-cherry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-real-wood-fiber-wood-pla-cherry.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-real-wood-fiber-wood-pla-maple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-real-wood-fiber-wood-pla-maple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-real-wood-fiber-wood-pla-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-real-wood-fiber-wood-pla-walnut.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

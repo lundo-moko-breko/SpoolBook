@@ -1,0 +1,39 @@
+{
+ "id": "rosa3d-filaments-pctg",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "PCTG",
+ "family": "PCTG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.24,
+ "drying": {"temp": 60, "hours": 4.0},
+ "colors": [
+  {"name": "Army Green", "hex": "#446b20", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134783", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/army_green", "openprinttag": "rosa3d-filaments-pctg-army-green"}},
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 300, "diameter": 1.75, "gtin": "5907753134714", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133892", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907753135865", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/black", "openprinttag": "rosa3d-filaments-pctg-black"}},
+  {"name": "Blue Transparent", "hex": "#4921c1", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134721", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/blue_transparent", "openprinttag": "rosa3d-filaments-pctg-blue-transparent"}},
+  {"name": "Dark Blue", "hex": "#4921c1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134691", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/dark_blue", "openprinttag": "rosa3d-filaments-pctg-dark-blue"}},
+  {"name": "Dark Brown", "hex": "#774b3f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134851", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/dark_brown", "openprinttag": "rosa3d-filaments-pctg-dark-brown"}},
+  {"name": "Glitter Brillant Silver", "hex": "#bac4c4", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134790", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/glitter_brillant_silver", "openprinttag": "rosa3d-filaments-pctg-glitter-brillant-silver"}},
+  {"name": "Gray", "hex": "#88899d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134806", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/gray", "openprinttag": "rosa3d-filaments-pctg-gray"}},
+  {"name": "Green Transparent", "hex": "#26a648", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134738", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/green_transparent", "openprinttag": "rosa3d-filaments-pctg-green-transparent"}},
+  {"name": "Juicy Green", "hex": "#1daf5e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134875", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/juicy_green", "openprinttag": "rosa3d-filaments-pctg-juicy-green"}},
+  {"name": "Juicy Orange", "hex": "#ff5f2e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134776", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/juicy_orange", "openprinttag": "rosa3d-filaments-pctg-juicy-orange"}},
+  {"name": "Light Gray", "hex": "#ecefed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134868", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/light_gray", "openprinttag": "rosa3d-filaments-pctg-light-gray"}},
+  {"name": "R- Black", "hex": "#292824", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135094", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/r_black", "openprinttag": "rosa3d-filaments-r-pctg-black"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134844", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/red", "openprinttag": "rosa3d-filaments-pctg-red"}},
+  {"name": "Red Transparent", "hex": "#de1619", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134707", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/red_transparent", "openprinttag": "rosa3d-filaments-pctg-red-transparent"}},
+  {"name": "Transparent", "hex": "#f5f5f5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134745", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/transparent", "openprinttag": "rosa3d-filaments-pctg-transparent"}},
+  {"name": "Winter White", "hex": "#eaecf5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134813", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907753136459", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/winter_white", "openprinttag": "rosa3d-filaments-pctg-winter-white"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134769", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/pctg/yellow", "openprinttag": "rosa3d-filaments-pctg-yellow"}},
+  {"name": "Navy Blue Transparent", "hex": "#2c3449", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753134752", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pctg-navy-blue-transparent"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "nth-grillon-pla-hyper",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA Hyper",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 250, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [50, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Azul", "hex": "#509aff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653419", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-azul"}},
+  {"name": "Blanco", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653372", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-blanco"}},
+  {"name": "Bordó", "hex": "#8e0422", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653457", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-bordo"}},
+  {"name": "Bronce", "hex": "#ae6725", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-hyper-bronce"}},
+  {"name": "Gris Plata", "hex": "#bcbabb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653396", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-gris-plata"}},
+  {"name": "Naranja UV Glow", "hex": "#ff8c00", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-hyper-naranja-uv-glow"}},
+  {"name": "Negro", "hex": "#020303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653389", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-negro"}},
+  {"name": "Rojo", "hex": "#e9301e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653402", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-rojo"}},
+  {"name": "Turquesa", "hex": "#058b8c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653440", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-hyper-turquesa"}},
+  {"name": "Verde UV Glow", "hex": "#39ff14", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-pla-hyper-verde-uv-glow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-hyper-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-hyper-azul.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-hyper-blanco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-hyper-blanco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-hyper-bordo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-hyper-bordo.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

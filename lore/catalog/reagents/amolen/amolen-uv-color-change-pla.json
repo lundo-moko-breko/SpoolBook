@@ -1,0 +1,24 @@
+{
+ "id": "amolen-uv-color-change-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "UV Color Change PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#617fcc", "hex_source": "community", "hexes": ["#617fcc", "#e5e0e3"], "traits": ["multicolor"], "catalog": {"ofd": "amolen/PLA/uv_color_change_pla/blue", "openprinttag": "amolen-pla-uv-color-change-blue"}},
+  {"name": "Green", "hex": "#206233", "hex_source": "community", "hexes": ["#206233", "#e5f1ea"], "traits": ["multicolor"], "catalog": {"ofd": "amolen/PLA/uv_color_change_pla/green", "openprinttag": "amolen-pla-uv-color-change-green"}},
+  {"name": "Hot Pink", "hex": "#de008e", "hex_source": "community", "hexes": ["#de008e", "#e5e0e3"], "traits": ["multicolor"], "catalog": {"ofd": "amolen/PLA/uv_color_change_pla/hot_pink", "openprinttag": "amolen-pla-uv-color-change-hot-pink"}},
+  {"name": "Purple", "hex": "#ba009e", "hex_source": "community", "hexes": ["#ba009e", "#e5e0e3"], "traits": ["multicolor"], "catalog": {"ofd": "amolen/PLA/uv_color_change_pla/purple", "openprinttag": "amolen-pla-uv-color-change-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/uv_color_change_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/uv_color_change_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-uv-color-change-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-uv-color-change-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-uv-color-change-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-uv-color-change-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-uv-color-change-hot-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-uv-color-change-hot-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

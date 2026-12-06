@@ -1,0 +1,34 @@
+{
+ "id": "sunlu-pla-rainbow",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PLA Rainbow",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 185, "max": 225, "recommended": 205},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.21,
+ "colors": [
+  {"name": "02", "hex": "#f4a0b1", "hex_source": "community", "hexes": ["#f4a0b1", "#a67dff", "#583061", "#0353ba"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315481", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_rainbow/02", "openprinttag": "sunlu-rainbow-pla-02"}},
+  {"name": "03", "hex": "#6c47b2", "hex_source": "community", "hexes": ["#6c47b2", "#f4d9de", "#f4a0b1", "#ae96d4"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316624", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_rainbow/03", "openprinttag": "sunlu-rainbow-pla-03"}},
+  {"name": "(Orange-Pink-Yellow-Green)", "hex": "#cafbe6", "hex_source": "community", "hexes": ["#cafbe6", "#f5b797", "#fef49c", "#ffe6fd"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/orange_pink_yellow_green"}},
+  {"name": "Rainbow01", "hex": "#9d563c", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/rainbow01"}},
+  {"name": "Rainbow02", "hex": "#8c6c9b", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/rainbow02"}},
+  {"name": "Rainbow03", "hex": "#a861af", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/rainbow03"}},
+  {"name": "Rainbow04", "hex": "#a861af", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/rainbow04"}},
+  {"name": "(Red-Cyan-Blue-Purple)", "hex": "#df3303", "hex_source": "community", "hexes": ["#df3303", "#9761b5", "#2e56f1", "#32ffff"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "sunlu/PLA/pla_rainbow/red_cyan_blue_purple"}},
+  {"name": "(Red-Pink-Green-Yellow)", "hex": "#84d18b", "hex_source": "community", "hexes": ["#84d18b", "#ffbade", "#d33d3d", "#fffb00"], "traits": ["multicolor"], "catalog": {"ofd": "sunlu/PLA/pla_rainbow/red_pink_green_yellow"}},
+  {"name": "Red-Cyan-Blue-Purple", "hex": "#df3303", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#df3303", "#9761b5", "#2e56f1", "#32ffff"], "pattern": "gradient", "catalog": {"openprinttag": "sunlu-pla-rainbow-red-cyan-blue-purple"}},
+  {"name": "Red-Pink-Green-Yellow", "hex": "#84d18b", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#84d18b", "#ffbade", "#d33d3d", "#fffb00"], "catalog": {"openprinttag": "sunlu-pla-rainbow-red-pink-green-yellow"}},
+  {"name": "PLA", "hex": "#e03f26", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e03f26", "#488d94", "#fbe200", "#9f6979"], "pattern": "gradient", "catalog": {"openprinttag": "sunlu-rainbow-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-rainbow-pla-02.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-rainbow-pla-02.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/bbd3e778-b424-49b7-b203-058327f2f6fc.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

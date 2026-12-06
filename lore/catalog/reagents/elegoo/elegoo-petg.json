@@ -1,0 +1,21 @@
+{
+ "id": "elegoo-petg",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "spool_weight_g": 317, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/blue"}},
+  {"name": "Grey", "hex": "#9f9f9f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/grey"}},
+  {"name": "Olive Green", "hex": "#3c5415", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/olive_green"}},
+  {"name": "Pink", "hex": "#f092b3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/pink"}},
+  {"name": "Red", "hex": "#c01616", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/red"}},
+  {"name": "Silver", "hex": "#848484", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/silver"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 119, "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "spool_weight_g": 317, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "id": "greengate3d-blue-recycled-pet-g",
+ "schema": 1,
+ "brand": "GreenGate3D",
+ "name": "Blue: Recycled PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "American", "hex": "#1f2761", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-american-blue-recycled-pet-g"}},
+  {"name": "Caribbean", "hex": "#00bfb3", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-caribbean-blue-recycled-pet-g"}},
+  {"name": "Hydrangea", "hex": "#c5d2f9", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-hydrangea-blue-recycled-pet-g"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-american-blue-recycled-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-american-blue-recycled-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-caribbean-blue-recycled-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-caribbean-blue-recycled-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-hydrangea-blue-recycled-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-hydrangea-blue-recycled-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

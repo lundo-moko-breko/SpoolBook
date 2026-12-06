@@ -1,0 +1,22 @@
+{
+ "id": "sainsmart-lite-gt-3-high-speed-pla",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "Lite Gt 3 High Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sainsmart/PLA/lite_gt_3_high_speed_pla/black", "openprinttag": "sainsmart-gt-3-high-speed-pla-lite-black"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026939", "source": "openprinttag"}]},
+  {"name": "White", "hex": "#f2efe9", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sainsmart/PLA/lite_gt_3_high_speed_pla/white", "openprinttag": "sainsmart-gt-3-high-speed-pla-lite-white"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026946", "source": "openprinttag"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PLA/lite_gt_3_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PLA/lite_gt_3_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-pla-lite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-pla-lite-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-gt-3-high-speed-pla-lite-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-gt-3-high-speed-pla-lite-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

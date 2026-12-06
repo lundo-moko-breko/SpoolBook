@@ -1,0 +1,21 @@
+{
+ "id": "fiberthree-f3-pa-pure-lite",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "F3 PA Pure Lite",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 45, "range": [0, 90]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#e3e0d3", "hex_source": "community", "catalog": {"ofd": "fiberthree/PA12/f3_pa_pure_lite/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA12/f3_pa_pure_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA12/f3_pa_pure_lite", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_Pure_Lite_English_vers12_2024.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

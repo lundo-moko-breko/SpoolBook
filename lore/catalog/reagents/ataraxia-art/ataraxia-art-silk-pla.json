@@ -1,0 +1,37 @@
+{
+ "id": "ataraxia-art-silk-pla",
+ "schema": 1,
+ "brand": "ATARAXIA ART",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Ice Blue", "hex": "#eaecf5", "hex_source": "community", "hexes": ["#eaecf5", "#2e56f1"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/ice_blue"}},
+  {"name": "Plus Fire Red", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#ffd342"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/plus_fire_red", "openprinttag": "ataraxia-art-silk-pla-plus-fire-red"}},
+  {"name": "Rainbow Shiny Fast Multicolor", "hex": "#41a840", "hex_source": "community", "hexes": ["#41a840", "#e72f1d", "#f300ea", "#0099e6"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/rainbow_shiny_fast_multicolor"}},
+  {"name": "Shiny Triple Color Blue Green Orange", "hex": "#2e56f1", "hex_source": "community", "hexes": ["#2e56f1", "#41a840", "#ff8b47"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/shiny_triple_color_blue_green_orange"}},
+  {"name": "Shiny Triple Color Blue Yellow Fuchsia", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#fad61b", "#cc00e3"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/shiny_triple_color_blue_yellow_fuchsia"}},
+  {"name": "Tri-Color Gold-Copper-Black", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#000000", "#904029"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/tri_color_gold_copper_black"}},
+  {"name": "Tricolor Blue Green Red", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#3d9441", "#c00000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/tricolor_blue_green_red"}},
+  {"name": "Tricolor Gold Copper Blue", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#0353ba", "#904029"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/tricolor_gold_copper_blue"}},
+  {"name": "Tricolor Rainbow Gold Green Fuchsia", "hex": "#e3b145", "hex_source": "community", "hexes": ["#e3b145", "#2d9e59", "#c80181"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/tricolor_rainbow_gold_green_fuchsia"}},
+  {"name": "Triple Color Blue Yellow Purple", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#fbf942", "#ae00ff"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "ataraxia_art/PLA/silk_pla/triple_color_blue_yellow_purple"}},
+  {"name": "PLA+ Ice Blue", "hex": "#eaecf5", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#eaecf5", "#2e56f1"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-silk-pla-ice-blue"}},
+  {"name": "Shiny Triple Color PLA Blue Yellow Fuchsia", "hex": "#0099e6", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0099e6", "#fad61b", "#cc00e3"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-silk-shiny-triple-color-pla-blue-yellow-fuchsia"}},
+  {"name": "Tri-Color PLA Gold-Copper-Black", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e3b145", "#000000", "#904029"], "pattern": "split", "catalog": {"openprinttag": "ataraxia-art-silk-tri-color-pla-gold-copper-black"}},
+  {"name": "Tricolor PLA Gold Copper Blue", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e3b145", "#0353ba", "#904029"], "pattern": "split", "catalog": {"openprinttag": "ataraxia-art-silk-tricolor-pla-gold-copper-blue"}},
+  {"name": "Tricolor Rainbow PLA Gold Green Fuchsia", "hex": "#e3b145", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#e3b145", "#2d9e59", "#c80181"], "pattern": "split", "catalog": {"openprinttag": "ataraxia-art-silk-tricolor-rainbow-pla-gold-green-fuchsia"}},
+  {"name": "Triple Color PLA Blue Yellow Purple", "hex": "#0353ba", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0353ba", "#fbf942", "#ae00ff"], "pattern": "split", "catalog": {"openprinttag": "ataraxia-art-silk-triple-color-pla-blue-yellow-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-silk-pla-ice-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-silk-pla-ice-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-silk-pla-plus-fire-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-silk-pla-plus-fire-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-silk-shiny-triple-color-pla-blue-yellow-fuchsia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-silk-shiny-triple-color-pla-blue-yellow-fuchsia.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

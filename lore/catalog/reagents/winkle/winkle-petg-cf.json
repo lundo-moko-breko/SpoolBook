@@ -1,0 +1,23 @@
+{
+ "id": "winkle-petg-cf",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.23,
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon Black", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "winkle/PETG/cf_petg/carbon_black", "spoolmandb": "winkle_petg-cf_carbonblack_1000_175_n"}},
+  {"name": "Black", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "winkle-petg-carbon-fiber-carbon-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-carbon-fiber-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-carbon-fiber-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

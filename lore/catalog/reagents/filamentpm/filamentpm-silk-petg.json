@@ -1,0 +1,19 @@
+{
+ "id": "filamentpm-silk-petg",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Silk PETG",
+ "family": "PETG",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "metallic edition - Coffee Bronze", "hex": "#675f4f", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "filamentpm/PETG/silk_petg/metallic_edition_coffee_bronze"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

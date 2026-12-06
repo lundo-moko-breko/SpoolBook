@@ -1,0 +1,22 @@
+{
+ "id": "sunlu-transparent-clear-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Transparent Clear PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Blue", "hex": "#2f6ef0", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/transparent_clear_pla/blue"}},
+  {"name": "Green", "hex": "#43a844", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/transparent_clear_pla/green"}},
+  {"name": "Red", "hex": "#b21e1f", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/transparent_clear_pla/red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/transparent_clear_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/transparent_clear_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/dd80f61e-08b6-4ca9-a2a5-ca7e93c8d5ee.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

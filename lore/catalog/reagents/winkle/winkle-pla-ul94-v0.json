@@ -1,0 +1,24 @@
+{
+ "id": "winkle-pla-ul94-v0",
+ "schema": 1,
+ "brand": "Winkle",
+ "name": "PLA UL94 V0",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 250, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "catalog": {"ofd": "winkle/PLA/ul94_v0/black", "spoolmandb": "winkle_pla_ul94v0black_1000_175_n", "openprinttag": "winkle-pla-ul94-v0-black"}},
+  {"name": "Grey", "hex": "#bdc8c8", "hex_source": "community", "catalog": {"ofd": "winkle/PLA/ul94_v0/grey", "spoolmandb": "winkle_pla_ul94v0grey_1000_175_n", "openprinttag": "winkle-pla-ul94-v0-grey"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "winkle/PLA/ul94_v0/white", "spoolmandb": "winkle_pla_ul94v0white_1000_175_n", "openprinttag": "winkle-pla-ul94-v0-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/ul94_v0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/ul94_v0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · UL94 V0 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-ul94-v0-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-ul94-v0-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-ul94-v0-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-ul94-v0-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-ul94-v0-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-ul94-v0-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,29 @@
+{
+ "id": "kiwifil-silk-pla",
+ "schema": 1,
+ "brand": "KiwiFil",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Clear", "hex": "#efe8d8", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/clear"}},
+  {"name": "Dark Forest Green", "hex": "#34695a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/dark_forest_green"}},
+  {"name": "Fluorescent Yellow", "hex": "#e4ff33", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/fluorescent_yellow"}},
+  {"name": "Light Marble", "hex": "#ecefed", "hex_source": "community", "traits": ["silk", "speckle"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/light_marble"}},
+  {"name": "Machinery Grey", "hex": "#697272", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/machinery_grey"}},
+  {"name": "Orange", "hex": "#ff7a33", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/orange"}},
+  {"name": "Race Car Red", "hex": "#ed1536", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/race_car_red"}},
+  {"name": "Royal Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/royal_blue"}},
+  {"name": "Silver Grey", "hex": "#6f727e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/silver_grey"}},
+  {"name": "Translucent Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/translucent_blue"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "kiwifil/PLA/silk_pla/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

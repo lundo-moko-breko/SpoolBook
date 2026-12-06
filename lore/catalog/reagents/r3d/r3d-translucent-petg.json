@@ -1,0 +1,26 @@
+{
+ "id": "r3d-translucent-petg",
+ "schema": 1,
+ "brand": "R3D",
+ "name": "Translucent PETG",
+ "family": "PETG",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"recommended": 260},
+ "bed_temp": {"default": 80},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentblack_1000_175_p"}},
+  {"name": "Blue", "hex": "#0000ff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentblue_1000_175_p"}},
+  {"name": "Purple", "hex": "#800080", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentpurple_1000_175_p"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentred_1000_175_p"}},
+  {"name": "Orange", "hex": "#ffa500", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentorange_1000_175_p"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentyellow_1000_175_p"}},
+  {"name": "Pink", "hex": "#ffc0cb", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentpink_1000_175_p"}},
+  {"name": "Light Blue", "hex": "#add8e6", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_petg_translucentlightblue_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "r3d.json · Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/r3d.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

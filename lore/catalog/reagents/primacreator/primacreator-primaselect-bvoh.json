@@ -1,0 +1,20 @@
+{
+ "id": "primacreator-primaselect-bvoh",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect BVOH",
+ "family": "BVOH",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.09,
+ "colors": [
+  {"name": "Natural", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "primacreator/BVOH/primaselect_bvoh/natural", "openprinttag": "primacreator-primaselect-bvoh-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/BVOH/primaselect_bvoh", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/BVOH/primaselect_bvoh", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-bvoh-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-bvoh-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_BVOH.pdf?v=1744205200"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

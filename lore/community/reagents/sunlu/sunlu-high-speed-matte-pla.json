@@ -1,0 +1,105 @@
+{
+  "id": "sunlu-high-speed-matte-pla",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "High Speed Matte PLA",
+  "family": "PLA",
+  "traits": [
+    "matte",
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 260,
+    "recommended": 225
+  },
+  "bed_temp": {
+    "default": 55,
+    "range": [
+      50,
+      60
+    ]
+  },
+  "speed_temps": [
+    {
+      "nozzle": [
+        190,
+        210
+      ],
+      "speed": [
+        50,
+        150
+      ]
+    },
+    {
+      "nozzle": [
+        210,
+        230
+      ],
+      "speed": [
+        150,
+        300
+      ]
+    },
+    {
+      "nozzle": [
+        230,
+        260
+      ],
+      "speed": [
+        300,
+        600
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "name": "Black"
+    },
+    {
+      "name": "Grey"
+    },
+    {
+      "name": "White"
+    },
+    {
+      "name": "Cherry Red"
+    },
+    {
+      "name": "Sky Blue"
+    },
+    {
+      "name": "Sunny Orange"
+    },
+    {
+      "name": "Olive Green"
+    },
+    {
+      "name": "Sakura Pink"
+    },
+    {
+      "name": "Lemon Yellow"
+    },
+    {
+      "name": "Mint Green"
+    },
+    {
+      "name": "Chocolate"
+    }
+  ],
+  "notes": "Maker lists up to 600 mm/s. Maker pairs temperature with speed: 190-210 °C at 50-150 mm/s, 210-230 °C at 150-300 mm/s, 230-260 °C at 300-600 mm/s.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "SUNLU product page",
+      "url": "https://store.sunlu.com/products/moq-6kg-high-speed-matte-pla-3d-printer-filament-1kg",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

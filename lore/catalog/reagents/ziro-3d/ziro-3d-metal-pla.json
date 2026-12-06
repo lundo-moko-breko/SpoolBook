@@ -1,0 +1,21 @@
+{
+ "id": "ziro-3d-metal-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Metal PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Bronze", "hex": "#847d48", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "ziro-3d-metal-pla-bronze"}},
+  {"name": "Copper", "hex": "#a88d5d", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "ziro-3d-metal-pla-copper"}},
+  {"name": "Silver", "hex": "#8b9dad", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "ziro-3d-metal-pla-silver"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-metal-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-metal-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-metal-pla-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-metal-pla-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-metal-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-metal-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

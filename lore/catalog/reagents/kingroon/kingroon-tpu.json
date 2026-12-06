@@ -1,0 +1,26 @@
+{
+ "id": "kingroon-tpu",
+ "schema": 1,
+ "brand": "Kingroon",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/black", "openprinttag": "kingroon-tpu-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/blue", "openprinttag": "kingroon-tpu-blue"}},
+  {"name": "Green", "hex": "#00af66", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/green", "openprinttag": "kingroon-tpu-green"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/red", "openprinttag": "kingroon-tpu-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/white", "openprinttag": "kingroon-tpu-white"}},
+  {"name": "Yellow", "hex": "#fbf942", "hex_source": "community", "catalog": {"ofd": "kingroon/TPU/tpu/yellow", "openprinttag": "kingroon-tpu-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-tpu-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-tpu-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

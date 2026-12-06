@@ -1,0 +1,33 @@
+{
+ "id": "nebula-abs-tech-702",
+ "schema": 1,
+ "brand": "Nebula",
+ "name": "ABS Tech 702",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Aquamarine Blue", "hex": "#002a98", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/aquamarine_blue"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/black"}},
+  {"name": "Copper", "hex": "#ea8945", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/copper"}},
+  {"name": "Gray", "hex": "#7a837e", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/gray"}},
+  {"name": "Hay Yellow", "hex": "#f4ec00", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/hay_yellow"}},
+  {"name": "Metallic Gold", "hex": "#ab7c36", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/metallic_gold"}},
+  {"name": "Military Green", "hex": "#596c4e", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/military_green"}},
+  {"name": "Natural", "hex": "#efeede", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/natural"}},
+  {"name": "Orange Fluo", "hex": "#fc9b00", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/orange_fluo"}},
+  {"name": "Silver", "hex": "#848482", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/silver"}},
+  {"name": "Spring Green", "hex": "#0ba627", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/spring_green"}},
+  {"name": "Traffic Red", "hex": "#dd3333", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/traffic_red"}},
+  {"name": "White", "hex": "#f9f9f9", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/white"}},
+  {"name": "Yellow Fluo", "hex": "#eeee22", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_tech_702/yellow_fluo"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/ABS/abs_tech_702", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/ABS/abs_tech_702", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2024/12/TDS-ABS-702.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "polymaker-pla-polylite-cospla-version-b",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PLA PolyLite CosPLA Version B",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.22,
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Version B", "hex": "#979598", "hex_source": "community", "catalog": {"ofd": "polylite/PLA/cospla_version_b/version_b"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PLA/cospla_version_b", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PLA/cospla_version_b", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/cospla_A_and_B_TDS_5.4.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

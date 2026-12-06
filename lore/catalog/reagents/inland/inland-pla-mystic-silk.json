@@ -1,0 +1,26 @@
+{
+ "id": "inland-pla-mystic-silk",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "PLA Mystic Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Gold Green Black", "hex": "#7c8b68", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996769100", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "inland/PLA/pla_mystic_silk/gold_green_black"}},
+  {"name": "Orange Blue Green", "hex": "#0824f7", "hex_source": "community", "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "inland/PLA/pla_mystic_silk/orange_blue_green", "openprinttag": "inland-pla-mystic-silk-orange-blue-green"}, "hexes": ["#ff8133", "#008059", "#0378d0"], "pattern": "split"},
+  {"name": "Black-gold-green", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#000000", "#e3b145", "#2d9e59"], "pattern": "split", "catalog": {"openprinttag": "inland-pla-mystic-silk-black-gold-green"}},
+  {"name": "Copper-purple-green", "hex": "#1d7c6a", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1d7c6a", "#6c47b2", "#c9774b"], "pattern": "split", "catalog": {"openprinttag": "inland-pla-mystic-silk-copper-purple-green"}},
+  {"name": "Gold Red Green", "hex": "#d33d3d", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d33d3d", "#d0e68c", "#e3b145"], "pattern": "split", "catalog": {"openprinttag": "inland-pla-mystic-silk-gold-red-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_mystic_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_mystic_silk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-mystic-silk-black-gold-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-mystic-silk-black-gold-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-mystic-silk-copper-purple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-mystic-silk-copper-purple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-mystic-silk-gold-red-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-mystic-silk-gold-red-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

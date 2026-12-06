@@ -1,0 +1,20 @@
+{
+ "id": "fiberlogy-pa6-r-nylon",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "PA6 R NYLON",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 270, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [100, 100]},
+ "density": 1.01,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Anthracite", "hex": "#0e100d", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560997408", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PA6/r_nylon/anthracite"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA6/r_nylon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA6/r_nylon", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

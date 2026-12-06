@@ -1,0 +1,28 @@
+{
+ "id": "formfutura-bulk-petg",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "Bulk PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 255, "recommended": 245},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847069016", "spool_weight_g": 200, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720847069023", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847069030", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720847069047", "spool_weight_g": 1040, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/black"}},
+  {"name": "Blue", "hex": "#4400ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068262", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/blue"}},
+  {"name": "Clear", "hex": "#c2c2c2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068897", "spool_weight_g": 200, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720847068903", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720847068910", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720847068927", "spool_weight_g": 1040, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/clear"}},
+  {"name": "Cola", "hex": "#453f3a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8721496001273", "spool_weight_g": 200, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8721496001280", "spool_weight_g": 625, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/cola"}},
+  {"name": "Dark Grey", "hex": "#5f5f5f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068095", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/dark_grey"}},
+  {"name": "Light Green", "hex": "#35d037", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847067975", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/light_green"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068323", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/red"}},
+  {"name": "Silver", "hex": "#aaa7a7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068156", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068958", "spool_weight_g": 200, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720847068965", "spool_weight_g": 625, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/white"}},
+  {"name": "Yellow", "hex": "#fff700", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068033", "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "formfutura/PETG/bulk_petg/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PETG/bulk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PETG/bulk_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/273965?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

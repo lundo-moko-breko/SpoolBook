@@ -1,0 +1,36 @@
+{
+ "id": "tinmorry-matte-pla",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 70, "range": [60, 75]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Army Green", "hex": "#6e8451", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/army_green", "spoolmandb": "tinmorry_pla_mattearmygreen_1000_175_n", "openprinttag": "tinmorry-matte-pla-army-green"}},
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/black", "spoolmandb": "tinmorry_pla_matteblack_1000_175_n", "openprinttag": "tinmorry-matte-pla-black"}},
+  {"name": "Brown", "hex": "#935c34", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/brown", "spoolmandb": "tinmorry_pla_mattebrown_1000_175_n", "openprinttag": "tinmorry-matte-pla-brown"}},
+  {"name": "Grey", "hex": "#9f9f9f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/grey", "spoolmandb": "tinmorry_pla_mattegrey_1000_175_n", "openprinttag": "tinmorry-matte-pla-grey"}},
+  {"name": "Khaki", "hex": "#ceb378", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/khaki", "spoolmandb": "tinmorry_pla_mattekhaki_1000_175_n", "openprinttag": "tinmorry-matte-pla-khaki"}},
+  {"name": "Light Blue", "hex": "#c6f3fd", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/light_blue", "spoolmandb": "tinmorry_pla_mattelightblue_1000_175_n", "openprinttag": "tinmorry-matte-pla-light-blue"}},
+  {"name": "Light Green", "hex": "#d0ff61", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/light_green", "spoolmandb": "tinmorry_pla_mattelightgreen_1000_175_n", "openprinttag": "tinmorry-matte-pla-light-green"}},
+  {"name": "Orange", "hex": "#ffb031", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/orange", "spoolmandb": "tinmorry_pla_matteorange_1000_175_n", "openprinttag": "tinmorry-matte-pla-orange"}},
+  {"name": "Pink", "hex": "#fcafc0", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/pink", "spoolmandb": "tinmorry_pla_mattepink_1000_175_n", "openprinttag": "tinmorry-matte-pla-pink"}},
+  {"name": "Purple", "hex": "#a5a1df", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/purple", "spoolmandb": "tinmorry_pla_mattepurple_1000_175_n", "openprinttag": "tinmorry-matte-pla-purple"}},
+  {"name": "Red", "hex": "#932721", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/red", "spoolmandb": "tinmorry_pla_mattered_1000_175_n", "openprinttag": "tinmorry-matte-pla-red"}},
+  {"name": "Skin", "hex": "#ead7b8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/skin", "spoolmandb": "tinmorry_pla_matteskin_1000_175_n", "openprinttag": "tinmorry-matte-pla-skin"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/white", "spoolmandb": "tinmorry_pla_mattewhite_1000_175_n", "openprinttag": "tinmorry-matte-pla-white"}},
+  {"name": "Yellow", "hex": "#efd00b", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "tinmorry/PLA/matte_pla/yellow", "spoolmandb": "tinmorry_pla_matteyellow_1000_175_n", "openprinttag": "tinmorry-matte-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-matte-pla-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-matte-pla-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-matte-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-matte-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-matte-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-matte-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,18 @@
+{
+ "id": "filacube-pla-greenery",
+ "schema": 1,
+ "brand": "FilaCube",
+ "name": "PLA Greenery",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 20, "range": [0, 40]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Yoda Green", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"ofd": "filacube/PLA/greenery_yellowish_green_shade/yoda_green_pla_2"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filacube/PLA/greenery_yellowish_green_shade", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filacube/PLA/greenery_yellowish_green_shade", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

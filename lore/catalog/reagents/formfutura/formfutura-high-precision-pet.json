@@ -1,0 +1,29 @@
+{
+ "id": "formfutura-high-precision-pet",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "High Precision PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Bright Red Orange", "hex": "#f67405", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-bright-red-orange"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "formfutura-high-precision-pet-clear"}},
+  {"name": "Iron Grey", "hex": "#4c5051", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-iron-grey"}},
+  {"name": "Leaf Green", "hex": "#4e7642", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-leaf-green"}},
+  {"name": "SKy Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-sky-blue"}},
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-traffic-black"}},
+  {"name": "Traffic Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-traffic-red"}},
+  {"name": "Traffic White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-traffic-white"}},
+  {"name": "Traffic Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-traffic-yellow"}},
+  {"name": "Ultramarine Blue", "hex": "#0e21ae", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-ultramarine-blue"}},
+  {"name": "White Aluminium", "hex": "#acb1ba", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-white-aluminium"}},
+  {"name": "Yellow Green", "hex": "#06b100", "hex_source": "community", "catalog": {"openprinttag": "formfutura-high-precision-pet-yellow-green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pet-bright-red-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pet-bright-red-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pet-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pet-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pet-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pet-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

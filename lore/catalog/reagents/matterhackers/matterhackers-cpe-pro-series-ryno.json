@@ -1,0 +1,22 @@
+{
+ "id": "matterhackers-cpe-pro-series-ryno",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "CPE PRO Series Ryno",
+ "family": "CPE",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-black-pro-series-ryno"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-clear-pro-series-ryno"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-grey-pro-series-ryno"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-white-pro-series-ryno"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses CPE family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-black-pro-series-ryno.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-black-pro-series-ryno.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-clear-pro-series-ryno.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-clear-pro-series-ryno.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-grey-pro-series-ryno.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-grey-pro-series-ryno.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

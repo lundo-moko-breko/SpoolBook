@@ -1,0 +1,18 @@
+{
+ "id": "siraya-tech-rebound-peba",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Rebound PEBA",
+ "family": "PEBA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "drying": {"temp": 75, "hours": 6.0},
+ "colors": [
+  {"name": "Air 70A-95A Black", "hex": "#020203", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-rebound-peba-air-70a-95a-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-rebound-peba-air-70a-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-rebound-peba-air-70a-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

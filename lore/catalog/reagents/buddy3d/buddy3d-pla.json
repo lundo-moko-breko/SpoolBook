@@ -1,0 +1,42 @@
+{
+ "id": "buddy3d-pla",
+ "schema": 1,
+ "brand": "Buddy3D",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 215, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "chamber_temp": 20,
+ "colors": [
+  {"name": "Beige", "hex": "#e9d1c1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673991", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/beige", "openprinttag": "buddy3d-pla-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173672987", "source": "ofd"}, {"weight_g": 5000, "diameter": 1.75, "gtin": "8594173673939", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594173674110", "source": "openprinttag"}], "catalog": {"ofd": "buddy3d/PLA/pla/black", "openprinttag": "buddy3d-pla-black"}},
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673007", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594173672451", "source": "openprinttag"}], "catalog": {"ofd": "buddy3d/PLA/pla/blue", "openprinttag": "buddy3d-pla-blue"}},
+  {"name": "Brown", "hex": "#875117", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673076", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/brown", "openprinttag": "buddy3d-pla-brown"}},
+  {"name": "Chewi gum Pink", "hex": "#ff5786", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673854", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/chewi_gum_pink", "openprinttag": "buddy3d-pla-chewi-gum-pink"}},
+  {"name": "Glitter Black/Gold", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673366", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/glitter_blackgold", "openprinttag": "buddy3d-pla-glitter-blackgold"}},
+  {"name": "Glitter Blue", "hex": "#0066d9", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673335", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/glitter_blue", "openprinttag": "buddy3d-pla-glitter-blue"}},
+  {"name": "Glitter Dark Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673878", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/glitter_dark_green", "openprinttag": "buddy3d-pla-glitter-dark-green"}},
+  {"name": "Glitter Green", "hex": "#089a45", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673359", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/glitter_green", "openprinttag": "buddy3d-pla-glitter-green"}},
+  {"name": "Glitter Red", "hex": "#b7293e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673342", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/glitter_red", "openprinttag": "buddy3d-pla-glitter-red"}},
+  {"name": "Green", "hex": "#26a648", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673038", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/green", "openprinttag": "buddy3d-pla-green"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673052", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/grey", "openprinttag": "buddy3d-pla-grey"}},
+  {"name": "Lila", "hex": "#7142a3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673014", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/lila", "openprinttag": "buddy3d-pla-lila"}},
+  {"name": "Pink", "hex": "#f6abd7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673083", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/pink", "openprinttag": "buddy3d-pla-pink"}},
+  {"name": "Red", "hex": "#ff0505", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673021", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594173672383", "source": "openprinttag"}], "catalog": {"ofd": "buddy3d/PLA/pla/red", "openprinttag": "buddy3d-pla-red"}},
+  {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673069", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/silver", "openprinttag": "buddy3d-pla-silver"}},
+  {"name": "Stone Marble Grey", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673281", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/stone_marble_grey", "openprinttag": "buddy3d-pla-stone-marble-grey"}},
+  {"name": "Stone Sandstone", "hex": "#f1e6b2", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673298", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/stone_sandstone", "openprinttag": "buddy3d-pla-stone-sandstone"}},
+  {"name": "Transparent", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673960", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/transparent", "openprinttag": "buddy3d-pla-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173672994", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594173674103", "source": "openprinttag"}], "catalog": {"ofd": "buddy3d/PLA/pla/white", "openprinttag": "buddy3d-pla-white"}},
+  {"name": "Yellow", "hex": "#f2de00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673045", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/yellow", "openprinttag": "buddy3d-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

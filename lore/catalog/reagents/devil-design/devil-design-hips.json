@@ -1,0 +1,21 @@
+{
+ "id": "devil-design-hips",
+ "schema": 1,
+ "brand": "Devil Design",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 240, "recommended": 235},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.05,
+ "colors": [
+  {"name": "BLACK", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280030317", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280034162", "source": "openprinttag"}], "catalog": {"ofd": "devil_design/HIPS/hips/black", "spoolmandb": "devildesign_hips_black_1000_175_n", "openprinttag": "devil-design-hips-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/HIPS/hips", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "devildesign.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/devildesign.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-hips-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-hips-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/HIPS_-_product_card.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

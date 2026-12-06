@@ -1,0 +1,20 @@
+{
+ "id": "verbatim-pp",
+ "schema": 1,
+ "brand": "Verbatim",
+ "name": "PP",
+ "family": "PP",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 0.89,
+ "colors": [
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "verbatim/PP/pp/natural", "spoolmandb": "verbatim_pp_natural_1000_175_n", "openprinttag": "verbatim-pp-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "verbatim/PP/pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/verbatim/PP/pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "verbatim.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/verbatim.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pp-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pp-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

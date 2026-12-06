@@ -1,0 +1,30 @@
+{
+ "id": "3djake-eco-silk-pla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "eco Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.224,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/black"}},
+  {"name": "Blue", "hex": "#346ce3", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/blue"}},
+  {"name": "Copper", "hex": "#c06341", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/copper"}},
+  {"name": "Gold", "hex": "#ce9f2e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/gold"}},
+  {"name": "Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/green"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/purple"}},
+  {"name": "Rainbow Candyshop", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#70a641", "#fd64b3", "#8d65c7", "#ff9a14"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "3djake/PLA/eco_silk_pla/rainbow_candyshop"}},
+  {"name": "Rainbow Lollipop", "hex": "#70a641", "hex_source": "community", "hexes": ["#70a641", "#39b9db", "#7659b5", "#fd64b3", "#d02f37", "#f5e457"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "3djake/PLA/eco_silk_pla/rainbow_lollipop"}},
+  {"name": "Raspberry", "hex": "#db3fa9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/raspberry"}},
+  {"name": "Silver", "hex": "#cacaca", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/silver"}},
+  {"name": "Yellow", "hex": "#fadb24", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "3djake/PLA/eco_silk_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/eco_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/eco_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_ecoPLA_Silk_v1.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

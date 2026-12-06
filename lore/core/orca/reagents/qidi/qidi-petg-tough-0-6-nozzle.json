@@ -1,0 +1,53 @@
+{
+  "id": "qidi-petg-tough-0-6-nozzle",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "PETG Tough 0.6 nozzle",
+  "family": "PETG",
+  "material": "PETG",
+  "traits": [
+    "tough"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 280,
+    "recommended": 250,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.95,
+  "fan": {
+    "min": 10,
+    "max": 40,
+    "overhang": 90
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI PETG Tough 0.6 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFe8yBMG",
+      "tuned_for": [
+        "Qidi X-Max 3",
+        "Qidi X-Plus 3",
+        "Qidi X-Smart 3"
+      ]
+    }
+  ]
+}

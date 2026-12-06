@@ -1,0 +1,31 @@
+{
+ "id": "tinmorry-marble-petg",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Marble PETG",
+ "family": "PETG",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 80, "range": [75, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Granite", "hex": "#ecefed", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/granite", "spoolmandb": "tinmorry_petg_marblegranite_1000_175_n", "openprinttag": "tinmorry-petg-marble-granite"}},
+  {"name": "Light Brown", "hex": "#e8dfd4", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/light_brown", "spoolmandb": "tinmorry_petg_marblelightbrown_1000_175_n", "openprinttag": "tinmorry-petg-marble-light-brown"}},
+  {"name": "Light Grey", "hex": "#c3ccd5", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/light_grey", "spoolmandb": "tinmorry_petg_marblelightgrey_1000_175_n", "openprinttag": "tinmorry-petg-marble-light-grey"}},
+  {"name": "Magic Blue", "hex": "#deddea", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/magic_blue", "spoolmandb": "tinmorry_petg_marblemagicblue_1000_175_n", "openprinttag": "tinmorry-petg-marble-magic-blue"}},
+  {"name": "Magic Brown", "hex": "#e6dede", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/magic_brown", "spoolmandb": "tinmorry_petg_marblemagicbrown_1000_175_n", "openprinttag": "tinmorry-petg-marble-magic-brown"}},
+  {"name": "Magic Green", "hex": "#c8d8c4", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/magic_green", "spoolmandb": "tinmorry_petg_marblemagicgreen_1000_175_n", "openprinttag": "tinmorry-petg-marble-magic-green"}},
+  {"name": "Magic Pink", "hex": "#ece0ea", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/magic_pink", "spoolmandb": "tinmorry_petg_marblemagicpink_1000_175_n", "openprinttag": "tinmorry-petg-marble-magic-pink"}},
+  {"name": "Magic Purple", "hex": "#dad4dc", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/magic_purple", "spoolmandb": "tinmorry_petg_marblemagicpurple_1000_175_n", "openprinttag": "tinmorry-petg-marble-magic-purple"}},
+  {"name": "White", "hex": "#ecefed", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "tinmorry/PETG/marble_petg/white", "spoolmandb": "tinmorry_petg_marblewhite_1000_175_n", "openprinttag": "tinmorry-petg-marble-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/marble_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/marble_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Marble {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-petg-marble-granite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-petg-marble-granite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-petg-marble-light-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-petg-marble-light-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-petg-marble-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-petg-marble-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

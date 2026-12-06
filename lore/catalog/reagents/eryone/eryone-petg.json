@@ -1,0 +1,24 @@
+{
+ "id": "eryone-petg",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#3a4045", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/black"}},
+  {"name": "Blue", "hex": "#0690f5", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/blue"}},
+  {"name": "Gray", "hex": "#5b605e", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/gray", "spoolmandb": "eryone_petg_gray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 187.0, "source": "spoolmandb"}]},
+  {"name": "Orange", "hex": "#ffa60e", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/orange"}},
+  {"name": "Red", "hex": "#d71b14", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/red"}},
+  {"name": "TRANS Blue", "hex": "#024892", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/trans_blue"}},
+  {"name": "TRANS Red", "hex": "#93343b", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/trans_red"}},
+  {"name": "Transparent", "hex": "#dbdadf", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/transparent"}},
+  {"name": "White", "hex": "#f0eff2", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/white"}},
+  {"name": "Yellow", "hex": "#f8e449", "hex_source": "community", "catalog": {"ofd": "eryone/PETG/petg/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "eryone.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/eryone.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PETG-TDS.pdf?v=1747274301"}
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "fiberlogy-refill-easy-pet-g",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Refill Easy PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 90, "range": [90, 90]},
+ "density": 1.29,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995404", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/black"}},
+  {"name": "Burgundy Transparent", "hex": "#971b2f", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995442", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/burgundy_transparent"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995411", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995428", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/gray"}},
+  {"name": "Light Green Transparent", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995459", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/light_green_transparent"}},
+  {"name": "Orange Transparent", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995466", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/orange_transparent"}},
+  {"name": "Pure Transparent", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560996005", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/pure_transparent"}},
+  {"name": "Silver", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995473", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/silver"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995480", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/vertigo"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995435", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/refill_easy_pet_g", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/refill_easy_pet_g", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_EASYPETG_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

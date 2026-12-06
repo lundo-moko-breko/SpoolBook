@@ -1,0 +1,26 @@
+{
+ "id": "bambu-lab-tpu-90a",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "TPU 90A",
+ "family": "TPU",
+ "drying": {"temp": 70, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252428408", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/90a/black", "spoolmandb": "bambulab_tpu-90a_black_1000_175_n", "openprinttag": "bambulab-tpu-90a-black"}},
+  {"name": "Blaze", "hex": "#f1aaa8", "hex_source": "community", "hexes": ["#f1aaa8", "#d21b3c"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252429139", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/90a/blaze", "spoolmandb": "bambulab_tpu-90a_blaze_1000_175_n", "openprinttag": "bambulab-tpu-90a-blaze"}},
+  {"name": "Cocoa Brown", "hex": "#5c4738", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/90a/cocoa_brown", "openprinttag": "bambulab-tpu-90a-cocoa-brown"}},
+  {"name": "Crystal Blue", "hex": "#7eb4e1", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/90a/crystal_blue", "openprinttag": "bambulab-tpu-90a-crystal-blue"}, "traits": ["translucent"]},
+  {"name": "Frozen", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#40b6e4"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252428989", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/90a/frozen", "spoolmandb": "bambulab_tpu-90a_frozen_1000_175_n", "openprinttag": "bambulab-tpu-90a-frozen"}},
+  {"name": "Grape Jelly", "hex": "#d6abff", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/90a/grape_jelly", "openprinttag": "bambulab-tpu-90a-grape-jelly"}, "traits": ["translucent"]},
+  {"name": "Quicksilver", "hex": "#9ea2a2", "hex_source": "community", "catalog": {"ofd": "bambu_lab/TPU/90a/quicksilver", "openprinttag": "bambulab-tpu-90a-quicksilver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285500779", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/90a/white", "spoolmandb": "bambulab_tpu-90a_white_1000_175_n", "openprinttag": "bambulab-tpu-90a-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/90a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/90a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-90a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-90a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-90a-blaze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-90a-blaze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-90a-cocoa-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-90a-cocoa-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0645/5876/0155/files/Bambu_TPU_90A_Technical_Data_Sheet_582bf8f6-1f0a-474c-aeda-9e72af3689dc.pdf"}
+ ]
+}

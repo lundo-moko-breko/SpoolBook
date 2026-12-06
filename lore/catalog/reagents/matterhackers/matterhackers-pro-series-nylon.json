@@ -1,0 +1,27 @@
+{
+ "id": "matterhackers-pro-series-nylon",
+ "schema": 1,
+ "brand": "MatterHackers",
+ "name": "PRO Series Nylon",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-black-pro-series-nylon"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-blue-pro-series-nylon"}},
+  {"name": "Gray", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-gray-pro-series-nylon"}},
+  {"name": "Green", "hex": "#7cef83", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-green-pro-series-nylon"}},
+  {"name": "Orange", "hex": "#ff8133", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-orange-pro-series-nylon"}},
+  {"name": "Red", "hex": "#d32e1a", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-red-pro-series-nylon"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "matterhackers-white-pro-series-nylon"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-black-pro-series-nylon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-black-pro-series-nylon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-blue-pro-series-nylon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-blue-pro-series-nylon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-gray-pro-series-nylon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-gray-pro-series-nylon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,30 @@
+{
+ "id": "cc3d-pc",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [60, 100]},
+ "density": 1.2,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/blue", "openprinttag": "cc3d-pc-blue"}},
+  {"name": "Default", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/default"}},
+  {"name": "Green", "hex": "#018e63", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/green", "openprinttag": "cc3d-pc-green"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/orange", "openprinttag": "cc3d-pc-orange"}},
+  {"name": "Red", "hex": "#d33d3d", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/red", "openprinttag": "cc3d-pc-red"}},
+  {"name": "Transparent Clear", "hex": "#efe8d8", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "cc3d/PC/pc/transparent_clear", "openprinttag": "cc3d-transparent-pc-clear"}},
+  {"name": "White", "hex": "#f0ebe5", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/white", "openprinttag": "cc3d-pc-white"}},
+  {"name": "Yellow", "hex": "#fad61b", "hex_source": "community", "catalog": {"ofd": "cc3d/PC/pc/yellow", "openprinttag": "cc3d-pc-yellow"}},
+  {"name": "PC", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"openprinttag": "cc3d-pc"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pc-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pc-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pc-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pc-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pc-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pc-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

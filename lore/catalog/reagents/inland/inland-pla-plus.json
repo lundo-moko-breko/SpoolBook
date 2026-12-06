@@ -1,0 +1,40 @@
+{
+ "id": "inland-pla-plus",
+ "schema": 1,
+ "brand": "Inland",
+ "name": "PLA+",
+ "family": "PLA",
+ "colors": [
+  {"name": "Black", "hex": "#101010", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/black", "openprinttag": "inland-pla-black"}},
+  {"name": "Blue", "hex": "#004991", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/blue"}},
+  {"name": "Bone White", "hex": "#aba190", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/bone_white", "openprinttag": "inland-pla-bone-white"}},
+  {"name": "Brown", "hex": "#3d3d3e", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/brown", "openprinttag": "inland-pla-brown"}},
+  {"name": "Dark Blue", "hex": "#1f2a44", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/dark_blue", "openprinttag": "inland-pla-dark-blue"}},
+  {"name": "Dark Gray", "hex": "#4f4f4f", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/dark_gray"}},
+  {"name": "Gold", "hex": "#d7b537", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/gold", "openprinttag": "inland-pla-gold"}},
+  {"name": "Gray", "hex": "#7b7b80", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/gray", "openprinttag": "inland-pla-gray"}},
+  {"name": "Green", "hex": "#1b8a3b", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/green"}},
+  {"name": "Light Blue", "hex": "#00796b", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/light_blue"}},
+  {"name": "Luminous Blue", "hex": "#00b0ff", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/luminous_blue"}},
+  {"name": "Luminous Green", "hex": "#00e676", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/luminous_green"}},
+  {"name": "Magenta", "hex": "#c62f7c", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/magenta", "openprinttag": "inland-pla-magenta"}},
+  {"name": "Natural", "hex": "#edebe6", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/natural", "openprinttag": "inland-pla-natural"}},
+  {"name": "Neon Green", "hex": "#39ff14", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/neon_green", "openprinttag": "inland-pla-neon-green"}},
+  {"name": "Olive Green", "hex": "#55623c", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/olive_green", "openprinttag": "inland-pla-olive-green"}},
+  {"name": "Orange", "hex": "#f06832", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/orange", "openprinttag": "inland-pla-orange"}},
+  {"name": "Pink", "hex": "#ec407a", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/pink", "openprinttag": "inland-pla-pink"}},
+  {"name": "Purple", "hex": "#6a1b9a", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/purple"}},
+  {"name": "Raspberry Red", "hex": "#c2185b", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/raspberry_red"}},
+  {"name": "Red", "hex": "#d32f2f", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/red", "openprinttag": "inland-pla-red"}},
+  {"name": "Silver", "hex": "#c0c0c0", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/silver", "openprinttag": "inland-pla-silver"}},
+  {"name": "True Red", "hex": "#c62828", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/true_red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/white", "openprinttag": "inland-pla-white"}},
+  {"name": "Yellow", "hex": "#e5c300", "hex_source": "community", "catalog": {"ofd": "inland/PLA/pla+/yellow", "openprinttag": "inland-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-bone-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-bone-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

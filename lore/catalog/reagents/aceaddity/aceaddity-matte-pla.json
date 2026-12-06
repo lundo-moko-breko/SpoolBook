@@ -1,0 +1,22 @@
+{
+ "id": "aceaddity-matte-pla",
+ "schema": 1,
+ "brand": "Aceaddity",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Goose Yellow", "hex": "#f0c75e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "aceaddity/PLA/matte_pla/goose_yellow"}},
+  {"name": "Light Pink", "hex": "#ffb6c1", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "aceaddity/PLA/matte_pla/light_pink"}},
+  {"name": "Pink Blue", "hex": "#dda0dd", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "aceaddity/PLA/matte_pla/pink_blue"}},
+  {"name": "Water Green", "hex": "#7fffd4", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "aceaddity/PLA/matte_pla/water_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

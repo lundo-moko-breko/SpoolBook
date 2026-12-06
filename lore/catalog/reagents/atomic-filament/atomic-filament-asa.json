@@ -1,0 +1,30 @@
+{
+ "id": "atomic-filament-asa",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Army Green", "hex": "#8e8d71", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/army_green", "openprinttag": "atomic-filament-army-green-asa"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/black", "openprinttag": "atomic-filament-black-asa"}},
+  {"name": "Cool Gray", "hex": "#26272b", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/cool_gray", "openprinttag": "atomic-filament-cool-gray-asa"}},
+  {"name": "Gray", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/gray", "openprinttag": "atomic-filament-gray-asa"}},
+  {"name": "Neon Green UV Reactive Opaque", "hex": "#01e041", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/neon_green_uv_reactive_opaque", "openprinttag": "atomic-filament-neon-green-uv-reactive-opaque-asa"}},
+  {"name": "Perfect Orange", "hex": "#f78e0e", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/perfect_orange", "openprinttag": "atomic-filament-perfect-orange-asa"}},
+  {"name": "Perfect Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/perfect_yellow", "openprinttag": "atomic-filament-perfect-yellow-asa"}},
+  {"name": "Royal Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/royal_blue", "openprinttag": "atomic-filament-royal-blue-asa"}},
+  {"name": "White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "atomic_filament/ASA/asa/white", "openprinttag": "atomic-filament-white-asa"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-army-green-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-army-green-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-black-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-black-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-cool-gray-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-cool-gray-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

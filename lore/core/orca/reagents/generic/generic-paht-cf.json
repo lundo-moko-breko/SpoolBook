@@ -1,0 +1,58 @@
+{
+  "id": "generic-paht-cf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PAHT-CF",
+  "family": "PA",
+  "material": "PA-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 320,
+    "recommended": 300,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 80,
+    "engineering": 105
+  },
+  "chamber_temp": 50,
+  "max_volumetric_speed": 10,
+  "flow_ratio": 0.926,
+  "fan": {
+    "min": 10,
+    "max": 80,
+    "overhang": 80
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic PAHT-CF @Ender-3 V3 Plus-all",
+      "variants": 8,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFH7b12v",
+      "tuned_for": [
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro"
+      ]
+    }
+  ]
+}

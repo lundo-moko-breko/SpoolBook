@@ -1,0 +1,26 @@
+{
+ "id": "3dpower-abs",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dpower/ABS/abs/black", "openprinttag": "3dpower-abs-black"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "catalog": {"ofd": "3dpower/ABS/abs/blue", "openprinttag": "3dpower-abs-blue"}},
+  {"name": "Grey", "hex": "#6f727e", "hex_source": "community", "catalog": {"ofd": "3dpower/ABS/abs/grey", "openprinttag": "3dpower-abs-grey"}},
+  {"name": "Red", "hex": "#bf2b2b", "hex_source": "community", "catalog": {"ofd": "3dpower/ABS/abs/red", "openprinttag": "3dpower-abs-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "3dpower/ABS/abs/white", "openprinttag": "3dpower-abs-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-abs-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-abs-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,22 @@
+{
+ "id": "cookiecad-star-stuff-tpu-95a",
+ "schema": 1,
+ "brand": "Cookiecad",
+ "name": "Star Stuff TPU 95A",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 170, "max": 220, "recommended": 195},
+ "colors": [
+  {"name": "Black", "hex": "#1d1d1d", "hex_source": "community", "traits": ["glitter", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5061089890017", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-black-star-stuff-tpu-95a"}},
+  {"name": "Blue", "hex": "#178b9f", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "cookiecad-blue-star-stuff-tpu-95a"}},
+  {"name": "Mint", "hex": "#98fbcb", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "cookiecad-mint-star-stuff-tpu-95a"}},
+  {"name": "Purple", "hex": "#c63dba", "hex_source": "community", "traits": ["glitter", "translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5061089890116", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-purple-star-stuff-tpu-95a"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-star-stuff-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-star-stuff-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-blue-star-stuff-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-blue-star-stuff-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-mint-star-stuff-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-mint-star-stuff-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

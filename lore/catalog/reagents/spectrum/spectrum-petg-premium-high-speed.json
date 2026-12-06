@@ -1,0 +1,43 @@
+{
+ "id": "spectrum-petg-premium-high-speed",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PETG Premium High Speed",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.29,
+ "fan": {"min": 75, "max": 100},
+ "drying": {"temp": 60, "hours": 4},
+ "colors": [
+  {"name": "Arctic White", "hex": "#edece8", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400441", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/arctic_white", "openprinttag": "spectrum-petg-premium-high-speed-arctic-white"}},
+  {"name": "Bright Green", "hex": "#b5e545", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400526", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/bright_green", "openprinttag": "spectrum-petg-premium-high-speed-bright-green"}},
+  {"name": "Dark Grey", "hex": "#606969", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400458", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/dark_grey", "openprinttag": "spectrum-petg-premium-high-speed-dark-grey"}},
+  {"name": "Deep Black", "hex": "#2f3032", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400434", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/deep_black", "openprinttag": "spectrum-petg-premium-high-speed-deep-black"}},
+  {"name": "Heart Red", "hex": "#e72a2c", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400502", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/heart_red", "openprinttag": "spectrum-petg-premium-high-speed-heart-red"}},
+  {"name": "Light Green", "hex": "#bcb7b2", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400519", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/light_green", "openprinttag": "spectrum-petg-premium-high-speed-light-grey"}},
+  {"name": "Light Grey", "hex": "#d6d7d8", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/light_grey"}},
+  {"name": "Light Ivory", "hex": "#c1a98f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400472", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/light_ivory", "openprinttag": "spectrum-petg-premium-high-speed-light-ivory"}},
+  {"name": "Lion Orange", "hex": "#ff8005", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400489", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/lion_orange", "openprinttag": "spectrum-petg-premium-high-speed-lion-orange"}},
+  {"name": "Navy Blue", "hex": "#456eaa", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400557", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/navy_blue", "openprinttag": "spectrum-petg-premium-high-speed-navy-blue"}},
+  {"name": "Olive Green", "hex": "#454a32", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400540", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/olive_green", "openprinttag": "spectrum-petg-premium-high-speed-olive-green"}},
+  {"name": "Pastel Blue", "hex": "#2a7690", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400496", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/pastel_blue", "openprinttag": "spectrum-petg-premium-high-speed-pastel-blue"}},
+  {"name": "Silver Star", "hex": "#b5b0ac", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400465", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/silver_star", "openprinttag": "spectrum-petg-premium-high-speed-silver-star"}},
+  {"name": "Sulfur Yellow", "hex": "#ffe962", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400533", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/sulfur_yellow", "openprinttag": "spectrum-petg-premium-high-speed-sulfur-yellow"}},
+  {"name": "Tr. Blue", "hex": "#001967", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400571", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/tr_blue", "openprinttag": "spectrum-petg-premium-high-speed-transparent-blue"}},
+  {"name": "Tr. Red", "hex": "#75081e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138400588", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/tr_red", "openprinttag": "spectrum-petg-premium-high-speed-transparet-red"}},
+  {"name": "Transparent Blue", "hex": "#4921c1", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/transparent_blue"}},
+  {"name": "Transparet Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "spectrum/PETG/petg_premium_high_speed/transparet_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_premium_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_premium_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-petg-premium-high-speed-arctic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-petg-premium-high-speed-arctic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-petg-premium-high-speed-bright-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-petg-premium-high-speed-bright-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-petg-premium-high-speed-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-petg-premium-high-speed-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_tds_spectrum_petg_premium_high_speed.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_msds_spectrum_petg_premium_high_speed.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

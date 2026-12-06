@@ -1,0 +1,60 @@
+{
+  "id": "qidi-support-for-paht",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "Support For PAHT",
+  "family": "PA",
+  "material": "PAHT-S",
+  "traits": [
+    "support"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 280,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 80,
+    "engineering": 80,
+    "supertack": 80
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 0,
+    "max": 60,
+    "overhang": 30
+  },
+  "abrasive": true,
+  "soluble": false,
+  "support_role": {
+    "support": true
+  },
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI Support For PAHT",
+      "variants": 19,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFXn3Vd9",
+      "tuned_for": [
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-CF Pro",
+        "Qidi X-Max 4",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

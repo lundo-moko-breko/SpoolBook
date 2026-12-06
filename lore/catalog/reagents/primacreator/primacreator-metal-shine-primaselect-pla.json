@@ -1,0 +1,32 @@
+{
+ "id": "primacreator-metal-shine-primaselect-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Metal Shine PrimaSelect PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Champagne Gold", "hex": "#aca078", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_pla/champagne_gold", "openprinttag": "primacreator-primaselect-pla-metal-shine-champagne-gold"}},
+  {"name": "Liquorice Black", "hex": "#000000", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_pla/liquorice_black", "openprinttag": "primacreator-primaselect-pla-metal-shine-liquorice-black"}},
+  {"name": "Rose Gold", "hex": "#983b4e", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_pla/rose_gold", "openprinttag": "primacreator-primaselect-pla-metal-shine-rose-gold"}},
+  {"name": "Seafoam Green", "hex": "#668c80", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/metal_shine_primaselect_pla/seafoam_green", "openprinttag": "primacreator-primaselect-pla-metal-shine-seafoam-green"}},
+  {"name": "Coffee Gold", "hex": "#935c34", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-coffee-gold"}},
+  {"name": "Silver Surfer", "hex": "#999aa0", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-silver-surfer"}},
+  {"name": "Steel Blue", "hex": "#40719a", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-steel-blue"}},
+  {"name": "Storm Cloud Grey", "hex": "#436176", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-storm-cloud-grey"}},
+  {"name": "Sunset Orange", "hex": "#de6300", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-sunset-orange"}},
+  {"name": "Velvet Green", "hex": "#217165", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "primacreator-primaselect-pla-metal-shine-velvet-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/metal_shine_primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/metal_shine_primaselect_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-metal-shine-champagne-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-metal-shine-champagne-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-metal-shine-coffee-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-metal-shine-coffee-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-metal-shine-liquorice-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-metal-shine-liquorice-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PLA_Metal-Shine.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

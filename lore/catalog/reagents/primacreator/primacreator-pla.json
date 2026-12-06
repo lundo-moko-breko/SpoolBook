@@ -1,0 +1,19 @@
+{
+ "id": "primacreator-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "EasyPrint", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pla/easyprint"}},
+  {"name": "PrimaSelect", "hex": "#ebff57", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pla/primaselect"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

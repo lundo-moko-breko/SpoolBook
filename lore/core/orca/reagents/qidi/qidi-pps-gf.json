@@ -1,0 +1,60 @@
+{
+  "id": "qidi-pps-gf",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "PPS-GF",
+  "family": "PPS",
+  "material": "PPS-GF",
+  "traits": [
+    "gf"
+  ],
+  "diameter": 1.75,
+  "density": 1.3,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 350,
+    "recommended": 320,
+    "first_layer": 320
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "cool_plate": 80,
+    "engineering": 90,
+    "supertack": 80
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.97,
+  "fan": {
+    "min": 10,
+    "max": 90,
+    "overhang": 50
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI PPS-GF",
+      "variants": 22,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFp57RRC",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

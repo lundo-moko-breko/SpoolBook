@@ -1,0 +1,53 @@
+{
+  "id": "seemecnc-pla",
+  "schema": 1,
+  "brand": "SeeMeCNC",
+  "name": "PLA",
+  "family": "PLA",
+  "material": "PLA",
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 225,
+    "recommended": 190,
+    "first_layer": 190
+  },
+  "bed_temp": {
+    "textured_pei": 55,
+    "smooth_pei": 55,
+    "cool_plate": 60,
+    "engineering": 55,
+    "supertack": 35
+  },
+  "max_volumetric_speed": 12,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "SeeMeCNC",
+      "preset": "SeeMeCNC PLA",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFbSChKb",
+      "tuned_for": [
+        "SeeMeCNC Artemis 300",
+        "SeeMeCNC BOSSdelta 300",
+        "SeeMeCNC BOSSdelta 500 0505",
+        "SeeMeCNC BOSSdelta 500 0510",
+        "SeeMeCNC BOSSdelta 500 0521",
+        "SeeMeCNC RostockMAX v3.2",
+        "SeeMeCNC RostockMAX v4"
+      ]
+    }
+  ]
+}

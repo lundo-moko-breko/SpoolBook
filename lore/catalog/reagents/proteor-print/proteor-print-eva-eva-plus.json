@@ -1,0 +1,24 @@
+{
+ "id": "proteor-print-eva-eva-plus",
+ "schema": 1,
+ "brand": "Proteor Print",
+ "name": "EVA EVA+",
+ "family": "EVA",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 60, "range": [50, 75]},
+ "density": 0.923,
+ "colors": [
+  {"name": "Blue", "hex": "#00aaff", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva+/baby_blue"}},
+  {"name": "Black", "hex": "#0d0d0d", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva+/black"}},
+  {"name": "Pink", "hex": "#ff57e9", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva+/heart_breaker_pink"}},
+  {"name": "White", "hex": "#e8e2d3", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/EVA/eva+/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/EVA/eva+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/EVA/eva+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://6d597582-3ab0-4dac-82c3-457b79d9145a.usrfiles.com/ugd/6d5975_0bfdd251b3b748f4adbc5fc442faa06c.pdf"},
+  {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://6d597582-3ab0-4dac-82c3-457b79d9145a.usrfiles.com/ugd/6d5975_39a803bfe17548ba94a2ed4435bc5bce.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,29 @@
+{
+ "id": "kvp-pla",
+ "schema": 1,
+ "brand": "KVP",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Pearl Natural", "hex": "#f5f0e8", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "kvp-pearl-pla-natural"}},
+  {"name": "Black", "hex": "#27292b", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-black"}},
+  {"name": "Dark Gray", "hex": "#596068", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-dark-gray"}},
+  {"name": "Deep Translucent Red", "hex": "#870045", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kvp-pla-deep-translucent-red"}},
+  {"name": "Galactic Sapphire", "hex": "#33007b", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "kvp-pla-galactic-sapphire"}},
+  {"name": "Green", "hex": "#14732f", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-green"}},
+  {"name": "Natural", "hex": "#f2f0eb", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-natural"}},
+  {"name": "Neon Orange", "hex": "#f07806", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-neon-orange"}},
+  {"name": "Neon Pink", "hex": "#f04c9a", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-neon-pink"}},
+  {"name": "Red", "hex": "#d32e1a", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-red"}},
+  {"name": "White", "hex": "#fdfaef", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-white"}},
+  {"name": "Yellow", "hex": "#f2f470", "hex_source": "community", "catalog": {"openprinttag": "kvp-pla-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-pearl-pla-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-pearl-pla-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kvp/kvp-pla-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kvp/kvp-pla-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,21 @@
+{
+ "id": "econofil-petg-cf",
+ "schema": 1,
+ "brand": "EconoFil",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#545252", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "econofil/PETG/cf_petg/black", "openprinttag": "econofil-carbon-fiber-petg-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "econofil/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/econofil/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/econofil/econofil-carbon-fiber-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/econofil/econofil-carbon-fiber-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

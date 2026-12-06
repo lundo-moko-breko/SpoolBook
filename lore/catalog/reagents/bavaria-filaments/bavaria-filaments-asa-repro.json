@@ -1,0 +1,18 @@
+{
+ "id": "bavaria-filaments-asa-repro",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "ASA Repro",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Schwarz", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/ASA/asa_repro/schwarz"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/ASA/asa_repro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/ASA/asa_repro", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,39 @@
+{
+ "id": "alzament-pla-basic",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "PLA Basic",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Beige", "hex": "#ead3b6", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/beige", "openprinttag": "alzament-pla-basic-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/black", "openprinttag": "alzament-pla-basic-black"}},
+  {"name": "Blue", "hex": "#3e55c4", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/blue", "openprinttag": "alzament-pla-basic-blue"}},
+  {"name": "Fire Engine Red", "hex": "#901111", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/fire_engine_red", "openprinttag": "alzament-pla-basic-fire-engine-red"}},
+  {"name": "Gold", "hex": "#fdc745", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/gold", "openprinttag": "alzament-pla-basic-gold"}},
+  {"name": "Gray", "hex": "#9fa0a4", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/gray", "openprinttag": "alzament-pla-basic-gray"}},
+  {"name": "Green", "hex": "#0bdb80", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/green", "openprinttag": "alzament-pla-basic-green"}},
+  {"name": "Mint Green", "hex": "#6cd2b6", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/mint_green", "openprinttag": "alzament-pla-basic-mint-green"}},
+  {"name": "Purple", "hex": "#7651a8", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/purple", "openprinttag": "alzament-pla-basic-purple"}},
+  {"name": "Red", "hex": "#ed543c", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/red"}},
+  {"name": "Rose", "hex": "#fe7d93", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/rose", "openprinttag": "alzament-pla-basic-rose"}},
+  {"name": "Silver", "hex": "#8f9192", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/silver", "openprinttag": "alzament-pla-basic-silver"}},
+  {"name": "Sky Blue", "hex": "#5cc4e1", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/sky_blue", "openprinttag": "alzament-pla-basic-sky-blue"}},
+  {"name": "Transparent", "hex": "#dbdbdb", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "alzament/PLA/pla_basic/transparent", "openprinttag": "alzament-pla-basic-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/white", "openprinttag": "alzament-pla-basic-white"}},
+  {"name": "Yellow", "hex": "#fbdf22", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_basic/yellow", "openprinttag": "alzament-pla-basic-yellow"}},
+  {"name": "Brown", "hex": "#785f53", "hex_source": "community", "catalog": {"openprinttag": "alzament-pla-basic-brown"}},
+  {"name": "Lava Red", "hex": "#ff2c29", "hex_source": "community", "catalog": {"openprinttag": "alzament-pla-basic-lava-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-basic-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-basic-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/148629"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,20 @@
+{
+ "id": "spectrum-fr-v0-pc",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "Fr V0 PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 300, "recommended": 280},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "density": 1.22,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "spectrum/PC/fr_v0_pc/black"}},
+  {"name": "White", "hex": "#efefef", "hex_source": "community", "catalog": {"ofd": "spectrum/PC/fr_v0_pc/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PC/fr_v0_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PC/fr_v0_pc", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

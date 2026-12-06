@@ -1,0 +1,33 @@
+{
+ "id": "novtau-pla-sparkle",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Sparkle",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Black Green Sparkle", "hex": "#2b382f", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/black_green_sparkle"}},
+  {"name": "Blue Gold Sparkle", "hex": "#2b679a", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/blue_gold_sparkle"}},
+  {"name": "Classic Gold Sparkle", "hex": "#cb8b23", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/classic_gold_sparkle"}},
+  {"name": "Crimson Red Sparkle", "hex": "#9d2317", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/crimson_red_sparkle"}},
+  {"name": "Onyx Black Sparkle", "hex": "#252525", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/onyx_black_sparkle"}},
+  {"name": "Slate Gray Sparkle", "hex": "#76807e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/slate_gray_sparkle"}},
+  {"name": "White Gold Sparkle", "hex": "#dbbe9e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_sparkle/white_gold_sparkle"}},
+  {"name": "Slate Gray", "hex": "#76807e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparkleslategray_1000_175_p"}},
+  {"name": "Crimson Red", "hex": "#9d2317", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparklecrimsonred_1000_175_p"}},
+  {"name": "Onyx Black", "hex": "#252525", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparkleonyxblack_1000_175_p"}},
+  {"name": "Classic Gold", "hex": "#cb8b23", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparkleclassicgold_1000_175_p"}},
+  {"name": "White Gold", "hex": "#dbbe9e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparklewhitegold_1000_175_p"}},
+  {"name": "Blue Gold", "hex": "#2b679a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparklebluegold_1000_175_p"}},
+  {"name": "Black Green", "hex": "#2b382f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 145, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "novtau_pla_sparkleblackgreen_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_sparkle", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_sparkle", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Sparkle {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

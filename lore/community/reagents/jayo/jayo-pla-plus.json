@@ -1,0 +1,43 @@
+{
+  "id": "jayo-pla-plus",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PLA+",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "plus"
+  ],
+  "nozzle_temp": {
+    "min": 205,
+    "max": 215,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 60,
+    "range": [
+      55,
+      65
+    ]
+  },
+  "sources": [
+    {
+      "kind": "community_db",
+      "name": "SimplyPrint filament database (JAYO)",
+      "url": "https://simplyprint.io/filaments/jayo",
+      "retrieved": "2026-12-01"
+    },
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/all-products/products/jayo-pla-1-1kg-3d-printer-filament-cardboard-spool-pla-plus",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

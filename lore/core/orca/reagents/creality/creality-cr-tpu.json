@@ -1,0 +1,61 @@
+{
+  "id": "creality-cr-tpu",
+  "schema": 1,
+  "brand": "Creality",
+  "name": "CR-TPU",
+  "family": "TPU",
+  "material": "TPU",
+  "diameter": 1.75,
+  "density": 1.1,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 240,
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 35,
+    "engineering": 50
+  },
+  "max_volumetric_speed": 3,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "CR-TPU @CR-10 Smart Pro-all",
+      "variants": 15,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFG2RkhN",
+      "tuned_for": [
+        "Creality CR-10",
+        "Creality CR-10 Smart Pro",
+        "Creality Ender-3 V2",
+        "Creality Ender-3 V3",
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2",
+        "Creality K2 Plus",
+        "Creality K2 Pro",
+        "Creality SPARKX i7",
+        "Creality Sermoon D3",
+        "Creality Sermoon V1 Pro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "id": "amolen-s-series-silk-pla",
+ "schema": 1,
+ "brand": "Amolen",
+ "name": "S-Series Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 50, "range": [30, 65]},
+ "density": 1.29,
+ "drying": {"temp": 55, "hours": 8.0},
+ "colors": [
+  {"name": "Amber Sea", "hex": "#1adafb", "hex_source": "community", "hexes": ["#1adafb", "#f6fb38", "#d60212"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/amber_sea", "openprinttag": "amolen-pla-silk-s-series-amber-sea"}},
+  {"name": "Berry Pop", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#ff00a2", "#fffc6a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/berry_pop", "openprinttag": "amolen-pla-silk-s-series-berry-pop"}},
+  {"name": "Black Blue Purple", "hex": "#346ce3", "hex_source": "community", "hexes": ["#346ce3", "#9b76e7", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/black_blue_purple", "openprinttag": "amolen-pla-silk-s-series-black-blue-purple"}},
+  {"name": "Black Pink White", "hex": "#f7a7a1", "hex_source": "community", "hexes": ["#f7a7a1", "#000000", "#f5f5f5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/black_pink_white", "openprinttag": "amolen-pla-silk-s-series-black-pink-white"}},
+  {"name": "Black Red", "hex": "#ff0505", "hex_source": "community", "hexes": ["#ff0505", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/black_red", "openprinttag": "amolen-pla-silk-s-series-black-red"}},
+  {"name": "Black Red Yellow", "hex": "#2a3940", "hex_source": "community", "hexes": ["#2a3940", "#b7293e", "#fffc6a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/black_red_yellow", "openprinttag": "amolen-pla-silk-s-series-black-red-yellow"}},
+  {"name": "Black Turquoise Fuchsia", "hex": "#c00698", "hex_source": "community", "hexes": ["#c00698", "#70f0f1", "#000000"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/black_turquoise_fuchsia", "openprinttag": "amolen-pla-silk-s-series-black-turquoise-fuchsia"}},
+  {"name": "Blue Green", "hex": "#485cc7", "hex_source": "community", "hexes": ["#485cc7", "#04a584", "#f5f5f5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/blue_green", "openprinttag": "amolen-pla-silk-s-series-blue-green"}},
+  {"name": "Blue Pink Green", "hex": "#473fc9", "hex_source": "community", "hexes": ["#473fc9", "#f6e2f1", "#5aeb90"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/blue_pink_green", "openprinttag": "amolen-pla-silk-s-series-blue-pink-green"}},
+  {"name": "Blue Pink White", "hex": "#39b9db", "hex_source": "community", "hexes": ["#39b9db", "#edd6e9", "#ecefed"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/blue_pink_white", "openprinttag": "amolen-pla-silk-s-series-blue-pink-white"}},
+  {"name": "Blue Red Yellow Green", "hex": "#0353ba", "hex_source": "community", "hexes": ["#0353ba", "#b7293e", "#fffc6a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/blue_red_yellow_green", "openprinttag": "amolen-pla-silk-s-series-blue-red-yellow-green"}},
+  {"name": "Gold Purple Red", "hex": "#f3c102", "hex_source": "community", "hexes": ["#f3c102", "#e31a1f", "#7f068c"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/gold_purple_red", "openprinttag": "amolen-pla-silk-s-series-gold-purple-red"}},
+  {"name": "Green Fuchsia", "hex": "#69ee00", "hex_source": "community", "hexes": ["#69ee00", "#ff0066"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/green_fuchsia", "openprinttag": "amolen-pla-silk-s-series-green-fuchsia"}},
+  {"name": "Nebula Ribbon", "hex": "#c00698", "hex_source": "community", "hexes": ["#c00698", "#485cc7", "#f5f5f5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/nebula_ribbon", "openprinttag": "amolen-pla-silk-s-series-nebula-ribbon"}},
+  {"name": "Red White", "hex": "#ff0039", "hex_source": "community", "hexes": ["#ff0039", "#f5f5f5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/red_white", "openprinttag": "amolen-pla-silk-s-series-red-white"}},
+  {"name": "Twilight", "hex": "#e20010", "hex_source": "community", "hexes": ["#e20010", "#473fc9", "#ceff5c"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/s_series_silk_pla/twilight", "openprinttag": "amolen-pla-silk-s-series-twilight"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/s_series_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/s_series_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-s-series-amber-sea.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-s-series-amber-sea.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-s-series-berry-pop.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-s-series-berry-pop.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-s-series-black-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-s-series-black-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

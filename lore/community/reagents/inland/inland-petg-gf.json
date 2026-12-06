@@ -1,0 +1,67 @@
+{
+  "id": "inland-petg-gf",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Glass Fiber PETG",
+  "family": "PETG",
+  "diameter": 1.75,
+  "traits": [
+    "gf",
+    "heat_resistant"
+  ],
+  "abrasive": true,
+  "notes": "Abrasive: use a hardened nozzle. Micro Center lists its part number as PLA-GF175N1 and calls it polylactic acid in places; the title, specs and 250–290 °C temps say PETG-GF.",
+  "colors": [
+    {
+      "name": "Natural",
+      "hex": "#ece6d2",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996774036",
+          "spool_diameter_mm": 206.5,
+          "spool_width_mm": 65.77,
+          "spool_hub_mm": 50.8
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "774745",
+          "item": "687110",
+          "part": "PLA-GF175N1",
+          "price": {
+            "now": 22.99,
+            "regular": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Glass Fiber PETG Natural, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/687110",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 250,
+    "max": 290
+  },
+  "bed_temp": {
+    "default": 60
+  }
+}

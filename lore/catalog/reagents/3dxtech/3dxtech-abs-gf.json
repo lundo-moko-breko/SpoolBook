@@ -1,0 +1,22 @@
+{
+ "id": "3dxtech-abs-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "ABS GF",
+ "family": "ABS",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 245, "recommended": 240},
+ "bed_temp": {"default": 100, "range": [95, 110]},
+ "density": 1.15,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "FibreX +GF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/ABS/gf_abs/fibrex_gf_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/gf_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/gf_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/FIBREX_GF_ABS__TDS_v1.pdf?v=1723942769"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

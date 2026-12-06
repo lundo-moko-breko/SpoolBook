@@ -1,0 +1,20 @@
+{
+ "id": "eryone-petg-cf",
+ "schema": 1,
+ "brand": "Eryone",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "colors": [
+  {"name": "black", "hex": "#1a1e21", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/black"}},
+  {"name": "blue", "hex": "#042c4e", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/blue"}},
+  {"name": "dark gray", "hex": "#52555b", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/dark_gray"}},
+  {"name": "Grass green", "hex": "#85934f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/grass_green"}},
+  {"name": "olive green", "hex": "#0f231a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/olive_green"}},
+  {"name": "Orange", "hex": "#e67018", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/orange"}},
+  {"name": "Purple red", "hex": "#764953", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/purple_red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PETG-CF-TDS.pdf?v=1747274371"}
+ ]
+}

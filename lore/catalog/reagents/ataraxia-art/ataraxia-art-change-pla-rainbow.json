@@ -1,0 +1,21 @@
+{
+ "id": "ataraxia-art-change-pla-rainbow",
+ "schema": 1,
+ "brand": "ATARAXIA ART",
+ "name": "Change PLA Rainbow",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Multicolor Fast Color", "hex": "#00a594", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#00a594", "#fbf942", "#f00c00", "#41a840", "#0099e6"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-multicolor-fast-color-change-pla-rainbow"}},
+  {"name": "PLA Glitter Fast Color", "hex": "#41a840", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#41a840", "#c6f666", "#e72f1d", "#f300ea", "#0353ba"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-pla-glitter-fast-color-change-rainbow"}},
+  {"name": "Silk Rainbow Shiny Fast Multicolor", "hex": "#41a840", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#41a840", "#e72f1d", "#f300ea", "#0099e6"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-silk-rainbow-shiny-fast-multicolor-change-pla-rainbow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-multicolor-fast-color-change-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-multicolor-fast-color-change-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-glitter-fast-color-change-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-glitter-fast-color-change-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-silk-rainbow-shiny-fast-multicolor-change-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-silk-rainbow-shiny-fast-multicolor-change-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

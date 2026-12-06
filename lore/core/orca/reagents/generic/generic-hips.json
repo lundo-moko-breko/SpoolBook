@@ -1,0 +1,72 @@
+{
+  "id": "generic-hips",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "HIPS",
+  "family": "HIPS",
+  "material": "HIPS",
+  "diameter": 1.75,
+  "density": 1.06,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 270,
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 0,
+    "max": 60,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Generic HIPS @System",
+      "variants": 34,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFsFon5l",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D",
+        "Chuanying X1",
+        "Creality Ender-3 V3 Plus",
+        "Creality K1 Max_CFS-C",
+        "Creality K1C",
+        "Creality K1C_CFS-C",
+        "Creality K1_CFS-C",
+        "Creality K2 Plus",
+        "Flashforge Guider 2s",
+        "Flashforge Guider 3 Ultra",
+        "Tiertime UP300 HS",
+        "Tiertime UP310 Pro",
+        "Tiertime UP400 Pro",
+        "Tiertime UP600 HS"
+      ]
+    }
+  ]
+}

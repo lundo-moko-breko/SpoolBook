@@ -1,0 +1,54 @@
+{
+  "id": "generic-pla-hf",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PLA HF",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "high_speed"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 60,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 18,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Creality",
+      "preset": "Generic PLA HF @Creality",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFZr862X",
+      "tuned_for": [
+        "Creality CR-10 SE",
+        "Creality K1",
+        "Creality K1 Max",
+        "Prusa MINI IS",
+        "Prusa MK3.5"
+      ]
+    }
+  ]
+}

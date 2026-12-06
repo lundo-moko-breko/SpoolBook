@@ -1,0 +1,57 @@
+{
+  "id": "bambu-lab-pps-cf",
+  "schema": 1,
+  "brand": "Bambu Lab",
+  "name": "PPS-CF",
+  "family": "PPS",
+  "material": "PPS-CF",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 310,
+    "max": 340,
+    "recommended": 320,
+    "first_layer": 320
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "engineering": 110
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 0,
+    "max": 30,
+    "overhang": 30
+  },
+  "drying": {
+    "temp": 65,
+    "hours": 12
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "BBL",
+      "preset": "Bambu PPS-CF @BBL H2C",
+      "variants": 6,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF4RvVuU",
+      "tuned_for": [
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

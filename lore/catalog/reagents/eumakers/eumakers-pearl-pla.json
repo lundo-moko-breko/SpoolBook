@@ -1,0 +1,24 @@
+{
+ "id": "eumakers-pearl-pla",
+ "schema": 1,
+ "brand": "EUMAKERS",
+ "name": "Pearl PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.3,
+ "colors": [
+  {"name": "Blue", "hex": "#3375a7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eumakers/PLA/pearl_pla/blue", "openprinttag": "eumakers-pla-pearl-blue"}},
+  {"name": "Green", "hex": "#88ae9f", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/pearl_pla/green", "openprinttag": "eumakers-pla-pearl-green"}},
+  {"name": "Pink", "hex": "#fcafc0", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/pearl_pla/pink", "openprinttag": "eumakers-pla-pearl-pink"}},
+  {"name": "White", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "eumakers/PLA/pearl_pla/white", "openprinttag": "eumakers-pla-pearl-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/pearl_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/pearl_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-pearl-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-pearl-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-pearl-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-pearl-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-pearl-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-pearl-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

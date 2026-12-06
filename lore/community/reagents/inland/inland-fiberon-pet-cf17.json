@@ -1,0 +1,78 @@
+{
+  "id": "inland-fiberon-pet-cf17",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Fiberon PET-CF17",
+  "family": "PET",
+  "diameter": 1.75,
+  "traits": [
+    "cf",
+    "heat_resistant"
+  ],
+  "abrasive": true,
+  "notes": "PET with 17% carbon fiber. Dry before printing; abrasive.",
+  "colors": [
+    {
+      "name": "Black",
+      "hex": "#1b1b1b",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 500,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996790906",
+          "spool_diameter_mm": 200,
+          "spool_width_mm": 55,
+          "spool_hub_mm": 50
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "964676",
+          "item": "705070",
+          "part": "MCPMPETCF17BLK",
+          "price": {
+            "now": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Fiberon PET-CF17 Black, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/705070",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280
+  },
+  "bed_temp": {
+    "range": [
+      70,
+      90
+    ]
+  },
+  "print_speed": {
+    "min": 50,
+    "max": 300
+  },
+  "hardness": "Shore 82D",
+  "tensile_mpa": 75,
+  "elongation_pct": 2.4,
+  "fiber_pct": 17
+}

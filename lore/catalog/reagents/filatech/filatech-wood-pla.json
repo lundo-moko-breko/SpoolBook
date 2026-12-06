@@ -1,0 +1,23 @@
+{
+ "id": "filatech-wood-pla",
+ "schema": 1,
+ "brand": "Filatech",
+ "name": "Wood-PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.05,
+ "colors": [
+  {"name": "Dark Ash", "hex": "#684a43", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654152241", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-wood-pla-dark-ash"}},
+  {"name": "Mahogany", "hex": "#8a5a46", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654152234", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-wood-pla-mahogany"}},
+  {"name": "Natural Wood", "hex": "#c6aa76", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3663654152227", "source": "openprinttag"}], "catalog": {"openprinttag": "filatech-wood-pla-natural-wood"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-wood-pla-dark-ash.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-wood-pla-dark-ash.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-wood-pla-mahogany.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-wood-pla-mahogany.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filatech/filatech-wood-pla-natural-wood.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filatech/filatech-wood-pla-natural-wood.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

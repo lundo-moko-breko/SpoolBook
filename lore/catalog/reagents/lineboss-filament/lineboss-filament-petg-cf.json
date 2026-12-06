@@ -1,0 +1,19 @@
+{
+ "id": "lineboss-filament-petg-cf",
+ "schema": 1,
+ "brand": "LineBoss Filament",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.26,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#303030", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "lineboss_filament/PETG/petg_cf/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

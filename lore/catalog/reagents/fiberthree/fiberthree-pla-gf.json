@@ -1,0 +1,21 @@
+{
+ "id": "fiberthree-pla-gf",
+ "schema": 1,
+ "brand": "FiberThree",
+ "name": "PLA GF",
+ "family": "PLA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "F3", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "fiberthree-f3-pla-gf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PLA/gf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PLA/gf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pla-gf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pla-gf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

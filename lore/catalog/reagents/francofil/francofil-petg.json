@@ -1,0 +1,33 @@
+{
+ "id": "francofil-petg",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/black", "openprinttag": "francofil-petg-black"}},
+  {"name": "Blue", "hex": "#183681", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/blue", "openprinttag": "francofil-petg-blue"}},
+  {"name": "Detectable M-XR", "hex": "#436176", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/detectable_m_xr", "openprinttag": "francofil-petg-detectable-m-xr"}, "traits": ["abrasive", "metal"]},
+  {"name": "ESD Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/esd_red", "openprinttag": "francofil-petg-esd-red"}, "traits": ["abrasive", "gf"]},
+  {"name": "Gray", "hex": "#6f727e", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/gray", "openprinttag": "francofil-petg-gray"}},
+  {"name": "Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/red", "openprinttag": "francofil-petg-red"}},
+  {"name": "Rose FME PMUC", "hex": "#e80078", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/rose_fme_pmuc"}},
+  {"name": "Virgin", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "francofil/PETG/petg/virgin", "openprinttag": "francofil-petg-virgin"}},
+  {"name": "Virgin ESD", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/virgin_esd", "openprinttag": "francofil-petg-virgin-esd"}, "traits": ["abrasive", "gf"]},
+  {"name": "White", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/white", "openprinttag": "francofil-petg-white"}},
+  {"name": "White PTFE", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "francofil/PETG/petg/white_ptfe", "openprinttag": "francofil-petg-white-ptfe"}},
+  {"name": "Carbon", "hex": "#232323", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "francofil-petg-carbon"}},
+  {"name": "Rose FME (Foreign Material Exclusion) PMUC-certified", "hex": "#e80078", "hex_source": "community", "catalog": {"openprinttag": "francofil-petg-rose-fme-pmuc-certified"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-petg-carbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-petg-carbon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

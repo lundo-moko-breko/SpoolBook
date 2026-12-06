@@ -1,0 +1,20 @@
+{
+ "id": "polar-filament-asa",
+ "schema": 1,
+ "brand": "Polar Filament",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 235, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Gray", "hex": "#acb1ba", "hex_source": "community", "catalog": {"ofd": "polar_filament/ASA/asa/gray", "openprinttag": "polar-filament-gray-asa"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-gray-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-gray-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

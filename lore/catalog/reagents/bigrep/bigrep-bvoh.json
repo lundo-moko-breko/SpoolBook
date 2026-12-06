@@ -1,0 +1,16 @@
+{
+ "id": "bigrep-bvoh",
+ "schema": 1,
+ "brand": "BigRep",
+ "name": "BVOH",
+ "family": "BVOH",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Nature", "hex": "#e9dcbb", "hex_source": "community", "catalog": {"openprinttag": "bigrep-bvoh-nature"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses BVOH family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-bvoh-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-bvoh-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

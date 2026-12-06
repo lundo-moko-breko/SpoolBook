@@ -1,0 +1,16 @@
+{
+ "id": "polymaker-polylite-cospla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyLite CosPLA",
+ "family": "PLA",
+ "colors": [
+  {"name": "Version A", "hex": "#b1b1b1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 5000, "spool_weight_g": 819.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936708728", "source": "openprinttag"}, {"weight_g": 5000, "diameter": 1.75, "gtin": "6938936708742", "source": "openprinttag"}], "catalog": {"spoolmandb": "polymaker_pla_polylitecosplaversiona_1000_175_c", "openprinttag": "polymaker-polylite-cospla-version-a"}},
+  {"name": "Version B", "hex": "#b1b1b1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140.0, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 5000, "spool_weight_g": 819.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936707912", "source": "openprinttag"}, {"weight_g": 5000, "diameter": 1.75, "gtin": "6938936707929", "source": "openprinttag"}], "catalog": {"spoolmandb": "polymaker_pla_polylitecosplaversionb_1000_175_c", "openprinttag": "polymaker-polylite-cospla-version-b"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyLite CosPLA {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-cospla-version-a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-cospla-version-a.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-cospla-version-b.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-cospla-version-b.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

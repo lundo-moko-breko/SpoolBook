@@ -1,0 +1,31 @@
+{
+ "id": "numakers-pla-matte",
+ "schema": 1,
+ "brand": "Numakers",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blushing Ember", "hex": "#eaba96", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-blushing-ember"}},
+  {"name": "Deep Cosmos", "hex": "#253f56", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-deep-cosmos"}},
+  {"name": "Desert Sandstone", "hex": "#e7b78a", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-desert-sandstone"}},
+  {"name": "Dragon's Hide", "hex": "#bec9a5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-dragons-hide"}},
+  {"name": "Frosted Fern", "hex": "#d0dcaa", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-frosted-fern"}},
+  {"name": "Frosted Pearl", "hex": "#e3dfd9", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-frosted-pearl"}},
+  {"name": "Frozen Tides", "hex": "#93cfcb", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-frozen-tides"}},
+  {"name": "Golden Dawn", "hex": "#ffe15b", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-golden-dawn"}},
+  {"name": "Infernal Ruby", "hex": "#ef3340", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-infernal-ruby"}},
+  {"name": "Midnight Shade", "hex": "#30312f", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-midnight-shade"}},
+  {"name": "Moon Shadow", "hex": "#a1b5b9", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-moon-shadow"}},
+  {"name": "Mystic Lilac", "hex": "#c1bbe5", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-mystic-lilac"}},
+  {"name": "Sakura Blaze", "hex": "#ffc0cb", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "numakers-pla-matte-sakura-blaze"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-matte-blushing-ember.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-matte-blushing-ember.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-matte-deep-cosmos.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-matte-deep-cosmos.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-matte-desert-sandstone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-matte-desert-sandstone.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

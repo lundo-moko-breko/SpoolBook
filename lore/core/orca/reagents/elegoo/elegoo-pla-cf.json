@@ -1,0 +1,65 @@
+{
+  "id": "elegoo-pla-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "PLA-CF",
+  "family": "PLA",
+  "material": "PLA",
+  "traits": [
+    "cf"
+  ],
+  "diameter": 1.75,
+  "density": 1.21,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 240,
+    "recommended": 220,
+    "first_layer": 220
+  },
+  "bed_temp": {
+    "textured_pei": 65,
+    "smooth_pei": 60,
+    "cool_plate": 45,
+    "supertack": 45
+  },
+  "max_volumetric_speed": 16,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 60,
+    "max": 80,
+    "overhang": 100
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "Elegoo PLA-CF @System",
+      "variants": 7,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFln72PT",
+      "tuned_for": [
+        "Elegoo Centauri 2",
+        "Elegoo Centauri Carbon",
+        "Elegoo Centauri Carbon 2",
+        "Elegoo Neptune",
+        "Elegoo Neptune 2",
+        "Elegoo Neptune 2D",
+        "Elegoo Neptune 2S",
+        "Elegoo Neptune 3",
+        "Elegoo Neptune 3 Max",
+        "Elegoo Neptune 3 Plus",
+        "Elegoo Neptune 3 Pro",
+        "Elegoo Neptune 4",
+        "Elegoo Neptune 4 Max",
+        "Elegoo Neptune 4 Plus",
+        "Elegoo Neptune 4 Pro",
+        "Elegoo Neptune X"
+      ]
+    }
+  ]
+}

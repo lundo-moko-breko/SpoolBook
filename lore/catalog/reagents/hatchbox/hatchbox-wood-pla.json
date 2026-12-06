@@ -1,0 +1,34 @@
+{
+ "id": "hatchbox-wood-pla",
+ "schema": 1,
+ "brand": "HATCHBOX",
+ "name": "Wood PLA",
+ "family": "PLA",
+ "traits": ["wood"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 180, "max": 220, "recommended": 200},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#321702", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/black"}},
+  {"name": "Brown", "hex": "#5d3b32", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/brown"}},
+  {"name": "Cedar Brown", "hex": "#705939", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/cedar_brown"}},
+  {"name": "Filament", "hex": "#c69581", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/filament", "openprinttag": "hatchbox-wood-pla-filament"}},
+  {"name": "Gray", "hex": "#ae9d7e", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/gray"}},
+  {"name": "Ivory", "hex": "#f2d483", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/ivory"}},
+  {"name": "White", "hex": "#d8d59f", "hex_source": "community", "catalog": {"ofd": "hatchbox/PLA/wood_pla/white"}},
+  {"name": "Black PLA", "hex": "#321702", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-black-pla"}},
+  {"name": "Brown PLA", "hex": "#5d3b32", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-brown-pla"}},
+  {"name": "Cedar Brown PLA", "hex": "#705939", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-cedar-brown-pla"}},
+  {"name": "Gray PLA", "hex": "#ae9d7e", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-gray-pla"}},
+  {"name": "Ivory PLA", "hex": "#f2d483", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-ivory-pla"}},
+  {"name": "White PLA", "hex": "#d8d59f", "hex_source": "community", "catalog": {"openprinttag": "hatchbox-wood-white-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-wood-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-wood-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-wood-brown-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-wood-brown-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-wood-cedar-brown-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-wood-cedar-brown-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

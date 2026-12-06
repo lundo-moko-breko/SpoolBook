@@ -1,0 +1,219 @@
+{
+  "id": "inland-twinkling-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Twinkling PLA",
+  "family": "PLA",
+  "traits": [
+    "glitter"
+  ],
+  "diameter": 1.75,
+  "notes": "Sparkly PLA. Use a 0.4 mm or larger nozzle. Some of these colors also appear under Inland PLA in the open databases. Its spec table says a 60–80 °C bed; the same page's overview says 190–230 °C and a 30–60 °C bed (no heated bed needed). Kept the spec table; calibration will settle it.",
+  "colors": [
+    {
+      "name": "Purple",
+      "hex": "#5a2a5e",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter",
+          "gtin": "618996741489"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218313",
+          "item": "632404",
+          "part": "ETWINKLING175Z1",
+          "price": {
+            "now": 17.99,
+            "regular": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rainbow",
+      "hex": "#8a2a2a",
+      "hexes": [
+        "#8a2a2a",
+        "#c8a02a",
+        "#2a6a8a"
+      ],
+      "pattern": "gradient",
+      "hex_source": "estimated",
+      "traits": [
+        "multicolor"
+      ],
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "387340",
+          "item": "647838",
+          "price": {
+            "now": 29.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pink",
+      "hex": "#e86a6a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218297",
+          "item": "632402",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Black",
+      "hex": "#1e1e20",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218289",
+          "item": "632401",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "hex": "#1e2a7a",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218271",
+          "item": "632400",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "spool_weight_g": 150,
+          "source": "spoolmandb"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218305",
+          "item": "632403",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#a08a66",
+      "hex_source": "community"
+    },
+    {
+      "name": "Silver",
+      "hex": "#c8ccd0",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "218321",
+          "item": "632405",
+          "price": {
+            "now": 17.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Twinkling PLA Purple, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/632404",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 190,
+    "max": 220
+  },
+  "bed_temp": {
+    "range": [
+      60,
+      80
+    ]
+  },
+  "diameter_tolerance": 0.05
+}

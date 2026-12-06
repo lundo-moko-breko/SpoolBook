@@ -1,0 +1,23 @@
+{
+ "id": "greengate3d-high-temperature-virgin-pet-g",
+ "schema": 1,
+ "brand": "GreenGate3D",
+ "name": "High Temperature Virgin PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black:", "hex": "#1d1d1d", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-black-high-temperature-virgin-pet-g"}},
+  {"name": "Carbon Fiber Black:", "hex": "#3b353a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "greengate3d-carbon-fiber-black-high-temperature-virgin-pet-g"}},
+  {"name": "Clear:", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "greengate3d-clear-high-temperature-virgin-pet-g"}},
+  {"name": "Emerald:", "hex": "#02a76b", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "greengate3d-emerald-high-temperature-virgin-pet-g"}},
+  {"name": "Purple Reign:", "hex": "#cd00d7", "hex_source": "community", "catalog": {"openprinttag": "greengate3d-purple-reign-high-temperature-virgin-pet-g"}},
+  {"name": "Translucent Purple:", "hex": "#be2ed6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "greengate3d-translucent-purple-high-temperature-virgin-pet-g"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-black-high-temperature-virgin-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-black-high-temperature-virgin-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-carbon-fiber-black-high-temperature-virgin-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-carbon-fiber-black-high-temperature-virgin-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/greengate3d/greengate3d-clear-high-temperature-virgin-pet-g.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/greengate3d/greengate3d-clear-high-temperature-virgin-pet-g.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

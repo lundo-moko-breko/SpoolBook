@@ -1,0 +1,21 @@
+{
+ "id": "noctuo-hips",
+ "schema": 1,
+ "brand": "Noctuo",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "density": 1.04,
+ "colors": [
+  {"name": "Classic Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-hips-classic-black"}},
+  {"name": "V0 Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-hips-v0-black"}},
+  {"name": "V0 Natural", "hex": "#f0f1ea", "hex_source": "community", "catalog": {"openprinttag": "noctuo-hips-v0-natural"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses HIPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-hips-classic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-hips-classic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-hips-v0-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-hips-v0-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-hips-v0-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-hips-v0-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

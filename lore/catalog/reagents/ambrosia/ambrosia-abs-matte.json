@@ -1,0 +1,26 @@
+{
+ "id": "ambrosia-abs-matte",
+ "schema": 1,
+ "brand": "Ambrosia",
+ "name": "ABS Matte",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [75, 115]},
+ "density": 1.03,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#25282a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/black", "spoolmandb": "ambrosia_abs_matteblack_1000_175_c"}},
+  {"name": "British Racing Green", "hex": "#2d6467", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/british_racing_green", "spoolmandb": "ambrosia_abs_mattebritishracinggreen_1000_175_c"}},
+  {"name": "Galactic Black", "hex": "#454546", "hex_source": "community", "traits": ["glitter", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/galactic_black", "spoolmandb": "ambrosia_abs_mattegalacticblack_1000_175_c"}},
+  {"name": "Grey Abyss", "hex": "#4b4747", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/grey_abyss", "spoolmandb": "ambrosia_abs_mattegreyabyss_1000_175_c"}},
+  {"name": "Hot Pink", "hex": "#fa008a", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/hot_pink", "spoolmandb": "ambrosia_abs_mattehotpink_1000_175_c"}},
+  {"name": "Voron Red", "hex": "#a12336", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/voron_red", "spoolmandb": "ambrosia_abs_mattevoronred_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ABS/matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ABS/matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

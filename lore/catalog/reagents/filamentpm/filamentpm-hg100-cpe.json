@@ -1,0 +1,40 @@
+{
+ "id": "filamentpm-hg100-cpe",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Hg100 Cpe",
+ "family": "CPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.25,
+ "colors": [
+  {"name": "\"Army Green\"", "hex": "#144f3b", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/army_green"}},
+  {"name": "\"Black Soul\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/black_soul"}},
+  {"name": "\"Caramel Brown Metallic\"", "hex": "#be6730", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/caramel_brown_metallic"}},
+  {"name": "\"Deep Sea Transparent\"", "hex": "#0099e6", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/deep_sea_transparent"}},
+  {"name": "\"Flash Yellow Metallic\"", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/flash_yellow_metallic"}},
+  {"name": "\"Flirty Plum\"", "hex": "#c75072", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/flirty_plum"}},
+  {"name": "\"Ghost White\"", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/ghost_white"}},
+  {"name": "\"Grey Mouse Transparent\"", "hex": "#949597", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/grey_mouse_transparent"}},
+  {"name": "\"Iced Green Transparent\"", "hex": "#39b9db", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/iced_green_transparent"}},
+  {"name": "\"Jungle Green Metallic\"", "hex": "#15817b", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/jungle_green_metallic"}},
+  {"name": "\"Lagoon Transparent\"", "hex": "#00b4bc", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/lagoon_transparent"}},
+  {"name": "\"Lemonade Translucent\"", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/lemonade_translucent"}},
+  {"name": "\"Mistake Blue Metallic\"", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/mistake_blue_metallic"}},
+  {"name": "\"Morning Sun Transparent\"", "hex": "#e3b145", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/morning_sun_transparent"}},
+  {"name": "\"Natural\"", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/natural"}},
+  {"name": "\"Neon Orange Transparent\"", "hex": "#f67405", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/neon_orange_transparent"}},
+  {"name": "\"Neon Pink Transparent\"", "hex": "#f54053", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/neon_pink_transparent"}},
+  {"name": "\"Neon Yellow Transparent\"", "hex": "#fffb00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/neon_yellow_transparent"}},
+  {"name": "\"Pink Blush Transparent\"", "hex": "#fd64b3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/pink_blush_transparent"}},
+  {"name": "\"Pistachio Green\"", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/pistachio_green"}},
+  {"name": "\"Red Hood Transparent\"", "hex": "#d21b3c", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/red_hood_transparent"}},
+  {"name": "\"UFO Blue Metallic\"", "hex": "#4f7bbb", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/ufo_blue_metallic"}},
+  {"name": "\"Vertigo Grey\"", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "filamentpm/CPE/hg100_cpe/vertigo_grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/CPE/hg100_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/CPE/hg100_cpe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,42 @@
+{
+ "id": "smartprint-pla-silk-tri",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "PLA Silk Tri",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "colors": [
+  {"name": "Army", "hex": "#9aa60e", "hex_source": "community", "hexes": ["#9aa60e", "#e4ef65", "#fffc41"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/army"}},
+  {"name": "Black Gold Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d4af37", "#800080"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/black_gold_purple"}},
+  {"name": "Blue Green Purple", "hex": "#0433ff", "hex_source": "community", "hexes": ["#0433ff", "#00f900", "#942192"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/blue_green_purple"}},
+  {"name": "Blue Purple Black", "hex": "#371a94", "hex_source": "community", "hexes": ["#371a94", "#942192", "#000000"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/blue_purple_black"}},
+  {"name": "Orange Blue Green", "hex": "#fec700", "hex_source": "community", "hexes": ["#fec700", "#0061ff", "#77bb41"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/orange_blue_green"}},
+  {"name": "Red Blue Green", "hex": "#ff2600", "hex_source": "community", "hexes": ["#ff2600", "#00fdff", "#00f900"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/red_blue_green"}},
+  {"name": "Red Yellow Green", "hex": "#ff2600", "hex_source": "community", "hexes": ["#ff2600", "#fffb00", "#00f900"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/red_yellow_green"}},
+  {"name": "Royal Blossom", "hex": "#38571a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/royal_blossom"}},
+  {"name": "Storms Whisper", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#371a94", "#3a88fe"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/storms_whisper"}},
+  {"name": "Sunset Horizon", "hex": "#c4bc00", "hex_source": "community", "hexes": ["#c4bc00", "#669c35"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "smartprint/PLA/pla_silk_tri/sunset_horizon"}},
+  {"name": "Color Army", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923540", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-army"}},
+  {"name": "Color Black Gold Purple", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920228", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-black-gold-purple"}},
+  {"name": "Color Blue Green Purple", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920181", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-blue-green-purple"}},
+  {"name": "Color Blue Purple Black", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920310", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-blue-purple-black"}},
+  {"name": "Color Oceans Embrace", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920259", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-oceans-embrace"}},
+  {"name": "Color Orange Blue Green", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920204", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-orange-blue-green"}},
+  {"name": "Color Red Blue Green", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920303", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-red-blue-green"}},
+  {"name": "Color Red Yellow Blue", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920211", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-red-yellow-blue"}},
+  {"name": "Color Red Yellow Green", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920198", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-red-yellow-green"}},
+  {"name": "Color Royal Blossom", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920266", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-royal-blossom"}},
+  {"name": "Color Sunset Horizon", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920273", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-silk-pla-tri-color-sunset-horizon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_silk_tri", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_silk_tri", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-tri-color-army.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-tri-color-army.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-tri-color-black-gold-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-tri-color-black-gold-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-silk-pla-tri-color-blue-green-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-silk-pla-tri-color-blue-green-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

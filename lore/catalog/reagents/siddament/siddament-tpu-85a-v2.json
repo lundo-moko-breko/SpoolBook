@@ -1,0 +1,22 @@
+{
+ "id": "siddament-tpu-85a-v2",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "TPU 85A V2",
+ "family": "TPU",
+ "traits": ["85a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.09,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 400, "source": "ofd"}], "catalog": {"ofd": "siddament/TPU/tpu_85a_v2/black"}},
+  {"name": "Grey", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 400, "source": "ofd"}], "catalog": {"ofd": "siddament/TPU/tpu_85a_v2/grey"}},
+  {"name": "Pure White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 400, "source": "ofd"}], "catalog": {"ofd": "siddament/TPU/tpu_85a_v2/pure_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/TPU/tpu_85a_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/TPU/tpu_85a_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_V2_TPU85A_TDS.pdf?v=1779204086"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

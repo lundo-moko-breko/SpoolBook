@@ -1,0 +1,23 @@
+{
+ "id": "sunlu-tpu90a",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "TPU90A",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.17,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/black"}},
+  {"name": "Blue", "hex": "#1825c8", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/blue"}},
+  {"name": "Green", "hex": "#05aa3d", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/green"}},
+  {"name": "Orange", "hex": "#ff6a14", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/orange"}},
+  {"name": "Red", "hex": "#f61f1f", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu90a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu90a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/c7dd1bd8-a2c5-4908-bc1c-479ca23cbd3b.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

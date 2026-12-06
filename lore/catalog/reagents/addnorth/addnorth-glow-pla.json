@@ -1,0 +1,19 @@
+{
+ "id": "addnorth-glow-pla",
+ "schema": 1,
+ "brand": "addnorth",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "E- Glow in the Dark Green", "hex": "#f1e6b2", "hex_source": "community", "hexes": ["#f1e6b2", "#41a840"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "add_north/PLA/glow_pla/e_glow_in_the_dark_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

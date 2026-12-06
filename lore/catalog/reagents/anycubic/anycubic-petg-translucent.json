@@ -1,0 +1,27 @@
+{
+ "id": "anycubic-petg-translucent",
+ "schema": 1,
+ "brand": "Anycubic",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "density": 1.23,
+ "colors": [
+  {"name": "Blue", "hex": "#69b3e7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352873", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/blue", "openprinttag": "anycubic-petg-translucent-blue"}},
+  {"name": "Brown", "hex": "#cda077", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352903", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/brown", "openprinttag": "anycubic-petg-translucent-brown"}},
+  {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/clear"}},
+  {"name": "Green", "hex": "#7ce0d3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352897", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/green", "openprinttag": "anycubic-petg-translucent-green"}},
+  {"name": "Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352866", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/grey", "openprinttag": "anycubic-petg-translucent-grey"}},
+  {"name": "Olive", "hex": "#78874d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352934", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/olive", "openprinttag": "anycubic-petg-translucent-olive"}},
+  {"name": "Orange", "hex": "#ff8f1c", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352910", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/orange", "openprinttag": "anycubic-petg-translucent-orange"}},
+  {"name": "Pink", "hex": "#f8c1b8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352927", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/pink", "openprinttag": "anycubic-petg-translucent-pink"}},
+  {"name": "Purple", "hex": "#d7a9e3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352880", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/purple", "openprinttag": "anycubic-petg-translucent-purple"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0698/1235/5357/files/ANYCUBIC_TDS_PETG_V3.0.pdf?v=1757584046"},
+  {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0698/1235/5357/files/EN_SDS_PETG_Filament_CANEC25014244301_SZP25-029821_-Final.pdf?v=1757583970"}
+ ]
+}

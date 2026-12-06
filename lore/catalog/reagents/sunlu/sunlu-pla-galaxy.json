@@ -1,0 +1,23 @@
+{
+ "id": "sunlu-pla-galaxy",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "PLA Galaxy",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Galaxy Green", "hex": "#31524b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582326166", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_galaxy/galaxy_green"}},
+  {"name": "Star Brown", "hex": "#735c5b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582326173", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_galaxy/star_brown"}},
+  {"name": "Stardust Purple", "hex": "#170542", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582326159", "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_galaxy/stardust_purple"}},
+  {"name": "Starlit Flow", "hex": "#3d566a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582323332", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_galaxy/starlit_flow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/cc96ba09-b739-4afb-851f-bcdd5f02dc2b.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

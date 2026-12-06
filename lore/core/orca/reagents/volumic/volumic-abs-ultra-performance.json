@@ -1,0 +1,50 @@
+{
+  "id": "volumic-abs-ultra-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "ABS Ultra (Performance)",
+  "family": "ABS",
+  "material": "ABS",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "recommended": 240,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 75,
+    "cool_plate": 90,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 36,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 30,
+    "max": 40,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic ABS Ultra (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFyQwdaM",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

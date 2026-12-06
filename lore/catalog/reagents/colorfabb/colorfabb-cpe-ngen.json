@@ -1,0 +1,29 @@
+{
+ "id": "colorfabb-cpe-ngen",
+ "schema": 1,
+ "brand": "colorFabb",
+ "name": "CPE nGen",
+ "family": "CPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 80, "range": [75, 85]},
+ "density": 1.2,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-black"}},
+  {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "colorfabb-ngen-clear"}},
+  {"name": "Dark Gray", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-dark-gray"}},
+  {"name": "Gold Metallic", "hex": "#e3b145", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "colorfabb-ngen-gold-metallic"}},
+  {"name": "Gray Metallic", "hex": "#55555e", "hex_source": "community", "traits": ["abrasive", "metal"], "catalog": {"openprinttag": "colorfabb-ngen-gray-metallic"}},
+  {"name": "Light Blue", "hex": "#0099e6", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-light-blue"}},
+  {"name": "Light Gray", "hex": "#e0e0dc", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-light-gray"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-red"}},
+  {"name": "Silver Metallic", "hex": "#abacb0", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "colorfabb-ngen-silver-metallic"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "colorfabb-ngen-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ngen-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ngen-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ngen-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ngen-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ngen-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ngen-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

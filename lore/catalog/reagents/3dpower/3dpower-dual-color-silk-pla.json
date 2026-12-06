@@ -1,0 +1,30 @@
+{
+ "id": "3dpower-dual-color-silk-pla",
+ "schema": 1,
+ "brand": "3DPower",
+ "name": "Dual Color Silk PLA",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.22,
+ "colors": [
+  {"name": "Blue&Black", "hex": "#232323", "hex_source": "community", "hexes": ["#232323", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/blueblack", "openprinttag": "3dpower-pla-silk-dual-color-blueblack"}},
+  {"name": "Blue&Green", "hex": "#0085ca", "hex_source": "community", "hexes": ["#0085ca", "#00cc00"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/bluegreen", "openprinttag": "3dpower-pla-silk-dual-color-bluegreen"}},
+  {"name": "Gold&Black", "hex": "#232323", "hex_source": "community", "hexes": ["#232323", "#af7d00"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/goldblack", "openprinttag": "3dpower-pla-silk-dual-color-goldblack"}},
+  {"name": "Gold&Pink", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#f3b400"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/goldpink", "openprinttag": "3dpower-pla-silk-dual-color-goldpink"}},
+  {"name": "Green&Black", "hex": "#232323", "hex_source": "community", "hexes": ["#232323", "#26a648"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/greenblack", "openprinttag": "3dpower-pla-silk-dual-color-greenblack"}},
+  {"name": "Green&Yellow", "hex": "#fffc6a", "hex_source": "community", "hexes": ["#fffc6a", "#26a648"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/greenyellow", "openprinttag": "3dpower-pla-silk-dual-color-greenyellow"}},
+  {"name": "Purple&Blue", "hex": "#c63dba", "hex_source": "community", "hexes": ["#c63dba", "#2941bd"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/purpleblue", "openprinttag": "3dpower-pla-silk-dual-color-purpleblue"}},
+  {"name": "Red&Black", "hex": "#232323", "hex_source": "community", "hexes": ["#232323", "#c01616"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/redblack", "openprinttag": "3dpower-pla-silk-dual-color-redblack"}},
+  {"name": "Red&Gold", "hex": "#da445a", "hex_source": "community", "hexes": ["#da445a", "#f3b400"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3dpower/PLA/dual_color_silk_pla/redgold", "openprinttag": "3dpower-pla-silk-dual-color-redgold"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dpower/PLA/dual_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dpower/PLA/dual_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-silk-dual-color-blueblack.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-silk-dual-color-blueblack.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-silk-dual-color-bluegreen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-silk-dual-color-bluegreen.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dpower/3dpower-pla-silk-dual-color-goldblack.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dpower/3dpower-pla-silk-dual-color-goldblack.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

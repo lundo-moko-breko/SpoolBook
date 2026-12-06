@@ -1,0 +1,23 @@
+{
+ "id": "spectrum-petg-glitter",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "PETG Glitter",
+ "family": "PETG",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 70, "range": [60, 80]},
+ "density": 1.27,
+ "fan": {"min": 75, "max": 100},
+ "colors": [
+  {"name": "Aurora Gold", "hex": "#585a55", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651815", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_glitter/aurora_gold", "openprinttag": "spectrum-pet-g-glitter-aurora-gold"}, "traits": ["glitter"]},
+  {"name": "Stardust Blue", "hex": "#55788b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652126", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_glitter/stardust_blue", "openprinttag": "spectrum-pet-g-glitter-stardust-blue"}, "traits": ["glitter"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_glitter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_glitter", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glitter-aurora-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glitter-aurora-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glitter-stardust-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glitter-stardust-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

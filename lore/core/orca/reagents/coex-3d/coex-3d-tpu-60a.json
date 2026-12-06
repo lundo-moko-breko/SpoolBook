@@ -1,0 +1,52 @@
+{
+  "id": "coex-3d-tpu-60a",
+  "schema": 1,
+  "brand": "COEX 3D",
+  "name": "TPU 60A",
+  "family": "TPU",
+  "material": "TPU",
+  "traits": [
+    "60a"
+  ],
+  "diameter": 1.75,
+  "density": 1.14,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 250,
+    "recommended": 225,
+    "first_layer": 225
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 30
+  },
+  "max_volumetric_speed": 1,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 80,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "COEX TPU 60A @System",
+      "variants": 2,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFE0NFRh",
+      "tuned_for": [
+        "Bambu Lab P1S",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E"
+      ]
+    }
+  ]
+}

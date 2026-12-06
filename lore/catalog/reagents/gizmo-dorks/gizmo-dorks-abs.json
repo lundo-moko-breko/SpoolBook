@@ -1,0 +1,43 @@
+{
+ "id": "gizmo-dorks-abs",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Beige", "hex": "#e2c077", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/beige", "openprinttag": "gizmo-dorks-abs-beige"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/black", "openprinttag": "gizmo-dorks-abs-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/blue", "openprinttag": "gizmo-dorks-abs-blue"}},
+  {"name": "Brown", "hex": "#a45b27", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/brown", "openprinttag": "gizmo-dorks-abs-brown"}},
+  {"name": "Conductive Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/conductive_black", "openprinttag": "gizmo-dorks-abs-conductive-black"}},
+  {"name": "Dark Blue", "hex": "#003287", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/dark_blue", "openprinttag": "gizmo-dorks-abs-dark-blue"}},
+  {"name": "Dark Purple", "hex": "#663d7e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/dark_purple", "openprinttag": "gizmo-dorks-abs-dark-purple"}},
+  {"name": "Gold", "hex": "#e3b145", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/gold", "openprinttag": "gizmo-dorks-abs-gold"}},
+  {"name": "Grass Green", "hex": "#26a648", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/grass_green", "openprinttag": "gizmo-dorks-abs-grass-green"}},
+  {"name": "Green", "hex": "#83e665", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/green", "openprinttag": "gizmo-dorks-abs-green"}},
+  {"name": "Grey", "hex": "#55555e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/grey", "openprinttag": "gizmo-dorks-abs-grey"}},
+  {"name": "Orange", "hex": "#fd9106", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/orange", "openprinttag": "gizmo-dorks-abs-orange"}},
+  {"name": "Pink", "hex": "#e23288", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/pink", "openprinttag": "gizmo-dorks-abs-pink"}},
+  {"name": "Pink Rose", "hex": "#c90d6e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/pink_rose", "openprinttag": "gizmo-dorks-abs-pink-rose"}},
+  {"name": "Purple", "hex": "#963877", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/purple", "openprinttag": "gizmo-dorks-abs-purple"}},
+  {"name": "Red", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/red", "openprinttag": "gizmo-dorks-abs-red"}},
+  {"name": "Red Lava", "hex": "#df3303", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/red_lava", "openprinttag": "gizmo-dorks-abs-red-lava"}},
+  {"name": "Silver", "hex": "#949a9e", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/silver", "openprinttag": "gizmo-dorks-abs-silver"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "gizmo_dorks/ABS/abs/transparent", "openprinttag": "gizmo-dorks-abs-transparent"}},
+  {"name": "Violet", "hex": "#d6abff", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/violet", "openprinttag": "gizmo-dorks-abs-violet"}},
+  {"name": "White", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/white", "openprinttag": "gizmo-dorks-abs-white"}},
+  {"name": "Yellow", "hex": "#ffd342", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/ABS/abs/yellow", "openprinttag": "gizmo-dorks-abs-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

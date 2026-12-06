@@ -1,0 +1,32 @@
+{
+ "id": "ziro-3d-glitter-twinkling-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Glitter Twinkling PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#2c2c2c", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-black"}},
+  {"name": "Blackish Green", "hex": "#206233", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-blackish-green"}},
+  {"name": "Blue", "hex": "#3a00b9", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-blue"}},
+  {"name": "Caramel", "hex": "#f67405", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-caramel"}},
+  {"name": "Firefly Series Deepsea Blue", "hex": "#29174c", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-firefly-series-deepsea-blue"}},
+  {"name": "Firefly Series Fairy Green", "hex": "#213423", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-firefly-series-fairy-green"}},
+  {"name": "Firefly Series Flame Red", "hex": "#543b3f", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-firefly-series-flame-red"}},
+  {"name": "Firefly Series Gemini Starlight", "hex": "#331c34", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-firefly-series-gemini-starlight"}},
+  {"name": "Firefly Series Obsidian Gold", "hex": "#3e3834", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-firefly-series-obsidian-gold"}},
+  {"name": "Green", "hex": "#00b475", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-green"}},
+  {"name": "Pink", "hex": "#fb5996", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-pink"}},
+  {"name": "Purple", "hex": "#9d00b1", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-red"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "ziro-3d-glitter-twinkling-pla-transparent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-twinkling-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-twinkling-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-twinkling-pla-blackish-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-twinkling-pla-blackish-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-twinkling-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-twinkling-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

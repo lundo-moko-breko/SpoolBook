@@ -1,0 +1,19 @@
+{
+ "id": "iemai-pei-1010",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "PEI 1010",
+ "family": "PEI",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 330, "max": 370, "recommended": 350},
+ "bed_temp": {"default": 140, "range": [120, 160]},
+ "density": 1.27,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Natural", "hex": "#f5e6c8", "hex_source": "community", "catalog": {"ofd": "iemai/PEI/pei_1010/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PEI/pei_1010", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PEI/pei_1010", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

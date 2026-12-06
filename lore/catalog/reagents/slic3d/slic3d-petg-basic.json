@@ -1,0 +1,28 @@
+{
+ "id": "slic3d-petg-basic",
+ "schema": 1,
+ "brand": "Slic3D",
+ "name": "PETG Basic",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826034", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/black"}},
+  {"name": "Blue", "hex": "#022cac", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826096", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/blue"}},
+  {"name": "Brown", "hex": "#522100", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826119", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/brown"}},
+  {"name": "Green", "hex": "#008000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826065", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/green"}},
+  {"name": "Grey", "hex": "#adaeb1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826058", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/grey"}},
+  {"name": "Orange", "hex": "#ff7214", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826089", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/orange"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826041", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/red"}},
+  {"name": "Space Grey", "hex": "#4f4f4f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826133", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/space_grey"}},
+  {"name": "Transparent", "hex": "#d6d6d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826126", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826027", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/white"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9319236826072", "spool_weight_g": 115, "source": "ofd"}], "catalog": {"ofd": "slic3d/PETG/petg_basic/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "slic3d/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/slic3d/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

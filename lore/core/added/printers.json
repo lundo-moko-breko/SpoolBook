@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "about": "Printers OrcaSlicer doesn't have yet, taken from other slicers' built-in profiles. An entry is dropped automatically once Orca's catalog has the same id.",
+  "printers": [
+    {
+      "id": "creality-sparkx-i8",
+      "brand": "Creality",
+      "model": "Creality SPARKX i8",
+      "model_id": "SPARKX_i8",
+      "family": "Creality",
+      "nozzles": [
+        0.4
+      ],
+      "nozzle_type": "hardened_steel",
+      "build_volume": {
+        "x": 260,
+        "y": 260,
+        "z": 255
+      },
+      "firmware": "klipper",
+      "host_type": "octoprint",
+      "chamber_control": false,
+      "air_filtration": false,
+      "max_speed": 500,
+      "max_accel": 10000,
+      "default_filaments": [
+        "generic-petg",
+        "generic-pla",
+        "creality-cr-pla-matte",
+        "generic-pla-silk"
+      ],
+      "control": [
+        "Creality local WebSocket (community, experimental)",
+        "Moonraker if local web UI / root enabled (experimental)",
+        "Creality Cloud (experimental)"
+      ],
+      "machine_presets": [
+        "SPARKX i8 0.4 nozzle"
+      ],
+      "same_hardware_as": "creality-sparkx-i7",
+      "added_from": {
+        "slicer": "Creality Print",
+        "file": "resources/profiles/Creality/machine/SPARKX i8 0.4 nozzle.json",
+        "url": "https://github.com/CrealityOfficial/CrealityPrint",
+        "commit": "eda82ef85191031f8ac3b6c420b660460ecd7d41",
+        "license": "AGPL-3.0"
+      }
+    }
+  ]
+}

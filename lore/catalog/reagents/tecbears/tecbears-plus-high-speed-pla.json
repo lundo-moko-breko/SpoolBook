@@ -1,0 +1,24 @@
+{
+ "id": "tecbears-plus-high-speed-pla",
+ "schema": 1,
+ "brand": "TECBEARS",
+ "name": "Plus High Speed PLA",
+ "family": "PLA",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Grey", "hex": "#626164", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "tecbears/PLA/plus_high_speed_pla/grey", "spoolmandb": "tecbears_pla_plushighspeedgrey_1000_175_n"}},
+  {"name": "Olive Green", "hex": "#4d5d4c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "tecbears/PLA/plus_high_speed_pla/olive_green", "spoolmandb": "tecbears_pla_plushighspeedolivegreen_1000_175_n", "openprinttag": "tecbears-high-speed-pla-plus-olive-green"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]},
+  {"name": "Orange", "hex": "#ff8e24", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "tecbears/PLA/plus_high_speed_pla/orange", "spoolmandb": "tecbears_pla_plushighspeedorange_1000_175_n", "openprinttag": "tecbears-high-speed-pla-plus-orange"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PLA/plus_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PLA/plus_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tecbears.json · Plus High Speed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tecbears.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-high-speed-pla-plus-olive-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-high-speed-pla-plus-olive-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-high-speed-pla-plus-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-high-speed-pla-plus-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

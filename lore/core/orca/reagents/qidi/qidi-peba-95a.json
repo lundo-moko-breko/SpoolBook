@@ -1,0 +1,60 @@
+{
+  "id": "qidi-peba-95a",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "PEBA 95A",
+  "family": "PEBA",
+  "material": "PEBA",
+  "traits": [
+    "95a"
+  ],
+  "diameter": 1.75,
+  "density": 1.15,
+  "nozzle_temp": {
+    "min": 230,
+    "max": 260,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 35,
+    "smooth_pei": 35,
+    "cool_plate": 30,
+    "engineering": 35,
+    "supertack": 30
+  },
+  "max_volumetric_speed": 6,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 100,
+    "max": 100,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI PEBA 95A",
+      "variants": 15,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFhiJE7Y",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

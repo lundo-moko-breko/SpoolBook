@@ -1,0 +1,25 @@
+{
+ "id": "nth-grillon-pla-astra",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "PLA Astra",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 225, "recommended": 210},
+ "bed_temp": {"default": 45, "range": [45, 45]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Calipso", "hex": "#058b8c", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "nth-grillon-pla-astra-calipso"}},
+  {"name": "Dark", "hex": "#020303", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654508", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-astra-dark"}},
+  {"name": "Jade", "hex": "#00554e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654522", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-astra-jade"}},
+  {"name": "Nebula", "hex": "#a100eb", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654546", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-astra-nebula"}},
+  {"name": "Noche", "hex": "#509aff", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "nth-grillon-pla-astra-noche"}},
+  {"name": "Roby", "hex": "#e9301e", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654515", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-astra-roby"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-astra-calipso.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-astra-calipso.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-astra-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-astra-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-astra-jade.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-astra-jade.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

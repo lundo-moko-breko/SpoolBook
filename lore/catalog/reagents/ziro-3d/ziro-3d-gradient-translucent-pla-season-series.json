@@ -1,0 +1,22 @@
+{
+ "id": "ziro-3d-gradient-translucent-pla-season-series",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Gradient Translucent PLA Season Series",
+ "family": "PLA",
+ "traits": ["translucent", "multicolor"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Autumn", "hex": "#bad663", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#bad663", "#a79e82", "#aa6500", "#6e694d"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-season-series-autumn"}},
+  {"name": "Spring", "hex": "#00b475", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#00b475", "#006272", "#d159a6", "#d1da94"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-season-series-spring"}},
+  {"name": "Summer", "hex": "#5fbcdd", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#5fbcdd", "#00e07e", "#0066d9"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-season-series-summer"}},
+  {"name": "Winter", "hex": "#eaecf5", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#eaecf5", "#1adafb"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-gradient-translucent-pla-season-series-winter"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-autumn.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-autumn.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-spring.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-spring.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-summer.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-gradient-translucent-pla-season-series-summer.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

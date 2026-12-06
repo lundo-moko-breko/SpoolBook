@@ -1,0 +1,18 @@
+{
+ "id": "isanghu-gradiant-asa",
+ "schema": 1,
+ "brand": "iSangHu",
+ "name": "Gradiant ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "density": 1.07,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Yellow Orange Brown", "hex": "#cd7710", "hex_source": "community", "catalog": {"ofd": "isanghu/ASA/gradiant_asa/yellow_orange_brown"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanghu/ASA/gradiant_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanghu/ASA/gradiant_asa", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

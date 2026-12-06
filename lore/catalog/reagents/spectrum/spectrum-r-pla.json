@@ -1,0 +1,26 @@
+{
+ "id": "spectrum-r-pla",
+ "schema": 1,
+ "brand": "Spectrum",
+ "name": "R PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 215, "recommended": 200},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Basalt Grey", "hex": "#9c9d9d", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/basalt_grey"}},
+  {"name": "Leaf Green", "hex": "#3d9441", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/leaf_green"}},
+  {"name": "Signal Blue", "hex": "#0378d0", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/signal_blue"}},
+  {"name": "Signal Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/signal_red"}},
+  {"name": "Signal White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/signal_white"}},
+  {"name": "Traffic Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/traffic_black"}},
+  {"name": "Yellow Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"ofd": "spectrum/PLA/r_pla/yellow_orange"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/r_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/r_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_rpla.pdf"},
+  {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/12/en_msds_spectrum_rpla.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

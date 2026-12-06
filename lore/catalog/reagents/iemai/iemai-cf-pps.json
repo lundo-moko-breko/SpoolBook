@@ -1,0 +1,21 @@
+{
+ "id": "iemai-cf-pps",
+ "schema": 1,
+ "brand": "IEMAI",
+ "name": "CF-PPS",
+ "family": "PPS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 300, "max": 340, "recommended": 320},
+ "bed_temp": {"default": 135, "range": [120, 150]},
+ "density": 1.26,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "iemai/PPS/cf_pps/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PPS/cf_pps", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PPS/cf_pps", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

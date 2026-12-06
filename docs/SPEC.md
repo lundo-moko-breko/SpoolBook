@@ -1,0 +1,1307 @@
+# SpoolBook spec: data model and architecture
+
+Status: **draft for review** (step 1). Research behind it is in [research/slicers.md](research/slicers.md).
+
+## 1. Goals and non-goals
+
+**Goals**
+- One personal library of filaments, printers, gear and calibration that syncs between computers through the user's own cloud drive.
+- Generate a **matched pair** of presets (filament + process) for any printer + filament + nozzle + plate + goals, and write it into any Orca-family slicer.
+- Read presets back from slicers, so tuning done in a slicer can come home to the library.
+- Catch mistakes before they cost a print: the Lore checks every result against what the printer, filament and slicer can really do.
+- Share anything as a scroll.
+
+**Non-goals for now**
+- No server required. Everything works from local or synced files; the Sanctum server (§7) is optional.
+- No G-code generation. Slicers do the slicing.
+
+## 1a. Names in the app
+
+The spell theme is SpoolBook's personality, but it must never get in the way of finding things. The rule (agreed 2026-12-01):
+
+- **Plain words** for anything people need to find their way around: filaments, printers, Catalog, Library, Settings, sync, import and export, presets.
+- **Spell names** for SpoolBook's own features, which have no common name anyway. The first time one appears on a screen, it gets a short plain subtitle.
+- **Flavor** in the small places: empty states, tooltips, success messages ("Cast to OrcaSlicer"), the about screen and the spool art.
+- Code and data files keep the theme names (reagent, companion). Users never see them.
+- Every user-facing name lives in one terms table, so screens stay consistent.
+
+**Immersive names (planned preference):** an opt-in setting that switches the plain words to their spell names too (Reagents, Companions, Arcanum…), for people who want the full theme. The default stays plain. In immersive mode the plain word stays in a tooltip, so help docs and screenshots still make sense. The setting only changes labels: file names, exports, error details and preset names written into slicers stay the same either way.
+
+| Spell name | Plain meaning | Shown by default as |
+|---|---|---|
+| Reagent | Filament product | Filament |
+| Companion | One of your printers | Printer |
+| Stash / Pack | What you own / what a printer carries | My filaments, loaded spools |
+| Gear, Armory | Nozzles, plates, mods / catalog of them | Equipment |
+| Arcanum | The library folder | Library |
+| Lore | Shared knowledge, with draft / tested / proven levels | Lore |
+| Attunement | Your calibration for a printer + filament + nozzle | Attunement |
+| Enchantment | A print goal (strong, fast, pretty…) | Enchantment |
+| Spell, Cast, Pull | Generated preset, writing it to a slicer, reading changes back | Cast, Pull |
+| Scroll | Share bundle | Scroll |
+| Vault, Artifact, Imbue, Transmogrify | Model versions, a model, a per-printer setup, converting one to another printer | Vault, Transmogrify |
+| Seal | Checkout lock | Seal |
+| Guild, Wizard, Archmage | Team, user, admin | Guild |
+| Runes | NFC tags | Runes |
+| Scrying | Live printer data and cameras | Scrying |
+| Sanctum | Optional server | Sanctum |
+| Incantations, Scriptorium | Sliced files and G-code tools | Incantations |
+
+### Themes and appearance
+
+**Now (per computer, not synced):** Settings has Light, Dark or Match my computer, and color themes: Arcane (the default violet and parchment), Fire Mage (reds and warm ash), Water Summoner (deep blues and sea glass), Necromancer (always dark, ghoulish green) and Holy Cleric (always light, gold and a soft glow). The sidebar sections fold away with an arrow (open by default, remembered), items can be hidden in Settings, and each item has a small spellbook-style SVG icon. Settings and Library and sync sit at the bottom of the sidebar, above the library status line.
+
+**Later:**
+- **Spellbook mode:** the immersive names above, plus themed artwork (page banners, empty-state illustrations), and effects such as light beams for Holy Cleric or embers for Fire Mage. Effects respect "reduce motion" and never cover controls or slow the app. Off by default.
+- **More themes**, made with the same tokens.
+- **Themes in the library:** a theme is a small bundle (`themes/<id>/theme.json` with color tokens for light and dark, optional icons, fonts and artwork, plus a credit and license). Saving one to the library shares it with every computer and guild member using it. A theme store later, alongside Scrolls, for sharing with others.
+- **Plug-in themes:** tokens, an icon set (SVG only, no scripts), fonts and art. Themes can't run code. Anything not supplied falls back to the built-in theme, and contrast is checked before a theme is applied.
+- **Artwork tools:** Lundo has Meshy.ai, which suits theme artwork, illustrations and 3D models (for example a webcam scanner stand). Small UI icons stay hand-made SVG so they stay sharp and recolor with the theme. Check each tool's license before shipping generated art, and credit it.
+
+## 2. Architecture
+
+```
+┌──────────────────────────── SpoolBook (Tauri 2) ────────────────────────────┐
+│  UI (TypeScript + React, in the OS web view)                                │
+│    Library · Companions · Attunement · Enchant & Cast · Scrolls · Lore        │
+│                          │  Tauri commands                                   │
+│  spoolbook-core (Rust library, also usable from a CLI and tests)            │
+│    store      read/write library folder, conflict detection, backups        │
+│    orca       parse, resolve inheritance, flatten, write presets + .info    │
+│    prusa      INI writer (later)                                            │
+│    slicers    find installed slicers, config roots, account folders         │
+│    engine     layer resolution, enchantment rules, Lore validation          │
+│    scrolls    pack / unpack share bundles                                   │
+│    vault      artifacts, revisions, branches, imbued .3mf (step 5)           │
+│    scrying    printer adapters (step 6)                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+        │ library folder (iCloud / OneDrive / Google Drive / local)
+        │ slicer config folders (read system + user presets, write user presets)
+```
+
+- **Tauri 2** uses the OS web view (WebView2 on Windows, WKWebView on macOS), so the app stays small with low memory use.
+- All logic lives in **`spoolbook-core`**, a plain Rust crate. That keeps it unit-testable on Linux CI without a UI, and allows a `spoolbook` CLI later.
+- UI framework: React (decided 2026-12-01, for easier outside contributions once the project is public).
+
+## 3. The library folder
+
+The user picks a folder. If it's inside iCloud Drive, OneDrive or Google Drive, sync comes for free. **One file per record** keeps cloud conflicts small and readable.
+
+```
+SpoolBook Library/
+├── library.json                     schema version, library id, settings
+├── reagents/
+│   ├── jayo/jayo-petg.json
+│   ├── inland/inland-pla-plus.json
+│   └── ...
+├── companions/
+│   ├── a1-combo.json
+│   ├── sparkx-i8.json
+│   └── kobra-s1-max.json
+├── attunements/
+│   └── a1-combo/jayo-petg/0.4.json  one file per companion + reagent + nozzle
+├── enchantments/
+│   ├── builtin/                     shipped with the app, read-only, updated with it
+│   └── custom/                      yours, or imported from scrolls
+├── vault/                           artifacts, revisions, branches, model blobs
+├── stash/
+│   ├── filaments/<reagent-id>.json  filaments you own and their colors
+│   ├── spools/<spool-id>.json       each physical spool: color, weight left, dates, where it is
+│   ├── places/<place-id>.json       your storage places: racks, dry boxes, dryers, humidity bins
+│   └── items/                       owned nozzles, plates, hotends, mods (Stash or equipped)
+├── settings/stash.json              library-wide choices, e.g. "inventory": "colors"
+├── parties.json                     location / group tags for companions
+└── scrolls/
+    ├── inbox/                       drop scrolls here to import
+    └── outbox/
+```
+
+Local-only, **not** in the synced folder:
+
+```
+<app data>/SpoolBook/
+├── cache/slicer-profiles/           resolved system profiles from installed slicers
+├── backups/<slicer>/<timestamp>/    copy of a slicer's user folder before every cast
+└── device.json                      this computer's id and the slicers found on it
+```
+
+### Record conventions
+
+- Every record has `id` (stable slug), `schema` (integer), `updated_at` (ISO time) and `updated_by` (device id).
+- Unknown fields are kept when re-saving, so a newer app version on another computer doesn't lose data.
+- **Conflict detection:** cloud drives create files like `jayo-petg (1).json` or `jayo-petg-conflicted copy.json`. SpoolBook spots these, shows both versions side by side, and lets the user pick.
+
+## 3a. Guilds: several wizards sharing one Arcanum
+
+A **Guild** is a group of people (**Wizards**) sharing one library, the **Arcanum**, through a shared cloud folder, for example a small business with five people and a print farm. There is still no server. The design goal is that **no one's work is ever overwritten or corrupted**, even when two people edit at the same time or a laptop syncs a day late.
+
+### Wizards
+
+- `guild/wizards/<wizard-id>.json`: name, color, role. Each SpoolBook install signs in as one wizard on that device.
+- Every change is stamped with the wizard and device, so history shows who did what.
+
+### Writes never collide: per-wizard journals
+
+Cloud drives corrupt or duplicate files when two computers write the same file. So in a guild, **each wizard only ever writes to their own folder**:
+
+```
+guild/
+├── wizards/
+├── journal/
+│   ├── merlin/2026-12-01T01-52-10Z_reagent_jayo-petg.json
+│   └── morgana/2026-12-01T01-53-44Z_companion_sparky.json
+├── seals/                  checkout locks (below)
+└── snapshots/              periodic compacted state, written by one elected device
+```
+
+- A journal entry is one change: which record, which fields, old and new values, a timestamp (hybrid logical clock), and an optional note.
+- Every SpoolBook reads all journals and replays them to build the current state. Changes to **different fields** of the same record combine cleanly.
+- If two wizards changed **the same field** without seeing each other's change, both values are kept and SpoolBook shows a **conflict** for someone to resolve. Nothing is silently lost.
+- Vault revisions are already immutable, and two wizards saving on the same branch at once simply creates two child revisions, shown as a fork to name or tidy up.
+- Journals are compacted into snapshots from time to time, so startup stays fast.
+
+### Checkout: Seals
+
+For work that shouldn't overlap (re-tuning a companion, editing an artifact branch, reorganizing the Lore), a wizard can **place a seal** (check out):
+
+- `guild/seals/<record>.json` says who holds it, on which device, since when, and when it expires (default 8 hours, renewable).
+- Others see "Sealed by Morgana since 2:10 PM." Their copy is read-only, with options to **ask for release**, **work on a branch** (artifacts), or **break the seal** (logged, and the holder is notified next time they open SpoolBook).
+- Seals are **advisory**. Cloud sync can lag, so two people could briefly both think they hold a seal. The journal design above still guarantees no data loss in that case. The seal just makes overlaps rare.
+
+### Roles
+
+| Role | Can |
+|---|---|
+| **Archmage** | everything, including managing wizards and breaking any seal |
+| **Wizard** | edit the library and Vault, cast, imbue, place seals |
+| **Apprentice** | browse, imbue and print, record attunement suggestions for a wizard to accept |
+
+Without a server, roles are enforced by the app, not by cryptography. Someone with direct file access could bypass them. Real protection comes from the cloud drive's own sharing permissions (e.g. share the folder read-only with apprentices). A future web backend could add real accounts.
+
+### Solo use
+
+A single user doesn't see any of this. The library behaves as one wizard's guild, with journals and seals off unless a second wizard joins.
+
+## 3b. Storage backends
+
+All storage goes through one interface in `spoolbook-core` (`Store`: list, read, write-if-unchanged, append journal, put/get blob). That way the same app works on any of these without rewriting features:
+
+| Backend | How | Good for |
+|---|---|---|
+| **Local / synced folder** | Plain files; iCloud Drive, OneDrive, Google Drive or Dropbox sync them | Solo users, small guilds (default) |
+| **S3-compatible object storage** | AWS S3, Backblaze B2, Cloudflare R2, Wasabi, MinIO | Cheap, reliable storage you control, large Vaults |
+| **WebDAV** | Nextcloud, ownCloud, many NAS boxes | Self-hosters without a full server |
+| **Cloud drive APIs** | Google Drive, OneDrive, Dropbox via their APIs (no desktop sync client needed) | Computers or phones without the sync client |
+| **Sanctum server** | SpoolBook's own server (§7) | Teams that need real accounts, permissions and live sync |
+
+**Spoolman as the spool backend (planned).** For people who already run Spoolman (often alongside Klipper and Moonraker), SpoolBook can use it as the home for spools, filaments, vendors and locations instead of keeping its own copies: SpoolBook reads and writes them through Spoolman's API, and keeps only what Spoolman has no place for (labels, feeds and slots, the Journal, Lore, calibration) in the library, linked by Spoolman's ids. Fields SpoolBook adds to a spool or filament go into Spoolman's `extra` fields, so nothing is lost and Spoolman's own tools still work. Both directions stay live: weights Moonraker reports to Spoolman show up in SpoolBook, and spools added in SpoolBook show up in Spoolman. SpoolBook's own data always stays in SpoolBook's library structure; only the parts Spoolman covers are handed to it.
+
+- **Switching on Spoolman:** SpoolBook sends your current filaments, spools, locations and prices into Spoolman, records the Spoolman id on each, shows what it will create before it writes, and from then on Spoolman is the home for those parts.
+- **Switching off Spoolman:** SpoolBook pulls the current state back (weights, prices, new spools, anything added in Spoolman) into its own records and carries on without it. Spoolman's data is left as it was.
+- Both moves show a preview first ("42 spools, 18 filaments, 3 couldn't be matched") and keep a snapshot of the library's side, so a move can be undone.
+- Both are separate from the one-off Spoolman file import and export (§6a).
+
+The guild journal format (§3a) is the same on every backend, so a library can **migrate** from a synced folder to S3 or a Sanctum server without losing history.
+
+## 4. Records
+
+Values below are examples. Temperatures are in °C, speeds in mm/s, volumetric flow in mm³/s.
+
+### 4.1 Reagent (filament product)
+
+```json
+{
+  "id": "jayo-petg",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "PETG",
+  "family": "PETG",
+  "traits": ["standard"],
+  "colors": [{ "name": "Black", "hex": "#111111" }],
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": { "min": 240, "max": 260, "recommended": 245 },
+  "bed_temp":   { "textured_pei": 70, "smooth_pei": 70, "cool_plate": null, "engineering": 70 },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.98,
+  "fan": { "min": 30, "max": 60, "overhang": 100 },
+  "drying": { "temp": 65, "hours": 6 },
+  "needs_enclosure": false,
+  "abrasive": false,
+  "support_role": null,
+  "sources": [
+    { "kind": "orca", "filament_id": "OF63bToB", "preset": "JAYO PETG @base" },
+    { "kind": "datasheet", "url": "https://...", "retrieved": "2026-11-30" }
+  ],
+  "notes": ""
+}
+```
+
+- `family` is one of the Lore's material families (PLA, PETG, ABS, ASA, PA, TPU, PC, PVA, HIPS...). Anything not set falls back to the family defaults.
+- `traits` refine behavior: `silk`, `matte`, `high_speed`, `translucent`, `glow`, `multicolor`, `speckle`, `cf`, `gf`, `plus`, `95a`...
+- `support_role` marks support materials: `{ "for_families": ["PLA"], "interface_only": true, "breakaway": true }`. Creality Hyper-Support for PLA would use this.
+- **Accurate colors:** each color records where its hex came from (`hex_source`: `manufacturer`, `community`, `measured`, `user` or `estimated`) and links to its entries in the community databases (`catalog`, see Barcodes and the filament catalog). Makers often list color names but rarely hex values, so SpoolBook gathers them, best first: the maker's own published values, the community databases (Open Filament Database, OpenPrintTag, SpoolmanDB), community measurements (a colorimeter or a photo against a reference card, plus HueForge transmission distance where known), and last, a guess from the product photo or name, marked `estimated`. When you add a filament, its brand's listed colors come first, and you can still add your own.
+- A color variant is just another entry in `colors`. Make a separate reagent only when the print settings differ.
+
+### 4.2 Companion (printer)
+
+Numbers below come from Orca's SPARKX i7 profile. The i8's real limits are still to be confirmed.
+
+```json
+{
+  "id": "sparkx-i8",
+  "schema": 1,
+  "nickname": "Sparky",
+  "model": "Creality SPARKX i8",
+  "slicers": [
+    { "slicer": "creality_print", "machine_preset": "Creality SPARKX i8 0.4 nozzle" },
+    { "slicer": "orcaslicer",     "machine_preset": "Creality SPARKX i7 0.4 nozzle", "note": "closest until i8 profile exists" }
+  ],
+  "build_volume": { "x": 260, "y": 260, "z": 255 },
+  "max_nozzle_temp": 300,
+  "max_bed_temp": 100,
+  "enclosure": "none",
+  "chamber_heater": false,
+  "extruder": "direct",
+  "limits": { "max_speed": 500, "max_accel": 10000, "max_flow": 32 },
+  "nozzles": ["0.4-hardened", "0.6-hardened"],
+  "plates": ["textured_pei"],
+  "multi_material": {
+    "kind": "shared_heated_channel",
+    "slots": 4,
+    "same_temp_required": true,
+    "tpu_in_unit": false,
+    "purge": "small",
+    "prime_tower_recommended": true
+  },
+  "scrying": { "kind": "moonraker", "host": null }
+}
+```
+
+`multi_material.kind` drives most of the Lore's multi-material rules:
+
+| kind | Examples | What it implies |
+|---|---|---|
+| `none` | single spool | one filament per print |
+| `single_nozzle_unit` | Bambu AMS / AMS Lite, Anycubic ACE, Creality CFS | any materials, big purges, prime tower or purge-to-infill |
+| `shared_heated_channel` | Creality QuarTeks (SPARKX i8) | all loaded materials must share a temperature window, small purges, tower still recommended |
+| `multi_nozzle` | dual-nozzle printers | different temps fine, minimal purge, ooze shield |
+| `toolchanger` | Snapmaker U1, Prusa XL | near-zero purge, independent temps |
+
+### 4.2a Printer catalog (picker for new companions)
+
+Built from the bundled OrcaSlicer profiles: **458 printer models from 71 brands** at the time of writing (e.g. Creality 57, Anycubic 22, Prusa 20, Snapmaker 19, Elegoo 18, Bambu 14, Qidi / Flashforge / Sovol 13 each, Voron 8).
+
+From Orca's vendor index, model files (`machine/<Model>.json`) and per-nozzle machine presets, each catalog entry gets:
+
+- brand, model name, `model_id`, family, and the **cover image** (`<Model>_cover.png`) and bed model / texture
+- supported nozzle diameters, and the default plate type
+- build volume (`printable_area`, `printable_height`), plus bed exclusion areas
+- speed and acceleration limits (`machine_max_speed_*`, `machine_max_acceleration_*`)
+- nozzle type, G-code flavor (Klipper / Marlin / Bambu), host type
+- default filaments (`default_materials`) and default print profile, so a new companion starts with working presets
+
+Each catalog entry also carries:
+
+- `control`: the ways SpoolBook can connect to it, each with a tier (official, published, experimental), what it can do (status, slots, camera, upload, start, set slots), and what it requires (e.g. "LAN Mode, disables cloud"). Experimental routes are offered as opt-in options. See [research/printer-control.md](research/printer-control.md) for every Orca model.
+- `support`: manufacturer links (wiki, manual, support, firmware, community), brand-level by default with model pages overriding.
+
+Orca doesn't record these, so the Lore adds them, starting with popular models and Lundo's printers: enclosure, chamber heater, max nozzle and bed temperature, multi-material kind and slot count, TPU-in-unit support, and hotend max flow.
+
+**Add a companion** flow: search or browse by brand (with pictures), pick a model, pick nozzles and plates, add a nickname. A model that isn't in the catalog yet (e.g. SPARKX i8) starts from the closest one (SPARKX i7) and is edited from there.
+
+### 4.2b Equipment, Stash, Pack and Parties
+
+A companion is **one physical printer** with its own nickname. Five A1s are five companions that share one catalog model.
+
+**Equipment slots** (what is on the printer right now):
+
+```json
+"equipped": {
+  "nozzle": "item:nozzle-0.4-hardened-1",
+  "plate": "item:plate-textured-pei-2",
+  "hotend": null,
+  "mods": ["item:enclosure-kit-1"]
+}
+```
+
+- Changing equipment changes what gets cast: equipping a 0.6 nozzle switches that companion to 0.6 presets and attunements.
+- **Mods** can override capabilities (e.g. an enclosure kit sets `enclosure: "passive"`, so the Lore stops warning about ABS).
+- **Loaded spools** are not listed on the companion. Each spool records where it is: loaded (`location: { "companion": "a1-combo", "slot": 2 }`), in one of your **storage places** (`location: { "place": "dry-box-1" }`), or, with no location, on the shelf, so a spool can only ever be in one place and two computers can't disagree about it. The companion lists its **feeds**, every way filament reaches the head: `feeds: [{ "id": "main", "name": "AMS Lite", "kind": "unit", "slots": 4 }, { "id": "side-port", "name": "Side port", "kind": "port", "slots": 1, "storage": "desiccant" }]`. Kinds are `unit`, `holder` (spool holder), `port` (side port or hub, fed from a dry box or holder), `direct` (straight to the head, e.g. soft TPU with the top cover off) and `other`. A printer saved without feeds has one, id `main`, made from its `unit` (4 slots) or a spool holder (1 slot). A loaded spool's location names the feed and the slot (`{ "companion": "a1-combo", "feed": "side-port", "slot": 1 }`; no feed means the first one). Removing a feed or slots puts their spools back on the shelf. Several feeds can work at the same time (two AMS units = 8 colors). A feed marked `manual: true` is switched over by hand, like the A1's spool holder or a top-mounted TPU spool on the S1 Max: the companion lists the manual feeds in use in `manual_in_use`, and while one is in use the other feeds on its nozzle show as paused. Printers with more than one nozzle that prints (`heads`, e.g. 2 on an H2D) give each feed a `head`, so an AMS 2 Pro can feed nozzle 1 while an AMS HT or a spool holder feeds nozzle 2. Tool changers (Snapmaker U1, Elegoo Centauri Ultra) start with one spool per nozzle in one click; a unit can then be added to any nozzle (e.g. a 5-slot dryer feeder on nozzle 1, direct spools on 2–4). A box that feeds more than one nozzle is one feed with `slot_heads`, the nozzle for each slot in slot order: `[1, 2]` is 1 to 1 (a side dryer holding a spool for each of two nozzles), `[1, 2, 1, 2]` is two spools per nozzle. A box whose slots all go to one nozzle through a hub (4 to 1) just uses `head`. A manual feed in use on a nozzle pauses only the slots that go to that nozzle.
+- **Enclosure** (`enclosure`: `open`, `enclosed` for passive heat from the bed, or `heated` for an active chamber heater), stock or added later. SpoolBook knows the stock enclosure of some common printers from a hand-checked list (Bambu, Creality K1/K2, Qidi, Prusa, Anycubic Kobra S1 and S1 Max, Elegoo Centauri). For the rest it uses hints from the printer catalog, which the OrcaSlicer import fills from each printer's profile: `structure` (`i3` bed slinger, `corexy`, `hbot`, `delta`), `chamber_control` (the profile can set and hold a chamber temperature) and `air_filtration`. A bed slinger counts as open and a frame printer with chamber control as heated; anything else is left for you to set. These profile flags are noisy (a few bed slingers claim chamber control), so the hand-checked list always wins. OrcaSlicer's printer profiles have no bed or nozzle temperature limits, so those still come from the Lore later. When a filament that prints best enclosed (ABS, ASA, PC, nylon and other high-temp families, or `needs_enclosure`) is loaded on an open printer, or one that wants a hot chamber is on a printer without a heater, the slot shows a note. Like the moisture notes, it never blocks anything. Enclosure mods (§4.2b) will set this automatically once gear exists. Loading a spool into a full slot puts the old one back in the Stash. Loaded spools are set by hand at first and by Scrying later.
+- **How you keep track** (`settings/stash.json`, `"inventory": "spools"` or `"colors"`). Some people just want a list of the brands and colors they have, without counting spools. With `"colors"`, each color in a stash filament is simply something you have: no spool counts, weights, places, Where view, loaded slots or open-air notes. Spool records already in the library are left alone, so switching back to `"spools"` loses nothing. It lives in the library, not on one computer, so every computer agrees.
+- **Storage places** (`stash/places/<id>.json`: `name`, `kind`, optional `slots`, `storage`, `humidity_pct` and `notes`) are named by you. Kinds: shelf or rack, dry box, humidity-controlled bin, filament dryer, vacuum bag, cabinet, other. "On the shelf" is always there and needs no record. A spool taken out of a place whose kind is `dryer` gets today's date as `dried`, and spools can be marked dried by hand. My filaments has a **Where** view that groups spools by place and printer. `slots` is how many spools fit (none means no limit, like an open shelf); a full place can't take another spool.
+- **Moisture awareness.** Places and printer feeds have a `storage` level: `open` (open air), `enclosed` (no desiccant), `desiccant` or `drying` (heated or humidity-controlled). Places default by kind (shelf open, dry box desiccant, dryer drying...). Each feed's `storage` defaults by its kind and unit (spool holder and AMS Lite open, AMS and CFS desiccant, AMS 2 Pro, AMS HT and ACE Pro drying) and can be changed for add-ons like an AMS Lite enclosure or a home-made dry box. Each material has a rough number of days an opened spool is fine in open air (PLA 30, PETG 14, ABS/ASA 21, TPU 7, PC 3, PA and PVA 1, others 14), which a filament can override with `open_air_days`. An enclosure without desiccant counts as three times as long. When an opened spool has been in open air longer than that since it was opened, moved (`moved` date) or dried, SpoolBook shows a note on the spool, the printer and My filaments. It's only for awareness and never blocks anything.
+
+**Items** are things you physically own, stored under `items/` (nozzles, plates, hotends, mods) and `spools/` (spools of a reagent). Each item has a `kind`, an Armory reference (§4.3), optional notes and wear info, and a `location`: either the **Stash** or the companion it is equipped on (its **Pack**). Equipping moves an item from the Stash to a companion, so each part is only in one place.
+
+**Parties** group companions by location or purpose ("Garage," "Office," "Makerspace," "Production Farm"). They're stored in `parties.json`. A companion belongs to at most one party. The library, cast actions and loaded-spool views can filter by party.
+
+### 4.2c Chronicle: companion history and maintenance
+
+Every companion has a **Chronicle**, a timeline of everything that happened to it. Entries are stored one per file under `companions/<id>/chronicle/` (append-only, sync-safe).
+
+| Entry kind | Examples | How it's added |
+|---|---|---|
+| **Maintenance** | Replaced nozzle, new PTFE tube, belt tension, lubricated rods, cleaned build plate | By hand; parts used can come out of the Stash |
+| **Issue** | Clog, layer shift, under-extrusion, AMS jam | By hand, with status (open, fixed), photos, linked prints |
+| **Fix** | What resolved an issue | Linked to the issue it closes |
+| **Equipment change** | Swapped to 0.6 nozzle, equipped CFS Lite | Automatic |
+| **Calibration** | New pressure advance for JAYO PETG | Automatic from attunement |
+| **Firmware / slicer update** | Firmware 1.4.2 | By hand, later automatic through Scrying |
+| **Usage** | Print hours, filament used, prints completed | Later automatic through Scrying and farm connectors |
+
+**Upkeep reminders:** recurring tasks per companion ("Lubricate Z rods every 200 print hours," "Clean nozzle wipe every 2 weeks"). Defaults come from the printer's Lore entry, and you can add your own. They count down by time or by print hours and show as due on the companion card.
+
+**Printer status, service tickets and parts** (Lundo, 2026-12-04):
+
+- **Status you set:** Ready, Down for maintenance, Down (a part failed), Waiting for parts, Out for repair, Upgrading, Retired, with a reason, since-when and an expected-back date. (In use comes from live status later.) A printer that isn't Ready is skipped by Transmogrify and send-to-printer suggestions, shows its status on its card and in Locations, and live status from Scrying (later) shows beside it, never overwriting what you set.
+- **Maintenance jobs:** each piece of work is a Chronicle entry with a type: **routine maintenance**, **repair** (a part failed), or **upgrade** (aftermarket mod). It has a start and end, time spent, notes anyone can add over time, photos, and the parts and supplies used.
+- **Service tickets:** a repair can be a ticket: your own number plus the vendor's (support case, RMA), who it's with (vendor, shop, yourself), status (open, waiting on vendor, waiting on parts, in repair, resolved, closed), the resolution, and a thread of dated notes. Closing a ticket sets the printer back to Ready if you want.
+- **Parts and costs:** each part or supply has a name, part number (maker's and vendor's), vendor, link, price, quantity, and the order number and date. Parts used come out of the Stash when they're there (§4.3). Spare parts you keep go in the Stash with a reorder point.
+- **Parts list per printer model:** the parts you've bought for a model (nozzles, hotends, belts, PTFE, wipers, plates) build a printer's **parts book** with vendor, part numbers and last price, so ordering again is one look. Shared parts lists for a model live in **Lore** (part numbers, compatible alternatives, where to buy, typical lifetime), and you can publish yours to an external Lore repo when you choose (§5); prices, order numbers and anything personal stay private unless you mark them public.
+- **Dashboards and reports (later):** uptime and downtime per printer, time to repair, cost of repairs and upkeep per printer and per print hour, most-replaced parts, open tickets, upgrades over time.
+
+The Chronicle answers questions like "when did I last change this nozzle?" or "has Sparky had this clog before?", and on the Sanctum it shows per-printer reliability across a farm.
+
+### 4.2d Character sheet
+
+Every companion gets a fun RPG-style character sheet, built from **real data** where possible.
+
+**Portrait:** defaults to the printer's catalog image (from OrcaSlicer's cover art). You can upload your own custom portrait. Images are stored as Vault blobs, so they sync with the library.
+
+**Identity (yours to write):** nickname, title ("Sparky the Swift"), backstory, alignment ("Chaotic Stringy"), and quirks ("Hates humid days").
+
+**Class** from how the printer is built:
+
+| Real design | Class |
+|---|---|
+| Bed slinger (i3-style) | Ranger |
+| CoreXY | Rogue |
+| Delta | Monk |
+| Shared heated channel (QuarTeks) | Alchemist |
+| Single nozzle + multi-material unit | Enchanter |
+| Multi-nozzle / toolchanger | Summoner |
+
+**Stats (1–20)** scaled from real specs and history, with the real number shown on hover:
+
+| Stat | Real data |
+|---|---|
+| **SIZ** Size | Build volume |
+| **SPD** Speed | Max print speed |
+| **AGI** Agility | Max acceleration |
+| **FIR** Fire | Max nozzle temperature (plus a bonus for an enclosure or chamber heater) |
+| **ARC** Arcana | Filament slots / colors |
+| **WIS** Wisdom | Smart features: auto-calibration, sensors, camera |
+| **CON** Constitution | Reliability from the Chronicle: prints since last issue, success rate |
+
+**Level and XP** from total print hours and filament used (through Scrying, farm connectors or manual logs). **Badges** for milestones: first 100 hours, 1 kg printed, 10 color changes in one print, 30 days without an issue.
+
+The sheet also shows the companion's **equipped gear** (nozzle, plate, mods, loaded spools) as an RPG-style equipment panel, and its party.
+
+### 4.2e Costs, spool details and the Journal
+
+Built first (Dec 2026): the library's currency and a "ask for a weight" switch in `settings/stash.json` (`currency`, `weigh_steps`); a usual `price` and `buy_again` on each filament you own; `price`, `store`, `purchased`, `lot` and `weighings` on spools; Journal entries in `journal/<date>-<random>.json` (`{ id, at, text?, issue?, severity? 1-3, links: { reagent?, color?, spool?, companion?, feed? } }`) with issue counts by printer, filament and feed. Typed weights only for now; scales, density, spool sizes and slicer cost come next.
+
+
+All optional, like labels. Field names follow Spoolman and OpenPrintTag where they overlap, so import and export stay lossless.
+
+- **Costs.** A filament on your list can have a default price per spool (`price`, `currency`). Each spool can record what you actually paid (`price`), where (`store`) and when (`purchased`); without one it uses the filament's default. From these: cost per kg and per gram, money on the shelf, spend per month, and later the filament cost of a Cast. Your average cost per kg goes into the slicer filament presets SpoolBook writes (Orca and Bambu Studio's `filament_cost`), so the slicer's print cost is right. Store links from the Open Filament Database give a **Reorder** button.
+- **Spool details.** `lot` (batch number), `first_used`, `last_used`, alongside today's `opened`, `dried` and `emptied`. Used-up spools stay as history (Spoolman calls this archived).
+- **Filament specs** the open databases carry: `density` (grams to meters), `article_number`, `multi_color_hexes` with a direction for silk and dual-color filaments, and from OpenPrintTag the manufacture and expiry dates, actual versus nominal weight, drying temperature and time, Shore hardness, minimum nozzle size, chamber temperature and HueForge TD. **Spool size** (width, outer diameter, hole, spool material: plastic, cardboard, refill) lets SpoolBook warn when a spool won't fit a feed, like a cardboard spool or an oversized one in an AMS Lite.
+- **Extra fields.** Any record keeps fields SpoolBook doesn't know (they already pass through), and the app lets you add your own named fields, so a Spoolman import with `extra` fields loses nothing.
+- **Weighing at each step (optional).** A spool can be weighed when it's opened, when it goes back into storage, at any time, and empty when it's used up (that gives the real empty-spool weight for that brand and spool type, which makes every later "grams left" more accurate and is exactly what SpoolmanDB asks for). Each reading is a small portable record on the spool, `weighings: [{ "at", "step": "opened|stored|check|used_up", "gross_g", "tare_g", "net_g", "source": "manual|<scale id>" }]`, mapping to Spoolman's used and remaining weight and OpenPrintTag's actual full and empty-container weights. Scales, in order: typed in; USB postal scales on the desktop (HID, e.g. Dymo M-series); network scales on the home network (ESP32 filament scales popular with Spoolman and OpenSpool users), through the Hub; Bluetooth scales through the native phone app (iPhone browsers can't use Bluetooth). Flow on a phone or the scan station: scan the spool, "Place it on the scale", wait for a steady reading, save, next spool.
+- **Spool details view.** Click a spool's name (or double-click its row) for everything about it, editable: weights, dates, lot, barcode, notes, its label and the labels it had before. **Used up** asks for an optional closing note, added to the spool's notes, and what happens to its label: retired with the spool, or freed for a refill on the same spool. A label left on a used-up spool counts as free, so linking it to something new doesn't ask. A label still in use asks where it belongs; each label keeps `was`, where it was stuck before.
+- **The Journal.** Your own notes, kept in your library under `journal/` (one file per entry, so two computers never collide). An entry links to any of: a filament, a color, a spool, a printer, a feed (AMS Lite, side port, direct) and a nozzle. It can carry an **issue** tag: tangle, brittle, wet, clog, poor adhesion, stringing, warping, diameter off, color mismatch, spool damage, or other, with a severity, an optional photo and the print it happened on. A filament also gets a **would buy again** rating. Journal entries about a printer show in its Chronicle (§4.2c), so it's one timeline. The entry is personal Lore: it never leaves your library unless you share it.
+- **What it adds up to.** A filament page shows its issues by printer and by feed ("3 problems, all on the AMS Lite, none direct"); a printer page shows which filaments gave it trouble. Together with costs that's the buying advice: price per kg against how often a filament caused a problem.
+
+### 4.3 Gear: the Armory and your Stash
+
+Two separate lists:
+
+- **Armory** (catalog): every kind of gear SpoolBook knows about, from the Lore plus anything you add. Examples: "Bambu A1 hotend, 0.2 mm stainless," "SPARKX 260 textured PEI plate," "Creality RFID reader," "CFS Lite."
+- **Stash** (what you actually own): items that point to an Armory entry, with a quantity or serial, condition and notes. Example: "2 × 0.6 mm hardened steel for A1," "1 × SPARKX smooth PEI plate (scratched corner)."
+
+**Armory entry fields**
+
+```json
+{
+  "id": "a1-hotend-0.2-stainless",
+  "kind": "nozzle",
+  "name": "Bambu A1 hotend, 0.2 mm stainless steel",
+  "diameter": 0.2,
+  "material": "stainless",
+  "flow_class": "standard",
+  "abrasive_ok": false,
+  "max_temp": 300,
+  "fits": { "mount": "bambu-a1-hotend" },
+  "grants": []
+}
+```
+
+- `kind`: nozzle, hotend, plate, mod, extruder, other.
+- `fits` says what it physically fits, by **mount type** rather than a long list of printers: a nozzle fits a hotend mount (`bambu-a1-hotend`, `e3d-v6`, `creality-k-quick-swap`...), a plate fits a bed size (`sparkx-260`), a mod fits a printer family. Printer catalog entries in the Lore declare the mounts each model has, so compatibility works across companions automatically (SPARKX i7 and i8 both have `sparkx-260`, so their plates swap).
+- `grants` lists capabilities a mod adds (`rfid:creality`, `enclosure:passive`).
+- Plates also map to the slicer's plate keys (`textured_plate_temp`, `hot_plate_temp`, `cool_plate_temp`, `eng_plate_temp`, `supertack_plate_temp`), and fork plate names are mapped per slicer.
+
+**Equipping by drag and drop**
+
+The companion's character sheet shows an **equipment diagram** with slots: hotend/nozzle, plate, extruder, mods, and filament slots. Drag an item from the Stash onto it:
+
+- Slots that fit **glow**. Slots that don't fit stay dimmed, and hovering explains why ("0.2 mm A1 nozzle doesn't fit the Kobra S1 hotend").
+- Dropping onto an occupied slot swaps the old item back into the Stash.
+- The equip is logged in the Chronicle, and spells for that companion switch to the new nozzle or plate automatically.
+- The Lore still checks combinations: loading a CF filament with a brass or stainless nozzle equipped gets a warning.
+
+### 4.4 Attunement (calibration for a combo)
+
+```json
+{
+  "id": "a1-combo/jayo-petg/0.4",
+  "schema": 1,
+  "companion": "a1-combo",
+  "reagent": "jayo-petg",
+  "nozzle": "0.4-hardened",
+  "current": {
+    "flow_ratio": 0.965,
+    "pressure_advance": 0.042,
+    "max_volumetric_speed": 14,
+    "nozzle_temp": 245,
+    "retraction_length": 0.8,
+    "bed_temp": 70
+  },
+  "history": [
+    { "at": "2026-12-05T19:20:00Z", "field": "pressure_advance", "value": 0.042,
+      "method": "Orca PA tower", "note": "sharp corners at 0.04-0.045" }
+  ]
+}
+```
+
+Only filled fields override. Attunement always beats enchantments for **calibrated** values (flow ratio, PA, retraction). Max volumetric speed works as a **ceiling** that enchantments cannot exceed.
+
+### 4.5 Enchantment (print goal)
+
+An enchantment is a small, readable list of rules. No scripting language: just operations on named settings, with limits written as references.
+
+```json
+{
+  "id": "fine-detail",
+  "schema": 1,
+  "name": "Fine Detail",
+  "category": "quality",
+  "description": "Thin layers, slow outer walls, Arachne walls for crisp small features.",
+  "applies_to": { "families": ["*"] },
+  "conflicts_with": ["haste", "swift"],
+  "rules": [
+    { "set": "process.layer_height", "value": "nozzle.diameter * 0.3" },
+    { "set": "process.wall_generator", "value": "arachne" },
+    { "scale": "process.outer_wall_speed", "by": 0.6 },
+    { "clamp": "process.outer_wall_speed", "min": 30 },
+    { "set": "process.seam_position", "value": "aligned" }
+  ]
+}
+```
+
+Operations: `set`, `scale`, `add`, `clamp` (`min` / `max`), `enable`, `disable`. Values can be numbers, strings, or simple expressions over `nozzle.*`, `reagent.*`, `companion.*`, `attunement.*` and `limits.*`.
+
+**Speed Dial** is a built-in enchantment that takes a level (Steady, Standard, Swift, Haste) and adjusts speed, volumetric speed and temperature **together**:
+
+1. Target speed for the level = a fraction of the companion's max speed.
+2. Flow needed = layer height × line width × speed.
+3. Flow ceiling = lowest of: attunement MVS, reagent MVS (adjusted for temperature), hotend `max_flow`.
+4. If the flow needed is above the ceiling, raise the nozzle temperature toward `reagent.nozzle_temp.max` (each +5 °C allows a little more flow, per family curve in the Lore). Then cap speed so flow ≤ ceiling.
+5. Check cooling: if the minimum layer time would be broken, the Lore adds a warning or raises the fan.
+6. Report which limit set the ceiling, e.g. "capped by JAYO PETG max flow (12 mm³/s)".
+
+Built-in starter set: **Steady / Standard / Swift / Haste** (Speed Dial), **Fine Detail**, **Crisp Text** (accurate walls for embossed or engraved text), **Strong** (more walls, higher infill, hotter), **Easy-Remove Supports**, **Clean Supports** (support interface material when available), **Purge into Infill**, **Vase**.
+
+### 4.6 Spell (the output)
+
+A spell is computed, not edited by hand. It is the matched **filament preset + process preset** for one companion + reagent + gear + enchantments, ready to cast into one slicer.
+
+Resolution order, where later layers win:
+
+1. Slicer system presets for the companion's machine and nozzle (base filament + process)
+2. Material family defaults (Lore)
+3. Reagent values
+4. Gear (nozzle size, plate temperatures)
+5. Enchantments, in the order applied
+6. Attunement (calibrated values; MVS as ceiling)
+7. Manual overrides on this spell
+
+Then **Lore validation**: clamp to companion limits, then warn or block (see §5).
+
+Cast names follow one pattern so pairs are easy to spot in the slicer, for example:
+`JAYO PETG · Swift · A1 0.4` (filament) and `Swift · JAYO PETG · A1 0.4` (process).
+
+Every cast is recorded in a cast log: inputs, a hash of the output, target slicer and folder. That allows **pull**: if the user tweaks the preset in the slicer, SpoolBook sees the diff and offers to save it as attunement or a manual override.
+
+### 4.7 Scroll (share bundle)
+
+A `.spoolscroll` file is a zip:
+
+```
+manifest.json      { "format": "spoolscroll", "version": 1, "author": "...", "created": "...",
+                     "contents": [{ "type": "reagent", "id": "..." }, ...] }
+reagents/...       same files as the library
+enchantments/...
+attunements/...    optional, and only for the companion *models* (not your printer's nickname or host)
+companions/...      optional, with personal fields (scrying host, nickname) stripped
+```
+
+Importing shows a preview with what's new, changed or conflicting before anything is written.
+
+### 4.8 Artifacts and the Vault
+
+An **artifact** is a printable thing you keep: the model parts plus its history. The **Vault** is where artifacts live, with versions, branches, tags and smart folders. A `.3mf` for a particular printer is not the artifact itself. It's an **imbued copy** that SpoolBook generates from the artifact on demand.
+
+#### What an artifact stores
+
+```
+vault/
+├── blobs/<sha256>.{stl,3mf,step,png}      model files, stored once by content (dedup across versions)
+└── artifacts/<artifact-id>/
+    ├── artifact.json                      name, description, tags, custom metadata, default branch
+    ├── revisions/<rev-id>.json            one file per revision (see below)
+    └── branches.json                      branch name → head revision, e.g. "metric", "imperial"
+```
+
+A **revision** records:
+
+- `parents`: the revision(s) it came from (usually one), so history forms a tree
+- `parts`: each model part with its blob hash, name, transform and default filament slot
+- `plates`: simple plate layout (which parts on which plate, positions)
+- `notes`: your change notes ("Added embossed label," "Wall 2 mm → 2.4 mm")
+- `source`: how it was made (conjured from STLs, imported from `.3mf`, edited in a slicer)
+- `created_at`, `created_by` (device)
+
+Revisions are never changed after they're saved. Model files are stored once by content hash, so ten revisions that share the same base mesh cost one copy.
+
+#### Branches
+
+Any revision can start a **branch**. For example, a tool artifact could have:
+
+```
+main      r1 ── r2 ── r3 (rounded handle)
+                  └── imperial  r4 (1/4" hex) ── r5 (1/2" hex)
+metric    branches from r2 ── r6 (6 mm hex)
+```
+
+Each branch moves forward on its own. Branches are **not merged**, because merging 3D models automatically isn't meaningful. You can copy parts or settings from one branch into a new revision on another.
+
+#### Bringing changes back in
+
+Open an imbued `.3mf` in Orca, add text to a model, save, and then **import it as a new revision**:
+
+- Pick the artifact and branch (SpoolBook suggests them, since every imbued copy carries the artifact id and revision in its metadata).
+- SpoolBook compares parts and shows what changed: added, removed, modified meshes, and moved objects.
+- Add change notes and save. Settings changes found in the file can optionally become attunement or overrides.
+
+You can also import any outside `.3mf` or `.stl` as a new revision of an existing artifact.
+
+#### Imbuements: one revision, many printers
+
+An **imbuement** is a saved recipe for printing one revision on one companion:
+
+```json
+{
+  "id": "imb-7f3a",
+  "artifact": "hex-key-holder",
+  "revision": "r5",
+  "companion": "sparky",
+  "slicer": "creality_print",
+  "slots": { "1": "jayo-petg-black", "2": "sunlu-petg-white" },
+  "enchantments": ["fine-detail", "speed-dial:swift"],
+  "layout": { "plate_1": [{ "part": "body", "x": 130, "y": 130, "rot_z": 0 }] },
+  "spell_hash": "…",
+  "lore_report": { "warnings": 0, "blocks": 0 }
+}
+```
+
+- You can create an imbuement for **any revision on any branch, for any companion**. That's also what Transmogrify does: pick a revision that's imbued for one companion and create an imbuement for another, copying slot and enchantment choices where they still fit.
+- Imbuements are saved records. The `.3mf` file they produce is a cached output that can be deleted and rebuilt anytime.
+- When a branch gets a new revision, its imbuements show "newer revision available" and can be **carried forward** in one click, with the Lore checks rerun.
+- The artifact page shows an **imbuement grid**: revisions down the side, companions across the top, with a status in each cell (ready, warnings, blocked, not made).
+
+Building and opening an imbuement:
+
+1. Build a `.3mf` for the companion's slicer with the spell embedded in `project_settings.config`. Slicer presets stay untouched unless you also choose **cast**.
+2. Run the Lore checks (build volume, slots, same-temperature rule, enclosure...).
+3. **Open it in the companion's slicer** (SpoolBook knows where each slicer is installed).
+
+Each built file carries the artifact id, revision and imbuement id in its metadata, so a file edited in the slicer and brought back is recognized.
+
+#### Plate viewer
+
+The artifact viewer shows the plates in 3D, using the companion's real bed (OrcaSlicer ships a bed model and texture for most printers):
+
+- Parts in their reagent colors, on each plate as a tab.
+- The printable area and build height drawn as a box, and anything outside it highlighted in red.
+- **Compare view:** two imbuements side by side, such as the same revision on the A1 Mini and the SPARKX i8, or two revisions on the same printer.
+- Simple layout edits (move, rotate on the plate, auto-center, basic grid) saved into the imbuement.
+- Thumbnails come from the `.3mf` where available, so the Vault grid loads fast.
+
+Built with three.js in the app's web view, which loads STL and 3MF natively.
+
+#### Tags, metadata and smart folders
+
+- **Tags:** free-form (`gift`, `workshop`, `tested`, `needs-supports`).
+- **Metadata:** built-in fields (category, designer, source URL, license, units) plus your own custom fields.
+- **Smart folders:** saved searches on tags and metadata, such as "tested + workshop," "imperial branch," or "printed on Sparky in the last month." An artifact can show up in many smart folders without copies.
+
+#### Limits
+
+- SpoolBook places objects simply (centered or basic grid). Packing, support painting and per-object modifiers stay in the slicer.
+- Mesh editing (like adding text) happens in the slicer or CAD tool. SpoolBook versions the results.
+- Model files can be large. The Vault lives in the synced library folder by default, with an option to keep `blobs/` in a separate local or synced folder.
+- The Vault deliberately **does not use git internally**, because git repositories inside iCloud, OneDrive or Google Drive folders corrupt easily. Its own one-file-per-revision layout syncs safely.
+
+## 5. Lore
+
+The Lore is SpoolBook's own knowledge, shipped as data files with the app and updated with releases.
+
+- **Material families:** temperature ranges, bed temperatures per plate, needs enclosure, hygroscopic, drying, abrasive, typical MVS and how it rises with temperature, cooling needs, and good support pairings (e.g. PETG interface for PLA on single-nozzle units).
+- **Printers:** capability defaults by model (build volume, limits, enclosure, multi-material kind) used when creating a companion.
+- **Slicers:** config roots, account folder rules, plate names, keys each fork does not understand.
+
+**Checks** (each a warning or a block, with a reason and a suggested fix):
+
+| Check | Example |
+|---|---|
+| Temperature | ABS needs 260 °C but companion max is 250 °C → block |
+| Enclosure | ASA on an open-frame printer → warning |
+| Abrasive | CF filament with a brass nozzle → block |
+| Shared heated channel | PLA + PETG loaded together on SPARKX i8 → block, suggest a same-temperature support |
+| TPU in unit | TPU routed through AMS Lite → warning (unless the reagent is made for that unit, like Anycubic TPU for ACE) |
+| Build volume | Model larger than the plate (Transmogrify) → block |
+| Slots | Project uses 6 colors, companion has 4 → ask to merge |
+| Flow | Requested speed exceeds the flow ceiling → clamp and explain |
+
+### Lore layers: everyone can add Lore
+
+Lore is made of small **entries**, one file each: a material fact ("Overture 95A TPU: 220–235 °C"), a printer capability ("SPARKX i8: shared heated channel, 4 slots"), a check rule ("PLA + PETG together on a shared heated channel → block"), or a tip or guide ("Printing threads upright"). Each entry has an id, kind, scope, values, sources, author and version.
+
+Entries come in layers. Later layers win, and the app always shows where a fact came from:
+
+1. **Core Lore:** ships with SpoolBook, curated.
+2. **Community Lore:** entries approved from the Great Library (below), delivered as updates.
+3. **Guild Lore:** shared by a guild.
+4. **Personal Lore:** your own additions and overrides.
+
+Adding Lore is a normal editor in the app (with a "propose a fix" button on any Lore fact you disagree with). Lore travels in scrolls like everything else.
+
+### Proving: better starting points over time
+
+Every reagent (and other Lore entry) carries a **confidence** block:
+
+```json
+"confidence": { "level": "draft", "proved_by": 0, "printers_tested": [] }
+```
+
+| Level | Meaning |
+|---|---|
+| **draft** | Collected from a community profile or summary; not yet checked |
+| **tested** | At least one user printed with it successfully and confirmed |
+| **proven** | Confirmed by several users across several printer models |
+| **verified** | A Loremaster checked it against the spool label or data sheet |
+
+How entries get proved:
+
+- After a print or calibration, SpoolBook asks a one-tap question: **"Did these settings work?"** A yes with the companion's model marks a proof. Attunement results (flow ratio, pressure advance, max flow, temperature) are recorded with it.
+- With the user's opt-in, proofs and attunements are shared **anonymously** to the Great Library: printer model, nozzle, reagent and values, never names or locations.
+- The Great Library aggregates them: per printer family, the **median** of proven values becomes a better recommended starting point ("Inland PETG on Bambu A1, 0.4 mm: 245 °C, flow 0.97, from 38 proofs"). Outliers are dropped.
+- Starting points then carry their evidence, so a user can see why SpoolBook recommends a value and how many people proved it.
+
+### The Great Library (future)
+
+A central, web-based Lore exchange.
+
+- **Submit:** send a personal Lore entry (with sources, and optionally anonymized attunement data as evidence) to the Great Library.
+- **Review:** other users test and vote on it, adding comments or their own data. Scores weigh how many people confirmed it and on which printers.
+- **Promote:** entries that pass a score threshold and a **Loremaster** (maintainer) review move into Community Lore. The best become Core Lore in a future release.
+- **Trust:** user reputation grows with accepted submissions, so new accounts can't flood it.
+- **Core is protected:** only Loremasters change Core Lore, through review. Community votes can promote an entry, never edit Core directly. A Community entry that contradicts Core is flagged for Loremaster review instead of overriding it. Personal and Guild overrides only ever affect their own owners.
+
+Phasing:
+
+1. **Now:** personal and guild Lore layers, Lore scrolls.
+2. **First Great Library:** a public GitHub repository of Lore files. Submissions are pull requests, CI validates the schema and runs the checks, reactions and reviews act as votes, and maintainers merge. Cheap, transparent, and easy to run.
+3. **Later:** a web Great Library on the Sanctum with in-app submit, voting and scores. The Lore file format stays the same, so nothing is migrated.
+
+### Publishing Lore outside the app (future)
+
+Personal and Guild Lore normally live in the library. As an option, a layer can also be **stored in, or published to, another system**, so people who don't use SpoolBook can read it:
+
+- **Read-only site:** export a Lore layer as a static website (Markdown pages built into HTML, with search), pushed to GitHub Pages, a NAS share or any web host. One page per material, filament and printer, plus tips and guides, with links between them and the source and confidence level shown on each fact. SpoolBook re-publishes on demand or on a schedule.
+- **Wiki:** two-way with a wiki (for example Wiki.js, BookStack, MediaWiki or a GitHub wiki). SpoolBook writes pages from Lore entries and reads edits back as proposed changes for review, never as silent overwrites. Freeform pages stay in the wiki; structured facts (temperatures, check rules) stay in Lore files.
+- **Git repository:** a Lore layer can be a git repository of the same Lore files, which is also the first form of the Great Library. Others can read it on GitHub and suggest changes as pull requests.
+- **Markdown folder:** plain `.md` files with front matter, for Obsidian or similar tools.
+- **From the Hub (later):** a read-only Lore view at a link you can share on your network or, through the Sanctum, outside it.
+
+Rules: the Lore files in the library stay the source of truth. Publishing is opt-in per layer and per entry, and private items are never included: the Journal, costs, printer addresses, credentials and personal notes stay private unless marked public. Each published page says where it came from and when it was exported, and keeps the credits for community and catalog sources (Open Filament Database, SpoolmanDB, OpenPrintTag, OrcaSlicer profiles). A page can offer a "share this tip upstream" link that opens a reviewed submission to the right community database or the Great Library.
+
+## 6. Slicer integration (summary)
+
+Details and verification status are in [research/slicers.md](research/slicers.md).
+
+- **Detect:** find installed slicers and their config roots, list account folders, and pick the active one.
+- **Read:** resolve system presets (with `inherits`) from the slicer install, and read user presets.
+- **Cast (write):** close-the-slicer check, back up the user folder, write preset JSON + `.info` sidecar, and log the cast. If anything fails, fall back to an import file with instructions.
+- **Pull:** diff user presets against the cast log.
+- **PrusaSlicer:** INI writer, same model, after the Orca family works.
+
+### Pull and Cast v1 (built 2026-12-04)
+
+- **Switches:** Settings, Slicers has **Watch presets** and **Cast to slicer** for each Orca-family slicer found. Both are off until turned on, and kept per computer.
+- **Safety:** the `spoolbook-slicers` crate only opens `user/<account>/{filament,process,machine}/*.json|.info` and `system/**/<kind>/*.json`. Names that look like login, account or token files (`*.conf`, `user_info.json`, "token", "login", "account"...) are refused even there, and links are never followed. Account folder names (they are slicer account ids) are logged in the library only as a short hash.
+- **Presets page** (My workshop): every watched slicer's user presets, each marked *Not in the library*, *In the library*, *Changed since you pulled it*, *Cast by SpoolBook*, or *Changed in the slicer since the cast*, with the changed settings listed. **Pull** makes a spec; **Bring changes back** updates it and adds the change to its history.
+- **Specs** live in `presets/<kind>/<id>.json`: name, base (`inherits`), the settings it changes (Orca's string form), source (slicer, hashed account, file, hash) and history.
+- **Cast** picks a slicer, preset folder (signed out or an account; the most recently used first), name and base. The base defaults to the same name, else the closest name the target slicer has; Cast is blocked until a base the slicer has is chosen. Before writing it lists settings the base doesn't have ("may be ignored"), printers the slicer doesn't know, and whether the slicer is open (presets appear after a restart). It backs up that preset folder on this computer (newest 20 kept), writes the JSON and `.info` (Bambu's `base_id` is the system preset's `setting_id`, others use the base name), and logs the cast in `casts/<device id>.json`. A preset SpoolBook didn't write is only replaced when you tick Replace.
+- **Slicer standards** (Lundo, 2026-12-04): each slicer's built-in presets are read where the slicer keeps them (`<config>/system`, then the app's own `Resources/profiles`), never copied into the library, so they follow slicer updates. The Presets page lists them per slicer, kind and printer. **Match on another printer** pairs a standard with the one that does the same job elsewhere (process: same layer height, then same quality word; filament: same type, then same brand and name); a pick by hand is kept in `settings/preset-pairs.json`. Transmogrify will use these pairs: take your changes over the source standard, lay them on the target's, clamp to the target's limits, never carry printer-only settings (start G-code, bed shape), and show kept / adjusted / not carried over before writing.
+- **Your filaments as presets** (Lundo 2026-12-04; built: Presets, For my filaments): each library filament links to a preset per slicer (the slicer's own vendor preset when it has one, else the generic one for its type; reviewable), and SpoolBook generates a tuned preset per filament × printer ("SB · SUNLU PETG @A1 0.4"), colored like the spool. A preference picks what's cast: filaments in stock (default), only what's loaded, or by hand (`settings/presets.json`, with bases picked by hand). Each row shows the preset it's built on and how it was found (brand's own, generic for its type, same type, your pick) and whether it's not cast yet, up to date, out of date, changed in the slicer or someone else's; **Cast N presets** writes the new and out-of-date ones after one backup. Values set: nozzle temperatures and range, bed per plate, max volumetric speed, flow ratio, density, diameter, fans, cost per kg (from spool price and weight), the spool's color, vendor and type, and `compatible_printers`. Still to do: hide used-up ones (after asking), cast automatically when stock changes, clamp to printer limits, and attunement values once calibrations exist.
+- **Layers and the editor** (Lundo, 2026-12-04; built): a filament's preset on a printer is built from, later winning: the target slicer's base for that printer (the brand's own if it has one, else its generic) → the brand's own preset from any other Orca-family slicer on this computer, its filament settings only (temperatures, plates, flow, max flow, cooling, density, shrink…; `FILAMENT_KEYS`) → your library's data → your own changes. Each row says what it's built on and where the brand values came from. **Edit…** opens tabs (Temperatures, Flow, Cooling, Filament, G-code, All settings) with each value's source (Slicer, Brand preset, Library, Yours) and Reset. Your changes are saved as a tuned preset record per filament × slicer × printer (`presets/filament/…`, with `reagent_id`, `slicer`, `printer`, `variant`, `default`, `values` = your changes, history). **Save as a variant** keeps several (e.g. Fast); one is the **★ Default** for that filament on that printer, which Transmogrify and Send to slicer will use for each loaded slot (fallback: newest cast, then a freshly built one).
+- **Presets page layout** (Lundo, 2026-12-04; built): three task buttons on top (Tune a filament: filament → printer → style → workbench; Cast to a slicer; Bring in from a slicer) and four tabs: **Overview** (your filaments × your printers in one slicer; each cell is the default preset's state, ★ variant and style; click to open the workbench; extra printer columns can be added), **My presets** (tuned presets grouped by filament or printer, plus pulled presets with Cast…), **Slicers** (a card per slicer with the Watch/Cast switches, counts and Pull), **Standards**. One search box with chips (styles, "not cast", "needs update", "default", materials; a printer name narrows the Overview's columns). The **workbench** shows one filament on one printer: its variants and the layer stack on the left, the tabbed editor in the middle, default, state, Cast and history on the right. Later: layer toggles, Compare two presets side by side, a Convert-for-another-printer task.
+- **Variants follow Main** (Lundo, 2026-12-04; built): every saved preset stores only its changes, style and base name, and is rebuilt from the layers at each cast (the cast file still `inherits` the slicer's base). A variant also builds on Main's changes and base (layer "main", under its own changes), so editing Main flows through, unless it's set to stand alone (`detached`, which copies what it had). **Duplicate** copies a preset under a new name, following Main or standing alone, to give it a different base or style. Later: flag when Main changes a setting a variant overrides (keep mine / take Main's).
+- **Defaults in the filament view** (built): the filament detail shows Slicer presets: slicer, printer, the default (★ variant, style, how many saved, last change) and whether it's in the slicer, with Open into the workbench.
+- **Deeper Orca integration** (Lundo, 2026-12-04; future, routes 1 and 2 first): (1) Orca's command line, run wherever Orca is installed (desktop, Familiar, Hub): re-slice a stored project after a preset or calibration change (new version), Transmogrify and slice in one go, make calibration prints, check a preset by slicing a test model. (2) The starter .3mf opened in Orca. Light G-code edits (spool ids, pauses, color changes, notes, summaries) are done by SpoolBook itself (Scriptorium), no slicer needed. Also: a post-processing script in cast process presets to capture sliced G-code; the Hub as an OctoPrint-compatible print host. Later maybe: upstream proposals (a filament-source feed). A fork is possible (Orca is AGPL like SpoolBook) but costly to keep up.
+- **Tuning styles** (Lundo, 2026-12-04; built): a variant starts from a style: Balanced, High quality, Fast, Large prints, Strong or Draft. A style is a set of changes, not a whole preset (`spoolbook_slicers::style_values`): e.g. Fast is +10 °C (held inside the filament's range) and ×1.3 max flow; Large prints adds typical shrinkage for the material, less cooling, +5 °C bed and a warm chamber for ABS/ASA/PC/PA. Layers are now slicer base → brand preset → library data → style → (calibration) → your changes. Process-side settings (layer height, speeds, walls) come with the matched process presets, planned. In the RPG theme styles could be called Stances.
+- **Calibration loop** (Lundo, 2026-12-04; next, = Attunement): from the default preset, **Calibrate** makes a test print (flow ratio, pressure advance, temperature tower, max volumetric speed, retraction; built on OrcaSlicer's calibration approach, credited). You print it and enter, tap or photograph the best result; it's saved as a calibration for that filament × printer × nozzle (date, spool, lot) and becomes a layer between library data and your changes, with history and undo. **First version built 2026-12-05:** record kind `attunement` (`attunements/<printer>/<id>.json`: companion, reagent, nozzle size and type, `current`, `history` with value, previous, method, what was read, note, spool). **Calibrate** (on each printer and filament page) picks printer, filament, nozzle (the one on it now) and optional spool, then walks through the tests in OrcaSlicer's / Bambu Studio's Calibration menu with suggested settings from the filament's data: temperature tower, flow rate pass 1 and 2 (new = ratio the test used × (100 + block) / 100), pressure advance (pattern value, or tower start + height × step; Bowden ranges on request), max flow (start + height × step, times a safety margin, 90% by default) and retraction. The Calibrations card lists them with history and Undo per setting. Calibrated values are a layer in cast presets (source "Calibrated", over the style, under Main and yours): flow ratio, pressure advance (and enables it), max volumetric speed, nozzle temperature, retraction length and speed. A slicer printer preset finds its calibration through your printers of that model (catalog machine presets) and the nozzle size in its name. Lore counts filaments you calibrated as Tested. Later: SpoolBook makes the test prints itself (Orca CLI), photo reading of the result, "Did these settings work?" proofs, sharing.
+- **Loaded slots in the slicer** (planned): never by editing the slicer's settings file (it holds the login token). Instead, **Send to slicer** writes a starter `.3mf` with the loaded spools' presets and colors in slots 1–N and opens it. Later: a Spoolman-compatible feed from the Hub for Orca's Spoolman sync (check Orca's support first), and printer-side slot data through Moonraker.
+- **Projects carry their filaments** (Lundo, 2026-12-04): any `.3mf` SpoolBook stores or transmogrifies embeds the presets for the actual spools in its slots, and records which spools it used (for usage suggestions).
+- **SpoolBook's slots beat the printer's labels** (Lundo, 2026-12-04): printers with a short brand list (the S1 Max calls a SUNLU spool "Anycubic PLA") only give a hint. On a disagreement SpoolBook asks once: Keep SpoolBook's (default), Use the printer's, or Fix it; each slot also has an override that stays until changed or a new spool is scanned in. Casts and Send to slicer always use the real filament's preset.
+- **Next:** the Familiar watches presets on other computers and casts there; PrusaSlicer INI; casting computed spells (reagent + printer + enchantments) once Attunement and Enchantments land.
+
+## 6a. Interoperability
+
+SpoolBook's own files stay the source of truth. These are import/export bridges, roughly in priority order.
+
+| Standard | What it is | SpoolBook support |
+|---|---|---|
+| **Spoolman** + **SpoolmanDB** | Open-source spool inventory server with a REST API, used by Moonraker, OctoPrint and Home Assistant. SpoolmanDB is its community filament database. | Two-way sync of spools and filaments; import SpoolmanDB as a catalog source (see Barcodes and the filament catalog) |
+| **Open Filament Database** | Community catalog of brands, filaments, colors, sizes and barcodes (MIT) | Main catalog source for colors and barcodes; share back via its web editor |
+| **OpenPrintTag** | Prusa's open NFC spool tag standard (2025), shipping on Prusament spools | Read and write tags: tap a spool to add it to the Stash or load it on a companion |
+| **OpenSpool** | Open NFC tag format popular with Bambu AMS users (ESP32 readers) | Read and write |
+| **TigerTag** / **OpenTag** | Other open NFC filament tag formats, some on retail spools | Read, write if simple |
+| **Bambu / Creality CFS / Anycubic ACE RFID** | Vendor spool tags, read by the printer | Read-only via Scrying (the printer reports what it read) |
+| **OrcaSlicer / Bambu Studio presets** | JSON presets | Native (casting) |
+| **PrusaSlicer INI** | INI presets and config bundles | Export, later import |
+| **3MF** | Project format | Native (artifacts) |
+| **CSV** | Spreadsheets | Import and export reagents, spools and attunements |
+
+NFC reading and writing on desktop needs a USB NFC reader. The main route will be a phone app (below).
+
+**Spoolman, in order:** (1) import from a Spoolman server's API or its export, mapping vendors, filaments, spools, locations, prices, lot numbers, comments and `extra` fields; (2) export back in the same shape; (3) optional live two-way sync with a Spoolman server, so weights Moonraker or OctoPrint report there show up in SpoolBook; (4) Spoolman as the spool backend (§3b), for people who want SpoolBook's extras on top of the Spoolman they already run.
+
+**Filament used, from the printer.** When printer connections arrive (Scrying), SpoolBook reads how much filament each print used and takes it off the loaded spool: Klipper printers through Moonraker (its print history and job filament totals, and Moonraker's own Spoolman link where set up), and likewise through each other printer route that reports it (Bambu LAN, OctoPrint, PrusaLink). With a Spoolman backend, Moonraker already reports there, so SpoolBook just reads it and never counts the same print twice. Plus CSV import and export of filaments, spools, costs and the Journal, the easy way in for people tracking filament in a spreadsheet. Later: check whether SimplyPrint's filament manager API allows sync. Comes with the Hub.
+
+### Runes: NFC tags and the phone app
+
+In SpoolBook, an NFC spool tag is a **rune**, and writing one is **inscribing** it.
+
+- **Read:** tap a spool to identify it, add it to the Stash, or load it onto a companion slot.
+- **Inscribe:** write a tag in any supported format (OpenPrintTag, OpenSpool, TigerTag/OpenTag), including your own blank stickers for spools that came without tags. The tag holds the reagent and spool id, plus that format's standard fields (material, color, temperatures, weight).
+- **Phone app (SpoolBook Runes):** built from the same Tauri 2 codebase for iOS and Android using Tauri's NFC plugin. It focuses on runes: scan, inscribe, quick spool edits (remaining weight, location). It reaches the library either through the same cloud folder or by pairing with the desktop app on the local network (QR code).
+- Tag hardware to confirm per format: NTAG215/216 stickers (OpenSpool) and ISO 15693 / ICODE SLIX2 (OpenPrintTag). iPhones can read and write both through Core NFC. Android support is broad.
+- **Desktop USB readers:** supported through PC/SC (Rust `pcsc` crate, built into macOS and Windows). Reader choice matters: ACR122U-class readers handle NTAG (OpenSpool) but not ISO 15693, so OpenPrintTag needs an ISO 15693-capable reader such as the ACR1552U. A tested-readers list will live in the docs.
+- **Vendor-native runes (verify per printer):** where a printer's own tag format is open, SpoolBook inscribes that format so the printer reads third-party spools natively. Anycubic ACE tags are reported to be plain NTAG, and Creality CFS tags have been decoded by community tools. The SPARKX i8 uses the same RFID format as the i7, but its reader is an optional add-on, so it is modeled as a **mod** on the companion: either the standalone Creality RFID reader, or a **CFS Lite**, which has the reader built in. A mod declares the capabilities it grants (`grants: ["rfid:creality"]`), and native runes are only offered when some equipped mod grants them. Bambu tags are cryptographically signed, so SpoolBook will **not** create or clone them. Instead, a tap on your own rune sets the AMS slot's filament over the local network (the OpenSpool approach; likely needs LAN / Developer Mode).
+- Platform order: **iPhone first** (Lundo's phone), then Android.
+- Distribution: iOS needs an Apple Developer account ($99/year) for TestFlight or the App Store. Android can be side-loaded for free, or published on Google Play ($25 one-time).
+
+### Barcodes and the filament catalog
+
+Goal: add new spools as you unbox them with one scan, mark them used up the same way, and pick from a brand's **real** named colors instead of guessing.
+
+**Scanning**
+
+- **Desktop:** a USB or Bluetooth handheld barcode scanner types the code followed by Enter, like a keyboard. The app keeps a "Scan" box listening, so no driver or plugin is needed. Webcam scanning is a later option.
+- **Phone:** the Runes app scans barcodes with the camera (Tauri's official barcode-scanner plugin) as well as NFC tags.
+- Codes are UPC-A, EAN-13 and EAN-8. All are stored as a normalized 14-digit **GTIN**.
+
+**What a barcode identifies.** A GTIN identifies a *product package* (brand + line + color + spool size), not one physical spool. Every 1 kg Inland PLA+ Black shares a code. So:
+
+- **Unboxing:** scan → "Add 1 spool" (or ×N) of that reagent and color to the Stash.
+- **Used up:** scan → if you own one open spool of it, mark it empty. If several, pick one (oldest open spool first). For exact per-spool tracking, put a rune (NFC) or a printed SpoolBook QR label on the spool when adding it. QR labels are the cheap option and any phone camera reads them.
+- **QR codes** printed on spools or boxes usually hold a product link. SpoolBook matches the link (or the product id in it) the same way as a barcode.
+- **Shop mode:** a full-screen scan loop for unboxing a delivery. Each scan adds a spool with a big confirmation and Undo. In remove mode each scan marks a spool used up.
+- This needs **individual spools** (`stash/spools/<spool-id>.json`), built in step 2:
+
+```json
+{ "id": "sunlu-petg-black-3", "reagent_id": "sunlu-petg", "color": "Black",
+  "weight_g": 1000, "spool_weight_g": 160, "remaining_g": 652, "gtin": "00012345678905",
+  "added": "2026-12-01", "opened": "2026-12-03", "dried": "2026-12-05", "emptied": null,
+  "location": { "companion": "a1-combo", "slot": 2 } }
+```
+
+  The id is the filament, the color and a number. New spools take the next free number, and the save is refused if another computer took it first, so the next number is tried. Size, empty-spool weight and barcode come from the catalog package when known. **Weigh** takes a kitchen-scale reading minus the empty spool. **Used up** keeps the spool as history. Libraries made before this counted spools per color (`spools` in the stash filament); those become individual spools when you choose "Track them one by one" or edit that filament's counts, and the count is set to 0.
+
+**Data model additions** (reagent §4.1):
+
+```json
+"colors": [{
+  "name": "Black",
+  "hex": "#111111",
+  "hex_source": "manufacturer",
+  "packages": [{ "weight_g": 1000, "spool_weight_g": 180, "gtin": "00012345678905" }],
+  "catalog": { "ofd": "inland/PLA/pla_plus/black", "spoolmandb": "inland_pla+_black_1000_175_plastic", "openprinttag": "<package uuid>" }
+}]
+```
+
+- `hex_source` is `manufacturer`, `community`, `measured` or `user`, shown as a small badge so people know how far to trust a swatch.
+- `catalog` links the color to entries in the community databases below, for updates and for submitting back.
+
+**Lookup order when a code is scanned**
+
+1. Your own library (codes you've already scanned or entered).
+2. The bundled catalog in the Lore (offline): barcodes and colors imported from the community databases below.
+3. Optionally, online lookup in the Open Filament Database API (setting, off when offline).
+4. Unknown: "What is this?" The user picks brand, product and color once, and SpoolBook remembers the code. It then offers to **share it back** (below).
+
+General UPC lookup services are not used: they're paid or rate-limited and have poor filament coverage.
+
+**Community filament databases** (all MIT, checked 2026-12-01)
+
+| Database | What it has | How people contribute |
+|---|---|---|
+| **[Open Filament Database](https://github.com/OpenFilamentCollective/open-filament-database)** (Open Filament Collective, facilitated by SimplyPrint) | Brands → materials → filaments → color variants (`color_hex`) → sizes, with optional `gtin`/`ean` per size, plus stores. Static REST API and bulk JSON/SQLite downloads. About 35,000 data files; barcodes on roughly 4,000 so far. Inland is present, with few barcodes yet. | Web editor at openfilamentdatabase.org. Sign in with GitHub (PR from your fork) or SimplyPrint (PR opened by their bot, credited to you, no GitHub account needed, rate-limited per IP). Validated in-page before submitting. |
+| **[OpenPrintTag database](https://github.com/OpenPrintTag/openprinttag-database)** (Prusa-led) | Brands, materials (`primary_color.color_rgba`), and **packages**: physical products with GTINs (about 19,000 per its README). A package's id is derived from brand + GTIN. The OpenPrintTag NFC format also carries `gtin`. | GitHub PR (web editor, a local UI editor, or YAML). Asks for GTINs when available. |
+| **[SpoolmanDB](https://github.com/Donkie/SpoolmanDB)** (Spoolman's catalog) | Per-manufacturer JSON: name, material, density, weights with **measured** empty-spool weight, diameters, temps, colors with `hex`, finish and translucency. No barcode field. Compiled to one `filaments.json`. | GitHub PR only: one manufacturer per PR, **source links required**, no AI-generated values, spool weights must be weighed, and scraper scripts aren't accepted (data only). |
+
+Plan: import Open Filament Database first (widest data, has barcodes and sizes), merge OpenPrintTag packages for more barcodes, and use SpoolmanDB for measured spool weights. Imports are scripts **we** run and review, written into `lore/community/` with source and retrieval date, and shipped with Lore updates. The app itself never scrapes manufacturer sites: scrapers break, some sites forbid it, and store-page hex values are often marketing renders.
+
+**Share back (the CDDB idea)**
+
+When a user enters something the catalog doesn't have (a new barcode, a missing color, or a measured empty-spool weight: when a spool is marked used up, SpoolBook can ask "Put the empty spool on a scale?"), SpoolBook offers to submit it to the community databases, so the next person's scan just works.
+
+- **Opt-in and reviewed every time.** SpoolBook shows exactly what would be sent and to which database. Nothing is sent automatically, and it can be turned off for good.
+- **Only real data.** Each value carries where it came from: "scanned from the spool in hand", "weighed on a scale", "copied from <URL>". Values SpoolBook estimated or defaulted are never submitted. This matches SpoolmanDB's and the others' rules.
+- **Routes, per database:**
+  - Open Filament Database: hand off to its web editor (best case prefilled; verify whether it accepts prefill), where the user signs in with GitHub or SimplyPrint.
+  - OpenPrintTag and SpoolmanDB: open a GitHub pull request from the user's own account (GitHub device sign-in), with the change and source links already written in that project's format. Or export the file for the user to submit themselves.
+- SpoolBook never submits under a shared SpoolBook account, so credit and responsibility stay with the person who did the work.
+- Before building: read each project's current contribution rules again, and tell the maintainers what we're planning (an app sending PRs to them should be welcome, not a surprise).
+- Later, a Guild or a Sanctum server can share learned codes inside the team right away, while the public submission is pending.
+
+**Color picker.** When adding filament of a known brand, show that brand's named colors as swatches with their `hex_source` badge, filtered by material and line, plus "custom color". Later in the phone app: "match color" from a photo of the spool next to a printed reference card (cameras aren't accurate enough without one), saved as `measured`.
+
+### Portals: model sites (import into the Vault)
+
+Each model site is a **Portal**. SpoolBook shows the site's **live pages and live data**, never scraped copies. Details to verify per site when built.
+
+**Supported portals (first set)**
+
+| Portal | Route |
+|---|---|
+| **Thingiverse** | Official API |
+| **Cults3D** | Official API |
+| **MyMiniFactory** | Official API |
+| **MakerWorld** (Bambu) | Live site in the portal window |
+| **Printables** (Prusa) | Live site in the portal window |
+| **Makeronline** (Anycubic) | Live site in the portal window |
+| **Creality Cloud** | Live site in the portal window |
+| **Nexprint** (Elegoo) | Live site in the portal window |
+| **Thangs** | Live site in the portal window |
+| **Any site** | Drag in a downloaded file, or paste a link to attach it as the source |
+
+If a site later publishes an official API, its portal moves to the API route.
+
+**Preferences → Portals**
+
+- Turn each portal **on or off**.
+- **Sign in** per portal: an API token for API portals, or a normal site login inside the portal window (cookies kept per portal and per wizard).
+- Choose which enabled portals take part in **combined search**.
+- Credentials and sessions live in the OS keychain and the app's local profile, never in the synced library.
+
+**Searching**
+
+- **Single portal:** opens that site's own live search page in the portal window (or SpoolBook's results view for API portals).
+- **Combined search:** API portals return results straight from their APIs into one merged list. Live-site portals each open their own search page for the same query in tabs beside it. Nothing is scraped.
+
+**Importing**
+
+- API portals: an *Add to Vault* button on each result.
+- Live-site portals: you click download on the site as usual, and SpoolBook catches the file and creates a new artifact, or a new revision of one it recognizes from the same model page.
+- Printer-brand sites often offer ready-made `.3mf` projects for their printers. SpoolBook imports those as a revision already imbued for the matching companion, ready to Transmogrify.
+
+**Source link and updates**
+
+Every imported artifact keeps its **source**: portal, model page URL and model id, designer, license, file names and dates, and the import date. Then:
+
+- **API portals:** SpoolBook checks watched artifacts for updated files on a schedule you choose and shows "Update available." Accepting it imports the new files as a **new revision** on the artifact's `upstream` branch, with the designer's change notes when the site has them. Your own edits stay on their own branch.
+- **Live-site portals:** *Check source* opens the model's page in the portal window, and **Check all sources** opens every watched model page from those portals as tabs, so you can skim them in one sitting (with a reminder schedule you choose). Downloading from a page is recognized as an update to the same artifact and offered as a new revision on `upstream`.
+- The Vault shows the license clearly and **warns when a NonCommercial model is sent to a farm** or tagged for selling.
+
+### Print farm software
+
+SpoolBook is not a farm manager (no job queues or scheduling). It should feed them well-tuned files and filament data, and pull back what was printed. API details to verify per product when this is built.
+
+| Software | Type | Integration |
+|---|---|---|
+| **SimplyPrint** | Cloud farm manager, multi-brand, has a public API and filament/NFC management | Push imbued `.3mf` files and filament definitions; sync spools; pull print history into the Vault ("printed on") |
+| **Printago** | Cloud farm manager, strong Bambu focus | Push imbued `.3mf` and presets; pull job history |
+| **Bambu Farm Manager** | Bambu's local farm tool | File handoff (imbued `.3mf` with Bambu presets) |
+| **Prusa Connect** | Prusa's cloud | File handoff; spool data via OpenPrintTag |
+| **OctoPrint / FDM Monster / Moonraker (Mainsail, Fluidd)** | Open source, self-hosted | Upload files; spools through Spoolman; status through Scrying |
+| **Obico** | Failure detection (open source, self-hostable) | Read print outcomes to mark artifact revisions as tested or failed |
+| **3DPrinterOS, AutoFarm3D** | Commercial farm / education platforms | Later, file handoff first |
+
+The farm connector is another output target next to "cast to slicer" and "imbue `.3mf`": **send to farm**.
+
+## 6b. Incantations: sliced files, G-code tools and sending jobs (future)
+
+A sliced file (`.gcode`, Bambu `.gcode.3mf`, Prusa `.bgcode`) is an **Incantation**: the exact words spoken to a printer. Incantations are stored in the Vault under the imbuement that produced them.
+
+### Getting sliced files back into SpoolBook
+
+1. **Watched folder:** export G-code from the slicer into SpoolBook's inbox folder. It's matched to its imbuement by the metadata SpoolBook embedded in the `.3mf`.
+2. **"Print" to SpoolBook:** SpoolBook runs a small local print-host endpoint that speaks the OctoPrint upload API. Add it in the slicer as a physical printer / print host ("SpoolBook"), and the slicer's *Send* button delivers the file straight into the Vault.
+3. **Post-processing hook:** Orca-family slicers can run a post-processing script after slicing. SpoolBook can install one that copies each result into the Vault.
+
+### The Scriptorium (G-code tools)
+
+The **Scriptorium** is SpoolBook's G-code workshop:
+
+- **Cantrips:** saved, reusable G-code snippets, like small spells. Built-in ones cover the common jobs, and you can write your own:
+  - Pause at a layer or height to insert magnets, nuts or bearings (with optional park position and a reminder message)
+  - Filament or color change at a layer
+  - Temperature or fan change at a height
+  - Beep, light flash or camera snapshot
+- Cantrips are written once and rendered per firmware flavor from the Lore (Klipper `PAUSE`, Marlin `M600`/`M0`, Bambu `M400 U1`...), so one "Pause for magnets" works on every companion.
+- **Insert by height**, picked in a layer preview, and saved with the imbuement so it's **re-applied automatically** when the artifact is re-sliced.
+- A layer-by-layer preview with the inserted cantrips marked, plus a plain-text view for direct edits.
+- Output: export the modified file (before direct printing exists), or send it to a printer.
+- File formats: plain G-code first. Bambu `.gcode.3mf` needs its checksum files rebuilt after edits, and Prusa binary `.bgcode` needs decoding and encoding. Both are handled before those printers are supported.
+
+### Sending print jobs
+
+Built on Scrying's printer connections, for companions that allow it:
+
+| Printers | Route |
+|---|---|
+| Klipper / Moonraker (incl. SPARKX i8 with local web interface) | Upload and start through the Moonraker API |
+| Anycubic Kobra S1 / S1 Max, stock firmware | Community reports (Lundo, 2026-12-04) say OrcaSlicer can send jobs to a stock S1 Max by its IP with Orca's standard Klipper (Moonraker) host setting; to test on Lundo's stock S1 Max before relying on it, read-only first. Community firmware for the S1 Max opens full Klipper access including ACE data; SpoolBook supports it as an opt-in, experimental route and never asks people to flash it. |
+| OctoPrint | Upload and start through its REST API |
+| Prusa | PrusaLink |
+| Bambu (A1...) | Local network file upload + start command; likely needs LAN / Developer Mode |
+| Anycubic Kobra S1 / S1 Max (LAN Mode) | Status, temps, ACE slots (material, color, remaining), camera, pause / resume / stop over the local MQTT broker. Starting a file **already on the printer** is reported to work; **uploading files over LAN is not** (community findings, Dec 2026). Until that changes, send through Anycubic Slicer Next or USB, and SpoolBook still does everything else |
+| Farm software | Through the farm connectors (§6a) |
+
+Before starting, SpoolBook checks the job against the companion's current state: correct nozzle equipped, the right reagents loaded in the right slots (via Scrying or runes), and any open Chronicle issues. A print is never started without the user confirming.
+
+## 6c. Scrying glass: cameras
+
+The companion's page can show a live camera view:
+
+- **Printer cameras:** Bambu LAN camera, Anycubic LAN camera (H.264, on demand; turns the chamber light on), Moonraker webcams (crowsnest / mjpg-streamer), OctoPrint webcam, Creality and Anycubic cameras where a local stream is available.
+- **Standard cameras:** any IP camera speaking **ONVIF** (auto-discovery on the local network), **RTSP**, **MJPEG** or **HLS** URLs, and USB webcams on the same computer.
+- A camera can be attached to a companion or to a party (a room camera watching several printers).
+- The desktop web view can't play RTSP directly, so streams go through a small bundled restreamer (such as go2rtc, MIT licensed) that converts them to WebRTC.
+- Snapshots can be attached to Chronicle entries (issues, finished prints) and timelapses saved with an Incantation.
+
+## 6d. Open-source tools to build on
+
+| Tool | License | Use in SpoolBook |
+|---|---|---|
+| **lib3mf** | BSD | Read and write `.3mf` correctly (artifacts, imbuing, Transmogrify) |
+| **Manifold** | Apache-2.0 | Fast mesh checks and repair, booleans, bounding boxes for fit checks |
+| **three.js** | MIT | Plate viewer |
+| **OpenSCAD** (+ BOSL2 library) | GPL-2 / BSD-2 | **Formulae** (parametric artifacts, below), run as an external program |
+| **CadQuery / build123d** | Apache-2.0 | Python-based Formulae, STEP export (later) |
+| **OrcaSlicer CLI** | AGPL-3.0 | **Headless slicing**: produce Incantations from an imbuement without opening the slicer GUI (later) |
+| **Gridfinity generators** (OpenSCAD) | MIT | Showcase Formula set: storage bins and baseplates sized to each companion's plate |
+| **Layerling** | AGPL-3.0 | Browser-based CAD for printable parts (Tinkercad-like, STEP/3MF/STL export, self-hostable with Docker). Design source for artifacts, see below |
+| **Spoolman** | MIT | Inventory sync (§6a) |
+| **go2rtc** | MIT | Camera restreaming (§6c) |
+| **Calibration generators** (Orca's built-in tests, Ellis' PA pattern) | AGPL / GPL | Generate calibration prints whose results feed Attunement |
+
+External programs (OpenSCAD, the Orca CLI) are invoked, not linked, which keeps licensing simple.
+
+### Formulae: parametric artifacts
+
+A **Formula** is an artifact whose source is a parametric model (OpenSCAD `.scad` first, CadQuery later) instead of a fixed mesh.
+
+- SpoolBook reads the model's **Customizer parameters** and shows them as a form (numbers, sliders, dropdowns, text).
+- A saved **parameter set** ("metric," "imperial," "M3 version," "fits the A1 Mini") maps naturally onto artifact **branches**. Each render becomes a revision with its parameters recorded.
+- Rendering uses the OpenSCAD command line (with the Manifold backend for speed), producing STL / 3MF that flows into imbuing as usual.
+- **Companion-aware parameters:** a Formula can reference the target companion (`plate_x`, `plate_y`, `nozzle_diameter`), so things like Gridfinity baseplates or tolerance tests fit each printer automatically.
+- Text parameters cover common needs like embossed labels and names without opening a CAD program.
+
+### Layerling: the Vault as a shared design store
+
+[Layerling](https://layerling.com) is an open-source (AGPL-3.0), browser-based CAD tool for 3D-printable parts (a fork of SketchForge-3D). It works offline and can be self-hosted. It changes almost daily, so SpoolBook integrates through its **files and its shared-folder feature**, not its internals.
+
+**What Layerling offers (Dec 2026)**
+
+- `.lyl` design files hold shapes, sketches, CAD data, imported sources and undo history. The format isn't documented, so SpoolBook stores `.lyl` files as opaque blobs and never edits them.
+- A self-hosted Layerling can share designs from a folder on disk (`LAYERLING_SHARED_PROJECTS_DIR`). Saving checks the file's revision first and refuses to overwrite someone else's newer save. It has **no logins**: anyone who can reach the server can open the shared designs.
+- Exports: STL, 3MF (keeps each body's color), STEP.
+
+**How SpoolBook uses it**
+
+1. **Solo:** an artifact can have a `.lyl` as its **design source**. "Edit in Layerling" opens it (layerling.com, an installed copy, or self-hosted). Saves and 3MF exports into a SpoolBook watched folder are offered as **new revisions** with change notes. Body colors map onto filament slots when imbuing.
+2. **Workgroup (the "Workshop"):** a guild runs a self-hosted Layerling whose shared folder is a SpoolBook-managed **Workshop folder**. Everyone designs in Layerling. SpoolBook watches the Workshop and snapshots each save into the Vault as a revision (who, when, notes), so designs get full history, branches, tags, imbuing and printing.
+   - The Workshop folder is separate from `vault/`, so Layerling never writes into SpoolBook's own storage.
+   - Seals still apply: sealing an artifact marks its Workshop file as checked out, on top of Layerling's own overwrite check.
+3. **Sanctum bundle (later):** the Sanctum's Docker setup can include a Layerling container with the Workshop mounted, **behind the Sanctum's login**, which adds the accounts and permissions Layerling doesn't have.
+4. **Later:** Layerling's local AI (MCP) interface could generate or adjust designs for a companion ("make this bin fit Sparky's plate").
+
+**Credit and good citizenship**
+
+- Layerling (and SketchForge-3D) are credited in `CREDITS.md`, the app's About → "Works with" page, and next to every "Edit in Layerling" button, with links to the project and its donation page.
+- The name is used only to describe the integration. No Layerling logo or branding without the maintainer's permission.
+- When the Sanctum bundles Layerling, it keeps Layerling's AGPL source-code link (`NEXT_PUBLIC_SOURCE_CODE_URL`) intact.
+- Before shipping the integration, open a GitHub Discussion with the Layerling maintainer to share the plan, ask about a stable way to open a specific design (e.g. a URL parameter), and offer fixes upstream instead of patching around Layerling.
+
+## 6e. Labels, scanning and the Hub
+
+Planned with Lundo on 2026-12-01. Everything here is **optional**: nobody has to label anything, and every action still works by hand.
+
+### Label codes
+
+- Each labeled thing (spool, printer slot, printer, place, item) gets a short **label code**, e.g. `K7Q2MX`: 6 characters from an alphabet without look-alikes (no 0/O, 1/I/L), stored lowercase. Each label is its own record, `labels/<code>.json`: `{ "id": "k7q2mx", "target": { "kind": "slot", "id": "a1-combo", "feed": "main", "slot": 2 }, "printed": [{ "at", "address", "layout" }] }`. No `target` means a blank label. The label points at the thing rather than the other way round, so linking a label never rewrites a spool, codes survive renames, and a new code is saved as new so two computers can never hand out the same one.
+- A label is a QR code plus the code in plain text. The QR holds a link, `HTTPS://<HUB ADDRESS>/L/<CODE>`, so a phone's camera app opens it. It's written in capitals so the QR can use its compact alphanumeric mode (a version 2 code, 25×25 modules, fits a 12 mm label); host names and SpoolBook's paths ignore case. The address comes from `settings/labels.json` (`address`), defaulting to the library's name plus `.local`. SpoolBook's own scanners read the code alone and ignore the address, so a label never stops working in the app.
+- **Blank labels:** print sheets of unassigned codes ahead of time; stick one on and pair it on its first scan ("what is this?"), or scan a spool's product barcode and then a blank label to add the spool and label it in one go.
+- **Box and spool (optional):** prints two copies of a spool's label, one for the sealed box and one kept with it for the spool when it's opened. The first scan of the spool copy can mark it opened. By default sealed spools aren't labeled; the maker's UPC adds them (§6a Barcodes).
+- **Reprinting:** each printed label records the address it was printed with. If the Hub's address changes, SpoolBook lists the out-of-date labels and reprints them in a batch.
+
+### Printing
+
+- PDF layouts for easy-to-buy laser and inkjet sticker sheets (US Letter and A4), with "start at label N" for part-used sheets. Built in: Avery 5167, 5160, 94102 (¾ in squares, QR with the code under it), L7651 and L7160. A **test page** prints every label's outline to hold against a sheet, and per-sheet nudges (move, and spacing) are saved in `settings/labels.json` under `nudge`. Sheets whose maker doesn't publish margins (94102) are marked as a best guess.
+- Label printers that have system drivers (Brother QL, Dymo) print the same PDF at the tape size. Bluetooth printers that only print from their own app (Niimbot, Phomemo) get PNGs at the right size.
+- Designs: full spool label (QR, filament, color swatch, temperatures, code), compact (QR and code only, 12 mm and up), printer slot, place, and blank.
+
+### Scanning
+
+- **Desktop:** USB and Bluetooth barcode scanners (they type like a keyboard) and webcams. A printable handle model turns a USB webcam into a handheld scanner.
+- **Phone and tablet pages** served by a Hub: iPhone first, Android supported, and a tablet "workbench" layout for a shop station. Live camera scanning needs HTTPS, so the Hub makes its own certificate that a phone trusts once; a take-a-photo fallback needs none.
+- **Flows:** batch add from maker barcodes; move (spool first, or destination first then several spools); quick actions (dried today, opened, used up, weight left); look up; stocktake of a shelf or box. Every scan beeps, vibrates and can be undone.
+- **Linking from the thing:** every printer, printer slot, storage place and spool shows its label code, or a **+ Link label** button. It takes the code typed in, a USB scanner read or the camera; a label already on something else asks before it moves, and a thing can be unlinked to free its label.
+- **Where it lives:** the sidebar's **Tools** section holds task pages: **Bulk add spools** and the **Scan station** (move, dried, opened, used up, look up). Bulk add: scan a maker barcode and it adds a spool (or N, for multipacks); scan a blank label right after to link it, or skip labels and print them for the batch at the end. A barcode the catalog doesn't know is taught once (pick the filament and color) and kept on that color in your list as `gtins`, so every computer knows it.
+- Native phone and tablet apps come later (step 7, Runes) and use the same codes and Hub connection.
+
+### App modes and the Hub
+
+The **Hub** is the Sanctum's first version (§7), built on the same core.
+
+| Mode | What it does | Broadcasts? |
+| --- | --- | --- |
+| Folder (default) | Reads and writes a library folder: local, a NAS share, or cloud-synced. | No |
+| Connected | Uses a Hub instead of a folder; keeps a local copy so it opens read-only when the Hub is away. The folder setting is kept aside, not deleted. | No |
+| Hub | Serves libraries to apps, phones and tablets. Runs in the app, or installed from the app as a background service at boot (launchd, Windows service, systemd). | Yes |
+
+- Nothing listens or broadcasts unless Hub mode is on. LAN only by default; every request needs a paired device token; tokens and the certificate key live in the OS keychain.
+- **Discovery:** a Hub announces a ZeroConf (DNS-SD) service carrying its library's name and id. Each Hub takes its own host name from its library (e.g. `lundos-workshop.local`); a custom DNS name (e.g. on a UDM router) can override it for labels. Phones get the exact address from the pairing QR.
+- **One Hub per library**, enforced by a lock in the library. Starting a second offers to connect to the first, or to move the Hub here. An app in Folder mode that sees a Hub for any library offers to connect.
+- **Storage per library:** direct, cache with write-through, or cache with write-behind (for S3). The Hub shows both locations and how far behind the remote is. Storage types follow §3b.
+- A Hub can serve several libraries, and an app can connect to libraries on more than one Hub.
+- **Builds:** universal macOS (Intel and Apple silicon; the desktop app needs macOS 10.15+), Windows, Linux; later Docker and Raspberry Pi images.
+- **Later:** moving a Hub to another machine, invite links with roles, requests to another person's Hub (e.g. a client submitting a print job), and remote access through the full Sanctum.
+
+### Phasing
+
+1. Label codes, printing, blank sheets, and desktop scanning (USB scanner, webcam).
+2. The Hub inside the desktop app, discovery, pairing, phone and tablet pages, box and spool labels.
+   - **Built first (step-3/hub):** a sharing switch (off by default, now in Library and sync), HTTPS on port 443 (8443 if 443 is taken) with the Hub's own CA (key in the OS keychain, certificate in the app's folder; leaf certificates for the `.local` name and LAN IPs, remade at each start), ZeroConf `_spoolbook._tcp` with the library's host name, one-time pairing QR (10 minutes, one device per code), per-device tokens stored only as hashes and removable on the sharing computer, an allowlist of commands phones may run (status, catalogs, list, save and delete records; choosing or renaming the library and saving files stay on the computer), the same web app served to phones with a slide-in menu, label links `/L/<code>` opening a look-up, and iPhone profile and Android certificate downloads for trusting the CA. `crates/spoolbook-hub` holds the server; `cargo run -p spoolbook-hub --example serve` runs one without the desktop app.
+   - **Where it lives (Lundo, 2026-12-02):** sharing is about the whole library, so it's in **Settings, Devices** (a Whole library tab; was Library and sync, Sharing until 2026-12-04). Every computer sees who shares the library ("Shared from Lundos-Mac-mini at …" or "Not shared yet") from `settings/hub.json` in the library (`host_device`, `host_name`, `running`, `urls`, paired device names, `updated_at`; no tokens or keys). The computer that shares it gets the switch "Share this library from this computer", pairing and the device list with Remove. Another computer refuses to start a second Hub for the same library and offers "Share from this computer instead" if the first is gone (devices pair again). Keys stay in each computer's keychain. Settings keeps only per-person, per-screen things (theme, sidebar, About).
+   - **Address for phones and labels (Lundo, 2026-12-02):** Sharing has one address picker: the library's `.local` name (automatic, follows renames), this computer's `.local` name, its name on the network's own DNS (e.g. `studio-mac.home.lan`), an IP (with a warning to reserve it), or any other name (e.g. `spoolbook.home.lan`). It's stored as `address` in `settings/labels.json`, so every computer and every label print uses it. The Hub adds it to its certificate and pairing QR, and restarts to pick up a change. A warning shows if the Hub fell back to a port other than 443, since label links carry no port. Labels whose last print used another address are listed ("N printed labels point at …") with **Print these again…**, which opens the label printer on exactly those codes: same codes, so a reprint just goes over the old sticker.
+   - **Later:** start at login as a background service, move hosting with paired devices kept, a port setting, and the old address answering or redirecting after a change.
+   - **Next:** phone-first scan screen (camera open by default, big buttons), a weigh step from a scan, tablet workbench layout, and box and spool label pairs.
+   - **Camera scanning (Lundo's first phone test, 2026-12-02):** the first scanner read nothing from a filament box that the Google app read at once, and showed nothing while it tried. Now: full-resolution video (1080p ideal) with continuous focus, reading only the aiming box, at about 10 frames a second; only the formats on filament (UPC/EAN, Code 128, QR) with ZXing's try-harder mode; the phone's own `BarcodeDetector` where the browser has one (Android Chrome); a box that turns green on a read, a buzz, and the read shown at once ("Read EAN 6 974662 351838"); 2× zoom and a light where the camera allows; a hint after 8 seconds with nothing; and **Take a photo instead**, which uses the phone's camera app (much better close-up focus) and reads the still. An unknown barcode offers **Search the web for <code>** (a plain link; SpoolBook sends nothing anywhere) before picking the filament once. Native apps later use Apple's and Google's own scanners.
+   - **Other codes on boxes (Lundo's Anycubic box, 2026-12-02):** some boxes carry no UPC/EAN at all. Anycubic's sticker has a Code 128 and a QR holding `G2630-M3264856095` (a lot or serial number), with the product code `AHPLCY-107` printed as text only. Google found it by reading the text. The scanner now says what it read ("Code 128 "G2630-M3264856095" isn't a SpoolBook label or a product barcode") and, when a spool is waiting for a label, uses the code as that spool's label (a label record with `aliases`), so scanning the box finds the spool with no sticker of ours. Look up names a product barcode's filament and how many spools you have, without adding one. Later: read printed product codes with the phone's own text recognition in the native apps (Apple Live Text / VisionKit, Google ML Kit); the web can't do it well.
+   - **Teaching product codes (2026-12-02):** Anycubic's PLA box and spool carry no UPC/EAN anywhere. The spool sticker reads "SKU: AHPLCY-107, Color: Cyan, S/N: A14260103165" and holds an RFID "ID Chip" (what the ACE Pro reads); the box side repeats the SKU with PLA, 1.75 mm, 1 kg, 190–230 °C, 330 m. A typed or scanned code that looks like a product code (letters, digits, dashes) can now be taught like an unknown barcode: pick the filament and color once, it's kept on that color's `gtins` list (codes match without regard to case or leading zeros), and it adds spools from then on. A code unique to one spool (S/N, lot sticker) becomes that spool's label instead.
+   - **Reading label text (built for macOS, 2026-12-02):** `crates/spoolbook-vision` runs Apple Vision (barcodes plus accurate text recognition, no language correction so codes stay intact) on a photo; the `read_label` command takes a base64 JPEG and is allowed for paired phones, so a phone's photo is read on the Mac. The Scan station's camera gets **Read the label's text** (the live picture) and **Photo of a label**. `parseLabelText` picks out SKU, S/N, color, material, weight, diameter and temperatures, the scan log says what the label reads, and the best code is then used: one that's already known, else a serial for a spool waiting for its label, else the SKU (taught once if new).
+   - **Other systems (research, 2026-12-02):** Windows has its own text reader, `Windows.Media.Ocr` (the `windows` crate, features Media_Ocr and Graphics_Imaging; it needs package identity, so an MSIX install, which is how Windows builds would ship anyway). Linux and the Pi fall back to Tesseract. Windows also has a camera barcode decoder behind its point-of-sale API; optional, since SpoolBook's own scanner works everywhere. Manual stand-ins today: Live Text on a Mac, Snipping Tool text actions or PowerToys Text Extractor on Windows. A handheld 2D barcode scanner works the same on every system (it types into the scan box).
+   - **Online lookup (plan, opt-in):** Google Lens has no API, and Google's Custom Search JSON API is closed to new users and ends 2027-01-01. The closest match to what the Google app showed is Gemini with Grounding with Google Search (about 5,000 grounded requests a month free, then about $14 per 1,000), or Claude with web search. Off by default, with the user's own key: send only the code or text read (the photo only if the user chooses), show the answer with its sources, and save nothing until the user confirms; then it's remembered in the library and can be offered to the open databases so nobody needs to look it up again. Google Cloud Vision (OCR plus web detection, 1,000 a month free) finds pages rather than answers, so it's second choice. ML Kit does barcodes and text on-device in a future Android app.
+   - **RFID/NFC tags (plan):** many spools carry a tag (Anycubic ACE, Bambu AMS, Creality CFS, OpenPrintTag). Read them with Core NFC in the native iPhone app and Web NFC / native on Android, a USB reader (ACR122U-style, PC/SC through the `pcsc` crate, the same on Mac, Windows and Linux) on computers, and ask printers what their feeders detected per slot through printer integration. Read only: never write, clone or forge vendor tags, and never extract keys.
+   - **Product codes:** keep the maker's product code (SKU/MPN, e.g. Anycubic `AHPLCY-107`) next to barcodes on catalog packages and on your colors, imported where the open databases have it, searchable and matchable when typed. Barcode coverage in the open data is thin (72 of 215 Anycubic colors have one), so teaching a code and sharing it upstream matters.
+   - **Phone and tablet screens (plan):** phones paired to a Hub get their own layout instead of the desktop pages squeezed down. A bottom tab bar:
+     - **Scan:** the camera open and large, with the aiming box. Modes as big buttons: Look up, Add spools (batch, with values that stick between scans), Move (scan a spool, then a place or printer slot), Weigh. The result card shows what was read and what it matched, with the next steps as buttons, and the last five scans stay visible with Undo.
+     - **Spools:** search with color swatches; tap for a detail card with quick actions (Open, Dried, Move, Used up, Weigh).
+     - **Printers:** what's loaded where; tap a slot to swap or unload.
+     - **Tasks:** step-by-step jobs ("Put the spool on the scale…", "Scan the slot…").
+     - **More:** the library, settings, catalogs and this device's pairing.
+     **Built first (2026-12-02):** the bottom tab bar (Scan, Spools, Printers, More, where More opens the full menu), phones on the Hub start on Scan with the camera open, and bigger touch targets. Still to come: the Spools detail card with quick actions, the Printers slot view, Tasks, and the two-column tablet layout.
+     **Home page (Lundo, 2026-12-02):** phones on the Hub land on Home, a jump page of big tiles for the jobs done with a phone in hand: Add spools (batch), Look up, Move, Opened, Dried, Used up, Read a label, Printers, My filaments. Each opens the Scan station already set for that job with the camera on. The tab bar is Home, Scan, Spools, Printers, More. Next: single-task flows built for the phone (one big camera, short steps, a big confirm button, a running tally, Undo), Weigh, Find a spool, and a label print queue.
+     **Camera target and host help (2026-12-02):** the aiming box has corner brackets, a dimmed surround, a sweeping scan line while searching, and a green pulse on a read. The phone reads with ZXing-C++ compiled to WebAssembly (`zxing-wasm`, served by the app so it works offline; the browser's own `BarcodeDetector` first where there is one, ZXing in JavaScript as a last resort). When the phone finds nothing for a moment, it sends the aiming box (a small JPEG, about once a second) to the computer, which reads it with Apple Vision (`read_label`), and shows "Your computer is helping". On Windows the same helper uses `rxing` (ZXing in pure Rust) for codes and `Windows.Media.Ocr` for text; Linux reads codes with `rxing` (Tesseract for text later). Lundo's rule (2026-12-02): every computer-side helper (code and text reading, the Hub, network naming, start at login, NFC) must work on macOS and Windows, and CI tests the Hub and the readers on both. Still to do for Windows: announcing the Hub with the system's DNS-SD (`DnsServiceRegister`) rather than `mdns-sd`, and running the Hub at login or as a service.
+
+     **Guided phone tools (Lundo, 2026-12-03):** on a phone, each job is a short guided flow, one question per screen, with big buttons and the scanner as its own window, instead of the all-in-one Scan station (which stays for desktops and scanner guns). Every scan window offers the camera, NFC (in the app) and Search, so nothing depends on a code being readable. The common pattern, like warehouse and home-inventory apps (Sortly, Homebox, mobile pick-and-put flows): pick what, confirm it, pick where, confirm, done; settings that would otherwise be asked every time can be set once for the batch.
+- **Add spools.** Start screen with batch options: *Same details for all* (price, store, date, lot; set once, or left blank) or ask after each scan; *Same place for all* (Shelf by default) or ask each time; *Add a SpoolBook QR label* (have a sticker sheet ready). Then the loop: scan the box or spool (barcode, label text, or its chip) → "Is this correct?" with what it is and why, or the best guesses, or search → optionally read its chip / scan its barcode too so both are tied to it → if QR labels are on, a scan window for the sticker you just put on it → details and place if not set for the batch → "Added, 3 in this batch" with Scan next or End batch. Nothing is saved until the end: End batch shows the list (remove any), then Save or Cancel, then back to the start. Codes and chips learned along the way are remembered for next time.
+- **Move.** Scan (or search) what's moving. If that's a place or printer slot holding several spools, show what's there and let the person pick, scan or search the spool. Then scan or search where it goes. Then a confirmation with a from → to picture and Move or Cancel, then Move another.
+- **Opened, Dried, Used up, Look up** follow the same pattern: scan, confirm, done, next.
+- Later: NFC stickers with a QR printed on them (one sticker, both ways to scan).
+
+**Multi-spool packs (2026-12-05):** some boxes hold several rolls under one code (a CMYK 4-pack, a black and white 2-pack), and the rolls are often sold on their own too, with their own codes. A pack is a library record, `stash/packs/<id>.json`: a name, the box's codes, and the rolls inside (filament, color with its hexes, count, grams per roll, and the roll's own code when known), plus an optional usual price. Scanning a box code that belongs to a pack shows what's inside; confirming adds one spool per roll (each spool keeps `pack`), teaches each roll's own code on its color, and splits the pack price across the rolls by filament weight (to the cent, adding back up to the whole). Labels then go one per roll, as in Bulk add. An unknown code can be taught as a pack ("It's a box with several spools…") instead of as a single filament. Packs sit in your library for now; shipping known packs in the Lore, and suggesting them to the open databases, come later.
+
+**Add from a product page (2026-12-05):** My filaments › "From a product page…" takes a store page you copy in your own browser (Select All, Copy, paste) plus its optional link. SpoolBook picks out facts only (title, store SKU, maker part, UPC, color, material, diameter, weight, nozzle and bed temperatures, spool size, cardboard or refill), guesses the filament (a known SKU or UPC first, else the line whose name the title holds), and you confirm the filament and color. Saving lays a personal copy of that filament over the catalog's: the color (new or existing) gains the package (weight, diameter, UPC, spool size) and the store SKU, the temperatures are used if you tick them (on by default when the line has none), and the page is credited as a `vendor_page` source with the link and date. It can also add spools. Nothing is fetched, and the page's descriptions and photos are never kept.
+
+**Specs, tags and store prices (2026-12-05):** a filament can also carry `hardness` (as stated: "Shore 62D", "Rockwell R110"), `print_speed` {min, max} mm/s, `tensile_mpa`, `elongation_pct`, `diameter_tolerance` (± mm) and `fiber_pct`, shown in a Specs card. Facts a page states in its description become tags with plain explanations (esd, uv_resistant, weather_resistant, heat_resistant, chemical_resistant, uv_color_change, glow, foaming, multi_filament, sandable, needs_drying, cf/gf with `abrasive`), never the store's words. A color's store listing (`retail`) keeps the price seen there: `price: {now, regular?, currency, seen}` (`regular` when it was on sale). A spool with no price paid and no usual price for its filament falls back to that store price in costs, labelled with the store and date. A line a store lists without selling yet has `status: "upcoming"`: pickers leave it out unless asked, the catalog lists it last, and its barcodes still match a scan.
+
+**Working out what a box is (2026-12-03):** Lundo's first real test on his iPhone showed scan messages drawn over the camera (a style clash), the same code reported again and again, the camera pushed below the Bulk add form, and nothing working out what the box was. Now the camera comes first on phones (what it found right under it, the "applies to every scan" values folded into one line, no keyboard popping up), a code counts once until it has been out of view, and repeated messages are counted ("×3") rather than repeated. When a code isn't a product barcode SpoolBook knows, the computer reads everything in the picture at once (all codes and the printed text) and `identify()` (app/src/identify.ts) weighs the clues: a catalog or taught code is certain; otherwise the brand, product line ("Basic", "Matte"), material and color named on the label each add to a guess, a code shaped like one already taught for another color of a filament points at it, other makers are ruled out when a maker is named, and filaments you already have get a small nudge. The best few come back with their reasons on an "Is this it?" card. Confirming adds the spool and teaches the product codes (never serials), so next time the SKU alone is enough.
+
+     **Native iPhone app (started 2026-12-03, `ios/`):** a SwiftUI app that shows the Hub's own web app in a web view and adds `window.spoolbookNative` (types in `app/src/native.ts`). Pairing: scan the computer's pairing QR with the phone's scanner; the app pins the Hub's CA on that first connection (on your own network, right after pairing) and trusts only certificates it signs, so nothing is installed on the phone and there's no "Not Secure". The Scan page, inside the app, opens VisionKit's DataScannerViewController as a panel above the page instead of the web camera: each new code goes to the page with the printed text around it, so `identify()` works on the phone alone; "Read the label" sends everything in view. "Read a spool's chip" uses Core NFC (read only: ID plus NDEF records) and links the chip's ID to a spool like a box serial (`nfc:<uid>` alias); OpenPrintTag records are noted and decoded later. The pairing token lives in the iPhone keychain, not the web view's storage. The pairing link carries the Hub's other addresses (`#<code>&alt=host,host`) and `/api/hub` lists them, so when a name doesn't resolve on the phone (a `.local` name without Local Network permission, a VLAN) the app tries the next; a Bonjour browse on launch asks for Local Network access up front, and the error page says when it's off. Built with XcodeGen (`ios/project.yml`, team ID from `SPOOLBOOK_TEAM`), bundle `app.spoolbook.phone`, iOS 17+. Next: Bluetooth scales, OpenPrintTag decoding, TestFlight. Android: Chrome on Android has Web NFC (NDEF only), so the Hub page itself can read standard tags like OpenPrintTag there (makers' own tags likely not); the native Android client (Tauri 2 Android, or a small Kotlin app with ML Kit's scanner and full NFC, mirroring the iPhone app) is still open. Test setup (2026-12-02): Windows 11 ARM VM in VMware Fusion on Lundo's M4 Max (VS 2022 Build Tools with C++, rustup with x86_64 and aarch64 MSVC targets, Node LTS, Git), a Windows x64 VM on an Intel Mac mini, Android Studio with an ARM64 emulator, and a real Android phone later for camera and NFC.
+
+**Reaching the Hub away from home (plan, 2026-12-03):** Lundo wants options beyond a home VPN, ideally services where the computer makes an outgoing connection and the phone reaches it through the service, so nothing is opened on the router. In order:
+1. **Tailscale** (free personal plan; WireGuard; outgoing connections only). The Hub notices a running Tailscale (`tailscale status --json` or its local API) and its MagicDNS name (`*.ts.net`) and offers it in the address picker. When the tailnet has HTTPS turned on, it fetches a real certificate with `tailscale cert <name>` and serves it for that name (picked by SNI, the Hub's own CA for the rest), so phones need no profile. Later, the Hub joins a tailnet by itself through `libtailscale` with an auth key, so only the phone needs the Tailscale app. Headscale and NetBird are the self-hosted alternatives; ZeroTier is documented as another option.
+2. **Cloudflare Tunnel** (`cloudflared`, free, needs a domain on Cloudflare): a public HTTPS address in front of the Hub, with Cloudflare Access (email code or SSO) in front of SpoolBook's own pairing. A guided setup in Library and sync. Pairing tokens are still required, and the Hub trusts `X-Forwarded-*` headers only from localhost.
+3. **SpoolBook Relay** (later, optional): a small open-source relay the Hub keeps an outgoing WebSocket to. The phone connects to the relay, and the relay only passes the encrypted stream through (TLS end to end to the Hub, with the CA the app pinned at pairing), so it can't read anything. Self-hostable, maybe a hosted one like Home Assistant's Nabu Casa.
+4. **CloudKit** for the iPhone app: a private iCloud "mailbox" for scans and tasks, so changes made away (even offline) reach the Hub, woken by CloudKit push subscriptions. iCloud Drive is just another place a library folder can live. Complements the above.
+5. **Hand-off folder** (Lundo, 2026-12-03): for phones that reach a cloud-synced folder (iCloud Drive, Dropbox, OneDrive, Google Drive, Syncthing) but not the Hub. A mailbox inside the library, `handoff/`, built so a sync service can never produce a conflict:
+   - `handoff/inbox/<device>/<time>-<random>.json`: each device writes only in its own folder, and only new files (write to a temporary name, then rename). A file is one action, like "spool A3 used up", "3 spools of Anycubic PLA Basic Cyan added" or "label K7Q2MX linked to spool A9", with the record versions it was based on. Signed with the device's pairing key, so the computer can tell it's from a paired device.
+   - The computer (the Hub, or the desktop app whenever it's open) is the only writer to the library. It applies inbox files in time order, flags real clashes (the same spool changed on both sides) for you to settle instead of guessing, then moves each file to `handoff/done/`.
+   - `handoff/outbox/`: the computer writes a read-only snapshot for phones (your spools, places, labels, and the filaments you own), plus a reply per action ("applied", or why not). Phones never edit it.
+   - Nothing is ever edited in place by two writers, so no locks and no conflicted copies. The cost is delay: changes show up as fast as the sync service moves files.
+   - Phones need the native app for this (iOS: a folder picked once in Files; Android: the storage picker). A browser can't watch a folder.
+   - Each action has an ID, so a file a sync service delivers twice is applied once. Files still syncing (half-written, or an iCloud placeholder) are skipped and tried again later. If the computer is off, actions wait in the inbox.
+   - Besides the iPhone app, other SpoolBook computers that aren't the Hub (a laptop away from home) can write to the inbox, and so could a few Apple Shortcuts ("Used up", "Move spool", "Add spools") that scan a code and save a file to iCloud Drive, with no app needed.
+   - Details: files are named `<ISO time>_<ulid>.json`. Actions are a small set (add_spools, move, used_up, weigh, opened, dried, label_link, teach_code), each with `event_id`, `device_id`, a per-device `seq`, `created_at` and the base versions of the records it touches. One processor per library: the Hub named in `hub.json`, else a desktop app when no Hub claims it. It keeps an applied-events log (`handoff/applied/<device>.log`) so double delivery does nothing, applies through the normal write-if-unchanged path, and on a real clash (spool already used up, slot changed) writes a `needs_review` receipt shown in the app rather than applying. Receipts in `handoff/done/<device>/` are pruned after a while. Processing watches the folder and also rescans on a timer (cloud providers' file events are unreliable), on macOS and Windows.
+   - With this in place, CloudKit (option 4) becomes optional: the hand-off folder covers most of it without tying anyone to Apple.
+Every Hub-side piece works on macOS and Windows. Never: port forwarding by default, UPnP, or exposing the Hub publicly without an access layer in front.
+     Tablets, and folding phones opened out, use two columns: the list on the left, the detail or the camera on the right. Desktop pages stay as they are; the phone layout is picked by screen width in Hub mode, with a switch to the full layout.
+3. The headless Hub as a service on Mac, Windows and Linux, cached and remote storage, several libraries, stocktake.
+4. Docker and Pi images, moving the Hub, guest access, native apps, then the full Sanctum.
+
+### Ideas from Lundo (2026-12-04), planned
+
+- **Help system** (Lundo, 2026-12-04; later, after more features land): a Help button at the bottom of the sidebar by Settings, opening comprehensive help: how-tos per page and task, the glossary of spell names, troubleshooting. Written as plain files in the repo so the same help also feeds the MCP server (a help/search tool), letting a user's own Claude answer "how do I…" from SpoolBook's real docs.
+- **Bring your own AI** (Lundo, 2026-12-04; future, opt-in, off by default). SpoolBook works fully without it; rules stay the core logic, and AI only adds help on top. Lundo: it's a tool to help users, not to run the software; voluntary, open, and it follows the rules. Two routes:
+  1. **SpoolBook as an MCP server** (first): a local server, run by the app or a Familiar, exposing read tools (filaments, spools, printers, presets, Lore, Journal) and a few guarded write tools that always ask in the app before changing anything. You use it from Claude Desktop, Claude Code or any MCP client with your own account, so SpoolBook never holds an AI credential.
+  2. **In-app assistant with your own API key**: Anthropic first, a provider setting for others later (OpenAI-compatible endpoints, local models such as Ollama). The key lives only in the OS keychain, never in the library or the repo; there's a spending cap and a per-request preview of what will be sent; private data (addresses, IPs, prices) is left out unless you allow it. Uses: troubleshoot a print from a photo plus Journal and Chronicle context, explain a preset change, read a data sheet PDF into filament values (drafted, always reviewed, never submitted to open databases), suggest Lore, draft a service ticket.
+
+- **Printer pictures** (built 2026-12-04): every catalog printer shows OrcaSlicer's cover picture for its model (`app/public/printers/<catalog id>.webp`, 240 px WebP made from the pinned v2.5.3 profiles' `*_cover.png`; AGPL, credited), falling back to a plain printer icon. You can use your own picture instead (shrunk to 320 px, stored as a data URL in the printer's record so it syncs) and go back to the default. Later, separate from the picture: an **avatar** (character portrait) shown as a small round badge beside it.
+- **Find printers on my network** (Lundo, 2026-12-04; planned after step 3, Familiar and app on macOS, Windows and Linux, and the Hub): opt-in, off by default, local subnet only, gentle and infrequent. Discovery from what printers announce: Bambu SSDP (model, name, serial), mDNS/Bonjour (OctoPrint, PrusaLink, Moonraker hosts) plus a Moonraker `/server/info` check, Elegoo SDCP discovery, more vendors later. Then read the MAC from the ARP/neighbour table (OUI maker as a clue, not proof). Suggests linking a find to a printer you already added (model, serial, name) or adding a new one pre-filled from the catalog; nothing is linked without your OK. The printer remembers its MAC and serial, so when DHCP moves it, SpoolBook finds it again and updates the address (within a subnet; across VLANs by serial or name); the printer page shows address, MAC and last seen. Addresses and MACs stay in the library, never in the repo. Optional later: a UniFi connection that reads the DHCP client list. **Built 2026-12-04 (first version):** `crates/spoolbook-discovery` listens for Bambu SSDP (UDP 2021), sends Elegoo SDCP discovery (UDP 3000), browses mDNS for OctoPrint and Moonraker, and checks printer ports (Moonraker 7125 confirmed by `/server/info`, Creality 9999/4408, Anycubic LAN 9883+18910, Bambu 8883+990/6000) on the neighbours this computer knows, or every address on its subnets with "Check every address" (cut to a /24 above a /22). Port-only finds are marked "likely". The switch is in Settings, Connections (off by default); finds live in Add printer, "Find on my network" (Look now, Link, Add as new, Hide), with a count badge on Add printer, never a banner (Lundo, 2026-12-04); a linked printer keeps `network` (ip, mac, serial, name, last seen) and follows its address. Familiars: `spoolbook-familiar module network on` (and `network-sweep`) looks every 15 minutes and reports finds to the Hub; `spoolbook-familiar scan [--sweep]` looks once. Later: OUI maker names, Creality and Anycubic model details once their LAN replies are known.
+
+- **Toolchangers and tool slots** (Lundo, 2026-12-04; for the InfiMech MX Pro and similar). A printer can have several toolheads, each with its own installed nozzle (the owned-gear card already keeps one installed nozzle per head). Each head is fed by its own spool holder, so the MX Pro is 8 heads fed by 8 side holders (4 left, 4 right), modeled as 8 one-spool feeds. Its optional sealable side enclosures are dry boxes, tracked with desiccant and humidity like other dry storage. A head slot can also hold a non-filament tool (InfiMech's planned 10 W laser module), shown as "laser in head N" and skipped when matching filament. The MX Pro itself is not in OrcaSlicer yet; it is never guessed from another model and is added only from a real profile (OrcaSlicer or InfiMech's Orca build) or from what the owner enters. Later catalog source: machine profiles shipped with installed slicers (vendor Orca forks), read the same way as Creality Print's SPARKX i8.
+
+- **Locations views** (built 2026-12-04): a Boxes / Tree / Map switch, remembered per device. Tree is a folder hierarchy (locations, printers with loaded spools, feeds, spools) with search and drag-to-move for spools and locations, beside the location's detail. Map uses the whole width: sites and rooms as big panels with shelves, boxes and printers nested inside, spools as little spools. Later: custom icons or portraits for locations, printers and Familiars (upload, or pick from the RPG icon set), and a close-up of a printer drawn with its loaded slots (colors, amount left) or a dry box with its spools.
+
+- **Read the scale with the camera.** On the phone's weigh step, a **Read scale** button opens the camera, reads the number off the scale's display (on-device text recognition on iPhone, or the Hub's reader for the web page), finds the unit (g, kg, oz, lb), and shows it on the confirm card to accept or fix. A stopgap until connected scales (Familiar USB scale, ESP32 HX711). Seven-segment displays need their own test set.
+- **Lore gets its own browser in Catalog.** A Lore page under the Catalog section to browse and search notes by filament, printer, material and proof level (draft / tested / proven), next to the filament and printer catalogs. **First version built 2026-12-04 (read only):** Catalog › Lore lists every filament entry with its proof level (counts per level as filters), layers, sources and notes; filters for layer, source, material, tested-on printer and "with notes"; a Sources tab (how many filaments each source feeds) and a Problems tab (Lore files that didn't read cleanly). Clicking an entry opens it in Filaments. Own notes, editing and sharing stay in step 4.
+- **Model search lives in Catalog.** The future search across common 3D model sites (with source and license shown) goes in the Catalog section too.
+- **Locations icon** is a wizard's tower (done, 2026-12-04).
+- **Label Template Editor.** Its own screen, opened from a button in the Labels page's top bar, separate from making and printing labels. It lists the label presets (built-in ones are read only). **Duplicate** one to make your own, then edit it in a visual editor: drop in fields and drag or nudge their position and size. Fields: QR code, barcode, tag number (short code), assigned item or device name, library name, location name, and custom text. Each field has font size, alignment and on/off. A live preview at real size and a test print. Templates are saved in the library, so every computer uses the same ones. **Built 2026-12-05 (first version, PR 11):** Labels › Templates… lists built-in templates (Automatic, QR with words beside it, QR and code, Round: words around the edge, Round: QR and code) and yours; Duplicate (Automatic copies the layout of the stock you preview on), drag fields and their corners, arrow-key nudges, mm sizes, font size or fit, align, bold, on/off, your own text, round edge text top or bottom; Use for new sheets sets the library's default; each print can pick another template; Test print makes a sheet of the sample label. Fields: QR, code, what it's on, color or detail, temperatures, what · color, link, where it is, library name, your own text. Barcode field later. **Custom sheets** (Lundo, 2026-12-05): in All labels, filter by search, in use or blank, what they're on and sheet, tick codes and Make a sheet from these: a reprint sheet with the same codes (deleting it never deletes codes).
+
+## 7. Sanctum: the optional server
+
+The **Sanctum** is a SpoolBook server you can self-host or use as a hosted service. SpoolBook stays **offline-first**: the desktop and phone apps keep a full local copy and work without it. The Sanctum adds what files alone can't do well.
+
+### What it adds
+
+- **Real accounts and permissions:** sign-in with local passwords or OIDC (Google, Microsoft, Authentik, Keycloak). Guild roles are enforced by the server, not just the app.
+- **Live sync:** clients push their journal entries and pull everyone else's since their last cursor, with a WebSocket for instant updates. Seals become real locks.
+- **Storage of your choice:** metadata in PostgreSQL (or SQLite for a small home server). Model blobs on local disk or any S3-compatible bucket.
+- **Your own data in the cloud:** each user's companions, Chronicle, Vault, attunements and personal Lore are stored privately on the Sanctum (or a hosted one), with sharing to a guild or the public only when chosen.
+- **Web app:** the same UI as the desktop app, served in a browser, for browsing the Vault, Lore and inventory from anywhere.
+- **Updates feed:** Lore updates, enchantment packs, refreshed vendor profiles, and server-side data sheet parsing, delivered to clients (the "web backend" idea from the start of planning).
+- **Scroll hub:** an optional public or guild-only place to share and discover scrolls.
+- **Print-farm hub (later):** a Sanctum on the same network as the printers can run the Scrying adapters for every companion, so loaded spools and status are known even when no desktop app is open.
+
+### How it's built
+
+- Rust (`axum`) server reusing `spoolbook-core`, so validation, Lore checks and spell building are identical to the desktop app.
+- Sync protocol = the guild journal (§3a) over HTTPS: `POST /journal`, `GET /journal?since=<cursor>`, `PUT /blobs/<sha256>`, `GET /blobs/<sha256>`, plus `/seals` and `/auth`.
+- Shipped as a **Docker image** with a `docker-compose.yml` (server + Postgres + optional MinIO). Runs on a NAS, a Raspberry Pi 5-class box, a VPS or a cloud host.
+- **AGPL-3.0** fits well here: anyone who hosts a modified Sanctum for others must share their changes.
+
+### Phasing
+
+The Sanctum comes after the desktop app is solid (step 8). Its first, small version is the Hub (§6e), which serves phones, tablets and other apps on the local network. The storage interface (§3b) and journal format are built in step 2, so adding the server later is a new backend, not a rewrite.
+
+## 8. Open questions for Lundo
+
+1. ~~License~~ **Decided 2026-11-30: AGPL-3.0**, with a donation link (GitHub Sponsors / Ko-fi). See research §2.
+2. ~~UI framework~~ **Decided 2026-12-01: React** (TypeScript, built with Vite), chosen for future contributors.
+3. **Units:** metric only, or also show °F?
+4. **Exports wanted:** could you export one filament and one process preset from each of your slicers, plus one saved `.3mf` project from each? That confirms the folder paths and `.info` details marked "verify".
+5. **Barcode sharing:** OK for SpoolBook to offer submitting new barcodes and colors back to the community databases (opt-in, reviewed each time)? Which first: Open Filament Database (easiest for users) or OpenPrintTag?
+
+### Drying and desiccant, kept without fuss (Lundo, 2026-12-03)
+
+- **Mark dried on Move.** Leaving a dryer (a place of kind dryer): "Mark dried today" is on, and can be unticked. Leaving something that *can* dry (a feed like ACE 2 Pro or AMS 2 Pro, or a place ticked "Can dry"): offered, off. Elsewhere: not asked. Loading a spool that's been in open air past its material's limit shows "Dry it first?" (a note, never a block). Spools keep `dried` (the day) and `dried_at` (UTC).
+- **Desiccant.** Places and feeds can hold desiccant (on by default for dry boxes, vacuum bags and filament units rated desiccant or drying; a checkbox where you edit them). Each keeps `desiccant: { changed (UTC), every_days (default 30), readings[] }`. Look up on a place or printer shows its desiccant with **Fresh desiccant in** and an optional humidity reading; the Desiccant tile does just that; Home lists what's due under "Needs attention". Nudges only.
+- **Suggestions log** (Lundo, 2026-12-04). When SpoolBook works out a change but can't be sure it happened (it saw a sliced file use 42 g of PETG Grey #3 but doesn't know when or whether it printed), it doesn't change anything. It adds a suggestion: "Take 42 g off PETG Grey #3 (from Bracket v4, sliced 11:20 PM)" with **Do it**, **Change** (edit the amount or the spool first, e.g. it printed to 80%), **Snooze** and **Ignore**. Suggestions wait in a log (Home "Needs attention", and the phone's Tasks tab), each keeps where it came from, and what was done or ignored stays in the history so it can be undone. Same pattern for any guess: a spool seen in an ACE slot, a print that probably finished, desiccant due. As connections get better (slicer hand-off, then the printer reporting the finished print and its real usage), the same suggestions can be applied automatically, with a per-kind switch "Apply on its own when the printer confirms it" (off by default) and still undoable.
+- **Time.** Moments are stored in UTC; each device shows them in its own time zone (Settings > Time zone, default the device's). Days ("today") are the day in that zone.
+- Later: in-dryer timers, "Sealed", weigh on unload, reading humidity from the printer (ACE 2 Pro) when its API allows.
+
+### Places inside places, and boxes that feed a printer (Lundo, 2026-12-03)
+
+- **Capabilities are checkboxes.** Desiccant starts ticked only for dry boxes and vacuum bags; a printer's feeds (an ACE 2 Pro with a printed desiccant holder) start unticked. "Dries" starts ticked only for units that have a dryer built in.
+- **Nesting.** A place can sit inside another (`in`): Room › Shelf › Dry box. Names read with their path ("Cereal box 3 (Garage › Shelf 2)"). Kinds (room, shelf, dry box, dryer...) only suggest defaults. Removing a place moves what's inside it up one level.
+- **Move a whole box.** Scanning a place in Move offers "Move it itself, with its spools": its spools stay in it, only the box's `in` changes.
+- **Dock a box to a printer slot** (a cereal-box dry box feeding the A1 through a bowden tube): the box records `docked`, and the spool feeding from it loads into the slot with `location.box`. With several spools in it, Move asks which one feeds. Unloading that spool, loading another into the slot, or moving the box on puts the spool back in the box.
+
+### Later: sensors and alerts
+
+- Humidity and temperature from home automation, linked to a place or feed: Home Assistant (REST/WebSocket) first, MQTT (Zigbee2MQTT, ESPHome, Tasmota), maybe Govee or SwitchBot; printer-reported humidity (ACE 2 Pro, AMS) when reachable.
+- The Hub (server mode) keeps readings (a small graph per box) and checks rules ("over 20% RH for 2 h", "desiccant due").
+- Alerts out: ntfy or Pushover, back to Home Assistant, email; phone-app push later (needs an Apple push relay).
+
+### A phone without a Hub: folder mode (planned, Lundo 2026-12-03)
+
+- First launch of the iPhone app offers: **Connect to a Hub**, **Open a library folder**, or **Create a new library**. The folder can be in iCloud Drive, Dropbox, OneDrive, Google Drive or a NAS share, picked with the Files picker (the app keeps lasting access with a security-scoped bookmark).
+- A library made on the phone is the normal library layout, so the desktop app opens the same folder as is.
+- The phone reads the records, but writes only small hand-off files in the library's inbox (the hand-off design above), so two devices never fight over one file and nothing is locked. A desktop or Hub applies them; until then the phone shows them as "waiting".
+- The phone does the guided tools (Add, Move, Look up, marks, desiccant). Label PDFs, imports and slicer work stay on the desktop.
+- **Turn it into a Hub later**: on the desktop, open the folder and switch on Hub mode. The data stays where it is; phones using the folder see "This library now has a Hub" and pair.
+- Needs: the web app bundled inside the iPhone app (not only loaded from a Hub), and a small library reader/writer in the app (Swift) behind the same `api` calls.
+- Device integrations to come: docs/research/devices.md.
+
+### Labels workspace and Places section (Lundo, 2026-12-03)
+
+- **Labels** (its own page): your stickers as an inventory of *sheets* (codes made together, saved in `settings/labels.json` `sheets`). **Add more labels** defaults to N blank labels on the chosen stock with a start position; it can optionally also make labels for printers, slots, places and spools that have none (all unticked by default), shown as a list where any row can be removed before anything is made. Each sheet lists its codes with a picker to link, relink or unlink each one, and ✕ to delete a code. A sheet can be printed several ways (*variants*: other stock, each with its own start position), so 30 codes can be ¾ in squares and also three pages of 2×4 in shelf labels; faces are drawn at print time, so a code linked later prints its thing's name. Older printings show up as sheets from the labels' print history.
+- **Places** (its own page): rooms at the top as boxes with their shelves, boxes and printers inside, plus what's not in a place; open any place for its contents (places, printers, filament), desiccant, label and settings; add a place inside it or put a printer there (`Companion.in`).
+- Later, with the immersive names option: themed names for kinds (a room could be a Spell Lab, a shelf a Spell Tower).
+
+### Sites, default shelves and where you are (Lundo, 2026-12-03)
+
+- **Locations** is the word in the app (it was "Places"; records stay in `stash/places/`). Nesting is Site › Room › Shelf › Box.
+- A **site** is a building or address (`kind: "site"`, optional `address`). One site can be the **default site** (`default: true`).
+- Any shelf, cabinet or rack can be the **default shelf** for its site or room (`default: true`; one per site or room, saving one clears the others). A new site comes with a Shelf that is its default.
+- Spools never put anywhere (no `location`) count as on the library's default shelf, the default site's. With no default shelf set up, the Locations page offers "Set up Home and its shelf": a Home site and a Shelf, both defaults you can rename or change, and it moves the top-level locations you already have into Home.
+- **Where you are** is a per-device choice (`localStorage` `spoolbook.here`, like the time zone): a site or room, picked from the 📍 chip in the phone's top bar, in Settings, or "I'm here" on a site or room. Add and Move start at that place's default shelf (a room without one uses its site's). On a phone, My filaments, Edit spools and My printers show only what's there, with "All locations" a tap away; computers start at all locations with the same filter.
+- Printers and feeds can sit in sites, rooms, shelves and cabinets, not in dryers or dry boxes (docking a box is how a dry box feeds a printer).
+- Later: pick the site from the phone's location, if the person allows it.
+- Later (Lundo, 2026-12-03): **Apple Home rooms.** An opt-in switch in the iPhone app. A location's settings get an "Apple Home room" picker (HomeKit's rooms in the person's home), and the room's temperature and humidity sensors are read with HomeKit and saved to that location as readings (source "Apple Home"), feeding the same humidity history and nudges as manual readings. Limits: HomeKit is iPhone/iPad only (the Mac app can't read it) and iOS only lets an app read it while the app is open, so readings refresh when the phone app is opened, not around the clock. Round-the-clock readings and alerts come from the Hub through Home Assistant or Homebridge (which can see the same HomeKit sensors). Needs the HomeKit capability and a permission prompt. Planned order: (1) a Homebridge connector in the Hub (reads accessories from Homebridge's Config UI X API; address and login entered by the person, kept in the keychain; works on Mac and Windows, around the clock); (2) Apple Home in the iPhone app; (3) a small Mac Catalyst "SpoolBook Home" helper on the Hub Mac, if macOS keeps HomeKit readings coming in the background; (4) Home Assistant and MQTT for everyone else.
+
+### Homebridge sensors (built 2026-12-03)
+
+- Settings, Homebridge (on the computer): address (port 8581 is added if left out), a Homebridge user and password, how often to check (5 minutes). Test and save signs in (`/api/auth/login`, or `/api/auth/noauth` with no user), lists accessories (`/api/accessories`, needs Homebridge's insecure mode) and keeps the address in `settings/sensors.json` and the login in this computer's keychain (`SpoolBook Hub` / `homebridge-<library id>`).
+- Each temperature or humidity accessory is listed with its values and a location picker; linking writes `sensor: { source, id, name }` on the place (one place per sensor). Ids are `homebridge:<bridge>:<accessory>`.
+- The computer running the Hub (or the open app when no Hub runs) checks linked sensors and appends a line per sensor to `sensors/readings/<UTC day>.jsonl` (`t`, `id`, `c`, `rh`). Phones read them through the Hub (`sensor_readings`).
+- A location shows its sensor's humidity and temperature now and a week of humidity (°F for en-US); its box shows "💧 41% · 65°F".
+
+### Familiars: helpers near the printers (Lundo, 2026-12-03, planned)
+
+A **Familiar** is a small helper that sits near the printers and feeds the Hub what it hears. It pairs with the Hub like a phone does (code or QR, then a token), shows up under Library and sync with what it can do, and is optional.
+
+- **Software Familiar.** Any computer that isn't the Hub can run one: installing SpoolBook offers "Use this computer as a helper for <Hub>". macOS (universal, so old Intel minis work), Windows, and Linux (a Raspberry Pi). Modules, each switched on separately: Bluetooth sensor listener (hygrometers), USB scale (HID), USB NFC reader (PC/SC, read only), USB or Bluetooth barcode scanner (keyboard mode), and on a Mac the Apple Home reader (the Catalyst helper). Lundo's case: a wall-mounted dual-core i7 mini with a 27" display, within 10 feet of the printers.
+- **Hardware Familiar.** An ESP32-S3 board in a printed case, flashed from the app (ESP Web Tools over USB). ESPHome-based firmware so it stays open and Home Assistant can use it too. Optional parts: Bluetooth proxy for hygrometers (no extra part), SHT41 temperature and humidity, HX711 + load cell scale, NFC reader (read only, never writes or clones vendor tags): a PN5180, which also reads the ISO 15693 tags OpenPrintTag uses, or a cheaper PN532 for NTAG only, a QR/barcode scanner module (GM65/GM861 class, serial) or a USB scanner through the S3's USB host, a small screen and a buzzer for "scanned, put it in slot 2". About $20–40 in parts. A printable case (and a dry-box lid version) goes with it.
+- **The software Familiar is its own small background app** (Lundo, 2026-12-03): installable from any SpoolBook computer, and when that computer isn't the Hub it talks to the Hub over the network, so it keeps reporting while the computer is on even with SpoolBook closed. macOS first (Catalyst, so it can read Apple Home: Lundo's Meross MSH300HK hub is paired to Apple Home directly, which Homebridge can't read), Windows later. Each power is asked for separately, with the OS permission prompts it needs (Home data, Bluetooth, folders).
+- **Slicer hand-off and hot folders** (a later Familiar power, ties to §6b/6c): SpoolBook sends an artifact to a slicer by writing it (e.g. a Bambu Studio .3mf) into a watched hand-off folder and opening it in the slicer. The Familiar watches that folder (and the slicer's export folder, with permission): when the project is saved or G-code is sliced, it brings the new version back into the library as a new revision of the artifact, with the G-code (Incantation), optionally enhanced (Cantrips), so the library keeps every version.
+  From a sliced file it reads print time, grams per filament and the presets used, to suggest "take 42 g off PETG Grey #3 when printed" and link the print to its spools. Nothing is overwritten; you choose which version is current. It watches only folders the person picks.
+- **Watch slicer presets** (Lundo, 2026-12-04; a manual switch per slicer, off by default, ties to §4.5 and step 3 push/pull): when on, the Familiar watches that slicer's user preset folders (filament, process, printer) and offers new or changed presets ("Found 2 new filament presets in Orca: PETG Grey Fast, TPU 95A slow", Import). An imported preset becomes a neutral spec in the Library (an Enchantment, or a reagent/companion preset), with version history and credit ("built by Lundo from Orca, v3"). Specs translate between slicers: Orca-family JSON with `inherits` chains (Bambu Studio, Orca, Anycubic Next, Creality Print), PrusaSlicer INI, Cura `.inst.cfg` later; settings a slicer lacks are listed as "not carried over", never dropped silently.
+  **Cast to slicer** writes SpoolBook's own presets (and translated ones) into the user preset folder, named and tagged as ours so later casts update them; it never overwrites a preset it didn't write without asking. Slicers read presets at start, so it says "Bambu Studio is open: the presets appear after a restart". Cloud sync of user presets is left to the slicer; SpoolBook never talks to slicer clouds.
+  Guardrail, even with the switch on: only preset files inside preset folders are read or written. Login and account files are on a hard block list and never read or copied (`AnycubicSlicerNext.conf`, Creality's `user_info.json`, and any slicer app `.conf` or file holding sign-in tokens).
+- Both kinds send readings and scans to the Hub over the network; the Hub keeps the history and the alerts. The headline use: set a spool on a hardware Familiar and it reads the tag or QR, weighs it and updates the spool, no phone needed. Order: software Familiar on Mac/Windows (Bluetooth hygrometers, USB scale) → Pi → hardware v1 (sensor + scale) → NFC and QR. Study and credit existing open ESP32 spool projects.
+
+### Familiar v1 (built 2026-12-04)
+
+- `crates/spoolbook-familiar`: the helper, a background program with no window (macOS, Windows, Linux). `spoolbook-familiar pair '<link>'` uses the phone pairing link; the link now carries `ca=<fingerprint>` (first 16 bytes of the Hub CA's SHA-256), so the helper downloads the CA, checks it and pins it. It pairs as `kind: "familiar"`; the Hub then allows it only `get_status` and `familiar_report`, and tells the app which device called (`_device`, added by the Hub, never by the caller). Token in the keychain (`SpoolBook Familiar` / `hub-<library id>`; a private file on a Linux with no keychain). `install` starts it at login: a LaunchAgent, the Windows Run key, or a systemd user service.
+- Reports every few minutes (the Hub answers with `every_min`): version, OS, abilities, sensors, notes. The app keeps the last report in `sensors/familiars/<device id>.json` and adds readings for linked sensors to `sensors/readings/`, like Homebridge. Settings, Familiars lists each one with its sensors and a location picker per sensor; a location's card says "Apple Home".
+- **Apple Home on a Mac**: `familiar/mac` builds **SpoolBook Home**, a Mac Catalyst app with no Dock icon (only Catalyst apps may use HomeKit on a Mac). It asks once for Home access, reads every reachable accessory's temperature, humidity and low battery each minute, and writes `apple-home.json` in the Familiar's folder; ids are `apple-home:<accessory id>`. The helper starts it when the file goes stale. `scripts/familiar-mac.sh` builds and installs both for testing. Still to check: whether HomeKit is allowed in a Developer ID build (else the Home reader ships through the App Store).
+- Next: install and pair from the app (Library and sync, "Use this computer as a Familiar"), Bluetooth hygrometers, Windows and Pi packages.
+
+### Settings in tabs (Lundo, 2026-12-04)
+
+Settings is one page with tabs (the separate Library and sync item is gone; old links open the Library tab), each marked **This computer** or **Whole library**:
+- **General** (this computer): theme, light or dark, time zone, where this device is, sidebar, About. A phone or tablet sees only this tab.
+- **Slicers** (this computer): each known slicer, found in the usual places (Mac `/Applications`, `~/Applications`; Windows Program Files; Linux PATH) with its version and presets folder, or set by hand ("Change…", "Find it again"; kept in this computer's settings, `slicer_paths`). Only checks that files exist and reads a Mac app's version; never opens login files. Next: a hand-off folder per slicer and the Watch presets / Cast to slicer switches.
+- **Library** (library): name, folder, how you keep track, currency, Lore layers, open data. Links that used to open Library and sync open this tab.
+- **Devices** (library): sharing (the Hub), pairing (the QR code with its link shown as text and Copy link, for when a code won't scan and for Familiars), paired devices, the label address, and the Familiars that report.
+- **Connections** (library): Homebridge now; later Spoolman, Home Assistant/MQTT, printers, other SpoolBook servers, each with a test and options.
+- **Sensors** (library): every sensor from every connection and Familiar, each with a location picker; linked sensors not heard right now are listed. Later: alert levels.
+Later: a **Familiar** tab (this computer) to make this computer a helper and switch its abilities. Themed names in immersive mode: Connections → Portals, Sensors → Scrying.
+
+### Phone dialogs (2026-12-03)
+
+- Dialogs are put straight on `<body>` (`portal()`): inside the page's scrolling box, iOS kept them under the top and tab bars with Save and Cancel out of reach. On a phone they are full screen with Save and Cancel pinned to the bottom.
+- The Prev / Next / Done bar shows while the keyboard is up (the keyboard covers the page in Safari and shrinks the window in the iPhone app) and on a pull-down, so Next steps into pull-downs too and opens their list where allowed. The iPhone app hides iOS's own ^ v ✓ bar, whose arrows skip pull-downs.
+- Tapping a printer on a phone opens it as its own screen with "‹ All printers".

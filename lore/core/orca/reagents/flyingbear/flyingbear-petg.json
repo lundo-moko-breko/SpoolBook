@@ -1,0 +1,46 @@
+{
+  "id": "flyingbear-petg",
+  "schema": 1,
+  "brand": "FlyingBear",
+  "name": "PETG",
+  "family": "PETG",
+  "material": "PETG",
+  "diameter": 1.75,
+  "density": 1.27,
+  "nozzle_temp": {
+    "min": 200,
+    "max": 280,
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 75,
+    "cool_plate": 60
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 40,
+    "max": 90,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "FlyingBear",
+      "preset": "FlyingBear PETG @S1",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFDgQaca",
+      "tuned_for": [
+        "FlyingBear S1"
+      ]
+    }
+  ]
+}

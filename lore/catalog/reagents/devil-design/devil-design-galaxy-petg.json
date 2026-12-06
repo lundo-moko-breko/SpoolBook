@@ -1,0 +1,27 @@
+{
+ "id": "devil-design-galaxy-petg",
+ "schema": 1,
+ "brand": "Devil Design",
+ "name": "Galaxy PETG",
+ "family": "PETG",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.23,
+ "colors": [
+  {"name": "BLACK", "hex": "#292824", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031925", "source": "ofd"}], "catalog": {"ofd": "devil_design/PETG/galaxy_petg/black", "openprinttag": "devil-design-petg-galaxy-black"}},
+  {"name": "GREEN", "hex": "#314a31", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280032908", "source": "ofd"}], "catalog": {"ofd": "devil_design/PETG/galaxy_petg/green", "openprinttag": "devil-design-petg-galaxy-green"}},
+  {"name": "RED", "hex": "#ac1a17", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280032168", "source": "ofd"}], "catalog": {"ofd": "devil_design/PETG/galaxy_petg/red", "openprinttag": "devil-design-petg-galaxy-red"}},
+  {"name": "SUPER BLUE", "hex": "#0e21ae", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280032892", "source": "ofd"}], "catalog": {"ofd": "devil_design/PETG/galaxy_petg/super_blue", "openprinttag": "devil-design-petg-galaxy-super-blue"}},
+  {"name": "VIOLET", "hex": "#2c3294", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031918", "source": "ofd"}], "catalog": {"ofd": "devil_design/PETG/galaxy_petg/violet", "openprinttag": "devil-design-petg-galaxy-violet"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PETG/galaxy_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PETG/galaxy_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-petg-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-petg-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-petg-galaxy-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-petg-galaxy-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-petg-galaxy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-petg-galaxy-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/PET-G_-_product_card.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,38 @@
+{
+ "id": "amazonbasics-pla",
+ "schema": 1,
+ "brand": "AmazonBasics",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 55},
+ "colors": [
+  {"name": "Blue", "hex": "#50c2ef", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_blue_1000_175_p"}},
+  {"name": "Brown", "hex": "#7d503f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_brown_1000_175_p"}},
+  {"name": "Dark Blue", "hex": "#0828a0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_darkblue_1000_175_p"}},
+  {"name": "Dark Gray", "hex": "#5e6872", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_darkgray_1000_175_p"}},
+  {"name": "Translucent", "hex": "#00ffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_translucent_1000_175_p"}},
+  {"name": "Translucent Red", "hex": "#3cd810", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_translucentred_1000_175_p"}},
+  {"name": "Yellow", "hex": "#f9eb51", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_yellow_1000_175_p"}},
+  {"name": "Gold", "hex": "#c8a970", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_gold_1000_175_p"}},
+  {"name": "Light Grey", "hex": "#f7f3f0", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_lightgrey_1000_175_p"}},
+  {"name": "Bright Green", "hex": "#b4d68d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_brightgreen_1000_175_p"}},
+  {"name": "Luminous", "hex": "#e2dfd0", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_luminous_1000_175_p"}},
+  {"name": "Neon Green", "hex": "#3c8ad7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_neongreen_1000_175_p"}},
+  {"name": "Neon Orange", "hex": "#3cf8a8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_neonorange_1000_175_p"}},
+  {"name": "Orange", "hex": "#e3a03d", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_orange_1000_175_p"}},
+  {"name": "Pearl White", "hex": "#f7f3e6", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_pearlwhite_1000_175_p"}},
+  {"name": "Pink", "hex": "#d9b8b4", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_pink_1000_175_p"}},
+  {"name": "Red", "hex": "#e5371c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_red_1000_175_p"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_black_1000_175_p"}},
+  {"name": "Silver", "hex": "#9f9d9e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_silver_1000_175_p"}},
+  {"name": "Purple", "hex": "#d90258", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_purple_1000_175_p"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 232, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "amazonbasics_pla_white_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "AmazonBasics.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AmazonBasics.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

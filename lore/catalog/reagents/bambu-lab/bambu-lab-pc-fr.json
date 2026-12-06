@@ -1,0 +1,22 @@
+{
+ "id": "bambu-lab-pc-fr",
+ "schema": 1,
+ "brand": "Bambu Lab",
+ "name": "PC FR",
+ "family": "PC",
+ "drying": {"temp": 80, "hours": 8},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252426459", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PC/pc_fr/black", "spoolmandb": "bambulab_pc_frblack_1000_175_n", "openprinttag": "bambulab-pc-fr-black"}},
+  {"name": "Gray", "hex": "#a8a8aa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252426466", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PC/pc_fr/gray", "spoolmandb": "bambulab_pc_frgrey_1000_175_n", "openprinttag": "bambulab-pc-fr-gray"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6977252426442", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PC/pc_fr/white", "spoolmandb": "bambulab_pc_frwhite_1000_175_n", "openprinttag": "bambulab-pc-fr-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PC/pc_fr", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PC/pc_fr", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · FR {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pc-fr-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pc-fr-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pc-fr-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pc-fr-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pc-fr-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pc-fr-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PC_FR_Technical_Data_Sheet.pdf?v=1734509576"},
+  {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PC_FR_MSDS.pdf?v=1734509581"}
+ ]
+}

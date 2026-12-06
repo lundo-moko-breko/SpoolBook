@@ -1,0 +1,25 @@
+{
+ "id": "smart-materials-3d-pla-iris",
+ "schema": 1,
+ "brand": "SMART MATERIALS 3D",
+ "name": "PLA Iris",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [40, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Alexandrite", "hex": "#6e8451", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "smart_materials_3d/PLA/iris/alexandrite", "openprinttag": "smart-materials-3d-pla-iris-alexandrite"}},
+  {"name": "Granate", "hex": "#5d4546", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "smart_materials_3d/PLA/iris/granate", "openprinttag": "smart-materials-3d-pla-iris-granate"}},
+  {"name": "Pearl", "hex": "#e3e0d3", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "smart_materials_3d/PLA/iris/pearl", "openprinttag": "smart-materials-3d-pla-iris-pearl"}},
+  {"name": "Tanzanite", "hex": "#395e65", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "smart_materials_3d/PLA/iris/tanzanite", "openprinttag": "smart-materials-3d-pla-iris-tanzanite"}},
+  {"name": "Topaz", "hex": "#144f3b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "smart_materials_3d/PLA/iris/topaz", "openprinttag": "smart-materials-3d-pla-iris-topaz"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/iris", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/iris", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-iris-alexandrite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-iris-alexandrite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-iris-granate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-iris-granate.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-iris-pearl.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-iris-pearl.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

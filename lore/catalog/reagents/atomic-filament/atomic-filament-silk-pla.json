@@ -1,0 +1,33 @@
+{
+ "id": "atomic-filament-silk-pla",
+ "schema": 1,
+ "brand": "Atomic Filament",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Aqua", "hex": "#82e3ec", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/aqua"}},
+  {"name": "Electric Blue v2", "hex": "#2e56f1", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/electric_blue_v2"}},
+  {"name": "Extreme Bright Neon Green", "hex": "#9fec41", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/extreme_bright_neon_green"}},
+  {"name": "Extreme Bright Neon Pink", "hex": "#ff72b6", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/extreme_bright_neon_pink"}},
+  {"name": "Offshore Mist", "hex": "#5a7d5a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/offshore_mist"}},
+  {"name": "Periwinkle", "hex": "#7894f2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/periwinkle"}},
+  {"name": "Sea Green v2", "hex": "#00a594", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/sea_green_v2"}},
+  {"name": "Sunset", "hex": "#dc9c43", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/silk_pla/sunset"}},
+  {"name": "Aqua PLA", "hex": "#82e3ec", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-aqua-pla"}},
+  {"name": "Offshore Mist PLA", "hex": "#5a7d5a", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-offshore-mist-pla"}},
+  {"name": "Periwinkle PLA", "hex": "#7894f2", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-periwinkle-pla"}},
+  {"name": "Sunset PLA", "hex": "#dc9c43", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "atomic-filament-silky-sunset-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-silky-aqua-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-silky-aqua-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-silky-offshore-mist-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-silky-offshore-mist-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-silky-periwinkle-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-silky-periwinkle-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

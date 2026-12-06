@@ -1,0 +1,30 @@
+{
+ "id": "sakata-3d-pla-silk-850",
+ "schema": 1,
+ "brand": "Sakata 3D",
+ "name": "PLA Silk 850",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Arctic", "hex": "#cac2da", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/arctic", "openprinttag": "sakata-3d-pla-850-silk-arctic"}},
+  {"name": "Clover", "hex": "#4e7642", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/clover", "openprinttag": "sakata-3d-pla-850-silk-clover"}},
+  {"name": "Fir Green", "hex": "#4d5d4c", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/fir_green", "openprinttag": "sakata-3d-pla-850-silk-fir-green"}},
+  {"name": "Gold", "hex": "#ce8d00", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/gold", "openprinttag": "sakata-3d-pla-850-silk-gold"}},
+  {"name": "Midnight", "hex": "#6c47b2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/midnight", "openprinttag": "sakata-3d-pla-850-silk-midnight"}},
+  {"name": "Ocean", "hex": "#375680", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/ocean", "openprinttag": "sakata-3d-pla-850-silk-ocean"}},
+  {"name": "Snow", "hex": "#efefef", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/snow", "openprinttag": "sakata-3d-pla-850-silk-snow"}},
+  {"name": "Sunset", "hex": "#ffb031", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/sunset", "openprinttag": "sakata-3d-pla-850-silk-sunset"}},
+  {"name": "Wine", "hex": "#751a39", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sakata_3d/PLA/silk_850/wine", "openprinttag": "sakata-3d-pla-850-silk-wine"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/silk_850", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/silk_850", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-silk-arctic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-silk-arctic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-silk-clover.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-silk-clover.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-silk-fir-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-silk-fir-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,45 @@
+{
+  "id": "generic-flex",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "FLEX",
+  "family": "FLEX",
+  "material": "FLEX",
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "recommended": 230,
+    "first_layer": 230
+  },
+  "bed_temp": {
+    "smooth_pei": 50,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 2.5,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 30,
+    "max": 30,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Generic FLEX @Prusa XL",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFbPuPKY",
+      "tuned_for": [
+        "Prusa XL",
+        "Prusa XL 5T"
+      ]
+    }
+  ]
+}

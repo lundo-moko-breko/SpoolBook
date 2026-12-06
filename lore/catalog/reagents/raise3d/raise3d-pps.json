@@ -1,0 +1,18 @@
+{
+ "id": "raise3d-pps",
+ "schema": 1,
+ "brand": "Raise3D",
+ "name": "PPS",
+ "family": "PPS",
+ "diameter": 1.75,
+ "density": 1.28,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Industrial CF Black - RFID", "hex": "#30312f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "raise3d-industrial-pps-cf-black-rfid"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PPS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-pps-cf-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-pps-cf-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

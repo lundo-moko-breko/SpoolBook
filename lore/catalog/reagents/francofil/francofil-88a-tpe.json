@@ -1,0 +1,24 @@
+{
+ "id": "francofil-88a-tpe",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "88A TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "traits": ["88a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 15, "range": [0, 30]},
+ "density": 1.17,
+ "colors": [
+  {"name": "Gray", "hex": "#a2aaad", "hex_source": "community", "catalog": {"ofd": "francofil/TPE/88a_tpe/gray", "openprinttag": "francofil-tpe-88a-gray"}},
+  {"name": "Virgin", "hex": "#f9f3e5", "hex_source": "community", "catalog": {"ofd": "francofil/TPE/88a_tpe/virgin", "openprinttag": "francofil-tpe-88a-virgin"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/TPE/88a_tpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/TPE/88a_tpe", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpe-88a-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpe-88a-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-tpe-88a-virgin.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-tpe-88a-virgin.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Francofil data sheet", "url": "https://francofil.fr/wp-content/uploads/2025/10/Fiche-technique-TPE-88A.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

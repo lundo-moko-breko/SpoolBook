@@ -1,0 +1,19 @@
+{
+ "id": "kimya-pc",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "PC",
+ "family": "PC",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "PC-FR Grey", "hex": "#c9c6bf", "hex_source": "community", "catalog": {"openprinttag": "kimya-pc-fr-grey"}},
+  {"name": "PC-S Translucent", "hex": "#efefef", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "kimya-pc-s-translucent"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pc-fr-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pc-fr-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-pc-s-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-pc-s-translucent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

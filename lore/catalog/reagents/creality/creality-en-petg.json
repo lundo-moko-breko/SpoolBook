@@ -1,0 +1,26 @@
+{
+ "id": "creality-en-petg",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "EN-PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "density": 1.23,
+ "fan": {"min": 0, "max": 30},
+ "drying": {"temp": 65, "hours": 6},
+ "chamber_temp": 35,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/en_petg/black"}},
+  {"name": "Blue", "hex": "#0068da", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/en_petg/blue"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/en_petg/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/en_petg/white"}}
+ ],
+ "notes": "Maker lists up to 80 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/en_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/en_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

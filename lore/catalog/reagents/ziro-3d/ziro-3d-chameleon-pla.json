@@ -1,0 +1,26 @@
+{
+ "id": "ziro-3d-chameleon-pla",
+ "schema": 1,
+ "brand": "ZIRO 3D",
+ "name": "Chameleon PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Abyss Blue Luster", "hex": "#491665", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#491665", "#1d1161"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-abyss-blue-luster"}},
+  {"name": "Fir Green Luster", "hex": "#243b2e", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#243b2e", "#6e485f"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-fir-green-luster"}},
+  {"name": "Forged Purple Luster", "hex": "#66075b", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#66075b", "#757d65"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-forged-purple-luster"}},
+  {"name": "Iris Blue Luster", "hex": "#3a00b9", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#3a00b9", "#9b26b6"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-iris-blue-luster"}},
+  {"name": "Moonlit Teal Luster", "hex": "#4c5975", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#4c5975", "#3c3c53"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-moonlit-teal-luster"}},
+  {"name": "Moss Green Luster", "hex": "#668c80", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#668c80", "#5a5055"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-moss-green-luster"}},
+  {"name": "Peacock Teal Luster", "hex": "#491665", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#491665", "#41658c"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-peacock-teal-luster"}},
+  {"name": "Scarlet Gold Luster", "hex": "#7d3c55", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#7d3c55", "#8c857b"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-scarlet-gold-luster"}},
+  {"name": "Velvet Green Luster", "hex": "#0d5c54", "hex_source": "community", "traits": ["glitter", "multicolor", "silk"], "hexes": ["#0d5c54", "#7c5577"], "catalog": {"openprinttag": "ziro-3d-chameleon-pla-velvet-green-luster"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-chameleon-pla-abyss-blue-luster.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-chameleon-pla-abyss-blue-luster.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-chameleon-pla-fir-green-luster.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-chameleon-pla-fir-green-luster.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-chameleon-pla-forged-purple-luster.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-chameleon-pla-forged-purple-luster.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

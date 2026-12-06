@@ -1,0 +1,24 @@
+{
+ "id": "cai-lab-pla-silk",
+ "schema": 1,
+ "brand": "Cai Lab",
+ "name": "PLA Silk",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [35, 55]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#0033ff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 185, "source": "ofd"}], "catalog": {"ofd": "cai_lab/PLA/pla_silk/blue"}},
+  {"name": "Gold", "hex": "#ffca2d", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 185, "source": "ofd"}], "catalog": {"ofd": "cai_lab/PLA/pla_silk/gold"}},
+  {"name": "Pearl White", "hex": "#d3cfc3", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 185, "source": "ofd"}], "catalog": {"ofd": "cai_lab/PLA/pla_silk/pearl_white"}},
+  {"name": "Red", "hex": "#d90918", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 185, "source": "ofd"}], "catalog": {"ofd": "cai_lab/PLA/pla_silk/red"}},
+  {"name": "Xmas Green", "hex": "#00940a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 185, "source": "ofd"}], "catalog": {"ofd": "cai_lab/PLA/pla_silk/xmas_green"}}
+ ],
+ "notes": "Maker lists up to 12 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cai_lab/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cai_lab/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

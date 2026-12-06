@@ -1,0 +1,31 @@
+{
+ "id": "rosa3d-filaments-matte-abs",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Matte ABS",
+ "family": "ABS",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 95, "range": [80, 110]},
+ "density": 1.05,
+ "drying": {"temp": 90, "hours": 4.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133076", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "5907753132642", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753132635", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/black", "openprinttag": "rosa3d-filaments-abs-matt-black"}},
+  {"name": "Dark Blue", "hex": "#0e21ae", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137050", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/dark_blue", "openprinttag": "rosa3d-filaments-abs-matt-dark-blue"}},
+  {"name": "Gray", "hex": "#5a696c", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133113", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/gray", "openprinttag": "rosa3d-filaments-abs-matt-gray"}},
+  {"name": "Green", "hex": "#08d461", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137043", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/green", "openprinttag": "rosa3d-filaments-abs-matt-green"}},
+  {"name": "Juicy Orange", "hex": "#ff520e", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133656", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/juicy_orange", "openprinttag": "rosa3d-filaments-abs-matt-juicy-orange"}},
+  {"name": "Red", "hex": "#de1619", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133106", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/red", "openprinttag": "rosa3d-filaments-abs-matt-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133083", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138705", "source": "openprinttag"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/white", "openprinttag": "rosa3d-filaments-abs-matt-white"}},
+  {"name": "Yellow", "hex": "#fbf942", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753133090", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/ABS/matte_abs/yellow", "openprinttag": "rosa3d-filaments-abs-matt-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/ABS/matte_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/ABS/matte_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-abs-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-abs-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-abs-matt-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-abs-matt-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-abs-matt-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-abs-matt-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

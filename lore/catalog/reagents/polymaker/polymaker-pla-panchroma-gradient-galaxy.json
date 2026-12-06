@@ -1,0 +1,26 @@
+{
+ "id": "polymaker-pla-panchroma-gradient-galaxy",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PLA Panchroma Gradient Galaxy",
+ "family": "PLA",
+ "traits": ["glitter", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Blue-Green", "hex": "#29382a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_galaxy/blue_green", "openprinttag": "polymaker-panchroma-gradient-galaxy-blue-green"}, "traits": ["glitter", "multicolor"], "hexes": ["#1e2c73", "#178b9f"], "pattern": "gradient"},
+  {"name": "Black-Blue", "hex": "#413a7a", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#413a7a", "#2d2b28"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-galaxy-black-blue"}},
+  {"name": "Black-Grey", "hex": "#808080", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#808080", "#161619"], "pattern": "gradient", "catalog": {"openprinttag": "polymaker-panchroma-gradient-galaxy-black-grey"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/gradient_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/gradient_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-galaxy-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-galaxy-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-galaxy-black-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-galaxy-black-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-galaxy-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-galaxy-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

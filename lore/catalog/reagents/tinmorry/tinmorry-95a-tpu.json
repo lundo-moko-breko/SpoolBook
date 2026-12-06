@@ -1,0 +1,39 @@
+{
+ "id": "tinmorry-95a-tpu",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "95A TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 40, "range": [30, 50]},
+ "density": 1.21,
+ "colors": [
+  {"name": "Black", "hex": "#3e413f", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/black", "spoolmandb": "tinmorry_tpu-95a_black_1000_175_n", "openprinttag": "tinmorry-tpu-95a-black"}},
+  {"name": "Blue", "hex": "#0266bb", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/blue", "spoolmandb": "tinmorry_tpu-95a_blue_1000_175_n", "openprinttag": "tinmorry-tpu-95a-blue"}},
+  {"name": "Grey", "hex": "#b8bab8", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/grey", "spoolmandb": "tinmorry_tpu-95a_grey_1000_175_n", "openprinttag": "tinmorry-tpu-95a-grey"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/orange", "spoolmandb": "tinmorry_tpu-95a_orange_1000_175_n", "openprinttag": "tinmorry-tpu-95a-orange"}},
+  {"name": "Pink", "hex": "#fc6d8e", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/pink", "spoolmandb": "tinmorry_tpu-95a_pink_1000_175_n", "openprinttag": "tinmorry-tpu-95a-pink"}},
+  {"name": "Purple", "hex": "#6c47b2", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/purple", "spoolmandb": "tinmorry_tpu-95a_purple_1000_175_n", "openprinttag": "tinmorry-tpu-95a-purple"}},
+  {"name": "Red", "hex": "#e03f26", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/red", "spoolmandb": "tinmorry_tpu-95a_red_1000_175_n", "openprinttag": "tinmorry-tpu-95a-red"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent", "spoolmandb": "tinmorry_tpu-95a_transparent_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent"}},
+  {"name": "Transparent Blue", "hex": "#0266bb", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_blue", "spoolmandb": "tinmorry_tpu-95a_transparentblue_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-blue"}},
+  {"name": "Transparent Emerald Green", "hex": "#3d9441", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_emerald_green", "spoolmandb": "tinmorry_tpu-95a_transparentemeraldgreen_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-emerald-green"}},
+  {"name": "Transparent Green", "hex": "#9aed51", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_green", "spoolmandb": "tinmorry_tpu-95a_transparentgreen_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-green"}},
+  {"name": "Transparent Orange", "hex": "#ff8133", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_orange", "spoolmandb": "tinmorry_tpu-95a_transparentorange_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-orange"}},
+  {"name": "Transparent Red", "hex": "#ad0028", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_red", "spoolmandb": "tinmorry_tpu-95a_transparentred_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-red"}},
+  {"name": "Transparent Violet", "hex": "#0e21ae", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_violet", "spoolmandb": "tinmorry_tpu-95a_transparentviolet_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-violet"}},
+  {"name": "Transparent Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/TPU/95a_tpu/transparent_yellow", "spoolmandb": "tinmorry_tpu-95a_transparentyellow_1000_175_n", "openprinttag": "tinmorry-tpu-95a-transparent-yellow"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/white", "spoolmandb": "tinmorry_tpu-95a_white_1000_175_n", "openprinttag": "tinmorry-tpu-95a-white"}},
+  {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "catalog": {"ofd": "tinmorry/TPU/95a_tpu/yellow", "spoolmandb": "tinmorry_tpu-95a_yellow_1000_175_n", "openprinttag": "tinmorry-tpu-95a-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/TPU/95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/TPU/95a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-tpu-95a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-tpu-95a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-tpu-95a-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-tpu-95a-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

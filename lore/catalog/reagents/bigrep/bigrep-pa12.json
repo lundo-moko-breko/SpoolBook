@@ -1,0 +1,18 @@
+{
+ "id": "bigrep-pa12",
+ "schema": 1,
+ "brand": "BigRep",
+ "name": "PA12",
+ "family": "PA",
+ "material": "PA12",
+ "diameter": 1.75,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF Black", "hex": "#262727", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "bigrep-pa12-cf-black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-pa12-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-pa12-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

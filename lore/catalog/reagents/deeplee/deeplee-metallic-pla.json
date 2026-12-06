@@ -1,0 +1,22 @@
+{
+ "id": "deeplee-metallic-pla",
+ "schema": 1,
+ "brand": "DeepLee",
+ "name": "Metallic PLA",
+ "family": "PLA",
+ "traits": ["metal"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blue", "hex": "#487ba2", "hex_source": "community", "catalog": {"openprinttag": "deeplee-metallic-pla-blue"}},
+  {"name": "Bronze", "hex": "#ba9373", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "deeplee-metallic-pla-bronze"}},
+  {"name": "Gold", "hex": "#d3ba9e", "hex_source": "community", "traits": ["metal"], "catalog": {"openprinttag": "deeplee-metallic-pla-gold"}},
+  {"name": "Green", "hex": "#32a584", "hex_source": "community", "catalog": {"openprinttag": "deeplee-metallic-pla-green"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-metallic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-metallic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-metallic-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-metallic-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/deeplee/deeplee-metallic-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/deeplee/deeplee-metallic-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,28 @@
+{
+ "id": "kimya-tough-pla-hi",
+ "schema": 1,
+ "brand": "Kimya",
+ "name": "Tough PLA-HI",
+ "family": "PLA",
+ "traits": ["tough"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-black"}},
+  {"name": "Blue", "hex": "#0095ff", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-blue"}},
+  {"name": "Green", "hex": "#9fdc7c", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-green"}},
+  {"name": "Grey", "hex": "#4e5055", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-grey"}},
+  {"name": "Natural", "hex": "#d6d6cd", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-natural"}},
+  {"name": "Neon Green", "hex": "#d0ff61", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-neon-green"}},
+  {"name": "Orange", "hex": "#eb6232", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-orange"}},
+  {"name": "Red", "hex": "#cf4042", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-red"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-white"}},
+  {"name": "Yellow", "hex": "#fcff66", "hex_source": "community", "catalog": {"openprinttag": "kimya-tough-pla-hi-yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tough-pla-hi-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tough-pla-hi-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tough-pla-hi-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tough-pla-hi-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kimya/kimya-tough-pla-hi-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kimya/kimya-tough-pla-hi-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

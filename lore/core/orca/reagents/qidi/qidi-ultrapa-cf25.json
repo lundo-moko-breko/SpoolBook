@@ -1,0 +1,60 @@
+{
+  "id": "qidi-ultrapa-cf25",
+  "schema": 1,
+  "brand": "QIDI",
+  "name": "UltraPA-CF25",
+  "family": "ULTRAPA",
+  "material": "UltraPA-CF25",
+  "diameter": 1.75,
+  "density": 1.2,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 350,
+    "recommended": 300,
+    "first_layer": 300
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 80,
+    "cool_plate": 60,
+    "engineering": 80,
+    "supertack": 60
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 20,
+    "max": 40,
+    "overhang": 40
+  },
+  "abrasive": true,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Qidi",
+      "preset": "QIDI UltraPA-CF25",
+      "variants": 22,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OF9PELEb",
+      "tuned_for": [
+        "Qidi Q1 Pro",
+        "Qidi Q2",
+        "Qidi Q2C",
+        "Qidi X-CF Pro",
+        "Qidi X-Max",
+        "Qidi X-Max 3",
+        "Qidi X-Max 4",
+        "Qidi X-Plus",
+        "Qidi X-Plus 3",
+        "Qidi X-Plus 4",
+        "Qidi X-Plus 5",
+        "Qidi X-Smart 3",
+        "Qidi X-Smart 5"
+      ]
+    }
+  ]
+}

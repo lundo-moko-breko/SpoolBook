@@ -1,0 +1,40 @@
+{
+ "id": "3djake-easy-matte-petg",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "Easy Matte PETG",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/black"}},
+  {"name": "Bronze", "hex": "#8c7354", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/bronze"}},
+  {"name": "Brown", "hex": "#5e3834", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/brown"}},
+  {"name": "Dark Blue", "hex": "#09048e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/dark_blue"}},
+  {"name": "Dark Green", "hex": "#1e5a4f", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/dark_green"}},
+  {"name": "Dark Grey", "hex": "#3f4647", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/dark_grey"}},
+  {"name": "Light Green", "hex": "#60ab61", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/light_green"}},
+  {"name": "Light Grey", "hex": "#d6d7d8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/light_grey"}},
+  {"name": "Neon Green", "hex": "#62e480", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/neon_green"}},
+  {"name": "Neon Orange", "hex": "#ff5f2e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/neon_orange"}},
+  {"name": "Neon Yellow", "hex": "#e4ff33", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/neon_yellow"}},
+  {"name": "Orange", "hex": "#fa8423", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/orange"}},
+  {"name": "Pastel Blue", "hex": "#9cc7e6", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/pastel_blue"}},
+  {"name": "Pastel Green", "hex": "#c2efe8", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/pastel_green"}},
+  {"name": "Pastel Pink", "hex": "#ffcccd", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/pastel_pink"}},
+  {"name": "Pink", "hex": "#fd64b3", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/pink"}},
+  {"name": "Purple", "hex": "#a368bb", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/purple"}},
+  {"name": "Red", "hex": "#ec0000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/red"}},
+  {"name": "Silver", "hex": "#9c9d9d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/silver"}},
+  {"name": "Sky Blue", "hex": "#0078bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/sky_blue"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/white"}},
+  {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "3djake/PETG/easy_matte_petg/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PETG/easy_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PETG/easy_matte_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

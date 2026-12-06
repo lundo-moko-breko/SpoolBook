@@ -1,0 +1,26 @@
+{
+ "id": "siddament-petg-hs",
+ "schema": 1,
+ "brand": "Siddament",
+ "name": "PETG HS",
+ "family": "PETG",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Metallic Blue", "hex": "#183681", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-blue-petg-hs"}},
+  {"name": "Metallic Bright Gold", "hex": "#cba613", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-bright-gold-petg-hs"}},
+  {"name": "Metallic Gold", "hex": "#684e25", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-gold-petg-hs"}},
+  {"name": "Metallic Green", "hex": "#007824", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-green-petg-hs"}},
+  {"name": "Metallic Grey", "hex": "#7b7b7b", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-grey-petg-hs"}},
+  {"name": "Metallic Purple", "hex": "#900075", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-purple-petg-hs"}},
+  {"name": "Metallic Red", "hex": "#9b1a39", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-red-petg-hs"}},
+  {"name": "Metallic Silver", "hex": "#949597", "hex_source": "community", "catalog": {"openprinttag": "siddament-metallic-silver-petg-hs"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-blue-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-blue-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

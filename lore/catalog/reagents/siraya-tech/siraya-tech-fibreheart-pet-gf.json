@@ -1,0 +1,28 @@
+{
+ "id": "siraya-tech-fibreheart-pet-gf",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Fibreheart PET-GF",
+ "family": "PET",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 300, "max": 300, "recommended": 300},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.3,
+ "drying": {"temp": 120, "hours": 6.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/PET/fibreheart_pet_gf/black", "openprinttag": "siraya-tech-fibreheart-pet-gf-black"}},
+  {"name": "Flat Dark Earth", "hex": "#7c6240", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/PET/fibreheart_pet_gf/flat_dark_earth", "openprinttag": "siraya-tech-fibreheart-pet-gf-flat-dark-earth"}},
+  {"name": "Olive Green", "hex": "#6b7a3a", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/PET/fibreheart_pet_gf/olive_green", "openprinttag": "siraya-tech-fibreheart-pet-gf-olive-green"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/PET/fibreheart_pet_gf/white", "openprinttag": "siraya-tech-fibreheart-pet-gf-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PET/fibreheart_pet_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PET/fibreheart_pet_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-pet-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-pet-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-pet-gf-flat-dark-earth.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-pet-gf-flat-dark-earth.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-pet-gf-olive-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-pet-gf-olive-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/fibreheart-pet-gf-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,40 @@
+{
+ "id": "sainsmart-petg",
+ "schema": 1,
+ "brand": "SainSmart",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black -3", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/black_3"}},
+  {"name": "Blue -3", "hex": "#0e21ae", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/blue_3"}},
+  {"name": "Brown -3", "hex": "#bb6d48", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/brown_3"}},
+  {"name": "Dark Brown -3", "hex": "#7e4f4a", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/dark_brown_3"}},
+  {"name": "Silver -3", "hex": "#abacb0", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/silver_3"}},
+  {"name": "Translucent Rainbow -3", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#ff9a14", "#fadb24", "#62e480", "#11784f"], "traits": ["multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "sainsmart/PETG/petg/translucent_rainbow_3"}},
+  {"name": "Transparent -3", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "sainsmart/PETG/petg/transparent_3"}},
+  {"name": "Violet -3", "hex": "#e2d9f7", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/violet_3"}},
+  {"name": "White -3", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sainsmart/PETG/petg/white_3"}},
+  {"name": "Black PRO-3", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "641055600007", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-black-pro-3-petg"}},
+  {"name": "Blue PRO-3", "hex": "#0e21ae", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4897093840646", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-blue-pro-3-petg"}},
+  {"name": "Brown PRO-3", "hex": "#bb6d48", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-brown-pro-3-petg"}},
+  {"name": "Dark Brown PRO-3", "hex": "#7e4f4a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550023372", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-dark-brown-pro-3-petg"}},
+  {"name": "Dark Purple PRO-3", "hex": "#581d80", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4897093840639", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-dark-purple-pro-3-petg"}},
+  {"name": "Hot Pink PRO-3", "hex": "#fc6d8e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "641055599998", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-hot-pink-pro-3-petg"}},
+  {"name": "Silver PRO-3", "hex": "#abacb0", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-silver-pro-3-petg"}},
+  {"name": "Translucent Rainbow PRO-3", "hex": "#e72f1d", "hex_source": "community", "traits": ["multicolor", "translucent"], "hexes": ["#e72f1d", "#fadb24", "#62e480", "#11784f", "#ff9a14"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026564", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-translucent-rainbow-pro-3-petg"}},
+  {"name": "Transparent PRO-3", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "641055600014", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-transparent-pro-3-petg"}},
+  {"name": "Violet PRO-3", "hex": "#e2d9f7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026335", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-violet-pro-3-petg"}},
+  {"name": "White PRO-3", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "sainsmart-white-pro-3-petg"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-black-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-black-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-blue-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-blue-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-brown-pro-3-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-brown-pro-3-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

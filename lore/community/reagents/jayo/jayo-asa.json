@@ -1,0 +1,32 @@
+{
+  "id": "jayo-asa",
+  "schema": 1,
+  "brand": "JAYO",
+  "name": "ASA",
+  "family": "ASA",
+  "material": "ASA",
+  "needs_enclosure": true,
+  "colors": [
+    {
+      "name": "Red"
+    },
+    {
+      "name": "Natural"
+    }
+  ],
+  "notes": "Sold in 0.5 kg spools. JAYO gives no print settings, so it uses the ASA family defaults until proved.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "JAYO product page",
+      "url": "https://store.jayo3d.com/collections/all-products/products/jayo-pla-meta-1-1kg-3d-printer-filament-cardboard-spool",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "diameter": 1.75,
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

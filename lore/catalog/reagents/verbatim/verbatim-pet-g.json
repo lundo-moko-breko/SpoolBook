@@ -1,0 +1,25 @@
+{
+ "id": "verbatim-pet-g",
+ "schema": 1,
+ "brand": "Verbatim",
+ "name": "PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "verbatim-pet-g-black"}},
+  {"name": "Blue Transparent", "hex": "#0099e6", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "verbatim-pet-g-blue-transparent"}},
+  {"name": "Blue", "hex": "#2c3294", "hex_source": "community", "catalog": {"openprinttag": "verbatim-pet-g-blue"}},
+  {"name": "Clear", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "verbatim-pet-g-clear"}},
+  {"name": "Green Transparent", "hex": "#58c91b", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "verbatim-pet-g-green-transparent"}},
+  {"name": "Red Transparent", "hex": "#e60000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "verbatim-pet-g-red-transparent"}},
+  {"name": "Red", "hex": "#e60000", "hex_source": "community", "catalog": {"openprinttag": "verbatim-pet-g-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "verbatim-pet-g-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pet-g-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pet-g-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pet-g-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pet-g-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-pet-g-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-pet-g-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

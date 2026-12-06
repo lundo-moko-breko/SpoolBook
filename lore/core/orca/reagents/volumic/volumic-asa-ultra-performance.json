@@ -1,0 +1,49 @@
+{
+  "id": "volumic-asa-ultra-performance",
+  "schema": 1,
+  "brand": "Volumic",
+  "name": "ASA Ultra (Performance)",
+  "family": "ASA",
+  "material": "ASA",
+  "diameter": 1.75,
+  "density": 1.04,
+  "nozzle_temp": {
+    "recommended": 245,
+    "first_layer": 245
+  },
+  "bed_temp": {
+    "textured_pei": 90,
+    "smooth_pei": 85,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 36,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 30,
+    "max": 30,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Volumic",
+      "preset": "Volumic ASA Ultra (Performance)",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFU7CKZt",
+      "tuned_for": [
+        "EXO42 IDRE",
+        "EXO42 Performance",
+        "EXO65 IDRE",
+        "EXO65 Performance",
+        "SH65 IDRE",
+        "SH65 Performance",
+        "VS30SC2 Performance"
+      ]
+    }
+  ]
+}

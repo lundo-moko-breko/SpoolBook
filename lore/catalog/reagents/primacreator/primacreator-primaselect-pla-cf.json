@@ -1,0 +1,29 @@
+{
+ "id": "primacreator-primaselect-pla-cf",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PLA CF",
+ "family": "PLA",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.24,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PLA/primaselect_cf_pla/black", "openprinttag": "primacreator-primaselect-pla-cf-black"}},
+  {"name": "Carbon Blue", "hex": "#033877", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PLA/primaselect_cf_pla/carbon_blue"}},
+  {"name": "Carbon Dark Brown", "hex": "#6e4325", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PLA/primaselect_cf_pla/carbon_dark_brown"}},
+  {"name": "Carbon Dark Green", "hex": "#165158", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "primacreator/PLA/primaselect_cf_pla/carbon_dark_green"}},
+  {"name": "Blue", "hex": "#033877", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "primacreator-primaselect-pla-carbon-blue"}},
+  {"name": "Dark Brown", "hex": "#6e4325", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "primacreator-primaselect-pla-carbon-dark-brown"}},
+  {"name": "Dark Green", "hex": "#165158", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "primacreator-primaselect-pla-carbon-dark-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/primaselect_cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/primaselect_cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-carbon-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-carbon-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-carbon-dark-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-carbon-dark-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-carbon-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-carbon-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

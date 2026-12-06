@@ -1,0 +1,31 @@
+{
+ "id": "gizmo-dorks-hips",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "HIPS",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.04,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/black", "openprinttag": "gizmo-dorks-hips-black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/blue", "openprinttag": "gizmo-dorks-hips-blue"}},
+  {"name": "Brown", "hex": "#935c34", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/brown", "openprinttag": "gizmo-dorks-hips-brown"}},
+  {"name": "Green", "hex": "#41a840", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/green", "openprinttag": "gizmo-dorks-hips-green"}},
+  {"name": "Grey", "hex": "#b2b8b8", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/grey", "openprinttag": "gizmo-dorks-hips-grey"}},
+  {"name": "Orange", "hex": "#ff8133", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/orange", "openprinttag": "gizmo-dorks-hips-orange"}},
+  {"name": "Pink", "hex": "#e23288", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/pink", "openprinttag": "gizmo-dorks-hips-pink"}},
+  {"name": "Purple", "hex": "#963877", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/purple", "openprinttag": "gizmo-dorks-hips-purple"}},
+  {"name": "Red", "hex": "#c01616", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/red", "openprinttag": "gizmo-dorks-hips-red"}},
+  {"name": "White", "hex": "#efe8d8", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/white", "openprinttag": "gizmo-dorks-hips-white"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/HIPS/hips/yellow", "openprinttag": "gizmo-dorks-hips-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/HIPS/hips", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-hips-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-hips-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-hips-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-hips-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-hips-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-hips-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

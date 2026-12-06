@@ -1,0 +1,58 @@
+{
+  "id": "prusa-polymers-prusament-pc-blend",
+  "schema": 1,
+  "brand": "Prusa Polymers",
+  "name": "Prusament PC Blend",
+  "family": "PC",
+  "material": "PC",
+  "diameter": 1.75,
+  "density": 1.22,
+  "nozzle_temp": {
+    "min": 260,
+    "max": 280,
+    "recommended": 275,
+    "first_layer": 275
+  },
+  "bed_temp": {
+    "smooth_pei": 115,
+    "engineering": 110
+  },
+  "chamber_temp": 40,
+  "max_volumetric_speed": 12,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 15,
+    "max": 25,
+    "overhang": 25
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Prusa",
+      "preset": "Prusament PC Blend @CORE One",
+      "variants": 18,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFvDbkFq",
+      "tuned_for": [
+        "Prusa CORE One",
+        "Prusa CORE One HF",
+        "Prusa CORE One MMU3",
+        "Prusa MK3S",
+        "Prusa MK4",
+        "Prusa MK4 MMU3",
+        "Prusa MK4 MMU3 HF",
+        "Prusa MK4S",
+        "Prusa MK4S HF",
+        "Prusa MK4S MMU3",
+        "Prusa MK4S MMU3 HF",
+        "Prusa XL",
+        "Prusa XL 5T"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "esun-pla-silk-rainbow",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-Silk Rainbow",
+  "family": "PLA",
+  "traits": [
+    "silk",
+    "multicolor"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 190,
+    "max": 230,
+    "recommended": 210
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      45,
+      60
+    ]
+  },
+  "colors": [
+    {
+      "name": "Huaguo Mountain"
+    },
+    {
+      "name": "Moon Palace"
+    },
+    {
+      "name": "Flaming Mountain"
+    },
+    {
+      "name": "Jade Pool"
+    },
+    {
+      "name": "Dragon Palace"
+    },
+    {
+      "name": "Universe"
+    },
+    {
+      "name": "Rainbow A"
+    },
+    {
+      "name": "Rainbow B"
+    },
+    {
+      "name": "Rainbow C"
+    },
+    {
+      "name": "Morning Glow"
+    },
+    {
+      "name": "Scorching Sun"
+    },
+    {
+      "name": "Forest"
+    },
+    {
+      "name": "Coral"
+    }
+  ],
+  "notes": "Slow the outer wall to keep the gloss, use more fan on overhangs, keep the enclosure open.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://www.esun3d.com/epla-silk-rainbow-product",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

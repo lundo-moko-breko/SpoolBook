@@ -1,0 +1,26 @@
+{
+ "id": "extrudr-durapro-pc-fr-v0",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "DuraPro PC FR V0",
+ "family": "PC",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.19,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "anthracite | RAL 7016", "hex": "#55555e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601042", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-anthracite-ral-7016"}},
+  {"name": "black | RAL 9017", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601004", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241601066", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-black-ral-9017"}},
+  {"name": "blue | RAL 5003", "hex": "#0353ba", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601035", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-blue-ral-5003"}},
+  {"name": "hellfire red | RAL 3024", "hex": "#ce5d4c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601080", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-hellfire-red-ral-3024"}},
+  {"name": "nature | RAL 1013", "hex": "#efe8d8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601011", "source": "openprinttag"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241601073", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-nature-ral-1013"}},
+  {"name": "silver | RAL 9006", "hex": "#a8b0bd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601059", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-silver-ral-9006"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

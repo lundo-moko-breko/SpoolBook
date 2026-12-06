@@ -1,0 +1,24 @@
+{
+ "id": "creality-soleyin-basic-petg",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Soleyin Basic PETG",
+ "family": "PETG",
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/black"}},
+  {"name": "Brick Red", "hex": "#6d2222", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/brick_red"}},
+  {"name": "Chamomile", "hex": "#e3744f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/chamomile"}},
+  {"name": "Fern Green", "hex": "#d5dd92", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/fern_green"}},
+  {"name": "Ginkgo Yellow", "hex": "#cfd06c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/ginkgo_yellow"}},
+  {"name": "Glacier Grey", "hex": "#838586", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/glacier_grey"}},
+  {"name": "Lavender", "hex": "#dacbdd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/lavender"}},
+  {"name": "Mangosteen Purple", "hex": "#713f56", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/mangosteen_purple"}},
+  {"name": "Milk Tea Brown", "hex": "#ccae88", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/milk_tea_brown"}},
+  {"name": "Snow Mountain Blue", "hex": "#7cc6ff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/snow_mountain_blue"}},
+  {"name": "Sunset Blue", "hex": "#023d79", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/sunset_blue"}},
+  {"name": "White", "hex": "#f2f2f2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PETG/soleyin_basic_petg/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/soleyin_basic_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/soleyin_basic_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

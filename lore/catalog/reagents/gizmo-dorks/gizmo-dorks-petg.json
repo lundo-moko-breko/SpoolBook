@@ -1,0 +1,26 @@
+{
+ "id": "gizmo-dorks-petg",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 80, "range": [80, 80]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PETG/petg/black", "openprinttag": "gizmo-dorks-petg-black"}},
+  {"name": "Translucent Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "gizmo_dorks/PETG/petg/translucent_blue", "openprinttag": "gizmo-dorks-petg-translucent-blue"}},
+  {"name": "Translucent Green", "hex": "#58c91b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "gizmo_dorks/PETG/petg/translucent_green", "openprinttag": "gizmo-dorks-petg-translucent-green"}},
+  {"name": "Translucent Red", "hex": "#e20010", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "gizmo_dorks/PETG/petg/translucent_red", "openprinttag": "gizmo-dorks-petg-translucent-red"}},
+  {"name": "Transparent", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "gizmo_dorks/PETG/petg/transparent", "openprinttag": "gizmo-dorks-petg-transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/PETG/petg/white", "openprinttag": "gizmo-dorks-petg-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-petg-translucent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-petg-translucent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-petg-translucent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-petg-translucent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

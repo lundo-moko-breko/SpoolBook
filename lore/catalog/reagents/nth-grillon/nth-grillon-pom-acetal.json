@@ -1,0 +1,24 @@
+{
+ "id": "nth-grillon-pom-acetal",
+ "schema": 1,
+ "brand": "NTH Grillon",
+ "name": "POM Acetal",
+ "family": "POM",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 110, "range": [110, 110]},
+ "density": 1.42,
+ "colors": [
+  {"name": "Blanco", "hex": "#fffefa", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654010", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-acetal-blanco"}},
+  {"name": "Gris Acero", "hex": "#71797e", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-acetal-gris-acero"}},
+  {"name": "Gris Plata", "hex": "#bcbabb", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-acetal-gris-plata"}},
+  {"name": "Negro", "hex": "#020303", "hex_source": "community", "catalog": {"openprinttag": "nth-grillon-acetal-negro"}},
+  {"name": "Rojo", "hex": "#e9301e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653990", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-acetal-rojo"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-acetal-blanco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-acetal-blanco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-acetal-gris-acero.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-acetal-gris-acero.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-acetal-gris-plata.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-acetal-gris-plata.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,24 @@
+{
+ "id": "filamentive-asa",
+ "schema": 1,
+ "brand": "Filamentive",
+ "name": "ASA",
+ "family": "ASA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.11,
+ "chamber_temp": 55,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#0e1809", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/ASA/asa/black"}},
+  {"name": "Red", "hex": "#cc0000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/ASA/asa/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "filamentive/ASA/asa/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentive/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentive/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Filamentive data sheet", "url": "https://filamentive.com/wp-content/uploads/2019/06/TDS_ASA.pdf"},
+  {"kind": "safety_sheet", "name": "Filamentive safety data sheet", "url": "https://filamentive.com/wp-content/uploads/2019/06/ASA-MSDS-min.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

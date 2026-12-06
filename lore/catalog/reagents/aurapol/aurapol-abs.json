@@ -1,0 +1,30 @@
+{
+ "id": "aurapol-abs",
+ "schema": 1,
+ "brand": "AURAPOL",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.04,
+ "drying": {"temp": 80, "hours": 4},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "731093606847", "source": "ofd"}], "catalog": {"ofd": "aurapol/ABS/abs/black", "openprinttag": "aurapol-abs-black"}},
+  {"name": "Natural", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "731093606830", "source": "ofd"}], "catalog": {"ofd": "aurapol/ABS/abs/natural", "openprinttag": "aurapol-abs-natural"}},
+  {"name": "Slate Grey", "hex": "#5c5b59", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "731093606892", "source": "ofd"}], "catalog": {"ofd": "aurapol/ABS/abs/slate_grey", "openprinttag": "aurapol-abs-slate-grey"}},
+  {"name": "Construction Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "aurapol-abs-construction-yellow"}},
+  {"name": "Garden Green", "hex": "#38e953", "hex_source": "community", "catalog": {"openprinttag": "aurapol-abs-garden-green"}},
+  {"name": "Sky Blue", "hex": "#473fc9", "hex_source": "community", "catalog": {"openprinttag": "aurapol-abs-sky-blue"}},
+  {"name": "Tool Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "aurapol-abs-tool-red"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-construction-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-construction-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-garden-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-garden-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "AURAPOL data sheet", "url": "https://drive.google.com/file/d/1W7lHUyrL3-Mhov9DDaWcH1krceg3fZ9K/view"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

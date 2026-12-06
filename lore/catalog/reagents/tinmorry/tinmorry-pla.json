@@ -1,0 +1,37 @@
+{
+ "id": "tinmorry-pla",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Metallic Brown", "hex": "#816300", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/metallic_brown", "spoolmandb": "tinmorry_pla_metallicbrown_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Metallic Rose Gold", "hex": "#976344", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/metallic_rose_gold", "spoolmandb": "tinmorry_pla_metallicrosegold_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Metallic Silver", "hex": "#949597", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/metallic_silver", "spoolmandb": "tinmorry_pla_metallicsilver_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Metallic Space Grey", "hex": "#5c5b59", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/metallic_space_grey", "spoolmandb": "tinmorry_pla_metallicspacegrey_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Apple Green", "hex": "#bbdb4b", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_apple_green", "spoolmandb": "tinmorry_pla_rapidapplegreen_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_black"}},
+  {"name": "Rapid Cold white", "hex": "#eaecf5", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_cold_white", "spoolmandb": "tinmorry_pla_rapidcoldwhite_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Grey", "hex": "#949a9e", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_grey"}},
+  {"name": "Rapid Magenta", "hex": "#e23288", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_magenta", "spoolmandb": "tinmorry_pla_rapidmagenta_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Orange", "hex": "#fa8423", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_orange", "spoolmandb": "tinmorry_pla_rapidorange_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Pure Green", "hex": "#509f45", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_pure_green", "spoolmandb": "tinmorry_pla_rapidpuregreen_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Red", "hex": "#e72f1d", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_red", "spoolmandb": "tinmorry_pla_rapidred_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Regular Silver", "hex": "#a8b0bd", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_regular_silver", "spoolmandb": "tinmorry_pla_rapidregularsilver_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Royal Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_royal_blue", "spoolmandb": "tinmorry_pla_rapidroyalblue_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Sky Blue", "hex": "#40b6e4", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_sky_blue", "spoolmandb": "tinmorry_pla_rapidskyblue_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Transparent", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "tinmorry/PLA/pla/rapid_transparent", "spoolmandb": "tinmorry_pla_rapidtransparent_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "Rapid Yellow", "hex": "#f2de00", "hex_source": "community", "catalog": {"ofd": "tinmorry/PLA/pla/rapid_yellow", "spoolmandb": "tinmorry_pla_rapidyellow_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "tinmorry_pla_white_1000_175_c"}},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 160, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "tinmorry_pla_black_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

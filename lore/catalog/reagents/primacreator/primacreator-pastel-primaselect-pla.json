@@ -1,0 +1,33 @@
+{
+ "id": "primacreator-pastel-primaselect-pla",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Pastel PrimaSelect PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.4,
+ "colors": [
+  {"name": "Aqua Blue", "hex": "#bed9eb", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/aqua_blue", "openprinttag": "primacreator-primaselect-pla-pastel-aqua-blue"}},
+  {"name": "Clear Sky Blue", "hex": "#9bcefe", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/clear_sky_blue", "openprinttag": "primacreator-primaselect-pla-pastel-clear-sky-blue"}},
+  {"name": "Cream", "hex": "#e3ecd3", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/cream", "openprinttag": "primacreator-primaselect-pla-pastel-cream"}},
+  {"name": "Cyan", "hex": "#c2efe8", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/cyan", "openprinttag": "primacreator-primaselect-pla-pastel-cyan"}},
+  {"name": "Honeydew Yellow", "hex": "#e4e46d", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/honeydew_yellow", "openprinttag": "primacreator-primaselect-pla-pastel-honeydew-yellow"}},
+  {"name": "Hubba Bubba Pink", "hex": "#d1aaba", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/hubba_bubba_pink", "openprinttag": "primacreator-primaselect-pla-pastel-hubba-bubba-pink"}},
+  {"name": "Lavender", "hex": "#d9d5ea", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/lavender", "openprinttag": "primacreator-primaselect-pla-pastel-lavender"}},
+  {"name": "Mint Green", "hex": "#a6c5bf", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/mint_green", "openprinttag": "primacreator-primaselect-pla-pastel-mint-green"}},
+  {"name": "Peach", "hex": "#dabcc8", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/peach", "openprinttag": "primacreator-primaselect-pla-pastel-peach"}},
+  {"name": "Pistachio", "hex": "#b4c8a2", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/pistachio", "openprinttag": "primacreator-primaselect-pla-pastel-pistachio"}},
+  {"name": "Powder Blue", "hex": "#9bcefe", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/powder_blue", "openprinttag": "primacreator-primaselect-pla-pastel-powder-blue"}},
+  {"name": "Pretty In Pink", "hex": "#ffe6fd", "hex_source": "community", "catalog": {"ofd": "primacreator/PLA/pastel_primaselect_pla/pretty_in_pink", "openprinttag": "primacreator-primaselect-pla-pastel-pretty-in-pink"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/pastel_primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/pastel_primaselect_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-pastel-aqua-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-pastel-aqua-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-pastel-clear-sky-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-pastel-clear-sky-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-pastel-cream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-pastel-cream.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PLA_Pastel.pdf?v=1744205199"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

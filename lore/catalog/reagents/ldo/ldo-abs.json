@@ -1,0 +1,29 @@
+{
+ "id": "ldo-abs",
+ "schema": 1,
+ "brand": "LDO",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 260, "recommended": 260},
+ "bed_temp": {"default": 100, "range": [90, 110]},
+ "density": 1.06,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#2d2926", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/black", "spoolmandb": "ldo_abs_black_1000_175_n"}},
+  {"name": "Dark Teal", "hex": "#00677f", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/dark_teal", "spoolmandb": "ldo_abs_darkteal_1000_175_n"}},
+  {"name": "LDO Blue", "hex": "#0086d6", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/ldo_blue", "spoolmandb": "ldo_abs_ldoblue_1000_175_n"}},
+  {"name": "Lemon Lime", "hex": "#d6e865", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/lemon_lime", "spoolmandb": "ldo_abs_lemonlime_1000_175_n"}},
+  {"name": "Light Blue", "hex": "#6ad1e3", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/light_blue", "spoolmandb": "ldo_abs_lightblue_1000_175_n"}},
+  {"name": "Purple", "hex": "#5f259f", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/purple", "spoolmandb": "ldo_abs_purple_1000_175_n"}},
+  {"name": "Red", "hex": "#c8102e", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/red", "spoolmandb": "ldo_abs_red_1000_175_n"}},
+  {"name": "Smoke Gray", "hex": "#75787b", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/smoke_gray", "spoolmandb": "ldo_abs_smokegray_1000_175_n"}},
+  {"name": "Stardust Gray", "hex": "#75787b", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/stardust_gray", "spoolmandb": "ldo_abs_stardustgray_1000_175_n"}},
+  {"name": "White", "hex": "#f7f9ef", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/white", "spoolmandb": "ldo_abs_white_1000_175_n"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ldo/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ldo/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "ldo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ldo.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

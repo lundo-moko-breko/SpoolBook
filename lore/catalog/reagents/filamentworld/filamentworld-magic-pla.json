@@ -1,0 +1,23 @@
+{
+ "id": "filamentworld-magic-pla",
+ "schema": 1,
+ "brand": "Filamentworld",
+ "name": "Magic PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 215, "max": 235, "recommended": 225},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blau-Gelb", "hex": "#fbf942", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fbf942", "#0078bf"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602511", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-blau-gelb"}},
+  {"name": "Blau-Grün", "hex": "#0066d9", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0066d9", "#1daf5e"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602504", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-blau-grun"}},
+  {"name": "Gold-Violett", "hex": "#9d00b1", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#9d00b1", "#f6c500"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602535", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-gold-violett"}},
+  {"name": "Rot-Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6c500", "#ec0000"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602542", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-rot-gold"}},
+  {"name": "Rot-Grün", "hex": "#1daf5e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1daf5e", "#ec0000"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602528", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-rot-grun"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

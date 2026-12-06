@@ -1,0 +1,18 @@
+{
+ "id": "isanghu-high-speed-translucent-petg",
+ "schema": 1,
+ "brand": "iSangHu",
+ "name": "High Speed Translucent PETG",
+ "family": "PETG",
+ "traits": ["translucent", "high_speed"],
+ "diameter": 1.75,
+ "density": 1.25,
+ "colors": [
+  {"name": "Gradiant Blue-Purple", "hex": "#6a5acd", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "isanghu/PETG/high_speed_translucent_petg/gradiant_blue_purple"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanghu/PETG/high_speed_translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanghu/PETG/high_speed_translucent_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

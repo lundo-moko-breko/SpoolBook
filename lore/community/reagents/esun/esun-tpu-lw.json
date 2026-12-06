@@ -1,0 +1,37 @@
+{
+  "id": "esun-tpu-lw",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "TPU-LW",
+  "family": "TPU",
+  "traits": [
+    "foaming"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 210,
+    "max": 270,
+    "recommended": 240
+  },
+  "bed_temp": {
+    "default": 50,
+    "range": [
+      40,
+      60
+    ]
+  },
+  "notes": "Foaming TPU: lighter and softer at higher temperatures.",
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/tpu-lw",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

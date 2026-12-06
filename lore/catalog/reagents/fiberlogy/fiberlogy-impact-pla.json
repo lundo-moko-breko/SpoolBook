@@ -1,0 +1,36 @@
+{
+ "id": "fiberlogy-impact-pla",
+ "schema": 1,
+ "brand": "Fiberlogy",
+ "name": "Impact PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 245, "recommended": 230},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.22,
+ "drying": {"temp": 50, "hours": 4.0},
+ "colors": [
+  {"name": "Army Green", "hex": "#404720", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PLA/impact_pla/army_green", "openprinttag": "fiberlogy-pla-impact-army-green"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997095", "source": "openprinttag"}]},
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995138", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/black", "openprinttag": "fiberlogy-pla-impact-black"}},
+  {"name": "Blue", "hex": "#0092bc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995183", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/blue", "openprinttag": "fiberlogy-pla-impact-blue"}},
+  {"name": "Graphite", "hex": "#53565a", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995121", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/graphite", "openprinttag": "fiberlogy-pla-impact-graphite"}},
+  {"name": "Gray", "hex": "#bbbcbc", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995114", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/gray", "openprinttag": "fiberlogy-pla-impact-grey"}},
+  {"name": "Khaki", "hex": "#6f673a", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PLA/impact_pla/khaki"}},
+  {"name": "Light Green", "hex": "#a7d500", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995145", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/light_green", "openprinttag": "fiberlogy-pla-impact-light-green"}},
+  {"name": "Olive Green", "hex": "#606935", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PLA/impact_pla/olive_green", "openprinttag": "fiberlogy-pla-impact-olive-green"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560997088", "source": "openprinttag"}]},
+  {"name": "Onyx", "hex": "#262626", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995084", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/onyx", "openprinttag": "fiberlogy-pla-impact-onyx"}, "traits": ["glitter"]},
+  {"name": "Orange", "hex": "#ff6900", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995176", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/orange", "openprinttag": "fiberlogy-pla-impact-orange"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995152", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/red", "openprinttag": "fiberlogy-pla-impact-red"}},
+  {"name": "Vertigo", "hex": "#282828", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995091", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/vertigo", "openprinttag": "fiberlogy-pla-impact-vertigo"}, "traits": ["glitter"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995107", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/white", "openprinttag": "fiberlogy-pla-impact-white"}},
+  {"name": "Yellow", "hex": "#ffd700", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995169", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/impact_pla/yellow", "openprinttag": "fiberlogy-pla-impact-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/impact_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/impact_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pla-impact-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pla-impact-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pla-impact-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pla-impact-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-pla-impact-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-pla-impact-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/08/FIBERLOGY_IMPACT-PLA_TDS.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

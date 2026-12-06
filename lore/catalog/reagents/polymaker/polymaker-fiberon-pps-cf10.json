@@ -1,0 +1,25 @@
+{
+ "id": "polymaker-fiberon-pps-cf10",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Fiberon PPS-CF10",
+ "family": "PPS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 310, "max": 350, "recommended": 330},
+ "bed_temp": {"default": 85, "range": [80, 90]},
+ "density": 1.29,
+ "fan": {"min": 0, "max": 0},
+ "drying": {"temp": 100, "hours": 10},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#161618", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716129", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "6938936714583", "source": "ofd"}], "catalog": {"ofd": "fiberon/PPS/pps_cf10/black", "openprinttag": "polymaker-fiberon-pps-cf10-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PPS/pps_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PPS/pps_cf10", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pps-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pps-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PPS-CF10_V1.1_EN-1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

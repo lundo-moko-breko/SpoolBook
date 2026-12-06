@@ -1,0 +1,150 @@
+// Costs, weighings and the Journal (spec §4.2e). All optional.
+import { api } from "./api";
+import type { JournalEntry, JournalIssue, SpoolRecord, StoredRecord, WeighStep, Weighing } from "./types";
+import type { Workshop } from "./workshop";
+import { today, updateSpool, type SpoolRec } from "./spools";
+
+// ---- money ------------------------------------------------------------------
+
+export function money(n: number | undefined, currency: string): string {
+  if (n === undefined || !Number.isFinite(n)) return "–";
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);
+  } catch {
+    return `${n.toFixed(2)} ${currency}`;
+  }
+}
+
+/** Currencies offered first; any ISO code works. */
+export const CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD", "NZD", "JPY", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "CNY", "INR", "BRL", "MXN"];
+
+/**
+ * What a spool cost: what you paid, else the filament's usual price, else the
+ * price a store showed for that color (in your currency), with the day
+ * it was seen in `seen`.
+ */
+export function spoolPrice(
+  ws: Pick<Workshop, "stashById"> & Partial<Pick<Workshop, "reagentById" | "currency">>,
+  s: SpoolRecord,
+): { price?: number; usual: boolean; seen?: string } {
+  if (s.price !== undefined) return { price: s.price, usual: false };
+  const p = ws.stashById.get(s.reagent_id)?.record.price;
+  if (p !== undefined) return { price: p, usual: true };
+  const store = storePrice(ws, s.reagent_id, s.color);
+  return store ? { price: store.price, usual: true, seen: store.seen } : { usual: false };
+}
+
+/** What a store charged for a color when last seen, from the catalog. */
+export function storePrice(
+  ws: Partial<Pick<Workshop, "reagentById" | "currency">>,
+  reagentId: string,
+  color: string,
+): { price: number; seen: string } | undefined {
+  const r = ws.reagentById?.get(reagentId)?.reagent;
+  const c = r?.colors?.find((x) => x.name.toLowerCase() === color.toLowerCase());
+  const want = ws.currency ?? "USD";
+  const hit = c?.retail?.find((x) => x.price && x.price.currency === want);
+  if (!hit?.price) return undefined;
+  const store = hit.store === "microcenter" ? "Micro Center" : hit.store;
+  return { price: hit.price.now, seen: `${store} price seen ${hit.price.seen}` };
+}
+
+export const perKg = (price: number | undefined, grams: number | undefined) =>
+  price !== undefined && grams ? (price / grams) * 1000 : undefined;
+
+/** The value of the filament still on your spools, and what you paid for spools you know the price of. */
+export function shelfValue(ws: Pick<Workshop, "stashById" | "spools"> & Partial<Pick<Workshop, "reagentById" | "currency">>): { value: number; priced: number; unpriced: number } {
+  let value = 0;
+  let priced = 0;
+  let unpriced = 0;
+  for (const s of ws.spools) {
+    if (s.record.emptied) continue;
+    const { price } = spoolPrice(ws, s.record);
+    if (price === undefined) {
+      unpriced++;
+      continue;
+    }
+    priced++;
+    const full = s.record.weight_g ?? 1000;
+    const left = s.record.remaining_g ?? full;
+    value += price * Math.min(1, left / full);
+  }
+  return { value, priced, unpriced };
+}
+
+// ---- weighing ---------------------------------------------------------------
+
+export const STEP_LABEL: Record<WeighStep, string> = {
+  added: "When added",
+  opened: "When opened",
+  stored: "Put away",
+  check: "Check",
+  used_up: "Used up (empty spool)",
+};
+
+/**
+ * Records a reading and updates what's left. A used-up spool's reading is the
+ * empty spool, which becomes its spool weight.
+ */
+export async function addWeighing(s: SpoolRec, step: WeighStep, gross: number, tare?: number, extra: Partial<SpoolRecord> = {}): Promise<void> {
+  const r = s.record;
+  const w: Weighing =
+    step === "used_up"
+      ? { at: new Date().toISOString(), step, gross_g: gross, tare_g: gross, net_g: 0, source: "manual" }
+      : { at: new Date().toISOString(), step, gross_g: gross, ...(tare !== undefined ? { tare_g: tare, net_g: Math.max(0, gross - tare) } : {}), source: "manual" };
+  const patch: Partial<SpoolRecord> = { weighings: [...(r.weighings ?? []), w], ...extra };
+  if (step === "used_up") patch.spool_weight_g = gross;
+  else if (w.net_g !== undefined) {
+    patch.remaining_g = w.net_g;
+    patch.spool_weight_g = tare;
+    patch.opened = r.opened ?? (step === "added" ? undefined : today());
+    if (patch.opened === undefined) delete patch.opened;
+  }
+  await updateSpool(s, patch);
+}
+
+// ---- journal ----------------------------------------------------------------
+
+export const ISSUES: { id: JournalIssue; label: string }[] = [
+  { id: "tangle", label: "Tangle or knot" },
+  { id: "brittle", label: "Brittle, snapped" },
+  { id: "wet", label: "Wet (popping, stringy)" },
+  { id: "clog", label: "Clog or jam" },
+  { id: "adhesion", label: "Bed adhesion" },
+  { id: "stringing", label: "Stringing" },
+  { id: "warping", label: "Warping" },
+  { id: "diameter", label: "Diameter off" },
+  { id: "color", label: "Color not as shown" },
+  { id: "spool", label: "Spool problem (fit, cardboard dust)" },
+  { id: "feed", label: "Feeding problem (AMS, buffer)" },
+  { id: "other", label: "Other" },
+];
+export const issueLabel = (i?: JournalIssue) => ISSUES.find((x) => x.id === i)?.label ?? "";
+export const SEVERITY = ["", "Minor", "Failed a print", "Ruined or unusable"];
+
+export async function addJournal(e: { text?: string; issue?: JournalIssue; severity?: 1 | 2 | 3; links: JournalEntry["links"]; at?: string }): Promise<void> {
+  const at = e.at ?? today();
+  for (let tries = 0; ; tries++) {
+    const id = `${at}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const rec: JournalEntry = { ...e, links: { ...e.links }, id, at };
+      if (!rec.text?.trim()) delete rec.text;
+      for (const k of Object.keys(rec.links) as (keyof JournalEntry["links"])[]) if (!rec.links[k]) delete rec.links[k];
+      await api.saveRecord("journal", rec);
+      return;
+    } catch (err) {
+      if (tries > 3 || !String(err).includes("exist")) throw err;
+    }
+  }
+}
+
+export type JournalFilter = Partial<JournalEntry["links"]>;
+export const journalFor = (all: StoredRecord<JournalEntry>[], f: JournalFilter) =>
+  all.filter((j) => (Object.keys(f) as (keyof JournalFilter)[]).every((k) => !f[k] || j.record.links[k] === f[k]));
+
+/** Issues grouped by a link, e.g. by printer for a filament: [["a1-combo", 3], ...]. */
+export function issuesBy(entries: StoredRecord<JournalEntry>[], key: keyof JournalEntry["links"]): [string, number][] {
+  const m = new Map<string, number>();
+  for (const j of entries) if (j.record.issue) m.set(j.record.links[key] ?? "", (m.get(j.record.links[key] ?? "") ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}

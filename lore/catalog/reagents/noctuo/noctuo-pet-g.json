@@ -1,0 +1,33 @@
+{
+ "id": "noctuo-pet-g",
+ "schema": 1,
+ "brand": "Noctuo",
+ "name": "PET-G",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.28,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-black"}},
+  {"name": "Blue", "hex": "#6711f2", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-blue"}},
+  {"name": "Cherry TR", "hex": "#ed1536", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-pet-g-cherry-tr"}},
+  {"name": "Denim Blue", "hex": "#0078bf", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-denim-blue"}},
+  {"name": "Green", "hex": "#38c04e", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-green"}},
+  {"name": "Grey", "hex": "#8c9099", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-grey"}},
+  {"name": "Honey TR", "hex": "#ff7f01", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-pet-g-honey-tr"}},
+  {"name": "Imperial Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-imperial-red"}},
+  {"name": "Lime TR", "hex": "#00f03c", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-pet-g-lime-tr"}},
+  {"name": "Natural TR", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-pet-g-natural-tr"}},
+  {"name": "Papaya Orange", "hex": "#fe5000", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-papaya-orange"}},
+  {"name": "Radioactive Green", "hex": "#4dff64", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-radioactive-green"}},
+  {"name": "Sapphire TR", "hex": "#09048e", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "noctuo-pet-g-sapphire-tr"}},
+  {"name": "Shamrock Green", "hex": "#00c26b", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-shamrock-green"}},
+  {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "noctuo-pet-g-white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pet-g-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pet-g-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pet-g-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pet-g-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/noctuo/noctuo-pet-g-cherry-tr.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/noctuo/noctuo-pet-g-cherry-tr.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

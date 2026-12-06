@@ -1,0 +1,27 @@
+{
+ "id": "jayo-matte-pla",
+ "schema": 1,
+ "brand": "JAYO",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/black", "openprinttag": "jayo-black-pla-matte"}},
+  {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/blue", "openprinttag": "jayo-blue-pla-matte"}},
+  {"name": "Green", "hex": "#3d9441", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/green", "openprinttag": "jayo-green-pla-matte"}},
+  {"name": "Grey", "hex": "#6f727e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/grey", "openprinttag": "jayo-grey-pla-matte"}},
+  {"name": "Light Blue", "hex": "#8ed9f9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/light_blue", "openprinttag": "jayo-light-blue-pla-matte"}},
+  {"name": "Olive Green", "hex": "#6e8451", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/olive_green", "openprinttag": "jayo-olive-green-pla-matte"}},
+  {"name": "Orange", "hex": "#ff8e24", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/orange", "openprinttag": "jayo-orange-pla-matte"}},
+  {"name": "Pink", "hex": "#ff72b6", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/pink", "openprinttag": "jayo-pink-pla-matte"}},
+  {"name": "Purple", "hex": "#ae00ff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/purple", "openprinttag": "jayo-purple-pla-matte"}},
+  {"name": "Red", "hex": "#cf4042", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/red", "openprinttag": "jayo-red-pla-matte"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "jayo/PLA/matte_pla/white", "openprinttag": "jayo-white-pla-matte"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-black-pla-matte.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-black-pla-matte.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-blue-pla-matte.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-blue-pla-matte.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-green-pla-matte.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-green-pla-matte.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

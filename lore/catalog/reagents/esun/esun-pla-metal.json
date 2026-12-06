@@ -1,0 +1,18 @@
+{
+ "id": "esun-pla-metal",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PLA-Metal",
+ "family": "PLA",
+ "density": 1.22,
+ "colors": [
+  {"name": "Bronze", "hex": "#795c43", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_metal/bronze", "openprinttag": "esun-pla-metal-bronze"}, "traits": ["metal"]},
+  {"name": "Gold", "hex": "#7c4828", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572202771", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_metal/gold", "openprinttag": "esun-pla-metal-gold"}, "traits": ["metal"]}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_metal", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-metal-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-metal-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-metal-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-metal-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Metal/PLA-Metal-TDS-V2.pdf"}
+ ]
+}

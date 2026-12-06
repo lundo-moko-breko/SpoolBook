@@ -1,0 +1,30 @@
+{
+ "id": "alzament-pla-matte",
+ "schema": 1,
+ "brand": "Alzament",
+ "name": "PLA Matte",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.32,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/black", "openprinttag": "alzament-pla-matte-black"}},
+  {"name": "Blue", "hex": "#b4ddef", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/blue", "openprinttag": "alzament-pla-matte-blue"}},
+  {"name": "Green", "hex": "#d6efb9", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/green", "openprinttag": "alzament-pla-matte-green"}},
+  {"name": "Orange", "hex": "#f38c33", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/orange", "openprinttag": "alzament-pla-matte-orange"}},
+  {"name": "Pink", "hex": "#fcc4db", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/pink", "openprinttag": "alzament-pla-matte-pink"}},
+  {"name": "Red", "hex": "#b81a1d", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/red", "openprinttag": "alzament-pla-matte-red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/white", "openprinttag": "alzament-pla-matte-white"}},
+  {"name": "Yellow", "hex": "#fee064", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/yellow", "openprinttag": "alzament-pla-matte-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149496"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,169 @@
+{
+  "id": "inland-marble-pla",
+  "schema": 1,
+  "brand": "Inland",
+  "name": "Marble PLA",
+  "family": "PLA",
+  "traits": [
+    "marble"
+  ],
+  "diameter": 1.75,
+  "notes": "Stone-look PLA with dark flecks. Some of these colors also appear under Inland PLA in the open databases. The spec table says 210–230 °C and a 40–60 °C bed; the overview says 215–230 °C and 60–80 °C. Kept the spec table.",
+  "colors": [
+    {
+      "name": "Slate Gray",
+      "hex": "#a8c8cc",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter",
+          "gtin": "618996750962",
+          "spool_diameter_mm": 206.5,
+          "spool_width_mm": 71.37,
+          "spool_hub_mm": 50.8
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "408914",
+          "item": "649904",
+          "part": "MCPLASGMAR1",
+          "price": {
+            "now": 15.99,
+            "regular": 24.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blue",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557306",
+          "item": "664839",
+          "price": {
+            "now": 15.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#00fcff",
+      "hex_source": "community"
+    },
+    {
+      "name": "Pink",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "spool_weight_g": 150,
+          "source": "spoolmandb"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557272",
+          "item": "664836",
+          "price": {
+            "now": 15.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#f0dff1",
+      "hex_source": "community"
+    },
+    {
+      "name": "Purple",
+      "hex": "#c4b0e6",
+      "hex_source": "estimated",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557280",
+          "item": "664837",
+          "price": {
+            "now": 15.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow",
+      "packages": [
+        {
+          "weight_g": 1000,
+          "diameter": 1.75,
+          "spool_type": "cardboard",
+          "source": "microcenter"
+        }
+      ],
+      "retail": [
+        {
+          "store": "microcenter",
+          "sku": "557298",
+          "item": "664838",
+          "price": {
+            "now": 15.99,
+            "currency": "USD",
+            "seen": "2026-12-05"
+          }
+        }
+      ],
+      "hex": "#fedd00",
+      "hex_source": "community"
+    }
+  ],
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "Micro Center product page (Inland Marble PLA Slate Gray, saved by Lundo, facts only)",
+      "url": "https://www.microcenter.com/product/649904",
+      "retrieved": "2026-12-05"
+    },
+    {
+      "kind": "retailer_listing",
+      "name": "Micro Center search results for Inland filament (saved by Lundo, facts only)",
+      "note": "Names, Micro Center SKUs and item numbers, spool sizes, and the prices shown that day. Colors are estimated from the listing photos.",
+      "retrieved": "2026-12-05"
+    }
+  ],
+  "nozzle_temp": {
+    "min": 210,
+    "max": 230
+  },
+  "bed_temp": {
+    "range": [
+      40,
+      60
+    ]
+  },
+  "diameter_tolerance": 0.03
+}

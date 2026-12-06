@@ -1,0 +1,24 @@
+{
+ "id": "polymaker-polyflex-tpu-90a",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "PolyFlex™ TPU-90A",
+ "family": "TPU",
+ "material": "TPU-90A",
+ "traits": ["90a"],
+ "diameter": 1.75,
+ "density": 1.12,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#101820", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-90a_polyflexblack_750_175_c"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-90a_polyflexwhite_750_175_c"}},
+  {"name": "Grey", "hex": "#453536", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-90a_polyflexgrey_750_175_c"}},
+  {"name": "Polymaker Teal", "hex": "#2dccd3", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-90a_polyflexpolymakerteal_750_175_c"}},
+  {"name": "Clear", "hex": "#f4fafc", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 125.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_tpu-90a_polyflexclear_750_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyFlex™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

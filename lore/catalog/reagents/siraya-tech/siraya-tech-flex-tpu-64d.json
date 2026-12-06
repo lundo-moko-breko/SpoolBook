@@ -1,0 +1,24 @@
+{
+ "id": "siraya-tech-flex-tpu-64d",
+ "schema": 1,
+ "brand": "Siraya Tech",
+ "name": "Flex TPU 64D",
+ "family": "TPU",
+ "traits": ["64d"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 270, "recommended": 255},
+ "bed_temp": {"default": 45, "range": [45, 45]},
+ "density": 1.23,
+ "drying": {"temp": 60, "hours": 6.0},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "siraya_tech/TPU/flex_tpu_64d/black", "openprinttag": "siraya-tech-flex-tpu-64d-black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "siraya_tech/TPU/flex_tpu_64d/white", "openprinttag": "siraya-tech-flex-tpu-64d-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/TPU/flex_tpu_64d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/TPU/flex_tpu_64d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-64d-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-64d-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-64d-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-64d-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/flex-tpu-64d-filament-tds"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,43 @@
+{
+  "id": "fdplast-hips",
+  "schema": 1,
+  "brand": "FDplast",
+  "name": "HIPS",
+  "family": "HIPS",
+  "material": "HIPS",
+  "diameter": 1.75,
+  "density": 1.26,
+  "nozzle_temp": {
+    "min": 250,
+    "max": 270,
+    "recommended": 250,
+    "first_layer": 250
+  },
+  "bed_temp": {
+    "textured_pei": 110,
+    "smooth_pei": 110,
+    "engineering": 90
+  },
+  "max_volumetric_speed": 8,
+  "flow_ratio": 0.98,
+  "fan": {
+    "min": 0,
+    "max": 60,
+    "overhang": 80
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "FDplast HIPS @System",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFmJAd3A"
+    }
+  ]
+}

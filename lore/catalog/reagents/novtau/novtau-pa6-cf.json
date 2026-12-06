@@ -1,0 +1,23 @@
+{
+ "id": "novtau-pa6-cf",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PA6-CF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.04,
+ "nozzle_temp": {"recommended": 290},
+ "bed_temp": {"default": 100},
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#2a2a2a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PA6/pa6_cf/black", "spoolmandb": "novtau_pa6-cf_black_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PA6/pa6_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PA6/pa6_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

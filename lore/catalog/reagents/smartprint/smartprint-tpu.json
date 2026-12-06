@@ -1,0 +1,29 @@
+{
+ "id": "smartprint-tpu",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.25,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920327", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/black", "openprinttag": "smart-print-tpu-black"}},
+  {"name": "Blue", "hex": "#0056d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920365", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/blue", "openprinttag": "smart-print-tpu-blue"}},
+  {"name": "Gray", "hex": "#7a7a7a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920389", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/gray", "openprinttag": "smart-print-tpu-gray"}},
+  {"name": "Green", "hex": "#00f900", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920341", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/green", "openprinttag": "smart-print-tpu-green"}},
+  {"name": "Orange", "hex": "#ff9300", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920372", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/orange", "openprinttag": "smart-print-tpu-orange"}},
+  {"name": "Red", "hex": "#ff2600", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920358", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/red", "openprinttag": "smart-print-tpu-red"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920402", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/transparent", "openprinttag": "smart-print-tpu-transparent"}, "traits": ["translucent"]},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920334", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/TPU/tpu/white", "openprinttag": "smart-print-tpu-white"}},
+  {"name": "Yellow", "hex": "#c4e303", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920396", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-tpu-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-tpu-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-tpu-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

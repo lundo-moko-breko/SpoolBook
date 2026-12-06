@@ -1,0 +1,21 @@
+{
+ "id": "bavaria-filaments-pla-cmyk-lithophane",
+ "schema": 1,
+ "brand": "Bavaria Filaments",
+ "name": "PLA CMYK Lithophane",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 195, "max": 235, "recommended": 215},
+ "density": 1.24,
+ "colors": [
+  {"name": "Cyan", "hex": "#0086d6", "hex_source": "community", "td": 2.5, "catalog": {"ofd": "bavaria_filaments/PLA/pla_cmyk_lithophane/cyan"}},
+  {"name": "Gelb", "hex": "#f4ee2a", "hex_source": "community", "td": 6.2, "catalog": {"ofd": "bavaria_filaments/PLA/pla_cmyk_lithophane/gelb"}},
+  {"name": "Magenta", "hex": "#ec008c", "hex_source": "community", "td": 4.2, "catalog": {"ofd": "bavaria_filaments/PLA/pla_cmyk_lithophane/magenta"}},
+  {"name": "Weiß", "hex": "#ffffff", "hex_source": "community", "td": 7.2, "catalog": {"ofd": "bavaria_filaments/PLA/pla_cmyk_lithophane/weiss"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_cmyk_lithophane", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_cmyk_lithophane", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

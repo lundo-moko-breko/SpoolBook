@@ -1,0 +1,19 @@
+{
+ "id": "purefil-pom-pom",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "POM POM",
+ "family": "POM",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 210, "recommended": 200},
+ "bed_temp": {"default": 135, "range": [120, 150]},
+ "density": 1.34,
+ "drying": {"temp": 80},
+ "colors": [
+  {"name": "Nature", "hex": "#e9dcbb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187191592", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pom-nature"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pom-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pom-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

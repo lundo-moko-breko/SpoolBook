@@ -1,0 +1,20 @@
+{
+ "id": "francofil-petg-cf",
+ "schema": 1,
+ "brand": "Francofil",
+ "name": "PETG CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 225, "max": 255, "recommended": 240},
+ "bed_temp": {"default": 75, "range": [60, 90]},
+ "density": 1.3,
+ "abrasive": true,
+ "colors": [
+  {"name": "Carbon", "hex": "#232323", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "francofil/PETG/cf_petg/carbon"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

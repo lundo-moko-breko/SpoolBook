@@ -1,0 +1,38 @@
+{
+ "id": "fusion-pet-htpet-plus",
+ "schema": 1,
+ "brand": "Fusion",
+ "name": "PET HTPET+",
+ "family": "PET",
+ "traits": ["plus"],
+ "diameter": 1.75,
+ "bed_temp": {"default": 65, "range": [65, 65]},
+ "density": 1.15,
+ "drying": {"temp": 74, "hours": 12.0},
+ "colors": [
+  {"name": "Carbon Rod Black", "hex": "#5c5b59", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-carbon-rod-black"}},
+  {"name": "Cold Fusion Blue", "hex": "#40b6e4", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-cold-fusion-blue"}},
+  {"name": "Cosmic Ray Blue", "hex": "#2842ad", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-cosmic-ray-blue"}},
+  {"name": "Critical Mass Gold", "hex": "#dd8131", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-critical-mass-gold"}},
+  {"name": "Geomagnetic Mauve", "hex": "#7701b2", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-geomagnetic-mauve"}},
+  {"name": "Ionized Cobalt Black", "hex": "#141414", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-ionized-cobalt-black"}},
+  {"name": "Natural", "hex": "#d6d6cd", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-natural"}},
+  {"name": "Neutron Green", "hex": "#62e480", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-neutron-green"}},
+  {"name": "Nuclear Winter White", "hex": "#fafafa", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-nuclear-winter-white"}},
+  {"name": "Plutonic Purple", "hex": "#7d00a2", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-plutonic-purple"}},
+  {"name": "Proton Pink", "hex": "#ff0078", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-proton-pink"}},
+  {"name": "Radiated Fog", "hex": "#a6a6a6", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-radiated-fog"}},
+  {"name": "Radioactive Orange", "hex": "#f04b2a", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-radioactive-orange"}},
+  {"name": "Radium Green 2.0", "hex": "#3ef441", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-radium-green-20"}},
+  {"name": "Reactor Red", "hex": "#c00000", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-reactor-red"}},
+  {"name": "Seismic Red", "hex": "#ff0039", "hex_source": "community", "catalog": {"openprinttag": "fusion-filaments-htpet-seismic-red"}},
+  {"name": "Sievert Silver", "hex": "#9ea2a2", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fusion-filaments-htpet-sievert-silver"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PET family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-htpet-carbon-rod-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-htpet-carbon-rod-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-htpet-cold-fusion-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-htpet-cold-fusion-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-htpet-cosmic-ray-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-htpet-cosmic-ray-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,36 @@
+{
+  "id": "esun-petg-matte",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PETG-Matte",
+  "family": "PETG",
+  "traits": [
+    "matte"
+  ],
+  "diameter": 1.75,
+  "nozzle_temp": {
+    "min": 240,
+    "max": 260,
+    "recommended": 250
+  },
+  "bed_temp": {
+    "default": 70,
+    "range": [
+      70,
+      70
+    ]
+  },
+  "sources": [
+    {
+      "kind": "vendor_page",
+      "name": "eSUN product page",
+      "url": "https://simplyprint.io/filaments/esun-3d/petg-matte",
+      "retrieved": "2026-12-01"
+    }
+  ],
+  "confidence": {
+    "level": "draft",
+    "proved_by": 0,
+    "printers_tested": []
+  }
+}

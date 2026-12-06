@@ -1,0 +1,26 @@
+{
+ "id": "smartprint-professional-lab-pla-silk-dual",
+ "schema": 1,
+ "brand": "SmartPrint",
+ "name": "Professional LAB PLA Silk Dual",
+ "family": "PLA",
+ "traits": ["silk", "multicolor"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black Blue", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#3a88fe"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/black_blue"}},
+  {"name": "Black Gold", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/black_gold"}},
+  {"name": "Black Green", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#96d35f"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/black_green"}},
+  {"name": "Black Purple", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#800080"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/black_purple"}},
+  {"name": "Oceans Embrace", "hex": "#008cb4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/oceans_embrace"}},
+  {"name": "Pink Gold", "hex": "#ff40ff", "hex_source": "community", "hexes": ["#ff40ff", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/pink_gold"}},
+  {"name": "Red Blue", "hex": "#e32400", "hex_source": "community", "hexes": ["#e32400", "#0056d6"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/red_blue"}},
+  {"name": "Red Gold", "hex": "#e32400", "hex_source": "community", "hexes": ["#e32400", "#d4af37"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/red_gold"}},
+  {"name": "Twilight Serenity", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#831100"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk_dual/twilight_serenity"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_silk_dual", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_silk_dual", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

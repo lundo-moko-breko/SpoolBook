@@ -1,0 +1,48 @@
+{
+  "id": "flashforge-pps",
+  "schema": 1,
+  "brand": "Flashforge",
+  "name": "PPS",
+  "family": "PPS",
+  "material": "PPS",
+  "diameter": 1.75,
+  "density": 1.36,
+  "nozzle_temp": {
+    "min": 300,
+    "max": 320,
+    "recommended": 320,
+    "first_layer": 320
+  },
+  "bed_temp": {
+    "textured_pei": 100,
+    "smooth_pei": 100,
+    "engineering": 100
+  },
+  "chamber_temp": 60,
+  "max_volumetric_speed": 5,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 10,
+    "max": 50,
+    "overhang": 30
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Flashforge",
+      "preset": "Flashforge PPS @FF G4",
+      "variants": 8,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFlgMgNM",
+      "tuned_for": [
+        "Flashforge Guider4",
+        "Flashforge Guider4 Pro"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "id": "formfutura-abs-abspro-flame-retardant",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "ABS ABSpro Flame Retardant",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 265, "recommended": 250},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.18,
+ "drying": {"temp": 60, "hours": 12.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8718924477304", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8718924479964", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8718924475546", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574297805", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8718924477908", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574297812", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8718924479971", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8718924478295", "source": "openprinttag"}, {"weight_g": 500, "diameter": 1.75, "gtin": "8718924475539", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8719956554438", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ABS/flame_retardant_abs/black", "openprinttag": "formfutura-abspro-flame-retardant-black"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720574293982", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720574293999", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720574294002", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720574294033", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8720574293975", "source": "openprinttag"}, {"weight_g": 2300, "diameter": 2.85, "gtin": "8720574294040", "source": "openprinttag"}, {"weight_g": 250, "diameter": 2.85, "gtin": "8720574294026", "source": "openprinttag"}, {"weight_g": 4500, "diameter": 2.85, "gtin": "8720574294057", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 2.85, "gtin": "8720574294064", "source": "openprinttag"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720574294019", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/ABS/flame_retardant_abs/white", "openprinttag": "formfutura-abspro-flame-retardant-white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/ABS/flame_retardant_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/ABS/flame_retardant_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-abspro-flame-retardant-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-abspro-flame-retardant-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-abspro-flame-retardant-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-abspro-flame-retardant-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/254655?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/254656?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

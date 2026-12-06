@@ -1,0 +1,23 @@
+{
+ "id": "primacreator-primaselect-peek",
+ "schema": 1,
+ "brand": "PrimaCreator",
+ "name": "Primaselect PEEK",
+ "family": "PEEK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 360, "max": 400, "recommended": 380},
+ "bed_temp": {"default": 120, "range": [120, 120]},
+ "density": 1.31,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Luvocom 3F 9581 Natural", "hex": "#eadac2", "hex_source": "community", "catalog": {"ofd": "primacreator/PEEK/primaselect_peek/luvocom_3f_9581_natural"}},
+  {"name": "Luvocom 3F PEEK 9581 Natural", "hex": "#eadac2", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-luvocom-3f-peek-9581-natural"}},
+  {"name": "Luvocom 3F PEEK CF 9676 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "primacreator-primaselect-luvocom-3f-peek-cf-9676-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEEK/primaselect_peek", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEEK/primaselect_peek", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-luvocom-3f-peek-9581-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-luvocom-3f-peek-9581-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-luvocom-3f-peek-cf-9676-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-luvocom-3f-peek-cf-9676-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

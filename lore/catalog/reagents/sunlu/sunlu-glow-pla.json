@@ -1,0 +1,35 @@
+{
+ "id": "sunlu-glow-pla",
+ "schema": 1,
+ "brand": "SUNLU",
+ "name": "Glow PLA",
+ "family": "PLA",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.23,
+ "colors": [
+  {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/blue", "openprinttag": "sunlu-glow-in-the-dark-pla-blue"}},
+  {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/green", "openprinttag": "sunlu-glow-in-the-dark-pla-green"}},
+  {"name": "Red", "hex": "#f00c00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/red", "openprinttag": "sunlu-glow-in-the-dark-pla-red"}},
+  {"name": "White to Glow Blue", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#39b9db"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sunlu/PLA/glow_pla/white_to_glow_blue", "openprinttag": "sunlu-glow-in-the-dark-pla-white-to-glow-blue"}},
+  {"name": "White to Glow Green", "hex": "#00cc00", "hex_source": "community", "hexes": ["#00cc00", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "sunlu/PLA/glow_pla/white_to_glow_green", "openprinttag": "sunlu-glow-in-the-dark-pla-white-to-glow-green"}},
+  {"name": "Yellow", "hex": "#e4ff33", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/yellow", "openprinttag": "sunlu-glow-in-the-dark-pla-yellow"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309312", "source": "ofd"}]},
+  {"name": "Red Filament (Glow Orange)", "hex": "#e4002b", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/red_filament_glow_orange"}},
+  {"name": "White Filament (Glow Blue)", "hex": "#0092cb", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/white_filament_glow_blue"}},
+  {"name": "White Filament (Glow Green)", "hex": "#00bb31", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/white_filament_glow_green"}},
+  {"name": "White (White to Blue)", "hex": "#e8ebd6", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/white_white_to_blue"}},
+  {"name": "White (White to Green)", "hex": "#e8ebd6", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/white_white_to_green"}},
+  {"name": "Yellow Filament (Glow Yellow)", "hex": "#f9e001", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/pla_glow_in_the_dark/yellow_filament_glow_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/25674e7f-8c9e-4ff2-8bf6-74bae7d6a030.pdf?filename=TDS"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

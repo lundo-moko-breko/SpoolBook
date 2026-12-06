@@ -1,0 +1,43 @@
+{
+ "id": "prusa-polymers-nfc-petg",
+ "schema": 1,
+ "brand": "Prusa Polymers",
+ "name": "(NFC) PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "bed_temp": {"default": 90, "range": [70, 90]},
+ "colors": [
+  {"name": "Matte Black", "hex": "#303635", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_matteblack(nfc)_1000_175_p"}},
+  {"name": "Anthracite Grey", "hex": "#3f4646", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_anthracitegrey(nfc)_1000_175_p"}},
+  {"name": "Prusa Galaxy Black", "hex": "#494546", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_prusagalaxyblack(nfc)_1000_175_p"}},
+  {"name": "Urban Grey", "hex": "#95908c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_urbangrey(nfc)_1000_175_p"}},
+  {"name": "Chalky Blue", "hex": "#6f9aa9", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_chalkyblue(nfc)_1000_175_p"}},
+  {"name": "Jungle Green", "hex": "#007248", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_junglegreen(nfc)_1000_175_p"}},
+  {"name": "Neon Green Transparent", "hex": "#a6ec5e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_neongreentransparent(nfc)_1000_175_p"}},
+  {"name": "Ocean Blue", "hex": "#1a4c54", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_oceanblue(nfc)_1000_175_p"}},
+  {"name": "Pistachio Green", "hex": "#93a682", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_pistachiogreen(nfc)_1000_175_p"}},
+  {"name": "Terracotta Light", "hex": "#b87f69", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_terracottalight(nfc)_1000_175_p"}},
+  {"name": "Yellow Gold", "hex": "#9a8523", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_yellowgold(nfc)_1000_175_p"}},
+  {"name": "Jet Black", "hex": "#292b2b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_jetblack(nfc)_1000_175_p"}},
+  {"name": "Prusa Orange", "hex": "#eb5403", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_prusaorange(nfc)_1000_175_p"}},
+  {"name": "Signal White", "hex": "#e5e0e1", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_signalwhite(nfc)_1000_175_p"}},
+  {"name": "Lipstick Red", "hex": "#bb2e32", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_lipstickred(nfc)_1000_175_p"}},
+  {"name": "Mango Yellow", "hex": "#f2b706", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_mangoyellow(nfc)_1000_175_p"}},
+  {"name": "Ultramarine Blue Transparent", "hex": "#2b3b60", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_ultramarinebluetransparent(nfc)_1000_175_p"}},
+  {"name": "Clear", "hex": "#e4e7e3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_clear(nfc)_1000_175_p"}},
+  {"name": "Carmine Red Transparent", "hex": "#b5422f", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_carmineredtransparent(nfc)_1000_175_p"}},
+  {"name": "Prusa Orange Transparent", "hex": "#f17230", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_prusaorangetransparent(nfc)_1000_175_p"}},
+  {"name": "Prusa Pro Green", "hex": "#00fa9a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_prusaprogreen(nfc)_1000_175_p"}},
+  {"name": "Shimmering Violet", "hex": "#1d1991", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_shimmeringviolet(nfc)_1000_175_p"}},
+  {"name": "Sky Blue", "hex": "#346ce3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_skyblue(nfc)_1000_175_p"}},
+  {"name": "Recycled", "hex": "#0d210c", "hex_source": "community", "packages": [{"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_recycled(nfc)_2000_175_p"}},
+  {"name": "Recycled Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 2000, "spool_weight_g": 370.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_recycledblack(nfc)_2000_175_p"}},
+  {"name": "Tungsten 75%", "hex": "#545251", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_petg_tungsten75%(nfc)_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

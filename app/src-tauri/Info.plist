@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>SpoolBook uses the camera to scan QR labels and filament barcodes.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>SpoolBook shares your library with phones and tablets on your network when you turn on sharing, and looks for your printers when you turn on Find printers on my network.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_spoolbook._tcp</string>
+    <string>_octoprint._tcp</string>
+    <string>_moonraker._tcp</string>
+  </array>
+</dict>
+</plist>

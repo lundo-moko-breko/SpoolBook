@@ -1,0 +1,28 @@
+{
+ "id": "filamentpm-flexfill-tpe",
+ "schema": 1,
+ "brand": "FilamentPM",
+ "name": "Flexfill TPE",
+ "family": "TPU",
+ "material": "TPE",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.2,
+ "colors": [
+  {"name": "90A \"Light Grey\"", "hex": "#bdc8c8", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/90a_light_grey"}},
+  {"name": "90A \"Natural\"", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/90a_natural"}},
+  {"name": "90A \"Signal Red\"", "hex": "#bf2b2b", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/90a_signal_red"}},
+  {"name": "90A \"Sky Blue\"", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/90a_sky_blue"}},
+  {"name": "90A \"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/90a_traffic_black"}},
+  {"name": "96A \"Light Grey\"", "hex": "#c3ccd5", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/96a_light_grey"}},
+  {"name": "96A \"Natural\"", "hex": "#f2efe9", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/96a_natural"}},
+  {"name": "96A \"Signal Red\"", "hex": "#bf1d2d", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/96a_signal_red"}},
+  {"name": "96A \"Sky Blue\"", "hex": "#0099e6", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/96a_sky_blue"}},
+  {"name": "96A \"Traffic Black\"", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "filamentpm/TPE/flexfill_tpe/96a_traffic_black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/TPE/flexfill_tpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/TPE/flexfill_tpe", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,855 @@
+// Mirrors the Rust types in crates/spoolbook-core (model.rs, lore.rs).
+
+export type Layer = "core" | "catalog" | "community" | "guild" | "personal";
+
+export interface NozzleTemp {
+  min?: number;
+  max?: number;
+  recommended?: number;
+  first_layer?: number;
+}
+
+export interface BedTemp {
+  default?: number;
+  range?: [number, number];
+  textured_pei?: number;
+  smooth_pei?: number;
+  cool_plate?: number;
+  engineering?: number;
+  supertack?: number;
+}
+
+export interface Confidence {
+  level: "draft" | "tested" | "proven" | "verified";
+  proved_by: number;
+  printers_tested: string[];
+}
+
+/** One package of a color: spool size, barcode, measured empty spool weight. */
+export interface ColorPackage {
+  weight_g?: number;
+  diameter?: number;
+  gtin?: string;
+  spool_weight_g?: number;
+  spool_type?: string;
+  refill?: boolean;
+  source?: string;
+}
+
+/**
+ * Multicolor filament: `split` has the colors side by side in the strand (dual,
+ * tri, coextruded; OpenPrintTag's "coaxial"); `gradient` changes color along
+ * its length (rainbow; "longitudinal").
+ */
+export type ColorPattern = "split" | "gradient";
+
+/** A color a filament line comes in, as the catalogs list it. */
+export interface CatalogColor {
+  name: string;
+  hex?: string;
+  /** Several hexes for multicolor filament. */
+  hexes?: string[];
+  /** How the colors of a multicolor filament sit: split along the strand (dual, tri), or changing along its length. */
+  pattern?: ColorPattern;
+  /** Other codes the filament is known to report for this color (e.g. over NFC): not extra colors. */
+  hex_aliases?: string[];
+  hex_source?: "manufacturer" | "community" | "measured" | "user" | "estimated";
+  td?: number;
+  traits?: string[];
+  packages?: ColorPackage[];
+  /** Where it's sold, with the store's own codes: `{ store: "microcenter", sku: "532150", item: "662239" }`. */
+  retail?: RetailListing[];
+  /** Ids of this color in the open databases: ofd, openprinttag, spoolmandb. */
+  catalog?: Record<string, string>;
+  discontinued?: boolean;
+}
+
+export interface Source {
+  kind: string;
+  name?: string;
+  url?: string;
+  ref?: string;
+  preset?: string;
+  file?: string;
+  note?: string;
+  date?: string;
+  variants?: number;
+  tuned_for?: string[];
+  [k: string]: unknown;
+}
+
+/** A color as a store sells it: its SKU there, and the price last seen. */
+export interface RetailListing {
+  store: string;
+  sku: string;
+  /** The store's own item id (in its product URL). */
+  item?: string;
+  /** The maker's part number the store lists. */
+  part?: string;
+  /** What it cost at that store on the day it was seen, and its regular price when it was on sale then. */
+  price?: { now: number; regular?: number; currency: string; seen: string };
+}
+
+export interface Reagent {
+  id: string;
+  schema?: number;
+  brand: string;
+  name: string;
+  family: string;
+  material?: string;
+  traits?: string[];
+  colors?: CatalogColor[];
+  diameter?: number;
+  density?: number;
+  nozzle_temp?: NozzleTemp;
+  bed_temp?: BedTemp;
+  chamber_temp?: number;
+  max_volumetric_speed?: number;
+  flow_ratio?: number;
+  fan?: { min?: number; max?: number; overhang?: number };
+  drying?: { temp?: number; hours?: number };
+  /** Days an opened spool is fine in open air before it's worth drying. */
+  open_air_days?: number;
+  needs_enclosure?: boolean;
+  abrasive?: boolean;
+  soluble?: boolean;
+  support_role?: unknown;
+  notes?: string;
+  sources?: Source[];
+  confidence?: Confidence;
+  /** Temperature by print speed, when the maker gives it. */
+  speed_temps?: { nozzle: [number, number]; speed: [number, number] }[];
+  /** "Shore 62D", "Rockwell R110": as the maker states it. */
+  hardness?: string;
+  /** Recommended print speed, mm/s. */
+  print_speed?: { min?: number; max?: number };
+  tensile_mpa?: number;
+  elongation_pct?: number;
+  /** Diameter tolerance, ± mm. */
+  diameter_tolerance?: number;
+  /** Carbon or glass fiber content, % by weight. */
+  fiber_pct?: number;
+  /** "upcoming": a store lists it but it isn't on sale yet. Hidden from pickers until searched for. */
+  status?: string;
+  /** Set on your own variants: the reagent this one is based on. */
+  variant_of?: string;
+  [k: string]: unknown;
+}
+
+export interface Hit {
+  layer: Layer;
+  path: string;
+  version: string;
+}
+
+export interface ResolvedReagent {
+  id: string;
+  reagent: Reagent;
+  hits: Hit[];
+  field_layers: Record<string, Layer>;
+  /** For a variant: fields taken from its base reagent. */
+  inherited?: string[];
+}
+
+export interface Issue {
+  layer: Layer;
+  path: string;
+  message: string;
+}
+
+export interface Loaded {
+  reagents: ResolvedReagent[];
+  issues: Issue[];
+}
+
+export interface CatalogPrinter {
+  id: string;
+  brand: string;
+  model: string;
+  model_id?: string;
+  family?: string;
+  nozzles?: number[];
+  build_volume?: { x: number; y: number; z: number };
+  default_plate?: string;
+  /** brass, hardened_steel... from the slicer profile. */
+  nozzle_type?: string;
+  firmware?: string;
+  host_type?: string;
+  /** Frame type from the slicer profile: i3 (bed slinger), corexy, hbot, delta. */
+  structure?: string;
+  /** The slicer profile can set and hold a chamber temperature. */
+  chamber_control?: boolean;
+  air_filtration?: boolean;
+  max_speed?: number;
+  max_accel?: number;
+  default_filaments?: string[];
+  cover?: string;
+  control?: string[];
+  machine_presets?: string[];
+}
+
+export interface Catalog {
+  schema: number;
+  source: { name: string; url: string; ref: string; commit?: string };
+  printers: CatalogPrinter[];
+}
+
+export interface Status {
+  library: { path: string; name: string; id: string } | null;
+  library_error: string | null;
+  lore_dir: string;
+  device_id: string;
+}
+
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack";
+
+/** How you keep track of filament: every spool, or just which brands and colors you have. */
+export type Inventory = "spools" | "colors";
+
+/** What a label is stuck on. A printer slot names its feed and slot. */
+export interface LabelTarget {
+  kind: "spool" | "place" | "slot" | "companion" | "item";
+  id: string;
+  feed?: string;
+  slot?: number;
+}
+
+/** `labels/<code>.json`: a printed label's code and what it's stuck on (none = blank). */
+export interface LabelRecord {
+  /** 6 characters, stored lowercase, shown uppercase. */
+  id: string;
+  target?: LabelTarget;
+  created?: string;
+  /** Each time it was printed: when, with which address in the QR, on which layout. */
+  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string }[];
+  /** Someone else's codes that mean this label, e.g. the serial on a filament box's sticker. */
+  aliases?: string[];
+  /** Where it was stuck before, newest last. */
+  was?: { target: LabelTarget; until: string }[];
+  [k: string]: unknown;
+}
+
+/** `settings/labels.json`. */
+/** Who shares the library (settings/hub.json), written by the computer that hosts the Hub. */
+export interface HubRecord {
+  id: "hub";
+  host_device: string;
+  host_name: string;
+  running: boolean;
+  urls: string[];
+  devices: { name: string; paired_at: string }[];
+  updated_at: string;
+}
+
+export interface LabelSettings {
+  id: "labels";
+  /** Host name printed in label links, e.g. "spoolbook.home.arpa". */
+  address?: string;
+  layout?: string;
+  /** Per-layout fine tuning from a test page, mm. */
+  nudge?: Record<string, { dx: number; dy: number; dpx: number; dpy: number }>;
+  /** Your label sheets: which codes were made together, and the ways you print them. */
+  sheets?: LabelSheet[];
+  /** Your own label templates (see labelTemplates.ts), and the one new sheets use. */
+  templates?: unknown[];
+  default_template?: string;
+  /** Your own label stocks (page size, grid, margins), see labels.ts Layout. */
+  stocks?: unknown[];
+  [k: string]: unknown;
+}
+
+/** A set of label codes made together, like one sheet of stickers. */
+export interface LabelSheet {
+  id: string;
+  name?: string;
+  created: string;
+  codes: string[];
+  /** Ways to print these codes: on which stock, starting at which label. */
+  variants: LabelVariant[];
+  /** Deleted from the list (kept so older print history doesn't bring it back). */
+  hidden?: boolean;
+  /** Made from codes you already had (a reprint): deleting it never deletes codes. */
+  reprint?: boolean;
+}
+
+export interface LabelVariant {
+  id: string;
+  layout: string;
+  /** Labels to skip on the first page (a part-used sheet). */
+  skip: number;
+  /** Template to print with; else the library's default. */
+  template?: string;
+  /** When it was printed, UTC, newest last. */
+  printed?: string[];
+}
+
+/** `settings/stash.json`: library-wide, so every computer agrees. */
+export interface StashSettings {
+  id: "stash";
+  inventory?: Inventory;
+  /** ISO 4217 code for prices, e.g. "USD". */
+  currency?: string;
+  /** Ask for a weight when a spool is opened, stored and used up. */
+  weigh_steps?: boolean;
+  [k: string]: unknown;
+}
+
+export type WeighStep = "added" | "opened" | "stored" | "check" | "used_up";
+
+/** One reading from a scale: spool on the scale, empty spool, filament. */
+export interface Weighing {
+  at: string;
+  step: WeighStep;
+  gross_g: number;
+  tare_g?: number;
+  net_g?: number;
+  /** "manual", or the scale's id. */
+  source: string;
+}
+
+export type JournalIssue = "tangle" | "brittle" | "wet" | "clog" | "adhesion" | "stringing" | "warping" | "diameter" | "color" | "spool" | "feed" | "other";
+
+/** A note or issue, `journal/<id>.json`: about a filament, spool, printer or feed. */
+export interface JournalEntry {
+  id: string;
+  at: string;
+  text?: string;
+  issue?: JournalIssue;
+  /** 1 minor, 2 a failed print, 3 ruined or unusable. */
+  severity?: 1 | 2 | 3;
+  links: { reagent?: string; color?: string; spool?: string; companion?: string; feed?: string };
+  [k: string]: unknown;
+}
+
+export interface StoredRecord<T> {
+  path: string;
+  version: string;
+  record: T;
+}
+
+/** One of your printers. */
+export interface Companion {
+  id: string;
+  schema?: number;
+  nickname: string;
+  /** The place it sits in (a room, a bench). */
+  in?: string;
+  catalog_id?: string;
+  brand: string;
+  model: string;
+  nozzles?: string[];
+  plates?: string[];
+  unit?: string;
+  /** Filament slots: 1 without a multi-material unit, 4 per AMS/ACE/CFS. */
+  slots?: number;
+  /** How its filament feed keeps moisture out. Unset = the usual for its unit. */
+  feed_storage?: Storage;
+  /** Every way filament reaches the head. Unset = one feed made from `unit`. */
+  feeds?: Feed[];
+  /** Nozzles that print independently (an H2D has 2). Unset = 1. */
+  heads?: number;
+  /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
+  enclosure?: Enclosure;
+  /** Manual feeds switched in right now, by feed id. */
+  manual_in_use?: string[];
+  /** Nozzles and build plates you own for this printer, with how many. */
+  gear?: GearItem[];
+  /** What's on it now: a nozzle (gear id) per print head, and the plate. Later filled in from the printer where it reports them. */
+  installed?: { nozzles?: (string | null)[]; plate?: string | null };
+  /** Where it is on the network, once linked to a find: kept up to date when DHCP moves it. */
+  network?: PrinterNetwork;
+  /** Slicers for this printer: the one you use, and the ones that can't print to it (unset: every slicer found can). */
+  slicers?: { preferred?: string; off?: string[] };
+  notes?: string;
+  [k: string]: unknown;
+}
+
+export interface GearItem {
+  id: string;
+  kind: "nozzle" | "plate";
+  /** Nozzle diameter in mm. */
+  size?: number;
+  /** Nozzle: brass, hardened_steel, stainless_steel, tungsten_carbide, ruby. Plate: its surface, e.g. Textured PEI. */
+  type?: string;
+  /** Your own name for it, e.g. "Bambu 0.4 hardened (spare)". */
+  name?: string;
+  count: number;
+  notes?: string;
+}
+
+export interface OwnedColor {
+  name: string;
+  hex?: string;
+  /** Multicolor: every color in the strand, the first one also in `hex`. */
+  hexes?: string[];
+  pattern?: ColorPattern;
+  /** Older spools without their own Spool record. New saves write 0. */
+  spools: number;
+  /** Product barcodes you taught SpoolBook for this color (ones the catalog doesn't know). */
+  gtins?: string[];
+  [k: string]: unknown;
+}
+
+/** A filament you own: which reagent, in which colors. */
+export interface StashFilament {
+  id: string;
+  schema?: number;
+  reagent_id: string;
+  colors: OwnedColor[];
+  notes?: string;
+  /** What a spool usually costs you, in the library's currency. */
+  price?: number;
+  /** Would you buy it again? */
+  buy_again?: "yes" | "maybe" | "no";
+  [k: string]: unknown;
+}
+
+/** One kind of roll in a pack, and how many of it. */
+export interface PackItem {
+  reagent_id: string;
+  color: string;
+  hex?: string;
+  hexes?: string[];
+  pattern?: ColorPattern;
+  count: number;
+  /** Filament on one roll, grams. */
+  weight_g?: number;
+  /** The roll's own barcode or product code, when it's also sold alone. */
+  gtin?: string;
+}
+
+/**
+ * A box of several spools sold under one code (stash/packs/<id>.json):
+ * scanning the box adds one spool for each roll inside.
+ */
+export interface PackRecord {
+  id: string;
+  schema?: number;
+  /** e.g. "Inland PLA Basic CMYK 4-pack". */
+  name: string;
+  /** The box's barcodes and product codes. */
+  codes: string[];
+  items: PackItem[];
+  /** What the whole pack usually costs, in the library's currency. */
+  price?: number;
+  notes?: string;
+  [k: string]: unknown;
+}
+
+/** One physical spool, in stash/spools/<id>.json. No location = in the Stash. */
+export interface SpoolRecord {
+  id: string;
+  schema?: number;
+  reagent_id: string;
+  color: string;
+  hex?: string;
+  /** Filament on a full spool, grams. */
+  weight_g?: number;
+  /** The empty spool, grams. */
+  spool_weight_g?: number;
+  /** Filament left, grams. Unset = not weighed. */
+  remaining_g?: number;
+  gtin?: string;
+  added?: string;
+  opened?: string;
+  emptied?: string;
+  /** Last time it was dried (the day). */
+  dried?: string;
+  /** The moment it was last dried, UTC. */
+  dried_at?: string;
+  /** When it last moved, to count time in open air. */
+  moved?: string;
+  /** Loaded in a printer slot, or kept in one of your places. Unset = on the shelf. */
+  /** Where it is. Loaded from a docked box: `box` is that box, and unloading puts it back in. */
+  location?: { companion?: string; feed?: string; slot?: number; place?: string; box?: string };
+  notes?: string;
+  /** What you paid, in the library's currency. */
+  price?: number;
+  /** The pack it came in (stash/packs/<id>.json), if it came in one. */
+  pack?: string;
+  /** NFC tags written for this spool, newest last; one without `removed` is on it now. */
+  runes?: SpoolRune[];
+  store?: string;
+  /** When you bought it (YYYY-MM-DD). */
+  purchased?: string;
+  lot?: string;
+  weighings?: Weighing[];
+  [k: string]: unknown;
+}
+
+/** An NFC tag on a spool: which chip, what was written, when. */
+export interface SpoolRune {
+  uid: string;
+  /** "openspool" | "ace" */
+  format: string;
+  /** "NTAG215", or the chip family when the model isn't known. */
+  chip?: string;
+  /** When it was last written (UTC). */
+  written: string;
+  /** When it was taken off or lost (UTC). */
+  removed?: string;
+}
+
+/** open air, enclosed without desiccant, enclosed with desiccant, actively dried. */
+export type Storage = "open" | "enclosed" | "desiccant" | "drying";
+
+export type PlaceKind = "site" | "room" | "shelf" | "dry_box" | "humidity_bin" | "dryer" | "vacuum_bag" | "cabinet" | "other";
+
+/** A place where you keep spools, in stash/places/<id>.json. */
+export interface Place {
+  id: string;
+  schema?: number;
+  name: string;
+  kind: PlaceKind | string;
+  /** How many spools fit. Unset = no limit. */
+  slots?: number;
+  /** How well it keeps moisture out. Unset = the usual for its kind. */
+  storage?: Storage;
+  /** Target humidity, %. */
+  humidity_pct?: number;
+  /** The place it sits in (a room, a shelf...). Unset = top level. */
+  in?: string;
+  /** A box docked to a printer slot, feeding it (its spool shows as loaded there). */
+  docked?: { companion: string; feed?: string; slot?: number };
+  /** Dries what's in it on demand, like a humidity bin with a heater (dryers always do). */
+  can_dry?: boolean;
+  desiccant?: Desiccant;
+  /**
+   * A site: the library's default site. Anything else: the default shelf for
+   * its site or room, where new spools go when you don't say.
+   */
+  default?: boolean;
+  /** A site's street address, optional. */
+  address?: string;
+  /** A temperature/humidity sensor read for this location (Homebridge for now). */
+  sensor?: { source: "homebridge" | "familiar"; id: string; name: string };
+  notes?: string;
+  [k: string]: unknown;
+}
+
+export type Enclosure = "open" | "enclosed" | "heated";
+
+export type FeedKind = "unit" | "holder" | "port" | "direct" | "other";
+
+/** One filament feed on a printer: an AMS, the spool holder, a side port... */
+export interface Feed {
+  /** Stable id spools refer to. Older printers' first feed is "main". */
+  id: string;
+  name: string;
+  kind: FeedKind | string;
+  slots: number;
+  storage?: Storage;
+  /** Switched over by hand; while in use, the automatic feeds on its nozzle pause. */
+  manual?: boolean;
+  /** Which nozzle it feeds, from 1, on printers with more than one. */
+  head?: number;
+  /**
+   * A box that feeds several nozzles: the nozzle for each slot, in slot order
+   * ([1, 2] = 1 to 1; [1, 1, 1, 1] = a 4-to-1 hub). Unset = every slot goes to `head`.
+   */
+  slot_heads?: number[];
+  /** Where the unit sits, if not on the printer (an AMS on the shelf above). It still feeds this printer. */
+  in?: string;
+  /** Dries what's in it (ACE 2 Pro, AMS 2 Pro). Unset = the usual for that unit. */
+  can_dry?: boolean;
+  desiccant?: Desiccant;
+  [k: string]: unknown;
+}
+
+/** Desiccant in a place or feed, and when it was last changed. */
+export interface Desiccant {
+  /** false = this one has none (for kinds that usually do). */
+  has?: boolean;
+  /** Last fresh or recharged, UTC. */
+  changed?: string;
+  /** How often to change it. Unset = 30 days. */
+  every_days?: number;
+  /** Humidity readings, newest last (kept short). */
+  readings?: { at: string; pct: number }[];
+}
+
+/** The Hub on this computer (spec §6e). */
+export interface HubStatus {
+  enabled: boolean;
+  running: boolean;
+  info: { port: number; host: string; urls: string[] } | null;
+  devices: { id: string; name: string; paired_at: string; last_seen?: string; kind?: string }[];
+  error: string | null;
+  /** What a starting Hub waits on ("keychain"). */
+  stage?: string | null;
+}
+
+/** A temperature/humidity sensor, as Homebridge lists it now. */
+export interface SensorNow {
+  id: string;
+  name: string;
+  maker?: string;
+  model?: string;
+  temperature_c?: number;
+  humidity_pct?: number;
+  battery_low?: boolean;
+}
+
+/** One saved reading: UTC time, sensor id, °C, % RH. */
+export interface SensorReading {
+  t: string;
+  id: string;
+  c?: number;
+  rh?: number;
+}
+
+/** A slicer on this computer (Settings, Slicers). */
+export interface SlicerInfo {
+  id: string;
+  name: string;
+  family: "orca" | "prusa" | "cura" | string;
+  path: string | null;
+  custom: boolean;
+  missing: boolean;
+  version: string | null;
+  presets: string | null;
+  /** Opt-in: watch this slicer's presets, and cast SpoolBook's into it. */
+  watch?: boolean;
+  cast?: boolean;
+}
+
+export type PresetKind = "filament" | "process" | "machine";
+
+/** One setting that differs between two presets. Values are in the slicer's own form (strings, or lists of strings). */
+export interface PresetChange {
+  key: string;
+  before?: unknown;
+  after?: unknown;
+}
+
+/** A slicer preset kept in the library as a spec (presets/<kind>/<id>.json). */
+export interface PresetSpec {
+  id: string;
+  kind: PresetKind;
+  name: string;
+  /** The slicer preset it builds on (Orca's inherits). */
+  base?: string | null;
+  values: Record<string, unknown>;
+  source?: { slicer: string; account_key: string; file: string; hash: string; updated?: number | null } | null;
+  /** A tuned preset for one of your filaments on one printer (values = your own changes). */
+  reagent_id?: string;
+  slicer?: string;
+  printer?: string;
+  /** "" for the main one, else e.g. "Fast". */
+  variant?: string;
+  /** The tuning style it starts from (High quality, Fast...). */
+  style?: string;
+  /** A variant that stands alone instead of building on the main preset's changes. */
+  detached?: boolean;
+  /** The one used for this filament on this printer when a project is converted. */
+  default?: boolean;
+  history?: { at: string; slicer?: string; note: string; changes?: PresetChange[] }[];
+  notes?: string;
+}
+
+export interface SlicerAccount {
+  folder: string;
+  key: string;
+  signed_in: boolean;
+  presets: number;
+  newest: number | null;
+}
+
+export interface FoundPreset {
+  account: string;
+  account_key: string;
+  kind: PresetKind;
+  name: string;
+  file: string;
+  inherits: string | null;
+  updated: number | null;
+  hash: string;
+  values: Record<string, unknown>;
+  status: "new" | "imported" | "changed" | "ours" | "edited";
+  spec_path: string | null;
+  changes: PresetChange[];
+}
+
+export interface SlicerPresets {
+  slicer: string;
+  name: string;
+  running: boolean;
+  accounts: SlicerAccount[];
+  found: FoundPreset[];
+  skipped: number;
+  error: string | null;
+}
+
+/** One of a slicer's built-in presets. */
+export interface StandardPreset {
+  kind: PresetKind;
+  name: string;
+  vendor: string;
+  layer_height: number | null;
+  nozzle: number | null;
+  printers: string[];
+  filament_type: string | null;
+  filament_vendor: string | null;
+  quality: string | null;
+}
+
+export interface SlicerStandards {
+  slicer: string;
+  name: string;
+  printers: string[];
+  presets: StandardPreset[];
+}
+
+/** Standards you've paired across printers by hand (settings/preset-pairs.json). */
+export interface PresetPairs {
+  id: "preset-pairs";
+  pairs: { kind: PresetKind; from: { slicer: string; name: string }; to: { slicer: string; printer: string; name: string } }[];
+}
+
+/** What SpoolBook knows about a filament, for its slicer preset. */
+export interface FilamentFacts {
+  brand: string;
+  name: string;
+  material: string;
+  diameter?: number | null;
+  density?: number | null;
+  nozzle?: number | null;
+  nozzle_first_layer?: number | null;
+  nozzle_min?: number | null;
+  nozzle_max?: number | null;
+  bed_textured?: number | null;
+  bed_smooth?: number | null;
+  bed_cool?: number | null;
+  bed_engineering?: number | null;
+  bed_supertack?: number | null;
+  bed?: number | null;
+  max_volumetric_speed?: number | null;
+  flow_ratio?: number | null;
+  fan_min?: number | null;
+  fan_max?: number | null;
+  cost_per_kg?: number | null;
+  color?: string | null;
+}
+
+/** One filament going into a preset: its facts, and your saved choices for it on this printer. */
+export interface FilamentIn {
+  reagent_id: string;
+  facts: FilamentFacts;
+  base?: string | null;
+  overrides?: Record<string, unknown>;
+  variant?: string;
+  /** The tuning style it starts from; "" or "balanced" for none. */
+  style?: string;
+  /** For a variant that follows the main preset: the main one's changes, under its own. */
+  inherited?: Record<string, unknown>;
+  /** Calibrated values (Attunement) for this printer, filament and nozzle. */
+  attuned?: import("./attune").Attuned;
+}
+
+export type ValueSource = "brand" | "library" | "style" | "attuned" | "main" | "yours";
+
+export interface FilamentPresetRow {
+  reagent_id: string;
+  variant: string;
+  style: string;
+  donor: { slicer: string; slicer_name: string; preset: string } | null;
+  values: Record<string, unknown>;
+  sources: Record<string, ValueSource>;
+  name: string;
+  file: string;
+  base: string | null;
+  how: "brand" | "generic" | "type" | "picked" | "none";
+  state: "new" | "current" | "outdated" | "edited" | "foreign" | "none";
+  unknown_keys: string[];
+}
+
+export interface FilamentPresetDetail {
+  row: FilamentPresetRow;
+  base_values: Record<string, unknown>;
+}
+
+/** settings/presets.json: which of your filaments get presets, and bases picked by hand. */
+export interface PresetSettings {
+  id: "presets";
+  /** in_stock (default): filaments with a spool not used up; loaded: in a printer now; picked: the ones ticked. */
+  cast_scope?: "in_stock" | "loaded" | "picked";
+  picked?: string[];
+  /** Base presets picked by hand, by "slicer|printer|reagent id". */
+  bases?: Record<string, string>;
+}
+
+export interface CastPlan {
+  kind: PresetKind;
+  name: string;
+  file: string;
+  account: string;
+  base: string | null;
+  base_found: boolean;
+  exists: boolean;
+  unknown_keys: string[];
+  unknown_printers: string[];
+  foreign: boolean;
+  running: boolean;
+  slicer_name: string;
+  suggested_base: string | null;
+}
+
+/** What a Familiar (a helper near the printers) last reported through the Hub. */
+export interface FamiliarReport {
+  id: string;
+  name: string;
+  /** When it last reported (UTC). */
+  t: string;
+  version?: string;
+  os?: string;
+  modules: string[];
+  sensors: SensorNow[];
+  notes: string[];
+}
+
+export interface HomebridgeStatus {
+  settings: { url: string; enabled: boolean; every_min: number; has_login: boolean } | null;
+  /** Whether this computer's keychain has the login. */
+  login_here: boolean;
+}
+
+/** What SpoolBook knows about a printer's place on the network (linked by you). */
+export interface PrinterNetwork {
+  ip?: string;
+  mac?: string;
+  serial?: string;
+  host?: string;
+  /** The name the printer calls itself. */
+  name?: string;
+  model_code?: string;
+  /** When it was last seen (UTC). */
+  last_seen?: string;
+}
+
+/** A printer (or likely printer) seen on the network. */
+export interface NetFind {
+  ip: string;
+  mac?: string;
+  kind: string;
+  maker?: string;
+  model?: string;
+  model_code?: string;
+  name?: string;
+  serial?: string;
+  firmware?: string;
+  host?: string;
+  ports: number[];
+  how: string[];
+  /** The printer said what it is; false means a port clue only. */
+  sure: boolean;
+  key: string;
+  t: string;
+  by: string[];
+  hidden: boolean;
+}
+
+export interface NetworkSettings {
+  enabled: boolean;
+  sweep: boolean;
+  hidden: string[];
+}

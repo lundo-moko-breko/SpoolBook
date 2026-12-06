@@ -1,0 +1,24 @@
+{
+ "id": "extrudr-biofusion-silk-pla",
+ "schema": 1,
+ "brand": "Extrudr",
+ "name": "BioFusion Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Arctic White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/arctic_white"}},
+  {"name": "Epic Purple", "hex": "#6000b0", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/epic_purple"}},
+  {"name": "Inca Gold", "hex": "#f6c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/inca_gold"}},
+  {"name": "Quicksilver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/quicksilver"}},
+  {"name": "Steampunk Copper", "hex": "#e87a27", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/steampunk_copper"}},
+  {"name": "Venom Green", "hex": "#91c500", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "extrudr/PLA/biofusion_silk_pla/venom_green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/biofusion_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/biofusion_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "3djake-magic-pla",
+ "schema": 1,
+ "brand": "3DJAKE",
+ "name": "magic PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "density": 1.243,
+ "colors": [
+  {"name": "Arabian Nights", "hex": "#6c47b2", "hex_source": "community", "hexes": ["#6c47b2", "#9c7320"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/arabian_nights"}},
+  {"name": "Cotton Candy", "hex": "#d5447e", "hex_source": "community", "hexes": ["#d5447e", "#9c7320"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/cotton_candy"}},
+  {"name": "Frozen Raspberry", "hex": "#d5447e", "hex_source": "community", "hexes": ["#d5447e", "#c9d0d4"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/frozen_raspberry"}},
+  {"name": "Golden Alloy", "hex": "#ce9f2e", "hex_source": "community", "hexes": ["#ce9f2e", "#c9d0d4"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/golden_alloy"}},
+  {"name": "Lemon Grass", "hex": "#b3df3a", "hex_source": "community", "hexes": ["#b3df3a", "#39b9db"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/lemon_grass"}},
+  {"name": "Mint Blush", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#509f45"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/mint_blush"}},
+  {"name": "Purple Delirium", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#0066d9"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/purple_delirium"}},
+  {"name": "Tropical Sea", "hex": "#61c680", "hex_source": "community", "hexes": ["#61c680", "#39b9db"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/tropical_sea"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/magic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_magicPLA.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

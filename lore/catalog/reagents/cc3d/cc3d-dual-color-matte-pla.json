@@ -1,0 +1,24 @@
+{
+ "id": "cc3d-dual-color-matte-pla",
+ "schema": 1,
+ "brand": "CC3D",
+ "name": "Dual Color Matte PLA",
+ "family": "PLA",
+ "traits": ["matte", "multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue/Rose", "hex": "#0066d9", "hex_source": "community", "hexes": ["#0066d9", "#f300ea"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "cc3d/PLA/dual_color_matte_pla/bluerose", "openprinttag": "cc3d-matte-pla-dual-color-bluerose"}},
+  {"name": "Dark Blue/Yellow", "hex": "#0378d0", "hex_source": "community", "hexes": ["#0378d0", "#eeea44"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "cc3d/PLA/dual_color_matte_pla/dark_blueyellow", "openprinttag": "cc3d-matte-pla-dual-color-dark-blueyellow"}},
+  {"name": "Dark Purple/Yellow", "hex": "#7142a3", "hex_source": "community", "hexes": ["#7142a3", "#eeea44"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "cc3d/PLA/dual_color_matte_pla/dark_purpleyellow", "openprinttag": "cc3d-matte-pla-dual-color-dark-purpleyellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PLA/dual_color_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PLA/dual_color_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-matte-pla-dual-color-bluerose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-matte-pla-dual-color-bluerose.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-matte-pla-dual-color-dark-blueyellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-matte-pla-dual-color-dark-blueyellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-matte-pla-dual-color-dark-purpleyellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-matte-pla-dual-color-dark-purpleyellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

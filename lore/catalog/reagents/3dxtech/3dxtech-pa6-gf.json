@@ -1,0 +1,36 @@
+{
+ "id": "3dxtech-pa6-gf",
+ "schema": 1,
+ "brand": "3DXTech",
+ "name": "PA6 GF",
+ "family": "PA",
+ "material": "PA6",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 290, "recommended": 270},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.14,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "FIBREX™ Nylon +GF30 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_black"}},
+  {"name": "FIBREX™ Nylon +GF30 Dark Grey", "hex": "#6a6c6e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_dark_grey"}},
+  {"name": "FIBREX™ Nylon +GF30 Flat Dark Earth", "hex": "#b38f6e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_flat_dark_earth"}},
+  {"name": "FIBREX™ Nylon +GF30 Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_metallic_silver"}},
+  {"name": "FIBREX™ Nylon +GF30 Tactical Tan", "hex": "#e6d1bd", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_tactical_tan"}},
+  {"name": "FIBREX™ Nylon +GF30 White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/fibrex_nylon_gf30_white"}},
+  {"name": "OBSIDIAN GF+ Blue", "hex": "#2e56f1", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_blue"}},
+  {"name": "OBSIDIAN GF+ Flat Dark Earth", "hex": "#90785e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_flat_dark_earth"}},
+  {"name": "OBSIDIAN GF+ Metallic Silver", "hex": "#abacb0", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_metallic_silver"}},
+  {"name": "OBSIDIAN GF+ OD GREEN", "hex": "#5d6844", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_od_green"}},
+  {"name": "OBSIDIAN GF+ Orange", "hex": "#e03f26", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_orange"}},
+  {"name": "OBSIDIAN GF+ Red", "hex": "#b7293e", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_red"}},
+  {"name": "OBSIDIAN GF+ Tactical Tan", "hex": "#c6ad74", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_tactical_tan"}},
+  {"name": "OBSIDIAN GF+ White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_white"}},
+  {"name": "OBSIDIAN GF+ Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PA6/gf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PA6/gf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

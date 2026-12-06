@@ -1,0 +1,51 @@
+{
+  "id": "eryone-abs-plus-hs",
+  "schema": 1,
+  "brand": "Eryone",
+  "name": "ABS+-HS",
+  "family": "ABS",
+  "material": "ABS",
+  "traits": [
+    "high_speed",
+    "plus"
+  ],
+  "diameter": 1.75,
+  "density": 1.24,
+  "nozzle_temp": {
+    "min": 180,
+    "max": 260,
+    "recommended": 255,
+    "first_layer": 255
+  },
+  "bed_temp": {
+    "textured_pei": 60,
+    "smooth_pei": 90,
+    "cool_plate": 60,
+    "engineering": 60
+  },
+  "max_volumetric_speed": 25,
+  "flow_ratio": 0.96,
+  "fan": {
+    "min": 0,
+    "max": 20,
+    "overhang": 100
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.3",
+      "vendor_dir": "Eryone",
+      "preset": "Eryone ABS+-HS @Thinker X400 0.4 nozzle",
+      "variants": 1,
+      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "filament_id": "OFRgjTRp",
+      "tuned_for": [
+        "Thinker X400"
+      ]
+    }
+  ]
+}

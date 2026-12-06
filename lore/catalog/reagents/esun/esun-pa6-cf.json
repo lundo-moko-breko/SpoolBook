@@ -1,0 +1,14 @@
+{
+ "id": "esun-pa6-cf",
+ "schema": 1,
+ "brand": "eSUN",
+ "name": "PA6-CF",
+ "family": "PA",
+ "density": 1.24,
+ "colors": [
+  {"name": "Natural", "hex": "#2f2e36", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PA6/pa_cf/natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PA6/pa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PA6/pa_cf", "license": "MIT", "retrieved": "2026-12-01"}
+ ]
+}

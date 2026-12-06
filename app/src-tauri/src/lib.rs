@@ -1,0 +1,624 @@
+//! Tauri shell: thin commands over `spoolbook-core`. All real logic lives in
+//! the core crate so it stays testable without a window.
+
+mod sensors;
+mod network;
+mod presets;
+mod slicers;
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind, StoredRecord};
+use spoolbook_core::lore::{load_reagents, Layer, Loaded, Source};
+use spoolbook_core::store::{version_of, FolderStore};
+use tauri::{AppHandle, Emitter, Manager, State};
+
+/// This computer's settings. Lives in the OS app-config folder, never in the
+/// synced library.
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+pub(crate) struct Settings {
+    library_path: Option<String>,
+    device_id: String,
+    /// Hub mode: serve this library to phones and tablets on the network.
+    #[serde(default)]
+    hub_enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hub_port: Option<u16>,
+    /// Slicer locations set by hand on this computer, by slicer id.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) slicer_paths: std::collections::BTreeMap<String, String>,
+    /// Per slicer: watch its presets, cast into it. Off unless turned on.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) slicer_presets: std::collections::BTreeMap<String, PresetSwitches>,
+}
+
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
+pub(crate) struct PresetSwitches {
+    #[serde(default)]
+    pub(crate) watch: bool,
+    #[serde(default)]
+    pub(crate) cast: bool,
+}
+
+pub(crate) struct AppState {
+    pub(crate) settings: Mutex<Settings>,
+    library: Mutex<Option<Library>>,
+    lore_dir: PathBuf,
+    settings_path: PathBuf,
+    hub: Mutex<Option<spoolbook_hub::Hub>>,
+    hub_error: Mutex<Option<String>>,
+    /// What a starting Hub is waiting on, shown while it starts.
+    hub_stage: Mutex<Option<String>>,
+    /// When sensors were last checked, and the last problem.
+    sensor_poll: Mutex<Option<std::time::Instant>>,
+    sensor_error: Mutex<Option<String>>,
+}
+
+#[derive(Serialize)]
+struct LibraryStatus {
+    path: String,
+    name: String,
+    id: String,
+}
+
+#[derive(Serialize)]
+struct Status {
+    library: Option<LibraryStatus>,
+    library_error: Option<String>,
+    lore_dir: String,
+    device_id: String,
+}
+
+pub(crate) type CmdResult<T> = Result<T, String>;
+
+pub(crate) fn err<E: std::fmt::Display>(e: E) -> String {
+    e.to_string()
+}
+
+fn status_of(state: &AppState, library_error: Option<String>) -> Status {
+    let lib = state.library.lock().unwrap();
+    let settings = state.settings.lock().unwrap();
+    Status {
+        library: lib.as_ref().map(|l| LibraryStatus {
+            path: settings.library_path.clone().unwrap_or_default(),
+            name: l.info.name.clone(),
+            id: l.info.id.clone(),
+        }),
+        library_error,
+        lore_dir: state.lore_dir.display().to_string(),
+        device_id: settings.device_id.clone(),
+    }
+}
+
+fn open_library(path: &str) -> CmdResult<Library> {
+    let p = Path::new(path);
+    if !p.is_dir() {
+        return Err(format!("Folder not found: {path}. Is your cloud drive signed in and synced?"));
+    }
+    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "SpoolBook Library".into());
+    Library::open_or_create(Box::new(FolderStore::new(p)), &name).map_err(err)
+}
+
+pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<()> {
+    if let Some(dir) = state.settings_path.parent() {
+        std::fs::create_dir_all(dir).map_err(err)?;
+    }
+    std::fs::write(&state.settings_path, to_pretty(settings).map_err(err)?).map_err(err)
+}
+
+#[tauri::command]
+fn get_status(state: State<'_, AppState>) -> Status {
+    status_now(&state)
+}
+
+fn status_now(state: &AppState) -> Status {
+    let path = state.settings.lock().unwrap().library_path.clone();
+    let mut error = None;
+    if state.library.lock().unwrap().is_none() {
+        if let Some(path) = path {
+            match open_library(&path) {
+                Ok(lib) => *state.library.lock().unwrap() = Some(lib),
+                Err(e) => error = Some(e),
+            }
+        }
+    }
+    status_of(state, error)
+}
+
+/// Opens (or starts) the library in `path` and remembers it on this computer.
+#[tauri::command]
+fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
+    let lib = open_library(&path)?;
+    *state.library.lock().unwrap() = Some(lib);
+    let settings = {
+        let mut s = state.settings.lock().unwrap();
+        s.library_path = Some(path);
+        s.clone()
+    };
+    save_settings(&state, &settings)?;
+    Ok(status_of(&state, None))
+}
+
+/// Renames the open library (its `library.json`, not the folder).
+#[tauri::command]
+fn rename_library(state: State<'_, AppState>, name: String) -> CmdResult<Status> {
+    {
+        let mut lib = state.library.lock().unwrap();
+        lib.as_mut().ok_or("No library is open.")?.rename(&name).map_err(err)?;
+    }
+    Ok(status_of(&state, None))
+}
+
+/// Every reagent with Core, Catalog, Community and your own layers applied.
+#[tauri::command]
+fn load_reagents_cmd(state: State<'_, AppState>) -> CmdResult<Loaded> {
+    reagents_now(&state)
+}
+
+fn reagents_now(state: &AppState) -> CmdResult<Loaded> {
+    let bundled = FolderStore::new(&state.lore_dir);
+    let lib = state.library.lock().unwrap();
+    let mut sources = vec![
+        Source { layer: Layer::Core, store: &bundled, dir: "core".into() },
+        Source { layer: Layer::Catalog, store: &bundled, dir: "catalog".into() },
+        Source { layer: Layer::Community, store: &bundled, dir: "community".into() },
+    ];
+    if let Some(lib) = lib.as_ref() {
+        sources.push(Source { layer: Layer::Personal, store: lib.store(), dir: "reagents".into() });
+    }
+    load_reagents(&sources).map_err(err)
+}
+
+/// The printer catalog built from OrcaSlicer's profiles, plus printers taken from other slicers.
+#[tauri::command]
+fn load_printers(state: State<'_, AppState>) -> CmdResult<Value> {
+    printers_now(&state)
+}
+
+fn printers_now(state: &AppState) -> CmdResult<Value> {
+    spoolbook_core::lore::printer_catalog(&state.lore_dir)
+}
+
+#[derive(Serialize)]
+struct Saved {
+    path: String,
+    version: String,
+}
+
+/// Saves one of your records (reagent, printer or stash entry).
+#[tauri::command]
+fn save_record(
+    state: State<'_, AppState>,
+    kind: RecordKind,
+    record: Value,
+    path: Option<String>,
+    version: Option<String>,
+) -> CmdResult<Saved> {
+    save_now(&state, kind, record, path, version)
+}
+
+fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
+    let device = state.settings.lock().unwrap().device_id.clone();
+    let (path, version) = lib.save_record(kind, record, path.as_deref(), version, &device).map_err(err)?;
+    Ok(Saved { path, version })
+}
+
+#[tauri::command]
+fn delete_record(state: State<'_, AppState>, path: String, version: String) -> CmdResult<()> {
+    delete_now(&state, path, version)
+}
+
+fn delete_now(state: &AppState, path: String, version: String) -> CmdResult<()> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("No library folder is open.")?;
+    lib.delete_record(&path, version).map_err(err)
+}
+
+/// Writes a file you chose in a save dialog, e.g. a sheet of labels as a PDF.
+#[tauri::command]
+fn save_file(path: String, data: Vec<u8>) -> CmdResult<()> {
+    std::fs::write(&path, data).map_err(|e| format!("Couldn't save {path}: {e}"))
+}
+
+#[derive(Serialize)]
+struct Records {
+    records: Vec<StoredRecord>,
+    problems: Vec<String>,
+}
+
+/// Your printers or stash entries. Empty when no library is open.
+#[tauri::command]
+fn list_records(state: State<'_, AppState>, kind: RecordKind) -> CmdResult<Records> {
+    list_now(&state, kind)
+}
+
+fn list_now(state: &AppState, kind: RecordKind) -> CmdResult<Records> {
+    let lib = state.library.lock().unwrap();
+    let Some(lib) = lib.as_ref() else {
+        return Ok(Records { records: Vec::new(), problems: Vec::new() });
+    };
+    let (records, problems) = lib.list_records(kind).map_err(err)?;
+    Ok(Records { records, problems })
+}
+
+// ---- the Hub (spec §6e) ------------------------------------------------------
+
+/// Runs a command for a paired phone or tablet: the same code the window uses.
+/// The Hub only passes on commands in `spoolbook_hub::ALLOWED`.
+fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
+    #[derive(Deserialize)]
+    struct ReadLabel {
+        image: String,
+    }
+    #[derive(Deserialize)]
+    struct Kind {
+        kind: RecordKind,
+    }
+    #[derive(Deserialize)]
+    struct Save {
+        kind: RecordKind,
+        record: Value,
+        path: Option<String>,
+        version: Option<String>,
+    }
+    #[derive(Deserialize)]
+    struct Delete {
+        path: String,
+        version: String,
+    }
+    let parse = |e: serde_json::Error| format!("Bad request: {e}");
+    let v = match cmd {
+        "get_status" => serde_json::to_value(status_now(state)),
+        "load_reagents_cmd" => serde_json::to_value(reagents_now(state)?),
+        "load_printers" => return printers_now(state),
+        "list_records" => {
+            let a: Kind = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(list_now(state, a.kind)?)
+        }
+        "save_record" => {
+            let a: Save = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(save_now(state, a.kind, a.record, a.path, a.version)?)
+        }
+        "delete_record" => {
+            let a: Delete = serde_json::from_value(args).map_err(parse)?;
+            delete_now(state, a.path, a.version)?;
+            Ok(Value::Null)
+        }
+        "sensor_readings" => {
+            #[derive(Deserialize)]
+            struct Days {
+                days: Option<u32>,
+            }
+            let a: Days = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(sensors::readings_now(state, a.days.unwrap_or(7))?)
+        }
+        "familiar_report" => return sensors::familiar_report(state, args),
+        "read_label" => {
+            let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(read_label_now(&a.image)?)
+        }
+        _ => return Err(format!("Unknown command: {cmd}")),
+    };
+    v.map_err(err)
+}
+
+/// Reads barcodes and printed text from a photo (base64 JPEG or PNG) with
+/// the computer's own reader: Apple Vision on a Mac.
+fn read_label_now(image_b64: &str) -> CmdResult<spoolbook_vision::Reading> {
+    use base64::Engine;
+    let b64 = image_b64.split_once(',').map(|(_, b)| b).unwrap_or(image_b64);
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64.trim()).map_err(|e| format!("That photo didn't arrive whole: {e}"))?;
+    spoolbook_vision::read_image(&bytes)
+}
+
+#[tauri::command]
+async fn read_label(image: String) -> CmdResult<spoolbook_vision::Reading> {
+    tauri::async_runtime::spawn_blocking(move || read_label_now(&image)).await.map_err(|e| e.to_string())?
+}
+
+pub(crate) const KEYCHAIN_SERVICE: &str = "SpoolBook Hub";
+
+/// The Hub's certificate authority for this library. The certificate sits in
+/// this computer's app folder; its private key lives in the OS keychain.
+fn load_ca(config_dir: &Path, library_id: &str, library_name: &str) -> CmdResult<spoolbook_hub::Ca> {
+    let cert_path = config_dir.join(format!("hub-ca-{library_id}.crt"));
+    let entry = keyring::Entry::new(KEYCHAIN_SERVICE, &format!("ca-key-{library_id}")).map_err(|e| format!("Keychain: {e}"))?;
+    match entry.get_password() {
+        Ok(key_pem) => {
+            if let Ok(cert_pem) = std::fs::read_to_string(&cert_path) {
+                return Ok(spoolbook_hub::Ca { cert_pem, key_pem });
+            }
+        }
+        Err(keyring::Error::NoEntry) => {}
+        // Never make a new CA because the keychain said no: phones that
+        // trusted the old one would stop trusting the Hub.
+        Err(e) => {
+            return Err(format!(
+                "Couldn't read the Hub's key from the keychain ({e}). If macOS asked whether SpoolBook may use it, choose Always Allow, then try again."
+            ))
+        }
+    }
+    let ca = spoolbook_hub::Ca::generate(library_name)?;
+    entry.set_password(&ca.key_pem).map_err(|e| format!("Couldn't save the Hub's key in the keychain: {e}"))?;
+    std::fs::create_dir_all(config_dir).map_err(err)?;
+    std::fs::write(&cert_path, &ca.cert_pem).map_err(err)?;
+    Ok(ca)
+}
+
+#[derive(Serialize)]
+struct HubStatus {
+    enabled: bool,
+    running: bool,
+    info: Option<spoolbook_hub::HubInfo>,
+    devices: Vec<spoolbook_hub::Device>,
+    error: Option<String>,
+    stage: Option<String>,
+}
+
+fn hub_status_now(state: &AppState) -> HubStatus {
+    let hub = state.hub.lock().unwrap();
+    HubStatus {
+        enabled: state.settings.lock().unwrap().hub_enabled,
+        running: hub.is_some(),
+        info: hub.as_ref().map(|h| h.info.clone()),
+        devices: hub.as_ref().map(|h| h.devices()).unwrap_or_default(),
+        error: state.hub_error.lock().unwrap().clone(),
+        stage: state.hub_stage.lock().unwrap().clone(),
+    }
+}
+
+/// This computer's name, as people know it ("Lundos-Mac-mini").
+fn computer_name() -> String {
+    // The first part only: "Studio-Mac.home.lan" → "Studio-Mac".
+    gethostname::gethostname().to_string_lossy().split('.').next().unwrap_or("").to_string()
+}
+
+/// The library's record of who shares it (`settings/hub.json`), so every
+/// computer can see it and only one serves a library at a time.
+pub(crate) fn hub_record(lib: &Library) -> Option<Value> {
+    lib.list_records(RecordKind::Setting).ok()?.0.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some("hub")).map(|r| r.record)
+}
+
+/// Writes this computer's hosting state into the library.
+fn publish_hub_record(state: &AppState) {
+    let lib = state.library.lock().unwrap();
+    let Some(lib) = lib.as_ref() else { return };
+    let device = state.settings.lock().unwrap().device_id.clone();
+    let hub = state.hub.lock().unwrap();
+    let existing = lib.list_records(RecordKind::Setting).ok().and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/hub.json"));
+    // Only the computer that hosts it may mark it stopped.
+    if hub.is_none() {
+        if let Some(e) = &existing {
+            if e.record.get("host_device").and_then(Value::as_str) != Some(device.as_str()) {
+                return;
+            }
+        }
+    }
+    let record = serde_json::json!({
+        "id": "hub",
+        "host_device": device,
+        "host_name": computer_name(),
+        "running": hub.is_some(),
+        "urls": hub.as_ref().map(|h| h.info.urls.clone()).unwrap_or_default(),
+        "devices": hub.as_ref().map(|h| h.devices().into_iter().map(|d| serde_json::json!({ "name": d.name, "paired_at": d.paired_at })).collect::<Vec<_>>()).unwrap_or_default(),
+        "updated_at": now_rfc3339(),
+    });
+    let (path, version) = existing.map(|e| (Some(e.path), Some(e.version))).unwrap_or((None, None));
+    let _ = lib.save_record(RecordKind::Setting, record, path.as_deref(), version, &device);
+}
+
+async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
+    let (opts, ca) = {
+        let state = app.state::<AppState>();
+        if state.hub.lock().unwrap().is_some() {
+            return Ok(());
+        }
+        let lib = state.library.lock().unwrap();
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        // One Hub per library.
+        let me = state.settings.lock().unwrap().device_id.clone();
+        if let Some(h) = hub_record(lib) {
+            let other = h.get("host_device").and_then(Value::as_str).unwrap_or_default();
+            if !take_over && other != me && h.get("running").and_then(Value::as_bool) == Some(true) {
+                let name = h.get("host_name").and_then(Value::as_str).unwrap_or("another computer");
+                return Err(format!("This library is already shared from {name}. Turn it off there first, or take over sharing here if that computer is gone."));
+            }
+        }
+        let config_dir = state.settings_path.parent().map(Path::to_path_buf).unwrap_or_default();
+        // macOS may ask whether SpoolBook may use its key (a new build asks
+        // again), and this waits until someone answers.
+        *state.hub_stage.lock().unwrap() = Some("keychain".into());
+        let ca = load_ca(&config_dir, &lib.info.id, &lib.info.name);
+        *state.hub_stage.lock().unwrap() = None;
+        let ca = ca?;
+        let port = state.settings.lock().unwrap().hub_port.unwrap_or(443);
+        // The address on labels (Library and sync, Sharing), if one was chosen.
+        let address = lib
+            .list_records(RecordKind::Setting)
+            .ok()
+            .and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/labels.json"))
+            .and_then(|r| r.record.get("address").and_then(Value::as_str).map(String::from));
+        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address }, ca)
+    };
+    let h = app.clone();
+    let dispatch: spoolbook_hub::Dispatch = std::sync::Arc::new(move |cmd: &str, args: Value| {
+        let out = dispatch(&h.state::<AppState>(), cmd, args);
+        // A phone or browser changed the library through the Hub: tell this window to read it again.
+        if out.is_ok() && matches!(cmd, "save_record" | "delete_record") {
+            let _ = h.emit("library-changed", cmd);
+        }
+        out
+    });
+    let a = app.clone();
+    let assets: spoolbook_hub::Assets = std::sync::Arc::new(move |path: &str| a.asset_resolver().get(path.to_string()).map(|x| (x.bytes, x.mime_type)));
+    let hub = spoolbook_hub::Hub::start(opts, &ca, dispatch, assets).await?;
+    *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
+    publish_hub_record(&app.state::<AppState>());
+    Ok(())
+}
+
+#[tauri::command]
+fn hub_status(state: State<'_, AppState>) -> HubStatus {
+    let s = hub_status_now(&state);
+    // Keep the library's list of paired devices current after a phone pairs.
+    if s.running {
+        let shown = state.library.lock().unwrap().as_ref().and_then(hub_record).and_then(|h| h.get("devices").and_then(Value::as_array).map(Vec::len));
+        if shown != Some(s.devices.len()) {
+            publish_hub_record(&state);
+        }
+    }
+    s
+}
+
+/// Turns Hub mode on or off, and remembers the choice on this computer.
+#[tauri::command]
+async fn hub_set_enabled(app: AppHandle, enabled: bool, take_over: Option<bool>) -> CmdResult<HubStatus> {
+    {
+        let state = app.state::<AppState>();
+        let settings = {
+            let mut s = state.settings.lock().unwrap();
+            s.hub_enabled = enabled;
+            s.clone()
+        };
+        save_settings(&state, &settings)?;
+        *state.hub_error.lock().unwrap() = None;
+        if !enabled {
+            let stopped = state.hub.lock().unwrap().take();
+            if let Some(h) = stopped {
+                h.stop();
+                publish_hub_record(&state);
+            }
+        }
+    }
+    if enabled {
+        if let Err(e) = start_hub(&app, take_over.unwrap_or(false)).await {
+            *app.state::<AppState>().hub_error.lock().unwrap() = Some(e.clone());
+            return Err(e);
+        }
+    }
+    Ok(hub_status_now(&app.state::<AppState>()))
+}
+
+/// A one-time link for a phone to pair, shown as a QR code.
+#[tauri::command]
+fn hub_pair(state: State<'_, AppState>) -> CmdResult<spoolbook_hub::Pairing> {
+    let hub = state.hub.lock().unwrap();
+    Ok(hub.as_ref().ok_or("Turn the Hub on first.")?.new_pairing())
+}
+
+#[tauri::command]
+fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
+    state.hub.lock().unwrap().as_ref().ok_or("The Hub isn't running.")?.revoke(&id)?;
+    publish_hub_record(&state);
+    Ok(hub_status_now(&state))
+}
+
+/// Bundled Lore: next to the app in a release build, or the repo's `lore/`
+/// folder while developing.
+fn find_lore_dir(app: &AppHandle) -> PathBuf {
+    if let Ok(res) = app.path().resource_dir() {
+        let p = res.join("lore");
+        if p.join("core").is_dir() {
+            return p;
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lore")
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let config_dir = app.path().app_config_dir()?;
+            let settings_path = config_dir.join("settings.json");
+            let mut settings: Settings = std::fs::read(&settings_path)
+                .ok()
+                .and_then(|b| serde_json::from_slice(&b).ok())
+                .unwrap_or_default();
+            let state = AppState {
+                settings: Mutex::new(Settings::default()),
+                library: Mutex::new(None),
+                lore_dir: find_lore_dir(app.handle()),
+                settings_path,
+                hub: Mutex::new(None),
+                hub_error: Mutex::new(None),
+                hub_stage: Mutex::new(None),
+                sensor_poll: Mutex::new(None),
+                sensor_error: Mutex::new(None),
+            };
+            if settings.device_id.is_empty() {
+                // Random enough to tell this computer's edits apart; not secret.
+                let seed = format!("{:?}{}{}", std::time::SystemTime::now(), now_rfc3339(), std::process::id());
+                settings.device_id = version_of(seed.as_bytes())[..12].to_string();
+                let _ = save_settings(&state, &settings);
+            }
+            let hub_on = settings.hub_enabled;
+            *state.settings.lock().unwrap() = settings;
+            app.manage(state);
+            sensors::start_polling(app.handle().clone());
+            if hub_on {
+                // Start the Hub once the library is open, without holding up the window.
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    status_now(&handle.state::<AppState>());
+                    if let Err(e) = start_hub(&handle, false).await {
+                        *handle.state::<AppState>().hub_error.lock().unwrap() = Some(e);
+                    }
+                });
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_status,
+            set_library,
+            rename_library,
+            load_reagents_cmd,
+            load_printers,
+            save_record,
+            delete_record,
+            list_records,
+            save_file,
+            hub_status,
+            hub_set_enabled,
+            hub_pair,
+            hub_revoke,
+            read_label,
+            sensors::homebridge_status,
+            sensors::homebridge_connect,
+            sensors::homebridge_disconnect,
+            sensors::sensor_list,
+            sensors::sensor_readings,
+            slicers::slicer_list,
+            slicers::slicer_set_path,
+            slicers::slicer_set_switches,
+            slicers::slicer_open,
+            presets::slicer_open_project,
+            presets::calibration_project,
+            presets::presets_scan,
+            presets::preset_pull,
+            presets::slicer_bases,
+            presets::slicer_accounts,
+            presets::slicer_standards,
+            presets::standard_pair,
+            presets::filament_presets,
+            presets::filament_presets_cast,
+            presets::filament_preset_detail,
+            presets::preset_cast_plan,
+            presets::preset_cast,
+            sensors::familiar_list,
+            network::network_settings,
+            network::network_settings_save,
+            network::network_scan,
+            network::network_finds,
+            sensors::familiar_forget,
+            sensors::sensor_error
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running SpoolBook");
+}

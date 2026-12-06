@@ -1,0 +1,26 @@
+{
+ "id": "3d-fuel-silk-pla-plus",
+ "schema": 1,
+ "brand": "3D-Fuel",
+ "name": "Silk PLA+",
+ "family": "PLA",
+ "traits": ["silk", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 60, "range": [50, 70]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black Hills Gold", "hex": "#b8897d", "hex_source": "community", "td": 2.6, "traits": ["silk"], "catalog": {"ofd": "3d_fuel/PLA/silk_pla/black_hills_gold", "openprinttag": "3d-fuel-silk-pla-plus-silky-black-hills-gold"}},
+  {"name": "Goldenrod", "hex": "#d9a96c", "hex_source": "community", "td": 3.1, "traits": ["silk"], "catalog": {"ofd": "3d_fuel/PLA/silk_pla/goldenrod", "openprinttag": "3d-fuel-silk-pla-plus-silky-goldenrod"}},
+  {"name": "Royal Navy Blue", "hex": "#2a7b95", "hex_source": "community", "td": 0.3, "traits": ["silk"], "catalog": {"ofd": "3d_fuel/PLA/silk_pla/royal_navy_blue", "openprinttag": "3d-fuel-silk-pla-plus-silky-royal-navy-blue"}},
+  {"name": "Silverbell", "hex": "#b4b8ba", "hex_source": "community", "td": 3.5, "traits": ["silk"], "catalog": {"ofd": "3d_fuel/PLA/silk_pla/silverbell", "openprinttag": "3d-fuel-silk-pla-plus-silky-silverbell"}},
+  {"name": "Vine Leaf Green", "hex": "#5f997e", "hex_source": "community", "td": 1.1, "traits": ["silk"], "catalog": {"ofd": "3d_fuel/PLA/silk_pla/vine_leaf_green", "openprinttag": "3d-fuel-silk-pla-plus-silky-vine-leaf-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-silk-pla-plus-silky-black-hills-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-silk-pla-plus-silky-black-hills-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-silk-pla-plus-silky-goldenrod.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-silk-pla-plus-silky-goldenrod.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-silk-pla-plus-silky-royal-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-silk-pla-plus-silky-royal-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

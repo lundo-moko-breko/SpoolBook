@@ -1,0 +1,23 @@
+{
+ "id": "tinmorry-matte-pet-cf",
+ "schema": 1,
+ "brand": "Tinmorry",
+ "name": "Matte PET CF",
+ "family": "PET",
+ "traits": ["matte", "cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 260, "max": 290, "recommended": 275},
+ "bed_temp": {"default": 95, "range": [90, 100]},
+ "density": 1.38,
+ "abrasive": true,
+ "colors": [
+  {"name": "Matt Black", "hex": "#26272b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "tinmorry/PET/matte_cf_pet/matt_black", "spoolmandb": "tinmorry_pet-cf_mattemattblack_1000_175_n"}},
+  {"name": "Black", "hex": "#26272b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"openprinttag": "tinmorry-carbon-fiber-pet-matt-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PET/matte_cf_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PET/matte_cf_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-carbon-fiber-pet-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-carbon-fiber-pet-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

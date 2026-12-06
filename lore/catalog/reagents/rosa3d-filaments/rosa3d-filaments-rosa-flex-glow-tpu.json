@@ -1,0 +1,25 @@
+{
+ "id": "rosa3d-filaments-rosa-flex-glow-tpu",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "Rosa Flex Glow TPU",
+ "family": "TPU",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 250, "recommended": 235},
+ "bed_temp": {"default": 45, "range": [30, 60]},
+ "density": 1.21,
+ "drying": {"temp": 80, "hours": 4.0},
+ "colors": [
+  {"name": "88A Glow In The Dark", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#f9f3e5"], "traits": ["glow", "multicolor"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753132727", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_glow_tpu/88a_glow_in_the_dark", "openprinttag": "rosa3d-filaments-rosa-flex-88a-glow-in-the-dark"}},
+  {"name": "96A Glow In The Dark Green", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#f9f3e5"], "traits": ["glow", "multicolor"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753131478", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_glow_tpu/96a_glow_in_the_dark_green", "openprinttag": "rosa3d-filaments-rosa-flex-96a-glow-in-the-dark-green"}},
+  {"name": "96A Green Glow In The Dark Green", "hex": "#62e480", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5907753137753", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_flex_glow_tpu/96a_green_glow_in_the_dark_green", "openprinttag": "rosa3d-filaments-rosa-flex-96a-green-glow-in-the-dark-green"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_flex_glow_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_flex_glow_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-88a-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-88a-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-96a-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-96a-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-96a-green-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-flex-96a-green-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

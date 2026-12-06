@@ -1,0 +1,25 @@
+{
+ "id": "rosa3d-filaments-10gf-gf-pctg",
+ "schema": 1,
+ "brand": "ROSA3D Filaments",
+ "name": "10Gf GF PCTG",
+ "family": "PCTG",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.31,
+ "drying": {"temp": 60, "hours": 4.0},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135896", "source": "ofd"}, {"weight_g": 300, "diameter": 1.75, "gtin": "5907753135223", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/10gf_gf_pctg/black", "openprinttag": "rosa3d-filaments-pctg-plus-10gf-black"}},
+  {"name": "Light Gray", "hex": "#ecefed", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753135902", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PCTG/10gf_gf_pctg/light_gray", "openprinttag": "rosa3d-filaments-pctg-plus-10gf-light-gray"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PCTG/10gf_gf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PCTG/10gf_gf_pctg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg-plus-10gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg-plus-10gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg-plus-10gf-light-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg-plus-10gf-light-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pctg10gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pctg10gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

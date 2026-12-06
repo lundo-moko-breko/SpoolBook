@@ -1,0 +1,21 @@
+{
+ "id": "formfutura-bvoh",
+ "schema": 1,
+ "brand": "FORMFUTURA",
+ "name": "BVOH",
+ "family": "BVOH",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.14,
+ "colors": [
+  {"name": "Natural", "hex": "#eadac2", "hex_source": "community", "traits": ["soluble"], "packages": [{"weight_g": 300, "diameter": 1.75, "gtin": "8719956555299", "spool_weight_g": 125, "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719956555312", "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8718924474945", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 300, "diameter": 2.85, "gtin": "8719956555305", "spool_weight_g": 125, "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8719956555329", "spool_weight_g": 165, "source": "ofd"}], "catalog": {"ofd": "formfutura/BVOH/bvoh/natural", "openprinttag": "formfutura-bvoh-natural"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/BVOH/bvoh", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/BVOH/bvoh", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-bvoh-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-bvoh-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256487?download=true"},
+  {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256488?download=true"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

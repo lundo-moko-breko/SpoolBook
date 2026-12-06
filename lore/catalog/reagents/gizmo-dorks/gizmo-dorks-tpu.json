@@ -1,0 +1,23 @@
+{
+ "id": "gizmo-dorks-tpu",
+ "schema": 1,
+ "brand": "Gizmo Dorks",
+ "name": "TPU",
+ "family": "TPU",
+ "traits": ["95a"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 90, "range": [80, 100]},
+ "density": 1.25,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/black"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/blue"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/red"}},
+  {"name": "White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/white"}},
+  {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

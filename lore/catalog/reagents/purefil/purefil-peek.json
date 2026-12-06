@@ -1,0 +1,18 @@
+{
+ "id": "purefil-peek",
+ "schema": 1,
+ "brand": "purefil",
+ "name": "PEEK",
+ "family": "PEEK",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 380, "max": 450, "recommended": 415},
+ "bed_temp": {"default": 180, "range": [160, 200]},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "CF10 Nature", "hex": "#354047", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 100, "diameter": 1.75, "gtin": "7640187194470", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7640285536585", "source": "openprinttag"}, {"weight_g": 350, "diameter": 1.75, "gtin": "7640187194487", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "7640285537094", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-peek-cf10-nature"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-peek-cf10-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-peek-cf10-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

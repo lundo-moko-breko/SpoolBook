@@ -1,0 +1,24 @@
+{
+ "id": "polymaker-panchroma-pla-neon",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma PLA Neon",
+ "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
+ "colors": [
+  {"name": "Green", "hex": "#90ed74", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714415", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/green", "openprinttag": "polymaker-panchroma-neon-pla-green"}},
+  {"name": "Magenta", "hex": "#d7025d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714446", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/magenta", "openprinttag": "polymaker-panchroma-neon-pla-magenta"}},
+  {"name": "Orange", "hex": "#febd1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714439", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/orange", "openprinttag": "polymaker-panchroma-neon-pla-orange"}},
+  {"name": "Pink", "hex": "#fd5c64", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/pink", "openprinttag": "polymaker-panchroma-neon-pla-pink"}},
+  {"name": "Red", "hex": "#fe5c35", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/red", "openprinttag": "polymaker-panchroma-neon-pla-red"}},
+  {"name": "Yellow", "hex": "#feda04", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714422", "source": "openprinttag"}], "catalog": {"ofd": "panchroma/PLA/neon_pla/yellow", "openprinttag": "polymaker-panchroma-neon-pla-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/neon_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/neon_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/neon_panchroma_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/neon_panchroma_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-neon-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-neon-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-neon-pla-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-neon-pla-magenta.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-neon-pla-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-neon-pla-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
+ ]
+}

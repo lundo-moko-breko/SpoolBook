@@ -1,0 +1,20 @@
+{
+ "id": "m-xico-makers-petg",
+ "schema": 1,
+ "brand": "México Makers",
+ "name": "PETG -",
+ "family": "PETG",
+ "diameter": 1.75,
+ "colors": [
+  {"name": "Blanco", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "mexico-makers-petg-blanco"}},
+  {"name": "Gris", "hex": "#7a838e", "hex_source": "community", "catalog": {"openprinttag": "mexico-makers-petg-gris"}},
+  {"name": "Negro", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "mexico-makers-petg-negro"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mexico-makers/mexico-makers-petg-blanco.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mexico-makers/mexico-makers-petg-blanco.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mexico-makers/mexico-makers-petg-gris.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mexico-makers/mexico-makers-petg-gris.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mexico-makers/mexico-makers-petg-negro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mexico-makers/mexico-makers-petg-negro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}
