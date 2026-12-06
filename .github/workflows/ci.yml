@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ["docs/**", "**/*.md", "ios/**", "assets/**"]
 
 # A newer push to the same pull request stops the run still going for the older one.
 concurrency:

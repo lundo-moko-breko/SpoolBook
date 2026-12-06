@@ -557,6 +557,8 @@ An **artifact** is a printable thing you keep: the model parts plus its history.
 
 #### What an artifact stores
 
+> **Planned change (2026-12-06):** model files move to a readable folder layout in a model store that can live apart from the library. See §6f. The records below stay; only where files sit changes.
+
 ```
 vault/
 ├── blobs/<sha256>.{stl,3mf,step,png}      model files, stored once by content (dedup across versions)
@@ -1178,6 +1180,96 @@ Every Hub-side piece works on macOS and Windows. Never: port forwarding by defau
 - **Model search lives in Catalog.** The future search across common 3D model sites (with source and license shown) goes in the Catalog section too.
 - **Locations icon** is a wizard's tower (done, 2026-12-04).
 - **Label Template Editor.** Its own screen, opened from a button in the Labels page's top bar, separate from making and printing labels. It lists the label presets (built-in ones are read only). **Duplicate** one to make your own, then edit it in a visual editor: drop in fields and drag or nudge their position and size. Fields: QR code, barcode, tag number (short code), assigned item or device name, library name, location name, and custom text. Each field has font size, alignment and on/off. A live preview at real size and a test print. Templates are saved in the library, so every computer uses the same ones. **Built 2026-12-05 (first version, PR 11):** Labels › Templates… lists built-in templates (Automatic, QR with words beside it, QR and code, Round: words around the edge, Round: QR and code) and yours; Duplicate (Automatic copies the layout of the stock you preview on), drag fields and their corners, arrow-key nudges, mm sizes, font size or fit, align, bold, on/off, your own text, round edge text top or bottom; Use for new sheets sets the library's default; each print can pick another template; Test print makes a sheet of the sample label. Fields: QR, code, what it's on, color or detail, temperatures, what · color, link, where it is, library name, your own text. Barcode field later. **Custom sheets** (Lundo, 2026-12-05): in All labels, filter by search, in use or blank, what they're on and sheet, tick codes and Make a sheet from these: a reprint sheet with the same codes (deleting it never deletes codes).
+
+## 6f. Prints, shops, model storage and reports (future)
+
+Planned with Lundo, 2026-12-06. Nothing here is built yet.
+
+### Print records
+
+Every print attempt becomes a record (`prints/<id>.json`):
+
+- what: the artifact, branch and revision, and the imbued `.3mf` or G-code it came from
+- where: the printer, and the spool in each slot with the grams it used (the slicer's estimate first, then corrected by a weighing or by what the printer reports)
+- when and how long
+- **outcome**: `completed`, `failed` or `cancelled` (the same states Moonraker and OctoPrint use), with a reason and the grams wasted
+- photos and notes, and optionally a shop, client and job
+
+Grams used by a failed or cancelled print count as **waste** on the spool, so reports can tell filament used for good parts from filament lost. Printers fill most of this in once Scrying (§6) and sending jobs (§6b) exist: Moonraker keeps a job history (file, status, filament used, duration), Bambu reports over its local connection, and Orca-family `.3mf` files carry grams and time per plate. Until then, a print can be logged by hand in a few taps. A printer's Chronicle (§4.2c) shows its prints and success rate.
+
+### Personal and shops
+
+A library is **Personal** by default. Anyone who prints for others can add one or more **shops**:
+
+- A shop has **clients**, **jobs** (an order: one or more prints for a client), pricing (material markup, machine hourly rate, labor, extras) and its own reports.
+- Spools, printers and Lore stay shared across Personal and every shop, because they're the same physical things. A job is charged for the filament and machine time its prints used.
+- Client details are private data: they never go into Lore, Scrolls or anything published (§5, §6a), and a shop can be exported on its own.
+
+One library holds everything, with one exception: model files can live in a separate store (below).
+
+### Ownership and licenses
+
+Every artifact has an **owner** and a **license**:
+
+- **Owner**: you, or a client. A client-owned artifact only appears in that client's jobs. Printing it for anyone else asks first and is logged.
+- **License**: an SPDX id (`CC-BY-4.0`, `CC-BY-NC-4.0`, `LicenseRef-commercial-purchased`…), from the source site when imported through a Portal. A NonCommercial model in a shop job gets a warning (this extends the warning in §6a).
+
+These are written into each `.3mf`'s own metadata (Title, Designer, Description, Copyright, LicenseTerms), so they travel with the file.
+
+### Model storage: readable folders, its own place
+
+Model files are large and the rest of the library is small JSON, so they can be stored apart. The **model store** is set per library: by default a `Models/` folder inside the library, or any other place.
+
+The model store uses folders people can read, instead of the content-hashed `blobs/` layout in §4.8:
+
+```
+Models/
+├── Personal/<collection>/<model>/
+│   ├── model.json        SpoolBook's metadata: id, owner, license, tags, source, branches and revisions
+│   ├── source/           the original files as downloaded or designed
+│   ├── variants/         your versions: a base .3mf, then one per branch or revision
+│   └── prints/           imbued copies per printer (a cache: can be deleted and rebuilt)
+└── Shops/<shop>/
+    ├── Clients/<client>/<model>/…
+    └── Shared/<model>/…   models a shop may print for anyone
+```
+
+- Tags, categories and smart folders sit on top of the folders, so a model can show up in many places without copies.
+- Files identical across revisions can be hard-linked or deduplicated by the store where it supports it, instead of SpoolBook renaming everything to hashes.
+- **Per computer path.** Each computer can say where the model store is mounted on it (`/Volumes/Models` on a Mac, `M:\` on Windows, `/mnt/models` on Linux), kept in that computer's settings, like slicer paths. Records refer to a file by store id, path inside the store and sha256, so a moved or remapped store still resolves, and a changed file is noticed.
+- **Moving the model store** to another place copies files, checks them, then switches over, with a preview.
+
+#### Where file reads and writes happen
+
+| Mode | Model files go through |
+|---|---|
+| **Folder** (default) | This computer, straight to the folder (local, NAS share, synced folder) |
+| **Connected to a Hub** | The Hub does the file work; phones and other computers send and receive through it |
+| **Direct** (large stores) | Each computer talks to the storage itself, with its own credentials from the OS keychain, while the Hub or library keeps only the metadata |
+
+Backends for the model store are the same interface as §3b: a folder (local, SMB/NFS share on a NAS or SAN), S3-compatible object storage (with presigned URLs, so big files skip the Hub), WebDAV or Nextcloud, and later SFTP. Plain FTP only over TLS, never in the clear. Storage credentials live only in each computer's OS keychain, never in the library. Thumbnails and `model.json` are cached locally, and big files can be cached too, so browsing a large remote store stays quick.
+
+### Standards used
+
+- **3MF Core metadata** (Title, Designer, Description, Copyright, LicenseTerms, CreationDate) in every file SpoolBook writes.
+- **3MF Production extension** UUIDs, to recognize the same build and parts across variants.
+- **SPDX license ids** for licenses.
+- **Moonraker's job history** as the model for print records and their states.
+- **schema.org `3DModel` / `CreativeWork`** names for any extra descriptive fields in `model.json`.
+
+There's no common standard for shops, clients and jobs (print-farm tools like SimplyPrint each have their own), so those are SpoolBook's own plain JSON, with CSV export.
+
+### Reports
+
+A Reports page built from spools, prints and jobs, with filters by date, material, brand, printer, shop and client:
+
+- filament bought vs used vs wasted, by month, material or brand
+- spend, and cost per print or per job (material plus machine time)
+- success rate per printer, filament or model
+- per-client and per-shop totals
+- used-up spools, with each spool's history (bought, opened, dried, weighed, prints, used up). Before Reports exists, My Filaments gets a "Used up" filter (today they show per filament under "Show used up spools", and in Edit spools with "Include used up").
+
+Reports can be saved, and every table exports to CSV.
 
 ## 7. Sanctum: the optional server
 
