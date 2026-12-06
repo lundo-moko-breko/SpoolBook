@@ -1199,7 +1199,9 @@ Grams used by a failed or cancelled print count as **waste** on the spool, so re
 
 ### Personal and shops
 
-A library is **Personal** by default. Anyone who prints for others can add one or more **shops**:
+**Personal mode is the default.** A new library is just for you: no shops, clients, jobs, pricing, portals or store connections appear anywhere in the app. The commercial features are opt-in, turned on in Settings › Library ("Turn on shops"), and can be turned off again without losing anything. Each part (shops, client portal, web store connections) also has its own switch, so someone selling a few prints to friends doesn't see order inboxes.
+
+Anyone who prints for others can turn on shops and add one or more:
 
 - A shop has **clients**, **jobs** (an order: one or more prints for a client), pricing (material markup, machine hourly rate, labor, extras) and its own reports.
 - Spools, printers and Lore stay shared across Personal and every shop, because they're the same physical things. A job is charged for the filament and machine time its prints used.
