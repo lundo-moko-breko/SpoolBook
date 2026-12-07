@@ -221,7 +221,7 @@ export interface LabelRecord {
   target?: LabelTarget;
   created?: string;
   /** Each time it was printed: when, with which address in the QR, on which layout. */
-  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string }[];
+  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string; text?: string }[];
   /** Someone else's codes that mean this label, e.g. the serial on a filament box's sticker. */
   aliases?: string[];
   /** Where it was stuck before, newest last. */

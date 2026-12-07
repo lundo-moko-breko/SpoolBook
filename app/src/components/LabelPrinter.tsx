@@ -11,6 +11,7 @@ import {
   layoutGroups,
   layoutMatches,
   kindOf,
+  faceText,
   type LabelKind,
   allLayouts,
   describeTarget,
@@ -158,7 +159,12 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
       const fresh = (await api.listRecords<LabelRecord>("label")).records;
       // Each new printing becomes a sheet on the Labels page, to reprint or print on other stock later.
       const sheet = job.kind === "codes" ? undefined : await saveSheet(ws, { id: newId("s"), created: new Date().toISOString(), codes: records.map((r) => r.id), variants: [{ id: newId("v"), layout: layoutId, skip, ...(templateId ? { template: templateId } : {}), printed: [new Date().toISOString()] }] });
-      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet);
+      const texts = Object.fromEntries(records.map((r) => {
+        const f: LabelFace = { code: showCode(r.id), ...describeTarget(ws, r.target) };
+        if (!r.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
+        return [r.id, faceText(f)];
+      }));
+      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet, texts);
       await ws.reload();
       setDone(`${faces.length === 1 ? "1 label" : `${faces.length} labels`} saved as a PDF${saved.includes("/") || saved.includes("\\") ? ` to ${saved}` : ""}. Print it at 100% (actual size).`);
     } catch (e) {

@@ -75,12 +75,18 @@ export function isSpent(ws: Pick<Workshop, "spools">, l: LabelRec): boolean {
 export const formerLabels = (labels: LabelRec[], t: LabelTarget) => labels.filter((l) => !isChipLabel(l) && l.record.was?.some((w) => sameTarget(w.target, t)));
 
 /** Notes that labels were printed, with the address their QR codes carry. */
-export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string): Promise<void> {
+/** The words a label carries (name · second line), kept with each print so a rename can be spotted. */
+export const faceText = (f: LabelFace) => [f.title, f.sub && f.sub.trim().toLowerCase() !== f.title.trim().toLowerCase() ? f.sub : undefined].filter(Boolean).join(" · ");
+
+/** What a label said when it was last printed, if SpoolBook kept it. */
+export const printedText = (l: LabelRecord) => [...(l.printed ?? [])].reverse().find((p) => p.text !== undefined)?.text;
+
+export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string, texts?: Record<string, string>): Promise<void> {
   const at = new Date().toISOString();
   for (const code of new Set(codes)) {
     const l = labels.find((x) => x.record.id === code);
     if (!l) continue;
-    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}) }] };
+    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}), ...(texts?.[code] !== undefined ? { text: texts[code] } : {}) }] };
     await api.saveRecord("label", record, l.path, l.version);
   }
 }
@@ -767,7 +773,7 @@ export function qrSvgPath(text: string): { d: string; n: number } {
  * Lays out labels as a PDF: sheets for sticker paper, one page per label for
  * label printers. `skip` leaves the first N spots empty, for part-used sheets.
  */
-export async function labelsPdf(faces: LabelFace[], layout: Layout, address: string, skip = 0, templateOrPick?: LabelTemplate | ((f: LabelFace) => LabelTemplate | undefined), library?: string): Promise<Uint8Array> {
+export async function labelsPdf(faces: (LabelFace | null)[], layout: Layout, address: string, skip = 0, templateOrPick?: LabelTemplate | ((f: LabelFace) => LabelTemplate | undefined), library?: string): Promise<Uint8Array> {
   const { jsPDF } = await import("jspdf");
   const pw = layout.page.w;
   const ph = layout.page.h;
@@ -779,6 +785,10 @@ export async function labelsPdf(faces: LabelFace[], layout: Layout, address: str
     const k = spot % per;
     const x = layout.left + (k % layout.cols) * layout.pitchX;
     const y = layout.top + Math.floor(k / layout.cols) * layout.pitchY;
+    if (!f) {
+      spot++; // left empty: reprinting only some labels keeps the others' places
+      return;
+    }
     const template = typeof templateOrPick === "function" ? templateOrPick(f) : templateOrPick;
     if (template && template.id !== AUTO_TEMPLATE) drawTemplate(doc, f, template, x, y, layout.label.w, layout.label.h, address, library);
     else if (layout.round) drawRound(doc, f, x, y, Math.min(layout.label.w, layout.label.h), address);
