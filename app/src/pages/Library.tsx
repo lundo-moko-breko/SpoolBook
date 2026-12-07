@@ -217,6 +217,24 @@ function InventoryChoice() {
             Ask for a weight when I open a spool, take it out of a printer, or use it up
           </label>
         )}
+        {!ws.colorsOnly && (
+          <label className="field" style={{ margin: 0 }}>
+            Running low at (% left)
+            <input
+              type="number"
+              min={1}
+              max={90}
+              style={{ maxWidth: 90 }}
+              disabled={busy}
+              defaultValue={String(ws.stashSettings?.record.low_pct ?? 15)}
+              onBlur={(e) => {
+                const v = Math.round(Number(e.target.value));
+                if (v >= 1 && v <= 90 && v !== (ws.stashSettings?.record.low_pct ?? 15)) saveStash({ low_pct: v });
+              }}
+            />
+            <span className="small muted">Scan suggests Used up instead of Unload below this.</span>
+          </label>
+        )}
       </div>
       {error && <div className="notice error">{error}</div>}
     </>

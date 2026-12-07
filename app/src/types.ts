@@ -291,6 +291,8 @@ export interface StashSettings {
   currency?: string;
   /** Ask for a weight when a spool is opened, stored and used up. */
   weigh_steps?: boolean;
+  /** Smart Scan: a spool at or under this share of a full one counts as low (default 15). */
+  low_pct?: number;
   [k: string]: unknown;
 }
 

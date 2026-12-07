@@ -1381,3 +1381,10 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
   /* The printer pulldown takes the room the spacer had. */
   .monitor-head > span:empty { display: none; }
 }
+/* Smart Scan: why, two likeliest actions, More options. */
+.smart-card { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.smart-why { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.smart-warn { font-size: 13px; font-weight: 600; color: var(--bad); padding: 8px 10px; border: 1px solid var(--bad); border-radius: 8px; background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.smart-row .btn { min-width: 0; white-space: normal; }
+.smart-sheet-wrap { align-items: flex-end; justify-content: center; z-index: 80; }
+.smart-sheet { width: min(520px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 16px 16px 0 0; box-shadow: var(--shadow); max-height: 80vh; overflow-y: auto; }

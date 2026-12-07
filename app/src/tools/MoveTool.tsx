@@ -1,5 +1,5 @@
 import { ChipDump } from "../components/ChipDump";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Spool from "../components/Spool";
 import { native } from "../native";
 import { dryOffer, exposure, loadSpool, spoolColor, storeSpool, updateSpool, type SpoolRec } from "../spools";
@@ -57,6 +57,14 @@ export default function MoveTool(props: {
   const [feeding, setFeeding] = useState<SpoolRec | null>(null);
   const [boxBefore, setBoxBefore] = useState<{ place: Place; spools: { id: string; location?: SpoolRecord["location"] }[] } | null>(null);
   const scans = useRef(0);
+  // Both known (a spool scanned right after the place it goes): straight to the move.
+  const autoDest = useRef(false);
+  useEffect(() => {
+    if (autoDest.current || !props.start?.length || !props.to) return;
+    autoDest.current = true;
+    chooseDest(props.to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const fresh = (s: SpoolRec) => wsRef.current.spools.find((x) => x.record.id === s.record.id) ?? s;
 
   const addSpools = (list: SpoolRec[]) => {

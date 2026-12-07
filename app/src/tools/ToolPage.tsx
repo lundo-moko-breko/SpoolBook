@@ -2,6 +2,7 @@ import { useWorkshop } from "../workshop";
 import AddTool from "./AddTool";
 import FindTool, { type Mark } from "./FindTool";
 import MoveTool from "./MoveTool";
+import SmartTool from "./SmartTool";
 import { Flow } from "./Flow";
 import { QuickActions } from "../pages/Home";
 
@@ -20,7 +21,8 @@ export default function ToolPage(props: { tool?: string }) {
       {t === "add" && <AddTool onClose={close} />}
       {t === "move" && <MoveTool onClose={close} />}
       {t === "desiccant" && <FindTool key={t} desiccant onClose={close} />}
-      {(t === "look" || t === "opened" || t === "dried" || t === "used") && <FindTool key={t} mark={t === "look" ? undefined : (t as Mark)} onClose={close} />}
+      {t === "look" && <SmartTool onClose={close} />}
+      {(t === "opened" || t === "dried" || t === "used") && <FindTool key={t} mark={t as Mark} onClose={close} />}
     </div>
   );
 }
