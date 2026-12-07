@@ -43,6 +43,56 @@ export const fileName = (f?: string) => f?.split("/").pop() ?? "";
 const active = (l: Live) => l.state === "printing" || l.state === "paused";
 const short = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : n === "chamber" ? "Chamber" : n[0].toUpperCase() + n.slice(1));
 
+/** Gives up on an answer that never comes (the phone slept with a request out). */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error("The printer took too long to answer.")), ms))]);
+}
+
+/**
+ * Calls `run` now and every `everyMs` while the page is visible. Coming back
+ * to the app (or the tab) runs it straight away and starts a fresh loop, so a
+ * request lost while the phone slept never leaves the screen stale.
+ */
+export function usePoll(run: () => Promise<void>, everyMs: number, on: boolean, deps: unknown[]) {
+  useEffect(() => {
+    if (!on) return;
+    let gen = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    const loop = async (g: number) => {
+      if (stopped || g !== gen) return;
+      if (document.visibilityState === "visible") {
+        try {
+          await within(run(), Math.max(8000, everyMs * 3));
+        } catch {
+          /* `run` shows its own errors */
+        }
+      }
+      if (!stopped && g === gen) timer = setTimeout(() => loop(g), everyMs);
+    };
+    const restart = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      gen += 1;
+      loop(gen);
+    };
+    restart();
+    document.addEventListener("visibilitychange", restart);
+    window.addEventListener("focus", restart);
+    window.addEventListener("pageshow", restart);
+    window.addEventListener("online", restart);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", restart);
+      window.removeEventListener("focus", restart);
+      window.removeEventListener("pageshow", restart);
+      window.removeEventListener("online", restart);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, everyMs, ...deps]);
+}
+
 /**
  * Reads every watched printer every few seconds while `on` and the page is
  * visible. On a phone this goes through the Hub; printers are never reached directly.
@@ -50,32 +100,15 @@ const short = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : 
 export function useLive(on = true): { list: LiveEntry[] | null; error: string | null } {
   const [list, setList] = useState<LiveEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!on) return;
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    // One read at a time; the next waits for this one to finish.
-    const tick = async () => {
-      if (stop) return;
-      if (document.visibilityState === "visible") {
-        try {
-          const l = await api.printersLive();
-          if (!stop) {
-            setList(l);
-            setError(null);
-          }
-        } catch (e) {
-          if (!stop) setError(String(e).replace(/^Error: /, ""));
-        }
-      }
-      if (!stop) timer = setTimeout(tick, EVERY_MS);
-    };
-    tick();
-    return () => {
-      stop = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [on]);
+  // One read at a time; the next waits for this one to finish.
+  usePoll(async () => {
+    try {
+      setList(await within(api.printersLive(), 10000));
+      setError(null);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    }
+  }, EVERY_MS, on, []);
   return { list, error };
 }
 
@@ -220,24 +253,14 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
   }, [view, entry.id, l.file]);
 
   // The camera: a new picture every few seconds while it's on and the page is visible.
-  useEffect(() => {
-    if (view !== "camera") return;
-    let stop = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const snap = async () => {
-      if (document.visibilityState === "visible") {
-        try {
-          const s = await api.printerCamera(entry.id);
-          if (!stop) { setImg(s); setImgError(null); }
-        } catch (e) {
-          if (!stop) setImgError(String(e).replace(/^Error: /, ""));
-        }
-      }
-      if (!stop) timer = setTimeout(snap, 3000);
-    };
-    snap();
-    return () => { stop = true; if (timer) clearTimeout(timer); };
-  }, [view, entry.id]);
+  usePoll(async () => {
+    try {
+      setImg(await within(api.printerCamera(entry.id), 8000));
+      setImgError(null);
+    } catch (e) {
+      setImgError(String(e).replace(/^Error: /, ""));
+    }
+  }, 3000, view === "camera", [entry.id]);
 
   useEffect(() => {
     if (!l.online) return;
