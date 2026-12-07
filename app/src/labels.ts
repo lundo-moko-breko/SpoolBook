@@ -463,9 +463,9 @@ export const LAYOUTS: Layout[] = [
     estimated: true,
   },
   {
-    // Avery Presta 94066 (blank sheets sold as 94500): 1 in circles, 63 per sheet. Margins not published: 7 × 9 on a 1⅛ in grid, centred.
+    // Avery Presta 94066: 1 in circles, 63 per sheet. (94500 is the 48-per-sheet 5224 sheet, below.) Margins not published: 7 × 9 on a 1⅛ in grid, centred.
     id: "avery-94066",
-    name: "Avery 94066 / 94500 · 1 in round, 63 per sheet (QR, code, words around the edge)",
+    name: "Avery 94066 · 1 in round, 63 per sheet (QR, code, words around the edge)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
@@ -479,10 +479,10 @@ export const LAYOUTS: Layout[] = [
     estimated: true,
   },
   {
-    // Avery 5224 (also sold as 05224) TrueBlock: 1 in circles, 48 per sheet (avery.com/templates/5224).
-    // Avery doesn't publish the grid or margins: 6 × 8 on a 1¼ in grid, centred, is our best guess.
+    // Avery 5224 template, from Avery's own template PDF: 6 × 8 circles of 1 in on a 1¼ in grid, ⅝ in from the top and left.
+    // The same sheet is sold as 05224, 5232 / 05232 and Presta 94500, 97203, 5656, 36485–36489, 36529–36533, 36579–36583.
     id: "avery-5224",
-    name: "Avery 5224 / 05224 · 1 in round, 48 per sheet (QR, code, words around the edge)",
+    name: "Avery 5224 / 05224 / 94500 · 1 in round, 48 per sheet (QR, code, words around the edge)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
@@ -493,7 +493,6 @@ export const LAYOUTS: Layout[] = [
     pitchX: 1.25 * IN,
     pitchY: 1.25 * IN,
     round: true,
-    estimated: true,
   },
   {
     // Avery Presta 94072: ¾ in circles, 108 per sheet. Margins not published: 9 × 12 on a ⅞ in grid, centred.
