@@ -7,26 +7,78 @@ use serde_json::{Map, Value};
 
 use crate::settings_of;
 
-/// One filament slot: the preset's name, its settings in full, and its color.
-pub struct Slot {
+/// A preset as a project carries it: its name, its settings in full, and how
+/// it relates to the slicer's own preset, so the slicer can match it up
+/// instead of treating it as a stranger.
+#[derive(Clone, Debug, Default)]
+pub struct Preset {
     pub name: String,
     pub settings: Map<String, Value>,
+    /// The slicer's own (system) preset it's built on; empty when it is one.
+    pub inherits: String,
+    /// The settings that differ from `inherits` (or from the system preset of
+    /// the same name). The slicer resets every other setting to its own value.
+    pub different: Vec<String>,
+}
+
+impl Preset {
+    /// A preset taken as it is: the slicer's own, unchanged.
+    pub fn system(name: &str, settings: Map<String, Value>) -> Preset {
+        Preset { name: name.into(), settings, ..Default::default() }
+    }
+}
+
+/// One filament slot: its preset and its color.
+pub struct Slot {
+    pub preset: Preset,
     /// "#RRGGBB"
     pub color: String,
 }
 
-/// The project settings a blank project opens with: the printer's and
-/// process's settings as they are, and each filament's settings as one entry
-/// per slot (Orca keeps filament settings as lists, one per slot).
-pub fn project_config(printer: (&str, &Map<String, Value>), process: (&str, &Map<String, Value>), slots: &[Slot]) -> Map<String, Value> {
+/// The slicer a project is for, as it marks its own projects.
+#[derive(Clone, Debug)]
+pub struct Target {
+    /// The `Application` line: "OrcaSlicer-2.3.1", "BambuStudio-02.08.04.61",
+    /// or "BambuStudio-2.0.0.7" for Anycubic Slicer Next, which keeps Bambu
+    /// Studio's name with its own version.
+    pub app: String,
+    /// The mark Bambu Studio ("X-BBL", "02.08.04.61") and Anycubic Slicer Next
+    /// ("X-ACNext", "2.0.0.7") put in `Metadata/slice_info.config`. Anycubic
+    /// Slicer Next asks which printer to use for a project without its own.
+    pub client: Option<(&'static str, String)>,
+}
+
+impl Target {
+    /// The version as the project settings carry it ("02.08.04.61", "2.0.0.7").
+    pub fn version(&self) -> &str {
+        self.app.split_once('-').map(|(_, v)| v).unwrap_or("")
+    }
+}
+
+/// The project settings a blank project opens with, laid out the way Orca and
+/// Bambu Studio write them: the printer's and process's settings as they are,
+/// each filament's settings as one entry per slot, and for every preset its
+/// name, the slicer preset it inherits from (`inherits_group`: process, each
+/// filament, printer) and the settings changed from it
+/// (`different_settings_to_system`, same order). Without those last two the
+/// slicer can't tell a project's printer is the one it already has, and asks
+/// again or makes a copy named after the file.
+pub fn project_config(printer: &Preset, process: &Preset, slots: &[Slot]) -> Map<String, Value> {
     let mut out = Map::new();
-    for (k, v) in settings_of(printer.1).into_iter().chain(settings_of(process.1)) {
-        out.insert(k, v);
+    for (k, v) in settings_of(&printer.settings).into_iter().chain(settings_of(&process.settings)) {
+        // Which printers a preset suits is the preset's business, not the project's.
+        if !k.starts_with("compatible_") {
+            out.insert(k, v);
+        }
+    }
+    // Except the process's own list, which the slicers keep under this name.
+    if let Some(v) = process.settings.get("compatible_printers").filter(|v| v.as_array().is_some_and(|a| !a.is_empty())) {
+        out.insert("print_compatible_printers".into(), v.clone());
     }
     // Which printers and processes a filament suits only matters for its own preset.
     let per: Vec<Map<String, Value>> = slots
         .iter()
-        .map(|s| settings_of(&s.settings).into_iter().filter(|(k, _)| !k.starts_with("compatible_")).collect())
+        .map(|s| settings_of(&s.preset.settings).into_iter().filter(|(k, _)| !k.starts_with("compatible_") && k != "filament_id").collect())
         .collect();
     let mut keys: Vec<&String> = per.iter().flat_map(|m| m.keys()).collect();
     keys.sort();
@@ -37,10 +89,32 @@ pub fn project_config(printer: (&str, &Map<String, Value>), process: (&str, &Map
         let list: Vec<Value> = per.iter().map(|m| m.get(k).map(first).unwrap_or_else(|| fallback.clone())).collect();
         out.insert(k.clone(), Value::Array(list));
     }
-    out.insert("printer_settings_id".into(), Value::String(printer.0.into()));
-    out.insert("print_settings_id".into(), Value::String(process.0.into()));
-    out.insert("filament_settings_id".into(), Value::Array(slots.iter().map(|s| Value::String(s.name.clone())).collect()));
-    out.insert("filament_colour".into(), Value::Array(slots.iter().map(|s| Value::String(norm_color(&s.color))).collect()));
+    let strs = |v: Vec<String>| Value::Array(v.into_iter().map(Value::String).collect());
+    let joined = |p: &Preset| {
+        let mut d = p.different.clone();
+        d.sort();
+        d.dedup();
+        d.join(";")
+    };
+    out.insert("printer_settings_id".into(), Value::String(printer.name.clone()));
+    out.insert("print_settings_id".into(), Value::String(process.name.clone()));
+    out.insert("filament_settings_id".into(), strs(slots.iter().map(|s| s.preset.name.clone()).collect()));
+    out.insert(
+        "filament_ids".into(),
+        strs(slots.iter().map(|s| s.preset.settings.get("filament_id").map(first).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()).collect()),
+    );
+    out.insert("filament_colour".into(), strs(slots.iter().map(|s| norm_color(&s.color)).collect()));
+    // Bambu Studio checks these cover every filament, and otherwise opens
+    // only the shapes and keeps whatever printer was picked before.
+    out.insert("filament_self_index".into(), strs((1..=slots.len()).map(|i| i.to_string()).collect()));
+    let mut inherits = vec![process.inherits.clone()];
+    inherits.extend(slots.iter().map(|s| s.preset.inherits.clone()));
+    inherits.push(printer.inherits.clone());
+    out.insert("inherits_group".into(), strs(inherits));
+    let mut different = vec![joined(process)];
+    different.extend(slots.iter().map(|s| joined(&s.preset)));
+    different.push(joined(printer));
+    out.insert("different_settings_to_system".into(), strs(different));
     out.insert("name".into(), Value::String("project_settings".into()));
     out.insert("from".into(), Value::String("project".into()));
     out
@@ -62,50 +136,17 @@ fn norm_color(c: &str) -> String {
     }
 }
 
-/// The `.3mf` itself. `app` names the slicer it's for, as that slicer writes
-/// it ("OrcaSlicer-2.3.1", "BambuStudio-02.04.00.70"), so it opens as a project.
-pub fn starter_3mf(app: &str, config: &Map<String, Value>) -> Vec<u8> {
-    let orca = app.strip_prefix("OrcaSlicer-");
-    let model = format!(
-        r#"<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">
- <metadata name="Application">{}</metadata>
- <metadata name="BambuStudio:3mfVersion">1</metadata>{}
- <metadata name="Title">SpoolBook starter</metadata>
- <resources>
- </resources>
- <build/>
-</model>
-"#,
-        xml_escape(app),
-        orca.map(|v| format!("\n <metadata name=\"OrcaSlicer\">{}</metadata>", xml_escape(v))).unwrap_or_default()
-    );
-    let types = r#"<?xml version="1.0" encoding="UTF-8"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
- <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
- <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
- <Default Extension="config" ContentType="text/plain"/>
-</Types>
-"#;
-    let rels = r#"<?xml version="1.0" encoding="UTF-8"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
- <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
-</Relationships>
-"#;
-    let settings = serde_json::to_vec_pretty(config).unwrap_or_default();
-    zip_store(&[
-        ("[Content_Types].xml", types.as_bytes()),
-        ("_rels/.rels", rels.as_bytes()),
-        ("3D/3dmodel.model", model.as_bytes()),
-        ("Metadata/project_settings.config", &settings),
-    ])
+/// The `.3mf` itself: a blank plate with these project settings, marked as
+/// the target slicer's own project so it opens as one.
+pub fn starter_3mf(target: &Target, title: &str, config: &Map<String, Value>) -> Vec<u8> {
+    test_3mf(target, title, config, &[])
 }
 
 fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-fn crc32(data: &[u8]) -> u32 {
+pub(crate) fn crc32(data: &[u8]) -> u32 {
     let mut c = !0u32;
     for &b in data {
         c ^= b as u32;
@@ -181,13 +222,20 @@ mod tests {
     fn one_entry_per_slot() {
         let printer = m(json!({ "name": "Bambu Lab A1 0.4 nozzle", "inherits": "fdm_bbl", "nozzle_diameter": ["0.4"], "printable_area": ["0x0", "256x0", "256x256", "0x256"] }));
         let process = m(json!({ "name": "0.20mm Standard @BBL A1", "layer_height": "0.2" }));
-        let a = Slot { name: "Inland PLA @BBL A1".into(), settings: m(json!({ "name": "x", "nozzle_temperature": ["215"], "filament_flow_ratio": ["0.98"] })), color: "f3e325".into() };
-        let b = Slot { name: "SUNLU PETG @BBL A1".into(), settings: m(json!({ "nozzle_temperature": ["245"] })), color: "#1b1b1b".into() };
-        let c = project_config(("Bambu Lab A1 0.4 nozzle", &printer), ("0.20mm Standard @BBL A1", &process), &[a, b]);
+        let a = Slot {
+            preset: Preset { name: "Inland PLA @BBL A1".into(), settings: m(json!({ "name": "x", "nozzle_temperature": ["215"], "filament_flow_ratio": ["0.98"], "filament_id": "GFL99" })), inherits: "Generic PLA @BBL A1".into(), different: vec!["nozzle_temperature".into(), "filament_flow_ratio".into()] },
+            color: "f3e325".into(),
+        };
+        let b = Slot { preset: Preset::system("SUNLU PETG @BBL A1", m(json!({ "nozzle_temperature": ["245"] }))), color: "#1b1b1b".into() };
+        let c = project_config(&Preset::system("Bambu Lab A1 0.4 nozzle", printer), &Preset::system("0.20mm Standard @BBL A1", process), &[a, b]);
         assert_eq!(c["nozzle_temperature"], json!(["215", "245"]));
         assert_eq!(c["filament_flow_ratio"], json!(["0.98", "0.98"]));
         assert_eq!(c["filament_colour"], json!(["#F3E325", "#1B1B1B"]));
         assert_eq!(c["filament_settings_id"], json!(["Inland PLA @BBL A1", "SUNLU PETG @BBL A1"]));
+        assert_eq!(c["filament_ids"], json!(["GFL99", ""]));
+        assert_eq!(c["filament_self_index"], json!(["1", "2"]));
+        assert_eq!(c["inherits_group"], json!(["", "Generic PLA @BBL A1", "", ""]));
+        assert_eq!(c["different_settings_to_system"], json!(["", "filament_flow_ratio;nozzle_temperature", "", ""]));
         assert_eq!(c["layer_height"], json!("0.2"));
         assert_eq!(c["printer_settings_id"], json!("Bambu Lab A1 0.4 nozzle"));
         assert!(!c.contains_key("inherits"));
@@ -195,13 +243,23 @@ mod tests {
 
     #[test]
     fn zip_is_readable() {
-        let z = starter_3mf("OrcaSlicer-2.3.1", &Map::new());
+        let z = starter_3mf(&Target { app: "OrcaSlicer-2.3.1".into(), client: None }, "Kobra", &Map::new());
         assert_eq!(&z[..4], b"PK\x03\x04");
         assert_eq!(&z[z.len() - 22..z.len() - 18], b"PK\x05\x06");
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
         let s = String::from_utf8_lossy(&z);
         assert!(s.contains("<metadata name=\"OrcaSlicer\">2.3.1</metadata>"));
         assert!(s.contains("Metadata/project_settings.config"));
+        assert!(!s.contains("slice_info"));
+        let cfg: Map<String, Value> = serde_json::from_slice(&unzip(&z, "Metadata/project_settings.config").unwrap()).unwrap();
+        assert_eq!(cfg["version"], json!("2.3.1"));
+        // Anycubic Slicer Next: Bambu Studio's name with its own version, and its mark.
+        let acn = Target { app: "BambuStudio-2.0.0.7".into(), client: Some(("X-ACNext", "2.0.0.7".into())) };
+        let z = starter_3mf(&acn, "Kobra", &Map::new());
+        let info = String::from_utf8(unzip(&z, "Metadata/slice_info.config").unwrap()).unwrap();
+        assert!(info.contains(r#"key="X-ACNext-Client-Version" value="2.0.0.7""#));
+        let model = String::from_utf8(unzip(&z, "3D/3dmodel.model").unwrap()).unwrap();
+        assert!(model.contains("<metadata name=\"Application\">BambuStudio-2.0.0.7</metadata>"));
     }
 }
 
@@ -438,8 +496,9 @@ fn step_of(name: &str) -> f64 {
 
 /// A project with objects: the model, each object's own settings, and the
 /// project settings, for the slicer named by `app` (see [`starter_3mf`]).
-pub fn test_3mf(app: &str, title: &str, config: &Map<String, Value>, objects: &[TestObject]) -> Vec<u8> {
+pub fn test_3mf(target: &Target, title: &str, config: &Map<String, Value>, objects: &[TestObject]) -> Vec<u8> {
     use std::fmt::Write;
+    let app = target.app.as_str();
     let orca = app.strip_prefix("OrcaSlicer-");
     let mut model = String::new();
     let _ = write!(
@@ -491,14 +550,27 @@ pub fn test_3mf(app: &str, title: &str, config: &Map<String, Value>, objects: &[
  <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
 </Relationships>
 "#;
-    let project = serde_json::to_vec_pretty(config).unwrap_or_default();
-    zip_store(&[
-        ("[Content_Types].xml", types.as_bytes()),
-        ("_rels/.rels", rels.as_bytes()),
-        ("3D/3dmodel.model", model.as_bytes()),
-        ("Metadata/model_settings.config", settings.as_bytes()),
-        ("Metadata/project_settings.config", &project),
-    ])
+    let mut config = config.clone();
+    if !target.version().is_empty() {
+        config.insert("version".into(), Value::String(target.version().into()));
+    }
+    let project = serde_json::to_vec_pretty(&config).unwrap_or_default();
+    let mut files: Vec<(&str, Vec<u8>)> = vec![
+        ("[Content_Types].xml", types.as_bytes().to_vec()),
+        ("_rels/.rels", rels.as_bytes().to_vec()),
+        ("3D/3dmodel.model", model.into_bytes()),
+        ("Metadata/model_settings.config", settings.into_bytes()),
+        ("Metadata/project_settings.config", project),
+    ];
+    if let Some((mark, v)) = &target.client {
+        let info = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<config>\n  <header>\n    <header_item key=\"{mark}-Client-Type\" value=\"slicer\"/>\n    <header_item key=\"{mark}-Client-Version\" value=\"{}\"/>\n  </header>\n</config>\n",
+            xml_escape(v)
+        );
+        files.push(("Metadata/slice_info.config", info.into_bytes()));
+    }
+    let refs: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (*n, b.as_slice())).collect();
+    zip_store(&refs)
 }
 
 #[cfg(test)]
@@ -535,7 +607,7 @@ mod test_projects {
     #[test]
     fn test_project_reads_back() {
         let (objs, _) = flow_test(vec![cube("flowrate_0", 0.0)], 0.4, 0.2, false, [100.0, 100.0]);
-        let z = test_3mf("BambuStudio-02.04.00.70", "Flow", &Map::new(), &objs);
+        let z = test_3mf(&Target { app: "BambuStudio-02.04.00.70".into(), client: None }, "Flow", &Map::new(), &objs);
         let back = read_meshes(&z).unwrap();
         assert_eq!(back.len(), 1);
         assert_eq!(back[0].triangles.len(), 12);

@@ -4,6 +4,7 @@ import { api, inHub } from "../api";
 import { useWorkshop } from "../workshop";
 import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow, PresetSettings, ResolvedReagent, SpoolRecord, StashFilament, CastPlan, FoundPreset, PresetChange, PresetKind, PresetPairs, PresetSpec, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StoredRecord } from "../types";
 import { showWhen } from "../time";
+import { guessPrinter } from "../printerPreset";
 
 const KIND_LABEL: Record<PresetKind, string> = { filament: "Filament", process: "Process", machine: "Printer" };
 const KINDS: (PresetKind | "all")[] = ["all", "filament", "process", "machine"];
@@ -631,7 +632,7 @@ export function factsFor(r: ResolvedReagent, stash: StashFilament | undefined, s
   };
 }
 
-const HOW: Record<FilamentPresetRow["how"], string> = { brand: "Brand's own preset", generic: "Generic for its type", type: "Same type", picked: "Your pick", none: "Nothing to build on" };
+const HOW: Record<FilamentPresetRow["how"], string> = { brand: "Brand's own preset", generic: "Generic for its type", type: "Same type", related: "A close material, adjusted", material: "Built from the material's typical settings", picked: "Your pick", none: "Nothing to build on" };
 const STATE: Record<FilamentPresetRow["state"], { label: string; cls: string }> = {
   new: { label: "Not cast yet", cls: "" },
   current: { label: "Up to date", cls: "here" },
@@ -701,7 +702,7 @@ function useSlicerPick(slicers: SlicerInfo[]) {
     if (!slicers.some((s) => s.id === slicer)) setSlicerRaw(slicers.find((s) => s.id === lsGet(SLICER_KEY))?.id ?? slicers[0].id);
   }, [ids]);
   /** The printer preset in this slicer for one of your printers: the first naming its model, 0.4 nozzle first. */
-  const guess = (model: string, names = printers) => names.filter((n) => n.toLowerCase().includes(model.toLowerCase())).sort((a, b) => Number(b.includes("0.4")) - Number(a.includes("0.4")))[0] ?? "";
+  const guess = (c: { brand: string; model: string }, names = printers) => guessPrinter(names, c);
   useEffect(() => {
     if (!slicer) return;
     setError(null);
@@ -714,7 +715,7 @@ function useSlicerPick(slicers: SlicerInfo[]) {
       const names = st.presets.map((p) => p.name);
       setPrinters(names);
       const saved = lsGet(`${PRINTER_KEY}.${slicer}`);
-      setPrinterRaw(names.find((n) => n === saved) ?? ws.companions.map((c) => guess(c.record.model, names)).find(Boolean) ?? names[0] ?? "");
+      setPrinterRaw(names.find((n) => n === saved) ?? ws.companions.map((c) => guess(c.record, names)).find(Boolean) ?? names[0] ?? "");
     }).catch((e) => setError(errText(e)));
   }, [slicer]);
   useEffect(() => {
@@ -723,7 +724,7 @@ function useSlicerPick(slicers: SlicerInfo[]) {
   const setSlicer = (id: string) => { setSlicerRaw(id); lsSet(SLICER_KEY, id); };
   const setPrinter = (p: string) => { setPrinterRaw(p); lsSet(`${PRINTER_KEY}.${slicer}`, p); };
   /** Printer presets for the printers you have, one each. */
-  const yours = [...new Set(ws.companions.map((c) => guess(c.record.model)).filter(Boolean))];
+  const yours = [...new Set(ws.companions.map((c) => guess(c.record)).filter(Boolean))];
   return { slicer, setSlicer, accounts, account, setAccount, printers, printer, setPrinter, bases, guess, yours, error };
 }
 type Pick = ReturnType<typeof useSlicerPick>;
@@ -1488,7 +1489,7 @@ const TABS: { id: string; label: string; keys: [string, string][] }[] = [
   },
 ];
 
-const SOURCE_LABEL: Record<string, string> = { slicer: "Slicer", brand: "Brand preset", library: "Library", style: "Style", attuned: "Calibrated", main: "Main", yours: "Yours" };
+const SOURCE_LABEL: Record<string, string> = { slicer: "Slicer", material: "Material", brand: "Brand preset", library: "Library", style: "Style", attuned: "Calibrated", main: "Main", yours: "Yours" };
 
 /** Tuning styles: starting points for a variant (the same list as the slicers crate's STYLES). */
 const STYLES: { id: string; label: string; about: string }[] = [

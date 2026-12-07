@@ -5,6 +5,7 @@ import { buildInputs, factsFor } from "../pages/Presets";
 import { feedSlots, isAt, slotLabel, spoolColor } from "../spools";
 import type { Companion, FilamentIn, PresetSpec, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
+import { guessPrinter } from "../printerPreset";
 import { portal } from "./portal";
 import Spool from "./Spool";
 
@@ -127,12 +128,6 @@ export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>
 }
 
 /** The printer preset in a slicer for one of your printers: names its model, with the nozzle size if it can. */
-function guessPrinter(names: string[], c: Companion, nozzle: number): string {
-  const model = c.model.toLowerCase();
-  const hits = names.filter((n) => n.toLowerCase().includes(model));
-  return hits.find((n) => n.includes(`${nozzle} nozzle`)) ?? hits.find((n) => n.includes("0.4")) ?? hits[0] ?? "";
-}
-
 /**
  * The printer preset, quality and filament presets to build a project from
  * in one slicer, for one of your printers: guessed, and changeable.

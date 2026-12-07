@@ -607,7 +607,9 @@ pub struct FilamentRow {
     name: String,
     file: String,
     base: Option<String>,
-    /// brand, generic or type (found by SpoolBook), picked (by hand), or none.
+    /// brand, generic or type (found by SpoolBook), related (a close
+    /// material's preset), material (another material's, with this one's
+    /// typical settings on top), picked (by hand), or none.
     how: &'static str,
     /// new (not cast yet), current, outdated (SpoolBook knows more now),
     /// edited (changed in the slicer since the cast), foreign (a preset with
@@ -658,6 +660,14 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
         // style, your overrides.
         let mut values = Map::new();
         let mut sources = BTreeMap::new();
+        // Built on another material's preset: that material's typical
+        // settings, under everything else.
+        if matches!(how, "related" | "material") {
+            for (k, v) in sl::material_defaults(&f.facts.material) {
+                sources.insert(k.clone(), "material");
+                values.insert(k, v);
+            }
+        }
         let donor = if how == "brand" { None } else { donor_for(state, slicer, &f.facts) };
         if let Some(d) = &donor {
             for (k, v) in index(state, &d.slicer, None)?.filament_settings(&d.preset) {
@@ -837,15 +847,16 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         };
         let mut settings = ix.resolve("filament", base).unwrap_or_default();
         settings.extend(settings_without_meta(plan));
-        out.push(sl::project::Slot { name: p.row.name.clone(), settings, color: color.clone() });
+        out.push(sl::project::Slot { preset: ix.project_preset("filament", &p.row.name, base, settings), color: color.clone() });
     }
     if out.is_empty() {
         // An empty filament list would leave the slicer with none at all.
         let generic = ix.match_filament("Generic", "PLA", "PLA", &printer).map(|(b, _)| b).ok_or("No filament preset to start with.")?;
-        out.push(sl::project::Slot { name: generic.clone(), settings: ix.resolve("filament", &generic).unwrap_or_default(), color: "#808080".into() });
+        let settings = ix.resolve("filament", &generic).unwrap_or_default();
+        out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: "#808080".into() });
     }
-    let config = sl::project::project_config((&printer, &machine), (&process, &proc_), &out);
-    let bytes = sl::project::starter_3mf(&slicers::project_app(&state, &slicer), &config);
+    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &process, &process, proc_), &out);
+    let bytes = sl::project::starter_3mf(&slicers::project_app(&state, &slicer), &title, &config);
     let file = write_project(&state, &title, bytes)?;
     slicers::launch(&state, &slicer, Some(&file))?;
     Ok(StarterDone { file: file.display().to_string(), skipped })
@@ -859,6 +870,9 @@ pub struct TestDone {
     flow_ratio: Option<f64>,
 }
 
+/// Writes a project SpoolBook made into its own folder, named after the
+/// printer ("Kobra S1 Max.3mf"): the slicer names presets it keeps from a
+/// project after the file, so a plain name reads better there than a number.
 fn write_project(state: &AppState, title: &str, bytes: Vec<u8>) -> CmdResult<PathBuf> {
     let dir = state.settings_path.parent().map(|p| p.join("projects")).ok_or("No settings folder")?;
     std::fs::create_dir_all(&dir).map_err(err)?;
@@ -868,13 +882,22 @@ fn write_project(state: &AppState, title: &str, bytes: Vec<u8>) -> CmdResult<Pat
         old.sort();
         let n = old.len();
         for (_, p) in old.into_iter().take(n.saturating_sub(19)) {
-            let _ = std::fs::remove_file(p);
+            let _ = if p.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
         }
     }
-    let name: String = slugify(title).chars().take(60).collect();
-    let file = dir.join(format!("{}-{}.3mf", if name.is_empty() { "project".into() } else { name }, now_secs()));
+    let folder = dir.join(now_secs().to_string());
+    std::fs::create_dir_all(&folder).map_err(err)?;
+    let file = folder.join(format!("{}.3mf", project_file_name(title)));
     std::fs::write(&file, bytes).map_err(err)?;
     Ok(file)
+}
+
+/// A title as a file name: readable, without characters any system refuses.
+fn project_file_name(title: &str) -> String {
+    let clean: String = title.chars().map(|c| if c.is_control() || "/\\:*?\"<>|".contains(c) { ' ' } else { c }).collect();
+    let clean: String = clean.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(60).collect();
+    let clean = clean.trim_matches(|c: char| c == '.' || c == ' ').to_string();
+    if clean.is_empty() { "SpoolBook project".into() } else { clean }
 }
 
 /// A calibration test made by SpoolBook (flow rate pass 1 or 2 for now):
@@ -919,8 +942,8 @@ pub fn calibration_project(state: State<'_, AppState>, slicer: String, account: 
             proc_.insert(k.into(), Value::String(v.into()));
         }
     }
-    let slot = sl::project::Slot { name: planned.row.name.clone(), settings, color };
-    let config = sl::project::project_config((&printer, &machine), (&process, &proc_), &[slot]);
+    let slot = sl::project::Slot { preset: ix.project_preset("filament", &planned.row.name, base, settings), color };
+    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &process, &process, proc_), &[slot]);
     let bytes = sl::project::test_3mf(&slicers::project_app(&state, &slicer), title, &config, &objects);
     let file = write_project(&state, title, bytes)?;
     slicers::launch(&state, &slicer, Some(&file))?;
