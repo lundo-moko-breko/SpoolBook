@@ -16,9 +16,9 @@
   {"name": "Nylon+ Carbon Fiber Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4897075441762", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-nylon-plus-carbon-fiber-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PA6/pa6", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-nylon-plus-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-nylon-plus-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-pa6-nylon-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-pa6-nylon-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PA6/pa6", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-nylon-plus-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-nylon-plus-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-pa6-nylon-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-pa6-nylon-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

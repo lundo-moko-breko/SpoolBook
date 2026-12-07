@@ -23,10 +23,10 @@
   {"name": "Yellow", "hex": "#fce300", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6937285509758", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6937285510150", "refill": true, "source": "ofd"}], "catalog": {"ofd": "bambu_lab/PETG/petg_basic/yellow", "openprinttag": "bambulab-petg-basic-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-basic-dark-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/s1/default/cb94589bf7994fdcbfa833badefae9cd/Bambu_PETG_Basic_Technical_Data_Sheet.pdf"}
  ]
 }

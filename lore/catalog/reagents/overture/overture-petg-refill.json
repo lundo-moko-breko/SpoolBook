@@ -9,7 +9,7 @@
  "bed_temp": {"default": 70, "range": [65, 70]},
  "density": 1.3,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/petg_refill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/petg_refill", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/petg_refill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/petg_refill", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_PETG_TDS_EN_V5.2_2_1.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -24,7 +24,7 @@
   {"name": "Warm White", "hex": "#f2f1ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907138402643", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5907138401752", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "5907138402025", "source": "ofd"}], "catalog": {"ofd": "the_filament/PLA/ht_pla/warm_white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/ht_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/ht_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/ht_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/ht_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2025/09/en_tds_the_filament_ht_pla.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

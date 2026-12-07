@@ -47,10 +47,10 @@
   {"name": "Yellow,", "hex": "#e4ff33", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "816550021767", "source": "openprinttag"}], "catalog": {"openprinttag": "sainsmart-yellow-flexible-tpu"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/flexible_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/flexible_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-black-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-black-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-blue-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-blue-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-caramel-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-caramel-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/flexible_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/flexible_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-black-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-black-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-blue-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-blue-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-caramel-flexible-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-caramel-flexible-tpu.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

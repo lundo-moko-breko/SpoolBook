@@ -12,9 +12,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-black-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-black-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-natural-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-natural-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-white-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-white-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-black-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-black-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-natural-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-natural-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-white-high-flow-pla-hfpla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-white-high-flow-pla-hfpla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

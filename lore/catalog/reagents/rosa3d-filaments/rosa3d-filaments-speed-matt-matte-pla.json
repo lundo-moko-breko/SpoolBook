@@ -26,10 +26,10 @@
   {"name": "Sage Green", "hex": "#728871", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753138071", "source": "openprinttag"}], "catalog": {"openprinttag": "rosa3d-filaments-pla-speed-matt-sage-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/speed_matt_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/speed_matt_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/speed_matt_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/speed_matt_matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-bamboo-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-speed-matt-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -23,11 +23,11 @@
   {"name": "Light Grey", "hex": "#d3d3d3", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 340.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 4000, "spool_weight_g": 1000.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_asa_3dxmaxlightgrey_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ASA/3dxmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ASA/3dxmax", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ASA/3dxmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ASA/3dxmax", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · 3DXMAX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-flat-dark-earth.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-flat-dark-earth.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxmax-asa-flat-dark-earth.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxmax-asa-flat-dark-earth.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/3DXMAX_ASA_TDS_v3.pdf?v=1723942764"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -9,6 +9,7 @@
  "density": 1.24,
  "nozzle_temp": {"recommended": 215},
  "bed_temp": {"default": 35},
+ "drying": {"temp": 70, "hours": 8.0},
  "colors": [
   {"name": "Black", "hex": "#2c2c2b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/black", "spoolmandb": "novtau_tpu-95a_high-flowblack_1000_175_p"}},
   {"name": "Caramel", "hex": "#c68c4e", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/caramel", "spoolmandb": "novtau_tpu-95a_high-flowcaramel_1000_175_p"}},
@@ -40,11 +41,13 @@
   {"name": "Translucent Violet", "hex": "#5c4db8", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/translucent_violet", "spoolmandb": "novtau_tpu-95a_high-flowtranslucentviolet_1000_175_p"}},
   {"name": "Translucent Yellow", "hex": "#f7ef0d", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/translucent_yellow", "spoolmandb": "novtau_tpu-95a_high-flowtranslucentyellow_1000_175_p"}},
   {"name": "White", "hex": "#e8e7e8", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/white", "spoolmandb": "novtau_tpu-95a_high-flowwhite_1000_175_p"}},
-  {"name": "Yellow", "hex": "#eaea0f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/yellow", "spoolmandb": "novtau_tpu-95a_high-flowyellow_1000_175_p"}}
+  {"name": "Yellow", "hex": "#eaea0f", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_95a_high_flow/yellow", "spoolmandb": "novtau_tpu-95a_high-flowyellow_1000_175_p"}},
+  {"name": "TPU", "hex_source": "community", "catalog": {"openprinttag": "novtau-tpu-95a-high-flow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_95a_high_flow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_95a_high_flow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · High-Flow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_95a_high_flow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_95a_high_flow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · High-Flow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-tpu-95a-high-flow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-tpu-95a-high-flow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

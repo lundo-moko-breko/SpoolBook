@@ -18,9 +18,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-blue-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-blue-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-blue-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-blue-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-bright-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-metallic-gold-petg-hs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-metallic-gold-petg-hs.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -16,9 +16,9 @@
   {"name": "Pino", "hex": "#c8a165", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049654348", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-pla-wood-pino"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-caoba.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-caoba.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-cerezo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-cerezo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-nogal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-nogal.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-caoba.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-caoba.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-cerezo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-cerezo.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pla-wood-nogal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pla-wood-nogal.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

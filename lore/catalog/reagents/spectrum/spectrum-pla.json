@@ -70,11 +70,11 @@
   {"name": "Silver Aluminium", "hex": "#c5c5bf", "hex_source": "community", "catalog": {"openprinttag": "spectrum-the-filament-pla-silver-aluminium"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-power-tool-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-power-tool-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "the_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/the_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-esd-power-tool-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-esd-power-tool-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -18,10 +18,10 @@
   {"name": "PA 6/66", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-nylonpower-pa-666"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA6/nylonpower_pa_primaselect_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA6/nylonpower_pa_primaselect_pa6", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PA6/nylonpower", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PA6/nylonpower", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-pa-666-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-pa-666-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-pa-666.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-pa-666.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA6/nylonpower_pa_primaselect_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA6/nylonpower_pa_primaselect_pa6", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PA6/nylonpower", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PA6/nylonpower", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-pa-666-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-pa-666-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-nylonpower-pa-666.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-nylonpower-pa-666.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

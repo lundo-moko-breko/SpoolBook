@@ -20,10 +20,10 @@
   {"name": "Nightshade", "hex": "#4a3c7a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627550019", "source": "openprinttag"}], "catalog": {"openprinttag": "printedsolid-jessie-premium-elixir-nightshade"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jessie/PLA/premium_elixir", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jessie/PLA/premium_elixir", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jessie/PLA/premium_elixir", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jessie/PLA/premium_elixir", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-abyss.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-aquamarine.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-elixir-bronze.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

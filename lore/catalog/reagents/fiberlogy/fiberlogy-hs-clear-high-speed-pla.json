@@ -22,10 +22,10 @@
   {"name": "Turquoise", "hex": "#005da4", "hex_source": "community", "traits": ["high_speed", "translucent"], "catalog": {"ofd": "fiberlogy/PLA/hs_clear_high_speed_pla/turquoise", "openprinttag": "fiberlogy-hs-pla-clear-turquoise"}, "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560993776", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/hs_clear_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/hs_clear_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/hs_clear_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/hs_clear_high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-burgundy.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hs-pla-clear-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_HSPLACLEAR_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

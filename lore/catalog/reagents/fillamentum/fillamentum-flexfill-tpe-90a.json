@@ -19,9 +19,9 @@
   {"name": "\"Traffic Black\"", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8595632817093", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-flexfill-tpe-90a-traffic-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-signal-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-signal-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-flexfill-tpe-90a-signal-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-flexfill-tpe-90a-signal-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

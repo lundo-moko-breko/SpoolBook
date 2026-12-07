@@ -25,7 +25,7 @@
   {"name": "Yellow", "hex": "#fed839", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "protopasta/PLA/translucent_pla/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/translucent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/translucent_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Translucent", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
  ],

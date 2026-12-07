@@ -13,8 +13,8 @@
   {"name": "Transition", "hex": "#ffcccd", "hex_source": "community", "hexes": ["#ffcccd", "#567bac"], "traits": ["multicolor"], "catalog": {"ofd": "eolas_prints/TPU/tpu/transition", "openprinttag": "eolas-prints-tpu-transition"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436583683507", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8436583683491", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "8436583683514", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-tpu-transition.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-tpu-transition.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-tpu-transition.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-tpu-transition.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -14,9 +14,9 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560996722", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-cpe-ht-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/CPE/cpe_ht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/CPE/cpe_ht", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-cpe-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-cpe-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-cpe-ht-pure-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-cpe-ht-pure-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/CPE/cpe_ht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/CPE/cpe_ht", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-cpe-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-cpe-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-cpe-ht-pure-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-cpe-ht-pure-transparent.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_CPEHT_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

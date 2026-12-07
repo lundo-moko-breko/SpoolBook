@@ -8,8 +8,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PETG/cf/black", "spoolmandb": "qiditech_petg-cf_black_1000_175_n", "openprinttag": "qidi-petg-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PETG/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PETG/cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PETG/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PETG/cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

@@ -16,8 +16,8 @@
   {"name": "HT", "hex": "#292b2b", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137142", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753137135", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/TPU/rosa_tpu_automotive_15_glass_fiber/ht", "openprinttag": "rosa3d-filaments-rosa-tpu-automotive-15-glass-fiber-black-ht"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_tpu_automotive_15_glass_fiber", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_tpu_automotive_15_glass_fiber", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-tpu-automotive-15-glass-fiber-black-ht.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-tpu-automotive-15-glass-fiber-black-ht.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_tpu_automotive_15_glass_fiber", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_tpu_automotive_15_glass_fiber", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-rosa-tpu-automotive-15-glass-fiber-black-ht.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-rosa-tpu-automotive-15-glass-fiber-black-ht.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

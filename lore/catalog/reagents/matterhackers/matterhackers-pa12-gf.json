@@ -31,10 +31,10 @@
   {"name": "White NylonG", "hex": "#ebe9e4", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "matterhackers-white-nylong-glass-fiber"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PA12/gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PA12/gf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PA12/gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PA12/gf_pa12", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-black-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-blue-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-desert-tan-nylong-glass-fiber.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "MatterHackers data sheet", "url": "https://www.matterhackers.com/r/eZ4iY1"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

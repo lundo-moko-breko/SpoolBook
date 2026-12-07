@@ -18,10 +18,10 @@
   {"name": "LW-ASA Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 650, "diameter": 1.75, "gtin": "8720039151925", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-lw-asa-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

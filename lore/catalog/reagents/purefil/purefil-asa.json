@@ -24,9 +24,9 @@
   {"name": "Ultramarine Blue RAL 5002", "hex": "#2b2c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196542", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-asa-ultramarine-blue-ral-5002"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-anthracite-grey-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-anthracite-grey-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-anthracite-grey-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-anthracite-grey-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-asa-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-asa-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

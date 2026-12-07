@@ -14,7 +14,7 @@
   {"name": "Tonweiß matt", "hex": "#efefef", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "das_filament/PLA/matte_pla/tonwei_matt"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

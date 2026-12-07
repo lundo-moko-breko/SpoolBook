@@ -31,10 +31,10 @@
   {"name": "Zinc Yellow", "hex": "#e8bd00", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentree/PETG/petg/zinc_yellow", "openprinttag": "filamentree-petg-zinc-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-blue-lagoon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-blue-lagoon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-bright-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-bright-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-flame-red-t.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-flame-red-t.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-blue-lagoon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-blue-lagoon.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-bright-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-bright-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-petg-flame-red-t.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-petg-flame-red-t.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

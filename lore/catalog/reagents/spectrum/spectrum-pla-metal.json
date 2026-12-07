@@ -15,10 +15,10 @@
   {"name": "Copper", "hex": "#95593b", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 1500, "diameter": 1.75, "gtin": "5905991405047", "source": "ofd"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5905991404781", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_metal/copper", "openprinttag": "spectrum-pla-metal-copper"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_metal", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_metal", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_metal", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-brass.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-bronze.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-metal-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-metal-copper.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

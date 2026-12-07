@@ -24,11 +24,11 @@
   {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903892", "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/petg/yellow", "spoolmandb": "add:north_petg_yellow_750_175_p", "openprinttag": "addnorth-petg-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-glitz-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-glitz-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-petg-glitz-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-petg-glitz-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/petg_tds_rev11_ulRIZ3.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

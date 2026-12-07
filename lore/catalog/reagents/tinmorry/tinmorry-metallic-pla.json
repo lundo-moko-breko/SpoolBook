@@ -14,9 +14,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-pla-silver.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

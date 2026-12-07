@@ -1,0 +1,33 @@
+{
+ "id": "novtau-petg-matte",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Matte",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Matte Apricot", "hex": "#eccf98", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_apricot"}},
+  {"name": "Matte Avocado Green", "hex": "#a2d384", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_avocado_green"}},
+  {"name": "Matte Black", "hex": "#343434", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_black"}},
+  {"name": "Matte Glacier Blue", "hex": "#77cecc", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_glacier_blue"}},
+  {"name": "Matte Gray", "hex": "#7c7c7c", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_gray"}},
+  {"name": "Matte Khaki", "hex": "#cfa684", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_khaki"}},
+  {"name": "Matte Light Blue", "hex": "#9cc1d8", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_light_blue"}},
+  {"name": "Matte Light Coffee", "hex": "#c28656", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_light_coffee"}},
+  {"name": "Matte Light Wood", "hex": "#e0bf8c", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_light_wood"}},
+  {"name": "Matte Lime Green", "hex": "#afdc19", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_lime_green"}},
+  {"name": "Matte Pale Yellow", "hex": "#ead492", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_pale_yellow"}},
+  {"name": "Matte Pink", "hex": "#f3b6bf", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_pink"}},
+  {"name": "Matte Red", "hex": "#e1372f", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_red"}},
+  {"name": "Matte Skin Tone", "hex": "#e9d4bd", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_skin_tone"}},
+  {"name": "Matte Violet", "hex": "#ada0ce", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_violet"}},
+  {"name": "Matte White", "hex": "#eaeaea", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_matte/matte_white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_matte", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

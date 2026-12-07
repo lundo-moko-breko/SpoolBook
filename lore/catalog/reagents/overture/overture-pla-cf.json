@@ -15,8 +15,8 @@
   {"name": "Midnight Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "overture/PLA/cf_pla/midnight_black", "openprinttag": "overture-pla-carbon-fiber-midnight-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pla-carbon-fiber-midnight-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pla-carbon-fiber-midnight-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pla-carbon-fiber-midnight-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pla-carbon-fiber-midnight-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

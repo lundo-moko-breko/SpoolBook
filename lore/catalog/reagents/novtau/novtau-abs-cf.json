@@ -1,0 +1,20 @@
+{
+ "id": "novtau-abs-cf",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "ABS-CF",
+ "family": "ABS",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "density": 1.04,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#393939", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/ABS/abs_cf/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ABS family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ABS/abs_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ABS/abs_cf", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

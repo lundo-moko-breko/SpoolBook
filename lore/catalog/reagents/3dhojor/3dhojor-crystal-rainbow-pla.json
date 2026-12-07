@@ -21,9 +21,9 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Crystal Rainbow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-flame.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-galaxy.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-crystal-rainbow-pla-glacier.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -14,10 +14,10 @@
   {"name": "Red", "hex": "#861d2b", "hex_source": "community", "catalog": {"ofd": "filamentpm/PLA/pearl_pla/red", "openprinttag": "filamentpm-pla-pearl-red"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594185641421", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/pearl_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/pearl_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/pearl_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/pearl_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-pla-pearl-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-pla-pearl-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

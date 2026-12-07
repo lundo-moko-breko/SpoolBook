@@ -15,7 +15,7 @@
   {"name": "Tom's Tangerine Orange Metallic Gold", "hex": "#f67405", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "protopasta/PETG/silk_petg/toms_tangerine_orange_metallic_gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

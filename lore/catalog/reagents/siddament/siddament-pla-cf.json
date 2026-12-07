@@ -15,8 +15,8 @@
   {"name": "Fiber", "hex": "#0f0f0f", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "siddament-pla-carbon-fiber"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pla-carbon-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pla-carbon-fiber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-pla-carbon-fiber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-pla-carbon-fiber.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_PLA_Carbon_Fiber_Datasheet_849917f7-6227-4b99-8c51-5e98212c774d.pdf?v=1777571314"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

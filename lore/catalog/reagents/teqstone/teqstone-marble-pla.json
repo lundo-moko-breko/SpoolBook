@@ -15,7 +15,7 @@
   {"name": "Grey", "hex": "#b0b0b0", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "teqstone/PLA/marble_pla/grey", "spoolmandb": "teqstone_pla_marblegrey_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · Marble {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

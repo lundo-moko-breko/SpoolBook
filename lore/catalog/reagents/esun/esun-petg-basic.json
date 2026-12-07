@@ -23,11 +23,11 @@
   {"name": "Translucent Red", "hex": "#792b36", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "esun-petg-basic-translucent-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-basic-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-basic-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PETG-Basic/PETG_Basic_TDS.pdf"}
  ]
 }

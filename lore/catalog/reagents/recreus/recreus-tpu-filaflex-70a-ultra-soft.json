@@ -18,10 +18,10 @@
   {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_70a_ultra_soft/white", "openprinttag": "recreus-filaflex-70a-ultra-soft-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_70a_ultra_soft", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_70a_ultra_soft", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-nude.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-nude.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_70a_ultra_soft", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_70a_ultra_soft", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-70a-ultra-soft-nude.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-70a-ultra-soft-nude.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

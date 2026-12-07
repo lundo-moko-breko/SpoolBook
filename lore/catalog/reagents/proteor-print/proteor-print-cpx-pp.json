@@ -12,7 +12,7 @@
   {"name": "Natural", "hex": "#e6e9dd", "hex_source": "community", "packages": [{"weight_g": 4310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/PP/cpx_pp/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PP/cpx_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PP/cpx_pp", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PP/cpx_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PP/cpx_pp", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://b751bece-b164-4862-900b-7e8dc06531e5.usrfiles.com/ugd/b751be_e1235f4b66674048a9133871e2a3456c.pdf"},
   {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://b751bece-b164-4862-900b-7e8dc06531e5.usrfiles.com/ugd/b751be_33f4e344492c460dafed0c4cbd6a8cc8.pdf"}
  ],

@@ -14,8 +14,8 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-esd.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-esd.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-ortho.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-ortho.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-esd.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-esd.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-ortho.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-ortho.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

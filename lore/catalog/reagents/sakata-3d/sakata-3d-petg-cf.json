@@ -14,7 +14,7 @@
   {"name": "PET-G CF15", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "sakata_3d/PETG/cf_petg/pet_g_cf15"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

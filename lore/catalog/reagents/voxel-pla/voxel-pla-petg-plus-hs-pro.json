@@ -22,9 +22,9 @@
   {"name": "Yellow", "hex": "#f5e457", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -38,7 +38,7 @@
   {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "epax/PETG/high_speed_petg/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

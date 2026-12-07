@@ -16,11 +16,11 @@
   {"name": "Yellow", "hex": "#ffe133", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6975337037262", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/ABS/abs_gf/yellow", "spoolmandb": "bambulab_abs-gf_yellow_1000_175_n", "openprinttag": "bambulab-abs-gf-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/ABS/abs_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/ABS/abs_gf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/ABS/abs_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/ABS/abs_gf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-abs-gf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-abs-gf-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0574/3116/2995/files/Bambu_ABS-GF_Technical_Data_Sheet.pdf?v=1713428682"},
   {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_ABS-GF.pdf?v=1713341648"}
  ]

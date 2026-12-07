@@ -9,10 +9,10 @@
  "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
  "density": 1.24,
  "colors": [
-  {"name": "Red-Yellow-Blue", "hex": "#ff0000", "hex_source": "community", "hexes": ["#ff0000", "#fff700", "#2b00ff"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "lovoon/PLA/silk_magic_color/red_yellow_blue", "spoolmandb": "lovoon_pla_silkmagiccolorred-yellow-blue_1000_175_n"}}
+  {"name": "Red-Yellow-Blue", "hex": "#ff0000", "hex_source": "community", "hexes": ["#ff0000", "#fff700", "#2b00ff"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "lovoon/PLA/silk_magic_color/red_yellow_blue", "spoolmandb": "lovoon_pla_silkmagiccolorred-yellow-blue_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "lovoon/PLA/silk_magic_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lovoon/PLA/silk_magic_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lovoon/PLA/silk_magic_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lovoon/PLA/silk_magic_color", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "lovoon.json · Silk Magic Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/lovoon.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

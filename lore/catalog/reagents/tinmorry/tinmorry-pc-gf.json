@@ -24,8 +24,8 @@
  ],
  "notes": "Maker lists up to 300 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PC/gf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PC/gf_pc", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PC/gf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PC/gf_pc", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-pc-gf-frosted-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Tinmorry data sheet", "url": "https://github.com/TINMORRY/TDS/blob/main/TINMORRY%20PC-GF_TDS%20(Technology%20Data%20Sheet).pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

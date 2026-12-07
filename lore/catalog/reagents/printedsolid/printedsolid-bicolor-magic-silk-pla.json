@@ -32,7 +32,7 @@
   {"name": "Silver-Purple", "hex": "#a8b0bd", "hex_source": "community", "hexes": ["#a8b0bd", "#5c50e0"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/bicolor_magic_silk_pla/silver_purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/bicolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/bicolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/bicolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/bicolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

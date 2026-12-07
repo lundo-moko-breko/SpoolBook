@@ -24,10 +24,10 @@
   {"name": "PLA", "hex": "#e03f26", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#e03f26", "#488d94", "#fbe200", "#9f6979"], "pattern": "gradient", "catalog": {"openprinttag": "sunlu-rainbow-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-rainbow-pla-02.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-rainbow-pla-02.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-rainbow-pla-02.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-rainbow-pla-02.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/bbd3e778-b424-49b7-b203-058327f2f6fc.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

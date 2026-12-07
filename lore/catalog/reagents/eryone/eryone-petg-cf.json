@@ -14,7 +14,7 @@
   {"name": "Purple red", "hex": "#764953", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "eryone/PETG/petg_cf/purple_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PETG-CF-TDS.pdf?v=1747274371"}
  ]
 }

@@ -14,8 +14,8 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/TPU/tpu_95a/white", "openprinttag": "elegoo-tpu-95a-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-tpu-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-tpu-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/TPU/tpu_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/TPU/tpu_95a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-tpu-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-tpu-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

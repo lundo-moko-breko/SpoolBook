@@ -19,10 +19,10 @@
   {"name": "Squirrel Grey", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"ofd": "filkemp/PLA/pla/squirrel_grey", "openprinttag": "filkemp-pla-squirrel-grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filkemp/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filkemp/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filkemp/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filkemp/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filkemp/filkemp-pla-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filkemp/filkemp-pla-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

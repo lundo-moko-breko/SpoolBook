@@ -31,10 +31,10 @@
   {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/filaflex_82a/yellow", "openprinttag": "recreus-filaflex-82a-tpu-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_82a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_82a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/filaflex_82a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/filaflex_82a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-azure.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-dusk.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-filaflex-82a-footwearology-edition-lavender.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

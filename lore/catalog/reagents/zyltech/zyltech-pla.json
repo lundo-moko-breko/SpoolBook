@@ -47,11 +47,11 @@
   {"name": "Uncle Jessy's Gun Metal Silver Metallic", "hex": "#c5c5bf", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"openprinttag": "zyltech-uncle-jessys-gun-metal-silver-metallic-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-army-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-army-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-bahama-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-bahama-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-bronze-metallic-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-bronze-metallic-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-army-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-army-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-bahama-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-bahama-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-bronze-metallic-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-bronze-metallic-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

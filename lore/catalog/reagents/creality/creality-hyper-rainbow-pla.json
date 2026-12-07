@@ -14,7 +14,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_rainbow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_rainbow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_rainbow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_rainbow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

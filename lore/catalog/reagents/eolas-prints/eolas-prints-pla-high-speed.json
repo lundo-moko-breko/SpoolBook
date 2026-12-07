@@ -12,9 +12,9 @@
   {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eolas_prints/PLA/high_speed_pla/white", "openprinttag": "eolas-prints-high-speed-pla-white"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436583685419", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-high-speed-pla-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-high-speed-pla-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

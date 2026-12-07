@@ -12,7 +12,7 @@
  "drying": {"temp": 50},
  "notes": "Maker lists up to 60 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PLA/luminous_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PLA/luminous_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "lineboss_filament/PLA/luminous_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/lineboss_filament/PLA/luminous_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

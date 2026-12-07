@@ -18,7 +18,7 @@
   {"name": "Red", "hex": "#5d1d29", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_cf/red", "spoolmandb": "novtau_petg-cf_red_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

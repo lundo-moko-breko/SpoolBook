@@ -9,8 +9,8 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "qidi-pc-abs-fr-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PC/abs_fr", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PC/abs_fr", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PC/abs_fr", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PC/abs_fr", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · ABS-FR {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pc-abs-fr-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pc-abs-fr-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-pc-abs-fr-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-pc-abs-fr-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

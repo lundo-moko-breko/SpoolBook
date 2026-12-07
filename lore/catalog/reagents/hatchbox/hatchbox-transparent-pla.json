@@ -26,11 +26,11 @@
   {"name": "Yellow PLA", "hex": "#fbe200", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "hatchbox-transparent-yellow-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/transparent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/transparent_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/transparent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/transparent_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "hatchbox.json · Transparent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/hatchbox.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-transparent-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-transparent-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

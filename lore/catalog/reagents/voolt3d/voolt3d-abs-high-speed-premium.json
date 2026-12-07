@@ -31,9 +31,9 @@
   {"name": "ABS Vermelho", "hex": "#d60212", "hex_source": "community", "catalog": {"openprinttag": "voolt3d-abs-vermelho-high-speed-premium"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-aluminio-metalizado-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-amarelo-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-abs-azul-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

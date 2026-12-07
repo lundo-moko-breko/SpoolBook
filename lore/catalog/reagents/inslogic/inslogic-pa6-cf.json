@@ -8,7 +8,7 @@
   {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "inslogic/PA6/pa6_cf/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PA6/pa6_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PA6/pa6_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PA6/pa6_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PA6/pa6_cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_PA6-CF_Filament_Technical_Data_Sheet_TDS.pdf"}
  ]
 }

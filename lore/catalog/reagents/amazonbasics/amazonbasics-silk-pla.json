@@ -18,11 +18,11 @@
   {"name": "Cream", "hex": "#fefdfa", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 266, "source": "spoolmandb"}], "catalog": {"spoolmandb": "amazonbasics_pla_silkcream_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amazonbasics/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amazonbasics/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amazonbasics/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amazonbasics/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "AmazonBasics.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AmazonBasics.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-off-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-off-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amazonbasics/amazonbasics-silk-pla-off-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amazonbasics/amazonbasics-silk-pla-off-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

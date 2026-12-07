@@ -15,7 +15,7 @@
   {"name": "Carbon Fiber", "hex": "#0a0a0a", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 240, "source": "ofd"}], "catalog": {"ofd": "siddament/ASA/asa_cf_n3d/carbon_fiber"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/ASA/asa_cf_n3d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/ASA/asa_cf_n3d", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/ASA/asa_cf_n3d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/ASA/asa_cf_n3d", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_NATURE3D_ASA_CF_TDS.pdf?v=1777573164"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

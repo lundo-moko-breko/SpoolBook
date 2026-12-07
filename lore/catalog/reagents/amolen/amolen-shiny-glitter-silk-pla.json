@@ -19,7 +19,7 @@
   {"name": "Sky Blue", "hex": "#9ae0dd", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "amolen/PLA/shiny_glitter_silk_pla/sky_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/shiny_glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/shiny_glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/shiny_glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/shiny_glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

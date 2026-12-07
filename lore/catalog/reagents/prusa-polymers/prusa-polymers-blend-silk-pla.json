@@ -21,10 +21,10 @@
   {"name": "Viva La Bronze", "hex": "#b38e3f", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173675469", "source": "ofd"}, {"weight_g": 970, "diameter": 1.75, "gtin": "8594173675469", "source": "ofd"}], "catalog": {"ofd": "prusament/PLA/blend_silk_pla/viva_la_bronze", "openprinttag": "prusament-pla-blend-viva-la-bronze"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/blend_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/blend_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-lime-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-lime-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-ms-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-ms-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-my-silverness.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-my-silverness.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/blend_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/blend_silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-lime-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-lime-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-ms-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-ms-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-my-silverness.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-my-silverness.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -21,10 +21,10 @@
   {"name": "Rainbow PLA Macaron", "hex": "#bbdb4b", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#bbdb4b", "#91cb67", "#d3c6ff", "#f6abd7", "#9be0e5"], "pattern": "gradient", "catalog": {"openprinttag": "ovv3d-matte-rainbow-pla-macaron"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-pla-tri-color-macaron.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-matte-rainbow-pla-macaron.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

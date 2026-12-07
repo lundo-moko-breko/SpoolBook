@@ -15,9 +15,9 @@
   {"name": "NC010 40D TPU", "hex": "#dfdfd3", "hex_source": "community", "catalog": {"openprinttag": "coex-3d-hytrel-3d4000fl-nc010-40d-tpu"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/TPU/hytrel_3d4000fl_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/TPU/hytrel_3d4000fl_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-hytrel-3d4000fl-bk513-40d-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-hytrel-3d4000fl-bk513-40d-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-hytrel-3d4000fl-nc010-40d-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-hytrel-3d4000fl-nc010-40d-tpu.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/TPU/hytrel_3d4000fl_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/TPU/hytrel_3d4000fl_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-hytrel-3d4000fl-bk513-40d-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-hytrel-3d4000fl-bk513-40d-tpu.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-hytrel-3d4000fl-nc010-40d-tpu.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-hytrel-3d4000fl-nc010-40d-tpu.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

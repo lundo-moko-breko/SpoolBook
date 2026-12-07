@@ -16,10 +16,10 @@
   {"name": "Yellow-green", "hex": "#45d832", "hex_source": "community", "traits": ["abrasive", "multicolor"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175652966", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652980", "source": "ofd"}], "catalog": {"ofd": "spectrum/PETG/petg_glow_in_the_dark/yellow_green", "openprinttag": "spectrum-pet-g-glow-in-the-dark-yellow-green"}, "hexes": ["#4dff64", "#dfdfd3"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glow-in-the-dark-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glow-in-the-dark-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/petg_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/petg_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pet-g-glow-in-the-dark-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pet-g-glow-in-the-dark-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -13,7 +13,7 @@
   {"name": "glowFill", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "colorfabb/PHA/glow_pha/glowfill"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PHA/glow_pha", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PHA/glow_pha", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PHA/glow_pha", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PHA/glow_pha", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

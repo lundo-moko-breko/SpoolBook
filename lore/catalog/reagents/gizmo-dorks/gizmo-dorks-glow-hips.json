@@ -14,8 +14,8 @@
   {"name": "Dark", "hex": "#f1e6b2", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "gizmo-dorks-hips-glow-in-the-dark"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/HIPS/glow_hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/HIPS/glow_hips", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-hips-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-hips-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/HIPS/glow_hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/HIPS/glow_hips", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gizmo-dorks/gizmo-dorks-hips-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gizmo-dorks/gizmo-dorks-hips-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

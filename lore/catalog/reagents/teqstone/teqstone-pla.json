@@ -22,7 +22,7 @@
   {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "catalog": {"ofd": "teqstone/PLA/pla/yellow", "spoolmandb": "teqstone_pla_yellow_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "teqstone/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/teqstone/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "teqstone.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/teqstone.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

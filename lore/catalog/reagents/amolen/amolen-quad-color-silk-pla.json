@@ -10,7 +10,7 @@
  "bed_temp": {"default": 50, "range": [30, 65]},
  "density": 1.25,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/quad_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/quad_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/quad_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/quad_color_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

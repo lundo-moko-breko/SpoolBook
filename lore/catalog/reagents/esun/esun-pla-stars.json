@@ -10,7 +10,7 @@
   {"name": "Twinkle Shining Galaxy Black", "hex": "#206233", "hex_source": "community", "traits": ["abrasive", "glitter", "multicolor"], "hexes": ["#206233", "#000000"], "catalog": {"openprinttag": "esun-pla-stars-twinkle-shining-galaxy-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_stars", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_stars", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-stars-twinkle-shining-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-stars-twinkle-shining-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_stars", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_stars", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-stars-twinkle-shining-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-stars-twinkle-shining-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

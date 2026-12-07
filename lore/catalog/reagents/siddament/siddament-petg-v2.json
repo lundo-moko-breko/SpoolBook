@@ -59,11 +59,11 @@
   {"name": "Why Obi Green", "hex": "#ccda46", "hex_source": "community", "catalog": {"openprinttag": "siddament-why-obi-green-petg-v2"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/petg_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/petg_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/petg_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/petg_v2", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · {color_name} V2", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-aquatic-blue-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-aquatic-blue-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-azure-blue-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-azure-blue-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-aquatic-blue-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-aquatic-blue-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-azure-blue-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-azure-blue-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-petg-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-petg-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_V2_PETG_PLUS__TDS.pdf?v=1779204062"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

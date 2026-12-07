@@ -10,7 +10,7 @@
  "density": 1.27,
  "needs_enclosure": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PEI/pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PEI/pei", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PEI/pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PEI/pei", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

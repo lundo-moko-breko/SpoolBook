@@ -44,11 +44,11 @@
   {"name": "Purple", "hex": "#670c79", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 142.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "kingroon_petg_purple_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "kingroon.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/kingroon.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-petg-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-petg-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -16,7 +16,7 @@
   {"name": "Natural", "hex": "#ebeae8", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5905991406525", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA6/thermatech_pa/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/thermatech_pa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/thermatech_pa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/thermatech_pa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/thermatech_pa", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_tds_spectrum_thermatech_pa.pdf"},
   {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2024/11/en_msds_spectrum_thermatech_pa.pdf"}
  ],

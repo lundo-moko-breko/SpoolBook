@@ -1,0 +1,21 @@
+{
+ "id": "novtau-tpu-80a",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU 80A",
+ "family": "TPU",
+ "traits": ["80a"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#2c2c2c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_80a/black"}},
+  {"name": "Orange Red", "hex": "#f67d3e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_80a/orange_red"}},
+  {"name": "Translucent Blue", "hex": "#0f5be8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_80a/translucent_blue"}},
+  {"name": "White", "hex": "#f0efec", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_80a/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_80a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_80a", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

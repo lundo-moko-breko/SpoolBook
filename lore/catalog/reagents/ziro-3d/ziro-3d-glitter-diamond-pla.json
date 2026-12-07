@@ -25,10 +25,10 @@
   {"name": "Stardust Sparkle", "hex": "#754f94", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#754f94", "#a05562"], "pattern": "gradient", "catalog": {"openprinttag": "ziro-3d-glitter-diamond-pla-stardust-sparkle"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ziro_3d/PLA/diamond_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ziro_3d/PLA/diamond_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ziro_3d/PLA/diamond_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ziro_3d/PLA/diamond_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ziro-3d/ziro-3d-glitter-diamond-pla-brass-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

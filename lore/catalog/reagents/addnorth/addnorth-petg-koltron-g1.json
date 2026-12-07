@@ -13,7 +13,7 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 100, "diameter": 1.75, "spool_weight_g": 100, "source": "ofd"}, {"weight_g": 250, "diameter": 1.75, "spool_weight_g": 100, "source": "ofd"}, {"weight_g": 100, "diameter": 2.85, "gtin": "7340182903168", "spool_weight_g": 100, "source": "ofd"}, {"weight_g": 250, "diameter": 2.85, "gtin": "7340182903076", "spool_weight_g": 100, "source": "ofd"}], "catalog": {"ofd": "add_north/PETG/koltron_g1/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/koltron_g1", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/koltron_g1", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PETG/koltron_g1", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PETG/koltron_g1", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/Koltron_G1_TDS_-mHxpF.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

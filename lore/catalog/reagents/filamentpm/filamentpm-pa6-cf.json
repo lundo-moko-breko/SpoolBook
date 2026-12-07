@@ -16,7 +16,7 @@
   {"name": "0rCA® | Nylon + CF10", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentpm/PA6/cf_pa6/0rca_nylon_cf10"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

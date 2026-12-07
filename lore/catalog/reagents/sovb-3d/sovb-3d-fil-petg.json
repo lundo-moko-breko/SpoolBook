@@ -13,9 +13,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-blanc.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-noir.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-petg-rouge.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

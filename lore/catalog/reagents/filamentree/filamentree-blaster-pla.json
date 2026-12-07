@@ -14,10 +14,10 @@
   {"name": "Window Grey", "hex": "#bdc8c8", "hex_source": "community", "catalog": {"ofd": "filamentree/PLA/blaster_pla/window_grey", "openprinttag": "filamentree-pla-blaster-window-grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PLA/blaster_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PLA/blaster_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-anthracite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-anthracite-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-window-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-window-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PLA/blaster_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PLA/blaster_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-anthracite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-anthracite-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-blaster-window-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-blaster-window-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

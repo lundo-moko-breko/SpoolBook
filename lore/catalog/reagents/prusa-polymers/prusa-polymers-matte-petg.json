@@ -17,10 +17,10 @@
   {"name": "Noctua Brown", "hex": "#653525", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173674912", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-petg-matte-noctua-brown"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-noctua-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-noctua-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-noctua-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-noctua-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-noctua-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-noctua-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-petg-matte-noctua-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-petg-matte-noctua-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

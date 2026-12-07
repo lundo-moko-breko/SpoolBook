@@ -14,7 +14,7 @@
   {"name": "KRATIR CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tectonic_3d/PET/cf_pet/kratir_cf_black", "spoolmandb": "tectonic3d_pet-cf_kratircfblack_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PET/cf_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PET/cf_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PET/cf_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PET/cf_pet", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Tectonic 3D data sheet", "url": "https://cdn.prod.website-files.com/68a2e0ec473c03217f7e1bb9/6968e64d9990dcddce1629fb_KRATIR%20PET%20CF%20(02-2025).pdf"}
  ],

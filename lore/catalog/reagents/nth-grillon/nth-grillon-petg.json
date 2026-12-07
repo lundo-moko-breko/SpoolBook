@@ -24,9 +24,9 @@
   {"name": "Verde", "hex": "#00c26b", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7798049653761", "source": "openprinttag"}], "catalog": {"openprinttag": "nth-grillon-petg-verde"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-amarillo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-amarillo.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-ambar.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-ambar.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-azul.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-amarillo.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-amarillo.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-ambar.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-ambar.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-petg-azul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-petg-azul.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

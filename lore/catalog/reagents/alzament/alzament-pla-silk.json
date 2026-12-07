@@ -66,10 +66,10 @@
   {"name": "Silver", "hex": "#818fa0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "alzament-pla-silk-silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-candy-black-plus-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-candy-black-plus-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-silk-candy-black-plus-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-silk-candy-black-plus-silver.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149497"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

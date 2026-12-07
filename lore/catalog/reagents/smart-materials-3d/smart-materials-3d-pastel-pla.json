@@ -16,10 +16,10 @@
   {"name": "Vanilla", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"ofd": "smart_materials_3d/PLA/pastel_pla/vanilla", "openprinttag": "smart-materials-3d-pla-pastel-vanilla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/pastel_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/pastel_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-aqua.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-lavender.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-mint.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/pastel_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/pastel_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-aqua.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-lavender.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-pastel-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-pastel-mint.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

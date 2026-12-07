@@ -14,7 +14,7 @@
   {"name": "FiberFlex CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "fiberlogy/TPU/cf_tpu/fiberflex_cf_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/cf_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/cf_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/TPU/cf_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/TPU/cf_tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

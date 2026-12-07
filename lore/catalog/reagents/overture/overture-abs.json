@@ -22,11 +22,11 @@
   {"name": "Glow Green", "hex": "#ebefee", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 147, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "overture_abs_glowgreen_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "overture.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/overture.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-dark-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-dark-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-dark-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-dark-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_ABS_TDS_EN_V5.1_9d827267-f215-4734-9c0b-c04232b8df92.pdf"}
  ]
 }

@@ -13,8 +13,8 @@
   {"name": "Green", "hex": "#0ccf81", "hex_source": "community", "hexes": ["#0ccf81", "#bfc3c2"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "cc3d/PETG/glow_petg/green", "openprinttag": "cc3d-petg-glow-in-the-dark-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-petg-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-petg-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-petg-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-petg-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

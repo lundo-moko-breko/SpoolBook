@@ -27,10 +27,10 @@
   {"name": "Purple/Blue Green/Burnt Orange", "hex": "#00b4bc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00b4bc", "#ba06ae", "#375680"], "pattern": "split", "catalog": {"openprinttag": "amolen-pla-silk-triple-color-purpleblue-greenburnt-orange"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/triple_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/triple_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/triple_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/triple_color_silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-black-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-silk-triple-color-blue-green-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

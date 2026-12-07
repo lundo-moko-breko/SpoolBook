@@ -14,7 +14,7 @@
   {"name": "Rainbow Kingfisher Blue Yellow Purple", "hex": "#ad69b2", "hex_source": "community", "hexes": ["#ad69b2", "#95b6de", "#f5ec97", "#d2afb5"], "traits": ["abrasive", "gf", "multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/silk_gf_pla/rainbow_kingfisher_blue_yellow_purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/silk_gf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/silk_gf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/silk_gf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/silk_gf_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

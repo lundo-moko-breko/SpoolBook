@@ -21,9 +21,9 @@
   {"name": "Yellow", "hex": "#ffe802", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "miailuy-silk-pla-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-brass.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-brass.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-brass.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-silk-pla-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

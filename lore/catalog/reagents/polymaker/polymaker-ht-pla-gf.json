@@ -17,10 +17,10 @@
   {"name": "White", "hex": "#e1e4e4", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936716396", "source": "ofd"}], "catalog": {"ofd": "polymaker/PLA/ht_pla_gf/white", "openprinttag": "polymaker-ht-pla-gf-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/ht_pla_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/ht_pla_gf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/ht_pla_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/ht_pla_gf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-ht-pla-gf-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/Polymaker_HT-PLA-GF_TDS_EN_V1.1.pdf"},
   {"kind": "safety_sheet", "name": "Polymaker safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/Polymaker_TM_HT-PLAGF_SDS_US_EN_V1.0.pdf"}
  ]

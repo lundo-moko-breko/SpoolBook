@@ -20,7 +20,7 @@
   {"name": "Steel Wool", "hex": "#4a4949", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matter3d_inc/PLA/glitter_silk_pla/steel_wool", "spoolmandb": "matter3dinc_pla_glittersilksteelwool_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Glitter Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

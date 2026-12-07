@@ -12,7 +12,7 @@
  "needs_enclosure": true,
  "abrasive": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

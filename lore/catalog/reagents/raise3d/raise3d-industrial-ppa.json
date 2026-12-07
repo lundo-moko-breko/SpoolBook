@@ -14,9 +14,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PPA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-gf-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-industrial-ppa-support-purple-rfid.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

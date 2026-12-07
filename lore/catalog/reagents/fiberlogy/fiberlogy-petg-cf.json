@@ -16,8 +16,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "5902560992885", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "5902560992878", "source": "openprinttag"}], "catalog": {"openprinttag": "fiberlogy-petg-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/cf_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/cf_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/08/FIBERLOGY_PETGCF_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

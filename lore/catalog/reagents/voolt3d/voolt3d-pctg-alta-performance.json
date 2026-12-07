@@ -12,9 +12,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PCTG family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-branco-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-natural-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pctg-preto-alta-performance.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

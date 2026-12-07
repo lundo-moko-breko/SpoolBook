@@ -19,9 +19,9 @@
   {"name": "UV Taffy", "hex": "#cc00e3", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#cc00e3", "#fe0193", "#9bff2e"], "pattern": "split", "catalog": {"openprinttag": "fusion-filaments-tri-pla-uv-taffy"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-blue-streak.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-event-horizon.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-tri-pla-hot-rod.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

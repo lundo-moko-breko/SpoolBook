@@ -18,9 +18,9 @@
   {"name": "silver | RAL 9006", "hex": "#a8b0bd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241601059", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pc-fr-v0-silver-ral-9006"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pc-fr-v0-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

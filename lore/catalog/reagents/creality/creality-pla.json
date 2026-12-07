@@ -37,11 +37,11 @@
   {"name": "Upgrade Jade Green", "hex": "#98fbcb", "hex_source": "community", "catalog": {"openprinttag": "creality-upgrade-pla-jade-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "creality.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/creality.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-fluorescent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-fluorescent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-pla-fluorescent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-pla-fluorescent-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

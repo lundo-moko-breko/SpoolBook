@@ -22,10 +22,10 @@
   {"name": "Neon Glow", "hex": "#f0ebe5", "hex_source": "community", "catalog": {"openprinttag": "ninjatek-tpu-ninjatek-ninjaflex-neon-glow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/ninjaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/ninjaflex_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-fire-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-fire-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-flamingo-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-flamingo-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/ninjaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/ninjaflex_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-fire-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-fire-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-flamingo-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-flamingo-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ninjatek/ninjatek-tpu-ninjatek-ninjaflex-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "NinjaTek data sheet", "url": "https://ninjatek.com/wp-content/uploads/NinjaFlex-TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

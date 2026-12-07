@@ -61,9 +61,9 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-basic-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-basic-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -13,7 +13,7 @@
   {"name": "GlowJet - glowing in the dark", "hex": "#f1e6b2", "hex_source": "community", "hexes": ["#f1e6b2", "#95d05c"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "filamentpm/PLA/glow_pla/glowjet_glowing_in_the_dark"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

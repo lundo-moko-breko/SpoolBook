@@ -22,7 +22,7 @@
   {"name": "Yellow", "hex": "#f8e600", "hex_source": "community", "catalog": {"ofd": "sunlu/PCL/pcl/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PCL/pcl", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PCL/pcl", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PCL/pcl", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PCL/pcl", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260414/9c709eea-12c7-4a05-b5cd-227c63c700b8.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

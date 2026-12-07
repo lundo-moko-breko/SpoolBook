@@ -1,0 +1,26 @@
+{
+ "id": "novtau-tpu-72d",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU 72D",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 55, "range": [45, 65]},
+ "colors": [
+  {"name": "Black", "hex": "#4a4a4b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/black"}},
+  {"name": "Cyan Blue", "hex": "#29e2ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/cyan_blue"}},
+  {"name": "Gray", "hex": "#7c7e80", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/gray"}},
+  {"name": "Light Blue", "hex": "#96dce9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/light_blue"}},
+  {"name": "Light Pink", "hex": "#f8c6d5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/light_pink"}},
+  {"name": "Light Yellow", "hex": "#fae3b6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/light_yellow"}},
+  {"name": "Natural", "hex": "#efeee9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_72d/natural"}},
+  {"name": "TPU", "hex_source": "community", "catalog": {"openprinttag": "novtau-tpu-72d"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_72d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_72d", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-tpu-72d.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-tpu-72d.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -44,11 +44,11 @@
   {"name": "Dusty Blue & Mustard Yellow", "hex": "#36454f", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#36454f", "#e1ad01"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 187, "source": "spoolmandb"}], "catalog": {"spoolmandb": "eryone_pla_dustyblue&mustardyellow_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "eryone.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/eryone.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-agate-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-agate-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-agate-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-agate-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Standard_PLA-TDS.pdf?v=1750747890"}
  ]
 }

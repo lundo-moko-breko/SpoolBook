@@ -41,10 +41,10 @@
   {"name": "Unicorn PLA", "hex": "#b894e2", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#b894e2", "#ff72b6", "#39b9db"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584249", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-silk-unicorn-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-granite-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-granite-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-mermaid-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-mermaid-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-sunrise-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-sunrise-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-granite-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-granite-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-mermaid-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-mermaid-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-silk-dual-sunrise-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-silk-dual-sunrise-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

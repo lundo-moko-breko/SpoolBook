@@ -14,7 +14,7 @@
   {"name": "Glowing Green", "hex": "#e5e1be", "hex_source": "community", "catalog": {"ofd": "nebula/ABS/abs_art_glowing/glowing_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/ABS/abs_art_glowing", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/ABS/abs_art_glowing", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/ABS/abs_art_glowing", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/ABS/abs_art_glowing", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-ABS-GLOWING.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-ABS-GLOWING-Nebula.pdf"}
  ],

@@ -20,9 +20,9 @@
   {"name": "Transparent Yellow", "hex": "#96ba09", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4262597170610", "source": "openprinttag"}], "catalog": {"openprinttag": "dopro-3d-petg-transparent-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-atrovirens-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dopro-3d/dopro-3d-petg-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

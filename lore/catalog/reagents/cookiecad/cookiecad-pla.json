@@ -89,10 +89,10 @@
   {"name": "Witches Blue", "hex": "#6000b0", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#6000b0", "#39b9db"], "catalog": {"openprinttag": "cookiecad-witches-blue-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-star-stuff-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-star-stuff-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-blue-chip-marble-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-blue-chip-marble-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-star-stuff-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-star-stuff-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-blue-chip-marble-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-blue-chip-marble-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

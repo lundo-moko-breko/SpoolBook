@@ -12,7 +12,7 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "layerworks_solutions/PLA/layerworks_works_series/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "layerworks_solutions/PLA/layerworks_works_series", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/layerworks_solutions/PLA/layerworks_works_series", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "layerworks_solutions/PLA/layerworks_works_series", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/layerworks_solutions/PLA/layerworks_works_series", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

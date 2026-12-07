@@ -13,9 +13,9 @@
   {"name": "Carbon Fiber Black", "hex": "#010204", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "protopasta/PETG/recycled_petg/carbon_fiber_black", "spoolmandb": "protopasta_petg_recycledcarbonfiberblack_1000_175_c"}, "packages": [{"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/recycled_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/recycled_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/recycled_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/recycled_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Recycled {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-black-recycled-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-black-recycled-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-black-recycled-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-black-recycled-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

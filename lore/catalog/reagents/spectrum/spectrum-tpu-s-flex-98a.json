@@ -20,10 +20,10 @@
   {"name": "Polar White", "hex": "#cdcdcb", "hex_source": "community", "packages": [{"weight_g": 250, "diameter": 1.75, "gtin": "5903175652775", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175652768", "source": "ofd"}], "catalog": {"ofd": "spectrum/TPU/s_flex_98a/polar_white", "openprinttag": "spectrum-s-flex-98a-polar-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/TPU/s_flex_98a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/TPU/s_flex_98a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-bahama-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-bahama-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/TPU/s_flex_98a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/TPU/s_flex_98a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-bahama-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-bahama-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-bloody-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-bloody-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-s-flex-98a-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-s-flex-98a-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

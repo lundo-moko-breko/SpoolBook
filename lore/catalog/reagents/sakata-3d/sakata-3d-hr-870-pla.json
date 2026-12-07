@@ -21,10 +21,10 @@
   {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/hr_870_pla/yellow", "openprinttag": "sakata-3d-pla-hr-870-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/hr_870_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/hr_870_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/hr_870_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/hr_870_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-hr-870-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-hr-870-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

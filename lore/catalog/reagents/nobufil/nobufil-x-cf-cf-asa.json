@@ -16,7 +16,7 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "nobufil/ASA/x_cf_asa/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ASA/x_cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ASA/x_cf_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ASA/x_cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ASA/x_cf_asa", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_22a5c59ac7074e9aabf43961b15a4566.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

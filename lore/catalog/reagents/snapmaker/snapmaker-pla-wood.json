@@ -13,7 +13,7 @@
   {"name": "Wood", "hex": "#ba8c63", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "snapmaker/PLA/wood_pla/wood"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Wood {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Wood (RFID) {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Wood+PLA+Technical+Data+Sheet+V1.0.0.pdf"}

@@ -57,11 +57,11 @@
   {"name": "Glow Alien Green", "hex": "#b4e657", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#b4e657", "#efeadf"], "catalog": {"openprinttag": "winkle-pla-hd-glow-alien-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/hd_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/hd_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/hd_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/hd_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · HD {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-acacia-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-acacia-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-ash-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-ash-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-avocado-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-avocado-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-acacia-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-acacia-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-ash-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-ash-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-pla-hd-avocado-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-pla-hd-avocado-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

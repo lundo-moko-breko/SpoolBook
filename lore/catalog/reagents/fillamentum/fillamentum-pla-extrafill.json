@@ -62,11 +62,11 @@
   {"name": "\"Wizard's Voodoo\"", "hex": "#003287", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fillamentum-pla-extrafill-wizards-voodoo"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fillamentum/PLA/extrafill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fillamentum/PLA/extrafill", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fillamentum/PLA/extrafill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fillamentum/PLA/extrafill", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "fillamentum.json · Extrafill {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/fillamentum.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-abu-dhabi-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-abu-dhabi-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-cairo-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-cairo-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-abu-dhabi-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-abu-dhabi-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-pla-extrafill-cairo-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-pla-extrafill-cairo-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fillamentum data sheet", "url": "https://fillamentum.com/wp-content/uploads/2020/10/Technical-Data-Sheet_PLA-Extrafill_03012019.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -18,10 +18,10 @@
   {"name": "Nebula Purple", "hex": "#663d7e", "hex_source": "community", "hexes": ["#663d7e", "#09048e"], "traits": ["high_speed", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "flashforge/PLA/rapid_chameleon_pla/nebula_purple", "openprinttag": "flashforge-chameleon-rapid-pla-nebula-purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/rapid_chameleon_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/rapid_chameleon_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/rapid_chameleon_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/rapid_chameleon_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-abyssal-rede.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-rapid-pla-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

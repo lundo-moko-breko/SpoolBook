@@ -27,9 +27,9 @@
   {"name": "Winter", "hex": "#f6f3f7", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#f6f3f7", "#b585b3"], "pattern": "split", "catalog": {"openprinttag": "r3d-pla-magic-silk-winter"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-green-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-magic-silk-blue-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

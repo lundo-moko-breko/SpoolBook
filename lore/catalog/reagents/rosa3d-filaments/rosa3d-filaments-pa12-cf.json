@@ -17,9 +17,9 @@
   {"name": "15CF", "hex": "#292824", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753130181", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "5907753130198", "source": "ofd"}, {"weight_g": 300, "diameter": 1.75, "gtin": "5907753133854", "source": "ofd"}, {"weight_g": 50, "diameter": 1.75, "gtin": "5907753136442", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753130068", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PA12/cf_pa12/15cf", "openprinttag": "rosa3d-filaments-pa12-15cf"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PA12/cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PA12/cf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pa12-15cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pa12-15cf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pa12-plus-15cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pa12-plus-15cf.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PA12/cf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PA12/cf_pa12", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pa12-15cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pa12-15cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pa12-plus-15cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pa12-plus-15cf.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

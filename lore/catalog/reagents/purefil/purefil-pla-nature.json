@@ -15,9 +15,9 @@
   {"name": "Wood", "hex": "#e9dcbb", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187192728", "source": "openprinttag"}, {"weight_g": 350, "diameter": 1.75, "gtin": "7640187195620", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-wood-nature"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-bamboo-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-bamboo-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-cork-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-cork-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-r-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-r-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-bamboo-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-bamboo-nature.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-cork-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-cork-nature.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-r-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-r-nature.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

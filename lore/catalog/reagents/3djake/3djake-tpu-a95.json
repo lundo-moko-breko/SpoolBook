@@ -25,10 +25,10 @@
   {"name": "Yellow", "hex": "#f8cc00", "hex_source": "community", "catalog": {"ofd": "3djake/TPU/a95/yellow", "openprinttag": "3djake-tpu-a95-yellow"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010707001546", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/TPU/a95", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/TPU/a95", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/TPU/a95", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/TPU/a95", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-tpu-a95-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-tpu-a95-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/Technical_Data_Sheet_TPU_A95_V2.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

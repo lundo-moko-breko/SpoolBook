@@ -16,7 +16,7 @@
   {"name": "Purple-Black", "hex": "#372b74", "hex_source": "community", "hexes": ["#372b74", "#000000"], "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "printedsolid/PLA/gradient_silk_pla/purple_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/gradient_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/gradient_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/gradient_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/gradient_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

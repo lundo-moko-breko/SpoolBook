@@ -30,7 +30,7 @@
   {"name": "What Karat? Smooth Gold", "hex": "#d99922", "hex_source": "community", "catalog": {"ofd": "protopasta/PLA/metallic_pla/what_karat_smooth_gold", "spoolmandb": "protopasta_pla_whatkarat?smoothgoldmetallic_500_175_c"}, "packages": [{"weight_g": 500, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}, {"weight_g": 1000, "spool_weight_g": 75, "source": "spoolmandb", "spool_type": "cardboard"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/metallic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/metallic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/metallic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/metallic_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · {color_name} Metallic", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
  ],

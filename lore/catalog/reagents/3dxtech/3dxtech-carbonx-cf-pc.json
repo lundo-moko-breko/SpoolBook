@@ -17,9 +17,9 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "spool_weight_g": 310.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2000, "spool_weight_g": 945.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "3dxtech_pc-cf_carbonxblack_750_175_p", "openprinttag": "3dxtech-carbonx-pccf-black"}, "traits": ["abrasive", "cf"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/carbonx_cf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/carbonx_cf_pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/carbonx_cf_pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/carbonx_cf_pc", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · CarbonX™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pccf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

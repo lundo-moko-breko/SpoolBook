@@ -30,7 +30,7 @@
   {"name": "OBSIDIAN GF+ Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PA6/gf_pa6/obsidian_gf_yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PA6/gf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PA6/gf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PA6/gf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PA6/gf_pa6", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

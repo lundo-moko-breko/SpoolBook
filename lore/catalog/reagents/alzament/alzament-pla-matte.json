@@ -20,10 +20,10 @@
   {"name": "Yellow", "hex": "#fee064", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "alzament/PLA/pla_matte/yellow", "openprinttag": "alzament-pla-matte-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_matte", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-matte-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-matte-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149496"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

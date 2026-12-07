@@ -36,10 +36,10 @@
   {"name": "PolyHex™ (Hi-Temp PETG) Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "ic3d-polyhex-hi-temp-petg-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ic3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ic3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-green-bright.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-green-bright.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ic3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ic3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ic3d/ic3d-petg-green-bright.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ic3d/ic3d-petg-green-bright.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

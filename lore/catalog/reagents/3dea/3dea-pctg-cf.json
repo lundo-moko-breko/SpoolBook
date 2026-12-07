@@ -11,7 +11,7 @@
  "density": 1.24,
  "abrasive": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PCTG/pctg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PCTG/pctg_cf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dea/PCTG/pctg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dea/PCTG/pctg_cf", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

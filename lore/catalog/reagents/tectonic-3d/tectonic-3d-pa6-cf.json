@@ -16,7 +16,7 @@
   {"name": "KRATIR /66 CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "tectonic_3d/PA6/cf_pa6/kratir_66_cf_black", "spoolmandb": "tectonic3d_pa6-cf_kratir/66cfblack_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

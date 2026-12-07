@@ -36,10 +36,10 @@
   {"name": "PLA-YEL-01 Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "dremel-digilab-pla-yel-01-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PLA/digilab_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PLA/digilab_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-eco-bla-01-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-eco-bla-01-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-pla-bla-01-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-pla-bla-01-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-pla-blu-01-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-pla-blu-01-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PLA/digilab_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PLA/digilab_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-eco-bla-01-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-eco-bla-01-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-pla-bla-01-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-pla-bla-01-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/dremel/dremel-digilab-pla-blu-01-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/dremel/dremel-digilab-pla-blu-01-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

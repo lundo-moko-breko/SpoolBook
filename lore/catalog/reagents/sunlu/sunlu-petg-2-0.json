@@ -32,7 +32,7 @@
   {"name": "Yellow", "hex": "#fedd00", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_petg_2.0yellow_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/petg_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/petg_2_0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PETG/petg_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PETG/petg_2_0", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · 2.0 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260916/30522971789539747056.pdf?filename=TDS"}
  ]

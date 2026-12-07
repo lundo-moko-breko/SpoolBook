@@ -19,7 +19,7 @@
   {"name": "Yellow Cyan", "hex": "#95cb70", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582320461", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_matte_dual_color/yellow_cyan"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_matte_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_matte_dual_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_matte_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_matte_dual_color", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/a47cd225-7892-4788-9c73-bd27bfd791f5.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

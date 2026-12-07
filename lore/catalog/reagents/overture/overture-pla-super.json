@@ -23,7 +23,7 @@
   {"name": "Yellow", "hex": "#ffd342", "hex_source": "community", "catalog": {"ofd": "overture/PLA/super/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/super", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/super", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/super", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/super", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_SUPER_PLA__TDS_EN_V5.1_fff22cb0-35bb-4889-9e0a-f8bbb914a865.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

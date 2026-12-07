@@ -20,9 +20,9 @@
   {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "filaron-petg-zwart"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-blauw.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-blauw.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-grijs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-grijs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-blauw.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-blauw.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filaron/filaron-petg-grijs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filaron/filaron-petg-grijs.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

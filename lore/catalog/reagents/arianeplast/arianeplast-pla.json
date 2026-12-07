@@ -81,9 +81,9 @@
   {"name": "Yellow Pantone 116U", "hex": "#e8bd00", "hex_source": "community", "catalog": {"ofd": "arianeplast/PLA/pla/yellow_pantone_116u"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/arianeplast/arianeplast-grey-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/arianeplast/arianeplast-grey-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/arianeplast/arianeplast-light-grey-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/arianeplast/arianeplast-light-grey-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/arianeplast/arianeplast-grey-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/arianeplast/arianeplast-grey-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/arianeplast/arianeplast-light-grey-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/arianeplast/arianeplast-light-grey-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Arianeplast data sheet", "url": "https://www.arianeplast.com/en/index.php?controller=attachment&id_attachment=160"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

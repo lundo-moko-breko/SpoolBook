@@ -13,7 +13,7 @@
   {"name": "White", "hex": "#e3e4df", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_matte_high_speed/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_high_speed", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_matte_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_matte_high_speed", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Matte_PLA-TDS.pdf?v=1747276290"}
  ]
 }

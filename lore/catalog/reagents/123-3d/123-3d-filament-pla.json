@@ -143,10 +143,10 @@
   {"name": "Zwavelgeel", "hex": "#f9f568", "hex_source": "community", "catalog": {"openprinttag": "123-3d-pla-zwavelgeel"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "123_3d/PLA/123_3d_filament_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/123_3d/PLA/123_3d_filament_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-aardbei-roze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-aardbei-roze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-antibacterieel-wit.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-antibacterieel-wit.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-antibacterieel-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-antibacterieel-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "123_3d/PLA/123_3d_filament_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/123_3d/PLA/123_3d_filament_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-aardbei-roze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-aardbei-roze.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-antibacterieel-wit.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-antibacterieel-wit.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-pla-antibacterieel-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-pla-antibacterieel-zwart.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

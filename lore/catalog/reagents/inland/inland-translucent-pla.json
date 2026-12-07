@@ -4,11 +4,7 @@
  "brand": "Inland",
  "name": "Translucent PLA",
  "family": "PLA",
- "traits": ["translucent"],
- "diameter": 1.75,
  "density": 1.24,
- "nozzle_temp": {"recommended": 215},
- "bed_temp": {"default": 60},
  "colors": [
   {"name": "Autumn Orange Grey", "hex": "#73521e", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentautumnorangegrey_1000_175_n"}},
   {"name": "Blue / Purple", "hex": "#311bda", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 150, "source": "spoolmandb"}], "catalog": {"spoolmandb": "inland_pla_translucentblue/purple_1000_175_n"}},
@@ -23,6 +19,5 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "inland.json · Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inland.json", "license": "MIT", "retrieved": "2026-11-18"}
- ],
- "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+ ]
 }

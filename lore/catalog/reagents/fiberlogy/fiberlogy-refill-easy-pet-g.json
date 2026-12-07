@@ -21,7 +21,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560995435", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PETG/refill_easy_pet_g/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/refill_easy_pet_g", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/refill_easy_pet_g", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PETG/refill_easy_pet_g", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PETG/refill_easy_pet_g", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_EASYPETG_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -1,0 +1,21 @@
+{
+ "id": "novtau-tpu-multi-color",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU Multi-Color",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Aurora", "hex": "#36c543", "hex_source": "community", "hexes": ["#36c543", "#b6d032", "#cba11f", "#a74a2a"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_multi_color/aurora"}},
+  {"name": "Candy", "hex": "#2eb34f", "hex_source": "community", "hexes": ["#2eb34f", "#e2b137", "#f07247", "#e748ad"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_multi_color/candy"}},
+  {"name": "Rainbow Blue-Purple 85A", "hex": "#72c1ee", "hex_source": "community", "hexes": ["#72c1ee", "#baaae8", "#d19ce2"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_multi_color/rainbow_blue_purple_85a"}},
+  {"name": "Rainbow Blue-Purple 90A", "hex": "#66b8ea", "hex_source": "community", "hexes": ["#66b8ea", "#a999e8", "#d9a0ed"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_multi_color/rainbow_blue_purple_90a"}},
+  {"name": "Sea Glass", "hex": "#3eb05f", "hex_source": "community", "hexes": ["#3eb05f", "#239776", "#2a7e95", "#5e489d"], "traits": ["multicolor"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_multi_color/sea_glass"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_multi_color", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

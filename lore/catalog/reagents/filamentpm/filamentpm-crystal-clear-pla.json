@@ -17,7 +17,7 @@
   {"name": "Tangerine Orange", "hex": "#ffb031", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "filamentpm/PLA/crystal_clear_pla/tangerine_orange"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/crystal_clear_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/crystal_clear_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/crystal_clear_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/crystal_clear_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

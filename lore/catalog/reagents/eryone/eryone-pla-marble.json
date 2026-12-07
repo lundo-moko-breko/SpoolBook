@@ -13,7 +13,7 @@
   {"name": "PLA Marble", "hex": "#c1c7cc", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_marble/pla_marble"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-PLA_Marble_-TDS.pdf?v=1746687303"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

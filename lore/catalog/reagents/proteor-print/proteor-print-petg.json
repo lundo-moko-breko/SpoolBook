@@ -12,7 +12,7 @@
   {"name": "Clear", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 5310, "diameter": 2.85, "spool_weight_g": 810, "source": "ofd"}], "catalog": {"ofd": "proteor_print/PETG/petg/clear"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://b751bece-b164-4862-900b-7e8dc06531e5.usrfiles.com/ugd/b751be_5e549e5d328946e2bd2cee246af7773d.pdf"},
   {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://b751bece-b164-4862-900b-7e8dc06531e5.usrfiles.com/ugd/b751be_2567036910614bb9ae1cbabf53699855.pdf"}
  ],

@@ -20,10 +20,10 @@
   {"name": "Rose red", "hex": "#d857df", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 180.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "geeetech_pla_luminousrosered_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/luminous_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/luminous_glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "geeetech/PLA/luminous_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/geeetech/PLA/luminous_glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "geeetech.json · Luminous {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/geeetech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/geeetech/geeetech-luminous-pla-multicolor.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

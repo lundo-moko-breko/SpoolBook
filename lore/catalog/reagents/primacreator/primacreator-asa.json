@@ -13,8 +13,8 @@
   {"name": "PrimaSelect", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "primacreator/ASA/asa/primaselect", "openprinttag": "primacreator-primaselect-asa"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-asa.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

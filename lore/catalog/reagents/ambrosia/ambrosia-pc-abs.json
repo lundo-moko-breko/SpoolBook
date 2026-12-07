@@ -15,7 +15,7 @@
   {"name": "Galactic Grey", "hex": "#79797b", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PC/pc_abs/galactic_grey", "spoolmandb": "ambrosia_pc+abs_galacticgrey_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PC/pc_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PC/pc_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PC/pc_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PC/pc_abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

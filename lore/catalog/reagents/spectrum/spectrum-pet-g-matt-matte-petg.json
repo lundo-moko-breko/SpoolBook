@@ -22,7 +22,7 @@
   {"name": "Sand Khaki", "hex": "#e2c077", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "spectrum/PETG/pet_g_matt_matte_petg/sand_khaki"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_matt_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_matt_matte_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_matt_matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_matt_matte_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

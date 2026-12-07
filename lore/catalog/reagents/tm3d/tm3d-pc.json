@@ -12,7 +12,7 @@
   {"name": "Polycarbonaat (PC) - Natural", "hex": "#e6e5ea", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6013937915914", "source": "openprinttag"}], "catalog": {"openprinttag": "tm3d-polycarbonaat-pc-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-polycarbonaat-pc-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-polycarbonaat-pc-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-polycarbonaat-pc-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-polycarbonaat-pc-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

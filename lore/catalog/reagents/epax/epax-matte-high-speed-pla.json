@@ -13,7 +13,7 @@
   {"name": "Fast + Black", "hex": "#24292a", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "epax/PLA/matte_high_speed_pla/fast_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -17,7 +17,7 @@
   {"name": "LUVOCOM 3F CF 9928 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "formfutura/PP/cf_pp/luvocom_3f_cf_9928_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PP/cf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PP/cf_pp", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PP/cf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PP/cf_pp", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

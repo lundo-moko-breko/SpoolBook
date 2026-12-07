@@ -8,22 +8,22 @@
  "diameter": 1.75,
  "density": 1.24,
  "colors": [
-  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/black"}},
-  {"name": "Brass", "hex": "#b5a642", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/brass"}},
-  {"name": "Copper", "hex": "#b87333", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/copper"}},
-  {"name": "Glamour", "hex": "#e8d8a8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/glamour"}},
-  {"name": "Gold", "hex": "#d4af37", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/gold"}},
-  {"name": "Green", "hex": "#90ee90", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/green"}},
-  {"name": "Purple", "hex": "#800080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/purple"}},
-  {"name": "Rainbow", "hex": "#be38f3", "hex_source": "community", "hexes": ["#be38f3", "#ff6251"], "traits": ["multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920594", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/rainbow"}},
-  {"name": "Silver", "hex": "#919191", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/silver"}},
-  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/transparent"}},
-  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/white"}},
-  {"name": "Yellow", "hex": "#ffef00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/yellow"}}
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/black"}},
+  {"name": "Brass", "hex": "#b5a642", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/brass"}},
+  {"name": "Copper", "hex": "#b87333", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/copper"}},
+  {"name": "Glamour", "hex": "#e8d8a8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/glamour"}},
+  {"name": "Gold", "hex": "#d4af37", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/gold"}},
+  {"name": "Green", "hex": "#90ee90", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/green"}},
+  {"name": "Purple", "hex": "#800080", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/purple"}},
+  {"name": "Rainbow", "hex": "#be38f3", "hex_source": "community", "hexes": ["#be38f3", "#ff6251"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920594", "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/rainbow"}},
+  {"name": "Silver", "hex": "#919191", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/silver"}},
+  {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/transparent"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/white"}},
+  {"name": "Yellow", "hex": "#ffef00", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}], "catalog": {"ofd": "professional_lab/PLA/pla_silk/yellow"}}
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

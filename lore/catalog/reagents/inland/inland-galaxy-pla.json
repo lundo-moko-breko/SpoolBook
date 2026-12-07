@@ -8,6 +8,6 @@
   {"name": "Galaxy Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "inland/PLA/galaxy_pla/galaxy_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/galaxy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/galaxy_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/galaxy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/galaxy_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

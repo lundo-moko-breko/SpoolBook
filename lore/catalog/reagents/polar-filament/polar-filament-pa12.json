@@ -14,8 +14,8 @@
   {"name": "Natural Nylon", "hex": "#dfdfd3", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "polar_filament/PA12/pa12/natural_nylon", "openprinttag": "polar-filament-natural-nylon-pa12"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/PA12/pa12", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-natural-nylon-pa12.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-natural-nylon-pa12.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/PA12/pa12", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-natural-nylon-pa12.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-natural-nylon-pa12.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

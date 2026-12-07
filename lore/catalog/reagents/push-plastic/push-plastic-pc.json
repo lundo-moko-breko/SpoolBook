@@ -23,9 +23,9 @@
   {"name": "SiPC Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "push-plastic-sipc-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pcabs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pcabs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-sipc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-sipc-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PC/pc", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pcabs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pcabs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-sipc-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-sipc-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

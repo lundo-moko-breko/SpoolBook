@@ -19,7 +19,7 @@
   {"name": "Purple", "hex": "#5e4690", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ASA/cf/purple", "spoolmandb": "ambrosia_asa-cf_purple_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

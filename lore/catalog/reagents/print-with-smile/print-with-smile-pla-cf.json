@@ -14,7 +14,7 @@
   {"name": "UVHT-C15", "hex": "#2a3940", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "print_with_smile/PLA/cf_pla/uvht_c15"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

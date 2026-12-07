@@ -19,9 +19,9 @@
   {"name": "Tropical Sea", "hex": "#61c680", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#61c680", "#39b9db"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004738", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-magicpla-tropical-sea"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-arabian-nights.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-arabian-nights.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-cotton-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-cotton-candy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-arabian-nights.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-arabian-nights.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-cotton-candy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-cotton-candy.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-magicpla-frozen-raspberry.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

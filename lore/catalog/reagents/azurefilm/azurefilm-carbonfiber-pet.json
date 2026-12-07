@@ -12,7 +12,7 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "azurefilm/PET/carbonfiber_pet/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PET/carbonfiber_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PET/carbonfiber_pet", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PET/carbonfiber_pet", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PET/carbonfiber_pet", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2023/10/PET_Carbon_Fiber_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

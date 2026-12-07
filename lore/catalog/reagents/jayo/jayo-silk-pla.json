@@ -13,6 +13,6 @@
   {"name": "Red+Yellow+Green Multi-Color", "hex": "#cf4042", "hex_source": "community", "hexes": ["#cf4042", "#e3b145", "#67d8bc"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "jayo/PLA/silk_pla/redyellowgreen_multi_color"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

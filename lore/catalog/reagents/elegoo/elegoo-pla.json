@@ -48,10 +48,10 @@
   {"name": "Ruby Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "elegoo-pla-ruby-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "elegoo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/elegoo.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-bronze-filled.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-bronze-filled.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-bronze-filled.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-bronze-filled.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

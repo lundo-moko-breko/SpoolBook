@@ -17,7 +17,7 @@
   {"name": "Orion Nebula", "hex": "#db3fa9", "hex_source": "community", "hexes": ["#db3fa9", "#000000", "#7659b5"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/mystery_pla/orion_nebula"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/mystery_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/mystery_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/mystery_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/mystery_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_mysteryPLA_v1.1.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

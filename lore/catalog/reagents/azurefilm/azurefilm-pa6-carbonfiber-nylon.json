@@ -13,7 +13,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PA6/carbonfiber_nylon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PA6/carbonfiber_nylon", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PA6/carbonfiber_nylon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PA6/carbonfiber_nylon", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

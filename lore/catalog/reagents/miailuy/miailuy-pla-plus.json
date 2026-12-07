@@ -28,9 +28,9 @@
   {"name": "Yellow", "hex": "#ffe802", "hex_source": "community", "catalog": {"openprinttag": "miailuy-pla-plus-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/miailuy/miailuy-pla-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/miailuy/miailuy-pla-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

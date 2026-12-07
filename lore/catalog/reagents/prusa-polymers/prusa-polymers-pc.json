@@ -16,9 +16,9 @@
   {"name": "Space Grade Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "8594173676350", "source": "ofd"}], "catalog": {"ofd": "prusament/PC/pc/space_grade_black", "openprinttag": "prusament-pc-space-grade-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pc-blend-prusa-pro-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pc-blend-prusa-pro-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pc-space-grade-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pc-space-grade-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PC/pc", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pc-blend-prusa-pro-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pc-blend-prusa-pro-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pc-space-grade-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pc-space-grade-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -8,6 +8,6 @@
   {"name": "White Rock Stone", "hex": "#f5f5f4", "hex_source": "community", "traits": ["speckle"], "catalog": {"openprinttag": "sunlu-marble-pla-white-rock-stone"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-marble-pla-white-rock-stone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-marble-pla-white-rock-stone.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-marble-pla-white-rock-stone.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-marble-pla-white-rock-stone.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

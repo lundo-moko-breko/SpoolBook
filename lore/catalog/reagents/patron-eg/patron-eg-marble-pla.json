@@ -17,7 +17,7 @@
   {"name": "White Marble", "hex": "#ffffff", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "patron_eg/PLA/marble_pla/white_marble", "spoolmandb": "patroneg_pla_marblewhitemarble_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "patron_eg/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/patron_eg/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "patron_eg/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/patron_eg/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "patroneg.json · Marble {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/patroneg.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

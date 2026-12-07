@@ -13,7 +13,7 @@
   {"name": "Nebula Night HT", "hex": "#a38496", "hex_source": "community", "hexes": ["#a38496", "#0353ba", "#b33174"], "traits": ["glitter", "glow", "multicolor", "translucent"], "pattern": "gradient", "catalog": {"ofd": "protopasta/PLA/glow_pla/nebula_night_ht"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Protopasta data sheet", "url": "https://cdn.shopify.com/s/files/1/0717/9095/files/TDS__Translucent_Sparkly_HTPLA_1.0.0.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

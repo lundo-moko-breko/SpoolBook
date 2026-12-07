@@ -1,0 +1,23 @@
+{
+ "id": "novtau-pla-high-speed",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA High-Speed",
+ "family": "PLA",
+ "traits": ["high_speed"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#3b3b3b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/black"}},
+  {"name": "Blue", "hex": "#1e9feb", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/blue"}},
+  {"name": "Gray", "hex": "#959595", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/gray"}},
+  {"name": "Ivory White", "hex": "#f1ede6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/ivory_white"}},
+  {"name": "Pink", "hex": "#f71aa3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/pink"}},
+  {"name": "Yellow", "hex": "#faeb31", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

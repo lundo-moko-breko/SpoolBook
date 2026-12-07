@@ -15,9 +15,9 @@
   {"name": "Natural PHA", "hex": "#f1e6b2", "hex_source": "community", "catalog": {"openprinttag": "polar-filament-biodegradable-natural-pha"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/PHA/biodegradable_pha", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/PHA/biodegradable_pha", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-black-pha.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-black-pha.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-natural-pha.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-natural-pha.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polar_filament/PHA/biodegradable_pha", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polar_filament/PHA/biodegradable_pha", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-black-pha.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-black-pha.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polar-filament/polar-filament-biodegradable-natural-pha.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polar-filament/polar-filament-biodegradable-natural-pha.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

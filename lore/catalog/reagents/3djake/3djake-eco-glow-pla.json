@@ -13,7 +13,7 @@
   {"name": "Glow", "hex": "#b3ff94", "hex_source": "community", "hexes": ["#b3ff94", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "3djake/PLA/eco_glow_pla/glow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/eco_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/eco_glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/eco_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/eco_glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

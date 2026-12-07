@@ -13,7 +13,7 @@
   {"name": "Wood", "hex": "#c7a071", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "aceaddity/PLA/wood_pla/wood"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

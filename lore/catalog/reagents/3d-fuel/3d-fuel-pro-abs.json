@@ -22,9 +22,9 @@
   {"name": "Snow White", "hex": "#f5f5f4", "hex_source": "community", "catalog": {"openprinttag": "3d-fuel-pro-abs-snow-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-brightest-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-brightest-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-lulzbot-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-lulzbot-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-brightest-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-brightest-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-abs-lulzbot-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-abs-lulzbot-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -17,9 +17,9 @@
   {"name": "Orion Nebula", "hex": "#7659b5", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#7659b5", "#000000", "#db3fa9"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010707004844", "source": "openprinttag"}], "catalog": {"openprinttag": "3djake-mysterypla-orion-nebula"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-amethyst-dream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-amethyst-dream.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-berry-popsicle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-berry-popsicle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-epic-thunderstorm.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-epic-thunderstorm.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-amethyst-dream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-amethyst-dream.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-berry-popsicle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-berry-popsicle.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3djake/3djake-mysterypla-epic-thunderstorm.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3djake/3djake-mysterypla-epic-thunderstorm.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

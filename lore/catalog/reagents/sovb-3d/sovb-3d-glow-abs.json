@@ -14,7 +14,7 @@
   {"name": "Fil Phosphorescent", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "sovb_3d/ABS/glow_abs/fil_phosphorescent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sovb_3d/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sovb_3d/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sovb_3d/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sovb_3d/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

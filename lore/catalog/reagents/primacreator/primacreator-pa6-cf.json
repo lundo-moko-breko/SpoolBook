@@ -13,7 +13,7 @@
  "needs_enclosure": true,
  "abrasive": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

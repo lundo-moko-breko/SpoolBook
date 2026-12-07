@@ -20,7 +20,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3do/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3do/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3do/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3do/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3do.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3do.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

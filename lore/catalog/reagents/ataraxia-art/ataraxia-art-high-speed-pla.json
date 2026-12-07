@@ -13,7 +13,7 @@
   {"name": "Turbo Red", "hex": "#e72f1d", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "ataraxia_art/PLA/high_speed_pla/turbo_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PLA/high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PLA/high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

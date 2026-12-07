@@ -12,8 +12,8 @@
   {"name": "blue & green) PLA", "hex": "#be2ed6", "hex_source": "community", "hexes": ["#be2ed6", "#39b9db", "#62e480"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "cookiecad/PLA/mermaid_purple/blue_green_pla", "openprinttag": "cookiecad-mermaid-purple-blue-and-green-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/mermaid_purple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/mermaid_purple", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-mermaid-purple-blue-and-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-mermaid-purple-blue-and-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PLA/mermaid_purple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PLA/mermaid_purple", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-mermaid-purple-blue-and-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-mermaid-purple-blue-and-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

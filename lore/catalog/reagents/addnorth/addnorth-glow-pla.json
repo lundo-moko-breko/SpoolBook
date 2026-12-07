@@ -13,7 +13,7 @@
   {"name": "E- Glow in the Dark Green", "hex": "#f1e6b2", "hex_source": "community", "hexes": ["#f1e6b2", "#41a840"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "add_north/PLA/glow_pla/e_glow_in_the_dark_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -27,9 +27,9 @@
   {"name": "Yellow", "hex": "#eeea44", "hex_source": "community", "catalog": {"openprinttag": "r3d-abs-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-coffee-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-coffee-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-coffee-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-coffee-color.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-abs-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-abs-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

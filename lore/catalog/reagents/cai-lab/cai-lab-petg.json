@@ -43,7 +43,7 @@
   {"name": "Yellow G107", "hex": "#f2c800", "hex_source": "community", "catalog": {"ofd": "cai_lab/PETG/petg/yellow_g107"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cai_lab/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cai_lab/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cai_lab/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cai_lab/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -13,8 +13,8 @@
   {"name": "rPETG", "hex": "#b645a9", "hex_source": "community", "hexes": ["#b645a9", "#6c47b2"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PETG/rainbow_dark_purple_galaxy/rpetg", "openprinttag": "kiwifil-rainbow-dark-purple-galaxy-rpetg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/rainbow_dark_purple_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/rainbow_dark_purple_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-dark-purple-galaxy-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-dark-purple-galaxy-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/rainbow_dark_purple_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/rainbow_dark_purple_galaxy", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-dark-purple-galaxy-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-dark-purple-galaxy-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

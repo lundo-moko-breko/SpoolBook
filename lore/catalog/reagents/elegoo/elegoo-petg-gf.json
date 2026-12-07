@@ -10,6 +10,6 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704921371", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg_gf/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_gf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_gf", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

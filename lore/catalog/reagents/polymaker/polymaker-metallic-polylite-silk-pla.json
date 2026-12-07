@@ -14,7 +14,7 @@
   {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "polymaker/PLA/metallic_polylite_silk_pla/silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/metallic_polylite_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/metallic_polylite_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/metallic_polylite_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/metallic_polylite_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

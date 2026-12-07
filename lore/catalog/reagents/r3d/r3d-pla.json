@@ -35,9 +35,9 @@
   {"name": "Brown", "hex": "#a52a2a", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 127.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 1000, "spool_weight_g": 100.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "r3d_pla_basicbrown_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-matte-dual-color-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-matte-dual-color-black-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-matte-dual-color-blue-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-matte-dual-color-blue-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-silk-dual-color-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-silk-dual-color-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-matte-dual-color-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-matte-dual-color-black-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-matte-dual-color-blue-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-matte-dual-color-blue-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-pla-silk-dual-color-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-pla-silk-dual-color-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "r3d.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/r3d.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

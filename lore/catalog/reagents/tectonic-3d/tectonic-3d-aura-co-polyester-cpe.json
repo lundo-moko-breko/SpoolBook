@@ -15,10 +15,10 @@
   {"name": "Yellow (RAL1023", "hex": "#f7b500", "hex_source": "community", "catalog": {"openprinttag": "tectonic-3d-aura-co-polyester-yellow-ral1023"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/CPE/aura_co_polyester_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/CPE/aura_co_polyester_cpe", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/CPE/aura_co_polyester_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/CPE/aura_co_polyester_cpe", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tectonic3d.json · Aura Co Polyester {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tectonic3d.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-co-polyester-red-ral3020.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-co-polyester-red-ral3020.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-co-polyester-yellow-ral1023.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-co-polyester-yellow-ral1023.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-co-polyester-red-ral3020.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-co-polyester-red-ral3020.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-aura-co-polyester-yellow-ral1023.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-aura-co-polyester-yellow-ral1023.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

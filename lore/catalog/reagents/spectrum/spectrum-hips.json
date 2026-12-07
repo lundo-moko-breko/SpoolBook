@@ -11,7 +11,7 @@
  "fan": {"min": 0, "max": 20},
  "needs_enclosure": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/HIPS/hips", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/HIPS/hips", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

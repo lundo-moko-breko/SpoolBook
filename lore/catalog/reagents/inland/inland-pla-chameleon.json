@@ -4,7 +4,6 @@
  "brand": "Inland",
  "name": "PLA Chameleon",
  "family": "PLA",
- "diameter": 1.75,
  "nozzle_temp": {"min": 205, "max": 225, "recommended": 215},
  "bed_temp": {"default": 70, "range": [60, 80]},
  "density": 1.24,
@@ -12,7 +11,6 @@
   {"name": "Gray", "hex": "#6e7782", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996754434", "spool_weight_g": 144, "source": "ofd"}], "catalog": {"ofd": "inland/PLA/pla_chameleon/gray"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-01"}
- ],
- "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-06"}
+ ]
 }

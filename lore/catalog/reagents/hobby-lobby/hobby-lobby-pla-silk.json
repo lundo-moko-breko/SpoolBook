@@ -7,12 +7,21 @@
  "traits": ["silk"],
  "diameter": 1.75,
  "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.24,
  "colors": [
-  {"name": "Rainbow", "hex": "#e01b24", "hex_source": "community", "hexes": ["#e01b24", "#f9f06b", "#1c71d8", "#2ec27e", "#c061cb"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/rainbow"}}
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/black"}},
+  {"name": "Black & Pink", "hex": "#db1f79", "hex_source": "community", "hexes": ["#db1f79", "#000000"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/black_pink"}},
+  {"name": "Candy Black Silver", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#d8d8d8"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/candy_black_silver"}},
+  {"name": "Pink & Blue", "hex": "#db1f79", "hex_source": "community", "hexes": ["#db1f79", "#4169e1"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/pink_blue"}},
+  {"name": "Rainbow", "hex": "#e01b24", "hex_source": "community", "hexes": ["#e01b24", "#f9f06b", "#1c71d8", "#2ec27e", "#c061cb"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/rainbow"}},
+  {"name": "Rainbow TMP", "hex": "#f5d547", "hex_source": "community", "hexes": ["#f5d547", "#f49ac2", "#77b5e8", "#a17bc9"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/rainbow_tmp"}},
+  {"name": "Red Blue Green", "hex": "#dc3278", "hex_source": "community", "hexes": ["#dc3278", "#00a896", "#4169e1"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/red_blue_green"}},
+  {"name": "Red Gold", "hex": "#c41e3a", "hex_source": "community", "hexes": ["#c41e3a", "#d4af37"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/red_gold"}},
+  {"name": "Silver", "hex": "#d8d8d8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla_silk/silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

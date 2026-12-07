@@ -17,7 +17,7 @@
   {"name": "White", "hex": "#fdfeff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002101088", "source": "ofd"}], "catalog": {"ofd": "primaselect/PETG/solid_petg/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PETG/solid_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PETG/solid_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PETG/solid_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PETG/solid_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "PrimaCreator data sheet", "url": "https://cdn.shopify.com/s/files/1/2424/8853/files/TDS_2025_Select_PETG.pdf?v=1744205199"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

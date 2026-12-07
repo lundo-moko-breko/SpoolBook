@@ -12,8 +12,8 @@
   {"name": "Filament", "hex": "#d9d8de", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "push_plastic/PMMA/pmma/filament", "openprinttag": "push-plastic-pmma-filament"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PMMA/pmma", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PMMA/pmma", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pmma-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pmma-filament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/PMMA/pmma", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/PMMA/pmma", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-pmma-filament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-pmma-filament.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

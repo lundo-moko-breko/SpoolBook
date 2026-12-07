@@ -14,7 +14,7 @@
   {"name": "Natural", "hex": "#f2efe9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "fiberthree/PA6/f3_pa_ortho/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_ortho", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_ortho", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_ortho", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_ortho", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_Ortho_English_vers_12_2024.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

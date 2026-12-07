@@ -8,6 +8,7 @@
  "density": 1.27,
  "nozzle_temp": {"recommended": 255},
  "bed_temp": {"default": 70},
+ "drying": {"temp": 65, "hours": 8.0},
  "colors": [
   {"name": "Apricot Orange", "hex": "#f8905a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/apricot_orange", "spoolmandb": "novtau_petg_basicapricotorange_1000_175_p"}},
   {"name": "Aqua Blue", "hex": "#9ab0d5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/aqua_blue", "spoolmandb": "novtau_petg_basicaquablue_1000_175_p"}},
@@ -74,11 +75,19 @@
   {"name": "White", "hex": "#d5d5d6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/white", "spoolmandb": "novtau_petg_basicwhite_1000_175_p"}},
   {"name": "Wisteria", "hex": "#c2abd3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/wisteria", "spoolmandb": "novtau_petg_basicwisteria_1000_175_p"}},
   {"name": "Wood Tone", "hex": "#b09375", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/wood_tone", "spoolmandb": "novtau_petg_basicwoodtone_1000_175_p"}},
-  {"name": "Yellow", "hex": "#edc318", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/yellow", "spoolmandb": "novtau_petg_basicyellow_1000_175_p"}}
+  {"name": "Yellow", "hex": "#edc318", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PETG/petg_basic/yellow", "spoolmandb": "novtau_petg_basicyellow_1000_175_p"}},
+  {"name": "PETG", "hex_source": "community", "catalog": {"openprinttag": "novtau-petg-basic"}},
+  {"name": "PETG-CF", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "novtau-petg-cf"}},
+  {"name": "HT", "hex_source": "community", "catalog": {"openprinttag": "novtau-petg-ht"}},
+  {"name": "Matte", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "novtau-petg-matte"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-petg-basic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-petg-basic.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-petg-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-petg-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-petg-ht.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-petg-ht.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-petg-matte.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-petg-matte.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

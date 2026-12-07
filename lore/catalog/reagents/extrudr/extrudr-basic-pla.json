@@ -27,11 +27,11 @@
   {"name": "CMYK lithoyellow | RAL 1026", "hex": "#fad61b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241060931", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-pla-basic-cmyk-lithoyellow-ral-1026"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/basic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/basic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/basic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/basic_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · Basic - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-cmyk-lithocyan-ral-6027.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-cmyk-lithocyan-ral-6027.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-pla-basic-cmyk-lithocyan-ral-6027.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-pla-basic-cmyk-lithocyan-ral-6027.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/pla-basic-TDS-en.pdf"},
   {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/pla-basic-MSDS-en.pdf"}
  ],

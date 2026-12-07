@@ -22,7 +22,7 @@
   {"name": "Yellow", "hex": "#f5e457", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "voxel_pla/PETG/high_speed_petg/yellow", "spoolmandb": "voxelpla_petg_yellow_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 217, "source": "spoolmandb", "spool_type": "plastic"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxel_pla/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxel_pla/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxel_pla/PETG/high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxel_pla/PETG/high_speed_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "voxelpla.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/voxelpla.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Voxel PLA data sheet", "url": "https://cdn.shopify.com/s/files/1/0632/8614/9338/files/PETG_pro_Technical_Data_Sheet.pdf"}
  ],

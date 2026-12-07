@@ -15,7 +15,7 @@
  ],
  "notes": "Maker lists up to 200 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_cmyk_lithophane", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_cmyk_lithophane", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_cmyk_lithophane", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_cmyk_lithophane", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

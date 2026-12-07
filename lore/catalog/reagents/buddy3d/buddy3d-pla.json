@@ -33,10 +33,10 @@
   {"name": "Yellow", "hex": "#f2de00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673045", "source": "ofd"}], "catalog": {"ofd": "buddy3d/PLA/pla/yellow", "openprinttag": "buddy3d-pla-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "buddy3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/buddy3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/buddy3d/buddy3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/buddy3d/buddy3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

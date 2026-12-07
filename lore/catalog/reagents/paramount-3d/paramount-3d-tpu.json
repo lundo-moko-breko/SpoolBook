@@ -18,10 +18,10 @@
   {"name": "Mid Century Teal", "hex": "#3292b2", "hex_source": "community", "catalog": {"openprinttag": "paramount-3d-tpu-mid-century-teal"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-iron-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/paramount-3d/paramount-3d-tpu-mid-century-teal.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

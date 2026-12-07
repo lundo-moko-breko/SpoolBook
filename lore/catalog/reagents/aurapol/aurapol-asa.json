@@ -29,11 +29,11 @@
   {"name": "Tool Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "aurapol-asa-tool-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-aluminium-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-aluminium-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-brown-khaki.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-brown-khaki.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-construction-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-construction-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-aluminium-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-aluminium-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-brown-khaki.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-brown-khaki.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-construction-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-construction-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "AURAPOL data sheet", "url": "https://drive.google.com/file/d/1uRyFoDU5oKPin-766e1G5F5EYdUCpCdX/view"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

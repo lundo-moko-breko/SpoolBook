@@ -14,8 +14,8 @@
   {"name": "Rainbow", "hex": "#988b5d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6938936714552", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/gradient_translucent_pla/rainbow", "openprinttag": "polymaker-panchroma-gradient-translucent-pla-rainbow"}, "traits": ["multicolor", "translucent"], "hexes": ["#0095ff", "#f00c00", "#f3c102", "#60ab61", "#f67405"], "pattern": "gradient"}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/gradient_translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/gradient_translucent_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-translucent-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-translucent-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/gradient_translucent_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/gradient_translucent_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-gradient-translucent-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-gradient-translucent-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

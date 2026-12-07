@@ -16,8 +16,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629068077", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8720629068084", "spool_weight_g": 165, "source": "ofd"}, {"weight_g": 2300, "diameter": 1.75, "gtin": "8720629068091", "spool_weight_g": 625, "source": "ofd"}, {"weight_g": 4500, "diameter": 1.75, "gtin": "8720629068107", "spool_weight_g": 785, "source": "ofd"}, {"weight_g": 8000, "diameter": 1.75, "gtin": "8720629068114", "spool_weight_g": 1040, "source": "ofd"}], "catalog": {"ofd": "formfutura/PC/pc_cf/kratos_cf10_black", "openprinttag": "formfutura-kratos-pc-cf10-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-kratos-pc-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-kratos-pc-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PC/pc_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PC/pc_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-kratos-pc-cf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-kratos-pc-cf10-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256547?download=true"},
   {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256548?download=true"}
  ],

@@ -36,10 +36,10 @@
   {"name": "Transparent Red", "hex": "#c00000", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "jayo-transparent-red-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla+", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "jayo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/jayo.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-cherry-red-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-cherry-red-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-chocolate-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-chocolate-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-black-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-black-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-cherry-red-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-cherry-red-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-chocolate-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-chocolate-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

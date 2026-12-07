@@ -9,7 +9,7 @@
   {"name": "Gradient Rainbow", "hex": "#f19dcd", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f19dcd", "#40e0d0", "#fee5a5"], "pattern": "gradient", "catalog": {"openprinttag": "artillery-pla-matte-gradient-rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/artillery/artillery-pla-matte-gradient-macaron-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/artillery/artillery-pla-matte-gradient-macaron-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/artillery/artillery-pla-matte-gradient-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/artillery/artillery-pla-matte-gradient-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/artillery/artillery-pla-matte-gradient-macaron-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/artillery/artillery-pla-matte-gradient-macaron-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/artillery/artillery-pla-matte-gradient-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/artillery/artillery-pla-matte-gradient-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

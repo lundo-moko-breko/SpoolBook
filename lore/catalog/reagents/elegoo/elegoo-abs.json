@@ -13,6 +13,6 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704914663", "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/ABS/abs/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

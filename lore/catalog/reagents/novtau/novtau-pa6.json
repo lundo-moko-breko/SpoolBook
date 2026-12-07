@@ -1,0 +1,36 @@
+{
+ "id": "novtau-pa6",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PA6",
+ "family": "PA",
+ "material": "PA6",
+ "diameter": 1.75,
+ "density": 1.04,
+ "nozzle_temp": {"min": 280, "max": 300, "recommended": 290},
+ "bed_temp": {"default": 45, "range": [40, 50]},
+ "drying": {"temp": 100, "hours": 10.0},
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Black", "hex": "#303030", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/black"}},
+  {"name": "Bronze", "hex": "#968c67", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/bronze"}},
+  {"name": "Brown", "hex": "#6e4642", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/brown"}},
+  {"name": "Deep Blue", "hex": "#3455b3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/deep_blue"}},
+  {"name": "Gold", "hex": "#daa04b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/gold"}},
+  {"name": "Natural", "hex": "#f0e7d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/natural"}},
+  {"name": "Natural Clear", "hex": "#f6f5f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/natural_clear"}},
+  {"name": "Pale Blue", "hex": "#80dace", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/pale_blue"}},
+  {"name": "Red", "hex": "#b13439", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/red"}},
+  {"name": "Skin Tone", "hex": "#ebc69e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/skin_tone"}},
+  {"name": "Sky Blue", "hex": "#34bde3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/sky_blue"}},
+  {"name": "Wood Tone", "hex": "#c3a582", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PA6/pa6/wood_tone"}},
+  {"name": "PA6-CF", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "novtau-pa6-cf"}},
+  {"name": "PA6", "hex_source": "community", "catalog": {"openprinttag": "novtau-pa6"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PA6/pa6", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pa6-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pa6-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pa6.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pa6.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

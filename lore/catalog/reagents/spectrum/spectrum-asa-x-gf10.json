@@ -18,11 +18,11 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "spectrum/ASA/x_gf10_gf_asa/black", "openprinttag": "spectrum-asa-x-gf10-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_x_gf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_x_gf10", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/x_gf10_gf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/x_gf10_gf_asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_x_gf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_x_gf10", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/x_gf10_gf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/x_gf10_gf_asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-gf10-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-gf10-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

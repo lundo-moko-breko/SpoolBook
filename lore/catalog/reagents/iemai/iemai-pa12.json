@@ -15,7 +15,7 @@
   {"name": "Natural", "hex": "#f5e6c8", "hex_source": "community", "catalog": {"ofd": "iemai/PA12/pa12/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PA12/pa12", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "iemai/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/iemai/PA12/pa12", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

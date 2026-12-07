@@ -12,8 +12,8 @@
   {"name": "Thermoactive Red", "hex": "#f85a5b", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175651013", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651358", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_thermoactive/thermoactive_red", "openprinttag": "spectrum-pla-thermoactive-red"}, "traits": ["color_change", "multicolor"], "hexes": ["#ff4f4d", "#efefef"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_thermoactive", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_thermoactive", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-thermoactive-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-thermoactive-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_thermoactive", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_thermoactive", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-thermoactive-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-thermoactive-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/05/en_tds_spectrum_pla_thermoactive.pdf"},
   {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pla_thermoactive.pdf"}
  ],

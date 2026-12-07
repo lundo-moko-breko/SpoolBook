@@ -13,8 +13,8 @@
   {"name": "rPETG", "hex": "#67c993", "hex_source": "community", "hexes": ["#67c993", "#0353ba"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PETG/rainbow_dark_green_ocean/rpetg", "openprinttag": "kiwifil-rainbow-dark-green-ocean-rpetg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/rainbow_dark_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/rainbow_dark_green_ocean", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PETG/rainbow_dark_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PETG/rainbow_dark_green_ocean", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-dark-green-ocean-rpetg.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

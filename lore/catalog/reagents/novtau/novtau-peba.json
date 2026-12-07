@@ -1,0 +1,26 @@
+{
+ "id": "novtau-peba",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PEBA",
+ "family": "PEBA",
+ "diameter": 1.75,
+ "density": 1.15,
+ "nozzle_temp": {"min": 225, "max": 250, "recommended": 240},
+ "bed_temp": {"default": 50, "range": [40, 65]},
+ "colors": [
+  {"name": "Black", "hex": "#323232", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/black"}},
+  {"name": "Blue", "hex": "#3ab5f6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/blue"}},
+  {"name": "Orange", "hex": "#f99d41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/orange"}},
+  {"name": "Rainbow Blue-Purple", "hex": "#55bde7", "hex_source": "community", "hexes": ["#55bde7", "#a590e1", "#db71bd"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/rainbow_blue_purple"}},
+  {"name": "Red", "hex": "#f25663", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/red"}},
+  {"name": "Summer Rainbow", "hex": "#26a6da", "hex_source": "community", "hexes": ["#26a6da", "#4cce70", "#ddb233", "#ec6d46", "#e74d6d"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/summer_rainbow"}},
+  {"name": "White", "hex": "#efeeea", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PEBA/peba/white"}},
+  {"name": "PEBA", "hex_source": "community", "catalog": {"openprinttag": "novtau-peba"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PEBA/peba", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PEBA/peba", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-peba.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-peba.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

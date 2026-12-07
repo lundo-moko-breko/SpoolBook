@@ -18,7 +18,7 @@
   {"name": "Starlight Black", "hex": "#323325", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_glitter/starlight_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_glitter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_glitter", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_glitter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_glitter", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-PLA-GLITTER.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-PLA-GLITTER-Nebula.pdf"}
  ],

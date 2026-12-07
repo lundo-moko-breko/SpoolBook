@@ -10,6 +10,6 @@
   {"name": "White", "hex": "#fafefe", "hex_source": "community", "catalog": {"ofd": "creality/PLA/ender_fast_pla/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/ender_fast_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/ender_fast_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/ender_fast_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/ender_fast_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

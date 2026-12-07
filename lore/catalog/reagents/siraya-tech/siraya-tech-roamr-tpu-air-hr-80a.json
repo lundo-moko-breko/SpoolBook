@@ -18,10 +18,10 @@
   {"name": "Noir", "hex": "#2f2e30", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-roamr-tpu-air-hr-80a-noir"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/TPU/roamr_tpu_air_hr_80a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/TPU/roamr_tpu_air_hr_80a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-lilac.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-lilac.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-noir.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/TPU/roamr_tpu_air_hr_80a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/TPU/roamr_tpu_air_hr_80a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-lilac.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-lilac.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-noir.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-roamr-tpu-air-hr-80a-noir.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/roamr-tpu-air-hr-80a-tds"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

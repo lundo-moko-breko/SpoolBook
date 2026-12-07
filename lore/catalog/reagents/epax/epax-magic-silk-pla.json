@@ -25,9 +25,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-bayou-blue-green-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-bayou-blue-green-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-blue-lagoon-aqua-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-blue-lagoon-aqua-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-coral-sunrise-coral-pink-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-coral-sunrise-coral-pink-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-bayou-blue-green-rose-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-bayou-blue-green-rose-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-blue-lagoon-aqua-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-blue-lagoon-aqua-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-magic-silk-pla-coral-sunrise-coral-pink-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-magic-silk-pla-coral-sunrise-coral-pink-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

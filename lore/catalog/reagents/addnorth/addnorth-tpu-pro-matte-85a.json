@@ -12,10 +12,10 @@
   {"name": "Light Grey", "hex": "#c1c1c1", "hex_source": "community", "traits": ["matte"], "catalog": {"openprinttag": "addnorth-tpu-pro-matte-85a-light-grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/tpu_pro_matte_85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/tpu_pro_matte_85a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/tpu_pro_matte_85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/tpu_pro_matte_85a", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Pro Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-brown-leather.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-85a-light-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

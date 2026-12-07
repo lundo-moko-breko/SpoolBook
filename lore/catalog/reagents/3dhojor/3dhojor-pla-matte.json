@@ -27,11 +27,11 @@
   {"name": "Tangerine", "hex": "#fe8902", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "3dhojor/PLA/light_khaki/tangerine", "spoolmandb": "3dhojor_pla_mattetangerine_1000_175_n", "openprinttag": "3dhojor-matte-pla-tangerine"}, "traits": ["matte"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PLA/light_khaki", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PLA/light_khaki", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PLA/light_khaki", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PLA/light_khaki", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dhojor/3dhojor-matte-pla-deep-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DHoJor data sheet", "url": "https://3dhojor.com/products/3dprinting-matte-pla-filament?variant=44277136851044"},
   {"kind": "safety_sheet", "name": "3DHoJor safety data sheet", "url": "https://3dhojor.com/products/3dprinting-matte-pla-filament?variant=44277136851044"}
  ],

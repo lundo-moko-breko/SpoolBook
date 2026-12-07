@@ -10,22 +10,22 @@
  "bed_temp": {"default": 30, "range": [0, 60]},
  "density": 1.24,
  "colors": [
-  {"name": "Aluminum", "hex": "#a0a19b", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/aluminum"}},
-  {"name": "Blue", "hex": "#337bea", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/blue"}},
-  {"name": "Fuchsia", "hex": "#fd1acd", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/fuchsia"}},
-  {"name": "Gold", "hex": "#f8d612", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/gold"}},
-  {"name": "Gold Rose", "hex": "#f7c9bc", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/gold_rose"}},
-  {"name": "Graphite", "hex": "#8d978e", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/graphite"}},
-  {"name": "Green", "hex": "#2fa185", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/green"}},
-  {"name": "Green mint", "hex": "#00ffa5", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/green_mint"}},
-  {"name": "Peach", "hex": "#d52616", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/peach"}},
-  {"name": "Purple", "hex": "#bb1abe", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/purple"}},
-  {"name": "Red", "hex": "#de301c", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/red"}},
-  {"name": "Sand", "hex": "#c1a480", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/sand"}},
-  {"name": "White pearl", "hex": "#dee2d7", "hex_source": "community", "catalog": {"ofd": "gst3d/PLA/pla+_silk/white_pearl"}}
+  {"name": "Aluminum", "hex": "#a0a19b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/aluminum"}},
+  {"name": "Blue", "hex": "#337bea", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/blue"}},
+  {"name": "Fuchsia", "hex": "#fd1acd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/fuchsia"}},
+  {"name": "Gold", "hex": "#f8d612", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/gold"}},
+  {"name": "Gold Rose", "hex": "#f7c9bc", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/gold_rose"}},
+  {"name": "Graphite", "hex": "#8d978e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/graphite"}},
+  {"name": "Green", "hex": "#2fa185", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/green"}},
+  {"name": "Green mint", "hex": "#00ffa5", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/green_mint"}},
+  {"name": "Peach", "hex": "#d52616", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/peach"}},
+  {"name": "Purple", "hex": "#bb1abe", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/purple"}},
+  {"name": "Red", "hex": "#de301c", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/red"}},
+  {"name": "Sand", "hex": "#c1a480", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/sand"}},
+  {"name": "White pearl", "hex": "#dee2d7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/white_pearl"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_silk", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_silk", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

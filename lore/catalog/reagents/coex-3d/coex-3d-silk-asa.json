@@ -14,7 +14,7 @@
   {"name": "Metallic Silver Prime", "hex": "#848484", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "coex_3d/ASA/silk_asa/metallic_silver_prime"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/ASA/silk_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/ASA/silk_asa", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/ASA/silk_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/ASA/silk_asa", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -13,8 +13,8 @@
   {"name": "BLUE", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#efeadf"], "traits": ["glow", "multicolor"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280031727", "source": "ofd"}, {"weight_g": 330, "diameter": 1.75, "gtin": "5902280031635", "source": "ofd"}], "catalog": {"ofd": "devil_design/PLA/glow_pla/blue", "openprinttag": "devil-design-pla-glow-in-the-dark-blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/PLA_-_product_card.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

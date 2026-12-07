@@ -13,7 +13,7 @@
   {"name": "Snow White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "ninjatek/TPU/edge_tpu/snow_white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/edge_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/edge_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ninjatek/TPU/edge_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ninjatek/TPU/edge_tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -17,6 +17,8 @@ gst3d-tpu-93a -> gst3d-tpu
 hatchbox-pla-basic -> hatchbox-pla
 kimya-tpu -> kimya-tpu-92a
 kingroon-pla -> kingroon-pla-basic
+novtau-petg -> novtau-petg-basic
+novtau-pla -> novtau-pla-basic
 overture-asa-basic -> overture-asa
 overture-high-speed-tpu-95a -> overture-high-speed-tpu
 overture-petg-basic -> overture-petg

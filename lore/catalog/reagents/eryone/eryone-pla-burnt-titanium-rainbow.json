@@ -18,7 +18,7 @@
   {"name": "Wormhole (Green & Flashing Black)", "hex": "#2b2c27", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_rainbow/wormhole_green_flashing_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Burnt_Titanium_PLA-TDS.pdf?v=1747276429"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

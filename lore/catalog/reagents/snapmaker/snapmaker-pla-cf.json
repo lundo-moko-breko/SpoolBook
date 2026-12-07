@@ -15,7 +15,7 @@
   {"name": "Wine Red", "hex": "#823f2e", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/wine_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA-CF+Technical+Data+Sheet+V1.0.0.pdf"}
  ]
 }

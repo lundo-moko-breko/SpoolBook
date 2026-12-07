@@ -17,7 +17,7 @@
   {"name": "Rainbow Dolos", "hex": "#beffff", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#beffff", "#7a7bff"], "pattern": "split", "packages": [{"weight_g": 1000, "spool_weight_g": 130.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "ambrosia_pla_doloscolorshiftingrainbowdolos_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/dolos", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/dolos", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/dolos", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/dolos", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Dolos Color Shifting {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

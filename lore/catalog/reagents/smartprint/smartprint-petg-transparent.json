@@ -17,10 +17,10 @@
   {"name": "yellow", "hex": "#c4bc00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 180, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923847", "source": "openprinttag"}], "catalog": {"ofd": "smartprint/PETG/petg_transparent/yellow", "openprinttag": "smart-print-petg-transparent-yellow"}, "traits": ["translucent"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PETG/petg_transparent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PETG/petg_transparent", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PETG/petg_transparent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PETG/petg_transparent", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-petg-transparent-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-petg-transparent-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

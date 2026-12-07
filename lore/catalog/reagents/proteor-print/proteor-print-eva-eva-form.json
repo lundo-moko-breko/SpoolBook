@@ -13,7 +13,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses EVA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/EVA/eva_form", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/EVA/eva_form", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "proteor_print/EVA/eva_form", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/proteor_print/EVA/eva_form", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Proteor Print data sheet", "url": "https://acrobat.adobe.com/id/urn:aaid:sc:US:ce6e9f14-ea68-4fab-a04e-c76793ea0fca"},
   {"kind": "safety_sheet", "name": "Proteor Print safety data sheet", "url": "https://acrobat.adobe.com/id/urn:aaid:sc:US:d1a12dac-2ee6-4c43-9a89-c25310991933?viewer%21megaVerb=group-discover"}
  ],

@@ -12,8 +12,8 @@
   {"name": "rPLA pro", "hex": "#2fbabc", "hex_source": "community", "hexes": ["#2fbabc", "#0078bf"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PLA/sparkly_green_ocean/rpla_pro", "openprinttag": "kiwifil-sparkly-green-ocean-rpla-pro"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/sparkly_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/sparkly_green_ocean", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/sparkly_green_ocean", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/sparkly_green_ocean", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-sparkly-green-ocean-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

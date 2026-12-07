@@ -1,0 +1,26 @@
+{
+ "id": "novtau-petg-chameleon",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Chameleon",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Black Chameleon", "hex": "#5a767c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/black_chameleon"}},
+  {"name": "Fantasy Blue", "hex": "#43758c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/fantasy_blue"}},
+  {"name": "Fantasy Gold", "hex": "#8d937b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/fantasy_gold"}},
+  {"name": "Fantasy Green", "hex": "#557b69", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/fantasy_green"}},
+  {"name": "Fantasy Purple", "hex": "#5e5871", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/fantasy_purple"}},
+  {"name": "Four-Leaf Clover", "hex": "#9ee39a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/four_leaf_clover"}},
+  {"name": "Klein Blue", "hex": "#74c2dd", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/klein_blue"}},
+  {"name": "Polaris", "hex": "#52cab8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/polaris"}},
+  {"name": "Red Rose", "hex": "#f69ca9", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/red_rose"}},
+  {"name": "Violet", "hex": "#c5d4ef", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_chameleon/violet"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_chameleon", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

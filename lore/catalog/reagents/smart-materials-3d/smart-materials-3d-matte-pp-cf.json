@@ -14,7 +14,7 @@
   {"name": "Cf", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "smart_materials_3d/PP/matte_cf_pp/cf"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PP/matte_cf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PP/matte_cf_pp", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PP/matte_cf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PP/matte_cf_pp", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

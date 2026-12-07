@@ -4,8 +4,6 @@
  "brand": "Inland",
  "name": "High Speed PLA+",
  "family": "PLA",
- "traits": ["high_speed", "plus"],
- "diameter": 1.75,
  "nozzle_temp": {"min": 190, "max": 200, "recommended": 195},
  "bed_temp": {"default": 40, "range": [25, 60]},
  "density": 1.24,
@@ -36,7 +34,6 @@
   {"name": "Yellow", "hex": "#e5c300", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-01"}
- ],
- "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-06"}
+ ]
 }

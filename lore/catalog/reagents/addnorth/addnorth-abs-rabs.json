@@ -8,8 +8,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd", "spool_type": "plastic"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904134", "source": "ofd"}], "catalog": {"ofd": "add_north/ABS/rabs/black", "spoolmandb": "add:north_abs_rabs-black_750_175_p", "openprinttag": "addnorth-rabs-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/ABS/rabs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/ABS/rabs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/ABS/rabs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/ABS/rabs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · rABS - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rabs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rabs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rabs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rabs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

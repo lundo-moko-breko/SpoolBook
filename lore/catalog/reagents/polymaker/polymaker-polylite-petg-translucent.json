@@ -11,6 +11,6 @@
   {"name": "Translucent Red", "hex": "#cb333b", "hex_source": "community", "catalog": {"ofd": "polylite/PETG/translucent_petg/translucent_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

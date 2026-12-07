@@ -1,0 +1,18 @@
+{
+ "id": "novtau-pet",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PET",
+ "family": "PET",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 270, "max": 300, "recommended": 285},
+ "bed_temp": {"default": 75, "range": [70, 80]},
+ "drying": {"temp": 100, "hours": 10.0},
+ "colors": [
+  {"name": "PET-CF", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "novtau-pet-cf"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pet-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pet-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

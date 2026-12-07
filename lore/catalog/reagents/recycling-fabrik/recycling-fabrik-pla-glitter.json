@@ -17,9 +17,9 @@
   {"name": "Sparkling Night (Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "660357918504", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357918498", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-sparkling-night-black-glitter"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-galactic-nebula-blue-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-galactic-nebula-blue-glitter.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-sparkling-candle-red-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-sparkling-candle-red-glitter.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-sparkling-fir-green-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-sparkling-fir-green-glitter.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-galactic-nebula-blue-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-galactic-nebula-blue-glitter.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-sparkling-candle-red-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-sparkling-candle-red-glitter.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-sparkling-fir-green-glitter.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-sparkling-fir-green-glitter.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -9,6 +9,6 @@
   {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "inslogic/PETG/petg_cf10/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PETG/petg_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PETG/petg_cf10", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PETG/petg_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PETG/petg_cf10", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

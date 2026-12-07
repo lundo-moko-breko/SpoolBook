@@ -15,7 +15,7 @@
   {"name": "FibreX +GF20 Natural", "hex": "#f1e6b2", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "3dxtech/PEEK/gf_peek/fibrex_gf20_natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEEK/gf_peek", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEEK/gf_peek", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEEK/gf_peek", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEEK/gf_peek", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/FIBREX_GF20_PEEK_v2.pdf?v=1723992647"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

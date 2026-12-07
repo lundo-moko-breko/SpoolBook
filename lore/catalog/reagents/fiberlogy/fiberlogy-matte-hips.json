@@ -16,7 +16,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "fiberlogy/HIPS/matte_hips/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/HIPS/matte_hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/HIPS/matte_hips", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/HIPS/matte_hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/HIPS/matte_hips", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

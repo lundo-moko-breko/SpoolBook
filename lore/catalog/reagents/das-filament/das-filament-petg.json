@@ -44,11 +44,11 @@
   {"name": "rPETG Abrakadabra", "hex": "#b58971", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#b58971", "#a77f0e", "#d6c469"], "pattern": "gradient", "catalog": {"openprinttag": "das-filament-rpetg-abrakadabra"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "dasfilament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/dasfilament.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-alu-silber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-alu-silber.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-anthrazit-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-anthrazit-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-alu-silber.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-alu-silber.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-petg-anthrazit-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-petg-anthrazit-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

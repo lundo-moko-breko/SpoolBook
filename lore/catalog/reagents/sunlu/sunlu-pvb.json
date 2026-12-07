@@ -18,7 +18,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582317836", "source": "ofd"}], "catalog": {"ofd": "sunlu/PVB/pvb/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PVB/pvb", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PVB/pvb", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/042608c3-25e5-4515-a83e-f2220185296c.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

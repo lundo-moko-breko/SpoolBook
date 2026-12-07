@@ -16,9 +16,9 @@
   {"name": "Nature", "hex": "#caac78", "hex_source": "community", "traits": ["wood"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241366033", "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "9010241364039", "source": "ofd"}, {"weight_g": 10000, "diameter": 1.75, "gtin": "9010241365036", "source": "ofd"}, {"weight_g": 800, "diameter": 2.85, "gtin": "9010241376032", "source": "ofd"}], "catalog": {"ofd": "extrudr/PLA/wood_pla/nature", "openprinttag": "extrudr-wood-nature-ral-1013"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-wood-dark-wood-ral-8007.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-wood-dark-wood-ral-8007.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-wood-nature-ral-1013.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-wood-nature-ral-1013.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/wood_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/wood_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-wood-dark-wood-ral-8007.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-wood-dark-wood-ral-8007.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-wood-nature-ral-1013.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-wood-nature-ral-1013.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/wood-TDS-en.pdf"},
   {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/wood-MSDS-en.pdf"}
  ],

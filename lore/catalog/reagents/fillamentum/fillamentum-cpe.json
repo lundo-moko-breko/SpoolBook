@@ -13,7 +13,7 @@
   {"name": "CF112 Carbon", "hex": "#4c4e56", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 750, "diameter": 2.85, "gtin": "8595632829041", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8595632828105", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-cpe-cf112-carbon"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-cpe-cf112-carbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-cpe-cf112-carbon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-cpe-cf112-carbon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-cpe-cf112-carbon.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

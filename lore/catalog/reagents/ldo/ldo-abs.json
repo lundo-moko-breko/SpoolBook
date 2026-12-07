@@ -22,7 +22,7 @@
   {"name": "White", "hex": "#f7f9ef", "hex_source": "community", "catalog": {"ofd": "ldo/ABS/abs/white", "spoolmandb": "ldo_abs_white_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ldo/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ldo/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ldo/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ldo/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ldo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ldo.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

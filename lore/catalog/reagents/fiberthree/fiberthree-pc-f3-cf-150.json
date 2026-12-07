@@ -15,7 +15,7 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "fiberthree/PC/f3_cf_150/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PC/f3_cf_150", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PC/f3_cf_150", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PC/f3_cf_150", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PC/f3_cf_150", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PC_CF150_English_vers12_2024.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

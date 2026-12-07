@@ -18,7 +18,7 @@
   {"name": "White", "hex": "#f3f5f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "refill": true, "source": "ofd"}], "catalog": {"ofd": "3dfox/PLA/pla_refill/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dfox/PLA/pla_refill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dfox/PLA/pla_refill", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dfox/PLA/pla_refill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dfox/PLA/pla_refill", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DFOX data sheet", "url": "https://www.3dfoxshop.cz/user/related_files/technicky_list_pla_3dfox-36.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -16,7 +16,7 @@
   {"name": "Yellow", "hex": "#e8bd00", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "sainsmart/PLA/glossy_gt_3_silk_high_speed_pla/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PLA/glossy_gt_3_silk_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PLA/glossy_gt_3_silk_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/PLA/glossy_gt_3_silk_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/PLA/glossy_gt_3_silk_high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -1,0 +1,28 @@
+{
+ "id": "novtau-petg-glow",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PETG Glow",
+ "family": "PETG",
+ "traits": ["glow"],
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Firefly Blue", "hex": "#f1efed", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/firefly_blue"}},
+  {"name": "Firefly Green", "hex": "#e6e6e6", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/firefly_green"}},
+  {"name": "Glow Blue", "hex": "#33b5ea", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_blue"}},
+  {"name": "Glow Natural", "hex": "#ece7d2", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_natural"}},
+  {"name": "Glow Orange", "hex": "#f9ad5a", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_orange"}},
+  {"name": "Glow Purple", "hex": "#bb84d3", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_purple"}},
+  {"name": "Glow Rainbow Earth", "hex": "#7d8a5d", "hex_source": "community", "hexes": ["#7d8a5d", "#998858", "#b8a87b"], "traits": ["glow", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_rainbow_earth"}},
+  {"name": "Glow Rainbow Spectrum", "hex": "#0fa7df", "hex_source": "community", "hexes": ["#0fa7df", "#36ddb7", "#e0c573", "#e76abf"], "traits": ["glow", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/glow_rainbow_spectrum"}},
+  {"name": "White Glow Blue", "hex": "#e7e7e7", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/white_glow_blue"}},
+  {"name": "White Glow Rainbow", "hex": "#e6e3d2", "hex_source": "community", "hexes": ["#e6e3d2", "#5af691", "#1bd1f3", "#f270c9", "#5e34f4"], "traits": ["glow", "multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/white_glow_rainbow"}},
+  {"name": "White Glow Red", "hex": "#eeede7", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PETG/petg_glow/white_glow_red"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_glow", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

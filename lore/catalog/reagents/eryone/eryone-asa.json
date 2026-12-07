@@ -9,7 +9,7 @@
   {"name": "White", "hex": "#f5f5f2", "hex_source": "community", "catalog": {"ofd": "eryone/ASA/asa/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-ASA-TDS.pdf?v=1747275210"}
  ]
 }

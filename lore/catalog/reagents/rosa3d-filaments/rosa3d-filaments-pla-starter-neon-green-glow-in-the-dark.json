@@ -14,8 +14,8 @@
   {"name": "UV Glow", "hex": "#70fa00", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137791", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5907753137104", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/pla_starter_neon_green_glow_in_the_dark/uv_glow", "openprinttag": "rosa3d-filaments-pla-starter-neon-green-glow-in-the-dark-uv-glow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/pla_starter_neon_green_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/pla_starter_neon_green_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-starter-neon-green-glow-in-the-dark-uv-glow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-starter-neon-green-glow-in-the-dark-uv-glow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/pla_starter_neon_green_glow_in_the_dark", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/pla_starter_neon_green_glow_in_the_dark", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-starter-neon-green-glow-in-the-dark-uv-glow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-starter-neon-green-glow-in-the-dark-uv-glow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

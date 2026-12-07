@@ -13,8 +13,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "fiberthree/TPU/f3_98a/black", "openprinttag": "fiberthree-f3-tpu-98a-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/TPU/f3_98a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/TPU/f3_98a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-tpu-98a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-tpu-98a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/TPU/f3_98a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/TPU/f3_98a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-tpu-98a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-tpu-98a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_TPU_98A_English_vers_12_2024.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

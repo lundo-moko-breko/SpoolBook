@@ -13,7 +13,7 @@
   {"name": "Grey", "hex": "#5e5e5e", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720629068237", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "formfutura/PEI/luvocom_3f_pei_50236/grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PEI/luvocom_3f_pei_50236", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PEI/luvocom_3f_pei_50236", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PEI/luvocom_3f_pei_50236", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PEI/luvocom_3f_pei_50236", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256581?download=true"},
   {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256582?download=true"}
  ],

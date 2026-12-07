@@ -12,7 +12,7 @@
   {"name": "Everglade Essence", "hex": "#06b100", "hex_source": "community", "hexes": ["#06b100", "#0099e6"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_pla/everglade_essence", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolorevergladeessence_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/texas_twister_series_multi_color_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/texas_twister_series_multi_color_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/texas_twister_series_multi_color_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/texas_twister_series_multi_color_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · Texas Twister Series Multi Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

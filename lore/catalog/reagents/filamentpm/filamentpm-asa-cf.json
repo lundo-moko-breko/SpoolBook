@@ -15,7 +15,7 @@
   {"name": "CF10 Carbon", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentpm/ASA/cf_asa/cf10_carbon"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

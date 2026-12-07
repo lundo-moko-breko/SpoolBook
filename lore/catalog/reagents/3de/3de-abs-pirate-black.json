@@ -11,7 +11,7 @@
  "chamber_temp": 14,
  "needs_enclosure": true,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/ABS/pirate_black", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/ABS/pirate_black", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/ABS/pirate_black", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/ABS/pirate_black", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "safety_sheet", "name": "3DE safety data sheet", "url": "https://3deksperten.dk/products/pirate-black-3de-premium-abs-1-75mm"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

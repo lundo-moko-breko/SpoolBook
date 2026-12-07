@@ -33,11 +33,11 @@
   {"name": "Wood", "hex": "#b38f6e", "hex_source": "community", "traits": ["wood"], "catalog": {"ofd": "tecbears/PLA/pla/wood", "spoolmandb": "tecbears_pla_wood_1000_175_n", "openprinttag": "tecbears-pla-wood"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tecbears/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tecbears/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tecbears.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tecbears.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tecbears/tecbears-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tecbears/tecbears-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "safety_sheet", "name": "TECBEARS safety data sheet", "url": "https://devel.lulzbot.com/filament/Monofilament%20Direct/SDS/Polylactide%20PLA%20R17009A%20SDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

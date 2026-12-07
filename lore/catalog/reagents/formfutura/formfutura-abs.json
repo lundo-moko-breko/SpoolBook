@@ -14,7 +14,7 @@
   {"name": "Premium Medical", "hex": "#f7e2c1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8720847068552", "source": "openprinttag"}], "catalog": {"openprinttag": "formfutura-premium-abs-medical"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-premium-abs-medical.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-premium-abs-medical.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-premium-abs-medical.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-premium-abs-medical.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

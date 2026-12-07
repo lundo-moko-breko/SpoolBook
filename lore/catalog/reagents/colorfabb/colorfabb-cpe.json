@@ -21,9 +21,9 @@
   {"name": "XT-CF20", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8719033553620", "source": "openprinttag"}, {"weight_g": 2200, "diameter": 2.85, "gtin": "8719033553637", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8719033553569", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8719033553552", "source": "openprinttag"}], "catalog": {"openprinttag": "colorfabb-xt-cf20"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/CPE/cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/CPE/cpe", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ngen-cf10.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ngen-cf10.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-xt-cf20.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-xt-cf20.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/CPE/cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/CPE/cpe", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-ngen-cf10.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-ngen-cf10.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-xt-cf20.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-xt-cf20.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

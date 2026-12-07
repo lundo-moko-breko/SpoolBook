@@ -15,7 +15,7 @@
   {"name": "Royal Ruby", "hex": "#c00000", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "printedsolid/TPU/elixir_jessie_premium_silk_tpu/royal_ruby"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/TPU/elixir_jessie_premium_silk_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/TPU/elixir_jessie_premium_silk_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/TPU/elixir_jessie_premium_silk_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/TPU/elixir_jessie_premium_silk_tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -1,0 +1,20 @@
+{
+ "id": "make-market-marble-pla",
+ "schema": 1,
+ "brand": "Make Market",
+ "name": "Marble PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "White marble", "hex": "#dbdddc", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/marble_pla/white_marble"}}
+ ],
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

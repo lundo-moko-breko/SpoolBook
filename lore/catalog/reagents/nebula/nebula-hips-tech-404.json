@@ -12,7 +12,7 @@
   {"name": "Natural", "hex": "#edede3", "hex_source": "community", "catalog": {"ofd": "nebula/HIPS/hips_tech_404/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/HIPS/hips_tech_404", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/HIPS/hips_tech_404", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/HIPS/hips_tech_404", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/HIPS/hips_tech_404", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-HIPS-404.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

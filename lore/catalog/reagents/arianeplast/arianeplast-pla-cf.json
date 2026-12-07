@@ -14,7 +14,7 @@
   {"name": "Carbon", "hex": "#45444a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "arianeplast/PLA/cf_pla/carbon"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Arianeplast data sheet", "url": "https://www.arianeplast.com/en/index.php?controller=attachment&id_attachment=152"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

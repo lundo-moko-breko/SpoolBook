@@ -14,7 +14,7 @@
   {"name": "Natural", "hex": "#fefeff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pc_natural_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PC/pc", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/46dca9d5-d877-4a9d-b416-3ad38450204a.pdf?filename=TDS"}
  ],

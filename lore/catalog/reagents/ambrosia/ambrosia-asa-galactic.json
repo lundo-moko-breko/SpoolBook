@@ -58,10 +58,10 @@
   {"name": "Yellow", "hex": "#bdb409", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "ambrosia-asa-galactic-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/galactic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/galactic", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-armored-turtle-green-w-gold-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-armored-turtle-green-w-gold-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-burnt-orange-w-gold-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-burnt-orange-w-gold-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ASA/galactic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ASA/galactic", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-armored-turtle-green-w-gold-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-armored-turtle-green-w-gold-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-asa-galactic-burnt-orange-w-gold-sparkle.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-asa-galactic-burnt-orange-w-gold-sparkle.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

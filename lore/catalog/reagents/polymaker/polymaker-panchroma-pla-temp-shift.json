@@ -10,9 +10,9 @@
   {"name": "Purple-Pink-Translucent", "hex": "#cb80b0", "hex_source": "community", "traits": ["color_change", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "panchroma/PLA/temp_shift_pla/purple_pink_translucent", "openprinttag": "polymaker-panchroma-temp-shift-pla-purple-pink-translucent"}, "hexes": ["#ff5786", "#9761b5", "#f2efe9"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/temp_shift_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/temp_shift_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-temp-shift-pla-green-lime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-temp-shift-pla-green-lime.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-temp-shift-pla-purple-pink-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-temp-shift-pla-purple-pink-translucent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "panchroma/PLA/temp_shift_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/panchroma/PLA/temp_shift_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-temp-shift-pla-green-lime.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-temp-shift-pla-green-lime.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-panchroma-temp-shift-pla-purple-pink-translucent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-panchroma-temp-shift-pla-purple-pink-translucent.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_PANCHROMA_V2.pdf"}
  ]
 }

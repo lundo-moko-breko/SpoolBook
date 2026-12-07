@@ -14,8 +14,8 @@
   {"name": "White", "hex": "#f1f0ed", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662353191", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/ASA/asa/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0.pdf?v=1758535865"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/EN_SDS_ASA_Filament_CANEC25014247401_SZP25-029821_-Final_d747c524-53c9-4132-9349-cbfc0771079c.pdf?v=1758535819"}
  ]

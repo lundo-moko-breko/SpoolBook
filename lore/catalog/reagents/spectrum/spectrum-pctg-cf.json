@@ -14,7 +14,7 @@
   {"name": "CF10 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "spectrum/PCTG/cf_pctg/cf10_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PCTG/cf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PCTG/cf_pctg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PCTG/cf_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PCTG/cf_pctg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

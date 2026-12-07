@@ -38,9 +38,9 @@
   {"name": "Yellow", "hex": "#f5d90a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594210630758", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594210630741", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8594210630734", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8594210630727", "source": "openprinttag"}], "catalog": {"openprinttag": "abaflex-petg-plus-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-petg-plus-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-petg-plus-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }
