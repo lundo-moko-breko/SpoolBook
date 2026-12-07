@@ -138,6 +138,17 @@ export default function WorkflowSettings() {
             <option value={600}>10 minutes</option>
           </select>
         </label>
+        <label className="field wf-num">
+          A printer shows Finished or Cancelled for
+          <select value={dev.finished_min} onChange={(e) => saveDeviceWorkflow({ finished_min: Number(e.target.value) })}>
+            <option value={10}>10 minutes</option>
+            <option value={30}>30 minutes</option>
+            <option value={60}>1 hour</option>
+            <option value={240}>4 hours</option>
+            <option value={0}>Until the next print</option>
+          </select>
+          <span className="small muted">Then it shows Idle, with when the last print ended.</span>
+        </label>
         <label className="check wf-check">
           <input type="checkbox" checked={dev.sound} onChange={(e) => saveDeviceWorkflow({ sound: e.target.checked })} />
           <span>

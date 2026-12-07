@@ -906,6 +906,12 @@ export interface Live {
   model?: string;
   firmware?: string;
   problem?: string;
+  /**
+   * Set by the app, not the printer: the last print ended (finished or
+   * cancelled) and when SpoolBook first saw that. Once it is older than the
+   * device's "finished" time, `state` reads idle and this keeps the news.
+   */
+  ended?: { state: "complete" | "cancelled"; at: string; file?: string };
 }
 
 export interface LiveEntry {

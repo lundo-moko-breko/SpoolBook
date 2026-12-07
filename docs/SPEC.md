@@ -1001,6 +1001,7 @@ Before starting, SpoolBook checks the job against the companion's current state:
 - **Setup:** a printer's Edit has **Live status**: Off, or Klipper (Moonraker), including Anycubic printers on the community Rinkhals firmware. The address is typed, or left blank to follow the one Find on my network linked; **Test** asks the printer before saving. Stored as `scrying: { kind, host? }` on the printer record.
 - **Each card:** state (idle, printing, paused, finished, cancelled, error, can't reach it), file, progress bar, layer, time in and left with the finish time, grams used of the total, nozzle, bed and chamber temperatures, the printer's own filament slots (ACE through Rinkhals' `mmu` object: material, color, name, active slot) beside the SpoolBook spool loaded in each, the file's picture, a camera snapshot that refreshes, and recent prints from the printer's history.
 - **Reading:** only while the page is open, every 3 seconds, all printers at once; answers under 1.5 s old are shared, so a phone and the desktop together don't double the traffic. `crates/spoolbook-scrying` turns each kind of printer into one shape; `spoolbook scry <address>` reads a printer once from the command line.
+- **Finished doesn't stick (built Dec 7):** Klipper keeps saying `complete` (or `cancelled`) until the next print starts or the file is reset, so the monitor would say Finished for days. SpoolBook notes when it first saw the print end and, after the device's time (Settings › Workflow, default 30 min, or "until the next print"), shows Idle with "Last print finished 2 h ago". **Bed cleared** on the printer's screen does it right away. Nothing is sent to the printer; resetting the printer's own file (`SDCARD_RESET_FILE`) could be an option later.
 - **Next:** Bambu (local connection with the access code; status, AMS, camera; commands only with Developer Mode, opt-in), then the filament a finished print used as a suggestion on the loaded spools, print records (§6f), notifications, and pause/stop with a confirm.
 
 ## 6c. Scrying glass: cameras
@@ -1243,6 +1244,39 @@ Every print attempt becomes a record (`prints/<id>.json`):
 
 Grams used by a failed or cancelled print count as **waste** on the spool, so reports can tell filament used for good parts from filament lost. Printers fill most of this in once Scrying (§6) and sending jobs (§6b) exist: Moonraker keeps a job history (file, status, filament used, duration), Bambu reports over its local connection, and Orca-family `.3mf` files carry grams and time per plate. Until then, a print can be logged by hand in a few taps. A printer's Chronicle (§4.2c) shows its prints and success rate.
 
+### Print log, logging level and verdicts (Lundo, 2026-12-07)
+
+**First step (next to build):** a Prints page that reads each printer's own job history (Moonraker `/server/history/list`; Bambu and others as their routes land) plus the jobs SpoolBook watches start and end, and keeps them as print records in the library (`prints/<yyyy>/<id>.json`, deduped by printer + the printer's job id). Filters: all printers, one printer, room or site (from where the printer sits in Locations), status, date range, filament, and later client and rating. Totals on top: jobs, hours, grams, success %. Each printer's monitor screen gets its own history tab, and Home's activity lists finished prints.
+
+**Two things are kept apart:**
+
+- **What the printer says**, filled in automatically: completed, cancelled, error, with times and filament.
+- **What you say** (your verdict): good, usable, failed. So "the printer finished, but the part is bad" is recorded as it really is.
+
+**Logging level** (Settings › Workflow, whole library, with a per-printer override):
+
+| Level | What is kept | What you're asked |
+|---|---|---|
+| Off | nothing | nothing |
+| Basic (default) | the printer's record | nothing |
+| Outcome | + your verdict | 👍 / 👎 after each print |
+| Quality | + quick reasons, notes, photo, 1–5 score | 👍 / 👎, then reason buttons on 👎 (or "could be better") |
+| Business | + shop, client and job, with costs | all of the above; a client job must be assigned |
+
+Asking is never in the way: a small card on Home, the monitor and phone Tasks after a print ends, with Later. Tapping **Bed cleared** asks too, so the verdict happens when you pick the part up.
+
+**Quick reasons** are buttons grouped by **who/what caused it**, so reports can add them up and the fix goes to the right place. The list is editable (add, rename, hide), with these to start:
+
+- **Printer:** didn't stick / warped, clog or under-extrusion, layer shift, stringing, nozzle or bed problem, filament feed (ACE / AMS), stopped (power, network, firmware)
+- **Material:** wet filament, ran out, brittle or bad batch
+- **Slicer settings:** supports failed, supports hard to remove, wrong profile or temperatures, seams or surface
+- **Model / project:** orientation, model errors (thin walls, non-manifold), scale, fit or tolerance, needs a redesign
+- **Me / process:** wrong color or filament picked, wrong file or plate, bed not cleared, client changed the design
+
+A **model** or **slicer** reason becomes a **"fix needed"** note on that artifact revision (§6f models as projects): it shows on the model until a new revision marks it fixed, and SpoolBook shows the open notes the next time you go to print that model. A **material** reason can mark the spool (wet → suggest drying; bad batch → note on the filament). A **printer** reason goes into its Chronicle (§4.2c), so repeat problems show per printer. A **Reprint** button links the new job to the failed one.
+
+**Costs and billing** build on the same records once shops exist: each print gets material (spool price per gram × grams), machine time (per-printer hourly rate: wear plus power from watts × hours × kWh price), labor minutes, and failure overhead (per shop: a client pays for failed attempts, or you absorb them). Failed grams count as waste, prorated to how far the print got (§6e filament used per print). A job's invoice groups its billable prints; Reports add cost per model, success rate per printer / filament / profile, waste, and the most common reasons. CSV first; invoicing connections later.
+
 ### Personal and shops
 
 **Personal mode is the default.** A new library is just for you: no shops, clients, jobs, pricing, portals or store connections appear anywhere in the app. They are opt-in: a **Commercial features** switch in Settings › Library adds the Shops UI, and turning it off hides it again without deleting any shop data. A personal user never sees business options or wording. Each part (shops, client portal, web store connections) also has its own switch, so someone selling a few prints to friends doesn't see order inboxes.
@@ -1408,6 +1442,10 @@ The Sanctum comes after the desktop app is solid (step 8). Its first, small vers
 - **Turn it into a Hub later**: on the desktop, open the folder and switch on Hub mode. The data stays where it is; phones using the folder see "This library now has a Hub" and pair.
 - Needs: the web app bundled inside the iPhone app (not only loaded from a Hub), and a small library reader/writer in the app (Swift) behind the same `api` calls.
 - Device integrations to come: docs/research/devices.md.
+
+### Label stock catalog (Lundo, 2026-12-07)
+
+Sheet stocks move from code to a data list (brand, product number plus the other numbers it is sold under, shape, size, count, grid, margins, pitch, page size, and whether the margins are published or our best guess). The picker shows only **My stocks** (the ones you pinned or made) by default, with **Find a stock**: search by number, any alias matches, filter by shape and size. Pinning adds it to My stocks; nothing else clutters the list. **Duplicate & adjust** (built: "my copy" + Test page in Page layouts) makes your own from any stock, saved in the library. A one-time importer can bring in gLabels' Avery templates (GPL-3.0, compatible with our AGPL-3.0, credited in CREDITS.md); it is a script run by us, never hand-copied. Avery 5224 / 05224 (1 in round, 48 per sheet) added Dec 7 with best-guess margins until Lundo checks a test page against a real sheet.
 
 ### Labels workspace and Places section (Lundo, 2026-12-03)
 

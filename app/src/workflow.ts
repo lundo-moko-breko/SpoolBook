@@ -62,9 +62,11 @@ export interface DeviceWorkflow {
   sound: boolean;
   /** Phones: open on Home or straight on Scan. */
   start: "home" | "scan";
+  /** Minutes a printer shows "Finished" or "Cancelled" before it counts as idle again. 0 = until the next print. */
+  finished_min: number;
 }
 
-export const DEVICE_DEFAULTS: DeviceWorkflow = { smart: true, chain_s: 60, sound: true, start: "home" };
+export const DEVICE_DEFAULTS: DeviceWorkflow = { smart: true, chain_s: 60, sound: true, start: "home", finished_min: 30 };
 const KEY = "spoolbook.device.workflow";
 const listeners = new Set<() => void>();
 
