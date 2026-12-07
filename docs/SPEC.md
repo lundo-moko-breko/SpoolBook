@@ -1018,6 +1018,15 @@ The companion's page can show a live camera view:
 - **AI Familiars:** the Hub has a switch for camera analysis, and any Familiar can offer processing time ("AI module": which models, how many cameras, GPU or Neural Engine if it has one). The Hub hands frames to whichever Familiar has room, so one small Hub plus a gaming PC or a Mac mini can watch many printers. Nothing leaves the network.
 - **What watching looks for, and where results go:** spaghetti or a detached print, blobs on the nozzle, no extrusion (clog, runout), bed not clear before a print starts, first-layer problems, a door or cover open or fallen off, and smoke (an alert only, never a stand-in for smoke detectors). A failure seen at layer N becomes a suggested outcome on the print record, which feeds the filament-used share (§6e). Check each model's and dataset's license before shipping it (Obico's server code is AGPL-3.0; its model weights are checked separately). Optional accelerators: Coral, Hailo, Jetson, NVIDIA GPUs. Cameras and recordings stay on the network; room cameras are marked as such.
 - **Later, optional:** a paid cloud plug-in for people without spare hardware, clearly separate, off by default, after the on-premise tools.
+- **Room cameras and room monitors (Lundo, 2026-12-07):** any camera (ONVIF, RTSP, or a USB webcam plugged into the Hub or a Familiar) can belong to a **room** (or any location) instead of a printer, to watch the whole area. A location can have **Room monitor** ticked: a screen for that room with its cameras, its temperature and humidity sensors, and a monitor box for each printer in it. Later a **multiviewer** you open on purpose (a wall screen or spare monitor): a grid of room and printer cameras with status overlays.
+
+### Alerts (Lundo, 2026-12-07)
+
+The Hub decides when something is worth telling you and sends it out the ways you pick; each kind of alert can go to different places, with quiet hours.
+
+- **What:** print finished, failed, paused or in error; camera watching saw a problem; filament running low in a loaded slot; drying done; desiccant due or a dry box's humidity climbing; a printer or Familiar went offline; the Hub itself is unreachable (sent by a phone or Familiar that notices).
+- **iPhone push:** Apple only delivers push through the app maker's key, so a self-hosted Hub can't push straight to the SpoolBook iPhone app on its own. Options, simplest first: **ntfy** (open source, self-hostable, has an iPhone app; the Hub posts to a topic), **Pushover**; then SpoolBook's own push, through a small relay run by the project that only forwards encrypted alerts (opt-in, later). On iPhone, a **Live Activity** can show a print's progress on the lock screen.
+- **Other ways out:** email (SMTP), Discord, Slack, Telegram, Home Assistant notifications, MQTT, and plain webhooks; the **Apprise** library (open source) covers dozens of services through one URL each, worth building on. All configured on the Hub, credentials in the OS keychain.
 
 ## 6d. Open-source tools to build on
 
