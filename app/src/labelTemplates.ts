@@ -163,6 +163,19 @@ export function builtinTemplates(): LabelTemplate[] {
       ],
     },
     {
+      // For printers, slots and shelves on square stickers: what it is, big, under the QR.
+      id: "square-name",
+      name: "Square: QR with the name under it (printers, slots, shelves)",
+      shape: "rect",
+      builtin: true,
+      min: 20,
+      fields: [
+        f("qr", 0.17, 0.04, 0.66, 0.6),
+        f("title", 0.04, 0.66, 0.92, 0.16, { bold: true, align: "center" }),
+        f("code", 0.04, 0.83, 0.92, 0.13, { align: "center" }),
+      ],
+    },
+    {
       id: "square-lines",
       name: "Square 1½ in and up: QR, code and four lines",
       shape: "rect",
