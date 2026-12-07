@@ -221,7 +221,7 @@ export interface LabelRecord {
   target?: LabelTarget;
   created?: string;
   /** Each time it was printed: when, with which address in the QR, on which layout. */
-  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string; text?: string }[];
+  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string; text?: string; profile?: string }[];
   /** Someone else's codes that mean this label, e.g. the serial on a filament box's sticker. */
   aliases?: string[];
   /** Where it was stuck before, newest last. */
@@ -257,6 +257,8 @@ export interface LabelSettings {
   kind_defaults?: Partial<Record<"spool" | "place" | "slot" | "companion" | "item" | "blank", { round?: string; rect?: string }>>;
   /** Your own label stocks (page size, grid, margins), see labels.ts Layout. */
   stocks?: unknown[];
+  /** Paper printers' own corrections (labels.ts PaperPrinter), shared by every computer. */
+  paper_printers?: unknown[];
   [k: string]: unknown;
 }
 
@@ -283,6 +285,8 @@ export interface LabelVariant {
   template?: string;
   /** When it was printed, UTC, newest last. */
   printed?: string[];
+  /** The paper printer profile it last printed with (labels.ts PaperPrinter), reused for reprints. */
+  profile?: string;
 }
 
 /** `settings/stash.json`: library-wide, so every computer agrees. */

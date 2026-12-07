@@ -15,6 +15,9 @@ import {
   newLabels,
   NO_NUDGE,
   nudged,
+  corrected,
+  lastPaperPrinter,
+  paperPrinters,
   removeSheet,
   sameTarget,
   saveSheet,
@@ -288,15 +291,17 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
       while (faces.length && faces[faces.length - 1] === null) faces.pop();
       if (!picked.length) throw new Error("No labels left on this sheet.");
       const nudge = ws.labelSettings?.record.nudge?.[v.layout] ?? NO_NUDGE;
-      const pdf = await labelsPdf(faces, nudged(layout, nudge), address, v.skip, templatePicker(ws, layout, v.template), ws.status?.library?.name);
+      // Same paper printer as last time this variant printed, else the one this computer used last.
+      const profile = paperPrinters(ws).find((p) => p.id === v.profile) ?? paperPrinters(ws).find((p) => p.id === lastPaperPrinter(ws)) ?? null;
+      const pdf = await labelsPdf(faces, corrected(nudged(layout, nudge), profile), address, v.skip, templatePicker(ws, layout, v.template), ws.status?.library?.name);
       const saved = await api.saveFile(`SpoolBook ${sheetName(sheet).replace(/[/\\:]/g, "-")} ${stockName(v.layout)}${only ? " (changed)" : ""}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
       const at = new Date().toISOString();
-      const id = await saveSheet(ws, { ...sheet, variants: sheet.variants.map((x) => (x.id === v.id ? { ...x, printed: [...(x.printed ?? []), at] } : x)) });
+      const id = await saveSheet(ws, { ...sheet, variants: sheet.variants.map((x) => (x.id === v.id ? { ...x, printed: [...(x.printed ?? []), at], profile: profile?.id } : x)) });
       const texts = Object.fromEntries(picked.map((l) => [l.record.id, faceText(faceFor(ws, l))]));
-      await markPrinted((await api.listRecords<LabelRec["record"]>("label")).records, picked.map((l) => l.record.id), address, v.layout, undefined, id, texts);
+      await markPrinted((await api.listRecords<LabelRec["record"]>("label")).records, picked.map((l) => l.record.id), address, v.layout, undefined, id, texts, profile?.id);
       if (id !== sheet.id) props.onMoved(id);
-      setNote(`${picked.length} label${picked.length === 1 ? "" : "s"} saved as a PDF${only ? ", each in its old place on the sheet" : ""}. Print it at 100% (actual size).`);
+      setNote(`${picked.length} label${picked.length === 1 ? "" : "s"} saved as a PDF${only ? ", each in its old place on the sheet" : ""}${profile ? `, corrected for ${profile.name}` : ""}. Print it at 100% (actual size).`);
     });
 
   /** Labels whose words changed since they were printed (a printer or spool renamed). */

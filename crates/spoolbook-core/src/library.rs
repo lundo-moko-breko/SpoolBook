@@ -253,6 +253,27 @@ impl Library {
                 let p = format!("attunements/{companion}/{id}.json");
                 (id, p)
             }
+            RecordKind::Print => {
+                // One print attempt (spec §6f print log): `prints/<yyyy>/<id>.json`.
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                let companion = v.get("companion").and_then(Value::as_str).unwrap_or("");
+                if companion.is_empty() || slugify(companion) != companion {
+                    return Err(Error::Invalid("a print needs its printer (companion id)".into()));
+                }
+                let status = v.get("status").and_then(Value::as_str).unwrap_or("");
+                if !["completed", "cancelled", "error", "printing", "unknown"].contains(&status) {
+                    return Err(Error::Invalid("a print's status is completed, cancelled, error, printing or unknown".into()));
+                }
+                if let Some(verdict) = v.get("verdict").and_then(Value::as_str) {
+                    if !["good", "usable", "failed"].contains(&verdict) {
+                        return Err(Error::Invalid("a print's verdict is good, usable or failed".into()));
+                    }
+                }
+                let start = v.get("start").and_then(Value::as_str).unwrap_or("");
+                let year = start.get(0..4).filter(|y| y.chars().all(|c| c.is_ascii_digit())).ok_or_else(|| Error::Invalid("a print needs when it started (start, UTC)".into()))?;
+                let p = format!("prints/{year}/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -320,7 +341,7 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack]
+        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print]
             .iter()
             .any(|k| path.starts_with(k.dir()))
         {
@@ -355,6 +376,8 @@ pub enum RecordKind {
     /// A box of several spools sold under one code (spec §6e): scanning it
     /// adds one spool per roll inside. `stash/packs/<id>.json`.
     Pack,
+    /// One print attempt from a printer's history (spec §6f): `prints/<yyyy>/<id>.json`.
+    Print,
 }
 
 impl RecordKind {
@@ -371,6 +394,7 @@ impl RecordKind {
             RecordKind::Preset => "presets/",
             RecordKind::Attunement => "attunements/",
             RecordKind::Pack => "stash/packs/",
+            RecordKind::Print => "prints/",
         }
     }
     fn noun(self) -> &'static str {
@@ -386,6 +410,7 @@ impl RecordKind {
             RecordKind::Preset => "preset",
             RecordKind::Attunement => "calibration",
             RecordKind::Pack => "pack",
+            RecordKind::Print => "print",
         }
     }
 }

@@ -1405,3 +1405,11 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .labels-peek { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 6px 0 2px; }
 .labels-peek .small { max-width: 280px; }
 @media (max-width: 599px) { .labels-row { grid-template-columns: 64px minmax(0, 1fr) auto auto; } }
+.nudge-drift { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; margin-bottom: 8px; }
+.nudge-drift-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.nudge-drift-row .field { margin: 0; max-width: 150px; }
+.paper-printer-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.paper-printer-row select { flex: 1; min-width: 0; }
+.paper-printer-edit { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 6px; }
+.paper-printer-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.paper-printer-nums .field { margin: 0; }

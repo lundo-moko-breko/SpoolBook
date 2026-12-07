@@ -1,6 +1,7 @@
 import { AUTO_TEMPLATE, templateFor, templateForKind, templatePicker, type LabelTemplate } from "../labelTemplates";
 import { TemplatePreview, TemplateSelect } from "./TemplatePreview";
 import { portal } from "./portal";
+import PaperPrinterPicker from "./PaperPrinterPicker";
 import { today } from "../spools";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
@@ -35,6 +36,9 @@ import {
   newId,
   type LabelFace,
   type LayoutNudge,
+  corrected,
+  lastPaperPrinter,
+  paperPrinters,
 } from "../labels";
 
 export type LabelJob =
@@ -72,6 +76,8 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
   const nudge = nudges[layoutId] ?? NO_NUDGE;
   const setNudge = (k: keyof LayoutNudge, v: number) => setNudges({ ...nudges, [layoutId]: { ...nudge, [k]: Math.round(v * 10) / 10 } });
   const [tuning, setTuning] = useState(false);
+  const [profileId, setProfileId] = useState(() => lastPaperPrinter(ws));
+  const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -116,7 +122,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
     setDone(null);
     try {
       await saveSettings();
-      const pdf = await testPagePdf(nudged(layout, nudge));
+      const pdf = await testPagePdf(corrected(nudged(layout, nudge), profile), profile);
       const saved = await api.saveFile(`SpoolBook test page ${layout.id}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (saved) setDone("Test page saved. Print it at 100% on plain paper and hold it against a label sheet up to the light. If the boxes sit off the labels, adjust below and try again.");
       setTuning(true);
@@ -152,7 +158,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
         setError("Nothing to print: everything here already has a label. Untick \"Only things without a label\" to reprint.");
         return;
       }
-      const pdf = await labelsPdf(faces, nudged(layout, nudge), addr, skip, templatePicker(ws, layout, templateId), ws.status?.library?.name);
+      const pdf = await labelsPdf(faces, corrected(nudged(layout, nudge), profile), addr, skip, templatePicker(ws, layout, templateId), ws.status?.library?.name);
       const saved = await api.saveFile(`SpoolBook labels ${today()}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
       await ws.reload();
@@ -164,9 +170,9 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
         if (!r.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
         return [r.id, faceText(f)];
       }));
-      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet, texts);
+      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet, texts, profile?.id);
       await ws.reload();
-      setDone(`${faces.length === 1 ? "1 label" : `${faces.length} labels`} saved as a PDF${saved.includes("/") || saved.includes("\\") ? ` to ${saved}` : ""}. Print it at 100% (actual size).`);
+      setDone(`${faces.length === 1 ? "1 label" : `${faces.length} labels`} saved as a PDF${saved.includes("/") || saved.includes("\\") ? ` to ${saved}` : ""}. Print it at 100% (actual size)${profile?.queue ? ` on ${profile.queue}` : ""}.`);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -241,6 +247,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
                   </optgroup>
                 ))}
               </select>
+              {layout.aliases?.length ? <span className="from">Also sold as: {layout.aliases.join(", ")}</span> : null}
               {stockFind.trim() && !allLayouts().some((l) => layoutMatches(l, stockFind)) && <span className="from warn-text">No sheet with that number yet. Make your own in Page layouts, or tell us its number.</span>}
               <span className="from">
                 {layout.estimated
@@ -250,6 +257,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
                     : "One label per page, at the tape's size. Pick that size in the printer's dialog."}
               </span>
             </label>
+            <PaperPrinterPicker value={profile?.id ?? ""} onChange={setProfileId} layout={layout} />
             <label className="field">
               Template
               <TemplateSelect layout={layout} value={templateId} onChange={setTemplateId} />
@@ -275,8 +283,8 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
                     <input type="number" step={0.1} min={-10} max={10} value={nudge[k]} onChange={(e) => setNudge(k, Math.max(-10, Math.min(10, Number(e.target.value) || 0)))} />
                   </label>
                 ))}
-                <span className="muted small" style={{ gridColumn: "1 / -1", marginBottom: 8 }}>
-                  Negative numbers move left or up. "Apart" changes the gap between labels, for when the first ones line up but later ones drift. Saved for this label stock.
+                <span className="muted small" style={{ gridColumn: "1 / -1", marginBottom: 4 }}>
+                  Just for this label stock, on top of the paper printer's own correction. Negative numbers move left or up. If labels drift more the further they are on every kind of sheet, fix it once in the paper printer's profile instead.
                 </span>
               </div>
             )}
