@@ -1,7 +1,11 @@
 import Icon from "../components/Icon";
 import DesiccantCard from "../components/DesiccantCard";
 import { holders } from "../desiccant";
-import { useWorkshop, type Page } from "../workshop";
+import { homePrinters } from "../printerPrefs";
+import { spoolColor, spoolNo } from "../spools";
+import type { LiveEntry } from "../types";
+import { useWorkshop, type Page, type Workshop } from "../workshop";
+import { byActivity, STATE_LABEL, useLive } from "./Monitor";
 
 /** One big button: a task you'd do standing at the shelf with a phone. */
 function Tile(props: { icon: string; glyph?: string; title: string; text: string; onClick: () => void; wide?: boolean }) {
@@ -14,25 +18,126 @@ function Tile(props: { icon: string; glyph?: string; title: string; text: string
   );
 }
 
+/** States that deserve a warning on top of the monitor box. */
+const TROUBLE = new Set(["error", "paused"]);
+
 /**
- * The phone's home: the jobs people do with a phone in hand, one tap each.
- * Each opens a guided tool for that job, one step per screen.
+ * Every watched printer as one dot, colored by what it's doing, so 3 or 20
+ * printers read at a glance. A warning sits on top when one needs you.
+ */
+function MonitorBox(props: { list: LiveEntry[] | null; error: string | null; onOpen: () => void }) {
+  const list = [...(props.list ?? [])].sort(byActivity);
+  const trouble = list.filter((e) => TROUBLE.has(e.live.state));
+  const printing = list.filter((e) => e.live.state === "printing").length;
+  const counts = Object.entries(list.reduce<Record<string, number>>((m, e) => ({ ...m, [e.live.state]: (m[e.live.state] ?? 0) + 1 }), {}))
+    .map(([st, n]) => `${n} ${(STATE_LABEL[st] ?? st).toLowerCase()}`)
+    .join(" · ");
+  return (
+    <button className={`home-monitor ${trouble.length ? "trouble" : ""}`} onClick={props.onOpen} aria-label={`Printer monitor: ${counts || "asking your printers"}`}>
+      <span className="home-monitor-head">
+        <Icon name="mirror" size={20} />
+        <b>Monitor</b>
+        <span className="muted small">{props.list === null ? (props.error ? "Can't reach the printers" : "Asking…") : counts}</span>
+      </span>
+      <span className="home-dots" aria-hidden="true">
+        {list.map((e) => (
+          <span key={e.id} className={`home-dot state-${e.live.state}`} title={`${e.nickname}: ${STATE_LABEL[e.live.state] ?? e.live.state}`}>
+            {e.live.state === "printing" && e.live.progress !== undefined && <span className="home-dot-fill" style={{ height: `${Math.round(e.live.progress * 100)}%` }} />}
+          </span>
+        ))}
+      </span>
+      {trouble.length > 0 && (
+        <span className="home-monitor-alert">
+          <span aria-hidden="true">⚠</span> {trouble.map((e) => `${e.nickname} ${(STATE_LABEL[e.live.state] ?? e.live.state).toLowerCase()}`).join(", ")}
+        </span>
+      )}
+      {!trouble.length && printing > 0 && <span className="home-monitor-note small muted">Tap for cameras and progress</span>}
+    </button>
+  );
+}
+
+/** One printer as a small square: name, state, progress. */
+function Square(props: { e: LiveEntry; onOpen: () => void }) {
+  const l = props.e.live;
+  const busy = l.state === "printing" || l.state === "paused";
+  return (
+    <button className={`home-square state-${l.state}`} onClick={props.onOpen}>
+      <span className="home-square-name">{props.e.nickname}</span>
+      <span className={`home-square-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
+      {busy && l.progress !== undefined ? <b className="home-square-pct">{Math.round(l.progress * 100)}%</b> : <span className="home-square-pct" />}
+      {busy && l.progress !== undefined && <span className="live-bar"><span style={{ width: `${l.progress * 100}%` }} /></span>}
+    </button>
+  );
+}
+
+/** What happened lately, newest first: prints that ended, spools added, opened, dried, moved, used up, and notes. */
+function activity(ws: Workshop, live: LiveEntry[]): { at: string; text: string; go?: () => void }[] {
+  const out: { at: string; text: string; go?: () => void }[] = [];
+  const name = (s: (typeof ws.spools)[number]["record"]) => {
+    const r = ws.reagentById.get(s.reagent_id)?.reagent;
+    return `${spoolColor(ws.stash, s).name}${r ? ` ${r.brand} ${r.material ?? ""}`.trimEnd() : ""} #${spoolNo(s)}`;
+  };
+  for (const s of ws.spools) {
+    const r = s.record;
+    const open = () => ws.go("edit-spools", r.id);
+    if (r.added) out.push({ at: r.added, text: `Added ${name(r)}`, go: open });
+    if (r.opened) out.push({ at: r.opened, text: `Opened ${name(r)}`, go: open });
+    if (r.dried_at || r.dried) out.push({ at: (r.dried_at ?? r.dried)!, text: `Dried ${name(r)}`, go: open });
+    if (typeof r.moved === "string") out.push({ at: r.moved, text: `Moved ${name(r)}`, go: open });
+    if (r.emptied) out.push({ at: r.emptied, text: `Used up ${name(r)}`, go: open });
+  }
+  for (const j of ws.journal.slice(0, 10)) if (j.record.text) out.push({ at: j.record.at, text: `Note: ${j.record.text}` });
+  for (const e of live) if (e.live.state === "complete" || e.live.state === "cancelled") out.push({ at: e.at, text: `${e.nickname} ${e.live.state === "complete" ? "finished" : "cancelled"} ${e.live.file?.split("/").pop() ?? "a print"}`, go: () => ws.go("monitor", e.id) });
+  return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
+}
+
+/** "2:14 PM" today, "Yesterday", or the date. */
+function when(at: string): string {
+  const d = new Date(at.length <= 10 ? `${at}T12:00:00` : at);
+  if (isNaN(d.getTime())) return at;
+  const day = (x: Date) => x.toDateString();
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 86400000);
+  if (day(d) === day(now)) return at.length <= 10 ? "Today" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (day(d) === day(yesterday)) return "Yesterday";
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+/**
+ * The phone's home: the printers at a glance, your favorite printers, Scan,
+ * what happened lately, and the two big lists.
  */
 export default function HomePage() {
   const ws = useWorkshop();
   const go = (p: Page, f?: string) => ws.go(p, f);
   const spools = ws.spools.filter((s) => !s.record.emptied);
   const name = ws.status?.library?.name;
-  const due = ws.colorsOnly ? [] : holders(ws).filter((h) => h.due);
+  const due = ws.colorsOnly || !ws.workflow.desiccant ? [] : holders(ws).filter((h) => h.due);
+  const watched = ws.companions.filter((c) => c.record.scrying);
+  const { list, error } = useLive(watched.length > 0);
+  const live = list ?? [];
+  const { ids, favorites } = homePrinters(watched.map((c) => c.record.id));
+  const squares = ids.map((id) => live.find((e) => e.id === id)).filter((e): e is LiveEntry => !!e).slice(0, 8);
+  const recent = activity(ws, live);
   return (
     <div className="home-page">
       {name && <div className="home-lib">{name}</div>}
-      {!ws.colorsOnly && (
-        <div className="home-stats">
-          <span><b>{spools.length}</b> spools</span>
-          <span><b>{ws.companions.length}</b> printers</span>
-          <span><b>{ws.labels.length}</b> labels</span>
-        </div>
+      {watched.length > 0 ? (
+        <>
+          <MonitorBox list={list} error={error} onOpen={() => go("monitor")} />
+          {squares.length > 0 && (
+            <div className="home-squares" aria-label={favorites ? "Favorite printers" : "Recent printers"}>
+              {squares.map((e) => <Square key={e.id} e={e} onOpen={() => go("monitor", e.id)} />)}
+            </div>
+          )}
+        </>
+      ) : (
+        !ws.colorsOnly && ws.companions.length > 0 && (
+          <button className="home-monitor empty" onClick={() => go("my-printers")}>
+            <span className="home-monitor-head"><Icon name="mirror" size={20} /><b>Monitor</b></span>
+            <span className="small muted">Watch prints live: open a printer, Edit, and turn on Live status.</span>
+          </button>
+        )
       )}
       {due.length > 0 && (
         <div className="home-due">
@@ -41,23 +146,47 @@ export default function HomePage() {
         </div>
       )}
       <div className="home-grid">
-        <Tile wide icon="chest" title={ws.colorsOnly ? "Add colors" : "Add spools"} text="Scan boxes as they arrive, step by step." onClick={() => go("tool", "add")} />
-        <Tile icon="orb" title="Look up" text="What is this spool, and where does it live?" onClick={() => go("tool", "look")} />
-        {!ws.colorsOnly && (
-          <>
-            <Tile icon="" glyph="⇄" title="Move" text="To a shelf, dry box or printer slot" onClick={() => go("tool", "move")} />
-            <Tile icon="" glyph="✂" title="Opened" text="Mark spools opened today" onClick={() => go("tool", "opened")} />
-            <Tile icon="" glyph="☀" title="Dried" text="Mark spools dried today" onClick={() => go("tool", "dried")} />
-            <Tile icon="" glyph="∅" title="Used up" text="Spools that ran out" onClick={() => go("tool", "used")} />
-            <Tile icon="" glyph="◍" title="Desiccant" text="Fresh packs in a dry box or filament unit" onClick={() => go("tool", "desiccant")} />
-          </>
-        )}
-        <Tile icon="tome" title="Scan station" text="Everything at once, for a desk with a scanner" onClick={() => go("scan")} />
-        {!ws.colorsOnly && <Tile icon="sigil" title="Labels" text="Your sticker sheets: add more, print, relink" onClick={() => go("labels")} />}
-        {!ws.colorsOnly && <Tile icon="spire" title="Locations" text="Sites, rooms, shelves and boxes, and what's in them" onClick={() => go("places")} />}
-        <Tile icon="anvil" title="Printers" text="What's loaded where" onClick={() => go("my-printers")} />
+        <Tile wide icon="orb" title="Scan" text="A spool, a shelf, a slot or a printer: see it and what you can do" onClick={() => go("tool", "look")} />
+        <Tile icon="" glyph="⚡" title="Quick actions" text={ws.colorsOnly ? "Add colors, look up, scan station" : "Add, move, used up and more"} onClick={() => go("tool", "actions")} />
+        <Tile icon="anvil" title="Printers" text={`${ws.companions.length} · what's loaded where`} onClick={() => go("my-printers")} />
+        <Tile icon={ws.colorsOnly ? "flask" : "quill"} title={ws.colorsOnly ? "Filaments" : "Spools"} text={ws.colorsOnly ? `${ws.stash.length} colors` : `${spools.length} spools`} onClick={() => go(ws.colorsOnly ? "my-filaments" : "edit-spools")} />
         <Tile icon="flask" title="My filaments" text="Everything you have, by color" onClick={() => go("my-filaments")} />
       </div>
+      {recent.length > 0 && (
+        <div className="home-activity">
+          <div className="home-due-title">Activity</div>
+          {recent.map((a, i) => (
+            <button key={i} className="home-activity-row" onClick={a.go} disabled={!a.go}>
+              <span className="home-activity-text">{a.text}</span>
+              <span className="muted small">{when(a.at)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Every quick task, one tap each: the old Home grid, now a screen of its own. */
+export function QuickActions() {
+  const ws = useWorkshop();
+  const go = (p: Page, f?: string) => ws.go(p, f);
+  return (
+    <div className="home-grid">
+      <Tile wide icon="chest" title={ws.colorsOnly ? "Add colors" : "Add spools"} text="Scan boxes as they arrive, step by step." onClick={() => go("tool", "add")} />
+      <Tile icon="orb" title="Look up" text="What is this spool, and where does it live?" onClick={() => go("tool", "look")} />
+      {!ws.colorsOnly && (
+        <>
+          <Tile icon="" glyph="⇄" title="Move" text="To a shelf, dry box or printer slot" onClick={() => go("tool", "move")} />
+          {ws.workflow.opened && <Tile icon="" glyph="✂" title="Opened" text="Mark spools opened today" onClick={() => go("tool", "opened")} />}
+          {ws.workflow.drying && <Tile icon="" glyph="☀" title="Dried" text="Mark spools dried today" onClick={() => go("tool", "dried")} />}
+          <Tile icon="" glyph="∅" title="Used up" text="Spools that ran out" onClick={() => go("tool", "used")} />
+          {ws.workflow.desiccant && <Tile icon="" glyph="◍" title="Desiccant" text="Fresh packs in a dry box or filament unit" onClick={() => go("tool", "desiccant")} />}
+        </>
+      )}
+      <Tile icon="tome" title="Scan station" text="Everything at once, for a desk with a scanner" onClick={() => go("scan")} />
+      {!ws.colorsOnly && (ws.workflow.qr || ws.workflow.nfc) && <Tile icon="sigil" title="Labels" text="Your sticker sheets: add more, print, relink" onClick={() => go("labels")} />}
+      {!ws.colorsOnly && <Tile icon="spire" title="Locations" text="Sites, rooms, shelves and boxes, and what's in them" onClick={() => go("places")} />}
     </div>
   );
 }

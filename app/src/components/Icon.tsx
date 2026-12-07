@@ -9,6 +9,8 @@ const PATHS: Record<string, string> = {
   // Edit spools: a quill.
   quill: "M20 3.5c-6.5.8-11 5.2-12.8 11.6L6 20.5M20 3.5c-.9 5.4-4.4 9.4-9.7 11.3M8.8 13.2l4.2.9",
   // Scan station: a crystal ball.
+  // Printer monitor: a scrying mirror.
+  mirror: "M12 2.8a5.6 6.6 0 1 1 0 13.2 5.6 6.6 0 0 1 0-13.2zM12 16v4.6M8.8 20.6h6.4M9.4 7.4a3.2 3.2 0 0 1 2.6-1.8",
   orb: "M12 3.5a6.3 6.3 0 1 1 0 12.6 6.3 6.3 0 0 1 0-12.6zM7.2 20.5h9.6l-1.8-3H9zM9.4 8.6a2.8 2.8 0 0 1 2.6-2",
   // Filament catalog: an open tome.
   tome: "M3 6.2c3-1.1 6-.9 9 1 3-1.9 6-2.1 9-1v12.3c-3-1.1-6-.9-9 1-3-1.9-6-2.1-9-1zM12 7.2v12.3",

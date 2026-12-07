@@ -225,7 +225,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
                   </>
                 ) : (
                   <>
-                    <span className="muted">none</span> <button className="linkish small" onClick={() => setWritingRune(true)}>Write a tag…</button>
+                    <span className="muted">none</span> {ws.workflow.nfc && <button className="linkish small" onClick={() => setWritingRune(true)}>Write a tag…</button>}
                     {native() && (
                       <>
                         {" "}
@@ -286,7 +286,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
         <div className="spool-detail-section">
           <div className="journal-head">
             <h3 style={{ margin: 0 }}>Weighings</h3>
-            {!r.emptied && <button className="btn small-btn" disabled={changed} onClick={() => setWeighing(true)} title={changed ? "Save or undo your changes first" : undefined}>Weigh…</button>}
+            {!r.emptied && ws.workflow.weigh !== "off" && <button className="btn small-btn" disabled={changed} onClick={() => setWeighing(true)} title={changed ? "Save or undo your changes first" : undefined}>Weigh…</button>}
           </div>
           <WeighHistory spool={s} />
         </div>
@@ -404,11 +404,11 @@ export function UsedUpDialog(props: { spool: SpoolRec; onClose: (done: boolean) 
           )}
         </div>
         {issue && <div className="from small muted">Saved in the Journal with this filament{s.record.location?.companion ? " and the printer it was in" : ""}.</div>}
-        <label className="field" style={{ marginTop: 8 }}>
+        {ws.workflow.weigh !== "off" && ws.workflow.weigh_empty && <label className="field" style={{ marginTop: 8 }}>
           Empty spool weight (g, optional)
           <input type="number" min={0} step="any" inputMode="decimal" value={empty} onChange={(e) => setEmpty(e.target.value)} placeholder={s.record.spool_weight_g !== undefined ? `last known ${s.record.spool_weight_g}` : "put it on a scale"} style={{ maxWidth: 200 }} />
           <span className="from">Makes "grams left" accurate for the next spools of this kind.</span>
-        </label>
+        </label>}
         {label && (
           <div className="field">
             Its label {showCode(label.record.id)}

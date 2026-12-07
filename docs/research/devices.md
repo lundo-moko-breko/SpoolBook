@@ -23,6 +23,19 @@ hardware yet; each entry says how it talks and what we'd build.
 | Humidity | DIY ESP32 + SHT31/SHT41 (~$6–8) with ESPHome, can share the board with a load-cell scale | Wi-Fi: ESPHome API, MQTT or Home Assistant | Same as above | Medium |
 | Humidity | Printer units that report it (ACE 2 Pro, AMS 2 Pro, AMS HT) | Printer's own LAN API | Read with the printer integration | With printer work |
 
+## Scale and NFC stations built for filament managers (2026-12-07)
+
+Existing open projects people build or buy, worth working with instead of reinventing. Licenses and status for all related projects: [ECOSYSTEM.md](../ECOSYSTEM.md).
+
+| Project | Hardware | Talks to | Sold? | License | SpoolBook plan |
+|---|---|---|---|---|---|
+| [SpoolmanScale](https://github.com/Niko11111/SpoolmanScale) ([docs](https://niko11111.github.io/SpoolmanScale-Docs/)) | ESP32-S3 touch screen (WT32-SC01 Plus), PN532 NFC, NAU7802 + 2 kg load cell | Spoolman REST API, FilaMan, BamBuddy | DIY (about €60–75 of parts); kit announced | GPL-3.0 | Works once the Hub offers the Spoolman-compatible API |
+| [OpenSpool](https://openspool.io) ([source](https://github.com/spuder/OpenSpool), [ESPHome page](https://devices.esphome.io/devices/openspool)) | ESP32 + PN532, NTAG215 tags | Sets Bambu AMS slots over MQTT; defines the OpenSpool tag format | DIY | Apache-2.0 (hardware CERN-OHL-S) | We already read and write the OpenSpool tag format; credit it |
+| FilaMan, SpoolEase | ESP32 scale/NFC stations | Spoolman or their own servers | DIY | check | Same as SpoolmanScale if they use the Spoolman API |
+| [Spoolman](https://github.com/Donkie/Spoolman) | Server (Python, web UI) | REST API, Moonraker and OctoPrint plugins | Free, self-hosted | MIT | Optional two-way backend (§3b) and an API subset the Hub can offer |
+
+**Hub preference (planned):** Settings › Connections › "Spoolman-compatible API": off by default; when on, LAN only, with a token per device, and a list of the scales and stations that have connected.
+
 ## Suggested order
 
 1. **USB scale** (one cheap DYMO M10 covers most HID scales) and **scanner mode** for keyboard scanners.

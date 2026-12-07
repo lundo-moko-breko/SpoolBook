@@ -3,6 +3,7 @@
 
 mod sensors;
 mod network;
+mod scrying;
 mod presets;
 mod slicers;
 
@@ -298,6 +299,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
             serde_json::to_value(sensors::readings_now(state, a.days.unwrap_or(7))?)
         }
         "familiar_report" => return sensors::familiar_report(state, args),
+        c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
             let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(read_label_now(&a.image)?)
@@ -613,6 +615,11 @@ pub fn run() {
             presets::preset_cast,
             sensors::familiar_list,
             network::network_settings,
+            scrying::printers_live,
+            scrying::printer_camera,
+            scrying::printer_thumbnail,
+            scrying::printer_history,
+            scrying::printer_test,
             network::network_settings_save,
             network::network_scan,
             network::network_finds,

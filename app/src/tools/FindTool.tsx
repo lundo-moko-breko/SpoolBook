@@ -133,7 +133,7 @@ export default function FindTool(props: { mark?: Mark; desiccant?: boolean; onCl
                 <SpoolCard ws={ws} s={s.record} note={<span className="small muted">{spoolState(s.record, ws.companions, ws.places)}{l ? ` · label ${showCode(l.record.id)}` : ""}</span>} />
                 {!s.record.emptied && (
                   <div className="flow-chips">
-                    {(props.mark ? [props.mark] : (["opened", "dried", "used"] as Mark[])).map((m) => (
+                    {(props.mark ? [props.mark] : (["opened", "dried", "used"] as Mark[]).filter((m) => (m !== "opened" || ws.workflow.opened) && (m !== "dried" || ws.workflow.drying))).map((m) => (
                       <button key={m} className={`chip ${props.mark ? "on" : ""}`} disabled={busy || (m === "opened" && !!s.record.opened)} onClick={() => mark(s, m)}>
                         {m === "opened" && s.record.opened ? `Opened ${s.record.opened}` : MARK[m].verb}
                       </button>

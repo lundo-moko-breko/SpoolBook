@@ -6,11 +6,13 @@ import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSet
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
+import MonitorPage from "./pages/Monitor";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
 import Icon from "./components/Icon";
 import { NAV } from "./nav";
+import { deviceWorkflow, libraryWorkflow } from "./workflow";
 import { useNavPrefs } from "./theme";
 import MyFilamentsPage from "./pages/MyFilaments";
 import ReagentsPage from "./pages/Reagents";
@@ -28,11 +30,11 @@ import PlacesPage from "./pages/Places";
 // A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
 const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
 // A phone opening the Hub starts on the Scan station.
-const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
 
 export default function App() {
-  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? "home" : "my-printers");
-  const [focus, setFocus] = useState<string | undefined>();
+  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  const [focus, setFocus] = useState<string | undefined>(() => (!labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   // On a phone: show the pairing page until this device is paired.
   const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -152,6 +154,7 @@ export default function App() {
     () => ({
       stashSettings,
       colorsOnly,
+      workflow: libraryWorkflow(stashSettings?.record),
       labels,
       labelSettings,
       hubRecord,
@@ -217,7 +220,7 @@ export default function App() {
           <img src="/emblem.png" alt="" width={28} height={28} />
           <span className="phone-title">{title}</span>
           {!colorsOnly && <HerePicker compact />}
-          <HubLink />
+          <HubLink compact />
         </div>
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">
@@ -230,7 +233,7 @@ export default function App() {
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
-              const items = sec.items.filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly));
+              const items = sec.items.filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc));
               if (!items.length) return null;
               const holdsPage = items.some((n) => n.id === page);
               const shut = nav.collapsed.has(sec.id) && !holdsPage;
@@ -285,6 +288,7 @@ export default function App() {
         <main className="main">
           {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
+          {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
@@ -310,21 +314,22 @@ export default function App() {
         {/* Phones: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">
-          {([
-            ["home", "Home", "tower"],
-            ["tool", "Scan", "orb"],
-            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
-            ["my-printers", "Printers", "anvil"],
-          ] as [Page, string, string][]).map(([id, label, icon]) => (
-            <button key={id} className={page === id && !menuOpen ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
-              <Icon name={icon} size={22} />
-              <span>{label}</span>
-            </button>
-          ))}
+          {/* More sits on the left, the side its menu slides out from. */}
           <button className={menuOpen ? "on" : ""} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <span>More</span>
           </button>
+          {([
+            ["home", "Home", "tower"],
+            ["tool", "Scan", "orb"],
+            ["monitor", "Printers", "anvil"],
+            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
+          ] as [Page, string, string][]).map(([id, label, icon]) => (
+            <button key={id} className={page === id && !menuOpen && (id !== "tool" || focus === "look" || !focus) ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
+              <Icon name={icon} size={22} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
       </div>
     </WorkshopContext.Provider>

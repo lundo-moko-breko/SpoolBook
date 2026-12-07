@@ -1,4 +1,4 @@
-import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord } from "./types";
+import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -189,6 +189,37 @@ let previewSlicers: SlicerInfo[] = [
 ];
 let previewName = "Preview";
 
+// Preview: a made-up print, so the monitor can be seen without a printer.
+function previewLiveOne(host = ""): Live {
+  if (host === "offline") return { online: false, state: "offline", temps: [], slots: [], camera: false, thumbnail: false, problem: "The printer isn't answering. Is it on, and is this the right address?" };
+  const t = (Date.now() / 1000) % 3600;
+  const p = Math.min(1, t / 3600);
+  return {
+    online: true, state: "printing", file: "benchy.gcode", progress: p, layer: Math.round(p * 120), layers: 120,
+    elapsed_s: t, remaining_s: 3600 - t, used_g: 41 * p, total_g: 41,
+    temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 60.1, target: 60 }, { name: "chamber", actual: 38.2 }],
+    slots: [
+      { index: 0, status: "loaded", material: "TPU", color: "#000000" },
+      { index: 1, status: "loaded", material: "PETG", color: "#ffffff", name: "PETG White" },
+      { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic" },
+      { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic" },
+    ],
+    active_slot: 1, camera: false, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
+  };
+}
+async function previewLive(): Promise<LiveEntry[]> {
+  await loadMem();
+  const out: LiveEntry[] = [];
+  for (const r of mem.values()) {
+    if (!r.path.startsWith("companions/")) continue;
+    const c = r.record as Companion;
+    const route = c.scrying as ScryingRoute | undefined;
+    if (!route) continue;
+    out.push({ id: c.id, nickname: c.nickname, kind: route.kind, host: route.host ?? c.network?.ip, live: previewLiveOne(route.host), at: new Date().toISOString() });
+  }
+  return out;
+}
+
 export const api = {
   status: (): Promise<Status> =>
     remote
@@ -300,6 +331,33 @@ export const api = {
   async sensorList(): Promise<SensorNow[]> {
     if (remote) return call("sensor_list");
     return PREVIEW_SENSORS;
+  },
+  /** Every printer with live status set up, read now (on a phone: through the Hub). */
+  async printersLive(): Promise<LiveEntry[]> {
+    if (remote) return call("printers_live");
+    return previewLive();
+  },
+  async printerCamera(id: string): Promise<string> {
+    if (remote) return call("printer_camera", { id });
+    throw new Error("No camera in the preview.");
+  },
+  async printerThumbnail(id: string): Promise<string | null> {
+    if (remote) return call("printer_thumbnail", { id });
+    return null;
+  },
+  async printerHistory(id: string, limit = 10): Promise<PrinterJob[]> {
+    if (remote) return call("printer_history", { id, limit });
+    const now = Date.now() / 1000;
+    return [
+      { id: "000003", file: "benchy.gcode", status: "completed", start: now - 90000, end: now - 86000, print_s: 3900, used_mm: 4210, used_g: 12.6 },
+      { id: "000002", file: "gridfinity-bin-2x3.gcode", status: "cancelled", start: now - 200000, end: now - 199000, print_s: 950, used_mm: 820, used_g: 2.4 },
+    ];
+  },
+  /** Tries an address before saving it. */
+  async printerTest(kind: string, host: string): Promise<Live> {
+    if (remote && !inHub) return call("printer_test", { kind, host });
+    if (!host.trim()) throw new Error("Type the printer's address first.");
+    return previewLiveOne(host);
   },
   async sensorReadings(days = 7): Promise<SensorReading[]> {
     if (remote) return call("sensor_readings", { days });

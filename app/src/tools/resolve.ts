@@ -13,7 +13,24 @@ export type Found =
   | { kind: "dest"; dest: Dest; spools: SpoolRec[] }
   /** A whole printer: pick one of its slots. */
   | { kind: "printer"; id: string; dests: Dest[]; spools: SpoolRec[] }
-  | { kind: "none"; message: string; dump?: string };
+  | {
+      kind: "none";
+      message: string;
+      dump?: string;
+      /** Why, for Look up's next steps. */
+      reason?: "chip" | "blank-chip" | "blank-label" | "foreign" | "unknown-code" | "none-owned" | "used-up" | "gone";
+      /** The chip's serial (chip, blank-chip). */
+      uid?: string;
+      /** The label (blank-label, used-up). */
+      code?: string;
+      /** The code as read (unknown-code). */
+      text?: string;
+      /** The filament a barcode stands for (none-owned). */
+      reagent?: string;
+      color?: string;
+      /** The used-up spool. */
+      spool?: SpoolRec;
+    };
 
 /** The spools at a place, a slot, or the shelf. */
 export function spoolsAt(ws: Workshop, t: LabelTarget | null): SpoolRec[] {
@@ -69,7 +86,7 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
       const says = describeTag(s.tag);
       const chip = s.tag.model ?? s.tag.kind ?? "NFC";
       const what = says.empty ? "It's blank." : `It says: ${says.summary}.`;
-      return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what} Link it from Add spools, or scan a label instead.`, dump: dumpTag(s.tag) };
+      return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what}`, dump: dumpTag(s.tag), reason: says.empty ? "blank-chip" : "chip", uid: s.uid };
     }
     code = l.record.id;
     shown = "that chip";
@@ -88,21 +105,21 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
       } else {
         // A maker's barcode or a taught SKU: your spools of that filament and color.
         const hit = findBarcode(ws, text);
-        if (!hit) return { kind: "none", message: `SpoolBook doesn't know "${text}". Scan the SpoolBook label, or search.` };
+        if (!hit) return { kind: "none", message: `SpoolBook doesn't know "${text}".`, reason: "unknown-code", text };
         const spools = live.filter((x) => x.record.reagent_id === hit.r.id && x.record.color.toLowerCase() === hit.color.toLowerCase());
-        if (!spools.length) return { kind: "none", message: `That's ${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}, but you have no spools of it.` };
+        if (!spools.length) return { kind: "none", message: `That's ${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}, but you have no spools of it.`, reason: "none-owned", reagent: hit.r.id, color: hit.color };
         return { kind: "spools", spools, why: `${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}` };
       }
     }
   }
   const l = ws.labels.find((x) => x.record.id === code);
-  if (!l) return { kind: "none", message: `${shown} isn't from this library.` };
+  if (!l) return { kind: "none", message: `${shown} isn't from this library. It may belong to someone else's SpoolBook.`, reason: "foreign" };
   const t = l.record.target;
-  if (!t) return { kind: "none", message: `${shown} is blank: it isn't on anything yet.` };
+  if (!t) return { kind: "none", message: `${shown} is blank: it isn't on anything yet.`, reason: "blank-label", code };
   if (t.kind === "spool") {
     const sp = ws.spools.find((x) => x.record.id === t.id);
     if (!sp) return { kind: "none", message: `${shown} was on a spool that's gone.` };
-    if (sp.record.emptied) return { kind: "none", message: `${shown} is on a spool that was used up ${sp.record.emptied}.` };
+    if (sp.record.emptied) return { kind: "none", message: `${shown} is on a spool that was used up ${sp.record.emptied}.`, reason: "used-up", code, spool: sp };
     return { kind: "spools", spools: [sp], why: shown };
   }
   if (t.kind === "companion") {

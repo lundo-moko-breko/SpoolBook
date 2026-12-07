@@ -120,4 +120,4 @@ export function useHere(places: Places): [string, (id: string) => void] {
 }
 
 /** Lists show this area first: on a phone, where you are; on a computer, everything. */
-export const phoneWidth = () => typeof window !== "undefined" && window.matchMedia?.("(max-width: 760px)").matches;
+export const phoneWidth = () => typeof window !== "undefined" && window.matchMedia?.("(max-width: 599px)").matches;

@@ -1,0 +1,20 @@
+{
+  "webhooks": { "state": "ready", "state_message": "Printer is ready" },
+  "print_stats": { "state": "printing", "filename": "benchy.gcode", "print_duration": 1800.0, "total_duration": 1900.0, "filament_used": 3400.5, "message": "", "info": { "current_layer": 30, "total_layer": 120 } },
+  "display_status": { "progress": 0.24, "message": null },
+  "virtual_sdcard": { "progress": 0.25, "is_active": true, "filament_used_g": 10.2, "filament_total_g": 41.0, "current_layer": 30 },
+  "extruder": { "temperature": 219.84, "target": 220.0 },
+  "heater_bed": { "temperature": 60.1, "target": 60.0 },
+  "heater_generic chamber": { "temperature": 38.2, "target": 0.0 },
+  "mmu": {
+    "num_gates": 4,
+    "gate": 1,
+    "gate_status": [1, 1, 0, 1],
+    "gate_material": ["TPU", "PETG", "", "PETG"],
+    "gate_color": ["000000FF", "FFFFFFFF", "", "808080FF"],
+    "gate_filament_name": ["", "PETG White", "", "Anycubic PETG Grey"],
+    "gate_vendor": ["", "", "", "Anycubic"],
+    "gate_spool_id": [0, -1, -1, 12],
+    "gate_temperature": [220, 240, 0, 240]
+  }
+}

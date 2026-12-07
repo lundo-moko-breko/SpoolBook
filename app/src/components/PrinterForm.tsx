@@ -1,7 +1,7 @@
 import { portal } from "./portal";
 import { Fragment, useDeferredValue, useMemo, useState } from "react";
 import { api } from "../api";
-import type { CatalogPrinter, Companion, NetFind, StoredRecord } from "../types";
+import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
 import { slugify } from "../util";
 import { useWorkshop } from "../workshop";
@@ -42,6 +42,19 @@ export default function PrinterForm(props: {
   const [unit, setUnit] = useState(c?.unit ?? "None");
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
+  const route = c?.scrying as ScryingRoute | undefined;
+  const [liveKind, setLiveKind] = useState<"" | "moonraker">(route?.kind ?? "");
+  const [liveHost, setLiveHost] = useState(route?.host ?? "");
+  const [liveTest, setLiveTest] = useState<{ busy?: boolean; live?: Live; error?: string } | null>(null);
+  const linkedIp = (fromFind ? networkOfFind(fromFind).ip : c?.network?.ip) ?? "";
+  const testLive = async () => {
+    setLiveTest({ busy: true });
+    try {
+      setLiveTest({ live: await api.printerTest(liveKind || "moonraker", liveHost.trim() || linkedIp) });
+    } catch (e) {
+      setLiveTest({ error: String(e).replace(/^Error: /, "") });
+    }
+  };
   const [enclosure, setEnclosure] = useState<Enclosure | "">(c?.enclosure ?? "");
   const stock = stockEnclosure(modelName || model?.model, model ?? ws.catalog?.printers.find((p) => p.id === c?.catalog_id));
   // Tool changers: one spool straight to each nozzle; units can be added per nozzle after.
@@ -136,6 +149,7 @@ export default function PrinterForm(props: {
       feed_storage: undefined,
       notes: notes.trim() || undefined,
       in: place || undefined,
+      scrying: liveKind ? { kind: liveKind, host: liveHost.trim() || undefined } : undefined,
       ...(fromFind ? { network: networkOfFind(fromFind) } : {}),
     };
     setBusy(true);
@@ -383,6 +397,37 @@ export default function PrinterForm(props: {
               or a top TPU mount: while it's in use, the units on that nozzle pause. Added an enclosure, like SUNLU's for the AMS Lite? Set that feed to
               "Enclosed with desiccant".
             </div>
+            <div className="field">Live status</div>
+            <div className="form-grid">
+              <label className="field">
+                Read it from the printer
+                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker"); setLiveTest(null); }}>
+                  <option value="">Off</option>
+                  <option value="moonraker">Klipper (Moonraker), including Rinkhals</option>
+                </select>
+                <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Only reads; it never controls the printer.</span>
+              </label>
+              {liveKind && (
+                <label className="field">
+                  Address
+                  <input value={liveHost} onChange={(e) => { setLiveHost(e.target.value); setLiveTest(null); }} placeholder={linkedIp ? `${linkedIp} (from Find on my network)` : "192.168.1.50 or printer.local"} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                  <span className="from">Leave blank to follow the address Find on my network linked. Add <b>:port</b> if it isn't 7125.</span>
+                </label>
+              )}
+            </div>
+            {liveKind && (
+              <div className="live-test">
+                <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp)} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
+                {liveTest?.error && <span className="small bad-text">{liveTest.error}</span>}
+                {liveTest?.live && (
+                  <span className="small">
+                    {liveTest.live.online
+                      ? `Found ${liveTest.live.model ?? "a Klipper printer"}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.`
+                      : liveTest.live.problem}
+                  </span>
+                )}
+              </div>
+            )}
             <label className="field wide">
               Notes
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />

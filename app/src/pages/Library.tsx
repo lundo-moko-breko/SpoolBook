@@ -211,12 +211,7 @@ function InventoryChoice() {
             ))}
           </select>
         </label>
-        {!ws.colorsOnly && (
-          <label className="check">
-            <input type="checkbox" checked={!!ws.stashSettings?.record.weigh_steps} disabled={busy} onChange={(e) => saveStash({ weigh_steps: e.target.checked })} />
-            Ask for a weight when I open a spool, take it out of a printer, or use it up
-          </label>
-        )}
+        {!ws.colorsOnly && <span className="small muted">Weighing, labels, drying and the rest: Settings › Workflow.</span>}
       </div>
       {error && <div className="notice error">{error}</div>}
     </>

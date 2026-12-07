@@ -1,0 +1,38 @@
+[
+ {
+  "id": "k7q2mx"
+ },
+ {
+  "id": "abcdef",
+  "target": {
+   "kind": "slot",
+   "id": "a1-combo",
+   "feed": "main",
+   "slot": 2
+  }
+ },
+ {
+  "id": "ghjkmn",
+  "target": {
+   "kind": "place",
+   "id": "dry-box-1"
+  }
+ },
+ {
+  "id": "pqrstu",
+  "target": {
+   "kind": "spool",
+   "id": "sunlu-petg-black-1"
+  }
+ },
+ {
+  "id": "wmeqzm",
+  "target": {
+   "kind": "spool",
+   "id": "sunlu-petg-black-1"
+  },
+  "aliases": [
+   "nfc:5394a6c9020001"
+  ]
+ }
+]

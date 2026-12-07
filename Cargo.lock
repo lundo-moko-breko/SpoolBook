@@ -4063,6 +4063,7 @@ dependencies = [
  "spoolbook-core",
  "spoolbook-discovery",
  "spoolbook-hub",
+ "spoolbook-scrying",
  "spoolbook-sensors",
  "spoolbook-slicers",
  "spoolbook-vision",
@@ -4078,6 +4079,7 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "spoolbook-core",
+ "spoolbook-scrying",
 ]
 
 [[package]]
@@ -4146,6 +4148,16 @@ dependencies = [
  "tempfile",
  "time",
  "tokio",
+]
+
+[[package]]
+name = "spoolbook-scrying"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "serde",
+ "serde_json",
+ "ureq",
 ]
 
 [[package]]

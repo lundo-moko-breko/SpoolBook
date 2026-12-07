@@ -1,5 +1,5 @@
 import { ChipDump } from "../components/ChipDump";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Spool from "../components/Spool";
 import { native } from "../native";
 import { dryOffer, exposure, loadSpool, spoolColor, storeSpool, updateSpool, type SpoolRec } from "../spools";
@@ -27,13 +27,19 @@ export async function moveTo(ws: Workshop, s: SpoolRec, d: Dest, dried?: boolean
  * goes, see the move, then Move or Cancel. A location scanned first shows
  * what's in it, to pick from.
  */
-export default function MoveTool(props: { onClose: () => void }) {
+export default function MoveTool(props: {
+  onClose: () => void;
+  /** Already know what's moving (from a scan in Look up): start at "where". */
+  start?: SpoolRec[];
+  /** Already know where it goes (Load filament into a scanned slot): ask only what. */
+  to?: Dest;
+}) {
   const ws = useWorkshop();
   const wsRef = useRef(ws);
   wsRef.current = ws;
   const nat = native();
-  const [step, setStep] = useState<Step>("what");
-  const [moving, setMoving] = useState<SpoolRec[]>([]);
+  const [step, setStep] = useState<Step>(props.start?.length ? "where" : "what");
+  const [moving, setMoving] = useState<SpoolRec[]>(props.start ?? []);
   const [among, setAmong] = useState<{ title: string; spools: SpoolRec[] } | null>(null);
   const [dest, setDest] = useState<Dest | null>(null);
   const [slots, setSlots] = useState<Dest[]>([]);
@@ -51,6 +57,14 @@ export default function MoveTool(props: { onClose: () => void }) {
   const [feeding, setFeeding] = useState<SpoolRec | null>(null);
   const [boxBefore, setBoxBefore] = useState<{ place: Place; spools: { id: string; location?: SpoolRecord["location"] }[] } | null>(null);
   const scans = useRef(0);
+  // Both known (a spool scanned right after the place it goes): straight to the move.
+  const autoDest = useRef(false);
+  useEffect(() => {
+    if (autoDest.current || !props.start?.length || !props.to) return;
+    autoDest.current = true;
+    chooseDest(props.to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const fresh = (s: SpoolRec) => wsRef.current.spools.find((x) => x.record.id === s.record.id) ?? s;
 
   const addSpools = (list: SpoolRec[]) => {
@@ -58,6 +72,7 @@ export default function MoveTool(props: { onClose: () => void }) {
     setAmong(null);
     setMessage(null);
     setStep("where");
+    if (props.to) chooseDest(props.to);
   };
 
   // ---- what's moving ----
@@ -231,7 +246,7 @@ export default function MoveTool(props: { onClose: () => void }) {
 
   if (step === "what" || (step === "where" && !moving.length && !box)) {
     return (
-      <Flow title={title} step={moving.length ? "Scan another spool" : "What's moving?"} onClose={props.onClose} footer={moving.length > 0 && <button className="btn big wide" onClick={() => setStep("where")}>Back</button>}>
+      <Flow title={title} step={moving.length ? "Scan another spool" : props.to ? `What goes into ${props.to.title}${props.to.sub ? `, ${props.to.sub}` : ""}?` : "What's moving?"} onClose={props.onClose} footer={moving.length > 0 && <button className="btn big wide" onClick={() => setStep("where")}>Back</button>}>
         {message && <div className="notice">{message}</div>}
         {message && dump && <ChipDump text={dump} />}
         <ScanWindow

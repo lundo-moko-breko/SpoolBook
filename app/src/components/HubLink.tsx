@@ -47,7 +47,7 @@ export default function HubLink(props: { compact?: boolean }) {
     <span className="hub-link-wrap">
       <button className={`hub-link ${l.state}`} onClick={() => setOpen(!open)} aria-label={`Hub: ${label}`} title={`Hub: ${label}`}>
         <span className="hub-dot" />
-        {!props.compact && <span>{label}</span>}
+        {(!props.compact || l.state === "offline") && <span>{label}</span>}
       </button>
       {open && (
         <div className="hub-pop" role="dialog">

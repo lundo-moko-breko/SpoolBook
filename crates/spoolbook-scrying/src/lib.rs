@@ -1,0 +1,176 @@
+//! Scrying: live printer status (spec §6, "Scrying"). Read-only: nothing here
+//! sends a command that changes what a printer does.
+//!
+//! Moonraker (Klipper, including Rinkhals on Anycubic printers and Creality's
+//! open Klipper) is the first route. Each printer kind turns what it reports
+//! into the same [`Live`] shape, so the app shows every printer the same way.
+
+pub mod moonraker;
+
+use serde::{Deserialize, Serialize};
+
+/// How to reach a printer, from the printer record's `scrying` field.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Route {
+    /// `moonraker` for now; `bambu`, `octoprint`, `prusalink` later.
+    pub kind: String,
+    /// Address, with an optional port ("192.168.1.50" or "printer.home.lan:7125").
+    /// Unset: the printer's linked network address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+}
+
+/// One printer's state right now, the same for every kind of printer.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct Live {
+    /// The printer answered.
+    pub online: bool,
+    /// `idle`, `printing`, `paused`, `complete`, `cancelled`, `error` or `offline`.
+    pub state: String,
+    /// What the printer says, e.g. an error or "Printer is ready".
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    /// The file being printed (or last printed), as the printer names it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    /// 0 to 1.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub progress: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layer: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layers: Option<u32>,
+    /// Seconds spent printing (not counting pauses).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elapsed_s: Option<f64>,
+    /// Seconds left, estimated.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remaining_s: Option<f64>,
+    /// Filament used by this print so far, in mm and (where the printer says) grams.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub used_mm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub used_g: Option<f64>,
+    /// The slicer's filament total for the whole print, in grams.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_g: Option<f64>,
+    /// Temperatures: one per nozzle, the bed, the chamber where there is one.
+    pub temps: Vec<Temp>,
+    /// Filament slots the printer reports (ACE, AMS, MMU gates).
+    pub slots: Vec<Slot>,
+    /// The slot feeding the nozzle now, where known (0-based).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_slot: Option<u32>,
+    /// The printer has a camera snapshot to show.
+    pub camera: bool,
+    /// The printer has a picture of the current file.
+    pub thumbnail: bool,
+    /// The printer's own name for itself and its model, where it says.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub firmware: Option<String>,
+    /// Why it couldn't be read (offline, refused, not that kind of printer).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub problem: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Temp {
+    /// `nozzle`, `nozzle 2`, `bed`, `chamber`.
+    pub name: String,
+    pub actual: f64,
+    /// 0 or unset: off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct Slot {
+    /// 0-based.
+    pub index: u32,
+    /// `loaded`, `empty` or `unknown`.
+    pub status: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub material: Option<String>,
+    /// `#rrggbb`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vendor: Option<String>,
+    /// A spool id the printer keeps for this slot (Spoolman-style), if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spool_id: Option<String>,
+}
+
+/// One finished (or stopped) print from the printer's own history.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Job {
+    pub id: String,
+    pub file: String,
+    /// `completed`, `cancelled`, `error`, `in_progress`, `interrupted` or `klippy_shutdown` (Moonraker's words).
+    pub status: String,
+    /// Unix seconds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub print_s: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub used_mm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub used_g: Option<f64>,
+}
+
+impl Live {
+    pub fn offline(problem: impl Into<String>) -> Live {
+        Live { state: "offline".into(), problem: Some(problem.into()), ..Default::default() }
+    }
+}
+
+/// "#rrggbb" from what printers send: "FF8800", "ff8800ff" (RGBA), "#ff8800".
+pub fn color_hex(raw: &str) -> Option<String> {
+    let s = raw.trim().trim_start_matches('#');
+    if (s.len() == 6 || s.len() == 8) && s.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(format!("#{}", s[..6].to_ascii_lowercase()))
+    } else {
+        None
+    }
+}
+
+/// "192.168.1.5" → ("192.168.1.5", default); "host:7125" → ("host", 7125).
+pub fn split_host(host: &str, default_port: u16) -> (String, u16) {
+    let h = host.trim().trim_start_matches("http://").trim_start_matches("https://").trim_end_matches('/');
+    if let Some((a, p)) = h.rsplit_once(':') {
+        if !a.contains(':') {
+            if let Ok(p) = p.parse() {
+                return (a.to_string(), p);
+            }
+        }
+    }
+    (h.to_string(), default_port)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn colors() {
+        assert_eq!(color_hex("FF8800").as_deref(), Some("#ff8800"));
+        assert_eq!(color_hex("ff8800ff").as_deref(), Some("#ff8800"));
+        assert_eq!(color_hex("#000000").as_deref(), Some("#000000"));
+        assert_eq!(color_hex(""), None);
+        assert_eq!(color_hex("red"), None);
+    }
+
+    #[test]
+    fn hosts() {
+        assert_eq!(split_host("192.168.1.5", 7125), ("192.168.1.5".into(), 7125));
+        assert_eq!(split_host("printer.home.lan:80", 7125), ("printer.home.lan".into(), 80));
+        assert_eq!(split_host("http://10.0.0.2:4409/", 7125), ("10.0.0.2".into(), 4409));
+    }
+}

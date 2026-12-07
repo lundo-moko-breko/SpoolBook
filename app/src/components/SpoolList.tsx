@@ -1,4 +1,5 @@
 import { defaultShelf } from "../sites";
+import { asksWeight } from "../workflow";
 import { useState } from "react";
 import LabelChip from "./LinkLabel";
 import SpoolDetail, { UsedUpDialog } from "./SpoolDetail";
@@ -35,9 +36,8 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [weighing, setWeighing] = useState<{ id: string; step: WeighStep; asked?: boolean } | null>(null);
-  const askWeight = !!ws.stashSettings?.record.weigh_steps;
-  /** After opening or putting a spool away, ask for a weight if that's turned on. */
-  const thenWeigh = (id: string, step: WeighStep) => askWeight && setWeighing({ id, step, asked: true });
+  /** After opening or putting a spool away, ask for a weight if Workflow says so. */
+  const thenWeigh = (id: string, step: WeighStep) => (step === "opened" || step === "stored" || step === "used_up") && asksWeight(ws.workflow, step) && setWeighing({ id, step, asked: true });
   const [showEmpty, setShowEmpty] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);

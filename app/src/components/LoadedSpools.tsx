@@ -1,4 +1,5 @@
 import { portal } from "./portal";
+import { asksWeight } from "../workflow";
 import { useDeferredValue, useState } from "react";
 import LabelChip from "./LinkLabel";
 import SpoolDetail, { UsedUpDialog } from "./SpoolDetail";
@@ -103,7 +104,7 @@ export default function LoadedSpools(props: { companion: Companion }) {
                       )}
                       <div className="slot-actions">
                         <button className="btn" disabled={busy} onClick={() => setPicking({ feed: f, slot })}>Swap</button>
-                        <button className="btn" disabled={busy} onClick={() => run(() => unloadSpool(s)).then(() => ws.stashSettings?.record.weigh_steps && setWeighId(s.record.id))}>Unload</button>
+                        <button className="btn" disabled={busy} onClick={() => run(() => unloadSpool(s)).then(() => asksWeight(ws.workflow, "stored") && setWeighId(s.record.id))}>Unload</button>
                         <button className="btn" disabled={busy} onClick={() => setUsingUp(s)} title="Ran out: mark it used up">Used up…</button>
                       </div>
                     </>

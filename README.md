@@ -80,7 +80,7 @@ Issues and ideas are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report 
 
 ## Credits
 
-SpoolBook builds on OrcaSlicer, the Open Filament Database, SpoolmanDB, OpenPrintTag and more. See [CREDITS.md](CREDITS.md).
+SpoolBook builds on OrcaSlicer, the Open Filament Database, SpoolmanDB, OpenPrintTag and more. See [CREDITS.md](CREDITS.md), and [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md) for related projects and how SpoolBook works with them.
 
 ## License
 

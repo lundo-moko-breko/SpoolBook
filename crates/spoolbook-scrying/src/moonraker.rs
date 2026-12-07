@@ -1,0 +1,428 @@
+//! Moonraker, the API Klipper printers share (Mainsail and Fluidd use it).
+//! Covers Rinkhals on Anycubic Kobra printers (with its ACE `mmu` object) and
+//! other Klipper printers. Only reads: `objects/query`, `info`, file metadata
+//! and thumbnails, the webcam snapshot and the job history.
+
+use std::time::Duration;
+
+use base64::Engine;
+use serde_json::{json, Map, Value};
+
+use crate::{color_hex, split_host, Job, Live, Slot, Temp};
+
+pub const DEFAULT_PORT: u16 = 7125;
+
+pub struct Client {
+    base: String,
+    agent: ureq::Agent,
+}
+
+/// What a query needs to know about the printer, found once per connection.
+#[derive(Debug, Clone, Default)]
+pub struct Objects {
+    pub names: Vec<String>,
+    /// Moonraker lists a webcam (or the printer is known to have one).
+    pub camera: bool,
+}
+
+impl Objects {
+    /// The objects worth asking for: job, progress, heaters, the ACE/MMU.
+    pub fn wanted(&self) -> Vec<String> {
+        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks"]
+            .iter()
+            .filter(|n| self.names.iter().any(|x| x == *n))
+            .map(|s| s.to_string())
+            .collect();
+        for n in &self.names {
+            let extruder = n == "extruder" || (n.starts_with("extruder") && n[8..].chars().all(|c| c.is_ascii_digit()));
+            let chamber = (n.starts_with("heater_generic ") || n.starts_with("temperature_sensor ")) && n.to_ascii_lowercase().contains("chamber");
+            if extruder || chamber {
+                out.push(n.clone());
+            }
+        }
+        out
+    }
+}
+
+fn result(v: Value) -> Value {
+    match v {
+        Value::Object(mut m) => m.remove("result").unwrap_or(Value::Object(m)),
+        other => other,
+    }
+}
+
+fn friendly(e: ureq::Error) -> String {
+    match e {
+        ureq::Error::Status(code, _) => format!("The printer answered with an error ({code})."),
+        ureq::Error::Transport(t) => match t.kind() {
+            ureq::ErrorKind::Dns => "That address can't be found on the network.".into(),
+            ureq::ErrorKind::ConnectionFailed => "The printer isn't answering. Is it on, and is this the right address?".into(),
+            ureq::ErrorKind::Io => "The printer didn't answer in time.".into(),
+            _ => format!("Couldn't reach the printer ({t})."),
+        },
+    }
+}
+
+impl Client {
+    pub fn new(host: &str) -> Client {
+        let (h, port) = split_host(host, DEFAULT_PORT);
+        let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_millis(1500)).timeout(Duration::from_secs(4)).build();
+        Client { base: format!("http://{h}:{port}"), agent }
+    }
+
+    fn get(&self, path: &str) -> Result<Value, String> {
+        let v: Value = self.agent.get(&format!("{}{path}", self.base)).call().map_err(friendly)?.into_json().map_err(|e| format!("The printer's answer wasn't readable: {e}"))?;
+        Ok(result(v))
+    }
+
+    fn bytes(&self, path: &str) -> Result<(String, Vec<u8>), String> {
+        let r = self.agent.get(&format!("{}{path}", self.base)).call().map_err(friendly)?;
+        let mime = r.content_type().to_string();
+        let mut buf = Vec::new();
+        use std::io::Read;
+        r.into_reader().take(8 * 1024 * 1024).read_to_end(&mut buf).map_err(|e| e.to_string())?;
+        Ok((mime, buf))
+    }
+
+    /// Klipper's own state (`ready`, `startup`, `shutdown`, `error`) and more.
+    pub fn info(&self) -> Result<Value, String> {
+        self.get("/printer/info")
+    }
+
+    pub fn objects(&self) -> Result<Objects, String> {
+        let v = self.get("/printer/objects/list")?;
+        let names = v.get("objects").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+        let camera = self.get("/server/webcams/list").ok().and_then(|v| v.get("webcams")?.as_array().map(|a| !a.is_empty())).unwrap_or(false);
+        Ok(Objects { names, camera })
+    }
+
+    pub fn query(&self, objects: &Objects) -> Result<Value, String> {
+        let mut want = Map::new();
+        for n in objects.wanted() {
+            want.insert(n, Value::Null);
+        }
+        let v: Value = self
+            .agent
+            .post(&format!("{}/printer/objects/query", self.base))
+            .send_json(json!({ "objects": want }))
+            .map_err(friendly)?
+            .into_json()
+            .map_err(|e| e.to_string())?;
+        Ok(result(v).get("status").cloned().unwrap_or(Value::Null))
+    }
+
+    /// The slicer's notes on a file: estimated time, filament, thumbnails.
+    pub fn metadata(&self, file: &str) -> Result<Value, String> {
+        self.get(&format!("/server/files/metadata?filename={}", enc(file)))
+    }
+
+    /// The biggest picture the slicer put in the file, as a data URL.
+    pub fn thumbnail(&self, file: &str) -> Result<Option<String>, String> {
+        let meta = self.metadata(file)?;
+        let Some(rel) = best_thumbnail(&meta) else { return Ok(None) };
+        let dir = file.rsplit_once('/').map(|(d, _)| format!("{d}/")).unwrap_or_default();
+        let path = format!("/server/files/gcodes/{}", enc_path(&format!("{dir}{rel}")));
+        let (mime, b) = self.bytes(&path)?;
+        Ok(Some(data_url(if mime.starts_with("image/") { &mime } else { "image/png" }, &b)))
+    }
+
+    /// The first webcam's snapshot URL (Moonraker's list, else the usual one).
+    pub fn snapshot_path(&self) -> String {
+        let listed = self.get("/server/webcams/list").ok().and_then(|v| {
+            v.get("webcams")?.as_array()?.iter().find(|w| w.get("enabled").and_then(Value::as_bool) != Some(false))?.get("snapshot_url")?.as_str().map(String::from)
+        });
+        match listed {
+            Some(u) if u.starts_with('/') => u,
+            Some(u) if u.starts_with("http") => u, // absolute: used as is below
+            Some(u) if !u.is_empty() => format!("/{u}"),
+            _ => "/webcam/?action=snapshot".into(),
+        }
+    }
+
+    /// A camera picture right now, as a data URL.
+    pub fn snapshot(&self) -> Result<String, String> {
+        let p = self.snapshot_path();
+        let (mime, b) = if p.starts_with("http") {
+            let r = self.agent.get(&p).call().map_err(friendly)?;
+            let mime = r.content_type().to_string();
+            let mut buf = Vec::new();
+            use std::io::Read;
+            r.into_reader().take(8 * 1024 * 1024).read_to_end(&mut buf).map_err(|e| e.to_string())?;
+            (mime, buf)
+        } else {
+            // Moonraker itself doesn't serve the camera; the printer's web server on port 80 does.
+            let host = self.base.trim_start_matches("http://").rsplit_once(':').map(|(h, _)| h.to_string()).unwrap_or_default();
+            let direct = self.bytes(&p);
+            match direct {
+                Ok(x) if x.0.starts_with("image/") => x,
+                _ => Client::new(&format!("{host}:80")).bytes(&p)?,
+            }
+        };
+        if !mime.starts_with("image/") || b.is_empty() {
+            return Err("The camera didn't send a picture.".into());
+        }
+        Ok(data_url(&mime, &b))
+    }
+
+    /// The printer's recent prints, newest first.
+    pub fn history(&self, limit: u32) -> Result<Vec<Job>, String> {
+        let v = self.get(&format!("/server/history/list?limit={limit}&order=desc"))?;
+        Ok(v.get("jobs").and_then(Value::as_array).map(|a| a.iter().filter_map(job_of).collect()).unwrap_or_default())
+    }
+
+    /// Everything for one look at the printer. `objects` is filled in on the first call.
+    pub fn live(&self, objects: &mut Option<Objects>, meta: &mut Option<(String, Value)>) -> Live {
+        let info = match self.info() {
+            Ok(i) => i,
+            Err(e) => return Live::offline(e),
+        };
+        let klippy = info.get("state").and_then(Value::as_str).unwrap_or("");
+        if klippy != "ready" {
+            let mut l = parse(&Value::Null, Some(&info), None);
+            l.online = true;
+            return l;
+        }
+        if objects.is_none() {
+            match self.objects() {
+                Ok(o) => *objects = Some(o),
+                Err(e) => return Live::offline(e),
+            }
+        }
+        let status = match self.query(objects.as_ref().unwrap()) {
+            Ok(s) => s,
+            Err(e) => {
+                *objects = None;
+                return Live::offline(e);
+            }
+        };
+        let file = status.pointer("/print_stats/filename").and_then(Value::as_str).unwrap_or("").to_string();
+        if !file.is_empty() && meta.as_ref().map(|(f, _)| f != &file).unwrap_or(true) {
+            *meta = self.metadata(&file).ok().map(|m| (file.clone(), m));
+        }
+        let m = meta.as_ref().filter(|(f, _)| f == &file).map(|(_, m)| m);
+        let mut l = parse(&status, Some(&info), m);
+        l.camera = objects.as_ref().map(|o| o.camera).unwrap_or(false);
+        l
+    }
+}
+
+fn enc(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+fn enc_path(s: &str) -> String {
+    s.split('/').map(enc).collect::<Vec<_>>().join("/")
+}
+
+fn data_url(mime: &str, b: &[u8]) -> String {
+    let mime = mime.split(';').next().unwrap_or("image/jpeg").trim();
+    format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(b))
+}
+
+fn best_thumbnail(meta: &Value) -> Option<String> {
+    let t = meta.get("thumbnails")?.as_array()?;
+    t.iter()
+        .filter_map(|x| Some((x.get("width").and_then(Value::as_u64).unwrap_or(0), x.get("relative_path")?.as_str()?.to_string())))
+        .max_by_key(|(w, _)| *w)
+        .map(|(_, p)| p)
+}
+
+fn f(v: &Value, p: &str) -> Option<f64> {
+    v.pointer(p).and_then(Value::as_f64)
+}
+
+fn job_of(j: &Value) -> Option<Job> {
+    Some(Job {
+        id: j.get("job_id")?.as_str().map(String::from).or_else(|| j.get("job_id").map(|x| x.to_string()))?,
+        file: j.get("filename").and_then(Value::as_str).unwrap_or("").to_string(),
+        status: j.get("status").and_then(Value::as_str).unwrap_or("").to_string(),
+        start: f(j, "/start_time"),
+        end: f(j, "/end_time"),
+        print_s: f(j, "/print_duration"),
+        used_mm: f(j, "/filament_used"),
+        used_g: f(j, "/metadata/filament_weight_total"),
+    })
+}
+
+/// Turns Moonraker's answers into [`Live`]. `status` is `objects/query`'s
+/// `status`, `info` is `/printer/info`, `meta` the current file's metadata.
+pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live {
+    let mut l = Live { online: true, ..Default::default() };
+    let klippy = info.and_then(|i| i.get("state")).and_then(Value::as_str).unwrap_or("ready");
+    l.firmware = info.and_then(|i| i.get("software_version")).and_then(Value::as_str).map(String::from);
+    l.model = info.and_then(|i| i.get("device_type").or_else(|| i.get("hostname"))).and_then(Value::as_str).map(String::from);
+    if klippy != "ready" {
+        l.state = if klippy == "startup" { "idle".into() } else { "error".into() };
+        l.message = info.and_then(|i| i.get("state_message")).and_then(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        return l;
+    }
+    let ps = status.get("print_stats").cloned().unwrap_or(Value::Null);
+    let st = ps.get("state").and_then(Value::as_str).unwrap_or("standby");
+    l.state = match st {
+        "printing" | "paused" | "complete" | "cancelled" | "error" => st.to_string(),
+        _ => "idle".to_string(),
+    };
+    l.message = ps.get("message").and_then(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    l.file = ps.get("filename").and_then(Value::as_str).map(String::from).filter(|s| !s.is_empty());
+    let active = matches!(l.state.as_str(), "printing" | "paused");
+    let progress = f(status, "/virtual_sdcard/progress").or_else(|| f(status, "/display_status/progress"));
+    if l.file.is_some() {
+        l.progress = progress.map(|p| p.clamp(0.0, 1.0));
+        if l.state == "complete" {
+            l.progress = Some(1.0);
+        }
+        l.elapsed_s = f(status, "/print_stats/print_duration");
+        l.used_mm = f(status, "/print_stats/filament_used");
+        l.used_g = f(status, "/virtual_sdcard/filament_used_g");
+        l.total_g = f(status, "/virtual_sdcard/filament_total_g").or_else(|| meta.and_then(|m| f(m, "/filament_weight_total")));
+        l.layer = status.pointer("/print_stats/info/current_layer").and_then(Value::as_u64).or_else(|| status.pointer("/virtual_sdcard/current_layer").and_then(Value::as_u64)).map(|x| x as u32);
+        l.layers = status.pointer("/print_stats/info/total_layer").and_then(Value::as_u64).or_else(|| meta.and_then(|m| m.get("layer_count")).and_then(Value::as_u64)).map(|x| x as u32);
+        l.thumbnail = meta.and_then(best_thumbnail).is_some();
+        if active {
+            let elapsed = l.elapsed_s.unwrap_or(0.0);
+            let est = meta.and_then(|m| f(m, "/estimated_time")).filter(|e| *e > 0.0);
+            l.remaining_s = match (est, l.progress) {
+                (Some(e), Some(p)) => Some((e * (1.0 - p)).max(0.0)),
+                (Some(e), None) => Some((e - elapsed).max(0.0)),
+                (None, Some(p)) if p > 0.02 && elapsed > 0.0 => Some((elapsed / p - elapsed).max(0.0)),
+                _ => None,
+            };
+        }
+    }
+    // Heaters.
+    if let Value::Object(m) = status {
+        let mut extruders: Vec<&String> = m.keys().filter(|k| k.starts_with("extruder")).collect();
+        extruders.sort();
+        let many = extruders.len() > 1;
+        for (i, k) in extruders.iter().enumerate() {
+            if let Some(t) = temp(&m[*k], if many { format!("nozzle {}", i + 1) } else { "nozzle".into() }) {
+                l.temps.push(t);
+            }
+        }
+        if let Some(t) = m.get("heater_bed").and_then(|v| temp(v, "bed".into())) {
+            l.temps.push(t);
+        }
+        if let Some((_, v)) = m.iter().find(|(k, _)| k.to_ascii_lowercase().contains("chamber")) {
+            if let Some(t) = temp(v, "chamber".into()) {
+                l.temps.push(t);
+            }
+        }
+    }
+    // ACE / MMU gates (Happy Hare's shape, which Rinkhals follows for the ACE).
+    if let Some(mmu) = status.get("mmu").filter(|v| v.is_object()) {
+        let n = mmu.get("num_gates").and_then(Value::as_u64).unwrap_or(0).min(64) as usize;
+        let arr = |k: &str| mmu.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+        let (gs, mat, col, name, vendor, sid) = (arr("gate_status"), arr("gate_material"), arr("gate_color"), arr("gate_filament_name"), arr("gate_vendor"), arr("gate_spool_id"));
+        let s = |a: &Vec<Value>, i: usize| a.get(i).and_then(Value::as_str).map(|x| x.trim().to_string()).filter(|x| !x.is_empty());
+        for i in 0..n {
+            let status = match gs.get(i).and_then(Value::as_i64) {
+                Some(0) => "empty",
+                Some(x) if x > 0 => "loaded",
+                _ => "unknown",
+            };
+            let spool = match sid.get(i) {
+                // Rinkhals sends 0 and Happy Hare -1 for "no spool".
+                Some(Value::Number(x)) if x.as_i64().unwrap_or(0) > 0 => Some(x.to_string()),
+                Some(Value::String(x)) if !x.is_empty() && x != "-1" && x != "0" => Some(x.clone()),
+                _ => None,
+            };
+            let loaded = status != "empty";
+            l.slots.push(Slot {
+                index: i as u32,
+                status: status.into(),
+                material: s(&mat, i).filter(|_| loaded),
+                color: s(&col, i).and_then(|c| color_hex(&c)).filter(|_| loaded),
+                name: s(&name, i).filter(|_| loaded),
+                vendor: s(&vendor, i).filter(|_| loaded),
+                spool_id: spool.filter(|_| loaded),
+            });
+        }
+        l.active_slot = mmu.get("gate").and_then(Value::as_i64).filter(|g| *g >= 0 && (*g as usize) < n).map(|g| g as u32);
+    }
+    l
+}
+
+fn temp(v: &Value, name: String) -> Option<Temp> {
+    let actual = v.get("temperature").and_then(Value::as_f64)?;
+    let target = v.get("target").and_then(Value::as_f64);
+    Some(Temp { name, actual: (actual * 10.0).round() / 10.0, target })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn printing() -> Value {
+        serde_json::from_str(include_str!("fixtures/rinkhals_printing.json")).unwrap()
+    }
+
+    #[test]
+    fn reads_a_print_in_progress() {
+        let info = json!({ "state": "ready", "software_version": "v0.12.0", "device_type": "Anycubic Kobra S1 Max" });
+        let meta = json!({ "estimated_time": 7200.0, "filament_weight_total": 42.5, "thumbnails": [{ "width": 32, "relative_path": ".thumbs/a-32x32.png" }, { "width": 300, "relative_path": ".thumbs/a-300x300.png" }] });
+        let l = parse(&printing(), Some(&info), Some(&meta));
+        assert_eq!(l.state, "printing");
+        assert_eq!(l.file.as_deref(), Some("benchy.gcode"));
+        assert_eq!(l.progress, Some(0.25));
+        assert_eq!(l.remaining_s, Some(5400.0));
+        assert_eq!((l.layer, l.layers), (Some(30), Some(120)));
+        assert_eq!(l.used_g, Some(10.2));
+        assert_eq!(l.total_g, Some(41.0));
+        assert!(l.thumbnail);
+        assert_eq!(l.model.as_deref(), Some("Anycubic Kobra S1 Max"));
+        let names: Vec<_> = l.temps.iter().map(|t| t.name.as_str()).collect();
+        assert_eq!(names, ["nozzle", "bed", "chamber"]);
+        assert_eq!(l.temps[0].target, Some(220.0));
+        assert_eq!(l.slots.len(), 4);
+        assert_eq!(l.slots[0].material.as_deref(), Some("TPU"));
+        assert_eq!(l.slots[0].color.as_deref(), Some("#000000"));
+        assert_eq!(l.slots[1].color.as_deref(), Some("#ffffff"));
+        assert_eq!(l.slots[2].status, "empty");
+        assert_eq!(l.slots[2].material, None);
+        assert_eq!(l.slots[3].spool_id.as_deref(), Some("12"));
+        assert_eq!(l.slots[0].spool_id, None);
+        assert_eq!(l.active_slot, Some(1));
+    }
+
+    #[test]
+    fn estimate_without_slicer_time() {
+        let l = parse(&printing(), None, None);
+        // 1800 s for a quarter: 5400 s to go.
+        assert_eq!(l.remaining_s, Some(5400.0));
+    }
+
+    #[test]
+    fn idle_and_shutdown() {
+        let idle = parse(&json!({ "print_stats": { "state": "standby", "filename": "" } }), None, None);
+        assert_eq!(idle.state, "idle");
+        assert_eq!(idle.progress, None);
+        let down = parse(&Value::Null, Some(&json!({ "state": "shutdown", "state_message": "MCU 'mcu' shutdown: Timer too close\n" })), None);
+        assert_eq!(down.state, "error");
+        assert_eq!(down.message.as_deref(), Some("MCU 'mcu' shutdown: Timer too close"));
+    }
+
+    #[test]
+    fn picks_objects_to_ask_for() {
+        let o = Objects { camera: false, names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan"].iter().map(|s| s.to_string()).collect() };
+        assert_eq!(o.wanted(), ["print_stats", "heater_bed", "mmu", "extruder", "extruder1", "heater_generic chamber"]);
+    }
+
+    #[test]
+    fn history_jobs() {
+        let j = job_of(&json!({ "job_id": "000012", "filename": "a.gcode", "status": "completed", "start_time": 1.0, "end_time": 2.0, "print_duration": 1.0, "filament_used": 1234.5, "metadata": { "filament_weight_total": 3.7 } })).unwrap();
+        assert_eq!(j.id, "000012");
+        assert_eq!(j.used_g, Some(3.7));
+    }
+
+    #[test]
+    fn encodes_paths() {
+        assert_eq!(enc_path("sub dir/.thumbs/a b.png"), "sub%20dir/.thumbs/a%20b.png");
+    }
+}

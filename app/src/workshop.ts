@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { LibraryWorkflow } from "./workflow";
 import type { Catalog, Companion, JournalEntry, LabelRecord, PackRecord, LabelSettings, Loaded, Place, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord } from "./types";
 
 /** Everything the screens share: the bundled Lore plus your own records. */
@@ -27,13 +28,15 @@ export interface Workshop {
   stashSettings: StoredRecord<StashSettings> | undefined;
   /** "Just brands and colors": no spool counts, weights or locations. */
   colorsOnly: boolean;
+  /** What this library tracks (weighing, labels, drying...), defaults filled in. */
+  workflow: LibraryWorkflow;
   reagentById: Map<string, ResolvedReagent>;
   stashById: Map<string, StoredRecord<StashFilament>>;
   reload: () => Promise<void>;
   go: (page: Page, focus?: string) => void;
 }
 
-export type Page = "home" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets";
+export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets";
 
 export const WorkshopContext = createContext<Workshop | null>(null);
 

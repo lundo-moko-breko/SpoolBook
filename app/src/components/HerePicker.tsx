@@ -15,7 +15,7 @@ export default function HerePicker(props: { compact?: boolean }) {
   const name = ws.places.find((p) => p.record.id === here)?.record.name;
   return (
     <label className={props.compact ? "here-chip" : "here-pick"} title="Where you are now">
-      {props.compact ? <span aria-hidden="true">📍 {name ?? "Anywhere"}</span> : null}
+      {props.compact ? <span aria-hidden="true">📍{name && <span className="here-name"> {name}</span>}</span> : null}
       <select aria-label="Where you are now" value={here} onChange={(e) => setHere(e.target.value)}>
         <option value="">{props.compact ? "Anywhere (show everything)" : "Not set (show everything)"}</option>
         {list.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}

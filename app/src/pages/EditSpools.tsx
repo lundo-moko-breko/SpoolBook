@@ -37,7 +37,10 @@ export default function EditSpoolsPage(props: { from?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ text: string; before: SpoolRecord[] } | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [detail, setDetail] = useState<string | null>(null);
+  // Opened from Home's activity with a spool's id: show that spool.
+  const [detail, setDetail] = useState<string | null>(() => (props.from && ws.spools.some((x) => x.record.id === props.from) ? props.from : null));
+  // Narrow screens: the change panel opens at the top from the toolbar instead of sitting under the list.
+  const [panelOpen, setPanelOpen] = useState(false);
   const [deleted, setDeleted] = useState<string | null>(null);
 
   const name = (s: SpoolRecord) => {
@@ -240,12 +243,16 @@ export default function EditSpoolsPage(props: { from?: string }) {
           {shown.length === 0 && <div className="empty">No spools match.</div>}
         </div>
 
-        {picked.size > 0 && (
-          <button className="btn primary edit-jump" onClick={() => document.querySelector(".edit-panel")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-            Change {picked.size} spool{picked.size === 1 ? "" : "s"} ↓
+        {/* Narrow screens: what to do with the ticked spools stays at the top while you scroll. */}
+        <div className="edit-toolbar">
+          <span className="edit-toolbar-count">{picked.size ? `${picked.size} picked` : "Tick spools to change them"}</span>
+          <button className="btn primary" disabled={!picked.size} onClick={() => { setDeleting(false); setPanelOpen(!panelOpen || deleting); }}>
+            {panelOpen && !deleting ? "Hide changes" : "Change…"}
           </button>
-        )}
-        <div className={`edit-panel ${picked.size ? "" : "idle"}`}>
+          <button className="btn danger" disabled={!picked.size || !ws.status?.library} onClick={() => { setDeleted(null); setDeleting(true); setPanelOpen(true); }}>Delete…</button>
+          {picked.size > 0 && <button className="linkish small" onClick={() => { setPicked(new Set()); setPanelOpen(false); }}>Clear</button>}
+        </div>
+        <div className={`edit-panel ${picked.size ? "" : "idle"} ${panelOpen || done || deleted ? "" : "shut"}`}>
           <h3>
             {picked.size ? `Change ${picked.size} spool${picked.size === 1 ? "" : "s"}` : "Tick spools to change them"}
             {picked.size > 0 && (

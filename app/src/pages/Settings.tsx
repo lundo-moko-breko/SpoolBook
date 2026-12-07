@@ -1,3 +1,4 @@
+import WorkflowSettings from "../components/WorkflowSettings";
 import { useWorkshop } from "../workshop";
 import Icon from "../components/Icon";
 import { NAV } from "../nav";
@@ -19,10 +20,11 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "slicers" | "library" | "devices" | "connections" | "sensors";
+export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "devices" | "connections" | "sensors";
 
-const TABS: { id: SettingsTab; label: string; scope: "computer" | "library"; blurb: string }[] = [
+const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
   { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
+  { id: "workflow", label: "Workflow", scope: "both", blurb: "What this library keeps track of (weighing, labels, drying), and how this device behaves." },
   { id: "slicers", label: "Slicers", scope: "computer", blurb: "Where the slicers are on this computer." },
   { id: "library", label: "Library", scope: "library", blurb: "The library's name and folder, how you keep track, and where its filament data comes from." },
   { id: "devices", label: "Devices", scope: "library", blurb: "Sharing the library on your network, and the phones, tablets and Familiars paired with it." },
@@ -36,7 +38,7 @@ const TAB_KEY = "spoolbook.settingsTab";
 export default function SettingsPage(props: { tab?: string; onChanged: (s: Status) => Promise<void> }) {
   const ws = useWorkshop();
   // A phone or tablet only has its own settings: the rest is the computer's.
-  const tabs = TABS.filter((t) => (inHub ? t.id === "general" : t.id !== "slicers" || onComputer)).filter((t) => t.scope === "computer" || !!ws.status?.library || t.id === "library");
+  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" : t.id !== "slicers" || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
   const saved = (() => {
     try {
       return localStorage.getItem(TAB_KEY) ?? "";
@@ -74,10 +76,11 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
       )}
       <div className="lib-page reading">
         <div className="tab-scope">
-          <span className={`scope-badge ${cur.scope}`}>{cur.scope === "computer" ? (inHub ? "This device" : "This computer") : "Whole library"}</span>
+          <span className={`scope-badge ${cur.scope}`}>{cur.scope === "computer" ? (inHub ? "This device" : "This computer") : cur.scope === "both" ? "Library and this device" : "Whole library"}</span>
           <span className="small muted">{cur.blurb}{cur.scope === "library" ? " Saved in the library, so every computer that uses it agrees." : ""}</span>
         </div>
         {tab === "general" && <GeneralTab />}
+        {tab === "workflow" && <WorkflowSettings />}
         {tab === "slicers" && <SlicerSettings />}
         {tab === "library" && <LibraryTab onChanged={props.onChanged} />}
         {tab === "devices" && (
