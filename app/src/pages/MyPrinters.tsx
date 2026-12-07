@@ -172,6 +172,17 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   {c.unit && <span className="tag">{c.unit}</span>}
                 </span>
                 {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
+                {c.scrying && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className="btn small-btn pcard-monitor"
+                    onClick={(e) => { e.stopPropagation(); ws.go("monitor", c.id); }}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ws.go("monitor", c.id); } }}
+                  >
+                    Monitor
+                  </span>
+                )}
               </button>
             );
           })}
@@ -193,6 +204,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   </div>
                 </div>
                 <div className="actions" style={{ margin: 0 }}>
+                  {c.scrying && <button className="btn primary" onClick={() => ws.go("monitor", c.id)}>Monitor</button>}
                   <button className="btn" onClick={() => setEditing(open)}>Edit</button>
                   <button className="btn" onClick={() => setLabelsFor(c.id)} title="QR labels for this printer's slots">Slot labels…</button>
                   <button

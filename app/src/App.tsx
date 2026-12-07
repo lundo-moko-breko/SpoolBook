@@ -286,7 +286,7 @@ export default function App() {
         <main className="main">
           {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
-          {page === "monitor" && <MonitorPage />}
+          {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
