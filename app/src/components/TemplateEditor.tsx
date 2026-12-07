@@ -108,7 +108,7 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
       const list = savedList();
       await store(list.some((t) => t.id === draft.id) ? list.map((t) => (t.id === draft.id ? plain(draft) : t)) : [...list, plain(draft)]);
       setDraft(null);
-      setNote(current.builtin ? "Saved your version of this built-in template. Reset brings the original back." : "Saved. Every computer using this library prints with it.");
+      setNote(current.builtin ? "Saved your version of this built-in template. Reset brings the original back." : `Saved "${current.name}". Every computer using this library prints with it.`);
     });
   const remove = () =>
     run(async () => {
