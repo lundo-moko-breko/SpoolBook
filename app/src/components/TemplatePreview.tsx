@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { labelUrl, qrSvgPath, type LabelFace, type Layout } from "../labels";
-import { arcRadius, arcSize, fieldText, templateFor, templatesFor, type LabelTemplate, type TemplateField } from "../labelTemplates";
+import { arcRadius, arcSize, fieldText, allTemplates, shapeOf, templateFor, templatesFor, type LabelTemplate, type TemplateField } from "../labelTemplates";
 import { useWorkshop } from "../workshop";
 
 const PT = 0.3528;
@@ -160,12 +160,22 @@ export function TemplateSelect(props: { layout: Layout; value?: string; onChange
   const ws = useWorkshop();
   const list = templatesFor(ws, props.layout);
   const def = templateFor(ws, props.layout);
+  const others = allTemplates(ws).filter((t) => !list.some((x) => x.id === t.id));
   return (
     <select value={props.value && list.some((t) => t.id === props.value) ? props.value : ""} onChange={(e) => props.onChange(e.target.value || undefined)} title="Label template">
       <option value="">Default template ({def.name})</option>
       {list.map((t) => (
         <option key={t.id} value={t.id}>{t.name}</option>
       ))}
+      {others.length > 0 && (
+        <optgroup label="Don't fit this sheet">
+          {others.map((t) => (
+            <option key={t.id} value={t.id} disabled>
+              {t.name} ({t.shape !== shapeOf(props.layout) ? (t.shape === "round" ? "round" : "square or rectangle") : "made for bigger labels"})
+            </option>
+          ))}
+        </optgroup>
+      )}
     </select>
   );
 }
