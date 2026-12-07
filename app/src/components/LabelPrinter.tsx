@@ -9,6 +9,8 @@ import { useWorkshop } from "../workshop";
 import { feedSlots } from "../spools";
 import {
   layoutGroups,
+  layoutMatches,
+  allLayouts,
   describeTarget,
   labelAddress,
   labelOf,
@@ -54,6 +56,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
   const [layoutId, setLayoutId] = useState(ws.labelSettings?.record.layout ?? "avery-5167");
   const layout = layoutById(layoutId);
   const [templateId, setTemplateId] = useState<string | undefined>(undefined);
+  const [stockFind, setStockFind] = useState("");
   const template = templateFor(ws, layout, templateId);
   const perSheet = layout.cols * layout.rows;
   const [count, setCount] = useState(perSheet > 1 ? perSheet : 10);
@@ -212,8 +215,14 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
             )}
             <label className="field">
               Label stock
+              <input type="search" className="stock-find" placeholder="Find by number on the box (5160, 94500…)" value={stockFind} onChange={(e) => {
+                const q = e.target.value;
+                setStockFind(q);
+                const hit = allLayouts().filter((l) => layoutMatches(l, q));
+                if (q.trim() && hit.length && !hit.some((l) => l.id === layoutId)) setLayoutId(hit[0].id);
+              }} />
               <select value={layoutId} onChange={(e) => setLayoutId(e.target.value)}>
-                {layoutGroups().map(([g, list]) => (
+                {layoutGroups().map(([g, list]): [string, typeof list] => [g, list.filter((l) => l.id === layoutId || layoutMatches(l, stockFind))]).filter(([, list]) => list.length).map(([g, list]) => (
                   <optgroup key={g} label={g}>
                     {list.map((l) => (
                       <option key={l.id} value={l.id}>{l.name}</option>
@@ -221,6 +230,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
                   </optgroup>
                 ))}
               </select>
+              {stockFind.trim() && !allLayouts().some((l) => layoutMatches(l, stockFind)) && <span className="from warn-text">No sheet with that number yet. Make your own in Page layouts, or tell us its number.</span>}
               <span className="from">
                 {layout.estimated
                   ? "Avery doesn't publish this sheet's exact spacing, so this is our best guess. Print a test page first and adjust if needed."

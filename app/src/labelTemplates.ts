@@ -93,6 +93,8 @@ export interface LabelTemplate {
   builtin?: boolean;
   /** A built-in you changed: your version is used until you reset it. */
   changed?: boolean;
+  /** Smallest label it is made for (the short side, mm); smaller stocks don't offer it. */
+  min?: number;
 }
 
 let seq = 0;
@@ -129,6 +131,71 @@ export function builtinTemplates(): LabelTemplate[] {
     { id: "qr-code", name: "QR and code", shape: "rect", builtin: true, fields: autoFields(layoutById("avery-94102")) },
     { id: "round-ring", name: "Round: words around the edge", shape: "round", builtin: true, fields: autoFields(layoutById("avery-94066")) },
     { id: "round-plain", name: "Round: QR and code", shape: "round", builtin: true, fields: autoFields(layoutById("avery-94072")) },
+    // Made for the bigger stickers (Lundo's Avery sheets, Dec 7). Positions are fractions, so each fits every sheet of its size and up.
+    {
+      id: "round-details",
+      name: "Round 1¼ in and up: edge words, QR, code, temperatures",
+      shape: "round",
+      builtin: true,
+      min: 30,
+      fields: [
+        f("what", 0, 0.035, 1, 0.085, { arc: "top", bold: true }),
+        f("link", 0, 0.03, 1, 0.06, { arc: "bottom" }),
+        f("qr", 0.31, 0.19, 0.38, 0.38),
+        f("code", 0.26, 0.585, 0.48, 0.09, { align: "center" }),
+        f("details", 0.24, 0.68, 0.52, 0.07, { align: "center" }),
+      ],
+    },
+    {
+      id: "round-full",
+      name: "Round 2 in: full details",
+      shape: "round",
+      builtin: true,
+      min: 45,
+      fields: [
+        f("what", 0, 0.035, 1, 0.075, { arc: "top", bold: true }),
+        f("link", 0, 0.03, 1, 0.055, { arc: "bottom" }),
+        f("qr", 0.33, 0.17, 0.34, 0.34),
+        f("code", 0.27, 0.52, 0.46, 0.08, { align: "center" }),
+        f("weight", 0.22, 0.61, 0.56, 0.065, { align: "center", bold: true }),
+        f("details", 0.22, 0.68, 0.56, 0.06, { align: "center" }),
+        f("opened", 0.28, 0.745, 0.44, 0.05, { align: "center", text: "Opened " }),
+      ],
+    },
+    {
+      id: "square-lines",
+      name: "Square 1½ in and up: QR, code and four lines",
+      shape: "rect",
+      builtin: true,
+      min: 34,
+      fields: [
+        f("qr", 0.06, 0.05, 0.5, 0.5),
+        f("code", 0.6, 0.08, 0.36, 0.12),
+        f("material", 0.6, 0.24, 0.36, 0.11, { bold: true }),
+        f("weight", 0.6, 0.38, 0.36, 0.1),
+        f("title", 0.06, 0.6, 0.88, 0.12, { bold: true }),
+        f("sub", 0.06, 0.73, 0.88, 0.1),
+        f("details", 0.06, 0.85, 0.88, 0.09),
+      ],
+    },
+    {
+      id: "square-full",
+      name: "Square 2 in: full details",
+      shape: "rect",
+      builtin: true,
+      min: 45,
+      fields: [
+        f("qr", 0.05, 0.05, 0.48, 0.48),
+        f("code", 0.57, 0.06, 0.39, 0.11),
+        f("brand", 0.57, 0.2, 0.39, 0.09),
+        f("material", 0.57, 0.3, 0.39, 0.1, { bold: true }),
+        f("weight", 0.57, 0.42, 0.39, 0.09),
+        f("title", 0.05, 0.57, 0.9, 0.1, { bold: true }),
+        f("color", 0.05, 0.68, 0.9, 0.08),
+        f("details", 0.05, 0.77, 0.9, 0.08),
+        f("location", 0.05, 0.86, 0.9, 0.07),
+      ],
+    },
   ];
 }
 
@@ -150,13 +217,14 @@ export function allTemplates(ws: Ws): LabelTemplate[] {
 }
 
 /** Templates that suit a stock (Automatic suits all). */
-export const templatesFor = (ws: Ws, layout: Layout) => allTemplates(ws).filter((t) => t.id === AUTO_TEMPLATE || t.shape === shapeOf(layout));
+export const templatesFor = (ws: Ws, layout: Layout) =>
+  allTemplates(ws).filter((t) => t.id === AUTO_TEMPLATE || (t.shape === shapeOf(layout) && !(t.min && Math.min(layout.label.w, layout.label.h) < t.min)));
 
 /** The template a stock prints with: the one asked for, else the default, when it suits the stock; else Automatic. */
 export function templateFor(ws: Ws, layout: Layout, id?: string): LabelTemplate {
   const ok = templatesFor(ws, layout);
   const def = ws.labelSettings?.record.default_template as string | undefined;
-  return ok.find((t) => t.id === id) ?? ok.find((t) => t.id === def) ?? ok[0];
+  return ok.find((t) => t.id === id) ?? ok.find((t) => t.id === def && def !== AUTO_TEMPLATE) ?? ok.find((t) => t.id === layout.template) ?? ok.find((t) => t.id === def) ?? ok[0];
 }
 
 /** The words a field shows on one label. */
@@ -268,4 +336,4 @@ export function drawTemplate(doc: Pdf, face: LabelFace, t: LabelTemplate, x: num
 }
 
 /** Stocks a template can be shown on. */
-export const stocksFor = (t: LabelTemplate) => allLayouts().filter((l) => t.id === AUTO_TEMPLATE || shapeOf(l) === t.shape);
+export const stocksFor = (t: LabelTemplate) => allLayouts().filter((l) => t.id === AUTO_TEMPLATE || (shapeOf(l) === t.shape && !(t.min && Math.min(l.label.w, l.label.h) < t.min)));

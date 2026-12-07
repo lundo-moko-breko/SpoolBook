@@ -365,6 +365,30 @@ export interface Layout {
   note?: string;
   /** The maker doesn't publish margins and spacing; these are a best guess to check with a test page. */
   estimated?: boolean;
+  /** Other product numbers sold on the same sheet (the maker's "template compatibility" list), for search. */
+  aliases?: string[];
+  /** Rounded corners on square stickers, mm (drawn in test pages only). */
+  corner?: number;
+  /** The built-in template this stock prints with unless you pick another. */
+  template?: string;
+}
+
+/** Expands "Presta 36485-36489" style ranges into single numbers. */
+const nums = (...list: string[]): string[] =>
+  list.flatMap((x) => {
+    const m = /^(.*?)(\d+)-(\d+)$/.exec(x);
+    if (!m) return [x];
+    const out: string[] = [];
+    for (let n = Number(m[2]); n <= Number(m[3]); n++) out.push(`${m[1]}${n}`);
+    return out;
+  });
+
+/** Does a stock match what someone typed (its name, number, or any number it's also sold as)? */
+export function layoutMatches(l: Layout, q: string): boolean {
+  const t = q.trim().toLowerCase().replace(/^0+(?=\d)/, "");
+  if (!t) return true;
+  const hay = [l.name, l.id, ...(l.aliases ?? [])].map((x) => x.toLowerCase());
+  return t.split(/\s+/).every((w) => hay.some((h) => h.includes(w) || h.replace(/(^|\s)0+(?=\d)/g, "$1").includes(w)));
 }
 
 /** Per-sheet fine tuning, mm: shift everything, and stretch the spacing between labels. */
@@ -418,8 +442,10 @@ export const LAYOUTS: Layout[] = [
     rows: 20,
     left: 0.3 * IN,
     top: 0.5 * IN,
-    pitchX: 2.0625 * IN,
+    // Checked against Avery's 5167 template PDF (Dec 7): columns are 2.05 in apart.
+    pitchX: 2.05 * IN,
     pitchY: 0.5 * IN,
+    aliases: nums("15667", "18167", "18667", "22892", "48267", "48467", "48867", "5139", "5267", "5667", "5967", "64507", "8167", "8667", "8867", "8927", "95667", "Presta 36445-36449", "Presta 36504-36508", "Presta 36544-36548", "Presta 94203"),
   },
   {
     id: "avery-5163",
@@ -446,11 +472,12 @@ export const LAYOUTS: Layout[] = [
     top: 0.5 * IN,
     pitchX: 2.75 * IN,
     pitchY: 1 * IN,
+    aliases: nums("15509", "15660", "15700", "15960", "16460", "16790", "18160", "18260", "18660", "22837", "28660", "38260", "45160", "48160", "48460", "48860", "48960", "5136", "5260", "55160", "5520", "55360", "5620", "5630", "5660", "58160", "58660", "5960", "6240", "6521", "6525", "6526", "6585", "80509", "8160", "8215", "8250", "8460", "85560", "8620", "8660", "88560", "8860", "8920", "95520", "95915", "Presta 94200", "Presta 97180"),
   },
   {
     // Avery doesn't publish this sheet's margins: 8 × 10 on a 1 in grid, centred, is our best guess.
     id: "avery-94102",
-    name: "Avery 94102 · ¾ in square, 80 per sheet (QR and code only)",
+    name: "Avery 94102 · ¾ in square, 80 per sheet (QR and code only; spacing unverified)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
@@ -465,7 +492,7 @@ export const LAYOUTS: Layout[] = [
   {
     // Avery Presta 94066: 1 in circles, 63 per sheet. (94500 is the 48-per-sheet 5224 sheet, below.) Margins not published: 7 × 9 on a 1⅛ in grid, centred.
     id: "avery-94066",
-    name: "Avery 94066 · 1 in round, 63 per sheet (QR, code, words around the edge)",
+    name: "Avery 94066 · 1 in round, 63 per sheet (spacing unverified)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
@@ -482,7 +509,7 @@ export const LAYOUTS: Layout[] = [
     // Avery 5224 template, from Avery's own template PDF: 6 × 8 circles of 1 in on a 1¼ in grid, ⅝ in from the top and left.
     // The same sheet is sold as 05224, 5232 / 05232 and Presta 94500, 97203, 5656, 36485–36489, 36529–36533, 36579–36583.
     id: "avery-5224",
-    name: "Avery 5224 / 05224 / 94500 · 1 in round, 48 per sheet (QR, code, words around the edge)",
+    name: "Avery 5224 · 1 in round, 48 per sheet (also 05224, 5232, Presta 94500)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
@@ -493,11 +520,12 @@ export const LAYOUTS: Layout[] = [
     pitchX: 1.25 * IN,
     pitchY: 1.25 * IN,
     round: true,
+    aliases: nums("05224", "05232", "5232", "Presta 36485-36489", "Presta 36529-36533", "Presta 36579-36583", "Presta 5656", "Presta 94500", "Presta 97203"),
   },
   {
     // Avery Presta 94072: ¾ in circles, 108 per sheet. Margins not published: 9 × 12 on a ⅞ in grid, centred.
     id: "avery-94072",
-    name: "Avery 94072 · ¾ in round, 108 per sheet (QR and code only)",
+    name: "Avery 94072 · ¾ in round, 108 per sheet (QR and code only; spacing unverified)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
@@ -509,6 +537,158 @@ export const LAYOUTS: Layout[] = [
     pitchY: 0.875 * IN,
     round: true,
     estimated: true,
+  },
+  // ---- From Avery's own template PDFs (Lundo sent them Dec 7); positions read from the PDFs' outlines. ----
+  {
+    id: "avery-97197",
+    name: "Avery Presta 97197 · 1 in square, 48 per sheet (also 5658, 94103)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1 * IN, h: 1 * IN },
+    cols: 6,
+    rows: 8,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 1.25 * IN,
+    pitchY: 1.25 * IN,
+    corner: 0.8,
+    aliases: nums("5658", "69993", "Presta 94103"),
+  },
+  {
+    id: "avery-94082",
+    name: "Avery Presta 94082 · 1¼ in round, 48 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.25 * IN, h: 1.25 * IN },
+    cols: 6,
+    rows: 8,
+    left: 0.34375 * IN,
+    top: 0.28125 * IN,
+    pitchX: 1.3125 * IN,
+    pitchY: 1.3125 * IN,
+    round: true,
+    template: "round-details",
+  },
+  {
+    id: "avery-94505",
+    name: "Avery Presta 94505 · 1¼ in round, 30 per sheet (also 69678)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.25 * IN, h: 1.25 * IN },
+    cols: 5,
+    rows: 6,
+    left: 0.375 * IN,
+    top: 0.8125 * IN,
+    pitchX: 1.625 * IN,
+    pitchY: 1.625 * IN,
+    round: true,
+    template: "round-details",
+    aliases: ["69678"],
+  },
+  {
+    id: "avery-94091",
+    name: "Avery Presta 94091 · 1½ in round, 30 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 5,
+    rows: 6,
+    left: 0.25 * IN,
+    top: 0.6875 * IN,
+    pitchX: 1.625 * IN,
+    pitchY: 1.625 * IN,
+    round: true,
+    template: "round-details",
+  },
+  {
+    id: "avery-94506",
+    name: "Avery Presta 94506 · 1½ in round, 20 per sheet (also 5228, 8293)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 5,
+    left: 0.5 * IN,
+    top: 0.75 * IN,
+    pitchX: 2 * IN,
+    pitchY: 2 * IN,
+    round: true,
+    template: "round-details",
+    aliases: nums("05228", "5228", "8293", "8324", "Presta 36490-36494", "Presta 36534-36538", "Presta 36584-36588"),
+  },
+  {
+    id: "avery-22805",
+    name: "Avery 22805 · 1½ in square, 24 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 6,
+    left: 56.15 / 72 * IN,
+    top: 0.5 * IN,
+    pitchX: 130.55 / 72 * IN,
+    pitchY: 1.7 * IN,
+    template: "square-lines",
+  },
+  {
+    id: "avery-94106",
+    name: "Avery Presta 94106 · 1½ in square, 20 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 5,
+    left: 0.5 * IN,
+    top: 0.625 * IN,
+    pitchX: 2 * IN,
+    pitchY: 148.5 / 72 * IN,
+    corner: 0.8,
+    template: "square-lines",
+  },
+  {
+    id: "avery-22806",
+    name: "Avery 22806 · 2 in square, 12 per sheet (also 22816, 5908, 94107)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 2 * IN, h: 2 * IN },
+    cols: 3,
+    rows: 4,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 2.625 * IN,
+    pitchY: 186 / 72 * IN,
+    template: "square-full",
+    aliases: nums("22565", "22816", "22853", "22921", "22960", "5908", "64503", "64510", "80510", "Presta 36475-36479", "Presta 94107", "Presta 97198"),
+  },
+  {
+    id: "avery-22807",
+    name: "Avery 22807 · 2 in round, 12 per sheet (also 22817, 5907, 94501)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 2 * IN, h: 2 * IN },
+    cols: 3,
+    rows: 4,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 2.625 * IN,
+    pitchY: 186 / 72 * IN,
+    round: true,
+    template: "round-full",
+    aliases: nums("22205", "22612", "22817", "22825", "22877", "22921", "22923", "22933", "40105", "41464", "41494", "5657", "5907", "64502", "80510", "92807", "Presta 36495-36498", "Presta 94501", "Presta 97217"),
+  },
+  {
+    id: "avery-5366",
+    name: "Avery 5366 · 3⁷⁄₁₆ × ⅔ in, 30 per sheet (file-folder strips: shelves, bins, dry boxes)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 247.54 / 72 * IN, h: 47.95 / 72 * IN },
+    cols: 2,
+    rows: 15,
+    left: 38.2 / 72 * IN,
+    top: 0.5 * IN,
+    pitchX: 4 * IN,
+    pitchY: 47.95 / 72 * IN,
+    aliases: nums("45366", "48266", "48366", "5029", "5566", "6505", "75366", "8066", "8366", "8478", "8593", "Presta 94210"),
   },
   {
     id: "avery-l7651",
