@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { labelUrl, qrSvgPath, type LabelFace, type Layout } from "../labels";
+import { useDeviceWorkflow } from "../workflow";
 import { arcRadius, arcSize, fieldText, allTemplates, shapeOf, templateFor, templatesFor, type LabelTemplate, type TemplateField } from "../labelTemplates";
 import { useWorkshop } from "../workshop";
 
@@ -160,7 +161,8 @@ export function TemplateSelect(props: { layout: Layout; value?: string; onChange
   const ws = useWorkshop();
   const list = templatesFor(ws, props.layout);
   const def = templateFor(ws, props.layout);
-  const others = allTemplates(ws).filter((t) => !list.some((x) => x.id === t.id));
+  const showUnfit = useDeviceWorkflow().unfit_templates;
+  const others = showUnfit ? allTemplates(ws).filter((t) => !list.some((x) => x.id === t.id)) : [];
   return (
     <select value={props.value && list.some((t) => t.id === props.value) ? props.value : ""} onChange={(e) => props.onChange(e.target.value || undefined)} title="Label template">
       <option value="">Default template ({def.name})</option>

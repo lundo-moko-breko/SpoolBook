@@ -150,6 +150,13 @@ export default function WorkflowSettings() {
           <span className="small muted">Then it shows Idle, with when the last print ended.</span>
         </label>
         <label className="check wf-check">
+          <input type="checkbox" checked={dev.unfit_templates} onChange={(e) => saveDeviceWorkflow({ unfit_templates: e.target.checked })} />
+          <span>
+            <b>List label templates that don't fit the sheet</b>
+            <span className="small muted">Greyed out, with why, at the end of the template list.</span>
+          </span>
+        </label>
+        <label className="check wf-check">
           <input type="checkbox" checked={dev.sound} onChange={(e) => saveDeviceWorkflow({ sound: e.target.checked })} />
           <span>
             <b>Beep when something is scanned</b>
