@@ -343,7 +343,9 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
     const slot = slotLabel(c, t.feed, t.slot) || "Spool holder";
     return { title: c.nickname, sub: slot, values: { name: `${c.nickname}, ${slot}`, kind: "Printer slot" } };
   }
-  return { title: c.nickname, sub: c.model, values: { name: c.nickname, kind: c.model ?? "Printer" } };
+  // A printer still named after its model shows the name once.
+  const same = !c.model || c.nickname.trim().toLowerCase() === c.model.trim().toLowerCase();
+  return { title: c.nickname, sub: same ? undefined : c.model, values: { name: c.nickname, kind: c.model ?? "Printer" } };
 }
 
 export function faceOf(ws: Workshop, l: LabelRecord): LabelFace {
@@ -871,7 +873,7 @@ export function roundShape(d: number) {
 
 /** The words around a round label: what it's on along the top, its link along the bottom. */
 export function ringWords(f: LabelFace, address: string): { top: string; bottom: string } {
-  const top = [f.title, f.sub].filter(Boolean).join(" · ") || "SpoolBook";
+  const top = [f.title, f.sub && f.sub.trim().toLowerCase() !== f.title.trim().toLowerCase() ? f.sub : undefined].filter(Boolean).join(" · ") || "SpoolBook";
   // The link as people would type it: host in lower case, the code as printed.
   return { top, bottom: `${address.toLowerCase()}/L/${f.code.toUpperCase()}` };
 }
