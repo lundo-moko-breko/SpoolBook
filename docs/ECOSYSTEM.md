@@ -22,8 +22,8 @@ confirmed yet. Where we reuse data or code, the project is also credited in
 | Bambu-Research-Group RFID-Tag-Guide | check | Research on Bambu's tags | Background only: SpoolBook never unlocks, clones or writes Bambu tags | Reference |
 | [Obico](https://github.com/TheSpaghettiDetective/obico-server) | AGPL-3.0 | Self-hostable print failure detection (spaghetti) | Candidate local model for camera watching | To research |
 | [go2rtc](https://github.com/AlexxIT/go2rtc) | MIT | Camera restreamer | Camera sharing through the Hub | Planned |
-| [ntfy](https://github.com/binwiederhier/ntfy) | check | Self-hostable push notifications with iPhone and Android apps | First way to get alerts on phones | Planned |
-| [Apprise](https://github.com/caronc/apprise) | check | One library for many notification services | Email, chat and webhook alerts from the Hub | To research |
+| [ntfy](https://github.com/binwiederhier/ntfy) | Apache-2.0 / GPL-2.0 (dual) | Self-hostable push notifications with iPhone and Android apps | First way to get alerts on phones | Planned |
+| [Apprise](https://github.com/caronc/apprise) | BSD-2-Clause | One library for many notification services | Email, chat and webhook alerts from the Hub | To research |
 | [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer) | AGPL-3.0 | Slicer | Printer and filament profiles, printer pictures, calibration models (read from the install, credited) | In use |
 
 ## Spoolman: overlap and stance
