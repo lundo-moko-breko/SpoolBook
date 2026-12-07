@@ -23,8 +23,9 @@ import {
   type LabelFace,
   type LabelRec,
   type Sheet,
+  kindOf,
 } from "../labels";
-import { templateFor } from "../labelTemplates";
+import { templateFor, templateForKind, templatePicker } from "../labelTemplates";
 import { TemplateSelect } from "../components/TemplatePreview";
 import TemplateEditor from "../components/TemplateEditor";
 import StockEditor from "../components/StockEditor";
@@ -39,7 +40,7 @@ const stockName = (id: string) => layoutById(id).name.split(" · ")[0];
 
 /** A label's face: what it's on now, or "Scan to link" while blank. */
 function faceFor(ws: Workshop, l: LabelRec): LabelFace {
-  const f: LabelFace = { code: showCode(l.record.id), ...describeTarget(ws, l.record.target) };
+  const f: LabelFace = { code: showCode(l.record.id), kind: kindOf(l.record.target), ...describeTarget(ws, l.record.target) };
   if (!l.record.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
   return f;
 }
@@ -282,7 +283,7 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
       const faces = labels.map((l) => faceFor(ws, l));
       if (!faces.length) throw new Error("No labels left on this sheet.");
       const nudge = ws.labelSettings?.record.nudge?.[v.layout] ?? NO_NUDGE;
-      const pdf = await labelsPdf(faces, nudged(layout, nudge), address, v.skip, templateFor(ws, layout, v.template), ws.status?.library?.name);
+      const pdf = await labelsPdf(faces, nudged(layout, nudge), address, v.skip, templatePicker(ws, layout, v.template), ws.status?.library?.name);
       const saved = await api.saveFile(`SpoolBook ${sheetName(sheet).replace(/[/\\:]/g, "-")} ${stockName(v.layout)}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
       const at = new Date().toISOString();
@@ -345,7 +346,7 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
       {shown && sample && (
         <div className="labels-preview">
           <span className="small muted">Looks like, on {stockName(shown.layout)}</span>
-          <LabelPreview face={faceFor(ws, sample)} address={address} w={layoutById(shown.layout).label.w} h={layoutById(shown.layout).label.h} round={layoutById(shown.layout).round} template={templateFor(ws, layoutById(shown.layout), shown.template)} library={ws.status?.library?.name} />
+          <LabelPreview face={faceFor(ws, sample)} address={address} w={layoutById(shown.layout).label.w} h={layoutById(shown.layout).label.h} round={layoutById(shown.layout).round} template={shown.template ? templateFor(ws, layoutById(shown.layout), shown.template) : templateForKind(ws, layoutById(shown.layout), kindOf(sample.record.target))} library={ws.status?.library?.name} />
         </div>
       )}
       {note && <div className="notice">{note}</div>}

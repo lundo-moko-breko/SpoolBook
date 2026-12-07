@@ -253,6 +253,8 @@ export interface LabelSettings {
   /** Your own label templates (see labelTemplates.ts), and the one new sheets use. */
   templates?: unknown[];
   default_template?: string;
+  /** Default template per kind of thing a label is on, per shape: { printer: { round: "…", rect: "…" } }. */
+  kind_defaults?: Partial<Record<"spool" | "place" | "slot" | "companion" | "item" | "blank", { round?: string; rect?: string }>>;
   /** Your own label stocks (page size, grid, margins), see labels.ts Layout. */
   stocks?: unknown[];
   [k: string]: unknown;

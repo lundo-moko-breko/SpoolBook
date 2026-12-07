@@ -161,11 +161,12 @@ export function TemplateSelect(props: { layout: Layout; value?: string; onChange
   const ws = useWorkshop();
   const list = templatesFor(ws, props.layout);
   const def = templateFor(ws, props.layout);
+  const perKind = Object.values(ws.labelSettings?.record.kind_defaults ?? {}).some((k) => k?.[shapeOf(props.layout)] && list.some((t) => t.id === k[shapeOf(props.layout)]));
   const showUnfit = useDeviceWorkflow().unfit_templates;
   const others = showUnfit ? allTemplates(ws).filter((t) => !list.some((x) => x.id === t.id)) : [];
   return (
     <select value={props.value && list.some((t) => t.id === props.value) ? props.value : ""} onChange={(e) => props.onChange(e.target.value || undefined)} title="Label template">
-      <option value="">Default template ({def.name})</option>
+      <option value="">{perKind ? `Each kind's default (${def.name} for the rest)` : `Default template (${def.name})`}</option>
       {list.map((t) => (
         <option key={t.id} value={t.id}>{t.name}</option>
       ))}

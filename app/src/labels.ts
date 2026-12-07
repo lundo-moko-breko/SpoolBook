@@ -285,7 +285,12 @@ export interface LabelFace {
   location?: string;
   /** More facts for template fields: brand, material, color, dates… (see labelTemplates FIELD_NAME). */
   values?: Record<string, string>;
+  /** What it's on, to pick that kind's template: spool, printer (companion), slot, place, item, or blank. */
+  kind?: LabelKind;
 }
+
+export type LabelKind = LabelTarget["kind"] | "blank";
+export const kindOf = (t?: LabelTarget): LabelKind => t?.kind ?? "blank";
 
 /** Words for the thing a label is stuck on: "SUNLU PETG" / "Black #2" / "245 °C · bed 70 °C". */
 export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; sub?: string; details?: string; hex?: string; location?: string; values?: Record<string, string> } {
@@ -342,7 +347,7 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
 }
 
 export function faceOf(ws: Workshop, l: LabelRecord): LabelFace {
-  return { code: showCode(l.id), ...describeTarget(ws, l.target) };
+  return { code: showCode(l.id), kind: kindOf(l.target), ...describeTarget(ws, l.target) };
 }
 
 // ---- layouts ----------------------------------------------------------------
@@ -760,7 +765,7 @@ export function qrSvgPath(text: string): { d: string; n: number } {
  * Lays out labels as a PDF: sheets for sticker paper, one page per label for
  * label printers. `skip` leaves the first N spots empty, for part-used sheets.
  */
-export async function labelsPdf(faces: LabelFace[], layout: Layout, address: string, skip = 0, template?: LabelTemplate, library?: string): Promise<Uint8Array> {
+export async function labelsPdf(faces: LabelFace[], layout: Layout, address: string, skip = 0, templateOrPick?: LabelTemplate | ((f: LabelFace) => LabelTemplate | undefined), library?: string): Promise<Uint8Array> {
   const { jsPDF } = await import("jspdf");
   const pw = layout.page.w;
   const ph = layout.page.h;
@@ -772,6 +777,7 @@ export async function labelsPdf(faces: LabelFace[], layout: Layout, address: str
     const k = spot % per;
     const x = layout.left + (k % layout.cols) * layout.pitchX;
     const y = layout.top + Math.floor(k / layout.cols) * layout.pitchY;
+    const template = typeof templateOrPick === "function" ? templateOrPick(f) : templateOrPick;
     if (template && template.id !== AUTO_TEMPLATE) drawTemplate(doc, f, template, x, y, layout.label.w, layout.label.h, address, library);
     else if (layout.round) drawRound(doc, f, x, y, Math.min(layout.label.w, layout.label.h), address);
     else drawLabel(doc, f, x, y, layout.label.w, layout.label.h, address);

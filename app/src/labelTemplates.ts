@@ -2,7 +2,7 @@
 // kind of thing: a box (or, on round labels, a line along the top or bottom
 // edge) that shows one piece of information. Built-in templates ship with
 // SpoolBook; changing one keeps your version in the library, with a way back.
-import { allLayouts, arcText, clip, fit, fitArc, labelShape, labelUrl, layoutById, qrModules, roundShape, ringWords, type LabelFace, type Layout, type Pdf } from "./labels";
+import { allLayouts, arcText, type LabelKind, clip, fit, fitArc, labelShape, labelUrl, layoutById, qrModules, roundShape, ringWords, type LabelFace, type Layout, type Pdf } from "./labels";
 import type { Workshop } from "./workshop";
 
 /** "Automatic": SpoolBook's own layout for each stock (no fixed positions). */
@@ -226,6 +226,27 @@ export function templateFor(ws: Ws, layout: Layout, id?: string): LabelTemplate 
   const def = ws.labelSettings?.record.default_template as string | undefined;
   return ok.find((t) => t.id === id) ?? ok.find((t) => t.id === def && def !== AUTO_TEMPLATE) ?? ok.find((t) => t.id === layout.template) ?? ok.find((t) => t.id === def) ?? ok[0];
 }
+
+/** Kinds of thing a label can be on, for per-kind defaults, in the order the editor lists them. */
+export const LABEL_KINDS: { id: LabelKind; name: string }[] = [
+  { id: "spool", name: "Spools" },
+  { id: "companion", name: "Printers" },
+  { id: "slot", name: "Printer slots" },
+  { id: "place", name: "Shelves and places" },
+  { id: "item", name: "Other things" },
+  { id: "blank", name: "Blank labels" },
+];
+
+/** The template for one label: the kind's default for this shape when it fits, else the sheet's usual one. */
+export function templateForKind(ws: Ws, layout: Layout, kind?: LabelKind): LabelTemplate {
+  const id = kind ? ws.labelSettings?.record.kind_defaults?.[kind]?.[shapeOf(layout)] : undefined;
+  const ok = templatesFor(ws, layout);
+  return ok.find((t) => t.id === id) ?? templateFor(ws, layout);
+}
+
+/** What to print each label with: one template picked for the whole sheet, or each kind's own default. */
+export const templatePicker = (ws: Ws, layout: Layout, picked?: string) =>
+  picked ? templateFor(ws, layout, picked) : (f: LabelFace) => templateForKind(ws, layout, f.kind);
 
 /** The words a field shows on one label. */
 export function fieldText(field: TemplateField, face: LabelFace, address: string, library?: string): string {
