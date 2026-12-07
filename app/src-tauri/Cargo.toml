@@ -20,6 +20,7 @@ spoolbook-vision = { path = "../../crates/spoolbook-vision" }
 spoolbook-sensors = { path = "../../crates/spoolbook-sensors" }
 spoolbook-slicers = { path = "../../crates/spoolbook-slicers" }
 spoolbook-discovery = { path = "../../crates/spoolbook-discovery" }
+spoolbook-scrying = { path = "../../crates/spoolbook-scrying" }
 base64 = "0.22"
 gethostname = "1"
 keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }

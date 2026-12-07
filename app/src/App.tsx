@@ -6,6 +6,7 @@ import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSet
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
+import MonitorPage from "./pages/Monitor";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
@@ -285,6 +286,7 @@ export default function App() {
         <main className="main">
           {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
+          {page === "monitor" && <MonitorPage />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
@@ -314,7 +316,7 @@ export default function App() {
             ["home", "Home", "tower"],
             ["tool", "Scan", "orb"],
             [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
-            ["my-printers", "Printers", "anvil"],
+            ["monitor", "Printers", "anvil"],
           ] as [Page, string, string][]).map(([id, label, icon]) => (
             <button key={id} className={page === id && !menuOpen ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
               <Icon name={icon} size={22} />

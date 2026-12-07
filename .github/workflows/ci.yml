@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery
+      - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying
       - run: cargo run -q -p spoolbook-cli -- check-lore lore
 
   helpers:
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery
+      - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying
 
   ui:
     name: UI type check and build

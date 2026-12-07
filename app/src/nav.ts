@@ -21,6 +21,7 @@ export const NAV: NavSection[] = [
     title: "My workshop",
     items: [
       { id: "my-printers", label: "My printers", icon: "anvil" },
+      { id: "monitor", label: "Printer monitor", icon: "mirror" },
       { id: "my-filaments", label: "My filaments", icon: "flask" },
       { id: "places", label: "Locations", icon: "spire", spoolsOnly: true },
       { id: "labels", label: "Labels", icon: "sigil", spoolsOnly: true },

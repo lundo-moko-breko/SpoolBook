@@ -3,6 +3,7 @@
 //!   spoolbook import-orca <orca resources/profiles> <out dir> --ref <tag> [--commit <sha>] [--control <csv>]
 //!   spoolbook check-lore <lore dir>
 //!   spoolbook dump-lore <lore dir> <out dir>   (preview data for UI work in a browser)
+//!   spoolbook scry <address[:port]> [--history]   (read a Klipper printer's live status once; read-only)
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -20,6 +21,7 @@ fn main() -> ExitCode {
         Some("import-orca") => import_orca(&args[1..]),
         Some("check-lore") => check_lore(&args[1..]),
         Some("dump-lore") => dump_lore(&args[1..]),
+        Some("scry") => scry(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match res {
@@ -34,7 +36,8 @@ fn main() -> ExitCode {
 const USAGE: &str = "usage:
   spoolbook import-orca <orca resources/profiles> <out dir> --ref <tag> [--commit <sha>] [--control <printer-control.csv>]
   spoolbook check-lore <lore dir>
-  spoolbook dump-lore <lore dir> <out dir>";
+  spoolbook dump-lore <lore dir> <out dir>
+  spoolbook scry <address[:port]> [--history]";
 
 fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
@@ -179,4 +182,17 @@ mod tests {
             vec!["a", "b, c", r#"say "hi""#, "", ""]
         );
     }
+}
+
+/// Reads a Klipper (Moonraker) printer once and prints what SpoolBook sees.
+fn scry(args: &[String]) -> Result<(), String> {
+    let host = args.first().filter(|a| !a.starts_with("--")).ok_or(USAGE)?;
+    let c = spoolbook_scrying::moonraker::Client::new(host);
+    let (mut o, mut m) = (None, None);
+    let live = c.live(&mut o, &mut m);
+    println!("{}", serde_json::to_string_pretty(&live).map_err(|e| e.to_string())?);
+    if args.iter().any(|a| a == "--history") {
+        println!("{}", serde_json::to_string_pretty(&c.history(10)?).map_err(|e| e.to_string())?);
+    }
+    Ok(())
 }

@@ -989,6 +989,15 @@ Built on Scrying's printer connections, for companions that allow it:
 
 Before starting, SpoolBook checks the job against the companion's current state: correct nozzle equipped, the right reagents loaded in the right slots (via Scrying or runes), and any open Chronicle issues. A print is never started without the user confirming.
 
+### Printer monitor (Scrying, first version, 2026-12-06)
+
+**Printer monitor** (My workshop, and the phone's Printers tab) shows every printer that has live status set up, read through this computer; phones read through the Hub and never talk to printers themselves. Read-only: nothing changes what a printer does.
+
+- **Setup:** a printer's Edit has **Live status**: Off, or Klipper (Moonraker), including Anycubic printers on the community Rinkhals firmware. The address is typed, or left blank to follow the one Find on my network linked; **Test** asks the printer before saving. Stored as `scrying: { kind, host? }` on the printer record.
+- **Each card:** state (idle, printing, paused, finished, cancelled, error, can't reach it), file, progress bar, layer, time in and left with the finish time, grams used of the total, nozzle, bed and chamber temperatures, the printer's own filament slots (ACE through Rinkhals' `mmu` object: material, color, name, active slot) beside the SpoolBook spool loaded in each, the file's picture, a camera snapshot that refreshes, and recent prints from the printer's history.
+- **Reading:** only while the page is open, every 3 seconds, all printers at once; answers under 1.5 s old are shared, so a phone and the desktop together don't double the traffic. `crates/spoolbook-scrying` turns each kind of printer into one shape; `spoolbook scry <address>` reads a printer once from the command line.
+- **Next:** Bambu (local connection with the access code; status, AMS, camera; commands only with Developer Mode, opt-in), then the filament a finished print used as a suggestion on the loaded spools, print records (§6f), notifications, and pause/stop with a confirm.
+
 ## 6c. Scrying glass: cameras
 
 The companion's page can show a live camera view:

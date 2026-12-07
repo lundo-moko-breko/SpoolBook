@@ -360,6 +360,8 @@ export interface Companion {
   network?: PrinterNetwork;
   /** Slicers for this printer: the one you use, and the ones that can't print to it (unset: every slicer found can). */
   slicers?: { preferred?: string; off?: string[] };
+  /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
+  scrying?: ScryingRoute;
   notes?: string;
   [k: string]: unknown;
 }
@@ -852,4 +854,73 @@ export interface NetworkSettings {
   enabled: boolean;
   sweep: boolean;
   hidden: string[];
+}
+
+/** How SpoolBook reads a printer's live status (Scrying), on the printer record as `scrying`. */
+export interface ScryingRoute {
+  /** "moonraker" (Klipper, incl. Rinkhals) for now. */
+  kind: "moonraker";
+  /** Address with optional port. Unset: the printer's linked network address. */
+  host?: string;
+}
+
+export interface LiveTemp {
+  name: string;
+  actual: number;
+  target?: number;
+}
+
+export interface LiveSlot {
+  index: number;
+  status: "loaded" | "empty" | "unknown";
+  material?: string;
+  color?: string;
+  name?: string;
+  vendor?: string;
+  spool_id?: string;
+}
+
+/** A printer's state right now, the same for every kind of printer. */
+export interface Live {
+  online: boolean;
+  state: "idle" | "printing" | "paused" | "complete" | "cancelled" | "error" | "offline";
+  message?: string;
+  file?: string;
+  progress?: number;
+  layer?: number;
+  layers?: number;
+  elapsed_s?: number;
+  remaining_s?: number;
+  used_mm?: number;
+  used_g?: number;
+  total_g?: number;
+  temps: LiveTemp[];
+  slots: LiveSlot[];
+  active_slot?: number;
+  camera: boolean;
+  thumbnail: boolean;
+  model?: string;
+  firmware?: string;
+  problem?: string;
+}
+
+export interface LiveEntry {
+  id: string;
+  nickname: string;
+  kind: string;
+  host?: string;
+  live: Live;
+  at: string;
+}
+
+/** A print from the printer's own history. */
+export interface PrinterJob {
+  id: string;
+  file: string;
+  status: string;
+  start?: number;
+  end?: number;
+  print_s?: number;
+  used_mm?: number;
+  used_g?: number;
 }
