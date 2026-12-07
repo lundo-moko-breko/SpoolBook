@@ -328,8 +328,9 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
                 _ => "unknown",
             };
             let spool = match sid.get(i) {
-                Some(Value::Number(x)) if x.as_i64().unwrap_or(-1) >= 0 => Some(x.to_string()),
-                Some(Value::String(x)) if !x.is_empty() && x != "-1" => Some(x.clone()),
+                // Rinkhals sends 0 and Happy Hare -1 for "no spool".
+                Some(Value::Number(x)) if x.as_i64().unwrap_or(0) > 0 => Some(x.to_string()),
+                Some(Value::String(x)) if !x.is_empty() && x != "-1" && x != "0" => Some(x.clone()),
                 _ => None,
             };
             let loaded = status != "empty";
@@ -386,6 +387,7 @@ mod tests {
         assert_eq!(l.slots[2].status, "empty");
         assert_eq!(l.slots[2].material, None);
         assert_eq!(l.slots[3].spool_id.as_deref(), Some("12"));
+        assert_eq!(l.slots[0].spool_id, None);
         assert_eq!(l.active_slot, Some(1));
     }
 

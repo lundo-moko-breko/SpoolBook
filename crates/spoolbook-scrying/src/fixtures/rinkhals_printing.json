@@ -14,7 +14,7 @@
     "gate_color": ["000000FF", "FFFFFFFF", "", "808080FF"],
     "gate_filament_name": ["", "PETG White", "", "Anycubic PETG Grey"],
     "gate_vendor": ["", "", "", "Anycubic"],
-    "gate_spool_id": [-1, -1, -1, 12],
+    "gate_spool_id": [0, -1, -1, 12],
     "gate_temperature": [220, 240, 0, 240]
   }
 }
