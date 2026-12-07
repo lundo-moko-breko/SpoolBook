@@ -1420,9 +1420,9 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .prints-totals > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; }
 .prints-totals b { font-size: 20px; }
 .prints-totals span { color: var(--ink-2); font-size: 12px; }
-.prints-table tbody tr { cursor: default; }
+
 .prints-table .nowrap { white-space: nowrap; }
-.prints-file { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prints-file { max-width: 320px; overflow-wrap: anywhere; }
 .prints-status { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--panel-2); }
 .prints-status.completed { color: var(--good); }
 .prints-status.error { color: var(--bad); }
@@ -1437,3 +1437,17 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .labels-profile .paper-printer { flex: 1 1 280px; margin: 0; }
 .labels-printers { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .labels-printers .labels-profile .field { margin: 0; }
+.prints-table tbody tr:not(.prints-detail-row) { cursor: pointer; }
+.prints-why { display: block; white-space: normal; }
+.prints-file { white-space: normal; }
+.prints-votes { display: inline-flex; gap: 2px; }
+.prints-fix { margin-left: 4px; }
+.prints-detail-row > td { background: var(--panel-2); }
+.prints-detail { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px; }
+.prints-reasons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.prints-cause { min-width: 120px; font-weight: 600; color: var(--ink-2); }
+.prints-detail .field { margin: 0; }
+.prints-detail-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.prints-reason-editor { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.prints-reason-editor h3 { margin: 0; }
+.prints-reason-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }

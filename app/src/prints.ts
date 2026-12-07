@@ -24,8 +24,13 @@ export interface PrintRecord {
   used_g?: number;
   /** Your call on how it came out; kept apart from what the printer reported. */
   verdict?: Verdict;
+  /** Quick reasons, as "<cause>:<words>", e.g. "model:Wrong orientation". */
   reasons?: string[];
   note?: string;
+  /** A reason that needs fixing in the model or slicer settings before printing it again. */
+  fix_needed?: boolean;
+  /** When you marked that fixed, UTC. */
+  fixed?: string;
   /** Where it came from: the printer's history, or typed in. */
   source?: "printer" | "manual";
   /** The printer's own job id. */
@@ -112,9 +117,63 @@ export async function importHistory(companions: StoredRecord<Companion>[], have:
 }
 
 export async function setVerdict(p: PrintRec, verdict: Verdict | undefined): Promise<void> {
-  const { verdict: _old, ...rest } = p.record;
-  await api.saveRecord("print", verdict ? { ...rest, verdict } : rest, p.path, p.version);
+  await updatePrint(p, { verdict });
 }
+
+/** Changes a print record; an undefined value removes that field. */
+export async function updatePrint(p: PrintRec, patch: Partial<PrintRecord>): Promise<void> {
+  const next: PrintRecord = { ...p.record, ...patch };
+  for (const k of Object.keys(patch)) if (next[k] === undefined || next[k] === "" || (Array.isArray(next[k]) && !(next[k] as unknown[]).length)) delete next[k];
+  await api.saveRecord("print", next, p.path, p.version);
+}
+
+// ---- quick reasons ----------------------------------------------------------
+
+export interface ReasonGroup {
+  id: string;
+  label: string;
+  /** Reasons here mean the model or its slicer settings need fixing before the next print. */
+  fix?: boolean;
+  items: string[];
+}
+
+/** The starting list (spec §6f); each library can edit it (settings/prints.json "reasons"). */
+export const DEFAULT_REASONS: ReasonGroup[] = [
+  { id: "printer", label: "Printer", items: ["Adhesion or warping", "Clog or under-extrusion", "Layer shift", "Stringing", "Feeder or ACE trouble", "Stopped (power or network)"] },
+  { id: "material", label: "Material", items: ["Wet filament", "Wrong filament or color", "Ran out", "Bad batch"] },
+  { id: "slicer", label: "Slicer settings", fix: true, items: ["Supports failed", "Supports hard to remove", "Wrong profile or temperatures", "Surface or seams"] },
+  { id: "model", label: "Model and setup", fix: true, items: ["Wrong orientation", "Model errors", "Scale or fit wrong", "Needs redesign"] },
+  { id: "process", label: "Me and process", items: ["Wrong file or plate", "Design changed", "Removed too early"] },
+];
+
+export interface PrintSettings {
+  id: "prints";
+  reasons?: ReasonGroup[];
+  [k: string]: unknown;
+}
+
+export async function loadPrintSettings(): Promise<StoredRecord<PrintSettings> | undefined> {
+  const { records } = await api.listRecords<PrintSettings>("setting");
+  return records.find((r) => r.record.id === "prints");
+}
+
+export const reasonGroups = (s?: StoredRecord<PrintSettings>): ReasonGroup[] => (s?.record.reasons?.length ? s.record.reasons : DEFAULT_REASONS);
+
+export async function saveReasons(groups: ReasonGroup[]): Promise<void> {
+  const s = await loadPrintSettings();
+  const rec: PrintSettings = { ...(s?.record ?? {}), id: "prints", reasons: groups };
+  await api.saveRecord("setting", rec, s?.path, s?.version);
+}
+
+export const reasonKey = (group: string, words: string) => `${group}:${words}`;
+export const reasonWords = (key: string) => key.slice(key.indexOf(":") + 1);
+export const reasonGroup = (key: string) => key.slice(0, key.indexOf(":"));
+
+/** Does this set of reasons need a fix (any reason in a fix group)? */
+export const needsFix = (reasons: string[], groups: ReasonGroup[]) => reasons.some((r) => groups.find((g) => g.id === reasonGroup(r))?.fix);
+
+/** Still waiting on a fix. */
+export const openFix = (p: PrintRecord) => !!p.fix_needed && !p.fixed;
 
 /** The room a printer is in (or whatever place it sits in when no room is above it). */
 export function roomOf(places: StoredRecord<Place>[], c?: Companion): Place | undefined {

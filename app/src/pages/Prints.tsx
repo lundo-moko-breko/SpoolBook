@@ -1,5 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
-import { hours, importHistory, loadPrints, roomOf, setVerdict, STATUS_LABEL, type PrintRec, type PrintStatus, type Verdict } from "../prints";
+import { Fragment } from "react";
+import {
+  hours,
+  importHistory,
+  loadPrints,
+  loadPrintSettings,
+  needsFix,
+  openFix,
+  reasonGroup,
+  reasonGroups,
+  reasonKey,
+  reasonWords,
+  roomOf,
+  saveReasons,
+  STATUS_LABEL,
+  updatePrint,
+  type PrintRec,
+  type PrintSettings,
+  type PrintStatus,
+  type ReasonGroup,
+  type Verdict,
+} from "../prints";
+import type { StoredRecord } from "../types";
 import { dayOf, showWhen } from "../time";
 import { useWorkshop } from "../workshop";
 
@@ -22,6 +44,13 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [room, setRoom] = useState("");
   const [status, setStatus] = useState<PrintStatus | "">("");
   const [period, setPeriod] = useState("30");
+  const [verdict, setVerdictFilter] = useState<Verdict | "none" | "">("");
+  const [cause, setCause] = useState("");
+  const [fixesOnly, setFixesOnly] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [settings, setSettings] = useState<StoredRecord<PrintSettings> | undefined>();
+  const [editingReasons, setEditingReasons] = useState(false);
+  const groups = reasonGroups(settings);
   const watched = ws.companions.filter((c) => c.record.scrying);
 
   const refresh = async (fetch: boolean) => {
@@ -43,6 +72,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
         );
       }
       setPrints(have);
+      setSettings(await loadPrintSettings());
     } catch (e) {
       setError(String(e));
     } finally {
@@ -69,15 +99,38 @@ export default function PrintsPage(props: { focus?: string | null }) {
       if (room && roomOf(ws.places, companion(p.companion))?.id !== room) return false;
       if (status && p.status !== status) return false;
       if (since && dayOf(p.start) < since) return false;
+      if (verdict === "none" ? p.verdict : verdict && p.verdict !== verdict) return false;
+      if (cause && !(p.reasons ?? []).some((r) => reasonGroup(r) === cause)) return false;
+      if (fixesOnly && !openFix(p)) return false;
       return true;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prints, printer, room, status, period, ws.places, ws.companions]);
+  }, [prints, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
+
+  /** An earlier print of the same file that still waits on a fix. */
+  const lastTime = (p: PrintRec) =>
+    prints.find((o) => o.record.file === p.record.file && o.record.start < p.record.start && openFix(o.record));
+  const openFixes = prints.filter((p) => openFix(p.record)).length;
+
+  const change = async (p: PrintRec, patch: Parameters<typeof updatePrint>[1]) => {
+    try {
+      await updatePrint(p, patch);
+      setPrints(await loadPrints());
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+  const toggleReason = (p: PrintRec, key: string) => {
+    const now = p.record.reasons ?? [];
+    const reasons = now.includes(key) ? now.filter((r) => r !== key) : [...now, key];
+    const fix = needsFix(reasons, groups);
+    return change(p, { reasons, fix_needed: fix || undefined, fixed: fix ? p.record.fixed : undefined });
+  };
 
   const totals = useMemo(() => {
     const ended = shown.filter((p) => p.record.status !== "printing" && p.record.status !== "unknown");
     // Your verdict wins over what the printer said: a finished print you marked 👎 didn't succeed.
-    const ok = ended.filter((p) => (p.record.verdict ? p.record.verdict !== "failed" : p.record.status === "completed")).length;
+    const ok = ended.filter((p) => (p.record.verdict ? p.record.verdict === "good" : p.record.status === "completed")).length;
     return {
       count: shown.length,
       secs: shown.reduce((s, p) => s + (p.record.print_s ?? 0), 0),
@@ -87,12 +140,9 @@ export default function PrintsPage(props: { focus?: string | null }) {
   }, [shown]);
 
   const judge = async (p: PrintRec, v: Verdict) => {
-    try {
-      await setVerdict(p, p.record.verdict === v ? undefined : v);
-      setPrints(await loadPrints());
-    } catch (e) {
-      setError(String(e));
-    }
+    await change(p, { verdict: p.record.verdict === v ? undefined : v });
+    // A 👎 or "meh" opens the details, to say why.
+    if (v !== "good" && p.record.verdict !== v) setOpen(p.path);
   };
 
   return (
@@ -124,6 +174,22 @@ export default function PrintsPage(props: { focus?: string | null }) {
             <option key={v} value={v}>{l}</option>
           ))}
         </select>
+        <select value={verdict} onChange={(e) => setVerdictFilter(e.target.value as Verdict | "none" | "")} aria-label="Your verdict">
+          <option value="">Any verdict</option>
+          <option value="good">👍 Good</option>
+          <option value="usable">🤷 Usable</option>
+          <option value="failed">👎 Failed</option>
+          <option value="none">Not rated yet</option>
+        </select>
+        <select value={cause} onChange={(e) => setCause(e.target.value)} aria-label="Reason">
+          <option value="">Any reason</option>
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>{g.label}</option>
+          ))}
+        </select>
+        <label className="check small" title="Prints whose model or slicer settings still need fixing">
+          <input type="checkbox" checked={fixesOnly} onChange={(e) => setFixesOnly(e.target.checked)} /> Open fixes{openFixes ? ` (${openFixes})` : ""}
+        </label>
         <button className="btn" disabled={busy || !watched.length} onClick={() => refresh(true)} title={watched.length ? "Read each monitored printer's recent jobs" : "Set up the Printer monitor for a printer first"}>
           {busy ? "Reading printers…" : "Get from printers"}
         </button>
@@ -135,7 +201,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
           <div><b>{totals.count}</b><span>prints</span></div>
           <div><b>{hours(totals.secs)}</b><span>printing</span></div>
           <div><b>{totals.grams >= 1000 ? `${(totals.grams / 1000).toFixed(2)} kg` : `${Math.round(totals.grams)} g`}</b><span>filament</span></div>
-          <div><b>{totals.rate === null ? "–" : `${totals.rate}%`}</b><span>came out right</span></div>
+          <div><b>{totals.rate === null ? "–" : `${totals.rate}%`}</b><span>came out right (your verdict first)</span></div>
         </div>
         {!watched.length && !prints.length && (
           <div className="notice">
@@ -151,19 +217,34 @@ export default function PrintsPage(props: { focus?: string | null }) {
             <tbody>
               {shown.map((p) => {
                 const r = p.record;
+                const prev = lastTime(p);
+                const isOpen = open === p.path;
                 return (
-                  <tr key={p.path}>
-                    <td className="nowrap">{showWhen(r.start)}</td>
-                    <td>{companion(r.companion)?.nickname ?? r.companion}</td>
-                    <td className="prints-file" title={r.file}>{r.file}</td>
-                    <td className="nowrap muted">{r.print_s ? hours(r.print_s) : ""}</td>
-                    <td className="nowrap muted">{r.used_g ? `${r.used_g} g` : r.used_mm ? `${(r.used_mm / 1000).toFixed(1)} m` : ""}</td>
-                    <td><span className={`prints-status ${r.status}`}>{STATUS_LABEL[r.status] ?? r.status}</span></td>
-                    <td className="nowrap">
-                      <button className={`btn small prints-vote ${r.verdict === "good" ? "on" : ""}`} aria-pressed={r.verdict === "good"} title="Came out right" onClick={() => judge(p, "good")}>👍</button>{" "}
-                      <button className={`btn small prints-vote ${r.verdict === "failed" ? "on" : ""}`} aria-pressed={r.verdict === "failed"} title="Didn't come out right" onClick={() => judge(p, "failed")}>👎</button>
-                    </td>
-                  </tr>
+                  <Fragment key={p.path}>
+                    <tr className={isOpen ? "sel" : ""} onClick={() => setOpen(isOpen ? null : p.path)}>
+                      <td className="nowrap">{showWhen(r.start)}</td>
+                      <td>{companion(r.companion)?.nickname ?? r.companion}</td>
+                      <td className="prints-file" title={r.file}>
+                        {r.file}
+                        {(r.reasons?.length || r.note) && <span className="prints-why small muted">{[...(r.reasons ?? []).map(reasonWords), r.note].filter(Boolean).join(" · ")}</span>}
+                        {prev && <span className="prints-why small warn-text">Last time: {(prev.record.reasons ?? []).filter((x) => groups.find((g) => g.id === reasonGroup(x))?.fix).map(reasonWords).join(", ") || "needed a fix"} (not marked fixed)</span>}
+                      </td>
+                      <td className="nowrap muted">{r.print_s ? hours(r.print_s) : ""}</td>
+                      <td className="nowrap muted">{r.used_g ? `${r.used_g} g` : r.used_mm ? `${(r.used_mm / 1000).toFixed(1)} m` : ""}</td>
+                      <td><span className={`prints-status ${r.status}`}>{STATUS_LABEL[r.status] ?? r.status}</span></td>
+                      <td className="nowrap" onClick={(e) => e.stopPropagation()}>
+                        <Votes p={p} judge={judge} />
+                        {openFix(r) && <span className="prints-fix" title="The model or slicer settings need a fix">🔧</span>}
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr className="prints-detail-row">
+                        <td colSpan={7}>
+                          <PrintDetail p={p} groups={groups} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -171,10 +252,139 @@ export default function PrintsPage(props: { focus?: string | null }) {
         ) : (
           prints.length > 0 && <div className="muted small">No prints match. Try a longer time or "All printers".</div>
         )}
+        {editingReasons && (
+          <ReasonEditor
+            groups={groups}
+            onClose={() => setEditingReasons(false)}
+            onSave={async (g) => {
+              await saveReasons(g);
+              setSettings(await loadPrintSettings());
+              setEditingReasons(false);
+            }}
+          />
+        )}
         <div className="muted small">
           Times show in this device's time zone. A print's record is kept in your library under prints/, so it stays after the printer forgets it.
         </div>
       </div>
     </>
+  );
+}
+
+function Votes(props: { p: PrintRec; judge: (p: PrintRec, v: Verdict) => void }) {
+  const v = props.p.record.verdict;
+  const b = (id: Verdict, icon: string, title: string) => (
+    <button className={`btn small prints-vote ${v === id ? "on" : ""}`} aria-pressed={v === id} title={title} onClick={() => props.judge(props.p, id)}>
+      {icon}
+    </button>
+  );
+  return (
+    <span className="prints-votes">
+      {b("good", "👍", "Came out right")}
+      {b("usable", "🤷", "Usable, but not right")}
+      {b("failed", "👎", "Didn't come out right")}
+    </span>
+  );
+}
+
+/** Why a print came out the way it did: quick reasons by cause, a note, and whether a fix is still owed. */
+function PrintDetail(props: {
+  p: PrintRec;
+  groups: ReasonGroup[];
+  toggle: (key: string) => void;
+  change: (patch: Parameters<typeof updatePrint>[1]) => void;
+  judge: (p: PrintRec, v: Verdict) => void;
+  onEditReasons: () => void;
+}) {
+  const r = props.p.record;
+  const [note, setNote] = useState(r.note ?? "");
+  const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
+  return (
+    <div className="prints-detail">
+      <div className="small muted">
+        The printer says <b>{STATUS_LABEL[r.status]}</b>. Your verdict is yours alone: a print can finish perfectly and still be wrong.
+      </div>
+      {props.groups.map((g) => (
+        <div key={g.id} className="prints-reasons">
+          <span className="small prints-cause">{g.label}{g.fix ? " 🔧" : ""}</span>
+          {g.items.map((it) => {
+            const k = reasonKey(g.id, it);
+            const on = r.reasons?.includes(k);
+            return (
+              <button key={k} className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => props.toggle(k)}>
+                {it}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+      {extra.length > 0 && (
+        <div className="prints-reasons">
+          <span className="small prints-cause">Older reasons</span>
+          {extra.map((k) => (
+            <button key={k} className="chip on" onClick={() => props.toggle(k)}>{reasonWords(k)}</button>
+          ))}
+        </div>
+      )}
+      <label className="field">
+        Note
+        <textarea rows={2} value={note} placeholder="What happened, what to change next time" onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (r.note ?? "") && props.change({ note: note.trim() || undefined })} />
+      </label>
+      <div className="prints-detail-foot">
+        {r.fix_needed ? (
+          r.fixed ? (
+            <span className="small">
+              ✓ Fixed {showWhen(r.fixed)}{" "}
+              <button className="linkish small" onClick={() => props.change({ fixed: undefined })}>Not fixed after all</button>
+            </span>
+          ) : (
+            <span className="small">
+              🔧 The model or its slicer settings need a fix before printing this again.{" "}
+              <button className="btn small" onClick={() => props.change({ fixed: new Date().toISOString() })}>Mark fixed</button>
+            </span>
+          )
+        ) : (
+          <span className="small muted">Reasons marked 🔧 flag the file to fix; printing it again shows a reminder. They move onto the model once models live in SpoolBook.</span>
+        )}
+        <button className="linkish small" onClick={props.onEditReasons}>Edit reasons…</button>
+      </div>
+    </div>
+  );
+}
+
+/** The quick reasons, editable for the whole library: one per line, per cause. */
+function ReasonEditor(props: { groups: ReasonGroup[]; onSave: (g: ReasonGroup[]) => Promise<void>; onClose: () => void }) {
+  const [text, setText] = useState(() => Object.fromEntries(props.groups.map((g) => [g.id, g.items.join("\n")])));
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="prints-reason-editor">
+      <h3>Quick reasons</h3>
+      <div className="small muted">One per line. Shared by everyone using this library. Removing one keeps it on prints that already have it.</div>
+      <div className="prints-reason-grid">
+        {props.groups.map((g) => (
+          <label key={g.id} className="field">
+            {g.label}{g.fix ? " 🔧" : ""}
+            <textarea rows={6} value={text[g.id]} onChange={(e) => setText({ ...text, [g.id]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+      <span className="paper-printer-row">
+        <button
+          className="btn primary small"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await props.onSave(props.groups.map((g) => ({ ...g, items: [...new Set(text[g.id].split("\n").map((x) => x.trim()).filter(Boolean))] })));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Save
+        </button>
+        <button className="btn small" onClick={props.onClose}>Cancel</button>
+      </span>
+    </div>
   );
 }
