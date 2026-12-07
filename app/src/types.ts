@@ -746,7 +746,7 @@ export interface FilamentIn {
   attuned?: import("./attune").Attuned;
 }
 
-export type ValueSource = "brand" | "library" | "style" | "attuned" | "main" | "yours";
+export type ValueSource = "material" | "brand" | "library" | "style" | "attuned" | "main" | "yours";
 
 export interface FilamentPresetRow {
   reagent_id: string;
@@ -758,7 +758,7 @@ export interface FilamentPresetRow {
   name: string;
   file: string;
   base: string | null;
-  how: "brand" | "generic" | "type" | "picked" | "none";
+  how: "brand" | "generic" | "type" | "related" | "material" | "picked" | "none";
   state: "new" | "current" | "outdated" | "edited" | "foreign" | "none";
   unknown_keys: string[];
 }

@@ -252,20 +252,28 @@ pub(crate) fn app_path(state: &AppState, id: &str) -> Option<PathBuf> {
     custom.map(PathBuf::from).filter(|p| p.exists()).or_else(|| find(k))
 }
 
-/// How the slicer names itself inside a project file, with its version:
-/// "OrcaSlicer-2.3.1" or "BambuStudio-02.04.00.70". The Bambu Studio forks
-/// read Bambu Studio's projects, and Orca reads both.
-pub(crate) fn project_app(state: &AppState, id: &str) -> String {
+/// How the slicer marks a project as its own, with its version (see
+/// [`spoolbook_slicers::project::Target`]). The Bambu Studio forks read Bambu
+/// Studio's projects, and Orca reads both.
+pub(crate) fn project_app(state: &AppState, id: &str) -> spoolbook_slicers::project::Target {
     let v = app_path(state, id).filter(|p| p.extension().map(|e| e == "app").unwrap_or(false)).and_then(|p| mac_version(&p));
     let digits: Vec<u32> = v.as_deref().unwrap_or("").split('.').filter_map(|x| x.parse().ok()).collect();
+    let app = |s: String| spoolbook_slicers::project::Target { app: s, client: None };
     match id {
-        "orcaslicer" | "elegoo-slicer" if digits.len() >= 3 => format!("OrcaSlicer-{}.{}.{}", digits[0], digits[1], digits[2]),
-        "orcaslicer" | "elegoo-slicer" => "OrcaSlicer-2.3.0".into(),
+        "orcaslicer" | "elegoo-slicer" if digits.len() >= 3 => app(format!("OrcaSlicer-{}.{}.{}", digits[0], digits[1], digits[2])),
+        "orcaslicer" | "elegoo-slicer" => app("OrcaSlicer-2.3.0".into()),
         "bambu-studio" if digits.len() >= 2 => {
             let d: Vec<String> = (0..4).map(|i| format!("{:02}", digits.get(i).copied().unwrap_or(0))).collect();
-            format!("BambuStudio-{}", d.join("."))
+            let v = d.join(".");
+            spoolbook_slicers::project::Target { app: format!("BambuStudio-{v}"), client: Some(("X-BBL", v)) }
         }
-        _ => "BambuStudio-02.00.00.00".into(),
+        // Anycubic Slicer Next 2 writes "BambuStudio-2.0.0.7" (its own version,
+        // unpadded) and marks the project in slice_info.config.
+        "anycubic-slicer-next" => {
+            let ver = if digits.len() >= 2 { digits.iter().map(|d| d.to_string()).collect::<Vec<_>>().join(".") } else { "2.0.0.0".into() };
+            spoolbook_slicers::project::Target { app: format!("BambuStudio-{ver}"), client: Some(("X-ACNext", ver)) }
+        }
+        _ => app("BambuStudio-02.00.00.00".into()),
     }
 }
 

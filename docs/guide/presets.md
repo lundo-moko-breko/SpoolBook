@@ -11,16 +11,21 @@ SpoolBook can write filament presets into your slicers (**Cast**) and bring back
 
 Each filament gets a preset per printer. It's built in layers, later ones winning:
 
-1. the slicer's own base preset for that printer
-2. the brand's own preset, if any slicer on this computer has one
-3. what your library knows about the filament
-4. your own changes
+1. the slicer's own base preset for that printer: the brand's own, else the generic one for its type
+2. when the slicer has nothing of that type for the printer: a close material's preset (ABS for ASA, say), with the material's typical temperatures, cooling and flow limit on top, so every filament has a starting preset on every printer
+3. the brand's own preset, if any slicer on this computer has one
+4. what your library knows about the filament
+5. your own changes
 
 The editor shows where every value came from, with a Reset for each.
 
 ## Cast
 
 **Cast to a slicer** writes new and out-of-date presets in one go, after making a backup. Presets SpoolBook writes are named like `SB · SUNLU PETG @A1 0.4`, so they're easy to spot in the slicer.
+
+## New project
+
+**New project** on a printer opens its slicer with an empty plate set to that printer, a quality, and a preset for each loaded spool, with its color. Nothing in the slicer's own folders changes. The project is marked the way the slicer marks its own and points each preset back to the slicer's built-in one, so the slicer keeps your printer selected rather than asking for it again.
 
 ## Pull
 

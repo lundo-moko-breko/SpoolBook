@@ -23,6 +23,7 @@ pub const KINDS: [&str; 3] = ["filament", "process", "machine"];
 
 /// Keys that describe a preset file rather than a setting. They're dropped on
 /// Pull and written fresh on Cast.
+pub mod opc;
 pub mod project;
 
 const META: &[&str] = &[
@@ -40,6 +41,8 @@ const META: &[&str] = &[
     "print_settings_id",
     "printer_settings_id",
     "type",
+    "include",
+    "renamed_from",
 ];
 
 /// Settings every Orca-family slicer understands, even when a base omits them.
@@ -433,6 +436,8 @@ const LITE: &[&str] = &[
 struct Entry {
     root: PathBuf,
     path: PathBuf,
+    /// The whole preset, for one read out of an Orca preset pack (`.opc`).
+    packed: Option<std::sync::Arc<Map<String, Value>>>,
     /// The vendor folder it came from ("BBL", "Anycubic"), or "user".
     vendor: String,
     lite: Map<String, Value>,
@@ -504,6 +509,36 @@ fn walk_bundled(root: &Path, dir: &Path, depth: usize, kind: Option<&str>, vendo
     }
 }
 
+/// Whether `path` is an Orca preset pack (`<Vendor>.opc`) right inside `root`.
+pub fn may_read_pack(root: &Path, path: &Path) -> bool {
+    let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else {
+        return false;
+    };
+    path.parent() == Some(root)
+        && name.ends_with(".opc")
+        && !name.starts_with('.')
+        && !is_blocked(&name)
+        && std::fs::symlink_metadata(path).map(|m| m.file_type().is_file() && m.len() < 128 << 20).unwrap_or(false)
+}
+
+/// Adds every preset in an Orca preset pack. A pack this can't read is skipped.
+fn add_pack(root: &Path, p: &Path, files: &mut HashMap<(String, String), Entry>) -> bool {
+    let Some(pack) = std::fs::read(p).ok().and_then(|b| opc::read(&b).ok()) else {
+        return false;
+    };
+    for x in pack.presets {
+        let lite: Map<String, Value> = x.preset.iter().filter(|(k, _)| LITE.contains(&k.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect();
+        files.entry((x.kind.to_string(), x.name)).or_insert(Entry {
+            root: root.to_path_buf(),
+            path: p.to_path_buf(),
+            packed: Some(std::sync::Arc::new(x.preset)),
+            vendor: pack.vendor.clone(),
+            lite,
+        });
+    }
+    true
+}
+
 fn add_entry(root: &Path, p: &Path, kind: &str, vendor: &str, files: &mut HashMap<(String, String), Entry>) {
     let Some(m) = std::fs::read(p).ok().and_then(|b| serde_json::from_slice::<Map<String, Value>>(&b).ok()) else {
         return;
@@ -515,9 +550,19 @@ fn add_entry(root: &Path, p: &Path, kind: &str, vendor: &str, files: &mut HashMa
     files.entry((kind.to_string(), n)).or_insert(Entry {
         root: root.to_path_buf(),
         path: p.to_path_buf(),
+        packed: None,
         vendor: vendor.to_string(),
         lite,
     });
+}
+
+/// Two setting values that mean the same thing: `"0.4"` and `["0.4"]` do.
+fn same_value(a: &Value, b: &Value) -> bool {
+    let flat = |v: &Value| match v {
+        Value::Array(x) if x.len() == 1 => x[0].clone(),
+        other => other.clone(),
+    };
+    a == b || flat(a) == flat(b)
 }
 
 fn num_of(m: &Map<String, Value>, key: &str) -> Option<f64> {
@@ -536,8 +581,22 @@ impl Index {
         let mut files = HashMap::new();
         let system = cfg.join("system");
         walk_bundled(&system, &system, 0, None, None, &mut files);
+        // OrcaSlicer 2.5 and later keep each vendor's presets packed in one file.
+        let packs = |dir: &Path, files: &mut HashMap<(String, String), Entry>| {
+            let mut found: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| may_read_pack(dir, p)).collect();
+            found.sort();
+            for p in found {
+                add_pack(dir, &p, files);
+            }
+        };
+        packs(&system, &mut files);
         if let Some(b) = bundle {
             walk_bundled(b, b, 0, None, None, &mut files);
+            // The app's own packs only for a slicer that hasn't set up its
+            // vendors yet: there are well over a hundred.
+            if files.is_empty() {
+                packs(b, &mut files);
+            }
         }
         if let Some(acct) = account {
             for k in KINDS {
@@ -558,6 +617,9 @@ impl Index {
 
     fn raw(&self, kind: &str, name: &str) -> Option<Map<String, Value>> {
         let e = self.entry(kind, name)?;
+        if let Some(m) = &e.packed {
+            return Some((**m).clone());
+        }
         let ok = if e.vendor == "user" { may_read(&e.root, &e.path) } else { may_read_bundled(&e.root, &e.path) };
         if !ok {
             return None;
@@ -582,6 +644,38 @@ impl Index {
         self.raw(kind, name)
     }
 
+    /// The slicer's own (system) preset under `name`: itself when it is one,
+    /// else the first one up its `inherits` chain.
+    pub fn system_parent(&self, kind: &str, name: &str) -> Option<String> {
+        let mut n = name.to_string();
+        for _ in 0..20 {
+            let e = self.entry(kind, &n)?;
+            if e.vendor != "user" {
+                return Some(n);
+            }
+            n = str_of(&e.lite, "inherits").filter(|s| !s.is_empty())?;
+        }
+        None
+    }
+
+    /// A preset as a project should carry it (see [`project::project_config`]):
+    /// `name` with these `settings`, built on `base` (a preset in this
+    /// slicer; the same as `name` for one taken as it is). Works out the
+    /// slicer's own preset it comes from and which settings differ from it.
+    pub fn project_preset(&self, kind: &str, name: &str, base: &str, settings: Map<String, Value>) -> project::Preset {
+        let Some(sys) = self.system_parent(kind, base) else {
+            return project::Preset { name: name.into(), settings, ..Default::default() };
+        };
+        let sys_values = self.resolve(kind, &sys).unwrap_or_default();
+        let mut different: Vec<String> = settings_of(&settings)
+            .into_iter()
+            .filter(|(k, v)| !k.starts_with("compatible_") && sys_values.get(k).map(|s| !same_value(s, v)).unwrap_or(true))
+            .map(|(k, _)| k)
+            .collect();
+        different.sort();
+        project::Preset { inherits: if sys == name { String::new() } else { sys }, name: name.into(), settings, different }
+    }
+
     /// The preset with its whole `inherits` chain applied.
     pub fn resolve(&self, kind: &str, name: &str) -> Option<Map<String, Value>> {
         let mut chain = Vec::new();
@@ -596,8 +690,18 @@ impl Index {
         }
         let mut out = Map::new();
         for m in chain.into_iter().rev() {
+            // Templates a preset includes go under its own settings, in order.
+            if let Some(Value::Array(inc)) = m.get("include") {
+                for name in inc.iter().filter_map(Value::as_str) {
+                    if let Some(t) = self.raw(kind, name) {
+                        out.extend(settings_of(&t));
+                    }
+                }
+            }
             for (k, v) in m {
-                out.insert(k, v);
+                if k != "include" {
+                    out.insert(k, v);
+                }
             }
         }
         Some(out)
@@ -721,7 +825,26 @@ impl Index {
         // "PLA+", "PLA-CF", "PETG HF": fall back to the plain family.
         let family = material.split(|c: char| !c.is_alphanumeric()).next().unwrap_or("");
         if !family.is_empty() && family.len() < material.trim().len() {
-            return self.match_filament_of(brand, name, family, printer).map(|(n, _)| (n, "type"));
+            if let Some((n, _)) = self.match_filament_of(brand, name, family, printer) {
+                return Some((n, "type"));
+            }
+        }
+        if printer.is_empty() {
+            return None;
+        }
+        // Nothing of its type for this printer: a close material's preset
+        // ("related"), else any filament this printer has ("material"). The
+        // printer-specific parts (start code, cooling setup) are right either
+        // way; the material's own values go on top (see [`material_defaults`]).
+        for t in related_materials(material) {
+            if let Some((n, _)) = self.match_filament_of("Generic", "", t, printer) {
+                return Some((n, "related"));
+            }
+        }
+        for t in ["PLA", "PETG"] {
+            if let Some((n, _)) = self.match_filament_of("Generic", "", t, printer) {
+                return Some((n, "material"));
+            }
         }
         None
     }
@@ -1236,6 +1359,62 @@ fn family_of(material: &str) -> &'static str {
     }
 }
 
+/// Materials whose presets make a fair starting point for `material` on a
+/// printer that has none of its own, closest first.
+fn related_materials(material: &str) -> &'static [&'static str] {
+    match family_of(material) {
+        "asa" => &["ABS", "PETG"],
+        "abs" => &["ASA", "PETG"],
+        "pc" => &["PC", "ABS", "ASA"],
+        "pa" => &["PA", "PA-CF", "PA6-CF", "PAHT-CF", "PC"],
+        "petg" => &["PETG", "PCTG", "PET"],
+        "pla" => &["PLA"],
+        "flex" => &["TPU", "TPU-AMS", "FLEX"],
+        _ => &[],
+    }
+}
+
+/// Typical settings for a material family, for a preset built on another
+/// material's base: nozzle and plate temperatures, cooling, density and a
+/// modest flow limit. Values from the filament's own data and the brand's
+/// preset go on top of these.
+pub fn material_defaults(material: &str) -> Map<String, Value> {
+    // (nozzle, low, high, bed, cool plate (0: not for it), fan min, fan max, density, max volumetric speed)
+    let (nozzle, low, high, bed, cool, fan_min, fan_max, density, mvs) = match family_of(material) {
+        "pla" => (210.0, 190.0, 230.0, 55.0, 35.0, 100.0, 100.0, 1.24, 15.0),
+        "petg" => (240.0, 220.0, 260.0, 70.0, 0.0, 20.0, 40.0, 1.27, 12.0),
+        "abs" => (255.0, 240.0, 270.0, 100.0, 0.0, 10.0, 30.0, 1.04, 16.0),
+        "asa" => (260.0, 240.0, 280.0, 100.0, 0.0, 10.0, 40.0, 1.07, 16.0),
+        "pc" => (270.0, 260.0, 290.0, 110.0, 0.0, 0.0, 20.0, 1.20, 12.0),
+        "pa" => (270.0, 260.0, 290.0, 100.0, 0.0, 0.0, 20.0, 1.14, 10.0),
+        "flex" => (225.0, 210.0, 240.0, 45.0, 35.0, 50.0, 100.0, 1.21, 3.6),
+        _ => return Map::new(),
+    };
+    let mut m = Map::new();
+    for (k, v) in [
+        ("nozzle_temperature", nozzle),
+        ("nozzle_temperature_initial_layer", nozzle),
+        ("nozzle_temperature_range_low", low),
+        ("nozzle_temperature_range_high", high),
+        ("textured_plate_temp", bed),
+        ("textured_plate_temp_initial_layer", bed),
+        ("hot_plate_temp", bed),
+        ("hot_plate_temp_initial_layer", bed),
+        ("eng_plate_temp", bed),
+        ("eng_plate_temp_initial_layer", bed),
+        ("cool_plate_temp", cool),
+        ("cool_plate_temp_initial_layer", cool),
+        ("fan_min_speed", fan_min),
+        ("fan_max_speed", fan_max),
+        ("filament_density", density),
+        ("filament_max_volumetric_speed", mvs),
+    ] {
+        // A plate temperature of 0 means "not for this plate" in Orca.
+        m.insert(k.into(), orca_num(v));
+    }
+    m
+}
+
 /// Typical shrinkage after cooling, as Orca's `filament_shrink` (the size a
 /// 100 mm part comes out at). A starting point for the shrinkage test.
 fn typical_shrink(family: &str) -> Option<f64> {
@@ -1501,6 +1680,27 @@ mod tests {
     }
 
     #[test]
+    fn project_presets_point_at_the_slicers_own() {
+        let d = bambu();
+        let ix = Index::build(d.path(), Some("1234567890"));
+        // The slicer's own printer, unchanged: no parent, nothing different.
+        let printer = ix.project_preset("machine", "Bambu Lab A1 0.4 nozzle", "Bambu Lab A1 0.4 nozzle", ix.resolve("machine", "Bambu Lab A1 0.4 nozzle").unwrap());
+        assert_eq!(printer.inherits, "");
+        assert!(printer.different.is_empty());
+        // A user preset: its system parent, and only what it changes.
+        let user = ix.project_preset("filament", "Inland PLA @BBL A1", "Inland PLA @BBL A1", ix.resolve("filament", "Inland PLA @BBL A1").unwrap());
+        assert_eq!(user.inherits, "Generic PLA @BBL A1");
+        assert_eq!(user.different, ["filament_cost", "filament_max_volumetric_speed", "textured_plate_temp"]);
+        // SpoolBook's own, built on the user preset: still the system parent.
+        let mut v = ix.resolve("filament", "Inland PLA @BBL A1").unwrap();
+        v.insert("nozzle_temperature".into(), json!(["215"]));
+        let ours = ix.project_preset("filament", "SB · Inland PLA @Bambu Lab A1 0.4 nozzle", "Inland PLA @BBL A1", v);
+        assert_eq!(ours.inherits, "Generic PLA @BBL A1");
+        assert!(ours.different.contains(&"nozzle_temperature".to_string()));
+        assert_eq!(ix.system_parent("filament", "Generic PLA @BBL A1").as_deref(), Some("Generic PLA @BBL A1"));
+    }
+
+    #[test]
     fn casts_with_info_and_backup() {
         let d = bambu();
         let c = d.path();
@@ -1589,7 +1789,14 @@ mod tests {
         assert!(!may_read_bundled(&bundle, &bundle.join("Anycubic/AnycubicSlicerNext.conf")));
         assert_eq!(s1.match_filament("Anycubic", "Anycubic PETG", "PETG", "Anycubic Kobra S1 Max 0.4 nozzle"), Some(("Anycubic PETG @Anycubic Kobra S1 Max".into(), "brand")));
         assert_eq!(s1.match_filament("SUNLU", "SUNLU PETG", "PETG", "Anycubic Kobra S1 Max 0.4 nozzle"), Some(("Generic PETG @Anycubic Kobra S1 Max".into(), "generic")));
-        assert_eq!(s1.match_filament("SUNLU", "SUNLU TPU", "TPU", "Anycubic Kobra S1 Max 0.4 nozzle"), None);
+        // No TPU or ASA preset for this printer: a close material, else any, never nothing.
+        assert_eq!(s1.match_filament("SUNLU", "SUNLU TPU", "TPU", "Anycubic Kobra S1 Max 0.4 nozzle"), Some(("Generic PETG @Anycubic Kobra S1 Max".into(), "material")));
+        assert_eq!(s1.match_filament("JAYO", "JAYO ASA", "ASA", "Anycubic Kobra S1 Max 0.4 nozzle"), Some(("Generic PETG @Anycubic Kobra S1 Max".into(), "related")));
+        assert_eq!(s1.match_filament("SUNLU", "SUNLU TPU", "TPU", ""), None);
+        let tpu = material_defaults("TPU 95A");
+        assert_eq!(tpu["nozzle_temperature"], json!(["225"]));
+        assert_eq!(tpu["filament_max_volumetric_speed"], json!(["3.6"]));
+        assert!(material_defaults("Wood?").is_empty());
         assert_eq!(a1.brand_preset("Anycubic", "Anycubic PETG", "PETG"), None);
         assert_eq!(s1.brand_preset("Anycubic", "Anycubic PETG", "PETG").as_deref(), Some("Anycubic PETG @Anycubic Kobra S1 Max"));
         let lent = s1.filament_settings("Anycubic PETG @Anycubic Kobra S1 Max");
