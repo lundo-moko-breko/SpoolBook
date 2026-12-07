@@ -7,6 +7,7 @@ import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage from "./pages/Monitor";
+import PrintsPage from "./pages/Prints";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
@@ -289,6 +290,7 @@ export default function App() {
           {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
+          {page === "prints" && <PrintsPage focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}

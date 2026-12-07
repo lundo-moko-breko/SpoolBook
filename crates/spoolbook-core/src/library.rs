@@ -526,6 +526,28 @@ mod tests {
     }
 
     #[test]
+    fn prints() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        let p = json!({"id": "kobra-000003", "companion": "kobra", "status": "completed", "start": "2026-12-07T15:04:00Z", "file": "benchy.gcode", "used_g": 12.6});
+        assert_eq!(lib.save_record(RecordKind::Print, p.clone(), None, None, "d").unwrap().0, "prints/2026/kobra-000003.json");
+        let (all, _) = lib.list_records(RecordKind::Print).unwrap();
+        assert_eq!(all.len(), 1);
+        let mut v = p.clone();
+        v["verdict"] = json!("good");
+        assert!(lib.save_record(RecordKind::Print, v, Some("prints/2026/kobra-000003.json"), Some(all[0].version.clone()), "d").is_ok());
+        let mut bad = p.clone();
+        bad["verdict"] = json!("meh");
+        assert!(lib.save_record(RecordKind::Print, bad, None, None, "d").is_err());
+        let mut bad = p.clone();
+        bad["status"] = json!("exploded");
+        assert!(lib.save_record(RecordKind::Print, bad, None, None, "d").is_err());
+        let mut bad = p;
+        bad.as_object_mut().unwrap().remove("start");
+        assert!(lib.save_record(RecordKind::Print, bad, None, None, "d").is_err());
+    }
+
+    #[test]
     fn companions_and_stash() {
         let dir = tempfile::tempdir().unwrap();
         let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();

@@ -1413,3 +1413,23 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .paper-printer-edit { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 6px; }
 .paper-printer-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
 .paper-printer-nums .field { margin: 0; }
+
+/* Print log */
+.prints-page { padding: 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.prints-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.prints-totals > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; }
+.prints-totals b { font-size: 20px; }
+.prints-totals span { color: var(--ink-2); font-size: 12px; }
+.prints-table tbody tr { cursor: default; }
+.prints-table .nowrap { white-space: nowrap; }
+.prints-file { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prints-status { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--panel-2); }
+.prints-status.completed { color: var(--good); }
+.prints-status.error { color: var(--bad); }
+.prints-status.cancelled { color: var(--warn); }
+.prints-vote { opacity: 0.45; padding: 2px 6px; }
+.prints-vote.on { opacity: 1; border-color: var(--accent, var(--line)); }
+@media (max-width: 700px) {
+  .prints-page { padding: 12px 16px; }
+  .prints-table th:nth-child(4), .prints-table td:nth-child(4), .prints-table th:nth-child(3), .prints-table td:nth-child(3) { display: none; }
+}

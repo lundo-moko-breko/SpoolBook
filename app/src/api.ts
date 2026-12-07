@@ -96,7 +96,7 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();

@@ -36,7 +36,7 @@ export interface Workshop {
   go: (page: Page, focus?: string) => void;
 }
 
-export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets";
+export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets" | "prints";
 
 export const WorkshopContext = createContext<Workshop | null>(null);
 
