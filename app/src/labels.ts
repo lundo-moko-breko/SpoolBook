@@ -475,9 +475,9 @@ export const LAYOUTS: Layout[] = [
     aliases: nums("15509", "15660", "15700", "15960", "16460", "16790", "18160", "18260", "18660", "22837", "28660", "38260", "45160", "48160", "48460", "48860", "48960", "5136", "5260", "55160", "5520", "55360", "5620", "5630", "5660", "58160", "58660", "5960", "6240", "6521", "6525", "6526", "6585", "80509", "8160", "8215", "8250", "8460", "85560", "8620", "8660", "88560", "8860", "8920", "95520", "95915", "Presta 94200", "Presta 97180"),
   },
   {
-    // Avery doesn't publish this sheet's margins: 8 × 10 on a 1 in grid, centred, is our best guess.
+    // Avery Presta 94102: ¾ in squares, 8 × 10 on a 1 in grid, ⅜ in from the left and ⅝ in from the top (Avery's template PDF, Dec 7).
     id: "avery-94102",
-    name: "Avery 94102 · ¾ in square, 80 per sheet (QR and code only; spacing unverified)",
+    name: "Avery Presta 94102 · ¾ in square, 80 per sheet (QR and code only)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
@@ -487,23 +487,22 @@ export const LAYOUTS: Layout[] = [
     top: 0.625 * IN,
     pitchX: 1 * IN,
     pitchY: 1 * IN,
-    estimated: true,
   },
   {
-    // Avery Presta 94066: 1 in circles, 63 per sheet. (94500 is the 48-per-sheet 5224 sheet, below.) Margins not published: 7 × 9 on a 1⅛ in grid, centred.
+    // Avery Presta 94066: 1 in circles, 7 × 9; columns 1 1/12 in apart and rows 1⅛ in, ½ in margins (Avery's template PDF, Dec 7).
+    // (94500 is the 48-per-sheet 5224 sheet.)
     id: "avery-94066",
-    name: "Avery 94066 · 1 in round, 63 per sheet (spacing unverified)",
+    name: "Avery Presta 94066 · 1 in round, 63 per sheet",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
     cols: 7,
     rows: 9,
-    left: 0.375 * IN,
+    left: 0.5 * IN,
     top: 0.5 * IN,
-    pitchX: 1.125 * IN,
+    pitchX: 78 / 72 * IN,
     pitchY: 1.125 * IN,
     round: true,
-    estimated: true,
   },
   {
     // Avery 5224 template, from Avery's own template PDF: 6 × 8 circles of 1 in on a 1¼ in grid, ⅝ in from the top and left.
@@ -523,20 +522,19 @@ export const LAYOUTS: Layout[] = [
     aliases: nums("05224", "05232", "5232", "Presta 36485-36489", "Presta 36529-36533", "Presta 36579-36583", "Presta 5656", "Presta 94500", "Presta 97203"),
   },
   {
-    // Avery Presta 94072: ¾ in circles, 108 per sheet. Margins not published: 9 × 12 on a ⅞ in grid, centred.
+    // Avery Presta 94072: ¾ in circles, 9 × 12; ⅞ in across, 0.84375 in down, ⅜ in from the left, 0.484 in from the top (Avery's template PDF, Dec 7).
     id: "avery-94072",
-    name: "Avery 94072 · ¾ in round, 108 per sheet (QR and code only; spacing unverified)",
+    name: "Avery Presta 94072 · ¾ in round, 108 per sheet (QR and code only)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
     cols: 9,
     rows: 12,
     left: 0.375 * IN,
-    top: 0.3125 * IN,
+    top: 34.85 / 72 * IN,
     pitchX: 0.875 * IN,
-    pitchY: 0.875 * IN,
+    pitchY: 60.75 / 72 * IN,
     round: true,
-    estimated: true,
   },
   // ---- From Avery's own template PDFs (Lundo sent them Dec 7); positions read from the PDFs' outlines. ----
   {
