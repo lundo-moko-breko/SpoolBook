@@ -293,6 +293,8 @@ export interface StashSettings {
   weigh_steps?: boolean;
   /** Smart Scan: a spool at or under this share of a full one counts as low (default 15). */
   low_pct?: number;
+  /** Workflow preferences: what this library tracks (see workflow.ts). */
+  workflow?: Partial<import("./workflow").LibraryWorkflow>;
   [k: string]: unknown;
 }
 

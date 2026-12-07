@@ -34,6 +34,7 @@ const PAGES = [
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "settings", nav: "Settings" },
+  { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
 ];
 
 const shots = process.argv[2];

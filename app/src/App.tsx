@@ -12,6 +12,7 @@ import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
 import Icon from "./components/Icon";
 import { NAV } from "./nav";
+import { deviceWorkflow, libraryWorkflow } from "./workflow";
 import { useNavPrefs } from "./theme";
 import MyFilamentsPage from "./pages/MyFilaments";
 import ReagentsPage from "./pages/Reagents";
@@ -32,8 +33,8 @@ const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[
 const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
 
 export default function App() {
-  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? "home" : "my-printers");
-  const [focus, setFocus] = useState<string | undefined>();
+  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  const [focus, setFocus] = useState<string | undefined>(() => (!labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   // On a phone: show the pairing page until this device is paired.
   const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -153,6 +154,7 @@ export default function App() {
     () => ({
       stashSettings,
       colorsOnly,
+      workflow: libraryWorkflow(stashSettings?.record),
       labels,
       labelSettings,
       hubRecord,
@@ -231,7 +233,7 @@ export default function App() {
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
-              const items = sec.items.filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly));
+              const items = sec.items.filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc));
               if (!items.length) return null;
               const holdsPage = items.some((n) => n.id === page);
               const shut = nav.collapsed.has(sec.id) && !holdsPage;

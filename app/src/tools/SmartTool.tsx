@@ -11,10 +11,11 @@ import { driedNow, spoolState, today, updateSpool, type SpoolRec } from "../spoo
 import type { LabelTarget } from "../types";
 import { useWorkshop } from "../workshop";
 import { useLive } from "../pages/Monitor";
+import { useDeviceWorkflow } from "../workflow";
 import { DestSearch, Flow, ScanWindow, SpoolCard, SpoolSearch, type Dest, type Scanned } from "./Flow";
 import MoveTool from "./MoveTool";
 import { destOf, resolveScan, type Found } from "./resolve";
-import { CHAIN_MS, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
+import { chainMs, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
 
 type View =
   | { kind: "scan" }
@@ -43,6 +44,7 @@ export default function SmartTool(props: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const scans = useRef(0);
+  const dev = useDeviceWorkflow();
   /** The last place or slot scanned, and when: the next spool may be going there. */
   const recent = useRef<{ dest: Dest; at: number } | null>(null);
 
@@ -182,7 +184,7 @@ export default function SmartTool(props: { onClose: () => void }) {
   let body: React.ReactNode = null;
   let smart: Smart | null = null;
   let step = "Found it";
-  const r = recent.current && Date.now() - recent.current.at < CHAIN_MS ? recent.current.dest : null;
+  const r = recent.current && Date.now() - recent.current.at < chainMs(dev.chain_s) ? recent.current.dest : null;
 
   if (view.kind === "spool") {
     const sp = spoolNow;

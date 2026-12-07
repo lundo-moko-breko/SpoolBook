@@ -1388,3 +1388,15 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .smart-row .btn { min-width: 0; white-space: normal; }
 .smart-sheet-wrap { align-items: flex-end; justify-content: center; z-index: 80; }
 .smart-sheet { width: min(520px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 16px 16px 0 0; box-shadow: var(--shadow); max-height: 80vh; overflow-y: auto; }
+/* Settings › Workflow */
+.workflow { display: flex; flex-direction: column; gap: 18px; }
+.wf-section { display: flex; flex-direction: column; gap: 10px; }
+.wf-section h3 { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wf-group { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.wf-check { display: flex !important; flex-direction: row !important; align-items: flex-start !important; gap: 10px; }
+.wf-check input { margin-top: 3px; flex: none; width: auto; min-width: 0; }
+.wf-check > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wf-radios { display: flex; flex-direction: column; gap: 6px; }
+.wf-num input, .wf-num select { max-width: 200px; }
+.wf-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.wf-presets .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; white-space: normal; height: auto; padding: 10px 12px; }

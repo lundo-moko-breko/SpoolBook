@@ -112,7 +112,7 @@ export default function HomePage() {
   const go = (p: Page, f?: string) => ws.go(p, f);
   const spools = ws.spools.filter((s) => !s.record.emptied);
   const name = ws.status?.library?.name;
-  const due = ws.colorsOnly ? [] : holders(ws).filter((h) => h.due);
+  const due = ws.colorsOnly || !ws.workflow.desiccant ? [] : holders(ws).filter((h) => h.due);
   const watched = ws.companions.filter((c) => c.record.scrying);
   const { list, error } = useLive(watched.length > 0);
   const live = list ?? [];
@@ -147,7 +147,7 @@ export default function HomePage() {
       )}
       <div className="home-grid">
         <Tile wide icon="orb" title="Scan" text="A spool, a shelf, a slot or a printer: see it and what you can do" onClick={() => go("tool", "look")} />
-        <Tile icon="" glyph="⚡" title="Quick actions" text={ws.colorsOnly ? "Add colors, look up, scan station" : "Add, move, opened, dried, used up…"} onClick={() => go("tool", "actions")} />
+        <Tile icon="" glyph="⚡" title="Quick actions" text={ws.colorsOnly ? "Add colors, look up, scan station" : "Add, move, used up and more"} onClick={() => go("tool", "actions")} />
         <Tile icon="anvil" title="Printers" text={`${ws.companions.length} · what's loaded where`} onClick={() => go("my-printers")} />
         <Tile icon={ws.colorsOnly ? "flask" : "quill"} title={ws.colorsOnly ? "Filaments" : "Spools"} text={ws.colorsOnly ? `${ws.stash.length} colors` : `${spools.length} spools`} onClick={() => go(ws.colorsOnly ? "my-filaments" : "edit-spools")} />
         <Tile icon="flask" title="My filaments" text="Everything you have, by color" onClick={() => go("my-filaments")} />
@@ -178,14 +178,14 @@ export function QuickActions() {
       {!ws.colorsOnly && (
         <>
           <Tile icon="" glyph="⇄" title="Move" text="To a shelf, dry box or printer slot" onClick={() => go("tool", "move")} />
-          <Tile icon="" glyph="✂" title="Opened" text="Mark spools opened today" onClick={() => go("tool", "opened")} />
-          <Tile icon="" glyph="☀" title="Dried" text="Mark spools dried today" onClick={() => go("tool", "dried")} />
+          {ws.workflow.opened && <Tile icon="" glyph="✂" title="Opened" text="Mark spools opened today" onClick={() => go("tool", "opened")} />}
+          {ws.workflow.drying && <Tile icon="" glyph="☀" title="Dried" text="Mark spools dried today" onClick={() => go("tool", "dried")} />}
           <Tile icon="" glyph="∅" title="Used up" text="Spools that ran out" onClick={() => go("tool", "used")} />
-          <Tile icon="" glyph="◍" title="Desiccant" text="Fresh packs in a dry box or filament unit" onClick={() => go("tool", "desiccant")} />
+          {ws.workflow.desiccant && <Tile icon="" glyph="◍" title="Desiccant" text="Fresh packs in a dry box or filament unit" onClick={() => go("tool", "desiccant")} />}
         </>
       )}
       <Tile icon="tome" title="Scan station" text="Everything at once, for a desk with a scanner" onClick={() => go("scan")} />
-      {!ws.colorsOnly && <Tile icon="sigil" title="Labels" text="Your sticker sheets: add more, print, relink" onClick={() => go("labels")} />}
+      {!ws.colorsOnly && (ws.workflow.qr || ws.workflow.nfc) && <Tile icon="sigil" title="Labels" text="Your sticker sheets: add more, print, relink" onClick={() => go("labels")} />}
       {!ws.colorsOnly && <Tile icon="spire" title="Locations" text="Sites, rooms, shelves and boxes, and what's in them" onClick={() => go("places")} />}
     </div>
   );

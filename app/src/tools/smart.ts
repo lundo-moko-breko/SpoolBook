@@ -39,6 +39,8 @@ export interface Smart {
 export const LOW_PCT = 15;
 /** How long a scanned place stays "where it goes" for the next spool. */
 export const CHAIN_MS = 60_000;
+/** This device's chain window (Settings › Workflow), in ms; 0 = off. */
+export const chainMs = (s: number | undefined) => (s === undefined ? CHAIN_MS : Math.max(0, s) * 1000);
 
 const daysAgo = (d: string) => Math.max(0, Math.floor((Date.now() - new Date(d.length <= 10 ? `${d}T00:00:00` : d).getTime()) / 86400000));
 const ago = (d: string) => {
@@ -54,9 +56,18 @@ export function amountLeft(s: SpoolRec["record"]): { g?: number; pct?: number } 
   return { g, pct: full ? Math.round((g / full) * 100) : undefined };
 }
 
-export function lowPct(ws: Workshop): number {
-  const v = Number(ws.stashSettings?.record.low_pct);
-  return Number.isFinite(v) && v > 0 && v < 100 ? v : LOW_PCT;
+export const lowPct = (ws: Workshop): number => ws.workflow?.low_pct ?? LOW_PCT;
+
+/** Leaves out actions for features this library has turned off (Workflow preferences). */
+function allowed(ws: Workshop, s: Smart): Smart {
+  const wf = ws.workflow;
+  if (!wf) return s;
+  const off = new Set<ActId>();
+  if (wf.weigh === "off") off.add("weigh");
+  if (!wf.drying) ["dried", "to-dryer", "dry-all"].forEach((x) => off.add(x as ActId));
+  if (!wf.opened) off.add("opened");
+  if (!wf.nfc) off.add("link-chip");
+  return { ...s, acts: s.acts.filter((a) => !off.has(a.id)).map((a) => (a.id === "open-load" && !wf.opened ? { ...a, label: "Load into a printer" } : a)) };
 }
 
 /** Whether the printer is printing from this spool's slot right now. */
@@ -79,10 +90,10 @@ export function spoolSmart(ws: Workshop, sp: SpoolRec, live: LiveEntry[], recent
   const low = pct !== undefined ? pct <= lowPct(ws) : false;
   const why: string[] = [whereIs(s, ws.companions, ws.places)];
   if (g !== undefined) why.push(`${Math.round(g)} g left${pct !== undefined ? ` (${pct}%)` : ""}`);
-  else why.push("never weighed");
-  if (s.opened) why.push(`opened ${ago(s.opened)}`);
-  else why.push("sealed");
-  const wet = exposure(s, r, ws.companions, ws.places);
+  else if (ws.workflow?.weigh !== "off") why.push("never weighed");
+  if (ws.workflow?.opened !== false) why.push(s.opened ? `opened ${ago(s.opened)}` : "sealed");
+  const wet = ws.workflow?.drying === false ? null : exposure(s, r, ws.companions, ws.places);
+  const weighs = ws.workflow?.weigh !== "off";
 
   const acts: Act[] = [];
   const add = (...a: Act[]) => a.forEach((x) => acts.some((y) => y.id === x.id) || acts.push(x));
@@ -102,7 +113,7 @@ export function spoolSmart(ws: Workshop, sp: SpoolRec, live: LiveEntry[], recent
       add({ id: "monitor", label: "Monitor" }, { id: "details", label: "Details" }, { id: "weigh", label: "Weigh" }, { id: "unload", label: "Unload and move" });
     } else if (low) {
       add({ id: "use-up", label: "Used up" }, { id: "weigh", label: "Weigh" }, { id: "unload", label: "Unload and move" });
-    } else if (g === undefined) {
+    } else if (g === undefined && weighs) {
       add({ id: "weigh", label: "Weigh" }, { id: "unload", label: "Unload and move" }, { id: "use-up", label: "Used up" });
     } else {
       add({ id: "unload", label: "Unload and move" }, { id: "weigh", label: "Weigh" }, { id: "use-up", label: "Used up" });
@@ -110,11 +121,11 @@ export function spoolSmart(ws: Workshop, sp: SpoolRec, live: LiveEntry[], recent
     if (ws.companions.find((c) => c.record.id === s.location?.companion)?.record.scrying) add({ id: "monitor", label: "Monitor the printer" });
   } else if (inDryer(s, ws.places)) {
     add({ id: "move", label: "Done drying? Move it" }, { id: "dried", label: "Mark dried" }, { id: "weigh", label: "Weigh" });
-  } else if (!s.opened) {
+  } else if (!s.opened && ws.workflow?.opened !== false) {
     add({ id: "open-load", label: "Open and load" }, { id: "move", label: "Move" }, { id: "opened", label: "Mark opened" });
   } else if (low) {
     add({ id: "use-up", label: "Used up" }, { id: "weigh", label: "Weigh" }, { id: "load", label: "Load into a printer" });
-  } else if (g === undefined) {
+  } else if (g === undefined && weighs) {
     add({ id: "weigh", label: "Weigh" }, { id: "load", label: "Load into a printer" });
   } else if (wet) {
     add({ id: dryerPlace(ws) ? "to-dryer" : "move", label: dryerPlace(ws) ? `Move to ${dryerPlace(ws)!.record.name}` : "Move to a dryer" }, { id: "load", label: "Load into a printer" });
@@ -128,7 +139,7 @@ export function spoolSmart(ws: Workshop, sp: SpoolRec, live: LiveEntry[], recent
     add({ id: "dried", label: "Mark dried today" }, { id: "use-up", label: "Used up" });
   }
   add({ id: "details", label: "Details" });
-  return { why: why.join(" · "), warn: warn ?? (wet && !s.location?.companion ? wet : undefined), acts };
+  return allowed(ws, { why: why.join(" · "), warn: warn ?? (wet && !s.location?.companion ? wet : undefined), acts });
 }
 
 /** The next steps for a scanned place, slot or printer. */
@@ -143,7 +154,7 @@ export function placeSmart(ws: Workshop, f: Extract<Found, { kind: "dest" | "pri
     else acts.push({ id: "info", label: "Printer info" }, ...(c?.scrying ? [{ id: "monitor" as const, label: "Monitor" }] : []));
     if (f.dests.length) acts.push({ id: "load-slot", label: f.dests.length === 1 ? "Load filament" : "Load a slot", dest: f.dests.length === 1 ? f.dests[0] : undefined });
     if (f.spools.length) acts.push({ id: "unload-slot", label: "Unload and move" });
-    return { why, warn: st === "error" ? `${c?.nickname} reports a problem${e?.live.message ? `: ${e.live.message}` : ""}.` : undefined, acts };
+    return allowed(ws, { why, warn: st === "error" ? `${c?.nickname} reports a problem${e?.live.message ? `: ${e.live.message}` : ""}.` : undefined, acts });
   }
   const t = f.dest.target as LabelTarget;
   if (t.kind === "slot") {
@@ -153,7 +164,7 @@ export function placeSmart(ws: Workshop, f: Extract<Found, { kind: "dest" | "pri
       : [{ id: "load-slot", label: "Load filament", dest: f.dest }];
     if (c?.scrying) acts.push({ id: "monitor", label: "Monitor the printer" });
     acts.push({ id: "info", label: "Printer info" });
-    return { why: `${f.dest.title}, ${f.dest.sub} · ${f.spools.length ? "loaded" : "empty"}`, acts };
+    return allowed(ws, { why: `${f.dest.title}, ${f.dest.sub} · ${f.spools.length ? "loaded" : "empty"}`, acts });
   }
   const p = ws.places.find((x) => x.record.id === t.id)?.record;
   const n = f.spools.length;
@@ -163,7 +174,7 @@ export function placeSmart(ws: Workshop, f: Extract<Found, { kind: "dest" | "pri
       ? [{ id: "dry-all", label: `Mark ${n === 1 ? "it" : `all ${n}`} dried` }, { id: "move-in", label: "Move spools here", dest: f.dest }]
       : [{ id: "move-in", label: "Move spools here", dest: f.dest }];
   if (n) acts.push({ id: "unload-slot", label: "Move some out" });
-  return { why, acts };
+  return allowed(ws, { why, acts });
 }
 
 /** Next steps for a code SpoolBook doesn't know, or a spool that was used up. */

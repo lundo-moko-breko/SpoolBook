@@ -1,3 +1,4 @@
+import { deviceWorkflow } from "../workflow";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import CameraScanner, { beep } from "../components/CameraScanner";
@@ -52,7 +53,7 @@ export function ScanWindow(props: { prompt: string; onScan: (s: Scanned) => void
   const report = (s: Scanned) => {
     if (done.current) return;
     done.current = true;
-    beep(true);
+    if (deviceWorkflow().sound) beep(true);
     nat?.haptic("success").catch(() => {});
     props.onScan(s);
   };
