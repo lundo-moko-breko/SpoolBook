@@ -80,6 +80,11 @@ export default function PaperPrinterPicker(props: { value: string; onChange: (id
             Edit
           </button>
         )}
+        {!editing && (
+          <button className="btn small" onClick={() => startNew()}>
+            + New profile
+          </button>
+        )}
       </span>
       <span className="from">
         {cur

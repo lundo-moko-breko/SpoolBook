@@ -1433,3 +1433,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
   .prints-page { padding: 12px 16px; }
   .prints-table th:nth-child(4), .prints-table td:nth-child(4), .prints-table th:nth-child(3), .prints-table td:nth-child(3) { display: none; }
 }
+.labels-profile { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+.labels-profile .paper-printer { flex: 1 1 280px; margin: 0; }
+.labels-printers { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.labels-printers .labels-profile .field { margin: 0; }

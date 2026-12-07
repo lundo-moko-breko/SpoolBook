@@ -18,6 +18,7 @@ import {
   corrected,
   lastPaperPrinter,
   paperPrinters,
+  testPagePdf,
   removeSheet,
   sameTarget,
   saveSheet,
@@ -34,6 +35,7 @@ import { templateFor, templateForKind, templatePicker } from "../labelTemplates"
 import { TemplateSelect } from "../components/TemplatePreview";
 import TemplateEditor from "../components/TemplateEditor";
 import StockEditor from "../components/StockEditor";
+import PaperPrinterPicker from "../components/PaperPrinterPicker";
 import { today } from "../spools";
 import { showWhen } from "../time";
 import type { LabelTarget, LabelVariant } from "../types";
@@ -74,6 +76,7 @@ export default function LabelsPage() {
   const sheets = allSheets(ws);
   const [selected, setSelected] = useState<string | "new" | "all" | null>(null);
   const [tool, setTool] = useState<"templates" | "stocks" | null>(null);
+  const [printers, setPrinters] = useState(false);
   const [pickMode, setPickMode] = useState(false);
   const sheet = sheets.find((s) => s.id === selected);
   // QR stickers and NFC chips are kept apart: a chip is a tag, not a printed code.
@@ -90,10 +93,12 @@ export default function LabelsPage() {
         <h1>Labels</h1>
         <button className="btn" onClick={() => setTool("templates")} title="Choose what goes where on a label, and the template new sheets use">Templates…</button>
         <button className="btn" onClick={() => setTool("stocks")} title="Page size, labels across and down, margins and spacing">Page layouts…</button>
+        <button className={`btn ${printers ? "on" : ""}`} onClick={() => setPrinters(!printers)} title="Your paper printers' own corrections, and a test page to check them">Printers…</button>
         <span className="muted small">
           {codes.size} QR codes · {inUse} in use · {codes.size - inUse} blank{notOnSheet ? ` · ${notOnSheet} not on a sheet` : ""}{chips ? ` · ${chips} NFC chip${chips === 1 ? "" : "s"}` : ""}
         </span>
       </div>
+      {printers && <PrinterProfiles onClose={() => setPrinters(false)} />}
       <div className={`labels-page ${selected ? "has-detail" : ""}`}>
         <div className="labels-list">
           <button className="btn primary big wide" onClick={() => setSelected("new")}>+ Add more labels</button>
@@ -128,6 +133,43 @@ export default function LabelsPage() {
         </div>
       </div>
     </>
+  );
+}
+
+/** Paper printer profiles on their own: make, edit and check them with a test page, outside any print job. */
+function PrinterProfiles(props: { onClose: () => void }) {
+  const ws = useWorkshop();
+  const [profileId, setProfileId] = useState(() => lastPaperPrinter(ws));
+  const [layoutId, setLayoutId] = useState(ws.labelSettings?.record.layout ?? "avery-5224");
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const layout = layoutById(layoutId);
+  const test = async () => {
+    setError(null);
+    setNote(null);
+    try {
+      const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
+      const pdf = await testPagePdf(corrected(nudged(layout, ws.labelSettings?.record.nudge?.[layout.id] ?? NO_NUDGE), profile), profile);
+      if (await api.saveFile(`SpoolBook test page ${layout.id}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] }))
+        setNote("Test page saved. Print it at 100% on plain paper. The ruler should be 100 mm; then hold it against a sheet up to the light, and if the last column or bottom row is off, Edit the profile and use Work out %.");
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+  return (
+    <div className="labels-printers">
+      <div className="labels-profile">
+        <PaperPrinterPicker value={profileId} onChange={setProfileId} layout={layout} />
+        <label className="field">
+          Test on
+          <StockSelect value={layoutId} onChange={setLayoutId} />
+        </label>
+        <button className="btn" disabled={!ws.status?.library || layout.cols * layout.rows <= 1} onClick={test}>Test page</button>
+        <button className="btn" onClick={props.onClose}>Done</button>
+      </div>
+      {error && <div className="notice error">{error}</div>}
+      {note && <div className="muted small">{note}</div>}
+    </div>
   );
 }
 
@@ -261,6 +303,11 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [preview, setPreview] = useState(sheet.variants[sheet.variants.length - 1]?.id);
+  // Which paper printer this computer prints to; starts on the one this sheet last printed with.
+  const [profileId, setProfileId] = useState(() => {
+    const last = [...sheet.variants].reverse().find((v) => v.profile)?.profile;
+    return paperPrinters(ws).some((p) => p.id === last) ? last! : lastPaperPrinter(ws);
+  });
   const address = labelAddress(ws);
 
   const run = async (f: () => Promise<void>) => {
@@ -291,8 +338,7 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
       while (faces.length && faces[faces.length - 1] === null) faces.pop();
       if (!picked.length) throw new Error("No labels left on this sheet.");
       const nudge = ws.labelSettings?.record.nudge?.[v.layout] ?? NO_NUDGE;
-      // Same paper printer as last time this variant printed, else the one this computer used last.
-      const profile = paperPrinters(ws).find((p) => p.id === v.profile) ?? paperPrinters(ws).find((p) => p.id === lastPaperPrinter(ws)) ?? null;
+      const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
       const pdf = await labelsPdf(faces, corrected(nudged(layout, nudge), profile), address, v.skip, templatePicker(ws, layout, v.template), ws.status?.library?.name);
       const saved = await api.saveFile(`SpoolBook ${sheetName(sheet).replace(/[/\\:]/g, "-")} ${stockName(v.layout)}${only ? " (changed)" : ""}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
@@ -348,6 +394,28 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
         The same codes on any stock: each way keeps its own start position. Links point to <b>{address}</b>
         {sheet.address && sheet.address !== address ? ` (last printed with ${sheet.address}: print again to update)` : ""}.
       </div>
+      {shown && (
+        <div className="labels-profile">
+          <PaperPrinterPicker value={profileId} onChange={setProfileId} layout={layoutById(shown.layout)} />
+          {layoutById(shown.layout).cols * layoutById(shown.layout).rows > 1 && (
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const layout = layoutById(shown.layout);
+                  const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
+                  const pdf = await testPagePdf(corrected(nudged(layout, ws.labelSettings?.record.nudge?.[layout.id] ?? NO_NUDGE), profile), profile);
+                  const saved = await api.saveFile(`SpoolBook test page ${layout.id}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
+                  if (saved) setNote("Test page saved. Print it at 100% on plain paper, check the ruler is 100 mm, and hold it against a sheet up to the light.");
+                })
+              }
+            >
+              Test page on {stockName(shown.layout)}
+            </button>
+          )}
+        </div>
+      )}
       <div className="labels-variants">
         {sheet.variants.map((v) => {
           const per = layoutById(v.layout).cols * layoutById(v.layout).rows;
