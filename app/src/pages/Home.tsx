@@ -87,7 +87,10 @@ function activity(ws: Workshop, live: LiveEntry[]): { at: string; text: string; 
     if (r.emptied) out.push({ at: r.emptied, text: `Used up ${name(r)}`, go: open });
   }
   for (const j of ws.journal.slice(0, 10)) if (j.record.text) out.push({ at: j.record.at, text: `Note: ${j.record.text}` });
-  for (const e of live) if (e.live.state === "complete" || e.live.state === "cancelled") out.push({ at: e.at, text: `${e.nickname} ${e.live.state === "complete" ? "finished" : "cancelled"} ${e.live.file?.split("/").pop() ?? "a print"}`, go: () => ws.go("monitor", e.id) });
+  for (const e of live) {
+    const end = e.live.ended;
+    if (end) out.push({ at: end.at, text: `${e.nickname} ${end.state === "complete" ? "finished" : "cancelled"} ${end.file?.split("/").pop() ?? "a print"}`, go: () => ws.go("monitor", e.id) });
+  }
   return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5);
 }
 

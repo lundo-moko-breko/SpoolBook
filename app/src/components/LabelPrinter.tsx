@@ -1,14 +1,19 @@
-import { AUTO_TEMPLATE, templateFor, type LabelTemplate } from "../labelTemplates";
+import { AUTO_TEMPLATE, templateFor, templateForKind, templatePicker, type LabelTemplate } from "../labelTemplates";
 import { TemplatePreview, TemplateSelect } from "./TemplatePreview";
 import { portal } from "./portal";
 import { today } from "../spools";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import type { LabelRecord, LabelTarget } from "../types";
 import { useWorkshop } from "../workshop";
 import { feedSlots } from "../spools";
 import {
   layoutGroups,
+  layoutMatches,
+  kindOf,
+  faceText,
+  type LabelKind,
+  allLayouts,
   describeTarget,
   labelAddress,
   labelOf,
@@ -54,7 +59,9 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
   const [layoutId, setLayoutId] = useState(ws.labelSettings?.record.layout ?? "avery-5167");
   const layout = layoutById(layoutId);
   const [templateId, setTemplateId] = useState<string | undefined>(undefined);
-  const template = templateFor(ws, layout, templateId);
+  const [stockFind, setStockFind] = useState("");
+  const [sampleKind, setSampleKind] = useState<LabelKind>("blank");
+  const template = templateId ? templateFor(ws, layout, templateId) : templateForKind(ws, layout, sampleKind);
   const perSheet = layout.cols * layout.rows;
   const [count, setCount] = useState(perSheet > 1 ? perSheet : 10);
   const [skip, setSkip] = useState(0);
@@ -91,6 +98,8 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
     job.kind === "blank" || job.kind === "codes" || !shown[0]
       ? { code: "K7Q2MX", title: job.kind === "codes" ? "" : "SpoolBook", sub: "Scan to link" }
       : { code: showCode(labelOf(ws.labels, shown[0])?.record.id ?? "k7q2mx"), ...describeTarget(ws, shown[0]) };
+  const kindNow: LabelKind = job.kind === "blank" || job.kind === "codes" || !shown[0] ? "blank" : shown[0].kind;
+  useEffect(() => setSampleKind(kindNow), [kindNow]);
 
   const saveSettings = async () => {
     const r = ws.labelSettings?.record;
@@ -135,7 +144,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
         records = have.map((h) => h ?? made[k++]);
       }
       const faces = records.flatMap((r) => {
-        const f: LabelFace = { code: showCode(r.id), ...describeTarget(ws, r.target) };
+        const f: LabelFace = { code: showCode(r.id), kind: kindOf(r.target), ...describeTarget(ws, r.target) };
         if (!r.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
         return Array.from({ length: copies }, () => f);
       });
@@ -143,14 +152,19 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
         setError("Nothing to print: everything here already has a label. Untick \"Only things without a label\" to reprint.");
         return;
       }
-      const pdf = await labelsPdf(faces, nudged(layout, nudge), addr, skip, template, ws.status?.library?.name);
+      const pdf = await labelsPdf(faces, nudged(layout, nudge), addr, skip, templatePicker(ws, layout, templateId), ws.status?.library?.name);
       const saved = await api.saveFile(`SpoolBook labels ${today()}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
       await ws.reload();
       const fresh = (await api.listRecords<LabelRecord>("label")).records;
       // Each new printing becomes a sheet on the Labels page, to reprint or print on other stock later.
       const sheet = job.kind === "codes" ? undefined : await saveSheet(ws, { id: newId("s"), created: new Date().toISOString(), codes: records.map((r) => r.id), variants: [{ id: newId("v"), layout: layoutId, skip, ...(templateId ? { template: templateId } : {}), printed: [new Date().toISOString()] }] });
-      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet);
+      const texts = Object.fromEntries(records.map((r) => {
+        const f: LabelFace = { code: showCode(r.id), ...describeTarget(ws, r.target) };
+        if (!r.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
+        return [r.id, faceText(f)];
+      }));
+      await markPrinted(fresh, records.map((r) => r.id), addr, layoutId, job.kind === "codes" ? job.variantOf : undefined, sheet, texts);
       await ws.reload();
       setDone(`${faces.length === 1 ? "1 label" : `${faces.length} labels`} saved as a PDF${saved.includes("/") || saved.includes("\\") ? ` to ${saved}` : ""}. Print it at 100% (actual size).`);
     } catch (e) {
@@ -212,8 +226,14 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
             )}
             <label className="field">
               Label stock
+              <input type="search" className="stock-find" placeholder="Find by number on the box (5160, 94500…)" value={stockFind} onChange={(e) => {
+                const q = e.target.value;
+                setStockFind(q);
+                const hit = allLayouts().filter((l) => layoutMatches(l, q));
+                if (q.trim() && hit.length && !hit.some((l) => l.id === layoutId)) setLayoutId(hit[0].id);
+              }} />
               <select value={layoutId} onChange={(e) => setLayoutId(e.target.value)}>
-                {layoutGroups().map(([g, list]) => (
+                {layoutGroups().map(([g, list]): [string, typeof list] => [g, list.filter((l) => l.id === layoutId || layoutMatches(l, stockFind))]).filter(([, list]) => list.length).map(([g, list]) => (
                   <optgroup key={g} label={g}>
                     {list.map((l) => (
                       <option key={l.id} value={l.id}>{l.name}</option>
@@ -221,6 +241,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
                   </optgroup>
                 ))}
               </select>
+              {stockFind.trim() && !allLayouts().some((l) => layoutMatches(l, stockFind)) && <span className="from warn-text">No sheet with that number yet. Make your own in Page layouts, or tell us its number.</span>}
               <span className="from">
                 {layout.estimated
                   ? "Avery doesn't publish this sheet's exact spacing, so this is our best guess. Print a test page first and adjust if needed."

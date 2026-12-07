@@ -221,7 +221,7 @@ export interface LabelRecord {
   target?: LabelTarget;
   created?: string;
   /** Each time it was printed: when, with which address in the QR, on which layout. */
-  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string }[];
+  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string; text?: string }[];
   /** Someone else's codes that mean this label, e.g. the serial on a filament box's sticker. */
   aliases?: string[];
   /** Where it was stuck before, newest last. */
@@ -253,6 +253,8 @@ export interface LabelSettings {
   /** Your own label templates (see labelTemplates.ts), and the one new sheets use. */
   templates?: unknown[];
   default_template?: string;
+  /** Default template per kind of thing a label is on, per shape: { printer: { round: "…", rect: "…" } }. */
+  kind_defaults?: Partial<Record<"spool" | "place" | "slot" | "companion" | "item" | "blank", { round?: string; rect?: string }>>;
   /** Your own label stocks (page size, grid, margins), see labels.ts Layout. */
   stocks?: unknown[];
   [k: string]: unknown;
@@ -906,6 +908,12 @@ export interface Live {
   model?: string;
   firmware?: string;
   problem?: string;
+  /**
+   * Set by the app, not the printer: the last print ended (finished or
+   * cancelled) and when SpoolBook first saw that. Once it is older than the
+   * device's "finished" time, `state` reads idle and this keeps the news.
+   */
+  ended?: { state: "complete" | "cancelled"; at: string; file?: string };
 }
 
 export interface LiveEntry {
