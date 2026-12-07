@@ -1,0 +1,131 @@
+// Layout check: opens the main pages at phone and tablet sizes and fails when
+// anything spills off the right edge of the screen. The smallest size is the
+// iPhone Duo's outer screen (373 x 644), the size the phone layout is built for.
+//
+//   cd app && node tests/layout/check.mjs            # check only
+//   cd app && node tests/layout/check.mjs shots/     # also save screenshots there
+//
+// Needs Playwright with Chromium (CI installs it; see .github/workflows/ci.yml).
+import { createServer } from "vite";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+/** The screens the layout must fit. */
+const SIZES = [
+  { name: "duo-outer", width: 373, height: 644 },
+  { name: "iphone", width: 393, height: 852 },
+  { name: "duo-inner", width: 669, height: 951 },
+  { name: "ipad-mini", width: 744, height: 1133 },
+];
+/** Pages, by the name on the tab bar or in the menu, with a step to take there. */
+const PAGES = [
+  { name: "home", nav: "Home" },
+  { name: "monitor", nav: "Printer monitor" },
+  { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "spools", nav: "Edit spools" },
+  { name: "printers", nav: "My printers" },
+  { name: "filaments", nav: "My filaments" },
+  { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
+  { name: "locations", nav: "Locations" },
+  { name: "settings", nav: "Settings" },
+];
+
+const shots = process.argv[2];
+if (shots) mkdirSync(shots, { recursive: true });
+
+process.env.SPOOLBOOK_PREVIEW_DIR = join(here, "preview");
+const server = await createServer({ root: join(here, "..", ".."), server: { port: 1420, strictPort: false }, logLevel: "error" });
+await server.listen();
+const url = server.resolvedUrls.local[0];
+
+const browser = await chromium.launch();
+const problems = [];
+try {
+  for (const size of SIZES) {
+    const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1 });
+    page.on("pageerror", (e) => problems.push(`${size.name}: page error: ${e.message}`));
+    await page.goto(url);
+    await page.waitForSelector(".main", { timeout: 20000 });
+    await page.waitForTimeout(800);
+    for (const pg of PAGES) {
+      // Some pages are phone-only (Home); skip what this size doesn't have.
+      if (!(await open(page, pg.nav))) continue;
+      if (pg.then) await pg.then(page).catch((e) => problems.push(`${size.name}/${pg.name}: ${e.message.split("\n")[0]}`));
+      await page.waitForTimeout(500);
+      for (const o of await overflow(page)) problems.push(`${size.name}/${pg.name}: ${o}`);
+      if (shots) await page.screenshot({ path: join(shots, `${size.name}-${pg.name}.png`) });
+    }
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
+
+if (problems.length) {
+  console.error(`Layout check failed (${problems.length}):\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  process.exit(1);
+}
+console.log(`Layout check passed: ${PAGES.length} pages at ${SIZES.map((s) => `${s.width}x${s.height}`).join(", ")}.`);
+
+/** Goes to a page from the tab bar, or from the menu (opening it on a phone). */
+async function open(page, label) {
+  const tab = page.locator(".tab-bar button", { hasText: label });
+  if ((await tab.count()) && (await tab.first().isVisible())) return (await tab.first().click(), true);
+  const more = page.locator(".tab-bar button", { hasText: "More" });
+  if ((await more.count()) && (await more.first().isVisible())) await more.first().click();
+  const item = page.locator(".sidebar .nav-btn", { hasText: label }).first();
+  if (!(await item.isVisible())) {
+    // Its section is folded: open every folded section, then try again.
+    for (const s of await page.locator(".nav-section[aria-expanded=false]").all()) await s.click();
+  }
+  if (!(await item.count())) {
+    if (await more.first().isVisible().catch(() => false)) await page.keyboard.press("Escape").then(() => page.locator(".menu-scrim").click().catch(() => {}));
+    return false;
+  }
+  await item.click();
+  return true;
+}
+
+/**
+ * What runs off the right edge: the page itself scrolling sideways, or a
+ * visible element ending past the screen without a scroller of its own to hold it.
+ */
+function overflow(page) {
+  return page.evaluate(() => {
+    const vw = window.innerWidth;
+    const out = [];
+    const root = document.scrollingElement;
+    if (root.scrollWidth > vw + 1) out.push(`the page scrolls sideways (${root.scrollWidth} px wide)`);
+    const main = document.querySelector(".main");
+    if (main && main.scrollWidth > main.clientWidth + 1) out.push(`the page content is ${main.scrollWidth} px wide in ${main.clientWidth}`);
+    const held = (el) => {
+      for (let a = el.parentElement; a && a !== main && a !== document.body; a = a.parentElement) {
+        const x = getComputedStyle(a).overflowX;
+        if (x === "auto" || x === "scroll" || x === "hidden" || x === "clip") return true;
+      }
+      return false;
+    };
+    const seen = new Set();
+    for (const el of document.querySelectorAll(".app *")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.right <= vw + 1 || r.left >= vw) continue;
+      const st = getComputedStyle(el);
+      if (st.visibility === "hidden" || st.position === "fixed" && el.closest(".sidebar")) continue;
+      if (el.closest(".sidebar") && !document.querySelector(".app.menu-open")) continue;
+      if (held(el)) continue;
+      const what = `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : ""}`;
+      if (seen.has(what)) continue;
+      seen.add(what);
+      out.push(`${what} ends at ${Math.round(r.right)} px, past the ${vw} px screen${el.textContent ? ` ("${el.textContent.trim().slice(0, 40)}")` : ""}`);
+      if (out.length > 8) break;
+    }
+    return out;
+  });
+}

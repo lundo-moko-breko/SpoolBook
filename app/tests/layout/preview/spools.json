@@ -1,0 +1,62 @@
+[
+ {
+  "id": "sunlu-petg-black-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Black",
+  "weight_g": 1000,
+  "added": "2026-10-20",
+  "opened": "2026-11-01",
+  "moved": "2026-11-05",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 1
+  }
+ },
+ {
+  "id": "sunlu-petg-white-1",
+  "reagent_id": "sunlu-petg",
+  "color": "White",
+  "weight_g": 1000,
+  "added": "2026-10-20",
+  "opened": "2026-11-10",
+  "moved": "2026-11-10",
+  "location": {
+   "place": "dry-box-1"
+  }
+ },
+ {
+  "id": "sunlu-petg-red-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Red",
+  "weight_g": 1000,
+  "added": "2026-10-20",
+  "opened": "2026-11-12"
+ },
+ {
+  "id": "inland-dual-1",
+  "reagent_id": "inland-matte-pla",
+  "color": "Dual Yellow-Red",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 3
+  }
+ },
+ {
+  "id": "inland-dual-2",
+  "reagent_id": "inland-matte-pla",
+  "color": "Rainbow",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 4
+  }
+ },
+ {
+  "id": "anycubic-pla-basic-cyan-1",
+  "reagent_id": "anycubic-pla-basic",
+  "color": "Cyan",
+  "hex": "#23A3C7",
+  "weight_g": 1000,
+  "added": "2026-12-05",
+  "gtin": "AHPLCY-107"
+ }
+]

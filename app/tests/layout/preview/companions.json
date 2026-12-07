@@ -1,0 +1,80 @@
+[
+ {
+  "id": "a1-combo",
+  "nickname": "A1 Combo",
+  "brand": "Bambu Lab",
+  "model": "Bambu Lab A1",
+  "unit": "Bambu AMS Lite",
+  "nozzles": [
+   "0.4"
+  ]
+ },
+ {
+  "id": "kobra",
+  "nickname": "Kobra",
+  "brand": "Anycubic",
+  "model": "Anycubic Kobra S1",
+  "nozzles": [
+   "0.4"
+  ],
+  "scrying": {
+   "kind": "moonraker",
+   "host": "offline"
+  }
+ },
+ {
+  "id": "h2d",
+  "nickname": "H2D",
+  "brand": "Bambu Lab",
+  "model": "Bambu Lab H2D",
+  "unit": "Bambu AMS 2 Pro",
+  "heads": 2,
+  "feeds": [
+   {
+    "id": "main",
+    "name": "AMS 2 Pro",
+    "kind": "unit",
+    "slots": 4,
+    "head": 1
+   },
+   {
+    "id": "ams-ht",
+    "name": "AMS HT",
+    "kind": "unit",
+    "slots": 1,
+    "head": 2
+   },
+   {
+    "id": "holder",
+    "name": "Spool holder",
+    "kind": "holder",
+    "slots": 1,
+    "head": 2,
+    "manual": true
+   }
+  ]
+ },
+ {
+  "id": "u1",
+  "nickname": "U1",
+  "brand": "Snapmaker",
+  "model": "Snapmaker U1",
+  "nozzles": [
+   "0.4"
+  ]
+ },
+ {
+  "id": "s1max",
+  "nickname": "S1 Max",
+  "brand": "Anycubic",
+  "model": "Anycubic Kobra S1 Max",
+  "nozzles": [
+   "0.4"
+  ],
+  "scrying": {
+   "kind": "moonraker",
+   "host": "printer.local"
+  },
+  "unit": "Anycubic ACE Pro"
+ }
+]

@@ -2,6 +2,8 @@ import { useWorkshop } from "../workshop";
 import AddTool from "./AddTool";
 import FindTool, { type Mark } from "./FindTool";
 import MoveTool from "./MoveTool";
+import { Flow } from "./Flow";
+import { QuickActions } from "../pages/Home";
 
 /** The guided phone tools, one at a time, full screen. Closing goes back home. */
 export default function ToolPage(props: { tool?: string }) {
@@ -10,6 +12,11 @@ export default function ToolPage(props: { tool?: string }) {
   const t = props.tool ?? "look";
   return (
     <div className="tool-page">
+      {t === "actions" && (
+        <Flow title="Quick actions" step="One tap each" onClose={close}>
+          <div className="quick-actions"><QuickActions /></div>
+        </Flow>
+      )}
       {t === "add" && <AddTool onClose={close} />}
       {t === "move" && <MoveTool onClose={close} />}
       {t === "desiccant" && <FindTool key={t} desiccant onClose={close} />}

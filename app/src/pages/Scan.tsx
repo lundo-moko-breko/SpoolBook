@@ -70,7 +70,7 @@ interface LogEntry {
  * from their barcode, and links blank labels.
  */
 const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-const phoneNow = () => typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+const phoneNow = () => typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
 
 export default function ScanPage(props: { bulk?: boolean; initial?: string; startMode?: Mode }) {
   const ws = useWorkshop();
@@ -107,7 +107,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
   const [log, setLog] = useState<LogEntry[]>([]);
   const [busy, setBusy] = useState(false);
   // On a phone the camera is the scanner: start with it open.
-  const [camera, setCamera] = useState(() => typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px) and (pointer: coarse)").matches);
+  const [camera, setCamera] = useState(() => typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px) and (pointer: coarse)").matches);
   const [printing, setPrinting] = useState<LabelJob | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // On a touch screen, focusing the box pops up the keyboard over the camera: only a scanner gun needs it.

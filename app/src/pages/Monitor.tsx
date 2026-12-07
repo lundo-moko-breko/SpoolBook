@@ -4,6 +4,7 @@ import type { Companion, Live, LiveEntry, LiveSlot, PrinterJob } from "../types"
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
 import { feedsOf, isAt, spoolColor } from "../spools";
+import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -97,20 +98,48 @@ export function usePoll(run: () => Promise<void>, everyMs: number, on: boolean, 
  * Reads every watched printer every few seconds while `on` and the page is
  * visible. On a phone this goes through the Hub; printers are never reached directly.
  */
-export function useLive(on = true): { list: LiveEntry[] | null; error: string | null } {
+export function useLive(on = true): { list: LiveEntry[] | null; error: string | null; at: number } {
   const [list, setList] = useState<LiveEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [at, setAt] = useState(0);
   // One read at a time; the next waits for this one to finish.
   usePoll(async () => {
     try {
       setList(await within(api.printersLive(), 10000));
+      setAt(Date.now());
       setError(null);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     }
   }, EVERY_MS, on, []);
-  return { list, error };
+  return { list, error, at };
 }
+
+/** "Updated 4 s ago", turning into a warning once reads stop coming in. */
+export function Updated(props: { at: number }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!props.at) return null;
+  const s = Math.max(0, Math.round((Date.now() - props.at) / 1000));
+  const stale = s > 15;
+  return (
+    <span className={`live-updated small ${stale ? "stale" : "muted"}`} title="When SpoolBook last heard from your printers">
+      {stale ? "⚠ " : ""}Updated {s < 2 ? "just now" : s < 90 ? `${s} s ago` : `${Math.round(s / 60)} min ago`}
+    </span>
+  );
+}
+
+/** The monitor list's filter: what each choice keeps. */
+const FILTERS: { id: string; label: string; keep: (l: Live) => boolean }[] = [
+  { id: "all", label: "All", keep: () => true },
+  { id: "busy", label: "Printing", keep: (l) => l.state === "printing" || l.state === "paused" },
+  { id: "look", label: "Needs a look", keep: (l) => l.state === "error" || l.state === "paused" || l.state === "cancelled" },
+  { id: "idle", label: "Idle", keep: (l) => l.state === "idle" || l.state === "complete" },
+  { id: "offline", label: "Offline", keep: (l) => l.state === "offline" },
+];
 
 /**
  * Printer monitor (Scrying): compact cards for every printer with live status;
@@ -118,7 +147,12 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
  */
 export default function MonitorPage(props: { focus?: string }) {
   const ws = useWorkshop();
-  const { list, error } = useLive();
+  const { list, error, at } = useLive();
+  const [filter, setFilter] = useState("all");
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    if (props.focus) touchPrinter(props.focus);
+  }, [props.focus]);
   const watched = ws.companions.filter((c) => c.record.scrying);
   const notWatched = ws.companions.filter((c) => !c.record.scrying);
   const sorted = [...(list ?? [])].sort(byActivity);
@@ -141,7 +175,11 @@ export default function MonitorPage(props: { focus?: string }) {
               return <option key={c.record.id} value={c.record.id}>{c.record.nickname}{l ? ` · ${STATE_LABEL[l.state] ?? l.state}${l.state === "printing" && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}` : ""}</option>;
             })}
           </select>
+          <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
+            {isFavorite(focus) ? "★" : "☆"}
+          </button>
           <span style={{ flex: 1 }} />
+          <Updated at={at} />
           <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
         </div>
         <div className="monitor">
@@ -158,6 +196,7 @@ export default function MonitorPage(props: { focus?: string }) {
         <h1>Printer monitor</h1>
         <span className="muted small hide-phone">Live from your printers. Only reads; nothing here changes what a printer does.</span>
         <span style={{ flex: 1 }} />
+        <Updated at={at} />
         <button className="btn" onClick={() => ws.go("my-printers")}>My printers</button>
       </div>
       <div className="monitor">
@@ -173,8 +212,21 @@ export default function MonitorPage(props: { focus?: string }) {
             <button className="btn primary" onClick={() => ws.go("my-printers")}>Go to My printers</button>
           </div>
         )}
+        {sorted.length > 2 && (
+          <div className="seg monitor-filter" role="group" aria-label="Show">
+            {FILTERS.map((f) => {
+              const n = sorted.filter((e) => f.keep(e.live)).length;
+              if (f.id !== "all" && !n && filter !== f.id) return null;
+              return (
+                <button key={f.id} className={filter === f.id ? "on" : ""} onClick={() => setFilter(f.id)}>
+                  {f.label} {n}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="monitor-grid">
-          {sorted.map((e) => (
+          {sorted.filter((e) => (FILTERS.find((f) => f.id === filter) ?? FILTERS[0]).keep(e.live)).map((e) => (
             <CompactCard key={e.id} entry={e} onOpen={() => ws.go("monitor", e.id)} />
           ))}
         </div>

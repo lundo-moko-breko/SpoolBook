@@ -1167,6 +1167,8 @@ The **Hub** is the Sanctum's first version (§7), built on the same core.
    - With this in place, CloudKit (option 4) becomes optional: the hand-off folder covers most of it without tying anyone to Apple.
 Every Hub-side piece works on macOS and Windows. Never: port forwarding by default, UPnP, or exposing the Hub publicly without an access layer in front.
      Tablets, and folding phones opened out, use two columns: the list on the left, the detail or the camera on the right. Desktop pages stay as they are; the phone layout is picked by screen width in Hub mode, with a switch to the full layout.
+     **Screen sizes, locked in (Lundo, 2026-12-07):** the phone layout is built to fit the iPhone Duo's outer screen, which gives the app **373 × 644** points (measured from a screenshot). Below **430** px a few things get tighter (the location pin is an icon, smaller tiles); the phone layout runs up to **600** px; from 600 up (the Duo's inner screen at 669, iPad mini at 744) it's the full layout with the sidebar. `app/tests/layout/check.mjs` opens the main pages at 373×644, 393×852, 669×951 and 744×1133 and fails when anything spills off the right edge; CI runs it.
+     **Phone Home and tab bar (Lundo, 2026-12-07):** the tab bar is **More, Home, Scan, Printers, Spools**, with More on the left where its menu slides out. Home: a wide **Monitor** box with one dot per watched printer colored by state and a warning line when one is paused or in error (tap: the monitor list, with a filter); small squares for **favorite printers** (★ on a printer's monitor screen, kept per device), or the last opened when none are picked, as many as fit one row; **Scan**; **Quick actions** (the old tile grid, on its own screen; later, a set you choose); **Printers**; **Spools**; and **Activity** (prints that ended, spools added, opened, dried, moved, used up, notes). **Scan** from the tab bar is a smart look-up: a spool in a dryer offers **Move it** first; a feeder slot offers **Load filament** (scan the spool going in); a printer offers **Monitor** and **Printer info** (later, Send a print). On narrow screens **Edit spools** keeps its actions in a toolbar at the top of the list.
 3. The headless Hub as a service on Mac, Windows and Linux, cached and remote storage, several libraries, stocktake.
 4. Docker and Pi images, moving the Hub, guest access, native apps, then the full Sanctum.
 
@@ -1247,6 +1249,10 @@ Every artifact has an **owner** and a **license**:
 - **License**: an SPDX id (`CC-BY-4.0`, `CC-BY-NC-4.0`, `LicenseRef-commercial-purchased`…), from the source site when imported through a Portal. A NonCommercial model in a shop job gets a warning (this extends the warning in §6a).
 
 These are written into each `.3mf`'s own metadata (Title, Designer, Description, Copyright, LicenseTerms), so they travel with the file.
+
+### Models as projects (Lundo, 2026-12-07)
+
+A model isn't always one `.3mf`. Many come as a **project folder**: a set of STLs or STEPs, a readme, assembly instructions, pictures, sometimes a parts list (BOM). SpoolBook keeps such a folder as it came (in `source/`), and each model gets a **product page**: pictures, the readme and assembly instructions shown as documents, the parts list, the license and where it came from. Alongside the source files sit a base `.3mf`, its revisions, and the `.3mf` versions made per printer and per settings (`variants/`, `prints/`), all inside the one model.
 
 ### Model storage: readable folders, its own place
 

@@ -27,13 +27,19 @@ export async function moveTo(ws: Workshop, s: SpoolRec, d: Dest, dried?: boolean
  * goes, see the move, then Move or Cancel. A location scanned first shows
  * what's in it, to pick from.
  */
-export default function MoveTool(props: { onClose: () => void }) {
+export default function MoveTool(props: {
+  onClose: () => void;
+  /** Already know what's moving (from a scan in Look up): start at "where". */
+  start?: SpoolRec[];
+  /** Already know where it goes (Load filament into a scanned slot): ask only what. */
+  to?: Dest;
+}) {
   const ws = useWorkshop();
   const wsRef = useRef(ws);
   wsRef.current = ws;
   const nat = native();
-  const [step, setStep] = useState<Step>("what");
-  const [moving, setMoving] = useState<SpoolRec[]>([]);
+  const [step, setStep] = useState<Step>(props.start?.length ? "where" : "what");
+  const [moving, setMoving] = useState<SpoolRec[]>(props.start ?? []);
   const [among, setAmong] = useState<{ title: string; spools: SpoolRec[] } | null>(null);
   const [dest, setDest] = useState<Dest | null>(null);
   const [slots, setSlots] = useState<Dest[]>([]);
@@ -58,6 +64,7 @@ export default function MoveTool(props: { onClose: () => void }) {
     setAmong(null);
     setMessage(null);
     setStep("where");
+    if (props.to) chooseDest(props.to);
   };
 
   // ---- what's moving ----
@@ -231,7 +238,7 @@ export default function MoveTool(props: { onClose: () => void }) {
 
   if (step === "what" || (step === "where" && !moving.length && !box)) {
     return (
-      <Flow title={title} step={moving.length ? "Scan another spool" : "What's moving?"} onClose={props.onClose} footer={moving.length > 0 && <button className="btn big wide" onClick={() => setStep("where")}>Back</button>}>
+      <Flow title={title} step={moving.length ? "Scan another spool" : props.to ? `What goes into ${props.to.title}${props.to.sub ? `, ${props.to.sub}` : ""}?` : "What's moving?"} onClose={props.onClose} footer={moving.length > 0 && <button className="btn big wide" onClick={() => setStep("where")}>Back</button>}>
         {message && <div className="notice">{message}</div>}
         {message && dump && <ChipDump text={dump} />}
         <ScanWindow

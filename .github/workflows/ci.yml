@@ -55,3 +55,9 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm run build
+      # Phone and tablet sizes (iPhone Duo outer screen first): fails when a page spills off the side.
+      - name: Layout check
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tests/layout/check.mjs

@@ -29,7 +29,7 @@ import PlacesPage from "./pages/Places";
 // A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
 const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
 // A phone opening the Hub starts on the Scan station.
-const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
 
 export default function App() {
   const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? "home" : "my-printers");
@@ -218,7 +218,7 @@ export default function App() {
           <img src="/emblem.png" alt="" width={28} height={28} />
           <span className="phone-title">{title}</span>
           {!colorsOnly && <HerePicker compact />}
-          <HubLink />
+          <HubLink compact />
         </div>
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">
@@ -312,21 +312,22 @@ export default function App() {
         {/* Phones: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">
-          {([
-            ["home", "Home", "tower"],
-            ["tool", "Scan", "orb"],
-            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
-            ["monitor", "Printers", "anvil"],
-          ] as [Page, string, string][]).map(([id, label, icon]) => (
-            <button key={id} className={page === id && !menuOpen ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
-              <Icon name={icon} size={22} />
-              <span>{label}</span>
-            </button>
-          ))}
+          {/* More sits on the left, the side its menu slides out from. */}
           <button className={menuOpen ? "on" : ""} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <span>More</span>
           </button>
+          {([
+            ["home", "Home", "tower"],
+            ["tool", "Scan", "orb"],
+            ["monitor", "Printers", "anvil"],
+            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
+          ] as [Page, string, string][]).map(([id, label, icon]) => (
+            <button key={id} className={page === id && !menuOpen && (id !== "tool" || focus === "look" || !focus) ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
+              <Icon name={icon} size={22} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
       </div>
     </WorkshopContext.Provider>
