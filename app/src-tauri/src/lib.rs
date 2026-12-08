@@ -610,6 +610,8 @@ pub fn run() {
             presets::standard_pair,
             presets::filament_presets,
             presets::filament_presets_cast,
+            presets::recipe_presets,
+            presets::recipe_presets_cast,
             presets::filament_preset_detail,
             presets::preset_cast_plan,
             presets::preset_cast,

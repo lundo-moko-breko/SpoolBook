@@ -5,6 +5,7 @@ import { useWorkshop } from "../workshop";
 import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow, PresetSettings, ResolvedReagent, SpoolRecord, StashFilament, CastPlan, FoundPreset, PresetChange, PresetKind, PresetPairs, PresetSpec, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StoredRecord } from "../types";
 import { showWhen } from "../time";
 import { guessPrinter } from "../printerPreset";
+import RecipesView from "../components/RecipesView";
 
 const KIND_LABEL: Record<PresetKind, string> = { filament: "Filament", process: "Process", machine: "Printer" };
 const KINDS: (PresetKind | "all")[] = ["all", "filament", "process", "machine"];
@@ -212,7 +213,7 @@ export default function PresetsPage(props: { focus?: string }) {
             <OverviewView pick={pick} fil={fil} slicers={castable} search={search} onOpen={openBench} />
           </>
         )}
-        {view === "recipes" && <RecipesView />}
+        {view === "recipes" && <RecipesView slicers={castable} />}
         {view === "check" && check === "mine" && <MineView fil={fil} specs={specs} slicers={slicers} castable={castable} search={search} busy={busy} run={run} onOpen={openBench} />}
         {view === "check" && check === "slicers" && <SlicersView slicers={slicers} scan={scan} search={search} busy={busy} run={run} onSwitched={setSlicers} />}
         {view === "check" && check === "standards" && <StandardsTab slicers={orca} />}
@@ -1694,63 +1695,5 @@ function IncludeColor(props: { onChange?: () => void }) {
       />
       <span>Include color when casting (for one preset per color)</span>
     </label>
-  );
-}
-
-/** Starter process recipes (spec: Presets redesign). Shown as the plan until the recipe editor lands. */
-const RECIPE_PLAN: { group: string; items: [string, string][] }[] = [
-  { group: "Surfaces and accuracy", items: [
-    ["Good ironing", "Ironing on top surfaces with tuned flow, spacing and speed"],
-    ["High-quality top surface", "Slower top layers, more of them, monotonic; optionally with ironing"],
-    ["Accurate walls", "Arachne walls, wall order to suit, hole and contour compensation, slower outer wall"],
-    ["Fine detail", "Small layers, slower outer walls"],
-  ] },
-  { group: "Supports", items: [
-    ["Easy support removal", "Bigger Z gap, fewer interface layers, tree supports where the slicer has them"],
-    ["High-quality support surface", "Interface layers on, small Z gap, dense interface pattern"],
-    ["Support material", "Interface printed in a soluble or breakaway support filament"],
-  ] },
-  { group: "Strength and speed", items: [
-    ["Strong parts", "More walls, more top and bottom layers, stronger infill"],
-    ["Fast draft", "Larger layers, fewer walls, faster within the filament's flow limit"],
-    ["Vase", "Spiral mode, one wall, no top"],
-  ] },
-  { group: "Multicolor purge", items: [
-    ["Purge: low waste", "Smaller flush volumes, flush into infill or objects (more color bleed)"],
-    ["Purge: default", "The slicer's own flush volumes"],
-    ["Purge: clean colors", "Larger flush volumes and a prime tower (more waste, sharper colors)"],
-  ] },
-  { group: "Common troubles", items: [
-    ["Stringing", "Retraction and travel settings"],
-    ["Elephant's foot", "First-layer compensation"],
-    ["First-layer adhesion", "Brim or mouse ears, first-layer speed"],
-    ["Seam hiding", "Seam position, scarf seams where the slicer has them"],
-    ["Overhangs", "Overhang speeds and fan"],
-    ["Bridging", "Bridge flow, speed and fan"],
-  ] },
-];
-
-function RecipesView() {
-  return (
-    <div className="recipes-plan">
-      <div className="notice" style={{ marginTop: 0 }}>
-        <b>Coming next.</b> A recipe is a goal plus a few settings in SpoolBook's own words, not tied to one slicer. Each gets tuned versions per printer and nozzle,
-        and <b>Cast to all slicers</b> puts it in every slicer as an "SB ·" process preset built on that printer's own process. Recipes stack, and a filament can pair with one
-        (PETG raising the support gap, a support filament pointing at Support material). Or keep a recipe in the library and send it with a project: an artifact's print setup carries the recipes it needs.
-      </div>
-      {RECIPE_PLAN.map((g) => (
-        <section key={g.group}>
-          <h3>{g.group}</h3>
-          <div className="recipe-cards">
-            {g.items.map(([name, about]) => (
-              <div key={name} className="recipe-card">
-                <b>{name}</b>
-                <span className="small muted">{about}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
   );
 }

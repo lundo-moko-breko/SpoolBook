@@ -783,6 +783,48 @@ export interface FilamentPresetDetail {
 }
 
 /** settings/presets.json: which of your filaments get presets, and bases picked by hand. */
+/** A process recipe in the library (settings/recipes.json). */
+export interface Recipe {
+  id: string;
+  name: string;
+  group: string;
+  about?: string;
+  /** Orca-family process settings, as text. "*0.7" scales the printer's own value. */
+  values: Record<string, string>;
+  /** Per printer (companion id): settings over the recipe's own on that printer. */
+  tuned?: Record<string, Record<string, string>>;
+  /** Made by you (not one of SpoolBook's starters). */
+  mine?: boolean;
+  /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */
+  cast?: boolean;
+}
+
+export interface RecipeSettings {
+  id: "recipes";
+  /** Your recipes, and starters you changed (by the same id). */
+  recipes?: Recipe[];
+  /** Starters you hid. */
+  hidden?: string[];
+  [k: string]: unknown;
+}
+
+export interface RecipeIn {
+  id: string;
+  name: string;
+  values: Record<string, string>;
+}
+
+export interface RecipePresetRow {
+  id: string;
+  name: string;
+  file: string;
+  base: string | null;
+  state: FilamentPresetRow["state"];
+  unknown_keys: string[];
+  left_out: string[];
+  values: Record<string, unknown>;
+}
+
 export interface PresetSettings {
   id: "presets";
   /** in_stock (default): filaments with a spool not used up; loaded: in a printer now; picked: the ones ticked. */

@@ -1,4 +1,4 @@
-import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
+import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -535,6 +535,22 @@ export const api = {
     const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
     todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
     return { cast: todo.length, skipped: rows.filter((r) => r.state === "none").map((r) => r.name), running: slicer === "bambu-studio", backup: todo.length ? "slicer-backups/…" : null };
+  },
+  /** Each process recipe as an "SB ·" preset on a printer, built on that printer's default process. */
+  async recipePresets(slicer: string, account: string, printer: string, recipes: RecipeIn[]): Promise<RecipePresetRow[]> {
+    if (remote) return call("recipe_presets", { slicer, account, printer, recipes });
+    return recipes.map((r) => {
+      const name = `SB · ${r.name.trim()} @${printer}`;
+      const values = Object.fromEntries(Object.entries(r.values).filter(([, v]) => v.trim()));
+      return { id: r.id, name, file: `${name}.json`, base: "0.20mm Standard @BBL A1", state: previewCast.has(`${slicer}|${name}`) ? "current" : "new", unknown_keys: [], left_out: [], values };
+    });
+  },
+  async recipePresetsCast(slicer: string, account: string, printer: string, recipes: RecipeIn[]): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
+    if (remote) return call("recipe_presets_cast", { slicer, account, printer, recipes });
+    const rows = await this.recipePresets(slicer, account, printer, recipes);
+    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
+    todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
+    return { cast: todo.length, skipped: [], running: false, backup: todo.length ? "slicer-backups/…" : null };
   },
   /** Opens a slicer on its own. */
   async slicerOpen(id: string): Promise<void> {
