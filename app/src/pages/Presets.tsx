@@ -6,6 +6,7 @@ import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow
 import { showWhen } from "../time";
 import { guessPrinter } from "../printerPreset";
 import RecipesView from "../components/RecipesView";
+import PrintLauncher from "../components/PrintLauncher";
 
 const KIND_LABEL: Record<PresetKind, string> = { filament: "Filament", process: "Process", machine: "Printer" };
 const KINDS: (PresetKind | "all")[] = ["all", "filament", "process", "machine"];
@@ -50,7 +51,8 @@ const STATUS: Record<FoundPreset["status"], { label: string; cls: string }> = {
   edited: { label: "Changed in the slicer since the cast", cls: "warn" },
 };
 
-type View = "overview" | "recipes" | "check" | "tune" | "cast" | "bench";
+type View = "print" | "overview" | "recipes" | "check" | "tune" | "cast" | "bench";
+const MAIN: View[] = ["print", "overview", "recipes", "check"];
 type CheckView = "mine" | "slicers" | "standards";
 const CHECK_KEY = "spoolbook.presetsCheck";
 const VIEW_KEY = "spoolbook.presetsView";
@@ -59,10 +61,11 @@ const VIEW_KEY = "spoolbook.presetsView";
 interface BenchTarget { reagentId: string; printer: string; variant: string; style?: string; from: View }
 
 /**
- * Presets (spec §6, step 3). Four places to look (Overview, My presets,
- * Slicers, Standards) and three tasks (Tune a filament, Cast to a slicer,
- * Bring in from a slicer). One filament on one printer opens in the
- * workbench.
+ * Presets (spec §6, "Presets rebuild"): four tabs and nothing else that
+ * looks like navigation. Print (default) opens a ready project; Filaments
+ * holds your filament presets (Make a preset, Cast what needs it and the
+ * workbench open inside it); Enchantments; Slicers (compare, bring in,
+ * standards).
  */
 export default function PresetsPage(props: { focus?: string }) {
   const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
@@ -71,7 +74,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [view, setViewRaw] = useState<View>(() => (["overview", "recipes", "check"].includes(lsGet(VIEW_KEY)) ? (lsGet(VIEW_KEY) as View) : "overview"));
+  const [view, setViewRaw] = useState<View>(() => (MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
   const [check, setCheckRaw] = useState<CheckView>(() => (["mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "mine"));
   const setCheck = (c: CheckView) => { setCheckRaw(c); lsSet(CHECK_KEY, c); };
   const [bench, setBench] = useState<BenchTarget | null>(null);
@@ -79,7 +82,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const setView = (v: View) => {
     setViewRaw(v);
     setNotice(null);
-    if (["overview", "recipes", "check"].includes(v)) lsSet(VIEW_KEY, v);
+    if (MAIN.includes(v)) lsSet(VIEW_KEY, v);
   };
 
   const load = async () => {
@@ -140,12 +143,9 @@ export default function PresetsPage(props: { focus?: string }) {
       </>
     );
 
-  const tabs: [View, string][] = [["overview", "Filaments"], ["recipes", "Process recipes"], ["check", "Check slicers"]];
-  const tasks: [View, string, string][] = [
-    ["tune", "Make a filament preset", "Any filament, yours or from the catalog, tuned for one of your printers"],
-    ["recipes", "Make a process recipe", "Your own standards, like easy support removal, cast to every slicer"],
-    ["check", "Check slicers", "Compare the library with each slicer, then pull or push"],
-  ];
+  const tabs: [View, string][] = [["print", "Print"], ["overview", "Filaments"], ["recipes", "Enchantments"], ["check", "Slicers"]];
+  /** The tab a view sits under: Make a preset, Cast what needs it and the workbench open inside Filaments (or Slicers). */
+  const tabOf = (v: View): View => (v === "tune" || v === "cast" ? "overview" : v === "bench" ? (bench?.from === "check" ? "check" : "overview") : v);
   const searchable = view === "overview" || (view === "check" && check !== "standards") || view === "cast";
   const chips = [...new Set([
     ...STYLES.filter((s) => s.id !== "balanced").map((s) => s.label),
@@ -160,23 +160,18 @@ export default function PresetsPage(props: { focus?: string }) {
         <h1>Presets</h1>
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
-      <div className={`lib-page ${view === "overview" || view === "bench" ? "" : "reading"}`}>
-        <div className="preset-tasks">
-          {tasks.map(([id, label, about]) => (
-            <button key={label} className={`preset-task ${view === id ? "on" : ""}`} disabled={id === "tune" && !castable.length} title={id === "tune" && !castable.length ? "Turn on Cast to slicer for a slicer first (Check slicers, Slicers)" : ""} onClick={() => setView(id)}>
-              <b>{label}</b>
-              <span className="small muted">{about}</span>
-            </button>
-          ))}
-        </div>
-        <div className="settings-tabs" role="tablist" style={{ marginBottom: 10 }}>
+      <div className={`lib-page ${view === "overview" || view === "bench" || view === "print" ? "" : "reading"}`}>
+        <div className="settings-tabs presets-tabs" role="tablist" style={{ marginBottom: 10 }}>
           {tabs.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={view === id} className={view === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>
+            <button key={id} role="tab" aria-selected={tabOf(view) === id} className={tabOf(view) === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>
           ))}
-          {view === "bench" && <button role="tab" aria-selected className="on">Workbench</button>}
-          {view === "tune" && <button role="tab" aria-selected className="on">Tune a filament</button>}
-          {view === "cast" && <button role="tab" aria-selected className="on">Cast to a slicer</button>}
         </div>
+        {(view === "tune" || view === "cast") && (
+          <div className="actions" style={{ marginBottom: 10 }}>
+            <button className="btn small" onClick={() => setView("overview")}>← Filaments</button>
+            <b>{view === "tune" ? "Make a filament preset" : "Cast what needs it"}</b>
+          </div>
+        )}
         {view === "check" && (
           <div className="seg" role="tablist" style={{ marginBottom: 10, display: "flex", width: "fit-content" }}>
             {([["mine", "Compare"], ["slicers", "Slicers and bring in"], ["standards", "Standards"]] as const).map(([id, label]) => (
@@ -213,6 +208,7 @@ export default function PresetsPage(props: { focus?: string }) {
             <OverviewView pick={pick} fil={fil} slicers={castable} search={search} onOpen={openBench} />
           </>
         )}
+        {view === "print" && <PrintLauncher />}
         {view === "recipes" && <RecipesView slicers={castable} />}
         {view === "check" && check === "mine" && <MineView fil={fil} specs={specs} slicers={slicers} castable={castable} search={search} busy={busy} run={run} onOpen={openBench} />}
         {view === "check" && check === "slicers" && <SlicersView slicers={slicers} scan={scan} search={search} busy={busy} run={run} onSwitched={setSlicers} />}

@@ -1478,3 +1478,28 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
   .recipe-head { grid-template-columns: 1fr; }
   .recipe-settings td:first-child { width: auto; }
 }
+
+/* Presets › Print */
+.presets-tabs button { font-size: 15px; font-weight: 600; }
+.print-launch { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+.print-step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.print-step h3 { margin: 0 0 8px; }
+.print-step select { max-width: 100%; }
+.print-feed { margin-bottom: 10px; }
+.print-feed.paused .print-feed-head b { color: var(--ink-2); }
+.print-feed-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.print-slot { display: grid; grid-template-columns: 110px 28px minmax(0, 1fr) minmax(0, 220px); align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+.print-slot.off { opacity: 0.5; }
+.print-slot-name { min-width: 0; overflow-wrap: anywhere; }
+.print-slot select { width: 100%; }
+.print-slot-empty { width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--line); display: inline-block; }
+.print-ask { margin-top: 6px; }
+.print-open { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 640px) {
+  .print-slot { grid-template-columns: 28px minmax(0, 1fr); }
+  .print-slot-label { grid-column: 1 / -1; }
+  .print-slot select { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .presets-tabs button { font-size: 14px; padding-left: 8px; padding-right: 8px; }
+}
