@@ -81,12 +81,12 @@ export const faceText = (f: LabelFace) => [f.title, f.sub && f.sub.trim().toLowe
 /** What a label said when it was last printed, if SpoolBook kept it. */
 export const printedText = (l: LabelRecord) => [...(l.printed ?? [])].reverse().find((p) => p.text !== undefined)?.text;
 
-export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string, texts?: Record<string, string>): Promise<void> {
+export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string, texts?: Record<string, string>, profile?: string): Promise<void> {
   const at = new Date().toISOString();
   for (const code of new Set(codes)) {
     const l = labels.find((x) => x.record.id === code);
     if (!l) continue;
-    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}), ...(texts?.[code] !== undefined ? { text: texts[code] } : {}) }] };
+    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}), ...(texts?.[code] !== undefined ? { text: texts[code] } : {}), ...(profile ? { profile } : {}) }] };
     await api.saveRecord("label", record, l.path, l.version);
   }
 }
@@ -425,6 +425,86 @@ export function nudged(layout: Layout, n?: Partial<LayoutNudge>): Layout {
   };
 }
 
+/**
+ * A paper printer's own correction, kept apart from the sheets: most office
+ * printers stretch or shrink the page a little across or down, the same on
+ * every sheet. Saved in the library (settings/labels.json "paper_printers"),
+ * so every computer printing to that printer uses the same fix.
+ */
+export interface PaperPrinter {
+  id: string;
+  /** What people call it, e.g. "Office Brother laser". */
+  name: string;
+  /** The system's name for the printer, to tell which one to pick in the print dialog. */
+  queue?: string;
+  /** Correction, percent: 100 is none; 101.2 spreads everything 1.2% wider. */
+  across: number;
+  down: number;
+  /** Shift everything, mm (right and down are positive). */
+  dx: number;
+  dy: number;
+  note?: string;
+}
+
+export const AS_DESIGNED = "";
+
+export const paperPrinters = (ws: Pick<Workshop, "labelSettings">): PaperPrinter[] =>
+  ((ws.labelSettings?.record.paper_printers as PaperPrinter[] | undefined) ?? []).filter((p) => p && p.id);
+
+const PRINTER_KEY = "spoolbook.labels.paperPrinter";
+/** The profile this computer used last ("" = as designed). */
+export function lastPaperPrinter(ws: Pick<Workshop, "labelSettings">): string {
+  let id = "";
+  try {
+    id = localStorage.getItem(PRINTER_KEY) ?? "";
+  } catch {
+    /* private window */
+  }
+  return paperPrinters(ws).some((p) => p.id === id) ? id : AS_DESIGNED;
+}
+export function rememberPaperPrinter(id: string) {
+  try {
+    localStorage.setItem(PRINTER_KEY, id);
+  } catch {
+    /* private window */
+  }
+}
+
+export async function savePaperPrinters(ws: Pick<Workshop, "labelSettings">, fn: (list: PaperPrinter[]) => PaperPrinter[]): Promise<void> {
+  await saveLabelSettings(ws, (cur) => ({ paper_printers: fn(((cur.paper_printers as PaperPrinter[] | undefined) ?? []).filter((p) => p && p.id)) }));
+}
+
+/**
+ * A layout as a printer needs to be told it, so it comes out as designed:
+ * positions and sizes scaled from the page's top-left corner, then shifted.
+ * The stock itself never changes.
+ */
+export function corrected(layout: Layout, p?: PaperPrinter | null): Layout {
+  if (!p) return layout;
+  const a = (p.across || 100) / 100;
+  const d = (p.down || 100) / 100;
+  if (a === 1 && d === 1 && !p.dx && !p.dy) return layout;
+  return {
+    ...layout,
+    left: layout.left * a + (p.dx ?? 0),
+    top: layout.top * d + (p.dy ?? 0),
+    pitchX: layout.pitchX * a,
+    pitchY: layout.pitchY * d,
+    label: { w: layout.label.w * a, h: layout.label.h * d },
+  };
+}
+
+/**
+ * The across (or down) correction that fixes a measured drift: the last
+ * column printed `off` mm from where it belongs (left/up is negative),
+ * measured against the first column `span` mm away.
+ */
+export function correctionFor(current: number, off: number, span: number): number {
+  if (!span) return current;
+  // What actually printed is (1 + off/span) times what we asked for.
+  return Math.round(((current || 100) / (1 + off / span)) * 100) / 100;
+}
+
 const IN = 25.4;
 const LETTER = { w: 8.5 * IN, h: 11 * IN };
 const A4 = { w: 210, h: 297 };
@@ -729,6 +809,8 @@ export const LAYOUTS: Layout[] = [
   },
   single("tape-12", "12 mm tape · 12 × 30 mm (Brother, Niimbot)", 30, 12),
   single("tape-29", "29 mm square (Brother DK-22210)", 29, 29),
+  { ...single("brother-dk1218", "Brother DK-1218 · 24 mm round (about 1 in), die-cut roll", 24, 24, "Direct thermal: darkens in a filament dryer."), round: true },
+  single("brother-dk1221", "Brother DK-1221 · 23 mm square, die-cut roll", 23, 23, "Direct thermal: darkens in a filament dryer."),
   single("tape-62", "62 × 29 mm (Brother DK-22205)", 62, 29),
   single("dymo-30332", "Dymo 30332 · 1 × 1 in", IN, IN),
   single("dymo-30336", "Dymo 30336 · 2⅛ × 1 in", 2.125 * IN, IN),
@@ -778,6 +860,8 @@ export async function labelsPdf(faces: (LabelFace | null)[], layout: Layout, add
   const pw = layout.page.w;
   const ph = layout.page.h;
   const doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: pw > ph ? "landscape" : "portrait" });
+  // Ask PDF viewers to print at actual size, not "fit to page" (which shrinks the sheet and makes labels drift).
+  doc.viewerPreferences({ PrintScaling: "None" });
   const per = layout.cols * layout.rows;
   let spot = layout.cols * layout.rows > 1 ? Math.min(skip, per - 1) : 0;
   faces.forEach((f, i) => {
@@ -802,11 +886,14 @@ export async function labelsPdf(faces: (LabelFace | null)[], layout: Layout, add
  * An alignment test: every label's outline and its number, for printing on
  * plain paper and holding against a sheet of labels up to the light.
  */
-export async function testPagePdf(layout: Layout): Promise<Uint8Array> {
+export async function testPagePdf(layout: Layout, profile?: PaperPrinter | null): Promise<Uint8Array> {
+  const ra = (profile?.across || 100) / 100;
   const { jsPDF } = await import("jspdf");
   const pw = layout.page.w;
   const ph = layout.page.h;
   const doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: pw > ph ? "landscape" : "portrait" });
+  // Ask PDF viewers to print at actual size, not "fit to page" (which shrinks the sheet and makes labels drift).
+  doc.viewerPreferences({ PrintScaling: "None" });
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.2);
   doc.setTextColor(0, 0, 0);
@@ -824,6 +911,17 @@ export async function testPagePdf(layout: Layout): Promise<Uint8Array> {
     doc.setFontSize(Math.max(4, Math.min(7, h * 0.25)));
     doc.text(String(k + 1), x + 0.8, y + 0.8, { baseline: "top" });
   }
+  // Scale check: a 100 mm ruler along the top. If it doesn't measure 100 mm, the printer scaled the page
+  // (labels then drift more the further they are from the corner): print at 100% / Actual size.
+  const rx = Math.max(6, (pw - 100) / 2);
+  const ry = Math.max(3, Math.min(layout.top - 3, 6));
+  doc.setLineWidth(0.15);
+  doc.line(rx, ry, rx + 100 * ra, ry);
+  for (let mm = 0; mm <= 100; mm++) doc.line(rx + mm * ra, ry, rx + mm * ra, ry - (mm % 10 === 0 ? 2.2 : mm % 5 === 0 ? 1.5 : 0.8));
+  doc.setFontSize(5);
+  for (let cm = 0; cm <= 10; cm++) doc.text(String(cm * 10), rx + cm * 10 * ra, ry + 0.6, { align: "center", baseline: "top" });
+  doc.setFontSize(6);
+  doc.text(profile ? `With "${profile.name}" this line should measure exactly 100 mm. If not, change its Across %.` : "This line should measure exactly 100 mm. Shorter or longer means the page was scaled.", rx + 50 * ra, ry + 3, { align: "center", baseline: "top" });
   doc.setFontSize(7);
   doc.text(`${layout.name}. Print at 100% (actual size) on plain paper, then hold it against a label sheet up to the light.`, pw / 2, ph - 3, { align: "center", maxWidth: pw - 10 });
   return new Uint8Array(doc.output("arraybuffer"));

@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const server = await createServer({ root: join(here, "..", ".."), logLevel: "error", server: { middlewareMode: true }, appType: "custom" });
 const problems = [];
 try {
-  const { LAYOUTS, layoutMatches } = await server.ssrLoadModule("/src/labels.ts");
+  const { LAYOUTS, layoutMatches, corrected, correctionFor } = await server.ssrLoadModule("/src/labels.ts");
   const IN = 25.4;
   const near = (a, b) => Math.abs(a - b) < 0.02;
   for (const l of LAYOUTS) {
@@ -26,6 +26,20 @@ try {
   for (let n = 0; n < 6; n++) if (!near(a.left + n * a.pitchX + a.label.w / 2, (1.125 + n * 1.25) * IN)) problems.push(`avery-5224: column ${n + 1} centre moved`);
   for (let n = 0; n < 8; n++) if (!near(a.top + n * a.pitchY + a.label.h / 2, (1.125 + n * 1.25) * IN)) problems.push(`avery-5224: row ${n + 1} centre moved`);
   if (!near(byId["avery-5167"].pitchX, 2.05 * IN)) problems.push("avery-5167: columns should be 2.05 in apart");
+  // Paper printer profiles: the 5224 drift (last column 2 mm left at 100%) works out to about 101.26% across,
+  // and a correction spreads columns from the page corner without touching the stock itself.
+  const span = 5 * a.pitchX;
+  const across = correctionFor(100, -2, span);
+  if (Math.abs(across - 101.28) > 0.05) problems.push(`correctionFor: expected about 101.28%, got ${across}`);
+  const c = corrected(a, { id: "t", name: "t", across, down: 100, dx: 0, dy: 0 });
+  // What the printer makes of it: everything 2 mm per span narrower again.
+  const printed = (x) => x * (1 - 2 / span);
+  for (let n = 0; n < 6; n++) {
+    const want = a.left + n * a.pitchX + a.label.w / 2;
+    const got = printed(c.left + n * c.pitchX + c.label.w / 2);
+    if (Math.abs(got - want) > 0.15) problems.push(`corrected: column ${n + 1} lands ${(got - want).toFixed(2)} mm off`);
+  }
+  if (a.pitchX !== byId["avery-5224"].pitchX || corrected(a, null) !== a) problems.push("corrected: changed the stock itself");
   // Search by the numbers on the box.
   const find = (q) => LAYOUTS.filter((l) => layoutMatches(l, q)).map((l) => l.id);
   const expect = { "94500": ["avery-5224"], "05224": ["avery-5224"], "8160": ["avery-5160"], "80510": ["avery-22806", "avery-22807"], "36487": ["avery-5224"], "5228": ["avery-94506"] };

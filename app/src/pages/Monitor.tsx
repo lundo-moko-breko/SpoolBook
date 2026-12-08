@@ -340,7 +340,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
           {l.slots.length > 0 && (
             <span className="live-dots" aria-label="Slots">
               {l.slots.map((s) => (
-                <span key={s.index} className={`live-dot ${l.active_slot === s.index ? "on" : ""} ${s.status}`} style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} title={`${s.index + 1}: ${s.status === "empty" ? "empty" : [s.material, s.name].filter(Boolean).join(" ")}`} />
+                <span key={s.index} className={`live-dot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} title={`${s.index + 1}: ${s.status === "empty" ? "empty" : [s.material, s.name].filter(Boolean).join(" ")}`} />
               ))}
             </span>
           )}
@@ -468,7 +468,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                 const sp = spoolIn(s);
                 const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
                 return (
-                  <div key={s.index} className={`live-slot ${l.active_slot === s.index ? "on" : ""} ${s.status}`} title={[s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
+                  <div key={s.index} className={`live-slot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} title={[s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
                     <span className="live-slot-n">{s.index + 1}</span>
                     <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
                     <span className="live-slot-text">

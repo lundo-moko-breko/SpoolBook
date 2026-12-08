@@ -15,6 +15,8 @@ const PATHS: Record<string, string> = {
   // Filament catalog: an open tome.
   tome: "M3 6.2c3-1.1 6-.9 9 1 3-1.9 6-2.1 9-1v12.3c-3-1.1-6-.9-9 1-3-1.9-6-2.1-9-1zM12 7.2v12.3",
   // Printer catalog: a bestiary of machines (a closed codex with a cog).
+  // Print log: an hourglass.
+  hourglass: "M6.5 3.5h11M6.5 20.5h11M8 3.5c0 4.2 4 5.6 4 8.5s-4 4.3-4 8.5M16 3.5c0 4.2-4 5.6-4 8.5s4 4.3 4 8.5M10 18.5h4",
   scroll: "M7 4.5h11.5a2 2 0 0 1 0 4H17v10a2 2 0 0 1-2 2H5.5a2 2 0 0 1 0-4H7zM7 16.5V6.5a2 2 0 0 0-2-2M5.5 16.5H15M10 9.5h4.5M10 12.5h4.5",
   codex: "M5.5 4h11a2 2 0 0 1 2 2v14h-11a2 2 0 0 1-2-2zM5.5 18a2 2 0 0 1 2-2h11M12 7.3v1M12 12.7v1M9.3 10.5h1M13.7 10.5h1M12 9.1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z",
   // Settings: a rune circle.

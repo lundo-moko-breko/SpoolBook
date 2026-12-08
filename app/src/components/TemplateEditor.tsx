@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
-import { describeTarget, labelAddress, labelsPdf, NO_NUDGE, nudged, saveLabelSettings, showCode, type LabelFace, type LabelKind } from "../labels";
+import { corrected, describeTarget, labelAddress, labelsPdf, lastPaperPrinter, NO_NUDGE, nudged, paperPrinters, saveLabelSettings, showCode, type LabelFace, type LabelKind } from "../labels";
 import {
   AUTO_TEMPLATE,
   FIELD_NAME,
@@ -167,7 +167,7 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
     run(async () => {
       const per = stock.cols * stock.rows;
       const faces = Array.from({ length: Math.min(per, 200) }, () => sample);
-      const pdf = await labelsPdf(faces, nudged(stock, ws.labelSettings?.record.nudge?.[stock.id] ?? NO_NUDGE), address, 0, current, library);
+      const pdf = await labelsPdf(faces, corrected(nudged(stock, ws.labelSettings?.record.nudge?.[stock.id] ?? NO_NUDGE), paperPrinters(ws).find((p) => p.id === lastPaperPrinter(ws))), address, 0, current, library);
       const ok = await api.saveFile(`SpoolBook template test ${current.name.replace(/[/\\:]/g, "-")}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (ok) setNote("Test sheet saved as a PDF. Print it at 100% (actual size) on plain paper.");
     });

@@ -127,6 +127,7 @@ export default function StockEditor(props: { onClose: () => void }) {
           <div className="tpl-title">
             <input className="labels-name" value={cur.name} onChange={(e) => set({ name: e.target.value })} aria-label="Stock name" />
           </div>
+          {cur.aliases?.length ? <div className="small muted" style={{ marginBottom: 6 }}>Also sold as: {cur.aliases.join(", ")}</div> : null}
           <div className="tpl-actions">
             <button className="btn" onClick={duplicate} disabled={busy}>Copy as my own</button>
             {!builtin && !draft && <button className="btn danger" onClick={remove} disabled={busy}>Delete</button>}

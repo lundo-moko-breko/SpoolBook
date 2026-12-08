@@ -1068,9 +1068,12 @@ pub fn plan_cast_with(
         id_key.into(),
         Value::Array(vec![Value::String(name.trim().into())]),
     );
+    // The base's version, or the nearest one up its inherits chain (Bambu's
+    // "@BBL A1" presets leave it to their parents), like the slicer's own presets.
     let version = base_raw
         .as_ref()
         .and_then(|m| str_of(m, "version"))
+        .or_else(|| flat.as_ref().and_then(|m| str_of(m, "version")))
         .unwrap_or_else(|| "1.0.0.0".into());
     out.insert("version".into(), Value::String(version));
     let mut json = serde_json::to_vec_pretty(&Value::Object(out)).map_err(|e| e.to_string())?;
