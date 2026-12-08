@@ -21,21 +21,22 @@ struct Known {
     /// Linux programs on PATH.
     linux_bins: &'static [&'static str],
     /// The presets folder, under Application Support (Mac), %APPDATA% (Windows) or ~/.config (Linux).
-    presets: &'static str,
+    /// Several when builds keep their own (Bambu Studio's beta uses "BambuStudioBeta"): the one in use wins.
+    presets: &'static [&'static str],
     /// Its preset family: "orca" (JSON with inherits), "prusa" (INI), "cura".
     family: &'static str,
 }
 
 const KNOWN: &[Known] = &[
-    Known { id: "bambu-studio", name: "Bambu Studio", mac_apps: &["BambuStudio.app", "Bambu Studio.app"], win_exes: &[("Bambu Studio", "bambu-studio.exe")], linux_bins: &["bambu-studio"], presets: "BambuStudio", family: "orca" },
-    Known { id: "orcaslicer", name: "OrcaSlicer", mac_apps: &["OrcaSlicer.app"], win_exes: &[("OrcaSlicer", "orca-slicer.exe")], linux_bins: &["orca-slicer"], presets: "OrcaSlicer", family: "orca" },
+    Known { id: "bambu-studio", name: "Bambu Studio", mac_apps: &["BambuStudio.app", "Bambu Studio.app"], win_exes: &[("Bambu Studio", "bambu-studio.exe")], linux_bins: &["bambu-studio"], presets: &["BambuStudio", "BambuStudioBeta"], family: "orca" },
+    Known { id: "orcaslicer", name: "OrcaSlicer", mac_apps: &["OrcaSlicer.app"], win_exes: &[("OrcaSlicer", "orca-slicer.exe")], linux_bins: &["orca-slicer"], presets: &["OrcaSlicer"], family: "orca" },
     Known {
         id: "anycubic-slicer-next",
         name: "Anycubic Slicer Next",
         mac_apps: &["AnycubicSlicerNext.app", "Anycubic Slicer Next.app"],
         win_exes: &[("AnycubicSlicerNext", "AnycubicSlicerNext.exe"), ("Anycubic Slicer Next", "AnycubicSlicerNext.exe")],
         linux_bins: &[],
-        presets: "AnycubicSlicerNext",
+        presets: &["AnycubicSlicerNext"],
         family: "orca",
     },
     Known {
@@ -44,20 +45,20 @@ const KNOWN: &[Known] = &[
         mac_apps: &["CrealityPrint.app", "Creality Print.app"],
         win_exes: &[("Creality/*", "CrealityPrint.exe"), ("Creality Print*", "CrealityPrint.exe")],
         linux_bins: &[],
-        presets: "Creality/Creality Print",
+        presets: &["Creality/Creality Print"],
         family: "orca",
     },
-    Known { id: "elegoo-slicer", name: "ElegooSlicer", mac_apps: &["ElegooSlicer.app"], win_exes: &[("ElegooSlicer", "elegoo-slicer.exe")], linux_bins: &[], presets: "ElegooSlicer", family: "orca" },
+    Known { id: "elegoo-slicer", name: "ElegooSlicer", mac_apps: &["ElegooSlicer.app"], win_exes: &[("ElegooSlicer", "elegoo-slicer.exe")], linux_bins: &[], presets: &["ElegooSlicer"], family: "orca" },
     Known {
         id: "prusaslicer",
         name: "PrusaSlicer",
         mac_apps: &["PrusaSlicer.app", "Original Prusa Drivers/PrusaSlicer.app"],
         win_exes: &[("Prusa3D/PrusaSlicer", "prusa-slicer.exe")],
         linux_bins: &["prusa-slicer"],
-        presets: "PrusaSlicer",
+        presets: &["PrusaSlicer"],
         family: "prusa",
     },
-    Known { id: "cura", name: "UltiMaker Cura", mac_apps: &["UltiMaker Cura.app", "Ultimaker Cura.app"], win_exes: &[("UltiMaker Cura*", "UltiMaker-Cura.exe")], linux_bins: &["cura"], presets: "cura", family: "cura" },
+    Known { id: "cura", name: "UltiMaker Cura", mac_apps: &["UltiMaker Cura.app", "Ultimaker Cura.app"], win_exes: &[("UltiMaker Cura*", "UltiMaker-Cura.exe")], linux_bins: &["cura"], presets: &["cura"], family: "cura" },
 ];
 
 #[derive(Serialize)]
@@ -144,8 +145,60 @@ fn presets_dir(k: &Known) -> Option<PathBuf> {
     } else {
         std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).unwrap_or_else(|| home().join(".config"))
     };
-    let p = base.join(k.presets);
-    p.is_dir().then_some(p)
+    pick_in_use(k.presets.iter().map(|f| base.join(f)).filter(|p| p.is_dir()).collect())
+}
+
+/// Of several presets folders, the one the slicer uses now: the one most
+/// recently written to (its log, or its user presets). Only dates are read.
+fn pick_in_use(dirs: Vec<PathBuf>) -> Option<PathBuf> {
+    if dirs.len() <= 1 {
+        return dirs.into_iter().next();
+    }
+    let newest = |d: &Path| -> std::time::SystemTime {
+        let mut best = std::time::UNIX_EPOCH;
+        let mut see = |p: &Path| {
+            if let Ok(t) = std::fs::metadata(p).and_then(|m| m.modified()) {
+                best = best.max(t);
+            }
+        };
+        let log = d.join("log");
+        see(&log);
+        for e in std::fs::read_dir(&log).into_iter().flatten().flatten() {
+            see(&e.path());
+        }
+        for acct in std::fs::read_dir(d.join("user")).into_iter().flatten().flatten() {
+            for kind in ["filament", "process", "machine"] {
+                let k = acct.path().join(kind);
+                see(&k);
+                for e in std::fs::read_dir(&k).into_iter().flatten().flatten() {
+                    see(&e.path());
+                }
+            }
+        }
+        best
+    };
+    dirs.into_iter().max_by_key(|d| newest(d))
+}
+
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+
+    #[test]
+    fn picks_the_presets_folder_in_use() {
+        let t = tempfile::tempdir().unwrap();
+        let old = t.path().join("BambuStudio");
+        let beta = t.path().join("BambuStudioBeta");
+        for d in [&old, &beta] {
+            std::fs::create_dir_all(d.join("user/123/filament")).unwrap();
+        }
+        std::fs::write(old.join("user/123/filament/a.json"), "{}").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        std::fs::create_dir_all(beta.join("log")).unwrap();
+        std::fs::write(beta.join("log/today.log"), "x").unwrap();
+        assert_eq!(pick_in_use(vec![old.clone(), beta.clone()]), Some(beta));
+        assert_eq!(pick_in_use(vec![old.clone()]), Some(old));
+    }
 }
 
 /// The version in a Mac app's Info.plist (XML ones; binary ones are skipped).
