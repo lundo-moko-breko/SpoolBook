@@ -1451,3 +1451,9 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .prints-reason-editor { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .prints-reason-editor h3 { margin: 0; }
 .prints-reason-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.bench-layers { margin-top: 10px; }
+.bench-layers summary { cursor: pointer; }
+.recipes-plan section { margin-bottom: 14px; }
+.recipes-plan h3 { margin: 10px 0 6px; }
+.recipe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.recipe-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
