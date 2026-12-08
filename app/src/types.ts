@@ -756,6 +756,8 @@ export interface FilamentIn {
   inherited?: Record<string, unknown>;
   /** Calibrated values (Attunement) for this printer, filament and nozzle. */
   attuned?: import("./attune").Attuned;
+  /** Cast with the filament's color (off: one preset serves every color of the line). */
+  keep_color?: boolean;
 }
 
 export type ValueSource = "material" | "brand" | "library" | "style" | "attuned" | "main" | "yours";

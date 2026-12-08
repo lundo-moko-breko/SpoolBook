@@ -589,6 +589,10 @@ pub struct FilamentIn {
     /// applied over the style and under your changes.
     #[serde(default)]
     attuned: Option<sl::Attuned>,
+    /// Cast with the filament's color. Off by default: one preset serves every
+    /// color of the line (projects carry each spool's color themselves).
+    #[serde(default)]
+    keep_color: bool,
 }
 
 /// The brand's own preset, borrowed from a slicer.
@@ -708,7 +712,11 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
                 values.insert(k.clone(), v.clone());
             }
         }
-        let plan = sl::plan_cast_with(&ix, &cfg, account, "filament", &name, Some(&base_name), &values, now)?;
+        let mut cast_values = values.clone();
+        if !f.keep_color {
+            cast_values.remove("default_filament_colour");
+        }
+        let plan = sl::plan_cast_with(&ix, &cfg, account, "filament", &name, Some(&base_name), &cast_values, now)?;
         let logged = log.casts.iter().find(|c| c.slicer == slicer && c.account_key == key && c.file == plan.file);
         let on_disk = if plan.exists { sl::read_user_preset(&cfg, account, "filament", &plan.file).ok() } else { None };
         let state_ = match (&on_disk, logged) {

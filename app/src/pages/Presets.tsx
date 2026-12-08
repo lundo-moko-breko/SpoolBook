@@ -655,7 +655,24 @@ const SHORT: Record<FilamentPresetRow["state"], string> = { new: "Not cast", cur
 
 type Tuned = StoredRecord<PresetSpec>;
 type FilamentInput = FilamentIn & { saved?: Tuned };
-const strip = ({ saved: _s, ...f }: FilamentInput): FilamentIn => f;
+const COLOR_KEY = "spoolbook.cast.keepColor";
+/** Whether casts carry the filament's color (this computer's choice; off by default). */
+export function castKeepsColor(): boolean {
+  try {
+    return localStorage.getItem(COLOR_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function setCastKeepsColor(on: boolean) {
+  try {
+    if (on) localStorage.setItem(COLOR_KEY, "1");
+    else localStorage.removeItem(COLOR_KEY);
+  } catch {
+    /* not remembered */
+  }
+}
+const strip = ({ saved: _s, ...f }: FilamentInput): FilamentIn => ({ ...f, ...(castKeepsColor() ? { keep_color: true } : {}) });
 
 /**
  * Every preset for a filament on one printer, from its saved records: the
@@ -1297,6 +1314,7 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
           >
             Cast to {sl}
           </button>
+          <IncludeColor onChange={refresh} />
           <button className="btn" disabled title="Coming next" style={{ marginTop: 6 }}>Calibrate…</button>
           {variant && saved && mainSaved && (
             <label className="check small" style={{ marginTop: 10, display: "flex" }} title="When on, this variant is Main plus its own changes, so edits to Main flow through.">
@@ -1620,5 +1638,24 @@ function PresetEditor(props: {
         <span className="small muted">Saved in the library. Cast again to update the slicer.</span>
       </div>
     </div>
+  );
+}
+
+/** "Include color" for casts: off by default, so one preset serves every color of a filament line. */
+function IncludeColor(props: { onChange?: () => void }) {
+  const [on, setOn] = useState(castKeepsColor());
+  return (
+    <label className="check small" style={{ marginTop: 6, display: "flex" }} title="Projects SpoolBook makes always carry each spool's own color">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setCastKeepsColor(e.target.checked);
+          setOn(e.target.checked);
+          props.onChange?.();
+        }}
+      />
+      <span>Include color when casting (for one preset per color)</span>
+    </label>
   );
 }
