@@ -557,8 +557,8 @@ export const api = {
     if (remote) return call("slicer_open", { id });
   },
   /** Writes a blank project set to a printer, process and the loaded filaments, and opens it in the slicer. */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string): Promise<{ file: string; skipped: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string, recipes?: RecipeIn[]): Promise<{ file: string; skipped: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null });
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },
   /** Makes a calibration test project (flow1, flow2) and opens it in the slicer. */

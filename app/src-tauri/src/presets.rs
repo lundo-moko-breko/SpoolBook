@@ -965,7 +965,7 @@ pub struct StarterDone {
 /// (with your library data, style and calibration applied), opened in the
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>) -> CmdResult<StarterDone> {
     let ix = index(&state, &slicer, Some(&account))?;
     let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
@@ -988,7 +988,22 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         let settings = ix.resolve("filament", &generic).unwrap_or_default();
         out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: "#808080".into() });
     }
-    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &process, &process, proc_), &out);
+    // Recipes (enchantments) go over the process, in order; later ones win.
+    let recipes = recipes.unwrap_or_default();
+    let mut proc_ = proc_;
+    let base_proc = proc_.clone();
+    for r in &recipes {
+        for (k, v) in &r.values {
+            if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
+                continue;
+            }
+            if let Some(x) = sl::recipe_value(v, base_proc.get(k)) {
+                proc_.insert(k.clone(), x);
+            }
+        }
+    }
+    let proc_name = if recipes.is_empty() { process.clone() } else { format!("{process} + {}", recipes.iter().map(|r| r.name.trim()).collect::<Vec<_>>().join(" + ")) };
+    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &proc_name, &process, proc_), &out);
     let bytes = sl::project::starter_3mf(&slicers::project_app(&state, &slicer), &title, &config);
     let file = write_project(&state, &title, bytes)?;
     slicers::launch(&state, &slicer, Some(&file))?;
