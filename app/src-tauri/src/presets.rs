@@ -1054,7 +1054,14 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
             (Some(base), Some(plan)) => {
                 let mut settings = ix.resolve("filament", base).unwrap_or_default();
                 settings.extend(settings_without_meta(plan));
-                Some(sl::project::Slot { preset: ix.project_preset("filament", &p.row.name, base, settings), color: s.color.clone() })
+                let mut preset = ix.project_preset("filament", &p.row.name, base, settings);
+                if !ix.has("filament", &p.row.name) {
+                    // Only this project has it: linked to the slicer's own, the Bambu-family
+                    // slicers would open that one with "unsaved changes" (same as the process).
+                    preset.inherits = String::new();
+                    preset.different.clear();
+                }
+                Some(sl::project::Slot { preset, color: s.color.clone() })
             }
             _ => {
                 skipped.push(p.row.name.clone());

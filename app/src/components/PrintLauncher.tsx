@@ -344,6 +344,15 @@ export default function PrintLauncher() {
           castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
         }
       }
+      // Ticked: the filament presets go into the slicer first, so the project's match them.
+      if (alsoCast && slots.some((x) => x.filament)) {
+        try {
+          const cast = await api.filamentPresetsCast(s.id, account, pp, slots.flatMap((x) => (x.filament ? [x.filament] : [])));
+          castNotes.push(cast.cast ? `Added ${cast.cast} filament preset${cast.cast === 1 ? "" : "s"} to ${s.name}; manage them under Slicers.` : `The filament presets were already in ${s.name}.`);
+        } catch (e) {
+          castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
+        }
+      }
       const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap);
       const bits = [
         source
@@ -360,10 +369,6 @@ export default function PrintLauncher() {
       if (res.skipped.length) bits.push(`A generic filament stands in for (nothing to build their preset on): ${res.skipped.join(", ")}.`);
       const empties = active.slice(0, order.length).filter((a) => !contents(a.f, a.slot)).map((a) => labelOf(a.f, a.slot));
       if (empties.length) bits.push(`${empties.join(", ")} ${empties.length === 1 ? "is" : "are"} empty, so the project has a generic placeholder there to keep the numbers matching the printer.`);
-      if (alsoCast && slots.some((x) => x.filament)) {
-        const cast = await api.filamentPresetsCast(s.id, account, pp, slots.flatMap((x) => (x.filament ? [x.filament] : [])));
-        bits.push(cast.cast ? `Added ${cast.cast} filament preset${cast.cast === 1 ? "" : "s"} to ${s.name}; manage them under Slicers.` : `The filament presets were already in ${s.name}.`);
-      }
       setDone(bits.join(" "));
     } catch (e) {
       setError(errText(e));
