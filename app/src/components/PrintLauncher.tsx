@@ -34,6 +34,8 @@ interface PrintPlan {
   support?: { slot?: string; base?: boolean };
   /** On a one-temperature printer: the nozzle temperature you nudged it to. */
   sharedTemp?: number;
+  /** The process's name in the project, when you typed one (else made from your picks). */
+  procName?: string;
 }
 
 /** Enchantments shown before the list folds up. */
@@ -121,6 +123,10 @@ export default function PrintLauncher() {
   const recipes = recipeList(recipeSettings);
   const picked = (plan.recipes ?? []).map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
   const combos = comboList(recipeSettings);
+  // The process's own name in the project: your recipe's, or the base plus what you added.
+  const comboName = plan.combo ? combos.find((x) => x.id === plan.combo)?.name : undefined;
+  const autoName = `SB · ${comboName ?? [`${process.replace(/\s*@.*$/, "")}${plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}`, ...picked.map((r) => r.name)].join(" + ")} @${c?.nickname ?? ""}`;
+  const procName = plan.procName?.trim() || autoName;
   const clashList = useMemo(() => clashes(picked, { material: plan.material, companions: c ? [ws.companions.find((x) => x.record.id === c.id)!].filter(Boolean) : [] }), [picked.map((r) => r.id).join(","), plan.material, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   /** A recipe from the lab: its enchantments, and the process at its layer height. */
   const useCombo = (rc: RecipeCombo) => {
@@ -308,13 +314,25 @@ export default function PrintLauncher() {
         if (r !== interfaceBy || !supportNo) return v;
         return { ...v, support_interface_filament: String(supportNo), support_filament: supportBase ? String(supportNo) : "0" };
       };
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path);
+      // The process as its own named preset. Ticked: added to the slicer first, so the project's matches it.
+      const recipeIns = [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))];
+      const castNotes: string[] = [];
+      if (alsoCast && recipeIns.length) {
+        try {
+          const done = await api.recipePresetsCast(s.id, account, pp, [{ id: "print-setup", name: procName, full_name: procName, base: proc, values: Object.assign({}, ...recipeIns.map((r) => r.values)) }]);
+          castNotes.push(done.cast ? `Added the process “${procName}” to ${s.name}.` : done.skipped.length ? `${s.name} already has a process called “${procName}” that SpoolBook didn't make or that was changed there, so it was left alone.` : `“${procName}” was already in ${s.name}.`);
+        } catch (e) {
+          castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
+        }
+      }
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName);
       const bits = [
         source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
           : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
       ];
       for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
+      bits.push(...castNotes);
       if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
         const w = supportSlot.what!;
@@ -419,7 +437,7 @@ export default function PrintLauncher() {
           <label className="check small print-open-check">
             <input type="checkbox" checked={alsoCast} onChange={(e) => setAlsoCast(e.target.checked)} />
             <span>
-              Also add these filament presets to the slicer
+              Also add these presets (process and filaments) to the slicer
               <span className="muted"> · Unchecked: the slicer shows them while this project is open, but doesn't keep them.</span>
             </span>
           </label>
@@ -477,6 +495,22 @@ export default function PrintLauncher() {
                   </div>
                 ))}
               </>
+            )}
+            {(picked.length > 0 || !!plan.layer) && (
+              <label className="field print-proc-name">
+                <span className="small muted">
+                  Process name in the project{plan.procName ? "" : " (made from your picks)"}
+                  {plan.procName && (
+                    <>
+                      {" · "}
+                      <button className="linkish small" onClick={() => setPlan({ ...plan, procName: undefined })}>
+                        Use the made-up name
+                      </button>
+                    </>
+                  )}
+                </span>
+                <input value={procName} onChange={(e) => setPlan({ ...plan, procName: e.target.value })} />
+              </label>
             )}
           </>
         )}

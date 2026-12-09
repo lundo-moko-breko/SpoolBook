@@ -833,6 +833,12 @@ pub struct RecipeIn {
     /// process at this layer height instead of its default process.
     #[serde(default)]
     layer: Option<f64>,
+    /// The exact preset name (Print setup's process name) instead of "SB · <name> @<printer>".
+    #[serde(default)]
+    full_name: Option<String>,
+    /// The process to build on (Print setup's pick) instead of the printer's default.
+    #[serde(default)]
+    base: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -869,11 +875,11 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         .filter(|b| !b.trim().is_empty() && ix.has("process", b));
     let mut out = Vec::new();
     for r in recipes {
-        let name = format!("SB · {} @{printer}", r.name.trim());
+        let name = r.full_name.clone().filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("SB · {} @{printer}", r.name.trim()));
         // A layer height picks the printer's own process at that height; with
         // none there, the default process with the layer height set over it.
         let at_layer = r.layer.and_then(|l| ix.process_at_layer(printer, l));
-        let base = at_layer.clone().or_else(|| default_base.clone());
+        let base = r.base.clone().filter(|b| ix.has("process", b)).or_else(|| at_layer.clone()).or_else(|| default_base.clone());
         let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
         let Some(base_name) = base else {
             out.push(PlannedRecipe {
@@ -897,6 +903,16 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         }
         if let (Some(l), None) = (r.layer, &at_layer) {
             values.entry("layer_height".to_string()).or_insert_with(|| Value::String(format!("{l}")));
+        }
+        // Settings that need each other, as on open, so the cast matches the project.
+        let mut merged = current.clone();
+        merged.extend(values.clone());
+        if !setting_rules(&mut merged).is_empty() {
+            for (k, v) in merged {
+                if current.get(&k) != Some(&v) && !values.contains_key(&k) {
+                    values.insert(k, v);
+                }
+            }
         }
         values.insert("compatible_printers".into(), Value::Array(vec![Value::String(printer.to_string())]));
         let plan = sl::plan_cast_with(&ix, &cfg, account, "process", &name, Some(&base_name), &values, now)?;
@@ -1007,7 +1023,7 @@ fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1058,11 +1074,24 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     }
     // Settings that need each other (spec: enchantment rules): fix what the slicer would ignore.
     let mut warnings = setting_rules(&mut proc_);
-    let proc_name = if recipes.is_empty() { process.clone() } else { format!("{process} + {}", recipes.iter().map(|r| r.name.trim()).collect::<Vec<_>>().join(" + ")) };
+    let changed = proc_ != base_proc;
+    let proc_name = match process_name.filter(|n| !n.trim().is_empty() && changed) {
+        Some(n) => n.trim().to_string(),
+        None if recipes.is_empty() => process.clone(),
+        None => format!("{process} + {}", recipes.iter().map(|r| r.name.trim()).collect::<Vec<_>>().join(" + ")),
+    };
     if let Some(orig) = &original {
         warnings.extend(bed_warnings(&machine, &sl::project::read_project(orig)?));
     }
-    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &proc_name, &process, proc_), &out);
+    let mut proc_preset = ix.project_preset("process", &proc_name, &process, proc_);
+    if changed && !ix.has("process", &proc_name) {
+        // A process only this project has. Pointing it at the slicer's own makes the
+        // Bambu-family slicers open that one with "unsaved changes" instead; on its
+        // own, the slicer keeps it as the project's preset.
+        proc_preset.inherits = String::new();
+        proc_preset.different.clear();
+    }
+    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &proc_preset, &out);
     let target = slicers::project_app(&state, &slicer);
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {

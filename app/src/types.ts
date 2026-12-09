@@ -894,6 +894,10 @@ export interface RecipeIn {
   values: Record<string, string>;
   /** Built on the printer's own process at this layer height. */
   layer?: number;
+  /** The exact preset name instead of "SB · <name> @<printer>" (Print setup's process). */
+  full_name?: string;
+  /** The process to build on instead of the printer's default. */
+  base?: string;
 }
 
 export interface RecipePresetRow {

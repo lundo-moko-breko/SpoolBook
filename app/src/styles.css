@@ -1699,3 +1699,5 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
   .printer-more { width: 100%; min-height: 0; flex-direction: row; gap: 6px; border-radius: 10px; }
 }
 .print-transmog .transmog-map tr.unused td { opacity: 0.6; }
+.print-proc-name { margin-top: 10px; display: block; }
+.print-proc-name input { width: 100%; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
