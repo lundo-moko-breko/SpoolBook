@@ -9,6 +9,7 @@ import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual
 import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
+import PrinterPick from "./PrinterPick";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -366,13 +367,7 @@ export default function PrintLauncher() {
     <div className="print-launch">
         <section className="print-step print-printer">
           <h3>1. Printer</h3>
-          <div className="chips">
-            {printers.map((p) => (
-              <button key={p.record.id} className={`chip ${p.record.id === c.id ? "on" : ""}`} onClick={() => setCid(p.record.id)}>
-                {p.record.nickname}
-              </button>
-            ))}
-          </div>
+          <PrinterPick value={c.id} onPick={setCid} />
         </section>
         <section className="print-step print-open-panel" aria-label="Open">
           <div className="print-summary small">

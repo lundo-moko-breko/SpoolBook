@@ -425,6 +425,8 @@ export interface Companion {
   slicers?: { preferred?: string; off?: string[] };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
+  /** Starred: shown first where you pick a printer. */
+  favorite?: boolean;
   notes?: string;
   [k: string]: unknown;
 }
