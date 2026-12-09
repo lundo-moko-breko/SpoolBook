@@ -6,6 +6,7 @@ import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow
 import { showWhen } from "../time";
 import { guessPrinter } from "../printerPreset";
 import RecipesView from "../components/RecipesView";
+import AttuneView, { attuneStatus } from "../components/AttuneView";
 import PrintLauncher from "../components/PrintLauncher";
 
 const KIND_LABEL: Record<PresetKind, string> = { filament: "Filament", process: "Process", machine: "Printer" };
@@ -51,7 +52,7 @@ const STATUS: Record<FoundPreset["status"], { label: string; cls: string }> = {
   edited: { label: "Changed in the slicer since the cast", cls: "warn" },
 };
 
-type View = "print" | "overview" | "recipes" | "check" | "tune" | "cast" | "bench";
+type View = "print" | "overview" | "recipes" | "check" | "tune" | "cast" | "bench" | "attune";
 const MAIN: View[] = ["print", "overview", "recipes", "check"];
 type CheckView = "mine" | "slicers" | "standards";
 const CHECK_KEY = "spoolbook.presetsCheck";
@@ -78,6 +79,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const [check, setCheckRaw] = useState<CheckView>(() => (["mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "mine"));
   const setCheck = (c: CheckView) => { setCheckRaw(c); lsSet(CHECK_KEY, c); };
   const [bench, setBench] = useState<BenchTarget | null>(null);
+  const [attuneFor, setAttuneFor] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const setView = (v: View) => {
     setViewRaw(v);
@@ -145,7 +147,7 @@ export default function PresetsPage(props: { focus?: string }) {
 
   const tabs: [View, string][] = [["print", "Print"], ["overview", "Filaments"], ["recipes", "Enchantments"], ["check", "Slicers"]];
   /** The tab a view sits under: Make a preset, Cast what needs it and the workbench open inside Filaments (or Slicers). */
-  const tabOf = (v: View): View => (v === "tune" || v === "cast" ? "overview" : v === "bench" ? (bench?.from === "check" ? "check" : "overview") : v);
+  const tabOf = (v: View): View => (v === "tune" || v === "cast" || v === "attune" ? "overview" : v === "bench" ? (bench?.from === "check" ? "check" : "overview") : v);
   const searchable = view === "overview" || (view === "check" && check !== "standards") || view === "cast";
   const chips = [...new Set([
     ...STYLES.filter((s) => s.id !== "balanced").map((s) => s.label),
@@ -166,10 +168,10 @@ export default function PresetsPage(props: { focus?: string }) {
             <button key={id} role="tab" aria-selected={tabOf(view) === id} className={tabOf(view) === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>
           ))}
         </div>
-        {(view === "tune" || view === "cast") && (
+        {(view === "tune" || view === "cast" || view === "attune") && (
           <div className="actions" style={{ marginBottom: 10 }}>
             <button className="btn small" onClick={() => setView("overview")}>← Filaments</button>
-            <b>{view === "tune" ? "Make a filament preset" : "Cast what needs it"}</b>
+            <b>{view === "tune" ? "Make a filament preset" : view === "attune" ? `Attune ${attuneFor ? fil.nameOf(attuneFor) : ""}` : "Cast what needs it"}</b>
           </div>
         )}
         {view === "check" && (
@@ -201,10 +203,11 @@ export default function PresetsPage(props: { focus?: string }) {
         )}
         {view === "overview" && (
           <>
-            <FilamentsList fil={fil} slicers={orca} search={search} onOpen={openBench} onMake={() => setView("tune")} onCast={() => setView("cast")} />
+            <FilamentsList fil={fil} slicers={orca} search={search} onOpen={openBench} onMake={() => setView("tune")} onCast={() => setView("cast")} onAttune={(id) => { setAttuneFor(id); setView("attune"); }} />
           </>
         )}
         {view === "print" && <PrintLauncher />}
+        {view === "attune" && attuneFor && <AttuneView reagent={attuneFor} />}
         {view === "recipes" && <RecipesView slicers={castable} />}
         {view === "check" && check === "mine" && <MineView fil={fil} specs={specs} slicers={slicers} castable={castable} search={search} busy={busy} run={run} onOpen={openBench} />}
         {view === "check" && check === "slicers" && <SlicersView slicers={slicers} scan={scan} search={search} busy={busy} run={run} onSwitched={setSlicers} />}
@@ -1565,9 +1568,10 @@ const FILVIEW_KEY = "spoolbook.presets.filView";
  * Balanced always exists: the slicer's own brand preset, or one built from a
  * generic with your library's data.
  */
-function FilamentsList(props: { fil: Fil; slicers: SlicerInfo[]; search: string; onOpen: (t: Omit<BenchTarget, "from">, slicer?: string) => void; onMake: () => void; onCast: () => void }) {
+function FilamentsList(props: { fil: Fil; slicers: SlicerInfo[]; search: string; onOpen: (t: Omit<BenchTarget, "from">, slicer?: string) => void; onMake: () => void; onCast: () => void; onAttune: (reagent: string) => void }) {
   const { fil } = props;
   const ws = useWorkshop();
+  const attunements = useAttunements();
   const { targets, loading } = useTargets(props.slicers);
   const [view, setViewRaw] = useState<FilView>(() => (["all", "untuned", "loaded"].includes(lsGet(FILVIEW_KEY)) ? (lsGet(FILVIEW_KEY) as FilView) : "all"));
   const setView = (v: FilView) => { setViewRaw(v); lsSet(FILVIEW_KEY, v); };
@@ -1620,6 +1624,17 @@ function FilamentsList(props: { fil: Fil; slicers: SlicerInfo[]; search: string;
                 <b>{fil.nameOf(r.id)}</b>
                 <span className="small muted">{fil.materialOf(r.id)}</span>
                 {loadedIds.has(r.id) && <span className="tag here">loaded</span>}
+                <span className="fil-attune">
+                  {(() => {
+                    const sts = printers.map(([cid, nick]) => ({ nick, st: attuneStatus(attunements, r.id, cid) })).filter((x) => x.st.state !== "none");
+                    if (!sts.length) return <button className="fil-attune-chip at-none" title="Not attuned on any printer yet. Click to attune per printer and nozzle." onClick={() => props.onAttune(r.id)}>◎ Attune</button>;
+                    return sts.map(({ nick, st }) => (
+                      <button key={nick} className={`fil-attune-chip at-${st.state}`} title={`${nick}: ${st.label}. Click to attune per nozzle.`} onClick={() => props.onAttune(r.id)}>
+                        ◎ {nick}: {st.label}
+                      </button>
+                    ));
+                  })()}
+                </span>
               </div>
               <div className="fil-presets">
                 {variants.map((v) => (
