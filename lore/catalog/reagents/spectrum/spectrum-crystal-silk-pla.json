@@ -18,7 +18,7 @@
   {"name": "Raspberry Red", "hex": "#ff4f4d", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "spectrum/PLA/crystal_silk_pla/raspberry_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/crystal_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/crystal_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/crystal_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/crystal_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

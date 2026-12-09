@@ -14,8 +14,8 @@
   {"name": "Black", "hex": "#24292a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentree/PLA/pla_cf/black", "openprinttag": "filamentree-pla-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentree/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentree/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentree/filamentree-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentree/filamentree-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

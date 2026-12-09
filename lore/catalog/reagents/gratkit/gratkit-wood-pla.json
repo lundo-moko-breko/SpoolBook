@@ -15,9 +15,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-rose.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-teak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-teak.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-walnut.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-rose.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-teak.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-teak.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/gratkit/gratkit-wood-pla-walnut.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/gratkit/gratkit-wood-pla-walnut.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

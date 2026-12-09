@@ -9,7 +9,7 @@
  "bed_temp": {"default": 60, "range": [50, 75]},
  "density": 1.08,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PVB/pvb", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PVB/pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PVB/pvb", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

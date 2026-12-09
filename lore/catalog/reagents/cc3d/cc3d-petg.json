@@ -25,11 +25,11 @@
   {"name": "Pro Gray", "hex": "#bcbfc2", "hex_source": "community", "catalog": {"openprinttag": "cc3d-petg-pro-gray"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "cc3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/cc3d.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-black-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-black-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-burnt-titanimu-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-burnt-titanimu-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-newfilament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-newfilament.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-black-petg-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-black-petg-pro.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-burnt-titanimu-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-burnt-titanimu-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-newfilament.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-newfilament.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

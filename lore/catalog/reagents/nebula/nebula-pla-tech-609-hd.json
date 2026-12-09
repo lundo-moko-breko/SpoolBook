@@ -21,7 +21,7 @@
   {"name": "Yellow", "hex": "#ffdb03", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_tech_609_hd/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_tech_609_hd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_tech_609_hd", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_tech_609_hd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_tech_609_hd", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-PLA-609-HD.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-PLA-609-HD-Nebula.pdf"}
  ],

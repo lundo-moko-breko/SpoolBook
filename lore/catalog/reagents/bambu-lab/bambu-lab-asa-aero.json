@@ -9,8 +9,8 @@
   {"name": "White", "hex": "#f5f1dd", "hex_source": "community", "traits": ["foaming"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6975337036715", "source": "ofd"}], "catalog": {"ofd": "bambu_lab/ASA/aero/white", "openprinttag": "bambulab-asa-aero-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/ASA/aero", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/ASA/aero", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-asa-aero-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-asa-aero-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/ASA/aero", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/ASA/aero", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-asa-aero-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-asa-aero-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_ASA_Aero_Technical_Data_Sheet.pdf?v=1712823163"},
   {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_ASA_Aero.pdf?v=1712721417"}
  ]

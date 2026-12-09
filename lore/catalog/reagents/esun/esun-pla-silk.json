@@ -21,10 +21,10 @@
   {"name": "Yellow", "hex": "#efc614", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204140", "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/yellow", "openprinttag": "esun-pla-silk-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-cyan.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-dark-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-dark-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-cyan.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-cyan.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-dark-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-dark-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA-Silk/PLA-Silk_TDS_2025.06.19.pdf"}
  ]
 }

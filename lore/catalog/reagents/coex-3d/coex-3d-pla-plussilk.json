@@ -16,9 +16,9 @@
   {"name": "Silver", "hex": "#a8b0bd", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "coex_3d/PLA/silk_pla/silver", "openprinttag": "coex-3d-silver-plasilk"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-copper-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-copper-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "coex_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/coex_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-black-chrome-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-copper-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-copper-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/coex-3d/coex-3d-electric-blue-plasilk.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

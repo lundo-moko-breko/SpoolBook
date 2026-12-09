@@ -39,10 +39,10 @@
   {"name": "White PLA", "hex": "#ddd4ca", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "hatchbox-silk-white-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-brown-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-brown-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-light-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-light-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-mint-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-mint-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-brown-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-brown-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-light-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-light-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-silk-mint-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-silk-mint-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

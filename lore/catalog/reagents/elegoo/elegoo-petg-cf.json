@@ -10,6 +10,6 @@
   {"name": "Purple", "hex": "#560896", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PETG/petg_cf/purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

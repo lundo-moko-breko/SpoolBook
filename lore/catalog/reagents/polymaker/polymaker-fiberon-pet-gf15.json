@@ -21,10 +21,10 @@
  ],
  "notes": "Maker lists up to 250 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PET/pet_gf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PET/pet_gf15", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PET/pet_gf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PET/pet_gf15", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-fiberon-pet-gf15-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/TDS_FIBERON_PET-GF15_Compressed-compressed.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

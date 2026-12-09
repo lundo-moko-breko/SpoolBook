@@ -16,8 +16,8 @@
   {"name": "Traffic Black", "hex": "#232323", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654793", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/greenyht/traffic_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/greenyht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/greenyht", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-greenyht-strawberry-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-greenyht-strawberry-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/greenyht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/greenyht", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-greenyht-strawberry-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-greenyht-strawberry-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/10/en_tds_spectrum_greenyht.pdf"},
   {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/10/en_msds_spectrum_greenyht.pdf"}
  ],

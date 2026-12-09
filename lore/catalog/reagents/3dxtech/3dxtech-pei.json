@@ -12,8 +12,8 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PEI family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-pei-9085-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-fibrex-peigf30-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

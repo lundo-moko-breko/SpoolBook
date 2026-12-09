@@ -12,7 +12,7 @@
   {"name": "r RE-ADD Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "add_north/PLA/pla/r_re_add_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

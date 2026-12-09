@@ -21,10 +21,10 @@
   {"name": "Yellow Feldspar Rock", "hex": "#c65e0a", "hex_source": "community", "hexes": ["#c65e0a", "#eccea7", "#e2c077"], "traits": ["multicolor", "speckle"], "pattern": "gradient", "catalog": {"ofd": "amolen/PLA/marble_pla/yellow_feldspar_rock", "openprinttag": "amolen-pla-marble-yellow-feldspar-rock"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-cement-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-cement-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-cement-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-cement-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-marble-fossil-gradient.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

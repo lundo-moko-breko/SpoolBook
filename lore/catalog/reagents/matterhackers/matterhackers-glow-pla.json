@@ -17,9 +17,9 @@
   {"name": "PRO Series PLA", "hex": "#f2efe9", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "matterhackers-glow-in-the-dark-pro-series-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-mh-build-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matterhackers/matterhackers-glow-in-the-dark-pro-series-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -17,10 +17,10 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "overture/PC/professional/white", "openprinttag": "overture-pc-professional-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PC/professional", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PC/professional", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PC/professional", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PC/professional", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-pc-professional-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-pc-professional-transparent.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_PC_PROFESSIONAL_TDS_EN_V5.1_b609023a-6c21-4c78-b6f7-5c84407e4938.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

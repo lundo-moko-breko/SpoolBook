@@ -22,10 +22,10 @@
   {"name": "on Transparent", "hex": "#f9f3e5", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "eumakers-pla-silver-glitter-on-transparent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/silver_glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/silver_glitter_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/silver_glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/silver_glitter_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eumakers/eumakers-pla-silver-glitter-on-fog-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -23,7 +23,7 @@
   {"name": "Yellow", "hex": "#f7e500", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316938", "source": "ofd"}], "catalog": {"ofd": "sunlu/ABS/high_speed_abs/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/ABS/high_speed_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/ABS/high_speed_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/ABS/high_speed_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/ABS/high_speed_abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260416/ef443c43-b15b-4242-8884-dcce385e8f02.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

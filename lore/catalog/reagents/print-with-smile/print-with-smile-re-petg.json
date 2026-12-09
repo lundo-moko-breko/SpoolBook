@@ -24,10 +24,10 @@
   {"name": "Sugar PINK", "hex": "#ffcccd", "hex_source": "community", "catalog": {"ofd": "print_with_smile/PETG/re_petg/sugar_pink", "openprinttag": "print-with-smile-re-petg-sugar-pink"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PETG/re_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PETG/re_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/PETG/re_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/PETG/re_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-canary-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-re-petg-coral-neon-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

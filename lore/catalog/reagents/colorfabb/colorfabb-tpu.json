@@ -32,10 +32,10 @@
   {"name": "varioShore Red", "hex": "#bb2e33", "hex_source": "community", "catalog": {"ofd": "colorfabb/TPU/tpu/varioshore_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-tpu-85a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-tpu-85a-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

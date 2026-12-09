@@ -37,9 +37,9 @@
   {"name": "\"Wizard's Voodoo\"", "hex": "#1e2f5a", "hex_source": "community", "traits": ["glitter"], "catalog": {"openprinttag": "fillamentum-petg-wizards-voodoo"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-aloe-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-aloe-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-black-soul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-black-soul.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-bunny-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-bunny-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-aloe-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-aloe-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-black-soul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-black-soul.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-petg-bunny-blue-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-petg-bunny-blue-transparent.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

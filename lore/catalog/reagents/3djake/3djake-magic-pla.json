@@ -19,7 +19,7 @@
   {"name": "Tropical Sea", "hex": "#61c680", "hex_source": "community", "hexes": ["#61c680", "#39b9db"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3djake/PLA/magic_pla/tropical_sea"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/magic_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3djake/PLA/magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3djake/PLA/magic_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DJAKE data sheet", "url": "https://3d.nice-cdn.com/upload/file/TDS_magicPLA.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

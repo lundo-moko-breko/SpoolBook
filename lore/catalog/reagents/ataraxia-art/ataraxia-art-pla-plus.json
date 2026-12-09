@@ -20,9 +20,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-pla-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

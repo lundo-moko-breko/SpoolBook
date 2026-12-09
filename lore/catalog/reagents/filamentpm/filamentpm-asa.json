@@ -32,10 +32,10 @@
   {"name": "Silver", "hex": "#999aa0", "hex_source": "community", "catalog": {"ofd": "filamentpm/ASA/asa/silver", "openprinttag": "filamentpm-asa-silver"}, "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8594185641773", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-asa-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-asa-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

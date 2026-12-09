@@ -13,8 +13,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "epax/ASA/asa/black", "openprinttag": "epax-asa-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/epax/epax-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/epax/epax-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

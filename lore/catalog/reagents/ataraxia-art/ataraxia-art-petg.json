@@ -25,10 +25,10 @@
   {"name": "Yellow Gold", "hex": "#ce8d00", "hex_source": "community", "catalog": {"ofd": "ataraxia_art/PETG/petg/yellow_gold", "openprinttag": "ataraxia-art-petg-yellow-gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-petg-copper-mix-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

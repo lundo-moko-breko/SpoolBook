@@ -22,10 +22,10 @@
   {"name": "Yellow", "hex": "#fffb00", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/TPU/95a_high_speed_tpu/yellow", "openprinttag": "sunlu-high-speed-95a-tpu-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/95a_high_speed_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/95a_high_speed_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/95a_high_speed_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/95a_high_speed_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-high-speed-95a-tpu-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -14,10 +14,10 @@
   {"name": "Ivory White", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "smart-materials-3d-pla-3d870-ivory-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/3d870", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/3d870", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-true-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-true-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PLA/3d870", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PLA/3d870", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-ivory-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-ivory-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-pla-3d870-true-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-pla-3d870-true-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

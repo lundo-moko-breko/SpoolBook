@@ -20,11 +20,11 @@
   {"name": "Light Gold (like Green Gold", "hex": "#a38d00", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "tinmorry-silk-pla-light-gold-like-green-gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-bronze.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-copper.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-silk-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-silk-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

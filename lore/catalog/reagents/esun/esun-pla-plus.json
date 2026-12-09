@@ -68,11 +68,11 @@
   {"name": "Soft Pink", "hex": "#f1bdc8", "hex_source": "community", "catalog": {"openprinttag": "esun-pla-pro-soft-pink"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla+", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "esun.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/esun.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-apricot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-aqua.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-apricot.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-pro-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-pro-aqua.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PLA/PLA_-TDS-en.pdf"}
  ]
 }

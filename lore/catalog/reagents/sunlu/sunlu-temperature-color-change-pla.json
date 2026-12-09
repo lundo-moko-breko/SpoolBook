@@ -12,8 +12,8 @@
   {"name": "Orange to White", "hex": "#f67405", "hex_source": "community", "hexes": ["#f67405", "#ffffff"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "sunlu/PLA/temperature_color_change_pla/orange_to_white", "openprinttag": "sunlu-temperature-color-change-pla-orange-to-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/temperature_color_change_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/temperature_color_change_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-temperature-color-change-pla-orange-to-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-temperature-color-change-pla-orange-to-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/temperature_color_change_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/temperature_color_change_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-temperature-color-change-pla-orange-to-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-temperature-color-change-pla-orange-to-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

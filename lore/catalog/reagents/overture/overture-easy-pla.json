@@ -36,11 +36,11 @@
   {"name": "Glow Red", "hex": "#ff7d7a", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "spool_weight_g": 155, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "overture_pla_easyglowred_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/easy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/easy", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PLA/easy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PLA/easy", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "overture.json · Easy {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/overture.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-caramel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-caramel.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-easy-pla-caramel.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-easy-pla-caramel.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE__EASY_PLA_TDS_EN_V5.1_f2df1ff7-e3da-4ae4-8c69-7e90319c05c1.pdf"}
  ]
 }

@@ -13,7 +13,7 @@
   {"name": "Green", "hex": "#555846", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/mystic_premium_pla/green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/mystic_premium_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/mystic_premium_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/mystic_premium_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/mystic_premium_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

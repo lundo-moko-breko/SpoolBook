@@ -23,10 +23,10 @@
   {"name": "Yellow Bird", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "printedsolid/PETG/jessie_premium_petg/yellow_bird", "openprinttag": "printedsolid-jessie-premium-petg-yellow-bird"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "16627551061", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PETG/jessie_premium_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PETG/jessie_premium_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-bold-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-bold-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PETG/jessie_premium_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PETG/jessie_premium_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-bold-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-bold-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-jessie-premium-petg-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-jessie-premium-petg-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

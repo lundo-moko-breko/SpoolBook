@@ -15,9 +15,9 @@
   {"name": "PLA Soft", "hex": "#0a0a0d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187196788", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pla-soft-jet-black-ral-9005"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-plus-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-plus-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-r-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-r-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-soft-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-soft-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-plus-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-plus-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-r-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-r-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pla-soft-jet-black-ral-9005.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pla-soft-jet-black-ral-9005.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

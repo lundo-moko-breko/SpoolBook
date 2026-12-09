@@ -18,9 +18,9 @@
   {"name": "Air 65A-82A White", "hex": "#ebece9", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "siraya-tech-flex-tpu-air-65a-82a-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-flex-tpu-air-65a-82a-blush.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -8,7 +8,7 @@
  "density": 1.24,
  "notes": "The open databases list this line but no print settings; uses PPSU family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PPSU/ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PPSU/ppsu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tectonic_3d/PPSU/ppsu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tectonic_3d/PPSU/ppsu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

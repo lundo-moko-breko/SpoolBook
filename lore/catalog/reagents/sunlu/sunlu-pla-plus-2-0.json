@@ -31,7 +31,7 @@
   {"name": "Roasted Chestnut", "hex": "#1d0e07", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla+_2.0roastedchestnut_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla+_20", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla+_20", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla+_20", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla+_20", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · 2.0 {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS"}
  ]

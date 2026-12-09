@@ -15,9 +15,9 @@
   {"name": "PVA HT (High Temp) Natural", "hex": "#f1e6b2", "hex_source": "community", "traits": ["soluble"], "catalog": {"openprinttag": "primacreator-primaselect-pva-ht-high-temp-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEKK/primaselect_pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEKK/primaselect_pekk", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-luvocom-3f-pekk-50082-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-luvocom-3f-pekk-50082-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pva-ht-high-temp-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pva-ht-high-temp-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PEKK/primaselect_pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PEKK/primaselect_pekk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-luvocom-3f-pekk-50082-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-luvocom-3f-pekk-50082-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pva-ht-high-temp-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pva-ht-high-temp-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

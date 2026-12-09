@@ -16,8 +16,8 @@
   {"name": "Black ASA", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "atomic-filament-carbon-fiber-black-asa"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-carbon-fiber-black-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-carbon-fiber-black-asa.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/ASA/cf_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/ASA/cf_asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-carbon-fiber-black-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-carbon-fiber-black-asa.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

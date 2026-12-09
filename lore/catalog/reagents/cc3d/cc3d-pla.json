@@ -23,10 +23,10 @@
   {"name": "Silk Rainbow G Yellow", "hex": "#018e63", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#018e63", "#7fe200", "#9a491a", "#efdc4c", "#36dbe7"], "pattern": "gradient", "catalog": {"openprinttag": "cc3d-silk-rainbow-g-yellow-series-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-heat-temp-color-changing-pla-purple-blue-to-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-heat-temp-color-changing-pla-purple-blue-to-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-marble-pla-sparkly-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-marble-pla-sparkly-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pla-snow-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pla-snow-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cc3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cc3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-heat-temp-color-changing-pla-purple-blue-to-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-heat-temp-color-changing-pla-purple-blue-to-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-marble-pla-sparkly-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-marble-pla-sparkly-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cc3d/cc3d-pla-snow-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cc3d/cc3d-pla-snow-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

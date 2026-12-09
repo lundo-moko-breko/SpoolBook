@@ -15,7 +15,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PA12/pa12_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PA12/pa12_cf15", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PA12/pa12_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PA12/pa12_cf15", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

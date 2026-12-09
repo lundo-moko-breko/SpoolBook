@@ -8,8 +8,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7340182903588", "spool_weight_g": 238, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/PLA/rpla_re_add/black", "spoolmandb": "add:north_pla_rplare-add-black_1000_175_p", "openprinttag": "addnorth-rpla-re-add-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/rpla_re_add", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/rpla_re_add", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/rpla_re_add", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/rpla_re_add", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · rPLA RE-ADD - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rpla-re-add-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rpla-re-add-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-rpla-re-add-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-rpla-re-add-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

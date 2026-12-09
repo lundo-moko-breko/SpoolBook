@@ -13,7 +13,7 @@
   {"name": "X- Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed", "matte"], "catalog": {"ofd": "add_north/PLA/matte_high_speed_pla/x_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/matte_high_speed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/matte_high_speed_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

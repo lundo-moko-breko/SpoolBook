@@ -26,7 +26,7 @@
   {"name": "x White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "nobufil/ABS/abs/x_white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_2108dd4236f84f0c867d0881177428ec.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

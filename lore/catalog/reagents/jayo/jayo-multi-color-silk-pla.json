@@ -12,8 +12,8 @@
   {"name": "Red+Yellow+Green", "hex": "#cf4042", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#cf4042", "#e3b145", "#67d8bc"], "pattern": "split", "catalog": {"openprinttag": "jayo-redyellowgreen-multi-color-silk-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-blackgold-multi-color-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-blackgold-multi-color-silk.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-bluegreen-multi-color-silk-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-bluegreen-multi-color-silk-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-pinkgold-multi-color-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-pinkgold-multi-color-silk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-blackgold-multi-color-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-blackgold-multi-color-silk.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-bluegreen-multi-color-silk-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-bluegreen-multi-color-silk-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-pinkgold-multi-color-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-pinkgold-multi-color-silk.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

@@ -20,10 +20,10 @@
   {"name": "Red Gold", "hex": "#dd8131", "hex_source": "community", "hexes": ["#dd8131", "#ed2602"], "traits": ["matte", "multicolor"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/dual_color_matte_pla/red_gold", "openprinttag": "amolen-pla-matte-dual-color-red-gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/dual_color_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/dual_color_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-blue-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-blue-pink.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-brown-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-brown-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-cyan-chartreuse.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-cyan-chartreuse.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/dual_color_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/dual_color_matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-blue-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-blue-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-brown-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-brown-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/amolen/amolen-pla-matte-dual-color-cyan-chartreuse.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/amolen/amolen-pla-matte-dual-color-cyan-chartreuse.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

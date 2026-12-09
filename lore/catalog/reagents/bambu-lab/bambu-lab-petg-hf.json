@@ -22,11 +22,11 @@
   {"name": "Yellow", "hex": "#ffd00b", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "bambu_lab/PETG/hf/yellow", "spoolmandb": "bambulab_petg_hfyellow_1000_175_n", "openprinttag": "bambulab-petg-hf-yellow"}, "packages": [{"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PETG/hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PETG/hf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-cream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-cream.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-petg-hf-cream.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-petg-hf-cream.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/ce12d65176a94f1086e6aefa238e62e2.pdf"},
   {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://store.bblcdn.com/84de0227cd6c44389be1dfccb5280dcb.pdf"}
  ]

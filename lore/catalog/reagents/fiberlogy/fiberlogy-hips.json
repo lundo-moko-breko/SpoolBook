@@ -16,10 +16,10 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560994216", "spool_weight_g": 320, "source": "ofd"}], "catalog": {"ofd": "fiberlogy/HIPS/hips/white", "openprinttag": "fiberlogy-hips-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/HIPS/hips", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-graphite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/HIPS/hips", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/HIPS/hips", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-graphite.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-hips-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-hips-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_HIPS_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

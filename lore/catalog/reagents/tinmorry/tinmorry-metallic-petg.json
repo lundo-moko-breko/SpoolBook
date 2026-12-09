@@ -19,11 +19,11 @@
   {"name": "Space Grey", "hex": "#76797d", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "tinmorry/PETG/metallic_petg/space_grey", "spoolmandb": "tinmorry_petg_metallicspacegrey_1000_175_n", "openprinttag": "tinmorry-metallic-petg-space-grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/metallic_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/metallic_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/metallic_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/metallic_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-champagne-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-metallic-petg-chromemetal-silver.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

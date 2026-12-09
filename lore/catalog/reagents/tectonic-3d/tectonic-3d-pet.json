@@ -13,7 +13,7 @@
   {"name": "KRATIR CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "tectonic-3d-kratir-pet-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-pet-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-pet-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tectonic-3d/tectonic-3d-kratir-pet-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tectonic-3d/tectonic-3d-kratir-pet-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -23,10 +23,10 @@
   {"name": "Yellow Green", "hex": "#67b357", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "8720629061764", "source": "ofd"}], "catalog": {"ofd": "formfutura/PLA/high_precision_pla/yellow_green", "openprinttag": "formfutura-high-precision-pla-yellow-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/high_precision_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/high_precision_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PLA/high_precision_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PLA/high_precision_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-bright-red-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-iron-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-high-precision-pla-leaf-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

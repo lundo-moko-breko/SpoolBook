@@ -16,9 +16,9 @@
   {"name": "Green PETG", "hex": "#f0ebe5", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#f0ebe5", "#0ccf81"], "catalog": {"openprinttag": "nobufil-glow-in-the-dark-green-petg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/PETG/glow_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/PETG/glow_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-glow-in-the-dark-green-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_bfc04fd990cb4d21a3805af1e1a2dd78.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

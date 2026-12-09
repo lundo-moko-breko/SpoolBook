@@ -8,6 +8,6 @@
   {"name": "Black", "hex": "#30312f", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "qidi-tpu-gf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tpu-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tpu-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-tpu-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-tpu-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

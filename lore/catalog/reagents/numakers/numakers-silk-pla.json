@@ -27,11 +27,11 @@
   {"name": "Obsidian Night", "hex": "#24292a", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "numakers-pla-silk-obsidian-night"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "Numakers.json · SILK {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/Numakers.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-bronze.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-copper.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-bronze.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-bronze.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-silk-copper.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-silk-copper.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

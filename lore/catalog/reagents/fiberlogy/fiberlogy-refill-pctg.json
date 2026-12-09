@@ -15,7 +15,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5902560997613", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PCTG/refill_pctg/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PCTG/refill_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PCTG/refill_pctg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PCTG/refill_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PCTG/refill_pctg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

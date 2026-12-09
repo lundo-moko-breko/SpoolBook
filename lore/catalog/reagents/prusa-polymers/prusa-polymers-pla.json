@@ -82,11 +82,11 @@
   {"name": "Sakura Pink", "hex": "#fcd9e5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173674745", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pla-sakura-pink"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-anniversary-le-2025.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-anniversary-le-2025.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-anthracite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-anthracite-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-anniversary-le-2025.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-anniversary-le-2025.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-anthracite-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-anthracite-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

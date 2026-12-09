@@ -16,7 +16,7 @@
   {"name": "(Ultraviolet)", "hex": "#413a7a", "hex_source": "community", "hexes": ["#413a7a", "#e23288"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "paramount_3d/PLA/silk_pla/ultraviolet"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "paramount_3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/paramount_3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

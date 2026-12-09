@@ -12,7 +12,7 @@
   {"name": "Silver Forge Black", "hex": "#383838", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "stronghero3d/PLA/n2_silver_forge_black/silver_forge_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "stronghero3d/PLA/n2_silver_forge_black", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/stronghero3d/PLA/n2_silver_forge_black", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "stronghero3d/PLA/n2_silver_forge_black", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/stronghero3d/PLA/n2_silver_forge_black", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

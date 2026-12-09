@@ -16,7 +16,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PEBA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PEBA/flexfill_90a_peba", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PEBA/flexfill_90a_peba", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PEBA/flexfill_90a_peba", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PEBA/flexfill_90a_peba", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

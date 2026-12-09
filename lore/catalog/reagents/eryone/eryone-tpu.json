@@ -18,10 +18,10 @@
   {"name": "Solid white", "hex": "#dddce1", "hex_source": "community", "catalog": {"ofd": "eryone/TPU/tpu_90a/solid_white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu_90a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu_90a", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-tpu-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-tpu-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/TPU/tpu_90a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/TPU/tpu_90a", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

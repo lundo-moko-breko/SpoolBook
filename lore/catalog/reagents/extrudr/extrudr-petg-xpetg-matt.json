@@ -20,9 +20,9 @@
   {"name": "white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9010241480012", "source": "openprinttag"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241484010", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "9010241490011", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-xpetg-matt-white-ral-9003"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-metallic-ral-9023.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-metallic-ral-9023.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-xpetg-matt-metallic-ral-9023.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-xpetg-matt-metallic-ral-9023.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

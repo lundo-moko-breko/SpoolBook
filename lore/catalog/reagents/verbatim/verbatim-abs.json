@@ -19,11 +19,11 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "verbatim/ABS/abs/white", "spoolmandb": "verbatim_abs_white_1000_175_n", "openprinttag": "verbatim-abs-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "verbatim/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/verbatim/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "verbatim/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/verbatim/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "verbatim.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/verbatim.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-aluminium-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-aluminium-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-aluminium-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-aluminium-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/verbatim/verbatim-abs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/verbatim/verbatim-abs-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

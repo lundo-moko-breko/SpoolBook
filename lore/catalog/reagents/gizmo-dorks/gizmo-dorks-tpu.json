@@ -17,7 +17,7 @@
   {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "gizmo_dorks/TPU/tpu/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gizmo_dorks/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gizmo_dorks/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

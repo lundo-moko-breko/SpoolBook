@@ -16,9 +16,9 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594210631915", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594210630963", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "8594210630956", "source": "openprinttag"}, {"weight_g": 250, "diameter": 1.75, "gtin": "8594210630970", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8594210630949", "source": "openprinttag"}], "catalog": {"openprinttag": "abaflex-asa-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-brown-ral-8017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-brown-ral-8017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-brown-ral-8017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-brown-ral-8017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/abaflex/abaflex-asa-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/abaflex/abaflex-asa-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

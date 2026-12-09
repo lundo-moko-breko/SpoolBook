@@ -20,7 +20,7 @@
   {"name": "Volcano Grey", "hex": "#3f4647", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "spectrum/PLA/glitter_silk_pla/volcano_grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/glitter_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/glitter_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

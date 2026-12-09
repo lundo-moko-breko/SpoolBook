@@ -25,9 +25,9 @@
   {"name": "Wine", "hex": "#cf4f80", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "fusion-filaments-silk-satin-pla-wine"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-black-stainless.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-blue-jay.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fusion-filaments/fusion-filaments-silk-satin-pla-breakfast-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

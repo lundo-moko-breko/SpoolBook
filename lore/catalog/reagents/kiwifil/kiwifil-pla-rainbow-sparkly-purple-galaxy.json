@@ -13,8 +13,8 @@
   {"name": "rPLA pro", "hex": "#033877", "hex_source": "community", "hexes": ["#033877", "#771b6b"], "traits": ["glitter", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PLA/rainbow_sparkly_purple_galaxy/rpla_pro", "openprinttag": "kiwifil-rainbow-sparkly-purple-galaxy-rpla-pro"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/rainbow_sparkly_purple_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/rainbow_sparkly_purple_galaxy", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-sparkly-purple-galaxy-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-sparkly-purple-galaxy-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/rainbow_sparkly_purple_galaxy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/rainbow_sparkly_purple_galaxy", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rainbow-sparkly-purple-galaxy-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rainbow-sparkly-purple-galaxy-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

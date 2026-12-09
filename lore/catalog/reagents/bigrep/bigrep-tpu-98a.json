@@ -13,9 +13,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-tpu-98a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-tpu-98a-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

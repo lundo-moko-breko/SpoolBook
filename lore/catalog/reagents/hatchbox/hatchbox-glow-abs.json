@@ -15,8 +15,8 @@
   {"name": "ABS", "hex": "#3d9441", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#3d9441", "#ffffff"], "catalog": {"openprinttag": "hatchbox-glow-in-the-dark-abs"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-glow-in-the-dark-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-glow-in-the-dark-abs.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hatchbox/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hatchbox/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/hatchbox/hatchbox-glow-in-the-dark-abs.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/hatchbox/hatchbox-glow-in-the-dark-abs.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

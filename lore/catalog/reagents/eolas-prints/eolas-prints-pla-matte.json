@@ -12,9 +12,9 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8436583684832", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 2.85, "gtin": "8436583684887", "source": "openprinttag"}], "catalog": {"openprinttag": "eolas-prints-pla-matte-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eolas_prints/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eolas_prints/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eolas-prints/eolas-prints-pla-matte-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eolas-prints/eolas-prints-pla-matte-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

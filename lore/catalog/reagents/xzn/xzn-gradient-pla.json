@@ -13,7 +13,7 @@
   {"name": "Rainbow", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "xzn/PLA/gradient_pla/rainbow", "spoolmandb": "xzn_pla_gradientrainbow_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/gradient_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/gradient_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/gradient_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/gradient_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · Gradient {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

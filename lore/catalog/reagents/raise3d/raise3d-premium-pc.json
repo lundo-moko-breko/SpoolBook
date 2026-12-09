@@ -14,9 +14,9 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PC family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-transparent-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-transparent-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-white-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-white-rfid.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-black-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-black-rfid.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-transparent-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-transparent-rfid.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/raise3d/raise3d-premium-pc-white-rfid.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/raise3d/raise3d-premium-pc-white-rfid.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

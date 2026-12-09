@@ -103,12 +103,12 @@
   {"name": "Transparent", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "azurefilm-pla-transparent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla_original", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla_original", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla_original", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla_original", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-glow-in-the-dark-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-glow-in-the-dark-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-litho-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-litho-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-uv-light-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-uv-light-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-glow-in-the-dark-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-glow-in-the-dark-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-litho-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-litho-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-lumos-uv-light-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-lumos-uv-light-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "AzureFilm data sheet", "url": "https://azurefilm.com/wp-content/uploads/2023/10/PLA_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

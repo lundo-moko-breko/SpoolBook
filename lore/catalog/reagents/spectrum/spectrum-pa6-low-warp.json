@@ -17,9 +17,9 @@
   {"name": "Natural", "hex": "#e8e2d2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175651419", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175651426", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA6/pa6_low_warp/natural", "openprinttag": "spectrum-pa6-low-warp-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_low_warp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_low_warp", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_low_warp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_low_warp", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_tds_spectrum_pa6_low_warp.pdf"},
   {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2021/09/en_msds_spectrum_pa6_low_warp.pdf"}
  ],

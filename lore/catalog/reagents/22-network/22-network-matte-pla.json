@@ -14,7 +14,7 @@
   {"name": "Matte Magic Rainbow", "hex": "#9400d3", "hex_source": "community", "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "22_network/PLA/matte_pla/matte_magic_rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "22_network/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/22_network/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "22_network/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/22_network/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

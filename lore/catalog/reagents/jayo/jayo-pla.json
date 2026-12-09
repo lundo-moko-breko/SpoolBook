@@ -41,10 +41,10 @@
   {"name": "Red (Glow Orange)", "hex": "#ff0000", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1100, "spool_weight_g": 120.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "jayo_pla_red(gloworange)_1100_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "jayo.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/jayo.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-coffee-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-coffee-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-grass-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-grass-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-coffee-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-coffee-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/jayo/jayo-grass-green-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/jayo/jayo-grass-green-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

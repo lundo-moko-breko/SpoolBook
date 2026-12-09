@@ -12,7 +12,7 @@
   {"name": "Soluble Natural", "hex": "#f9fddd", "hex_source": "community", "traits": ["soluble"], "catalog": {"openprinttag": "nth-grillon-pva-soluble-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nth-grillon/nth-grillon-pva-soluble-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

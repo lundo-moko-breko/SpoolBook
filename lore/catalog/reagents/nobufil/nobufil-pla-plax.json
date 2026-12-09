@@ -19,9 +19,9 @@
   {"name": "LW White", "hex": "#cfc4a8", "hex_source": "community", "traits": ["foaming"], "catalog": {"openprinttag": "nobufil-plax-lw-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-astro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-astro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-astro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-astro-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-plax-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-plax-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

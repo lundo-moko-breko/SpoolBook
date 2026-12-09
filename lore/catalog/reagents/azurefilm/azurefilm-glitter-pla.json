@@ -18,11 +18,11 @@
   {"name": "White", "hex": "#f9f9f9", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 164, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "3830063541601", "source": "openprinttag"}], "catalog": {"ofd": "azurefilm/PLA/glitter_pla/white", "spoolmandb": "azurefilm_pla_glitterwhite_1000_175_n", "openprinttag": "azurefilm-pla-glitter-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/glitter_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/glitter_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "AzureFilm.json · Glitter {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/AzureFilm.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-glitter-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-glitter-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

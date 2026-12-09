@@ -18,7 +18,7 @@
   {"name": "Purple Blue & Gold & Green", "hex": "#8fa0a8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_burnt_titanium_triple_color/purple_blue_gold_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium_triple_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium_triple_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_burnt_titanium_triple_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_burnt_titanium_triple_color", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Burnt_Titanium_PLA-TDS.pdf?v=1747276429"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

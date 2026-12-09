@@ -1,0 +1,19 @@
+{
+ "id": "creality-hyper-stardust",
+ "schema": 1,
+ "brand": "Creality",
+ "name": "Hyper Stardust",
+ "family": "PLA",
+ "colors": [
+  {"name": "Blue", "hex": "#283883", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_blue"}},
+  {"name": "Brown", "hex": "#a9533f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_brown"}},
+  {"name": "Green", "hex": "#2f6f7a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_green"}},
+  {"name": "Grey", "hex": "#a0a2ac", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_grey"}},
+  {"name": "Pink", "hex": "#da8879", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_pink"}},
+  {"name": "Purple", "hex": "#4a3568", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/stardust_purple"}},
+  {"name": "Yellow", "hex": "#d8c268", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/stardust_hyper_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/stardust_hyper_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ]
+}

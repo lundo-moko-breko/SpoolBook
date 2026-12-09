@@ -56,7 +56,7 @@
   {"name": "Wizard's Voodoo", "hex": "#003287", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "filamentpm/PLA/extrafill_pla/wizards_voodoo"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/extrafill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/extrafill_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PLA/extrafill_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PLA/extrafill_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

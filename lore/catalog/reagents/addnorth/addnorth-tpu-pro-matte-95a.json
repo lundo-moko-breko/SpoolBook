@@ -9,9 +9,9 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 500, "diameter": 1.75, "spool_weight_g": 175, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182904059", "spool_weight_g": 207, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 238, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "add_north/TPU/tpu_pro_matte_95a/white", "spoolmandb": "add:north_tpu-95a_promatte-white_1000_175_p", "openprinttag": "addnorth-tpu-pro-matte-95a-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/tpu_pro_matte_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/tpu_pro_matte_95a", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/tpu_pro_matte_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/tpu_pro_matte_95a", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Pro Matte - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-tpu-pro-matte-95a-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-tpu-pro-matte-95a-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

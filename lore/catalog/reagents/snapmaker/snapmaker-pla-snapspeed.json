@@ -27,7 +27,7 @@
   {"name": "Yellow", "hex": "#f4c032", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/snapspeed_pla/yellow", "spoolmandb": "snapmaker_pla_snapspeedyellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/snapspeed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/snapspeed_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/snapspeed_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/snapspeed_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · SnapSpeed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
  ]
 }

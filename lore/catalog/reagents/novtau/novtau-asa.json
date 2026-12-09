@@ -8,6 +8,7 @@
  "density": 1.04,
  "nozzle_temp": {"recommended": 260},
  "bed_temp": {"default": 100},
+ "drying": {"temp": 90, "hours": 6.0},
  "needs_enclosure": true,
  "colors": [
   {"name": "Army Green", "hex": "#6a7047", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/army_green", "spoolmandb": "novtau_asa_armygreen_1000_175_p"}},
@@ -18,11 +19,17 @@
   {"name": "Green", "hex": "#21d31e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/green", "spoolmandb": "novtau_asa_green_1000_175_p"}},
   {"name": "Orange", "hex": "#fa5c18", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/orange", "spoolmandb": "novtau_asa_orange_1000_175_p"}},
   {"name": "Red", "hex": "#f15865", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/red", "spoolmandb": "novtau_asa_red_1000_175_p"}},
-  {"name": "White", "hex": "#e2e0dd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/white", "spoolmandb": "novtau_asa_white_1000_175_p"}}
+  {"name": "White", "hex": "#e2e0dd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/ASA/asa/white", "spoolmandb": "novtau_asa_white_1000_175_p"}},
+  {"name": "ASA-CF", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "novtau-asa-cf"}},
+  {"name": "ASA-GF", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "novtau-asa-gf"}},
+  {"name": "ASA", "hex_source": "community", "catalog": {"openprinttag": "novtau-asa"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-asa-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-asa-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-asa-gf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-asa-gf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-asa.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-asa.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

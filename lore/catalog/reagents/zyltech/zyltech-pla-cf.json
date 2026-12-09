@@ -14,9 +14,9 @@
   {"name": "Composite", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "zyltech/PLA/cf_pla/composite", "spoolmandb": "zyltech_pla-cf_composite_1000_175_n", "openprinttag": "zyltech-carbon-fiber-pla-composite"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-carbon-fiber-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-carbon-fiber-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/zyltech/zyltech-carbon-fiber-pla-composite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/zyltech/zyltech-carbon-fiber-pla-composite.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

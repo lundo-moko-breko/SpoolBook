@@ -41,10 +41,10 @@
   {"name": "Silk Dual Color Yellow and Green 2", "hex": "#41a840", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#41a840", "#fbe200"], "pattern": "split", "catalog": {"openprinttag": "flashforge-silk-dual-color-yellow-and-green-2-in-1"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "flashforge.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/flashforge.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-blue-to-pink-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-blue-to-pink-gradient.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-blue-to-yellow-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-blue-to-yellow-gradient.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-blue-to-pink-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-blue-to-pink-gradient.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-blue-to-yellow-gradient.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-blue-to-yellow-gradient.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

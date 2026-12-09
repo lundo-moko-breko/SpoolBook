@@ -14,7 +14,7 @@
   {"name": "Special Series-Carbon Fiber", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "printedsolid/PLA/cf_pla/special_series_carbon_fiber"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/cf_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

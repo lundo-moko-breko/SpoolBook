@@ -17,9 +17,9 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "siraya_tech/ASA/fibreheart_asa_gf/white", "openprinttag": "siraya-tech-fibreheart-asa-gf-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/ASA/fibreheart_asa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/ASA/fibreheart_asa_gf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-asa-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-asa-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-asa-gf-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-asa-gf-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/ASA/fibreheart_asa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/ASA/fibreheart_asa_gf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-asa-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-asa-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-asa-gf-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-asa-gf-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-fibreheart-asa-gf-tds"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

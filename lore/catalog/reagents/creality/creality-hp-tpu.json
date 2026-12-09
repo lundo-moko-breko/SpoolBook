@@ -5,10 +5,11 @@
  "name": "HP-TPU",
  "family": "TPU",
  "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/TPU/hp_tpu/black"}},
   {"name": "Transparent", "hex": "#d9dad1", "hex_source": "community", "catalog": {"ofd": "creality/TPU/hp_tpu/transparent"}},
   {"name": "White", "hex": "#dae0e6", "hex_source": "community", "catalog": {"ofd": "creality/TPU/hp_tpu/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/TPU/hp_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/TPU/hp_tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/TPU/hp_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/TPU/hp_tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

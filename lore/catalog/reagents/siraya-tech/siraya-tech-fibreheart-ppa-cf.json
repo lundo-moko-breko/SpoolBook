@@ -16,8 +16,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "siraya_tech/PPA/fibreheart_ppa_cf/black", "openprinttag": "siraya-tech-fibreheart-ppa-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PPA/fibreheart_ppa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PPA/fibreheart_ppa_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PPA/fibreheart_ppa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PPA/fibreheart_ppa_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-fibreheart-ppa-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-fibreheart-paht-cf-ppa-based-tds"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -10,7 +10,7 @@
  "bed_temp": {"default": 30, "range": [0, 60]},
  "density": 1.24,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

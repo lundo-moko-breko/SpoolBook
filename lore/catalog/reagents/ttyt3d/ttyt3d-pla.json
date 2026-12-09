@@ -12,7 +12,7 @@
   {"name": "Silk Rainbow Multicolor", "hex": "#ff0000", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ff0000", "#ffff00", "#00ff00", "#0000ff"], "pattern": "gradient", "catalog": {"openprinttag": "ttyt3d-pla-silk-rainbow-multicolor"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ttyt3d/ttyt3d-pla-silk-rainbow-multicolor.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ttyt3d/ttyt3d-pla-silk-rainbow-multicolor.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ttyt3d/ttyt3d-pla-silk-rainbow-multicolor.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ttyt3d/ttyt3d-pla-silk-rainbow-multicolor.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

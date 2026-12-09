@@ -33,12 +33,12 @@
   {"name": "Firewire FR-ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-firewire-fr-abs-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxtech", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxtech", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxtech", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxtech", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dxtech.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dxtech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-burgundy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-burgundy.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-burgundy.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-burgundy.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxtech-abs-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxtech-abs-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/ABS-TDS-v03.pdf?v=1728334784"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

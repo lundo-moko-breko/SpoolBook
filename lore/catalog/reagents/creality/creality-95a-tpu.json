@@ -17,10 +17,10 @@
   {"name": "TPU95A Red", "hex": "#df3303", "hex_source": "community", "catalog": {"openprinttag": "creality-tpu95a-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/TPU/95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/TPU/95a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu-95a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu-95a-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu95a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu95a-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/TPU/95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/TPU/95a_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu-95a-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu-95a-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-tpu95a-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-tpu95a-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

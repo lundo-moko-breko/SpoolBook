@@ -16,11 +16,11 @@
   {"name": "Gray", "hex": "#b7c2c9", "hex_source": "community", "traits": ["speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707919871", "source": "openprinttag"}], "catalog": {"openprinttag": "smart-print-pla-marble-gray"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-concrete.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-concrete.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smartprint/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smartprint/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-brick-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-brick-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-concrete.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-concrete.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-print/smart-print-pla-marble-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-print/smart-print-pla-marble-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "professional_lab/PLA/pla_marble", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/professional_lab/PLA/pla_marble", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

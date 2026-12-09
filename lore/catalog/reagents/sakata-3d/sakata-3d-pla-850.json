@@ -50,10 +50,10 @@
   {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"ofd": "sakata_3d/PLA/850/yellow", "openprinttag": "sakata-3d-pla-850-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/850", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/850", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-chocolate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-chocolate.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PLA/850", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PLA/850", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sakata-3d/sakata-3d-pla-850-chocolate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sakata-3d/sakata-3d-pla-850-chocolate.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

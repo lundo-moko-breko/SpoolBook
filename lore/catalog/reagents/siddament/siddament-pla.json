@@ -99,10 +99,10 @@
   {"name": "Yellow", "hex": "#f6fb38", "hex_source": "community", "catalog": {"openprinttag": "siddament-yellow-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-bright-teal-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-bright-teal-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-bright-yellow-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-bright-yellow-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-blue-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-blue-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-bright-teal-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-bright-teal-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-bright-yellow-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-bright-yellow-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_PLA_Datasheet_a648ea82-cfd4-4a84-b071-e15356a46dbf.pdf?v=1777571417"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -13,8 +13,8 @@
   {"name": "Anthracite", "hex": "#0e100d", "hex_source": "community", "packages": [{"weight_g": 850, "diameter": 1.75, "gtin": "5902560991994", "source": "ofd"}], "catalog": {"ofd": "fiberlogy/PLA/r_pla/anthracite", "openprinttag": "fiberlogy-rpla-anthracite"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/r_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/r_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/r_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/r_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-rpla-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_RPLA_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

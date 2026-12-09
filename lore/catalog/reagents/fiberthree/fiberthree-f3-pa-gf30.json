@@ -21,10 +21,10 @@
   {"name": "Pro", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"openprinttag": "fiberthree-f3-pa-gf30-pro"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_gf30", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_gf30", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberthree/PA6/f3_pa_gf30", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberthree/PA6/f3_pa_gf30", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberthree/fiberthree-f3-pa-gf30-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberthree/fiberthree-f3-pa-gf30-pro.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "FiberThree data sheet", "url": "http://fiberthree.com/downloads/tdb/filaments/TDS_F3_PA_GF30_Pro_English_vers12_2024.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

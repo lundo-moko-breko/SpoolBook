@@ -21,7 +21,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "7340002118055", "source": "ofd"}], "catalog": {"ofd": "primaselect/PLA/pla_glossy/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla_glossy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla_glossy", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla_glossy", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla_glossy", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

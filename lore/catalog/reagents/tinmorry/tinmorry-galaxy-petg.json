@@ -17,11 +17,11 @@
   {"name": "Purple Gold", "hex": "#4a463b", "hex_source": "community", "traits": ["glitter", "silk"], "catalog": {"ofd": "tinmorry/PETG/galaxy_petg/purple_gold", "spoolmandb": "tinmorry_petg_galaxypurplegold_1000_175_n", "openprinttag": "tinmorry-galaxy-petg-purple-gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/galaxy_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/galaxy_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "tinmorry/PETG/galaxy_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/tinmorry/PETG/galaxy_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "tinmorry.json · Galaxy {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/tinmorry.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-fuchsia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-fuchsia.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-gemstone-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-gemstone-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-green-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-green-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-fuchsia.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-fuchsia.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-gemstone-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-gemstone-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tinmorry/tinmorry-galaxy-petg-green-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tinmorry/tinmorry-galaxy-petg-green-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

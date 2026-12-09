@@ -13,7 +13,7 @@
   {"name": "PC Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/ABS/3dxmax/pc_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxmax", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxmax", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxmax", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

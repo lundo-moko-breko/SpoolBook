@@ -16,7 +16,7 @@
   {"name": "Fiberon™ -CF20 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "polymaker/PA6/cf_pa6/fiberon_cf20_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PA6/cf_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PA6/cf_pa6", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

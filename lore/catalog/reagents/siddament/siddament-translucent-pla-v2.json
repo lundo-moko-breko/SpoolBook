@@ -18,7 +18,7 @@
   {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/translucent_pla_v2/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/translucent_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/translucent_pla_v2", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/translucent_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/translucent_pla_v2", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

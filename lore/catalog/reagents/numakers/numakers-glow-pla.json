@@ -18,10 +18,10 @@
   {"name": "Pink", "hex": "#9537cb", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#9537cb", "#e8e5cd"], "catalog": {"openprinttag": "numakers-pla-glow-in-the-dark-pink"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-aqua-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-aqua-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "numakers/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/numakers/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-aqua-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-aqua-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-pla-glow-in-the-dark-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-pla-glow-in-the-dark-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

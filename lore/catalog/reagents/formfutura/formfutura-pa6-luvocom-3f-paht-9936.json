@@ -15,8 +15,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8720574297621", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 200, "diameter": 2.85, "gtin": "8720574297614", "spool_weight_g": 100, "source": "ofd"}, {"weight_g": 500, "diameter": 2.85, "gtin": "8720574297638", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 200, "diameter": 1.75, "gtin": "8720574297607", "source": "openprinttag"}], "catalog": {"ofd": "formfutura/PA6/luvocom_3f_paht_9936/black", "openprinttag": "formfutura-luvocom-3f-paht-9936-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PA6/luvocom_3f_paht_9936", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PA6/luvocom_3f_paht_9936", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-luvocom-3f-paht-9936-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-luvocom-3f-paht-9936-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "formfutura/PA6/luvocom_3f_paht_9936", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/formfutura/PA6/luvocom_3f_paht_9936", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/formfutura/formfutura-luvocom-3f-paht-9936-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/formfutura/formfutura-luvocom-3f-paht-9936-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "FORMFUTURA data sheet", "url": "https://www.formfutura.com/web/content/256551?download=true"},
   {"kind": "safety_sheet", "name": "FORMFUTURA safety data sheet", "url": "https://www.formfutura.com/web/content/256552?download=true"}
  ],

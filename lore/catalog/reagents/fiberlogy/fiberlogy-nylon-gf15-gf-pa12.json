@@ -20,11 +20,11 @@
   {"name": "Red", "hex": "#c01616", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "fiberlogy/PA12/nylon_gf15_gf_pa12/red", "openprinttag": "fiberlogy-nylon-pa12gf15-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_gf15_gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_gf15_gf_pa12", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_pa12+gf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_pa12+gf15", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12gf15-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12gf15-light-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_gf15_gf_pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_gf15_gf_pa12", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PA12/nylon_pa12+gf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PA12/nylon_pa12+gf15", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12-gf-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12-gf-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-nylon-pa12gf15-light-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-nylon-pa12gf15-light-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Fiberlogy data sheet", "url": "https://fiberlogy.com/app/uploads/2026/05/FIBERLOGY_NYLONPA12GF15_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

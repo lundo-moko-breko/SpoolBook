@@ -15,7 +15,7 @@
   {"name": "Gold Rose Red", "hex": "#d4af37", "hex_source": "community", "hexes": ["#d4af37", "#e8537a"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "aceaddity/PLA/silk_magic_pla/gold_rose_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/silk_magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/silk_magic_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aceaddity/PLA/silk_magic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aceaddity/PLA/silk_magic_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

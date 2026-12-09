@@ -15,9 +15,9 @@
   {"name": "HS PETG Nebula Purple", "hex": "#7142a3", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#7142a3", "#2c3294"], "catalog": {"openprinttag": "flashforge-chameleon-hs-petg-nebula-purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/chameleon_high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/chameleon_high_speed_petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-hs-petg-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-hs-petg-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-hs-petg-nebula-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-hs-petg-nebula-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/chameleon_high_speed_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/chameleon_high_speed_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-hs-petg-burnt-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-hs-petg-burnt-titanium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-chameleon-hs-petg-nebula-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-chameleon-hs-petg-nebula-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

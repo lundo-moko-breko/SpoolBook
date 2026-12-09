@@ -30,7 +30,7 @@
   {"name": "Watermelon Red", "hex": "#fc6371", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "snapmaker/PLA/matte_pla/watermelon_red", "spoolmandb": "snapmaker_pla_mattewatermelonred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
  ]
 }

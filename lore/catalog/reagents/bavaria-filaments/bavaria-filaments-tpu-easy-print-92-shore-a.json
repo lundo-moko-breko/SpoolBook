@@ -15,7 +15,7 @@
   {"name": "Weiß", "hex": "#fafafa", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/TPU/tpu_easy_print_92_shore_a/weiss"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/TPU/tpu_easy_print_92_shore_a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/TPU/tpu_easy_print_92_shore_a", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/TPU/tpu_easy_print_92_shore_a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/TPU/tpu_easy_print_92_shore_a", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

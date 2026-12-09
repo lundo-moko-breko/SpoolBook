@@ -13,7 +13,7 @@
   {"name": "Anthracite", "hex": "#353c40", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "spool_weight_g": 207, "source": "ofd"}, {"weight_g": 750, "diameter": 2.85, "gtin": "7340182903090", "spool_weight_g": 207, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "7340182901706", "source": "ofd"}], "catalog": {"ofd": "add_north/PA12/addbor_n25/anthracite"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PA12/addbor_n25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PA12/addbor_n25", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PA12/addbor_n25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PA12/addbor_n25", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "addnorth data sheet", "url": "https://storage.googleapis.com/addnorth-com.appspot.com/imgix/assets/production/AddborN25_TDS_8H-Ujd.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

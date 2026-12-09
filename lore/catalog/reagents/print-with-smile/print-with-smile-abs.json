@@ -14,8 +14,8 @@
   {"name": "M-ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "print-with-smile-m-abs-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-m-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-m-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "print_with_smile/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/print_with_smile/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/print-with-smile/print-with-smile-m-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/print-with-smile/print-with-smile-m-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

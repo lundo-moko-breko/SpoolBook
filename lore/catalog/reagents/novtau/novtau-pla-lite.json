@@ -1,0 +1,32 @@
+{
+ "id": "novtau-pla-lite",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Lite",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Apricot Blossom", "hex": "#f4bcc1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/apricot_blossom"}},
+  {"name": "Black", "hex": "#353535", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/black"}},
+  {"name": "Blue", "hex": "#346fc7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/blue"}},
+  {"name": "Cream Pink", "hex": "#f5c6d5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/cream_pink"}},
+  {"name": "Emerald Blue", "hex": "#7ddbc8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/emerald_blue"}},
+  {"name": "Green", "hex": "#63bd51", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/green"}},
+  {"name": "Macaron Green", "hex": "#bde3b8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/macaron_green"}},
+  {"name": "Macaron Pink", "hex": "#f8c6c5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/macaron_pink"}},
+  {"name": "Macaron Purple", "hex": "#d8cae3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/macaron_purple"}},
+  {"name": "Macaron Yellow", "hex": "#fbe08a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/macaron_yellow"}},
+  {"name": "Orange", "hex": "#f76329", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/orange"}},
+  {"name": "Red", "hex": "#d43c47", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/red"}},
+  {"name": "White", "hex": "#ebebeb", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/white"}},
+  {"name": "White Blue", "hex": "#b9e3e7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/white_blue"}},
+  {"name": "White Green", "hex": "#8edea3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/white_green"}},
+  {"name": "Yellow", "hex": "#f9d53f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_lite/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_lite", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_lite", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

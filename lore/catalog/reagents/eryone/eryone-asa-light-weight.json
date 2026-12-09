@@ -13,7 +13,7 @@
   {"name": "White", "hex": "#ecebe0", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "eryone/ASA/asa_light_weight/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa_light_weight", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa_light_weight", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/ASA/asa_light_weight", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/ASA/asa_light_weight", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Light_Weight_ASA-TDS.pdf?v=1751361327"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

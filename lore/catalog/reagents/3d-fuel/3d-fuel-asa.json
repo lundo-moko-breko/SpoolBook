@@ -12,7 +12,7 @@
   {"name": "Pro ASA, Natural", "hex": "#dfdfd3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "639302730393", "source": "openprinttag"}], "catalog": {"openprinttag": "3d-fuel-pro-asa-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-asa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-asa-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

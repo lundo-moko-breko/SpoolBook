@@ -86,11 +86,11 @@
   {"name": "Yellow Jacket (Co-Extrusion", "hex_source": "community", "traits": ["multicolor"], "pattern": "split", "catalog": {"openprinttag": "ambrosia-pla-yellow-jacket-co-extrusion"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-autumn-shift.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-autumn-shift.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-bloody-murder-blood-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-bloody-murder-blood-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-autumn-shift.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-autumn-shift.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ambrosia/ambrosia-pla-bloody-murder-blood-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ambrosia/ambrosia-pla-bloody-murder-blood-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

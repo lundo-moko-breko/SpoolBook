@@ -17,11 +17,11 @@
   {"name": "White PETG", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "protopasta-simply-white-petg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/simply_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/simply_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "protopasta/PETG/simply_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/protopasta/PETG/simply_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "protopasta.json · Simply {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/protopasta.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-clear-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-clear-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-white-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-white-petg.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-clear-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-clear-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/protopasta/protopasta-simply-white-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/protopasta/protopasta-simply-white-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

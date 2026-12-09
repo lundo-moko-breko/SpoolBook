@@ -78,7 +78,7 @@
   {"name": "Yellow-Green Dual", "hex": "#5ca346", "hex_source": "community", "hexes": ["#5ca346", "#bed567"], "traits": ["multicolor", "silk"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_silk_multi_color/yellow_green_dual", "spoolmandb": "novtau_pla_silkmulti-coloryellow-greendual_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_silk_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_silk_multi_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_silk_multi_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_silk_multi_color", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Silk Multi-Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

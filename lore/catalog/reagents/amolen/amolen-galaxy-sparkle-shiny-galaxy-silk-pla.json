@@ -19,7 +19,7 @@
   {"name": "Shiny Polarized Purple Blue", "hex": "#09048e", "hex_source": "community", "hexes": ["#09048e", "#453a72"], "traits": ["glitter", "multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "amolen/PLA/pla_silk_galaxy_sparkle_shiny/shiny_polarized_purple_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/pla_silk_galaxy_sparkle_shiny", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/pla_silk_galaxy_sparkle_shiny", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "amolen/PLA/pla_silk_galaxy_sparkle_shiny", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/amolen/PLA/pla_silk_galaxy_sparkle_shiny", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

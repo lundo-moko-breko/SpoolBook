@@ -20,7 +20,7 @@
   {"name": "Sunset Ember", "hex": "#d9a63a", "hex_source": "community", "hexes": ["#d9a63a", "#cc434f"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "snapmaker/PLA/silk_dual_color_pla/sunset_ember", "spoolmandb": "snapmaker_pla_silkdual-colorsunsetember_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_dual_color_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_dual_color_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_dual_color_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_dual_color_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Silk Dual-Color {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Silk+Dual-Color+PLA+Technical+Data+Sheet.pdf"}
  ],

@@ -23,7 +23,7 @@
   {"name": "Zaphire (translucid)", "hex": "#2e56f1", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "sakata_3d/PETG/petg/zaphire_translucid"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

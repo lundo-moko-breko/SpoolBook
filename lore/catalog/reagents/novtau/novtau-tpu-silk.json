@@ -1,0 +1,19 @@
+{
+ "id": "novtau-tpu-silk",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU Silk",
+ "family": "TPU",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Silk Cyan Blue", "hex": "#44dfe7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_cyan_blue"}},
+  {"name": "Silk Light Silver", "hex": "#bebdc1", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_light_silver"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

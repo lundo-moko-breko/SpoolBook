@@ -14,7 +14,7 @@
   {"name": "Gf", "hex": "#f0ebe5", "hex_source": "community", "traits": ["abrasive", "gf"], "catalog": {"ofd": "smart_materials_3d/PP/gf_pp/gf"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PP/gf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PP/gf_pp", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "smart_materials_3d/PP/gf_pp", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/smart_materials_3d/PP/gf_pp", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

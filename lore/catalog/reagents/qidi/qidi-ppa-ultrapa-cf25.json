@@ -15,9 +15,9 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 245, "source": "ofd"}], "catalog": {"ofd": "qidi_tech/PPA/cf25/black", "spoolmandb": "qiditech_ppa-cf25_ultrapablack_1000_175_n", "openprinttag": "qidi-ultrapa-cf25ppa-cf25-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PPA/cf25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PPA/cf25", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/PPA/cf25", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/PPA/cf25", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "qiditech.json · UltraPA {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/qiditech.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-ultrapa-cf25ppa-cf25-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-ultrapa-cf25ppa-cf25-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-ultrapa-cf25ppa-cf25-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-ultrapa-cf25ppa-cf25-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

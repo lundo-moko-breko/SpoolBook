@@ -17,7 +17,7 @@
   {"name": "Slate Blue", "hex": "#7e9ebf", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 174, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/PHA/standard/slate_blue", "spoolmandb": "ambrosia_pha_slateblue_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PHA/standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PHA/standard", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/PHA/standard", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/PHA/standard", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

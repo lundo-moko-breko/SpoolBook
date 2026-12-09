@@ -15,7 +15,7 @@
   {"name": "Grey", "hex": "#c5c5bf", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "extrudr/ASA/durapro_matte_asa/grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/ASA/durapro_matte_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/ASA/durapro_matte_asa", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/ASA/durapro_matte_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/ASA/durapro_matte_asa", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

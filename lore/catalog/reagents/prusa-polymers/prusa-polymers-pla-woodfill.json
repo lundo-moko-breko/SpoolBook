@@ -14,7 +14,7 @@
   {"name": "Pastel Brown", "hex": "#826857", "hex_source": "community", "catalog": {"ofd": "prusament/PLA/woodfill/pastel_brown"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/woodfill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/woodfill", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PLA/woodfill", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PLA/woodfill", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2024/07/286c3bc0-tds_prusament_woodfill-linden-light_en.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

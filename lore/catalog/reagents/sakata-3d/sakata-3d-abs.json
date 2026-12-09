@@ -26,7 +26,7 @@
   {"name": "E Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"ofd": "sakata_3d/ABS/abs/e_yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sakata_3d/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sakata_3d/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

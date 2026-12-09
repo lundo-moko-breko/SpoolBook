@@ -22,10 +22,10 @@
   {"name": "Sand Yellow", "hex": "#cfc490", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ASA/asa/sand_yellow", "openprinttag": "yxpolyer-asa-sand-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-brown-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-grey-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/yxpolyer/yxpolyer-asa-lavender-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

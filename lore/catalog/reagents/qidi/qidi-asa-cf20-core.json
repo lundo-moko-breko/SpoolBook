@@ -8,6 +8,6 @@
   {"name": "Black", "hex": "#3e4342", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "qidi-asa-cf20-core-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-cf20-core-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-cf20-core-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-cf20-core-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-cf20-core-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

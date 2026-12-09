@@ -1,0 +1,22 @@
+{
+ "id": "make-market-glitter-pla",
+ "schema": 1,
+ "brand": "Make Market",
+ "name": "Glitter PLA",
+ "family": "PLA",
+ "traits": ["glitter"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Blue", "hex": "#68b6e7", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776029", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/glitter_pla/blue"}},
+  {"name": "Pink", "hex": "#c2a1b4", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776067", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/glitter_pla/pink"}},
+  {"name": "White", "hex": "#f0f5f6", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776005", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/glitter_pla/white"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/glitter_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/glitter_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

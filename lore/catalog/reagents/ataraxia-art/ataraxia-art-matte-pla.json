@@ -14,8 +14,8 @@
   {"name": "Macaron Fast Color Change PLA Rainbow", "hex": "#f5cf6f", "hex_source": "community", "traits": ["matte", "multicolor"], "hexes": ["#f5cf6f", "#fd9191", "#9ef9ff", "#9dbd8b"], "pattern": "gradient", "catalog": {"openprinttag": "ataraxia-art-matte-macaron-fast-color-change-pla-rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-matte-macaron-fast-color-change-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-matte-macaron-fast-color-change-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ataraxia_art/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ataraxia_art/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ataraxia-art/ataraxia-art-matte-macaron-fast-color-change-pla-rainbow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ataraxia-art/ataraxia-art-matte-macaron-fast-color-change-pla-rainbow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

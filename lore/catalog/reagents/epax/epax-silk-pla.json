@@ -27,7 +27,7 @@
   {"name": "Treasure (Gold / Silver / Copper)", "hex": "#ddb95d", "hex_source": "community", "hexes": ["#ddb95d", "#aeb8c1", "#c25c56"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "epax/PLA/silk_pla/treasure_gold_silver_copper"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

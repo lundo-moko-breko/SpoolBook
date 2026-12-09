@@ -23,7 +23,7 @@
   {"name": "Pri-Cyan", "hex": "#00a4e1", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "sunlu_pla_highspeedmattepri-cyan_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/high_speed_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/high_speed_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/high_speed_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/high_speed_matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · High Speed Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/689d1925-acad-4de8-9079-c8eee9c3081e.pdf?filename=TDS"},
   {"kind": "safety_sheet", "name": "SUNLU safety data sheet", "url": "https://media.sunlu.com/prod/20260330/ec76aa33-0387-4216-ae88-bc3c5f28c92d.pdf?filename=SDS"}

@@ -1,0 +1,22 @@
+{
+ "id": "novtau-tpu-75a",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU 75A",
+ "family": "TPU",
+ "traits": ["75a"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#2e2e2e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_75a/black"}},
+  {"name": "Clear", "hex": "#e5e6e2", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_75a/clear"}},
+  {"name": "Gray", "hex": "#959698", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_75a/gray"}},
+  {"name": "Translucent Yellow", "hex": "#faf422", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_75a/translucent_yellow"}},
+  {"name": "White", "hex": "#f2f2f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_75a/white"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_75a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_75a", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

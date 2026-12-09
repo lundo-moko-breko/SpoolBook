@@ -25,10 +25,10 @@
   {"name": "Unicorn", "hex": "#8d65c7", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#8d65c7", "#ff72b6", "#39b9db"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "850027584461", "source": "openprinttag"}], "catalog": {"openprinttag": "cookiecad-petg-unicorn"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-dark-magic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-dark-magic.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-blue-star-stuff.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-dark-magic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-dark-magic.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-petg-fairy-floss.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

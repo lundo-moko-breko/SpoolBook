@@ -24,7 +24,7 @@
   {"name": "Yellow MH Build Series", "hex": "#f3c102", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "matterhackers/PLA/silk_pla/yellow_mh_build_series"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

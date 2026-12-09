@@ -24,11 +24,11 @@
   {"name": "WHITE", "hex": "#f6f6f6", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572221758", "source": "openprinttag"}], "catalog": {"ofd": "esun_3d/PETG/petg_matte/white", "openprinttag": "esun-petg-matte-white"}, "traits": ["matte"]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/esun_petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/esun_petg_matte", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg_matte", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-alabaster-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-alabaster-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-apricot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/esun_petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/esun_petg_matte", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PETG/petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PETG/petg_matte", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-alabaster-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-alabaster-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-almond-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-almond-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-petg-matte-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-petg-matte-apricot.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "eSUN data sheet", "url": "https://www.esun3d.com/media/esun/catalog/certification/product/PETG-Matte/PETG-Matte_TDS.pdf"}
  ]
 }

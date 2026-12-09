@@ -23,9 +23,9 @@
   {"name": "GF white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "9010241601219", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-durapro-pa6-gf-white-ral-9003"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-cf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-pa6-gf-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

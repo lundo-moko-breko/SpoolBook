@@ -15,7 +15,7 @@
   {"name": "White", "hex": "#b8c1c8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 144, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "618996783656", "source": "openprinttag"}], "catalog": {"ofd": "inland/PLA/pla_basic/white", "openprinttag": "inland-pla-basic-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_basic", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-basic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-basic-white.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_basic", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-basic-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-basic-white.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

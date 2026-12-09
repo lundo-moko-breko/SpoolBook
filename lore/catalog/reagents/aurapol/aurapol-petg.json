@@ -27,7 +27,7 @@
   {"name": "White", "hex": "#efefef", "hex_source": "community", "packages": [{"weight_g": 2500, "diameter": 1.75, "gtin": "0739988436371", "source": "ofd"}, {"weight_g": 5000, "diameter": 1.75, "gtin": "0739988436630", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "aurapol/PETG/petg/white", "spoolmandb": "aurapol_petg_white_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "AURAPOL data sheet", "url": "https://drive.google.com/file/d/1eYryaiw7-c5AxGmrCDw6SFeDG9_S2wsp/view"}
  ],

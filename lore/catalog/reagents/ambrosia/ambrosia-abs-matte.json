@@ -19,7 +19,7 @@
   {"name": "Voron Red", "hex": "#a12336", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 130, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "ambrosia/ABS/matte/voron_red", "spoolmandb": "ambrosia_abs_mattevoronred_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ABS/matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ABS/matte", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ambrosia/ABS/matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ambrosia/ABS/matte", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "ambrosia.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/ambrosia.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -13,8 +13,8 @@
   {"name": "Blue", "hex": "#2941bd", "hex_source": "community", "catalog": {"ofd": "mosaic/PLA/pla/blue", "openprinttag": "mosaic-pla-blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "mosaic/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/mosaic/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mosaic/mosaic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mosaic/mosaic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "mosaic/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/mosaic/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/mosaic/mosaic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/mosaic/mosaic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Mosaic data sheet", "url": "https://mosaicmfg.com/wp-content/uploads/2026/01/MMTDS-PLA.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -18,7 +18,7 @@
   {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 200, "source": "ofd"}], "catalog": {"ofd": "siddament/PETG/translucent_petg_v2/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg_v2", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_V2_PETG_PLUS__TDS.pdf?v=1779204062"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

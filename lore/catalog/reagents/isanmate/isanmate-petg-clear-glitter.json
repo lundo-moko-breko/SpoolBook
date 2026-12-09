@@ -13,7 +13,7 @@
   {"name": "Strawberry Sweetie", "hex": "#f0ede6", "hex_source": "community", "hexes": ["#f0ede6", "#3d5a4a", "#6e2e2c", "#c98a8f", "#c9b37a"], "traits": ["glitter", "multicolor", "translucent"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 143, "source": "ofd"}], "catalog": {"ofd": "isanmate/PETG/clear_glitter_petg/strawberry_sweetie"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanmate/PETG/clear_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanmate/PETG/clear_glitter_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "isanmate/PETG/clear_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/isanmate/PETG/clear_glitter_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

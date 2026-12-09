@@ -20,10 +20,10 @@
   {"name": "Yellow", "hex": "#f6fb38", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "748367684883", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/ht110/yellow", "openprinttag": "aurapol-pla-ht110-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/ht110", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/ht110", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-body-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-body-color.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/ht110", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/ht110", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-ht110-body-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-ht110-body-color.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "AURAPOL data sheet", "url": "https://drive.google.com/file/d/1jEsZI7amOxS-VA3SDtHMkaqvoH3HZBO7/view"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

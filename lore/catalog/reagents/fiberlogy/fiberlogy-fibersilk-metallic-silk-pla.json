@@ -21,7 +21,7 @@
   {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "fiberlogy/PLA/fibersilk_metallic_silk_pla/silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/fibersilk_metallic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/fibersilk_metallic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PLA/fibersilk_metallic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PLA/fibersilk_metallic_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

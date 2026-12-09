@@ -20,11 +20,11 @@
   {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "matter3d_inc/PETG/matte_petg/white", "spoolmandb": "matter3dinc_petg_mattewhite_1000_175_n", "openprinttag": "matter3d-inc-petg-matte-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matter3d_inc/PETG/matte_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matter3d_inc/PETG/matte_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "matter3dinc.json · Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/matter3dinc.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/matter3d-inc/matter3d-inc-petg-matte-darkforest-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

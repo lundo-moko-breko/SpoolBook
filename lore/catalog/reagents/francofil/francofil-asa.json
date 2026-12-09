@@ -22,10 +22,10 @@
   {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/ASA/asa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Francofil data sheet", "url": "https://francofil.fr/wp-content/uploads/2023/12/Fiche-technique-ASA.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

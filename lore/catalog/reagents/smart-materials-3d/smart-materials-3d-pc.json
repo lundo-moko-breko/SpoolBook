@@ -12,7 +12,7 @@
   {"name": "INNOVATEFIL® POLYCARBONATE", "hex": "#edf0f2", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "smart-materials-3d-innovatefil-polycarbonate"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-polycarbonate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-polycarbonate.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/smart-materials-3d/smart-materials-3d-innovatefil-polycarbonate.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/smart-materials-3d/smart-materials-3d-innovatefil-polycarbonate.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

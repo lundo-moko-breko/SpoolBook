@@ -13,7 +13,7 @@
   {"name": "Polished Glass (Transparent)", "hex": "#e4e7e5", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"ofd": "recyclingfabrik/PLA/silk_pla/polished_glass_transparent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "recyclingfabrik/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recyclingfabrik/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recyclingfabrik/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recyclingfabrik/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

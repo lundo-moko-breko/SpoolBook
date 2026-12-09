@@ -1,0 +1,18 @@
+{
+ "id": "novtau-tpu-98a",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU 98A",
+ "family": "TPU",
+ "traits": ["98a"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#2a2a2a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_98a/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_98a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_98a", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

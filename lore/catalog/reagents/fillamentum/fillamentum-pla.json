@@ -12,7 +12,7 @@
   {"name": "NonOilen®", "hex": "#f5f5f4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8595632836940", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8595632814603", "source": "openprinttag"}], "catalog": {"openprinttag": "fillamentum-nonoilen"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nonoilen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nonoilen.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-nonoilen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-nonoilen.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

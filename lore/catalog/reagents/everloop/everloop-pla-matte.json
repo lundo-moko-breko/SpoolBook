@@ -24,9 +24,9 @@
   {"name": "White", "hex": "#d0d0ca", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886786347", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919105", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-matte-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-blossom.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-blossom.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-charcoal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-charcoal.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-blossom.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-blossom.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-matte-charcoal.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-matte-charcoal.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

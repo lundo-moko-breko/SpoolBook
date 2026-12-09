@@ -9,7 +9,7 @@
   {"name": "Matte Black", "hex": "#000000", "hex_source": "community", "traits": ["glitter", "matte"], "catalog": {"openprinttag": "flashforge-pla-galaxy-matte-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-galaxy-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-galaxy-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-galaxy-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-galaxy-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

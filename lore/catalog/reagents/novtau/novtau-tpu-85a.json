@@ -1,0 +1,32 @@
+{
+ "id": "novtau-tpu-85a",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU 85A",
+ "family": "TPU",
+ "traits": ["85a"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 210, "max": 235, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [35, 60]},
+ "colors": [
+  {"name": "Black", "hex": "#1d1e1d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/black"}},
+  {"name": "Blue", "hex": "#b0baea", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/blue"}},
+  {"name": "Clear", "hex": "#e4e3df", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/clear"}},
+  {"name": "Gray", "hex": "#999b9d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/gray"}},
+  {"name": "Orange", "hex": "#ea4e31", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/orange"}},
+  {"name": "Red", "hex": "#f23f46", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/red"}},
+  {"name": "Skin Tone", "hex": "#d0ad7d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/skin_tone"}},
+  {"name": "Translucent Blue", "hex": "#2ba9d2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/translucent_blue"}},
+  {"name": "Translucent Orange", "hex": "#e06932", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/translucent_orange"}},
+  {"name": "Translucent Pink", "hex": "#ee75b8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/translucent_pink"}},
+  {"name": "Translucent Yellow", "hex": "#ebf53b", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/translucent_yellow"}},
+  {"name": "Yellow", "hex": "#f4de41", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_85a/yellow"}},
+  {"name": "TPU", "hex_source": "community", "catalog": {"openprinttag": "novtau-tpu-85a"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_85a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_85a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-tpu-85a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-tpu-85a.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

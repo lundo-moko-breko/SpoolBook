@@ -19,9 +19,9 @@
   {"name": "Firewire FR-PC-ABS Black", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-firewire-fr-pc-abs-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/pc", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PC/pc", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-carbonx-ezpccf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-firewire-fr-pc-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/ezpc_tds_UN_ezPC_v01.pdf?v=1728334785"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

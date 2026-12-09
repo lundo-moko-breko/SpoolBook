@@ -1,0 +1,27 @@
+{
+ "id": "make-market-basic-pla",
+ "schema": 1,
+ "brand": "Make Market",
+ "name": "Basic PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776074", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/black"}},
+  {"name": "Blue", "hex": "#2382e1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776142", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/blue"}},
+  {"name": "Gray", "hex": "#808080", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776166", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/gray"}},
+  {"name": "Green", "hex": "#19672c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776036", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/green"}},
+  {"name": "Orange", "hex": "#c46221", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973775961", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/orange"}},
+  {"name": "Purple", "hex": "#8055a5", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776050", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776128", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776104", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/white"}},
+  {"name": "Yellow", "hex": "#f3f708", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973775992", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/basic_pla/yellow"}}
+ ],
+ "notes": "Maker lists up to 350 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/basic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/basic_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

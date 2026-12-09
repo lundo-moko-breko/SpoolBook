@@ -13,7 +13,7 @@
   {"name": "Economy green-yellow-glow", "hex": "#7fe200", "hex_source": "community", "hexes": ["#7fe200", "#f2efe9"], "traits": ["multicolor"], "catalog": {"ofd": "3dxtech/PLA/glow_pla/economy_green_yellow_glow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

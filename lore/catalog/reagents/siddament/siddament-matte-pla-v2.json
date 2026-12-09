@@ -45,7 +45,7 @@
   {"name": "Toaster Grey", "hex": "#bdb7a8", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 400, "source": "ofd"}], "catalog": {"ofd": "siddament/PLA/matte_pla_v2/toaster_grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/matte_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/matte_pla_v2", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PLA/matte_pla_v2", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PLA/matte_pla_v2", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Siddament data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/SIDDAMENT_PLA_Matte_Compliance_Summary.pdf?v=1777566345"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

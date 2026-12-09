@@ -1,0 +1,17 @@
+{
+ "id": "novtau-tpu-antibacterial",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "TPU Antibacterial",
+ "family": "TPU",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Clear", "hex": "#edebe8", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_antibacterial/clear"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_antibacterial", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_antibacterial", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

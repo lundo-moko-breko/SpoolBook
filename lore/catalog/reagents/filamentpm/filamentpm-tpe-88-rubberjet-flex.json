@@ -19,10 +19,10 @@
   {"name": "Sulfur Yellow", "hex": "#ede04b", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "8594185640974", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentpm-tpe-88-rubberjet-flex-sulfur-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/TPE/88_rubberjet_flex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/TPE/88_rubberjet_flex", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/TPE/88_rubberjet_flex", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/TPE/88_rubberjet_flex", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentpm/filamentpm-tpe-88-rubberjet-flex-metallic-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

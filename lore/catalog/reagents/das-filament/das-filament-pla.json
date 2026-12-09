@@ -53,11 +53,11 @@
   {"name": "Super Pink", "hex": "#ff0086", "hex_source": "community", "catalog": {"openprinttag": "das-filament-pla-super-pink"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "dasfilament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/dasfilament.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-anthrazit-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-anthrazit-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-apricot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-blue-pearl-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-blue-pearl-v2.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-anthrazit-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-anthrazit-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-apricot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-apricot.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-pla-blue-pearl-v2.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-pla-blue-pearl-v2.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

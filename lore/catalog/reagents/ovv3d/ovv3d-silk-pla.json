@@ -36,10 +36,10 @@
   {"name": "Rainbow PLA", "hex": "#fce575", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#fce575", "#7ab352", "#82e3ec", "#f87fb5", "#a67dff"], "pattern": "gradient", "catalog": {"openprinttag": "ovv3d-silk-rainbow-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "ovv3d/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/ovv3d/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/ovv3d/ovv3d-silk-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/ovv3d/ovv3d-silk-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

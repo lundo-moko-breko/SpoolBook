@@ -9,9 +9,9 @@
   {"name": "Clear", "hex": "#f0f1a8", "hex_source": "community", "traits": ["soluble", "translucent"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6975337036708", "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PVA/pva/clear", "spoolmandb": "bambulab_pva_clear_500_175_n", "openprinttag": "bambulab-pva-clear"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PVA/pva", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PVA/pva", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PVA/pva", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pva-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pva-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-pva-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-pva-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://cdn.shopify.com/s/files/1/0651/1555/4032/files/Bambu_PVA_Technical_Data_Sheet.pdf?v=1715140818"},
   {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0584/7236/6216/files/MSDS_Bambu_PVA.pdf?v=1710243141"}
  ]

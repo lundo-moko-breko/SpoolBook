@@ -22,10 +22,10 @@
   {"name": "Yellow", "hex": "#fffc25", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "712221718557", "source": "ofd"}], "catalog": {"ofd": "aurapol/PLA/l_ego_pla/yellow", "openprinttag": "aurapol-pla-l-ego-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/l_ego_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/l_ego_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/l_ego_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/l_ego_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-baby-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-cloud-nine.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-l-ego-desert-dune.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

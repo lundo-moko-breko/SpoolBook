@@ -9,7 +9,7 @@
   {"name": "Black", "hex": "#101820", "hex_source": "community", "catalog": {"ofd": "inslogic/PC/pc_abs/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PC/pc_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PC/pc_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PC/pc_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PC/pc_abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_PC-ABS_Filament_Technical_Data_Sheet_TDS.pdf"}
  ]
 }

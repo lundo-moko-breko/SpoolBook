@@ -18,10 +18,10 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg_hyper/white", "openprinttag": "alzament-petg-hyper-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PETG/petg_hyper", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PETG/petg_hyper", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PETG/petg_hyper", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PETG/petg_hyper", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-hyper-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-hyper-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149499"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -14,7 +14,7 @@
   {"name": "White", "hex": "#0099e6", "hex_source": "community", "hexes": ["#0099e6", "#f2efe9"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "eumakers/PLA/uv_reactive_glow_pla/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/uv_reactive_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/uv_reactive_glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eumakers/PLA/uv_reactive_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eumakers/PLA/uv_reactive_glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

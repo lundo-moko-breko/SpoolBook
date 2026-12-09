@@ -13,7 +13,7 @@
   {"name": "Glow-Grün V2", "hex": "#70fa00", "hex_source": "community", "hexes": ["#70fa00", "#dfdfd3"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "das_filament/PLA/glow_pla/grn_v2"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

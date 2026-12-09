@@ -8,7 +8,7 @@
   {"name": "Black", "hex": "#101820", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6938936714644", "source": "ofd"}, {"weight_g": 3000, "diameter": 1.75, "gtin": "6938936716181", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6938936718376", "source": "ofd"}], "catalog": {"ofd": "fiberon/PA6/pa612_cf15/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PA6/pa612_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PA6/pa612_cf15", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberon/PA6/pa612_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberon/PA6/pa612_cf15", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PA612-CF15_V1.1_EN.pdf"}
  ]
 }

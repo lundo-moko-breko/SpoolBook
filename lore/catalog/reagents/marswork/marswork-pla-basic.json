@@ -26,7 +26,7 @@
   {"name": "Yellow", "hex": "#ffdd00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "marswork/PLA/pla_basic/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "marswork/PLA/pla_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/marswork/PLA/pla_basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "marswork/PLA/pla_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/marswork/PLA/pla_basic", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "marswork.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/marswork.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

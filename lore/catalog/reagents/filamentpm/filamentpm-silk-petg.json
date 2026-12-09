@@ -13,7 +13,7 @@
   {"name": "metallic edition - Coffee Bronze", "hex": "#675f4f", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "filamentpm/PETG/silk_petg/metallic_edition_coffee_bronze"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/PETG/silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/PETG/silk_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

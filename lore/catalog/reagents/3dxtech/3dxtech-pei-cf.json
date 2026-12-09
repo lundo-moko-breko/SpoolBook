@@ -15,7 +15,7 @@
   {"name": "CarbonX™ 9085 + CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PEI/cf_pei/carbonx_9085_cf_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/cf_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/cf_pei", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEI/cf_pei", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEI/cf_pei", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/carbonx_tds_CF_Ultem_9085_1.pdf?v=1728334784"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

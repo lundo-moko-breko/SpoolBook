@@ -9,7 +9,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "6937285500731", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 500, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/PVA/for_pla/white", "spoolmandb": "bambulab_pla_supportforplawhite_500_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PVA/for_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PVA/for_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/PVA/for_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/PVA/for_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · Support for PLA {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Bambu Lab data sheet", "url": "https://store.bblcdn.com/s2/default/200ef29f5cd04b20ba6c2c86f0cc3ec0/Bambus_Support_for_PLA_Technical_Data_Sheet.pdf"},
   {"kind": "safety_sheet", "name": "Bambu Lab safety data sheet", "url": "https://store.bblcdn.com/s7/default/b7f580064c0142be919de0225299a008/SDS20250928S02_Bambu_Support_for_PLA.pdf"}

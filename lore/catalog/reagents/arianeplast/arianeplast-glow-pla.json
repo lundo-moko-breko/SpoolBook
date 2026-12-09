@@ -13,7 +13,7 @@
   {"name": "Phosphorescent", "hex": "#62e480", "hex_source": "community", "traits": ["glow"], "catalog": {"ofd": "arianeplast/PLA/glow_pla/phosphorescent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

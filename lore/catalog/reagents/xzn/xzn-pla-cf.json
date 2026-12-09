@@ -17,7 +17,7 @@
   {"name": "Matcha Green", "hex": "#38571a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "xzn/PLA/pla_cf/matcha_green", "spoolmandb": "xzn_pla-cf_matchagreen_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

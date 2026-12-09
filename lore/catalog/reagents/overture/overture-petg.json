@@ -36,12 +36,12 @@
   {"name": "Yellow", "hex": "#ffc946", "hex_source": "community", "catalog": {"ofd": "overture/PETG/petg/yellow", "spoolmandb": "overture_petg_yellow_1000_175_c", "openprinttag": "overture-petg-yellow"}, "packages": [{"weight_g": 1000, "spool_weight_g": 132, "source": "spoolmandb", "spool_type": "cardboard"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "overture.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/overture.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/basic", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/PETG/basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/PETG/basic", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Overture data sheet", "url": "https://overture3d.com/cdn/shop/files/OVERTURE_PETG_TDS_EN_V5.2_2.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -19,11 +19,11 @@
   {"name": "Pro white | RAL 9003", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "9010241601233", "source": "openprinttag"}], "catalog": {"openprinttag": "extrudr-flex-hard-pro-white-ral-9003"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/TPU/flex_hard_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/TPU/flex_hard_tpu", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/TPU/flex_hard_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/TPU/flex_hard_tpu", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · FLEX - {color_name} Hard", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flex-hard-pro-white-ral-9003.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/flex-hard-TDS-en.pdf"},
   {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/flex-hard-MSDS-en.pdf"}
  ],

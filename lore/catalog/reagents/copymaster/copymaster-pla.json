@@ -18,7 +18,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5060848213456", "source": "ofd"}], "catalog": {"ofd": "copymaster/PLA/pla/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "copymaster/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/copymaster/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "copymaster/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/copymaster/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

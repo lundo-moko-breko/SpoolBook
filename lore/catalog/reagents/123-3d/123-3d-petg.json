@@ -32,9 +32,9 @@
   {"name": "Zwart", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "123-3d-petg-zwart"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-antraciet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-antraciet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-groen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-groen.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-antraciet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-antraciet.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-cf10-zwart.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-cf10-zwart.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/123-3d/123-3d-petg-groen.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/123-3d/123-3d-petg-groen.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

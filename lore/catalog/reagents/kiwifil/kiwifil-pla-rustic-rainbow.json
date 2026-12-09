@@ -13,8 +13,8 @@
   {"name": "rPLA pro", "hex": "#61c680", "hex_source": "community", "hexes": ["#61c680", "#0099e6", "#005da4", "#b645a9", "#c6f666"], "traits": ["multicolor"], "pattern": "gradient", "catalog": {"ofd": "kiwifil/PLA/rustic_rainbow/rpla_pro", "openprinttag": "kiwifil-rustic-rainbow-rpla-pro"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/rustic_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/rustic_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rustic-rainbow-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rustic-rainbow-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/rustic_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/rustic_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kiwifil/kiwifil-rustic-rainbow-rpla-pro.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kiwifil/kiwifil-rustic-rainbow-rpla-pro.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -13,7 +13,7 @@
   {"name": "Navy Blue", "hex": "#1e2c73", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "dremel/PLA/matte_pla/navy_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dremel/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dremel/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

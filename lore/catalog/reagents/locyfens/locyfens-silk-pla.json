@@ -42,10 +42,10 @@
   {"name": "Vintage Metal Rainbow PLA", "hex": "#ce8d00", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#ce8d00", "#81ba6d", "#af784d"], "pattern": "gradient", "catalog": {"openprinttag": "locyfens-silk-vintage-metal-rainbow-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "locyfens/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/locyfens/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-red.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "locyfens/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/locyfens/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/locyfens/locyfens-silk-dual-color-pla-black-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/locyfens/locyfens-silk-dual-color-pla-black-red.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

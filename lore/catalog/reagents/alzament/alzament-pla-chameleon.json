@@ -13,9 +13,9 @@
   {"name": "Nebula Purple", "hex": "#362a69", "hex_source": "community", "catalog": {"ofd": "alzament/PLA/pla_chameleon/nebula_purple", "openprinttag": "alzament-pla-chameleon-nebula-purple"}, "traits": ["multicolor"], "hexes": ["#6000b0", "#0353ba"], "pattern": "split"}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-chameleon-burning-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-chameleon-burning-titanium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-chameleon-nebula-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-chameleon-nebula-purple.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-chameleon-burning-titanium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-chameleon-burning-titanium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-pla-chameleon-nebula-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-pla-chameleon-nebula-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Alzament data sheet", "url": "https://dwn.alza.cz/manual/149500"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -14,7 +14,7 @@
   {"name": "Purple", "hex": "#835476", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "flashforge/PETG/metallic_rapid_silk_petg/purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/metallic_rapid_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/metallic_rapid_silk_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "flashforge/PETG/metallic_rapid_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/flashforge/PETG/metallic_rapid_silk_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

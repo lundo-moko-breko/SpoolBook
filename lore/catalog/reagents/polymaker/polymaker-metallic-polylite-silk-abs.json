@@ -15,7 +15,7 @@
   {"name": "Green", "hex": "#2a422d", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "polymaker/ABS/metallic_polylite_silk_abs/green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/ABS/metallic_polylite_silk_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/ABS/metallic_polylite_silk_abs", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/ABS/metallic_polylite_silk_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/ABS/metallic_polylite_silk_abs", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

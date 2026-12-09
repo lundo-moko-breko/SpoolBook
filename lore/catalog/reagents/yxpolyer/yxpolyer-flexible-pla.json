@@ -22,7 +22,7 @@
   {"name": "Yellow", "hex": "#e8d238", "hex_source": "community", "catalog": {"ofd": "yxpolyer/PLA/flexible_pla/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/PLA/flexible_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/PLA/flexible_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/PLA/flexible_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/PLA/flexible_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

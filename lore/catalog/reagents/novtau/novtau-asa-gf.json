@@ -1,0 +1,20 @@
+{
+ "id": "novtau-asa-gf",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "ASA-GF",
+ "family": "ASA",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1.04,
+ "needs_enclosure": true,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#444444", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/ASA/asa_gf/black"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ASA/asa_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ASA/asa_gf", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -20,10 +20,10 @@
   {"name": "Yellow", "hex": "#fbec07", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704901526", "spool_weight_g": 153, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "elegoo/PETG/petg_pro/yellow", "spoolmandb": "elegoo_petg_proyellow_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_pro", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PETG/petg_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PETG/petg_pro", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "elegoo.json · PRO {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/elegoo.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-petg-pro-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-petg-pro-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

@@ -54,10 +54,10 @@
   {"name": "Warm Lithophane White AF", "hex": "#e6dddb", "hex_source": "community", "catalog": {"openprinttag": "american-filament-warm-lithophane-white-af-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-blue-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-blue-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-red-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-red-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-blue-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-blue-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-red-af-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-red-af-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

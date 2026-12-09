@@ -25,8 +25,8 @@
   {"name": "PS Imports PLA Rainbow Forest", "hex": "#a38496", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#a38496", "#91c500", "#ebff57", "#40e0d0"], "pattern": "gradient", "catalog": {"openprinttag": "printedsolid-ps-imports-pla-rainbow-forest-series"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/printedsolid/printedsolid-ps-imports-pla-rainbow-forest-series.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

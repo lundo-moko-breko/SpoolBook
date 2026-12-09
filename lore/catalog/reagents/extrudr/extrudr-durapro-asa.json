@@ -32,11 +32,11 @@
   {"name": "dark silver | RAL 7047", "hex": "#c9d0d4", "hex_source": "community", "catalog": {"openprinttag": "extrudr-durapro-asa-dark-silver-ral-7047"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/ASA/durapro_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/ASA/durapro_asa", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/ASA/durapro_asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/ASA/durapro_asa", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · DuraPro - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-black-ral-9017.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-black-ral-9017.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-durapro-asa-blue-ral-5003.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-durapro-asa-blue-ral-5003.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/durapro-asa-TDS-en.pdf"},
   {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/durapro-asa-MSDS-en.pdf"}
  ],

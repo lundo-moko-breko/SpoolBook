@@ -105,9 +105,9 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "voolt3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/voolt3d.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-aluminio-v-silk-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-aluminio-v-silk-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-amarelo-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-amarelo-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-amarelo-macaron-velvet-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-amarelo-macaron-velvet-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-aluminio-v-silk-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-aluminio-v-silk-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-amarelo-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-amarelo-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voolt3d/voolt3d-pla-amarelo-macaron-velvet-high-speed-premium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voolt3d/voolt3d-pla-amarelo-macaron-velvet-high-speed-premium.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

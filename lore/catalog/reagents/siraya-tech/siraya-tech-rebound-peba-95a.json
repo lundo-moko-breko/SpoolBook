@@ -14,8 +14,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "siraya_tech/PEBA/rebound_peba_95a/black", "openprinttag": "siraya-tech-rebound-peba-95a-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PEBA/rebound_peba_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PEBA/rebound_peba_95a", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siraya_tech/PEBA/rebound_peba_95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siraya_tech/PEBA/rebound_peba_95a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siraya-tech/siraya-tech-rebound-peba-95a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Siraya Tech data sheet", "url": "https://siraya.tech/pages/siraya-tech-rebound-peba-95a-tds"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

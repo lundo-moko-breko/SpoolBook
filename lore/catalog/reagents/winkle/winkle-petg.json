@@ -25,11 +25,11 @@
   {"name": "Transparent", "hex": "#f2ece9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "winkle/PETG/petg/transparent", "spoolmandb": "winkle_petg_transparent_1000_175_n", "openprinttag": "winkle-petg-transparent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-ash-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-ash-grey.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-amber-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-amber-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-ash-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-ash-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-amber-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-amber-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/winkle/winkle-petg-cristal-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

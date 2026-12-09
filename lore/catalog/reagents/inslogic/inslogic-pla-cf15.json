@@ -8,6 +8,6 @@
   {"name": "Black", "hex": "#1a1a1a", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "inslogic/PLA/pla_cf15/black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/pla_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/pla_cf15", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PLA/pla_cf15", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PLA/pla_cf15", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

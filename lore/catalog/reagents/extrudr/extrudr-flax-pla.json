@@ -14,8 +14,8 @@
   {"name": "Nature", "hex": "#eadac2", "hex_source": "community", "packages": [{"weight_g": 1100, "diameter": 1.75, "gtin": "9010241383030", "source": "ofd"}, {"weight_g": 2500, "diameter": 1.75, "gtin": "9010241384037", "source": "ofd"}, {"weight_g": 10000, "diameter": 1.75, "gtin": "9010241385034", "source": "ofd"}, {"weight_g": 1100, "diameter": 2.85, "gtin": "9010241393039", "source": "ofd"}, {"weight_g": 2500, "diameter": 2.85, "gtin": "9010241394036", "source": "ofd"}], "catalog": {"ofd": "extrudr/PLA/flax_pla/nature", "openprinttag": "extrudr-flax-nature-ral-1013"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/flax_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/flax_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flax-nature-ral-1013.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flax-nature-ral-1013.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "extrudr/PLA/flax_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/extrudr/PLA/flax_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/extrudr/extrudr-flax-nature-ral-1013.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/extrudr/extrudr-flax-nature-ral-1013.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Extrudr data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/tds/tds-en/flax-TDS-en.pdf"},
   {"kind": "safety_sheet", "name": "Extrudr safety data sheet", "url": "https://s3.extrudr.com/extrudr-media/datasheets/msds/msds-en/flax-MSDS-en.pdf"}
  ],

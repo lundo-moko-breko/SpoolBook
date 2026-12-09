@@ -36,9 +36,9 @@
   {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-pla-hs-pro-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-army-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-champagne-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-champagne-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-pla-hs-pro-champagne-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-pla-hs-pro-champagne-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

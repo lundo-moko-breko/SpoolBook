@@ -15,9 +15,9 @@
   {"name": "Rot-Grün", "hex": "#1daf5e", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#1daf5e", "#ec0000"], "pattern": "split", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "4251849602528", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-magic-pla-rot-grun"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-gelb.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-blau-grun.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-magic-pla-gold-violett.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

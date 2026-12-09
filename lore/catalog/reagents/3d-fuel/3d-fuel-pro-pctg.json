@@ -78,10 +78,10 @@
   {"name": "Glow-in-the-Dark", "hex_source": "community", "traits": ["abrasive"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "793897629330", "source": "openprinttag"}], "catalog": {"openprinttag": "3d-fuel-pro-pctg-glow-in-the-dark"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PCTG/pro_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PCTG/pro_pctg", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-bitcoin-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-bitcoin-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-bone-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-bone-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PCTG/pro_pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PCTG/pro_pctg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-aquamarine-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-aquamarine-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-bitcoin-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-bitcoin-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-pro-pctg-bone-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-pro-pctg-bone-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3D-Fuel data sheet", "url": "https://cdn.shopify.com/s/files/1/0027/5339/6848/files/3D-Fuel_Pro_PCTG_TDS_9-2-25.pdf?v=1756827548"}
  ]
 }

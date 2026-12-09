@@ -39,10 +39,10 @@
   {"name": "Sonnengelb", "hex": "#f8cc00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "4251849600593", "source": "openprinttag"}], "catalog": {"openprinttag": "filamentworld-abs-sonnengelb"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/ABS/abs", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-dunkelbraun.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-dunkelbraun.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-feuerrot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-feuerrot.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-gold.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-dunkelbraun.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-dunkelbraun.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-feuerrot.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-feuerrot.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/filamentworld/filamentworld-abs-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/filamentworld/filamentworld-abs-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Filamentworld data sheet", "url": "https://filamentworld.de/fact-sheets/Filamentworld_ABS_Datenblatt.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

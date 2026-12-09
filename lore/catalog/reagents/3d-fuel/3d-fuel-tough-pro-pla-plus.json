@@ -54,10 +54,10 @@
   {"name": "Warm Bisque", "hex": "#deb29d", "hex_source": "community", "td": 1.1, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "639302731239", "source": "ofd"}, {"weight_g": 4000, "diameter": 1.75, "gtin": "639302731543", "source": "ofd"}], "catalog": {"ofd": "3d_fuel/PLA/tough_pro_pla/warm_bisque", "openprinttag": "3d-fuel-tough-pro-pla-plus-warm-bisque"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PLA/tough_pro_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PLA/tough_pro_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-athens-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-athens-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-coyote-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-coyote-brown.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-plus-almond.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-plus-almond.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PLA/tough_pro_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PLA/tough_pro_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-athens-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-athens-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-coyote-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-coyote-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-tough-pro-pla-plus-almond.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-tough-pro-pla-plus-almond.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3D-Fuel data sheet", "url": "https://cdn.shopify.com/s/files/1/0027/5339/6848/files/TDS-3DFuel-Pro-PLA.pdf?v=1600971750"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

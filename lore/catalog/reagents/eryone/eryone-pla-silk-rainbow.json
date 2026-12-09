@@ -10,21 +10,21 @@
  "bed_temp": {"default": 60, "range": [55, 70]},
  "density": 1.23,
  "colors": [
-  {"name": "Candy", "hex": "#745596", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/candy"}},
-  {"name": "Color palette rainbow", "hex": "#f4e0ff", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/color_palette_rainbow"}},
-  {"name": "Forest", "hex": "#2e6a63", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/forest"}},
-  {"name": "Macaron", "hex": "#537648", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/macaron"}},
-  {"name": "Minirainbow", "hex": "#46876f", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/minirainbow"}},
-  {"name": "Rainbow", "hex": "#8f4e66", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/rainbow"}},
-  {"name": "Rainbow over mountains", "hex": "#119cb8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/rainbow_over_mountains"}},
-  {"name": "Steampunk rainbow", "hex": "#a78a76", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/steampunk_rainbow"}},
-  {"name": "Sunset rainbow", "hex": "#651e32", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/sunset_rainbow"}},
-  {"name": "Universe", "hex": "#576e86", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/universe"}},
-  {"name": "Vibrant rainbow", "hex": "#c7a0d8", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/vibrant_rainbow"}},
-  {"name": "Waterfall rainbow", "hex": "#ffb4fc", "hex_source": "community", "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/waterfall_rainbow"}}
+  {"name": "Candy", "hex": "#745596", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/candy"}},
+  {"name": "Color palette rainbow", "hex": "#f4e0ff", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/color_palette_rainbow"}},
+  {"name": "Forest", "hex": "#2e6a63", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/forest"}},
+  {"name": "Macaron", "hex": "#537648", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/macaron"}},
+  {"name": "Minirainbow", "hex": "#46876f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/minirainbow"}},
+  {"name": "Rainbow", "hex": "#8f4e66", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/rainbow"}},
+  {"name": "Rainbow over mountains", "hex": "#119cb8", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/rainbow_over_mountains"}},
+  {"name": "Steampunk rainbow", "hex": "#a78a76", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/steampunk_rainbow"}},
+  {"name": "Sunset rainbow", "hex": "#651e32", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/sunset_rainbow"}},
+  {"name": "Universe", "hex": "#576e86", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/universe"}},
+  {"name": "Vibrant rainbow", "hex": "#c7a0d8", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/vibrant_rainbow"}},
+  {"name": "Waterfall rainbow", "hex": "#ffb4fc", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/waterfall_rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Silk_Raibow_PLA-TDS.pdf?v=1747277017"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

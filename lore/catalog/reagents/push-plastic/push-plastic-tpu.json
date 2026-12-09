@@ -12,8 +12,8 @@
   {"name": "100A", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "push_plastic/TPU/tpu/100a", "openprinttag": "push-plastic-tpu-100a"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-tpu-100a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-tpu-100a.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "push_plastic/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/push_plastic/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/push-plastic/push-plastic-tpu-100a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/push-plastic/push-plastic-tpu-100a.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -15,7 +15,7 @@
   {"name": "Pastell Türkis", "hex": "#7fb5b5", "hex_source": "community", "catalog": {"ofd": "bavaria_filaments/PLA/pla_pastell/pastell_tuerkis"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_pastell", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_pastell", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bavaria_filaments/PLA/pla_pastell", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bavaria_filaments/PLA/pla_pastell", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

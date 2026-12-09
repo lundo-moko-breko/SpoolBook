@@ -15,7 +15,7 @@
   {"name": "Verde Petróleo Traslúcido", "hex": "#249d5b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "4d_lab/PLA/pla+/verde_petroleo_traslucido"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "4d_lab/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/4d_lab/PLA/pla+", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "4d_lab/PLA/pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/4d_lab/PLA/pla+", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "4D-Lab data sheet", "url": "https://4dlab.co/pages/fichas-tecnicas"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

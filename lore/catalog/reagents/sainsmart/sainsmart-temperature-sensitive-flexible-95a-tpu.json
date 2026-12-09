@@ -14,8 +14,8 @@
   {"name": "Heat Discoloration", "hex": "#f5ec97", "hex_source": "community", "hexes": ["#f5ec97", "#ff854d"], "traits": ["color_change", "multicolor"], "catalog": {"ofd": "sainsmart/TPU/temperature_sensitive_flexible_95a_tpu/heat_discoloration", "openprinttag": "sainsmart-temperature-sensitive-tpu-flexible-95a-heat-discoloration"}, "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "816550026014", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/temperature_sensitive_flexible_95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/temperature_sensitive_flexible_95a_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-temperature-sensitive-tpu-flexible-95a-heat-discoloration.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-temperature-sensitive-tpu-flexible-95a-heat-discoloration.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sainsmart/TPU/temperature_sensitive_flexible_95a_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sainsmart/TPU/temperature_sensitive_flexible_95a_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sainsmart/sainsmart-temperature-sensitive-tpu-flexible-95a-heat-discoloration.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sainsmart/sainsmart-temperature-sensitive-tpu-flexible-95a-heat-discoloration.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

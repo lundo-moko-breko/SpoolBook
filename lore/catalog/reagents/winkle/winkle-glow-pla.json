@@ -13,7 +13,7 @@
   {"name": "HD Glow Alien Green", "hex": "#b4e657", "hex_source": "community", "hexes": ["#b4e657", "#efeadf"], "traits": ["glow", "multicolor"], "catalog": {"ofd": "winkle/PLA/glow_pla/hd_glow_alien_green", "spoolmandb": "winkle_pla_glowhdglowaliengreen_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "winkle/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/winkle/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "winkle.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/winkle.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

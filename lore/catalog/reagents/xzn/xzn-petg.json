@@ -18,7 +18,7 @@
   {"name": "Transparent", "hex": "#f5f5f5", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "xzn/PETG/petg/transparent", "spoolmandb": "xzn_petg_transparent_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PETG/petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "xzn/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/xzn/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "xzn.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/xzn.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

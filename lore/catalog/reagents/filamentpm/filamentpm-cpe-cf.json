@@ -14,7 +14,7 @@
   {"name": "CF112 Carbon", "hex": "#4c4e56", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "filamentpm/CPE/cf_cpe/cf112_carbon"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/CPE/cf_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/CPE/cf_cpe", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentpm/CPE/cf_cpe", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentpm/CPE/cf_cpe", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

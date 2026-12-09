@@ -14,7 +14,7 @@
   {"name": "Natural", "hex": "#f5f5dc", "hex_source": "community", "catalog": {"ofd": "inslogic/PA6/nylon_pa6/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PA6/nylon_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PA6/nylon_pa6", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inslogic/PA6/nylon_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inslogic/PA6/nylon_pa6", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "INSLOGIC data sheet", "url": "https://cdn.shopify.com/s/files/1/0822/8611/7163/files/Inslogic_Nylon_PA6_66_Filament_Technical_Data_Sheet_TDS.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -10,7 +10,7 @@
   {"name": "White", "hex": "#fdfefa", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6971636403609", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 120.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"ofd": "creality/ABS/hyper_abs/white", "spoolmandb": "creality_abs_whitehyper_1000_175_c"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/ABS/hyper_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/ABS/hyper_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/ABS/hyper_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/ABS/hyper_abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "creality.json · {color_name} Hyper", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/creality.json", "license": "MIT", "retrieved": "2026-11-18"}
  ]
 }

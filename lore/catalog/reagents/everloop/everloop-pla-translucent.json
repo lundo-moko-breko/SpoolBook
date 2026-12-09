@@ -16,9 +16,9 @@
   {"name": "Rose", "hex": "#bb6694", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390368917085", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357919204", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-pla-translucent-rose"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-lavender.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-pear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-pear.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-rose.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-lavender.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-lavender.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-pear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-pear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-pla-translucent-rose.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-pla-translucent-rose.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

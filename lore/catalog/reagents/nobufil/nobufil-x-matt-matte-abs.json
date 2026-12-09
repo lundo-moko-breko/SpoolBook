@@ -18,7 +18,7 @@
   {"name": "Stone Grey", "hex": "#88899d", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "9180010460696", "source": "ofd"}], "catalog": {"ofd": "nobufil/ABS/x_matt_matte_abs/stone_grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/x_matt_matte_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/x_matt_matte_abs", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ABS/x_matt_matte_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ABS/x_matt_matte_abs", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_2108dd4236f84f0c867d0881177428ec.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

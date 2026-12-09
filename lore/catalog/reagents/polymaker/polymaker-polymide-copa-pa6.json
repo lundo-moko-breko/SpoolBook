@@ -17,10 +17,10 @@
   {"name": "Natural", "hex": "#f1e6b2", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "6938936711629", "source": "ofd"}], "catalog": {"ofd": "polymaker/PA6/polymide_copa_pa6/natural", "openprinttag": "polymaker-polymide-copa-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PA6/polymide_copa_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PA6/polymide_copa_pa6", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymide/PA6/copa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymide/PA6/copa", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymide-copa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymide-copa-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymide-copa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymide-copa-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PA6/polymide_copa_pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PA6/polymide_copa_pa6", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymide/PA6/copa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymide/PA6/copa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymide-copa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymide-copa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polymide-copa-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polymide-copa-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://cdn.shopify.com/s/files/1/0548/7299/7945/files/PolyMide_CoPA_TDS_V5.4.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

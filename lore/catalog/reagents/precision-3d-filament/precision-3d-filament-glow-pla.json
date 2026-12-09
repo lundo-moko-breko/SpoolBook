@@ -14,8 +14,8 @@
   {"name": "[Translucent] PLA", "hex": "#06b100", "hex_source": "community", "traits": ["abrasive", "multicolor", "translucent"], "hexes": ["#06b100", "#dfdfd3"], "catalog": {"openprinttag": "precision-3d-filament-glow-in-the-dark-translucent-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "precision_3d_filament/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/precision_3d_filament/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/precision-3d-filament/precision-3d-filament-glow-in-the-dark-translucent-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/precision-3d-filament/precision-3d-filament-glow-in-the-dark-translucent-pla.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "precision_3d_filament/PLA/glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/precision_3d_filament/PLA/glow_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/precision-3d-filament/precision-3d-filament-glow-in-the-dark-translucent-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/precision-3d-filament/precision-3d-filament-glow-in-the-dark-translucent-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

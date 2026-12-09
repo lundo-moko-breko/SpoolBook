@@ -87,9 +87,9 @@
   {"name": "PLA-Yellow", "hex": "#cc9a00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6013917422456", "source": "openprinttag"}], "catalog": {"openprinttag": "tm3d-pla-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-basin-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-basin-green.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-basin-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-basin-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

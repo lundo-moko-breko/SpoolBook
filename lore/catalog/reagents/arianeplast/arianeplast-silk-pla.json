@@ -17,7 +17,7 @@
   {"name": "White", "hex": "#f2efe9", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "arianeplast/PLA/silk_pla/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "arianeplast/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/arianeplast/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Arianeplast data sheet", "url": "https://www.arianeplast.com/en/index.php?controller=attachment&id_attachment=160"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -15,8 +15,8 @@
   {"name": "Bronze, Teal, Yellow", "hex": "#00b4bc", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#00b4bc", "#d8ba64", "#875117"], "pattern": "gradient", "catalog": {"openprinttag": "inland-pla-silk-rainbow-bronze-teal-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-silk-rainbow-bronze-teal-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-silk-rainbow-bronze-teal-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-silk-rainbow-bronze-teal-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-silk-rainbow-bronze-teal-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

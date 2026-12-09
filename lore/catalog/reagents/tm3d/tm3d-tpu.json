@@ -14,9 +14,9 @@
   {"name": "Traffic Red", "hex": "#b7231e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6013933545573", "source": "openprinttag"}], "catalog": {"openprinttag": "tm3d-tpu-traffic-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-signal-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-signal-white.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-signal-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-signal-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/tm3d/tm3d-tpu-traffic-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/tm3d/tm3d-tpu-traffic-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

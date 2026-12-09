@@ -39,10 +39,10 @@
   {"name": "Phosphorescent", "hex": "#70fa00", "hex_source": "community", "traits": ["abrasive", "multicolor"], "hexes": ["#70fa00", "#efeadf"], "catalog": {"openprinttag": "sovb-3d-fil-abs-phosphorescent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sovb_3d/ABS/fil_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sovb_3d/ABS/fil_abs", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-aluminium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-aluminium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-blanc-creme.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-blanc-creme.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-blanc-gris.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-blanc-gris.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sovb_3d/ABS/fil_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sovb_3d/ABS/fil_abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-aluminium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-aluminium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-blanc-creme.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-blanc-creme.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sovb-3d/sovb-3d-fil-abs-blanc-gris.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sovb-3d/sovb-3d-fil-abs-blanc-gris.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

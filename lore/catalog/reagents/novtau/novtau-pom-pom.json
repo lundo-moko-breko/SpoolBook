@@ -1,0 +1,31 @@
+{
+ "id": "novtau-pom-pom",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "POM POM",
+ "family": "POM",
+ "diameter": 1.75,
+ "density": 1.4,
+ "nozzle_temp": {"min": 215, "max": 240, "recommended": 230},
+ "bed_temp": {"default": 110, "range": [100, 120]},
+ "colors": [
+  {"name": "Black", "hex": "#393939", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/black"}},
+  {"name": "Bronze", "hex": "#968c67", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/bronze"}},
+  {"name": "Brown", "hex": "#6e4642", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/brown"}},
+  {"name": "Deep Blue", "hex": "#3455b3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/deep_blue"}},
+  {"name": "Gold", "hex": "#daa04b", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/gold"}},
+  {"name": "Natural", "hex": "#f0e7d4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/natural"}},
+  {"name": "Pale Blue", "hex": "#80dace", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/pale_blue"}},
+  {"name": "Red", "hex": "#b23439", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/red"}},
+  {"name": "Skin Tone", "hex": "#ebc69e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/skin_tone"}},
+  {"name": "Sky Blue", "hex": "#34bde3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/sky_blue"}},
+  {"name": "Transparent", "hex": "#f6f5f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/transparent"}},
+  {"name": "Wood Tone", "hex": "#c3a582", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/POM/pom/wood_tone"}},
+  {"name": "POM", "hex_source": "community", "catalog": {"openprinttag": "novtau-pom"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/POM/pom", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/POM/pom", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pom.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pom.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -13,7 +13,7 @@
   {"name": "Midnight Marble", "hex": "#000000", "hex_source": "community", "hexes": ["#000000", "#ffffff"], "traits": ["matte", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "zyltech/PLA/texas_twister_series_multi_color_matte_pla/midnight_marble", "spoolmandb": "zyltech_pla_texastwisterseriesmulticolormattemidnightmarble_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/texas_twister_series_multi_color_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/texas_twister_series_multi_color_matte_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "zyltech/PLA/texas_twister_series_multi_color_matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/zyltech/PLA/texas_twister_series_multi_color_matte_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "zyltech.json · Texas Twister Series Multi Color Matte {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/zyltech.json", "license": "MIT", "retrieved": "2026-11-18"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

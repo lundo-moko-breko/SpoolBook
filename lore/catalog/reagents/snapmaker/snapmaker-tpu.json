@@ -9,6 +9,6 @@
   {"name": "Yellow", "hex": "#f5ce00", "hex_source": "community", "catalog": {"ofd": "snapmaker/TPU/tpu/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

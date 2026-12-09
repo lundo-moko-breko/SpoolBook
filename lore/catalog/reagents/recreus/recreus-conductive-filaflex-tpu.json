@@ -12,8 +12,8 @@
   {"name": "92A Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "recreus/TPU/conductive_filaflex_tpu/92a_black", "openprinttag": "recreus-conductive-filaflex-tpu-92a-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/conductive_filaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/conductive_filaflex_tpu", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-conductive-filaflex-tpu-92a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-conductive-filaflex-tpu-92a-black.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recreus/TPU/conductive_filaflex_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recreus/TPU/conductive_filaflex_tpu", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recreus/recreus-conductive-filaflex-tpu-92a-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recreus/recreus-conductive-filaflex-tpu-92a-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

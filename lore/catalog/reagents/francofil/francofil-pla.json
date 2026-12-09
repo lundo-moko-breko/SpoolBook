@@ -76,10 +76,10 @@
   {"name": "Wood - Co-product", "hex": "#dc9c43", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "francofil-pla-wood-co-product"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-air-heliox-collection.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-air-heliox-collection.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-violet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-air-heliox-collection.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-air-heliox-collection.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-violet.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Francofil data sheet", "url": "https://francofil.fr/wp-content/uploads/2023/12/Fiche-technique-PLA.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

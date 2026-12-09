@@ -21,7 +21,7 @@
   {"name": "Yellow-Green", "hex": "#fddb27", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_silk_dual_tricolor/yellow_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk_dual_tricolor", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk_dual_tricolor", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk_dual_tricolor", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk_dual_tricolor", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_silk_V3.0.pdf?v=1757561075"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_PLA_Silk_Filament_CANEC25014243401_SZP25-029821_-Final.pdf?v=1757561038"}
  ],

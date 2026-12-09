@@ -17,9 +17,9 @@
   {"name": "Translucent Dark Emerald", "hex": "#0f1917", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5390886785869", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "660357918979", "source": "openprinttag"}], "catalog": {"openprinttag": "everloop-petg-translucent-dark-emerald"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-aqua.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-coral.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-coral.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-mint.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-aqua.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-aqua.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-coral.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-coral.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/everloop/everloop-petg-pastel-mint.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/everloop/everloop-petg-pastel-mint.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

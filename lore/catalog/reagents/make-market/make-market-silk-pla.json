@@ -1,0 +1,21 @@
+{
+ "id": "make-market-silk-pla",
+ "schema": 1,
+ "brand": "Make Market",
+ "name": "Silk PLA",
+ "family": "PLA",
+ "traits": ["silk"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Gold", "hex": "#d4a017", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776012", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/silk_pla/gold"}},
+  {"name": "Silver", "hex": "#bdc5cf", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973775978", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/silk_pla/silver"}}
+ ],
+ "notes": "Maker lists up to 250 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

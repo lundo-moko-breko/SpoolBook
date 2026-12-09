@@ -10,19 +10,19 @@
  "bed_temp": {"default": 60, "range": [55, 70]},
  "density": 1.32,
  "colors": [
-  {"name": "Black&Red", "hex": "#712a48", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/black_red"}},
-  {"name": "Blue&Green", "hex": "#55b5cb", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/blue_green"}},
-  {"name": "Blue&Red", "hex": "#8778df", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/blue_red"}},
-  {"name": "Dark Green&Black", "hex": "#6c95b2", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/dark_green_black"}},
-  {"name": "Gold&Purple", "hex": "#c1949f", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/gold_purple"}},
-  {"name": "Green&Yellow", "hex": "#85f267", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/green_yellow"}},
-  {"name": "Midnight Blue&Silver", "hex": "#648edf", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/midnight_blue_silver"}},
-  {"name": "Orange & Blue", "hex": "#8a8eb8", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/orange_blue"}},
-  {"name": "Purple&Black", "hex": "#651176", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/purple_black"}},
-  {"name": "Red&Green", "hex": "#9b8aa0", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/red_green"}}
+  {"name": "Black&Red", "hex": "#712a48", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/black_red"}},
+  {"name": "Blue&Green", "hex": "#55b5cb", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/blue_green"}},
+  {"name": "Blue&Red", "hex": "#8778df", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/blue_red"}},
+  {"name": "Dark Green&Black", "hex": "#6c95b2", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/dark_green_black"}},
+  {"name": "Gold&Purple", "hex": "#c1949f", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/gold_purple"}},
+  {"name": "Green&Yellow", "hex": "#85f267", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/green_yellow"}},
+  {"name": "Midnight Blue&Silver", "hex": "#648edf", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/midnight_blue_silver"}},
+  {"name": "Orange & Blue", "hex": "#8a8eb8", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/orange_blue"}},
+  {"name": "Purple&Black", "hex": "#651176", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/purple_black"}},
+  {"name": "Red&Green", "hex": "#9b8aa0", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_dual_color/red_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_dual_color", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_dual_color", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Silk_PLA-TDS.pdf?v=1747277768"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

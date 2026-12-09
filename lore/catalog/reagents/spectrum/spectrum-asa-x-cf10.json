@@ -16,8 +16,8 @@
   {"name": "Black", "hex": "#212429", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5903175655189", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175654960", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5905991404040", "refill": true, "source": "ofd"}, {"weight_g": 2000, "diameter": 1.75, "gtin": "5903175659019", "source": "ofd"}], "catalog": {"ofd": "spectrum/ASA/asa_x_cf10/black", "openprinttag": "spectrum-asa-x-cf10-bk"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_x_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_x_cf10", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/ASA/asa_x_cf10", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/ASA/asa_x_cf10", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-asa-x-cf10-bk.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

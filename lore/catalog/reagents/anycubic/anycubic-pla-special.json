@@ -12,7 +12,7 @@
   {"name": "Tropical Turquoise", "hex": "#009cbd", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662351128", "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_special/tropical_turquoise"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_special", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_special", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_special", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_special", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_V3.0_d5a11606-9321-44e9-b3a0-270fcf13fc35.pdf?v=1757560320"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_ANYCUBIC_PLA_Filament__SDS_SGS_GHS_ANNEXII_CLP_2024516_SGS-SHENZHEN-34_Shenzhen_Anycubic_Technology_Co._Ltd_a5f516a4-bde7-4477-97f0-337c4b20e4ec.pdf?v=1757560265"}
  ]

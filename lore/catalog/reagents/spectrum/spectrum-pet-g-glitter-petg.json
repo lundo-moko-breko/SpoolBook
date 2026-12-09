@@ -14,7 +14,7 @@
   {"name": "Stardust Blue", "hex": "#436176", "hex_source": "community", "traits": ["glitter"], "catalog": {"ofd": "spectrum/PETG/pet_g_glitter_petg/stardust_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_glitter_petg", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PETG/pet_g_glitter_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PETG/pet_g_glitter_petg", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

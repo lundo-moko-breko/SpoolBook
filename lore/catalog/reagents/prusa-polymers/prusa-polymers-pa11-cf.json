@@ -18,8 +18,8 @@
   {"name": "Black", "hex": "#535456", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "prusament/PA11/pa11_cf/black", "openprinttag": "prusament-pa11-carbon-fiber-black"}, "packages": [{"weight_g": 800, "diameter": 1.75, "gtin": "8594173675728", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PA11/pa11_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PA11/pa11_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pa11-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pa11-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "prusament/PA11/pa11_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/prusament/PA11/pa11_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pa11-carbon-fiber-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pa11-carbon-fiber-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Prusa Polymers data sheet", "url": "https://prusament.com/wp-content/uploads/2022/08/TDS_PA11CFB.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -13,8 +13,8 @@
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "3dxtech/ABS/3dxstat_esd/black", "openprinttag": "3dxtech-3dxstat-esd-abs-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxstat_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxstat_esd", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxstat-esd-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxstat-esd-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/ABS/3dxstat_esd", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/ABS/3dxstat_esd", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-3dxstat-esd-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-3dxstat-esd-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/3DXSTAT_ESD_ABS_TDS_v3.pdf?v=1723942764"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

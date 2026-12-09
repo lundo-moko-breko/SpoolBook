@@ -8,6 +8,6 @@
   {"name": "Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["glitter", "translucent"], "catalog": {"openprinttag": "flashforge-pla-sparkle-clear"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-sparkle-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-sparkle-clear.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/flashforge/flashforge-pla-sparkle-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/flashforge/flashforge-pla-sparkle-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

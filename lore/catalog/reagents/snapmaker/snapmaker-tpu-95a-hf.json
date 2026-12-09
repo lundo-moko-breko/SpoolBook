@@ -16,7 +16,7 @@
   {"name": "Yellow", "hex": "#ffc72c", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "snapmaker/TPU/tpu_95a_hf/yellow", "spoolmandb": "snapmaker_tpu-95a_hf(rfid)yellow_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/TPU/tpu_95a_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/TPU/tpu_95a_hf", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/TPU/tpu_95a_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/TPU/tpu_95a_hf", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · HF {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · HF (RFID) {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+TPU+95A+HF+Technical+Data+Sheet+V1.0.2.pdf"}

@@ -14,7 +14,7 @@
   {"name": "CARBONX -A+CF15 Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "3dxtech/PEKK/cf_pekk/carbonx_acf15_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEKK/cf_pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEKK/cf_pekk", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PEKK/cf_pekk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PEKK/cf_pekk", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "3DXTech data sheet", "url": "https://cdn.shopify.com/s/files/1/0625/4185/6821/files/CarbonX_CF15_PEKK-A__TDS_v1.pdf?v=1723942767"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -12,7 +12,7 @@
   {"name": "Nature", "hex": "#e5e9e3", "hex_source": "community", "traits": ["soluble"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "7640187194562", "source": "openprinttag"}, {"weight_g": 350, "diameter": 1.75, "gtin": "7640187191554", "source": "openprinttag"}], "catalog": {"openprinttag": "purefil-pva-nature"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pva-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pva-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/purefil/purefil-pva-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/purefil/purefil-pva-nature.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

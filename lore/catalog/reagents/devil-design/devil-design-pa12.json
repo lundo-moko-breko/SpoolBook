@@ -14,8 +14,8 @@
   {"name": "PŘÍRODNÍ", "hex": "#dee2da", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 330, "diameter": 1.75, "gtin": "5902280031628", "source": "ofd"}, {"weight_g": 800, "diameter": 1.75, "gtin": "5902280031857", "source": "ofd"}], "catalog": {"ofd": "devil_design/PA12/pa12/prodn", "openprinttag": "devil-design-pa12-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PA12/pa12", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pa12-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pa12-natural.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PA12/pa12", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PA12/pa12", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pa12-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pa12-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/PA12_-_product_card.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

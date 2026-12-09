@@ -16,7 +16,7 @@
   {"name": "Silver", "hex": "#bdc8c8", "hex_source": "community", "traits": ["metal", "silk"], "catalog": {"ofd": "filamentworld/PETG/metallic_silk_petg/silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PETG/metallic_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PETG/metallic_silk_petg", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filamentworld/PETG/metallic_silk_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filamentworld/PETG/metallic_silk_petg", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Filamentworld data sheet", "url": "https://filamentworld.de/fact-sheets/Filamentworld_PETG_Datenblatt.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -10,7 +10,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses BVOH family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-bvoh-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-bvoh-nature.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bigrep/bigrep-bvoh-nature.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bigrep/bigrep-bvoh-nature.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

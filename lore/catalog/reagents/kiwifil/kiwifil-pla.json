@@ -40,7 +40,7 @@
   {"name": "Yellow r", "hex": "#eeea44", "hex_source": "community", "catalog": {"ofd": "kiwifil/PLA/pla/yellow_r"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kiwifil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kiwifil/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

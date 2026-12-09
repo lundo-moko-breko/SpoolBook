@@ -16,10 +16,10 @@
   {"name": "Weiß", "hex": "#ffffff", "hex_source": "community", "catalog": {"openprinttag": "das-filament-tpu-v2-flexibel-weiss"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/TPU/v2_flexibel", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/TPU/v2_flexibel", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-natur.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-natur.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-schwarz.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-schwarz.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-weiss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-weiss.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "das_filament/TPU/v2_flexibel", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/das_filament/TPU/v2_flexibel", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-natur.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-natur.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-schwarz.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-schwarz.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/das-filament/das-filament-tpu-v2-flexibel-weiss.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/das-filament/das-filament-tpu-v2-flexibel-weiss.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

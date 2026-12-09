@@ -29,7 +29,7 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "td": 5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla_2_0", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla_2_0", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "JAYO data sheet", "url": "https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS](https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS"},
   {"kind": "safety_sheet", "name": "JAYO safety data sheet", "url": "https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf](https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf"}
  ]

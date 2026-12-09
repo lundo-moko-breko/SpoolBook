@@ -26,7 +26,7 @@
   {"name": "Red-Yellow-Blue", "hex": "#e72f1d", "hex_source": "community", "hexes": ["#e72f1d", "#fbe200", "#0353ba"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "printedsolid/PLA/tricolor_magic_silk_pla/red_yellow_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/tricolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/tricolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "printedsolid/PLA/tricolor_magic_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/printedsolid/PLA/tricolor_magic_silk_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

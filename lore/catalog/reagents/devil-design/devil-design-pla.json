@@ -69,11 +69,11 @@
   {"name": "WINE RED", "hex": "#80464f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5902280034216", "source": "openprinttag"}], "catalog": {"openprinttag": "devil-design-pla-wine-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "devil_design/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/devil_design/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "devildesign.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/devildesign.json", "license": "MIT", "retrieved": "2026-11-18"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-aluminium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-aluminium.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-aluminium.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-aluminium.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/devil-design/devil-design-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/devil-design/devil-design-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Devil Design data sheet", "url": "https://devildesign.com/download/PLA_-_product_card.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

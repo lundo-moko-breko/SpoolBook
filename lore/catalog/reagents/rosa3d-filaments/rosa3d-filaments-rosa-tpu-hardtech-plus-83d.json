@@ -10,7 +10,7 @@
  "bed_temp": {"default": 45, "range": [30, 60]},
  "density": 1.21,
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_tpu_hardtech_83d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_tpu_hardtech_83d", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/TPU/rosa_tpu_hardtech_83d", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/TPU/rosa_tpu_hardtech_83d", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

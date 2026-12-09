@@ -1,0 +1,17 @@
+{
+ "id": "bedrock-3d-tpu",
+ "schema": 1,
+ "brand": "BEDROCK 3D",
+ "name": "TPU",
+ "family": "TPU",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 240, "max": 260, "recommended": 250},
+ "density": 1.133,
+ "colors": [
+  {"name": "Foaming Graphite Black", "hex_source": "community", "traits": ["foaming", "matte"], "catalog": {"openprinttag": "bedrock-3d-foaming-tpu-graphite-black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bedrock-3d/bedrock-3d-foaming-tpu-graphite-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bedrock-3d/bedrock-3d-foaming-tpu-graphite-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

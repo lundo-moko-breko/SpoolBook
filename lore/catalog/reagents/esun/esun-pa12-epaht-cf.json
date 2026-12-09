@@ -16,7 +16,7 @@
   {"name": "Natural", "hex": "#2f2e36", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 140, "source": "ofd"}], "catalog": {"ofd": "esun_3d/PA12/epaht_cf/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PA12/epaht_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PA12/epaht_cf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PA12/epaht_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PA12/epaht_cf", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

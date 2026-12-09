@@ -17,10 +17,10 @@
   {"name": "Mixed Berry", "hex": "#000000", "hex_source": "community", "traits": ["multicolor", "silk"], "pattern": "gradient", "catalog": {"ofd": "3d_fuel/PLA/dual_color_silk_pla/mixed_berry", "openprinttag": "3d-fuel-dual-color-silk-pla-plus-silky-mixed-berry"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PLA/dual_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PLA/dual_color_silk_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blue-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blue-orange.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blushing-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blushing-violet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-lagoon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-lagoon.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3d_fuel/PLA/dual_color_silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3d_fuel/PLA/dual_color_silk_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blue-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blue-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blushing-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-blushing-violet.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-lagoon.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3d-fuel/3d-fuel-dual-color-silk-pla-plus-silky-lagoon.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

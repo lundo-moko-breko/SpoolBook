@@ -15,8 +15,8 @@
   {"name": "Green", "hex": "#4dff64", "hex_source": "community", "hexes": ["#4dff64", "#f5f5f5"], "traits": ["abrasive", "glow", "multicolor"], "catalog": {"ofd": "overture/ABS/abs_glow/green", "openprinttag": "overture-abs-glow-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/ABS/abs_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/ABS/abs_glow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "overture/ABS/abs_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/overture/ABS/abs_glow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/overture/overture-abs-glow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/overture/overture-abs-glow-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

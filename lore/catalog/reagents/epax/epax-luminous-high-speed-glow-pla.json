@@ -14,7 +14,7 @@
   {"name": "Rainbow", "hex": "#62e480", "hex_source": "community", "hexes": ["#62e480", "#00bfb3", "#fbe0b1", "#f5ec97"], "traits": ["glow", "high_speed", "multicolor"], "pattern": "gradient", "catalog": {"ofd": "epax/PLA/luminous_high_speed_glow_pla/rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/luminous_high_speed_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/luminous_high_speed_glow_pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "epax/PLA/luminous_high_speed_glow_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/epax/PLA/luminous_high_speed_glow_pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -16,7 +16,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PA6/pa6_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PA6/pa6_gf", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PA6/pa6_gf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PA6/pa6_gf", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -78,10 +78,10 @@
   {"name": "Wild Prototype", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "654170819643", "source": "openprinttag"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "654170819612", "source": "openprinttag"}], "catalog": {"openprinttag": "recyclingfabrik-wild-prototype"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "recyclingfabrik/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recyclingfabrik/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-calming-lavender-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-calming-lavender-violet.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-cooling-lemon-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-cooling-lemon-yellow.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-creamy-coffee-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-creamy-coffee-beige.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "recyclingfabrik/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/recyclingfabrik/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-calming-lavender-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-calming-lavender-violet.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-cooling-lemon-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-cooling-lemon-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/recyclingfabrik/recyclingfabrik-creamy-coffee-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/recyclingfabrik/recyclingfabrik-creamy-coffee-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

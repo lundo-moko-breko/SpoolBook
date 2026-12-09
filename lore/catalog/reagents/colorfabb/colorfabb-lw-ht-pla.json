@@ -16,10 +16,10 @@
   {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["foaming"], "catalog": {"ofd": "colorfabb/PLA/lw_ht_pla/white", "openprinttag": "colorfabb-lw-pla-ht-white"}, "packages": [{"weight_g": 2200, "diameter": 1.75, "gtin": "8720039153998", "source": "openprinttag"}, {"weight_g": 750, "diameter": 2.85, "gtin": "8720039153981", "source": "openprinttag"}, {"weight_g": 750, "diameter": 1.75, "gtin": "8720039153974", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PLA/lw_ht_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PLA/lw_ht_pla", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-olive-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-olive-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "colorfabb/PLA/lw_ht_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/colorfabb/PLA/lw_ht_pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-dark-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-dark-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/colorfabb/colorfabb-lw-pla-ht-olive-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/colorfabb/colorfabb-lw-pla-ht-olive-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

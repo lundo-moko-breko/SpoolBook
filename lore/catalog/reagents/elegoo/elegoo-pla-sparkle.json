@@ -14,6 +14,6 @@
   {"name": "Turquoise", "hex": "#097a7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_sparkle/turquoise"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_sparkle", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_sparkle", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_sparkle", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_sparkle", "license": "MIT", "retrieved": "2026-12-06"}
  ]
 }

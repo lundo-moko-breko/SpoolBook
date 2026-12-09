@@ -13,7 +13,7 @@
   {"name": "Blue + Purale + Black", "hex": "#0000ff", "hex_source": "community", "hexes": ["#0000ff", "#800080", "#000000"], "traits": ["multicolor", "silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "giantarm/PLA/giantarm/blue_purale_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "giantarm/PLA/giantarm", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/giantarm/PLA/giantarm", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "giantarm/PLA/giantarm", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/giantarm/PLA/giantarm", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

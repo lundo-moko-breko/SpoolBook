@@ -15,8 +15,8 @@
   {"name": "Red, Purple, Yellow, Green", "hex": "#00a594", "hex_source": "community", "traits": ["glitter", "multicolor"], "hexes": ["#00a594", "#ea9e3f", "#583061", "#e72f1d"], "pattern": "gradient", "catalog": {"openprinttag": "inland-pla-glitter-rainbow-red-purple-yellow-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_glitter_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_glitter_rainbow", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-glitter-rainbow-red-purple-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-glitter-rainbow-red-purple-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla_glitter_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla_glitter_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-glitter-rainbow-red-purple-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-glitter-rainbow-red-purple-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

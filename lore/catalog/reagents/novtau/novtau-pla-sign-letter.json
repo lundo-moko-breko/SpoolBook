@@ -1,0 +1,29 @@
+{
+ "id": "novtau-pla-sign-letter",
+ "schema": 1,
+ "brand": "NOVTAU",
+ "name": "PLA Sign Letter",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#4e4e4d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/black"}},
+  {"name": "Blackout Black", "hex": "#3f3f3f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blackout_black"}},
+  {"name": "Blackout Gold", "hex": "#dac08d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blackout_gold"}},
+  {"name": "Blackout Gray", "hex": "#c3c3c4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blackout_gray"}},
+  {"name": "Blackout Pure White", "hex": "#f4f4f7", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blackout_pure_white"}},
+  {"name": "Blackout Silver", "hex": "#c5c7c9", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blackout_silver"}},
+  {"name": "Blue", "hex": "#4dc8f4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/blue"}},
+  {"name": "Green", "hex": "#7ce147", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/green"}},
+  {"name": "Light Gray", "hex": "#ccccce", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/light_gray"}},
+  {"name": "Red", "hex": "#f06c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/red"}},
+  {"name": "Silver", "hex": "#cfcfd1", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/silver"}},
+  {"name": "White", "hex": "#f0f0f0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/white"}},
+  {"name": "Yellow", "hex": "#faf122", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/sign_letter/yellow"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/sign_letter", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/sign_letter", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

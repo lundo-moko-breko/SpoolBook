@@ -13,7 +13,7 @@
   {"name": "Thermo Red", "hex": "#f72a25", "hex_source": "community", "catalog": {"ofd": "nebula/PLA/pla_art_thermo/thermo_red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_thermo", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_thermo", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_art_thermo", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_art_thermo", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/TDS-PLA-THERMOACTIVE.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/02/Karta-charakterystyki-msds-PLA-THERMOAKTIV-Nebula.pdf"}
  ],

@@ -16,7 +16,7 @@
   {"name": "95A Yellow", "hex": "#e6b535", "hex_source": "community", "catalog": {"ofd": "primacreator/TPU/tpu/95a_yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/TPU/tpu", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/TPU/tpu", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

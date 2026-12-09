@@ -8,13 +8,22 @@
  "nozzle_temp": {"min": 200, "max": 220, "recommended": 210},
  "density": 1.24,
  "colors": [
-  {"name": "Blue", "hex": "#1a5fb4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/blue"}},
-  {"name": "Marble", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#77767b"], "traits": ["multicolor", "speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/marble"}},
-  {"name": "Pink", "hex": "#dc8add", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/pink"}},
-  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/white"}}
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/black"}},
+  {"name": "Blue", "hex": "#1a5fb4", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/blue"}},
+  {"name": "Golden", "hex": "#ffc777", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/golden"}},
+  {"name": "Gray", "hex": "#7e8081", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/gray"}},
+  {"name": "Green", "hex": "#01cd92", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/green"}},
+  {"name": "Marble", "hex": "#ffffff", "hex_source": "community", "hexes": ["#ffffff", "#77767b"], "traits": ["multicolor", "speckle"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/marble"}},
+  {"name": "Orange", "hex": "#ff8800", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/orange"}},
+  {"name": "Pink", "hex": "#dc8add", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/pink"}},
+  {"name": "Purple", "hex": "#4a2775", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/purple"}},
+  {"name": "Red", "hex": "#ff0000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/white"}},
+  {"name": "Wood", "hex": "#887c7c", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/wood"}},
+  {"name": "Yellow", "hex": "#ffff00", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/pla/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/pla", "license": "MIT", "retrieved": "2026-12-01"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

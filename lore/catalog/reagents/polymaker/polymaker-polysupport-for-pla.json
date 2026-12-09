@@ -12,7 +12,7 @@
   {"name": "Natural", "hex": "#f6f1ec", "hex_source": "community", "catalog": {"ofd": "polymaker/PVA/polysupport_for_pla/natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PVA/polysupport_for_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PVA/polysupport_for_pla", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PVA/polysupport_for_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PVA/polysupport_for_pla", "license": "MIT", "retrieved": "2026-12-06"},
   {"kind": "data_sheet", "name": "Polymaker data sheet", "url": "https://wiki.polymaker.com/polymaker-products/polymaker-filaments/specialty-filament/polysupport-tm-for-pla"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

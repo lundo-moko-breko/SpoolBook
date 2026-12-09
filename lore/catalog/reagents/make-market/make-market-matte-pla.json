@@ -1,0 +1,25 @@
+{
+ "id": "make-market-matte-pla",
+ "schema": 1,
+ "brand": "Make Market",
+ "name": "Matte PLA",
+ "family": "PLA",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#28282b", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776081", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/black"}},
+  {"name": "Blue", "hex": "#0c69ff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776135", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/blue"}},
+  {"name": "Green", "hex": "#98e8b3", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776173", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/green"}},
+  {"name": "Pink", "hex": "#f4a4c0", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776159", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/pink"}},
+  {"name": "Red", "hex": "#ff0033", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776111", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/red"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "198973776098", "spool_weight_g": 171, "source": "ofd"}], "catalog": {"ofd": "make_market/PLA/matte_pla/white"}}
+ ],
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-06"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

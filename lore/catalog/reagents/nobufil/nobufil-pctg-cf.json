@@ -14,8 +14,8 @@
   {"name": "Black", "hex": "#2c2c2c", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "nobufil/PCTG/pctg_cf/black", "openprinttag": "nobufil-pctg-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/PCTG/pctg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/PCTG/pctg_cf", "license": "MIT", "retrieved": "2026-12-01"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-pctg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-pctg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-01"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/PCTG/pctg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/PCTG/pctg_cf", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-pctg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-pctg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Nobufil data sheet", "url": "https://www.nobufil.com/_files/ugd/c9047f_ae59d177a296497591e3a5f29d851ad2.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
