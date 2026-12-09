@@ -616,3 +616,869 @@ mod test_projects {
         assert!(cfg.contains("<part id=\"1\" subtype=\"normal_part\">"));
     }
 }
+
+// ---- Transmogrify: an existing project for another printer --------------------
+
+/// Every file name in a zip, in order.
+pub fn zip_names(bytes: &[u8]) -> Option<Vec<String>> {
+    let u16_at = |i: usize| {
+        bytes
+            .get(i..i + 2)
+            .map(|b| u16::from_le_bytes([b[0], b[1]]))
+    };
+    let u32_at = |i: usize| {
+        bytes
+            .get(i..i + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    };
+    let u64_at = |i: usize| {
+        bytes
+            .get(i..i + 8)
+            .map(|b| u64::from_le_bytes(b.try_into().unwrap()))
+    };
+    let end = (0..bytes.len().saturating_sub(21))
+        .rev()
+        .take(70_000)
+        .find(|&i| u32_at(i) == Some(0x0605_4b50))?;
+    let mut count = u16_at(end + 10)? as usize;
+    let mut at = u32_at(end + 16)? as usize;
+    if (at == 0xFFFF_FFFF || count == 0xFFFF) && end >= 20 && u32_at(end - 20) == Some(0x0706_4b50)
+    {
+        let z = u64_at(end - 12)? as usize;
+        if u32_at(z) == Some(0x0606_4b50) {
+            count = u64_at(z + 32)? as usize;
+            at = u64_at(z + 48)? as usize;
+        }
+    }
+    let mut out = Vec::new();
+    for _ in 0..count.min(10_000) {
+        if u32_at(at)? != 0x0201_4b50 {
+            return None;
+        }
+        let nlen = u16_at(at + 28)? as usize;
+        let elen = u16_at(at + 30)? as usize;
+        let clen = u16_at(at + 32)? as usize;
+        out.push(
+            std::str::from_utf8(bytes.get(at + 46..at + 46 + nlen)?)
+                .ok()?
+                .to_string(),
+        );
+        at += 46 + nlen + elen + clen;
+    }
+    Some(out)
+}
+
+/// A zip with each file deflated (models get big), readable by every slicer.
+pub fn zip_deflated(files: &[(&str, &[u8])]) -> Vec<u8> {
+    use std::io::Write;
+    let mut out = Vec::new();
+    let mut central = Vec::new();
+    for (name, data) in files {
+        let crc = crc32(data);
+        let offset = out.len() as u32;
+        let n = name.as_bytes();
+        let mut enc =
+            flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
+        let _ = enc.write_all(data);
+        let packed = enc.finish().unwrap_or_default();
+        let (method, body): (u16, &[u8]) = if packed.len() < data.len() {
+            (8, &packed)
+        } else {
+            (0, data)
+        };
+        let (csize, usize_) = (body.len() as u32, data.len() as u32);
+        out.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
+        out.extend_from_slice(&20u16.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&method.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&0x21u16.to_le_bytes());
+        out.extend_from_slice(&crc.to_le_bytes());
+        out.extend_from_slice(&csize.to_le_bytes());
+        out.extend_from_slice(&usize_.to_le_bytes());
+        out.extend_from_slice(&(n.len() as u16).to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(n);
+        out.extend_from_slice(body);
+        central.extend_from_slice(&0x0201_4b50u32.to_le_bytes());
+        central.extend_from_slice(&20u16.to_le_bytes());
+        central.extend_from_slice(&20u16.to_le_bytes());
+        central.extend_from_slice(&0u16.to_le_bytes());
+        central.extend_from_slice(&method.to_le_bytes());
+        central.extend_from_slice(&0u16.to_le_bytes());
+        central.extend_from_slice(&0x21u16.to_le_bytes());
+        central.extend_from_slice(&crc.to_le_bytes());
+        central.extend_from_slice(&csize.to_le_bytes());
+        central.extend_from_slice(&usize_.to_le_bytes());
+        central.extend_from_slice(&(n.len() as u16).to_le_bytes());
+        central.extend_from_slice(&[0u8; 12]);
+        central.extend_from_slice(&offset.to_le_bytes());
+        central.extend_from_slice(n);
+    }
+    let start = out.len() as u32;
+    let len = central.len() as u32;
+    out.extend_from_slice(&central);
+    out.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+    out.extend_from_slice(&[0u8; 4]);
+    out.extend_from_slice(&(files.len() as u16).to_le_bytes());
+    out.extend_from_slice(&(files.len() as u16).to_le_bytes());
+    out.extend_from_slice(&len.to_le_bytes());
+    out.extend_from_slice(&start.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes());
+    out
+}
+
+/// One object's size in a project, from its mesh (before the plate's own
+/// scaling or rotation, so a rough guide).
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct ObjectSize {
+    pub name: String,
+    pub size: [f64; 3],
+}
+
+/// What an existing project holds, for Transmogrify's mapping table and warnings.
+#[derive(Clone, Debug, Default, serde::Serialize)]
+pub struct ProjectInfo {
+    /// "OrcaSlicer-2.3.1", "BambuStudio-02.04.00.70"…
+    pub app: String,
+    pub printer: String,
+    pub process: String,
+    pub nozzle: Option<f64>,
+    /// One per filament slot in the project.
+    pub filaments: Vec<String>,
+    pub colors: Vec<String>,
+    pub types: Vec<String>,
+    pub objects: Vec<ObjectSize>,
+    pub plates: usize,
+    /// Faces painted with colors (or supports, seams): kept as they are.
+    pub painted: bool,
+    /// Settings changed on single objects or parts (kept as they are).
+    pub object_settings: Vec<String>,
+    /// Per filament slot: whether anything uses it (an object or part, a
+    /// painted face, supports, the wipe tower). Unused slots needn't be mapped.
+    pub used: Vec<bool>,
+}
+
+fn strings(v: Option<&Value>) -> Vec<String> {
+    match v {
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(|x| x.as_str().unwrap_or("").to_string())
+            .collect(),
+        Some(Value::String(s)) => s.split(';').map(str::to_string).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Reads an existing `.3mf` project (Orca family).
+pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
+    let names = zip_names(bytes).ok_or("That file isn't a .3mf project (it isn't a zip).")?;
+    let cfg: Map<String, Value> = unzip(bytes, "Metadata/project_settings.config")
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .ok_or("That project has no slicer settings in it. Only projects saved by an Orca-family slicer (Orca, Bambu Studio, Creality Print, Anycubic Slicer Next…) can be transmogrified.")?;
+    let one = |k: &str| match cfg.get(k) {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(a)) => a.first().and_then(|x| x.as_str()).unwrap_or("").to_string(),
+        _ => String::new(),
+    };
+    let mut info = ProjectInfo {
+        printer: one("printer_settings_id"),
+        process: one("print_settings_id"),
+        nozzle: one("nozzle_diameter").parse().ok(),
+        filaments: strings(cfg.get("filament_settings_id")),
+        colors: strings(cfg.get("filament_colour")),
+        types: strings(cfg.get("filament_type")),
+        ..Default::default()
+    };
+    let mut used_no: std::collections::BTreeSet<usize> = std::collections::BTreeSet::new();
+    let num = |k: &str| one_of(&cfg, k).parse::<usize>().unwrap_or(0);
+    let on = |k: &str| matches!(one_of(&cfg, k).as_str(), "1" | "true");
+    let mut supports_on = on("enable_support");
+    if on("enable_prime_tower") && num("wipe_tower_filament") > 0 {
+        used_no.insert(num("wipe_tower_filament"));
+    }
+    let models: Vec<&String> = names
+        .iter()
+        .filter(|n| n.starts_with("3D/") && n.ends_with(".model"))
+        .collect();
+    for m in &models {
+        let Some(b) = unzip(bytes, m) else { continue };
+        let text = String::from_utf8_lossy(&b);
+        if info.app.is_empty() {
+            let key = "<metadata name=\"Application\">";
+            if let Some(i) = text.find(key) {
+                let rest = &text[i + key.len()..];
+                info.app = rest[..rest.find('<').unwrap_or(0)].to_string();
+            }
+        }
+        // Painted faces: each paint string holds the filament numbers it uses.
+        for key in ["paint_color=\"", "slic3rpe:mmu_segmentation=\""] {
+            let mut r: &str = &text;
+            while let Some(i) = r.find(key) {
+                let s = i + key.len();
+                let e = r[s..].find('"').map(|j| s + j).unwrap_or(r.len());
+                for n in paint_states(&r[s..e]) {
+                    used_no.insert(n);
+                }
+                r = &r[e.min(r.len())..];
+            }
+        }
+        if text.contains("paint_color=")
+            || text.contains("slic3rpe:mmu_segmentation=")
+            || text.contains("paint_supports=")
+            || text.contains("paint_seam=")
+        {
+            info.painted = true;
+        }
+        // Each object with a mesh: its extents.
+        let mut rest: &str = &text;
+        while let Some(i) = rest.find("<object ") {
+            let tag_end = rest[i..].find('>').map(|j| i + j).unwrap_or(rest.len());
+            let tag = &rest[i..tag_end];
+            let close = rest[tag_end..]
+                .find("</object>")
+                .map(|j| tag_end + j)
+                .unwrap_or(rest.len());
+            let body = &rest[tag_end..close];
+            if body.contains("<mesh") {
+                let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+                let mut v: &str = body;
+                while let Some(k) = v.find("<vertex ") {
+                    let e = v[k..].find("/>").map(|j| k + j).unwrap_or(v.len());
+                    let t = &v[k..e];
+                    for (a, axis) in ["x", "y", "z"].iter().enumerate() {
+                        if let Some(n) = attr(t, axis).and_then(|s| s.parse::<f64>().ok()) {
+                            lo[a] = lo[a].min(n);
+                            hi[a] = hi[a].max(n);
+                        }
+                    }
+                    v = &v[e..];
+                }
+                if lo[0] <= hi[0] {
+                    let name = attr(tag, "name")
+                        .map(str::to_string)
+                        .unwrap_or_else(|| format!("Object {}", info.objects.len() + 1));
+                    info.objects.push(ObjectSize {
+                        name,
+                        size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+                    });
+                }
+            }
+            if close >= rest.len() {
+                break;
+            }
+            rest = &rest[close..];
+        }
+    }
+    if let Some(b) = unzip(bytes, "Metadata/model_settings.config") {
+        let text = String::from_utf8_lossy(&b);
+        info.plates = text.matches("<plate>").count();
+        let mut keys: Vec<String> = Vec::new();
+        let mut in_obj = false;
+        for line in text.lines() {
+            let l = line.trim();
+            if l.starts_with("<object") {
+                in_obj = true;
+            } else if l.starts_with("</object") {
+                in_obj = false;
+            } else if in_obj && l.starts_with("<metadata ") {
+                if let Some(k) = attr(l, "key") {
+                    if !matches!(
+                        k,
+                        "name"
+                            | "extruder"
+                            | "matrix"
+                            | "source_file"
+                            | "source_object_id"
+                            | "source_volume_id"
+                            | "source_offset_x"
+                            | "source_offset_y"
+                            | "source_offset_z"
+                            | "source_in_inches"
+                            | "source_in_meters"
+                            | "mesh_stat"
+                            | "face_count"
+                            | "volume_type"
+                    ) {
+                        keys.push(k.to_string());
+                    }
+                }
+            }
+        }
+        keys.sort();
+        keys.dedup();
+        info.object_settings = keys;
+        // Which filament each object and part prints with (an object without one uses filament 1).
+        let mut has = true;
+        let mut depth = 0;
+        for line in text.lines() {
+            let l = line.trim();
+            if l.starts_with("<object") {
+                depth = 1;
+                has = false;
+            } else if l.starts_with("</object") {
+                if !has {
+                    used_no.insert(1);
+                }
+                depth = 0;
+            } else if depth > 0 && l.starts_with("<metadata ") {
+                let k = attr(l, "key").unwrap_or("");
+                let v = attr(l, "value").unwrap_or("");
+                let n = v.parse::<usize>().unwrap_or(0);
+                if k == "extruder" {
+                    has = true;
+                    if n > 0 {
+                        used_no.insert(n);
+                    }
+                } else if k == "enable_support" && (v == "1" || v == "true") {
+                    supports_on = true;
+                } else if matches!(k, "wall_filament" | "sparse_infill_filament" | "solid_infill_filament") && n > 0 {
+                    used_no.insert(n);
+                }
+            }
+        }
+    } else {
+        used_no.insert(1);
+    }
+    if supports_on {
+        for k in ["support_filament", "support_interface_filament"] {
+            if num(k) > 0 {
+                used_no.insert(num(k));
+            }
+        }
+    }
+    if info.plates == 0 {
+        info.plates = 1;
+    }
+    info.used = (1..=info.filaments.len()).map(|n| used_no.contains(&n)).collect();
+    // Nothing found (an unusual project): treat every slot as used.
+    if !info.used.iter().any(|u| *u) {
+        info.used = vec![true; info.filaments.len()];
+    }
+    Ok(info)
+}
+
+fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
+    match cfg.get(k) {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(a)) => a.first().and_then(|x| x.as_str()).unwrap_or("").to_string(),
+        Some(Value::Number(n)) => n.to_string(),
+        Some(Value::Bool(b)) => (if *b { "1" } else { "0" }).to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The filament numbers in a painted-faces string (PrusaSlicer's and Orca's
+/// triangle-selector format): hex nibbles read from the end; a nibble whose
+/// low two bits are 0 is a leaf whose state is its top two bits, 3 meaning
+/// "the next nibble plus 3". Other nibbles split the triangle and their
+/// children follow. State 0 is the object's own filament.
+pub fn paint_states(s: &str) -> Vec<usize> {
+    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < nib.len() {
+        let code = nib[i];
+        i += 1;
+        if code & 0b11 != 0 {
+            continue;
+        }
+        let mut state = (code >> 2) as usize;
+        if state == 3 {
+            if let Some(&n) = nib.get(i) {
+                state = n as usize + 3;
+                i += 1;
+            }
+        }
+        if state > 0 && !out.contains(&state) {
+            out.push(state);
+        }
+    }
+    out
+}
+
+/// The project rewritten for another printer: every model, plate, painted
+/// face, modifier and per-object setting kept, the project settings replaced
+/// with `config`, and anything sliced for the old printer (G-code, slice
+/// results) left out. `remap[i]` is the new filament number for the
+/// original's filament `i + 1` (the new printer's slot order); every object,
+/// part, painted face and layer change follows it. An empty `remap` keeps the
+/// numbers, so `config` then has one filament per slot of the original.
+pub fn transmogrify_3mf(
+    original: &[u8],
+    target: &Target,
+    config: &Map<String, Value>,
+    remap: &[usize],
+) -> Result<Vec<u8>, String> {
+    let names = zip_names(original).ok_or("That file isn't a .3mf project.")?;
+    let sliced = |n: &str| {
+        let l = n.to_ascii_lowercase();
+        l == "metadata/slice_info.config"
+            || l == "metadata/project_settings.config"
+            || l.ends_with(".gcode")
+            || l.ends_with(".gcode.md5")
+            || l.ends_with(".md5")
+            || (l.starts_with("metadata/plate_") && l.ends_with(".json"))
+    };
+    // A bed of another size moves the slicer's plate grid: objects follow their plate.
+    let old_cfg: Map<String, Value> = unzip(original, "Metadata/project_settings.config")
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let moves = match (bed_of(&old_cfg), bed_of(config)) {
+        (Some(a), Some(b)) if a != b => unzip(original, "Metadata/model_settings.config")
+            .map(|s| plate_moves(&String::from_utf8_lossy(&s), a, b))
+            .unwrap_or_default(),
+        _ => PlateMoves::default(),
+    };
+    let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+    for n in &names {
+        if n.ends_with('/') || sliced(n) {
+            continue;
+        }
+        let mut data =
+            unzip(original, n).ok_or_else(|| format!("Couldn't read {n} inside the project."))?;
+        let l = n.to_ascii_lowercase();
+        let renumber = !remap.is_empty() && remap.iter().enumerate().any(|(i, n)| *n != i + 1);
+        if renumber && l.ends_with(".model") {
+            data = renumber_paint(&String::from_utf8_lossy(&data), remap).into_bytes();
+        } else if renumber && (l.ends_with(".config") || l.ends_with(".xml")) {
+            data = renumber_settings(&String::from_utf8_lossy(&data), remap).into_bytes();
+        }
+        if n == "3D/3dmodel.model" {
+            data = mark_app(&String::from_utf8_lossy(&data), target).into_bytes();
+            if !moves.by_instance.is_empty() {
+                data = move_items(&String::from_utf8_lossy(&data), &moves).into_bytes();
+            }
+        }
+        files.push((n.clone(), data));
+    }
+    let mut config = config.clone();
+    if !target.version().is_empty() {
+        config.insert("version".into(), Value::String(target.version().into()));
+    }
+    files.push((
+        "Metadata/project_settings.config".into(),
+        serde_json::to_vec_pretty(&config).unwrap_or_default(),
+    ));
+    if let Some(info) = slice_info(target) {
+        files.push(("Metadata/slice_info.config".into(), info.into_bytes()));
+    }
+    let refs: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(n, b)| (n.as_str(), b.as_slice()))
+        .collect();
+    Ok(zip_deflated(&refs))
+}
+
+/// A printer's bed: its corner and size, from `printable_area` ("0x0", "256x0"...).
+pub fn bed_of(cfg: &Map<String, Value>) -> Option<[f64; 4]> {
+    let pts: Vec<(f64, f64)> = match cfg.get("printable_area")? {
+        Value::Array(a) => a.iter().filter_map(|v| v.as_str()).filter_map(|s| {
+            let (x, y) = s.split_once('x')?;
+            Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
+        }).collect(),
+        _ => return None,
+    };
+    if pts.len() < 3 {
+        return None;
+    }
+    let (x0, x1) = pts.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
+    let (y0, y1) = pts.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
+    (x1 > x0 && y1 > y0).then_some([x0, y0, x1 - x0, y1 - y0])
+}
+
+/// How far each object instance moves, by (object id, instance number).
+#[derive(Default)]
+pub struct PlateMoves {
+    by_instance: std::collections::HashMap<(String, usize), (f64, f64)>,
+}
+
+/// The Bambu-family plate grid: as many columns as the square root of the
+/// plate count (rounded up), a gap of a fifth of the bed between plates,
+/// rows going toward -Y (PartPlate's LOGICAL_PART_PLATE_GAP).
+fn plate_origin(i: usize, count: usize, w: f64, d: f64) -> (f64, f64) {
+    let v = (count.max(1) as f64).sqrt();
+    let r = v.round();
+    let cols = (if v > r { r + 1.0 } else { r }).max(1.0) as usize;
+    let (col, row) = (i % cols, i / cols);
+    (col as f64 * w * 1.2, -(row as f64) * d * 1.2)
+}
+
+/// Each instance on a plate keeps its place relative to the middle of its plate's bed.
+fn plate_moves(settings: &str, old: [f64; 4], new: [f64; 4]) -> PlateMoves {
+    let count = settings.matches("<plate>").count();
+    let mut out = PlateMoves::default();
+    let mut plate: Option<usize> = None;
+    let mut obj: Option<String> = None;
+    let mut inst: Option<usize> = None;
+    let mut in_inst = false;
+    let mut pending: Vec<(String, usize)> = Vec::new();
+    for line in settings.lines() {
+        let l = line.trim();
+        if l.starts_with("<plate>") {
+            plate = None;
+            pending.clear();
+        } else if l.starts_with("</plate>") {
+            if let Some(p) = plate {
+                let (ox, oy) = plate_origin(p, count, old[2], old[3]);
+                let (nx, ny) = plate_origin(p, count, new[2], new[3]);
+                let dx = (nx + new[0] + new[2] / 2.0) - (ox + old[0] + old[2] / 2.0);
+                let dy = (ny + new[1] + new[3] / 2.0) - (oy + old[1] + old[3] / 2.0);
+                for k in pending.drain(..) {
+                    out.by_instance.insert(k, (dx, dy));
+                }
+            }
+        } else if l.starts_with("<model_instance") {
+            in_inst = true;
+            obj = None;
+            inst = None;
+        } else if l.starts_with("</model_instance") {
+            if let (Some(o), Some(i)) = (obj.take(), inst.take()) {
+                pending.push((o, i));
+            }
+            in_inst = false;
+        } else if l.starts_with("<metadata ") {
+            let k = attr(l, "key").unwrap_or("");
+            let v = attr(l, "value").unwrap_or("");
+            match (in_inst, k) {
+                (false, "plater_id") => plate = v.parse::<usize>().ok().map(|n| n.saturating_sub(1)),
+                (true, "object_id") => obj = Some(v.to_string()),
+                (true, "instance_id") => inst = v.parse().ok(),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// The build items moved: `transform` holds 12 numbers, the translation last.
+fn move_items(model: &str, moves: &PlateMoves) -> String {
+    let mut seen: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut out = String::with_capacity(model.len());
+    let mut r = model;
+    while let Some(i) = r.find("<item ") {
+        let e = r[i..].find('>').map(|j| i + j).unwrap_or(r.len());
+        out.push_str(&r[..i]);
+        let tag = &r[i..e];
+        let id = attr(tag, "objectid").unwrap_or("").to_string();
+        let n = seen.entry(id.clone()).or_insert(0);
+        let key = (id, *n);
+        *n += 1;
+        let moved = moves.by_instance.get(&key).and_then(|(dx, dy)| {
+            let pat = " transform=\"";
+            let s = tag.find(pat)? + pat.len();
+            let t_end = s + tag[s..].find('"')?;
+            let mut v: Vec<f64> = tag[s..t_end].split_whitespace().filter_map(|x| x.parse().ok()).collect();
+            if v.len() != 12 {
+                return None;
+            }
+            v[9] += dx;
+            v[10] += dy;
+            let nums: Vec<String> = v.iter().map(|x| {
+                let s = format!("{:.9}", x);
+                let s = s.trim_end_matches('0').trim_end_matches('.');
+                if s == "-0" { "0".to_string() } else { s.to_string() }
+            }).collect();
+            Some(format!("{}{}{}", &tag[..s], nums.join(" "), &tag[t_end..]))
+        });
+        out.push_str(moved.as_deref().unwrap_or(tag));
+        r = &r[e..];
+    }
+    out.push_str(r);
+    out
+}
+
+/// The new number for an original filament number (0, "the object's own", stays 0).
+fn renumbered(remap: &[usize], n: usize) -> usize {
+    if n == 0 {
+        0
+    } else {
+        remap.get(n - 1).copied().unwrap_or(n)
+    }
+}
+
+/// A painted-faces string with its filament numbers changed (format as in
+/// [`paint_states`]; splits are kept, leaves re-encoded).
+pub fn remap_paint(s: &str, remap: &[usize]) -> String {
+    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let mut out: Vec<u8> = Vec::with_capacity(nib.len() + 4);
+    let mut i = 0;
+    while i < nib.len() {
+        let code = nib[i];
+        i += 1;
+        if code & 0b11 != 0 {
+            out.push(code);
+            continue;
+        }
+        let mut state = (code >> 2) as usize;
+        if state == 3 {
+            match nib.get(i) {
+                Some(&n) => {
+                    state = n as usize + 3;
+                    i += 1;
+                }
+                None => {
+                    out.push(code);
+                    continue;
+                }
+            }
+        }
+        let new = renumbered(remap, state).min(18);
+        if new < 3 {
+            out.push((new as u8) << 2);
+        } else {
+            out.push(0b1100);
+            out.push((new - 3) as u8);
+        }
+    }
+    out.iter().rev().map(|d| char::from_digit(*d as u32, 16).unwrap_or('0').to_ascii_uppercase()).collect()
+}
+
+fn renumber_paint(model: &str, remap: &[usize]) -> String {
+    let mut text = model.to_string();
+    for key in ["paint_color=\"", "slic3rpe:mmu_segmentation=\""] {
+        let mut out = String::with_capacity(text.len());
+        let mut r: &str = &text;
+        while let Some(i) = r.find(key) {
+            let s = i + key.len();
+            let e = r[s..].find('"').map(|j| s + j).unwrap_or(r.len());
+            out.push_str(&r[..s]);
+            out.push_str(&remap_paint(&r[s..e], remap));
+            r = &r[e..];
+        }
+        out.push_str(r);
+        text = out;
+    }
+    text
+}
+
+/// Settings files (model_settings.config, layer changes): filament numbers
+/// of objects, parts, ranges and tool changes renumbered.
+fn renumber_settings(text: &str, remap: &[usize]) -> String {
+    const KEYS: [&str; 6] = ["extruder", "wall_filament", "sparse_infill_filament", "solid_infill_filament", "support_filament", "support_interface_filament"];
+    let swap = |line: &str, name: &str| -> String {
+        let pat = format!(" {name}=\"");
+        let Some(i) = line.find(&pat) else { return line.to_string() };
+        let s = i + pat.len();
+        let e = line[s..].find('"').map(|j| s + j).unwrap_or(line.len());
+        match line[s..e].trim().parse::<usize>() {
+            Ok(n) => format!("{}{}{}", &line[..s], renumbered(remap, n), &line[e..]),
+            Err(_) => line.to_string(),
+        }
+    };
+    let mut out = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        let l = line.trim_start();
+        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| KEYS.contains(&k)) {
+            swap(line, "value")
+        } else if l.starts_with("<layer") || l.starts_with("<code") {
+            swap(line, "extruder")
+        } else {
+            line.to_string()
+        };
+        out.push_str(&new);
+    }
+    out
+}
+
+/// The slicer's mark in `slice_info.config`, for slicers that check it.
+fn slice_info(target: &Target) -> Option<String> {
+    target.client.as_ref().map(|(mark, v)| {
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<config>\n  <header>\n    <header_item key=\"{mark}-Client-Type\" value=\"slicer\"/>\n    <header_item key=\"{mark}-Client-Version\" value=\"{}\"/>\n  </header>\n</config>\n",
+            xml_escape(v)
+        )
+    })
+}
+
+/// Marks the model as the target slicer's own, so it opens the project's settings.
+fn mark_app(model: &str, target: &Target) -> String {
+    let set = |text: &str, name: &str, value: Option<&str>| -> String {
+        let open = format!("<metadata name=\"{name}\">");
+        match (text.find(&open), value) {
+            (Some(i), Some(v)) => {
+                let s = i + open.len();
+                let e = text[s..].find("</metadata>").map(|j| s + j).unwrap_or(s);
+                format!("{}{}{}", &text[..s], xml_escape(v), &text[e..])
+            }
+            (Some(i), None) => {
+                let e = text[i..]
+                    .find("</metadata>")
+                    .map(|j| i + j + 11)
+                    .unwrap_or(i);
+                format!("{}{}", &text[..i], &text[e..])
+            }
+            (None, Some(v)) => match text.find("<resources") {
+                Some(r) => format!(
+                    "{}{open}{}</metadata>\n {}",
+                    &text[..r],
+                    xml_escape(v),
+                    &text[r..]
+                ),
+                None => text.to_string(),
+            },
+            (None, None) => text.to_string(),
+        }
+    };
+    let out = set(model, "Application", Some(&target.app));
+    set(&out, "OrcaSlicer", target.app.strip_prefix("OrcaSlicer-"))
+}
+
+#[cfg(test)]
+mod transmogrify_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn painted_project() -> Vec<u8> {
+        let model = r#"<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter"><metadata name="Application">BambuStudio-02.04.00.70</metadata>
+ <resources>
+  <object id="1" name="Dragon" type="model"><mesh><vertices>
+   <vertex x="0" y="0" z="0"/><vertex x="300" y="10" z="0"/><vertex x="0" y="10" z="50"/>
+  </vertices><triangles><triangle v1="0" v2="1" v3="2" paint_color="4"/></triangles></mesh></object>
+ </resources><build><item objectid="1"/></build></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"name\" value=\"Dragon\"/>\n<metadata key=\"extruder\" value=\"2\"/>\n<metadata key=\"wall_loops\" value=\"5\"/>\n</object>\n<plate>\n</plate>\n<plate>\n</plate>\n</config>";
+        let cfg = json!({ "printer_settings_id": "Bambu Lab A1 0.4 nozzle", "print_settings_id": "0.20mm Standard @BBL A1", "nozzle_diameter": ["0.4"],
+            "filament_settings_id": ["Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1"], "filament_colour": ["#FFFFFF", "#000000"], "filament_type": ["PLA", "PETG"] });
+        let cfg = serde_json::to_vec(&cfg).unwrap();
+        zip_deflated(&[
+            ("3D/3dmodel.model", model.as_bytes()),
+            ("Metadata/model_settings.config", settings.as_bytes()),
+            ("Metadata/project_settings.config", &cfg),
+            ("Metadata/plate_1.gcode", b"G28"),
+            ("Metadata/plate_1.png", b"png"),
+        ])
+    }
+
+    #[test]
+    fn reads_what_a_project_holds() {
+        let i = read_project(&painted_project()).unwrap();
+        assert_eq!(i.app, "BambuStudio-02.04.00.70");
+        assert_eq!(i.printer, "Bambu Lab A1 0.4 nozzle");
+        assert_eq!(i.filaments.len(), 2);
+        assert_eq!(i.types, ["PLA", "PETG"]);
+        assert_eq!(i.nozzle, Some(0.4));
+        assert_eq!(i.plates, 2);
+        assert!(i.painted);
+        assert_eq!(i.object_settings, ["wall_loops"]);
+        // Filament 2 (the object's) and 1 (painted "4" = state 1) are used.
+        assert_eq!(i.used, [true, true]);
+        assert_eq!(i.objects[0].name, "Dragon");
+        assert_eq!(i.objects[0].size, [300.0, 10.0, 50.0]);
+    }
+
+    #[test]
+    fn paint_strings_name_their_filaments() {
+        assert_eq!(paint_states("8"), [2]);
+        assert_eq!(paint_states("4"), [1]);
+        // State 3 and up: "C", then the next nibble (strings are read from the end).
+        assert_eq!(paint_states("0C"), [3]);
+        assert_eq!(paint_states("1C"), [4]);
+        // A split triangle ("3": three children), then leaves 1, 2 and 0.
+        assert_eq!(paint_states("0843"), [1, 2]);
+    }
+
+    #[test]
+    fn unused_slots_are_found() {
+        let model = r#"<model><metadata name="Application">OrcaSlicer-2.3.1</metadata><resources><object id="1" name="Box"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="1" z="1"/></vertices></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"3\"/>\n</object>\n</config>";
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D", "E"], "enable_support": "0", "support_filament": "5" })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
+        assert_eq!(read_project(&z).unwrap().used, [false, false, true, false, false]);
+    }
+
+    #[test]
+    fn paint_strings_are_renumbered() {
+        // 1 -> 3, 2 -> 1: "4" (state 1) becomes "0C"; "8" (state 2) becomes "4".
+        assert_eq!(remap_paint("4", &[3, 1]), "0C");
+        assert_eq!(remap_paint("8", &[3, 1]), "4");
+        assert_eq!(paint_states(&remap_paint("0843", &[3, 1])), [3, 1]);
+        // 4 -> 1 shrinks a long leaf.
+        assert_eq!(remap_paint("1C", &[1, 2, 3, 1]), "4");
+    }
+
+    #[test]
+    fn filaments_follow_the_new_printers_slots() {
+        // Original: 1 PLA black, 2 PLA green, 3 PETG green. The new printer's slots:
+        // 1 TPU black (not used), 2 PETG white, 3 empty, 4 PETG grey. Old 1 -> 4, 2 -> 2, 3 -> 4.
+        let model = r#"<model><metadata name="Application">BambuStudio-02.04.00.70</metadata><resources><object id="1" name="Cube"><mesh><vertices><vertex x="0" y="0" z="0"/></vertices><triangles><triangle v1="0" v2="0" v3="0" paint_color="8"/><triangle v1="0" v2="0" v3="0" paint_color="0C"/></triangles></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"1\"/>\n<part id=\"1\" subtype=\"normal_part\">\n<metadata key=\"extruder\" value=\"3\"/>\n<metadata key=\"wall_loops\" value=\"3\"/>\n</part>\n</object>\n</config>\n";
+        let layers = "<custom_gcodes_per_layer>\n<plate>\n<layer top_z=\"2\" type=\"0\" extruder=\"2\" color=\"#00FF00\"/>\n</plate>\n</custom_gcodes_per_layer>\n";
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/custom_gcode_per_print_z.xml", layers.as_bytes())]);
+        let t = Target { app: "BambuStudio-2.0.0.7".into(), client: None };
+        let out = transmogrify_3mf(&z, &t, &Map::new(), &[4, 2, 4]).unwrap();
+        let m = String::from_utf8(unzip(&out, "3D/3dmodel.model").unwrap()).unwrap();
+        assert!(m.contains("paint_color=\"8\""), "{m}");
+        assert!(m.contains("paint_color=\"1C\""), "{m}");
+        let s = String::from_utf8(unzip(&out, "Metadata/model_settings.config").unwrap()).unwrap();
+        assert!(s.contains("<metadata key=\"extruder\" value=\"4\"/>\n<part"), "{s}");
+        assert!(s.contains("<metadata key=\"extruder\" value=\"4\"/>\n<metadata key=\"wall_loops\" value=\"3\"/>"), "{s}");
+        let l = String::from_utf8(unzip(&out, "Metadata/custom_gcode_per_print_z.xml").unwrap()).unwrap();
+        assert!(l.contains("extruder=\"2\""));
+        // Slot 1 (the TPU) and 3 (empty) are used by nothing.
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["TPU", "PETG white", "Empty", "PETG grey"] })).unwrap();
+        let names: Vec<String> = zip_names(&out).unwrap();
+        let files: Vec<(String, Vec<u8>)> = names.iter().filter(|n| !n.ends_with('/')).map(|n| (n.clone(), unzip(&out, n).unwrap())).collect();
+        let mut refs: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
+        refs.retain(|(n, _)| *n != "Metadata/project_settings.config");
+        refs.push(("Metadata/project_settings.config", &cfg));
+        assert_eq!(read_project(&zip_deflated(&refs)).unwrap().used, [false, true, false, true]);
+    }
+
+    #[test]
+    fn objects_follow_their_plate_to_a_bigger_bed() {
+        // Three plates on an A1 (256): two columns. Object 2 on plate 2, object 3 on plate 3.
+        let model = r#"<model><metadata name="Application">BambuStudio-02.04.00.70</metadata><resources></resources><build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 128 128 10" printable="1"/><item objectid="2" transform="1 0 0 0 1 0 0 0 1 435.2 100 5" printable="1"/><item objectid="3" transform="1 0 0 0 1 0 0 0 1 128 -179.2 5" printable="1"/></build></model>"#;
+        let settings = "<config>\n<plate>\n<metadata key=\"plater_id\" value=\"1\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"1\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n<plate>\n<metadata key=\"plater_id\" value=\"2\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"2\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n<plate>\n<metadata key=\"plater_id\" value=\"3\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"3\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n</config>\n";
+        let old = serde_json::to_vec(&json!({ "printable_area": ["0x0", "256x0", "256x256", "0x256"] })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &old)]);
+        let mut cfg = Map::new();
+        cfg.insert("printable_area".into(), json!(["0x0", "300x0", "300x300", "0x300"]));
+        let t = Target { app: "BambuStudio-2.0.0.7".into(), client: None };
+        let out = transmogrify_3mf(&z, &t, &cfg, &[]).unwrap();
+        let m = String::from_utf8(unzip(&out, "3D/3dmodel.model").unwrap()).unwrap();
+        // Plate 1: centred (128,128 on 256 -> 150,150 on 300).
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 150 150 10\""), "{m}");
+        // Plate 2 starts at 300*1.2 = 360: 435.2-307.2 = 128 from its corner, so 360+150.
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 510 122 5\""), "{m}");
+        // Plate 3 (row 2) starts at y = -360.
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 150 -210 5\""), "{m}");
+    }
+
+    #[test]
+    fn keeps_models_and_replaces_settings() {
+        let orig = painted_project();
+        let mut cfg = Map::new();
+        cfg.insert(
+            "printer_settings_id".into(),
+            json!("Anycubic Kobra S1 Max 0.4 nozzle"),
+        );
+        let t = Target {
+            app: "OrcaSlicer-2.3.1".into(),
+            client: None,
+        };
+        let out = transmogrify_3mf(&orig, &t, &cfg, &[]).unwrap();
+        let names = zip_names(&out).unwrap();
+        assert!(!names.iter().any(|n| n.ends_with(".gcode")));
+        assert!(names.contains(&"Metadata/plate_1.png".to_string()));
+        let model = String::from_utf8(unzip(&out, "3D/3dmodel.model").unwrap()).unwrap();
+        assert!(model.contains("paint_color=\"4\""));
+        assert!(model.contains("<metadata name=\"Application\">OrcaSlicer-2.3.1</metadata>"));
+        assert!(model.contains("<metadata name=\"OrcaSlicer\">2.3.1</metadata>"));
+        let s = String::from_utf8(unzip(&out, "Metadata/model_settings.config").unwrap()).unwrap();
+        assert!(s.contains("value=\"2\""));
+        let c: Map<String, Value> =
+            serde_json::from_slice(&unzip(&out, "Metadata/project_settings.config").unwrap())
+                .unwrap();
+        assert_eq!(
+            c["printer_settings_id"],
+            json!("Anycubic Kobra S1 Max 0.4 nozzle")
+        );
+        assert_eq!(c["version"], json!("2.3.1"));
+        // The original is untouched by design (it's only read).
+        assert_eq!(
+            read_project(&orig).unwrap().printer,
+            "Bambu Lab A1 0.4 nozzle"
+        );
+    }
+}

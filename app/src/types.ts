@@ -796,6 +796,8 @@ export interface FilamentFacts {
   fan_max?: number | null;
   cost_per_kg?: number | null;
   color?: string | null;
+  /** The printing values are only a copy of a slicer's bundled preset (Lore core). */
+  from_slicer?: boolean;
 }
 
 /** One filament going into a preset: its facts, and your saved choices for it on this printer. */
@@ -894,6 +896,10 @@ export interface RecipeIn {
   values: Record<string, string>;
   /** Built on the printer's own process at this layer height. */
   layer?: number;
+  /** The exact preset name instead of "SB · <name> @<printer>" (Print setup's process). */
+  full_name?: string;
+  /** The process to build on instead of the printer's default. */
+  base?: string;
 }
 
 export interface RecipePresetRow {
@@ -1093,4 +1099,21 @@ export interface InOutDone {
   skipped: string[];
   running: string[];
   backups: string[];
+}
+
+/** What an existing .3mf project holds (Transmogrify). */
+export interface ProjectInfo {
+  app: string;
+  printer: string;
+  process: string;
+  nozzle: number | null;
+  filaments: string[];
+  colors: string[];
+  types: string[];
+  objects: { name: string; size: [number, number, number] }[];
+  plates: number;
+  painted: boolean;
+  object_settings: string[];
+  /** Per filament slot: whether any object, painted face, support or the wipe tower uses it. */
+  used?: boolean[];
 }

@@ -705,6 +705,7 @@ pub fn run() {
             slicers::slicer_set_switches,
             slicers::slicer_open,
             presets::slicer_open_project,
+            presets::project_read,
             presets::calibration_project,
             presets::presets_scan,
             presets::preset_pull,

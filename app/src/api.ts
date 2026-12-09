@@ -1,4 +1,4 @@
-import type { AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
+import type { AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -632,9 +632,40 @@ export const api = {
     if (remote) return call("slicer_open", { id });
   },
   /** Writes a blank project set to a printer, process and the loaded filaments, and opens it in the slicer. */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string, recipes?: RecipeIn[]): Promise<{ file: string; skipped: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null });
+  /**
+   * Makes a project and opens it in the slicer. With `source` (Transmogrify),
+   * that .3mf is rewritten for this printer into a NEW file next to it, with
+   * one filament per slot of the original, in the original's order.
+   */
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[]): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null });
+    if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
+  },
+  /** Reads an existing .3mf project's printer, process, filaments and objects (Transmogrify). */
+  async projectRead(path: string): Promise<ProjectInfo> {
+    if (remote) return call("project_read", { path });
+    return {
+      app: "BambuStudio-02.04.00.70",
+      printer: "Bambu Lab A1 0.4 nozzle",
+      process: "0.20mm Standard @BBL A1",
+      nozzle: 0.4,
+      filaments: ["Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1", "Generic PETG @BBL A1"],
+      colors: ["#FFFFFF", "#C8312B", "#1B1B1B", "#2F9B4B"],
+      types: ["PLA", "PLA", "PETG", "PETG"],
+      objects: [{ name: "Dragon", size: [120, 80, 95] }, { name: "Stand", size: [90, 90, 12] }],
+      plates: 2,
+      painted: true,
+      object_settings: ["wall_loops", "nozzle_temperature"],
+      used: [true, true, true, false],
+    };
+  },
+  /** Picks a .3mf project to transmogrify. */
+  async pick3mf(): Promise<string | null> {
+    if (!inTauri) return "~/Models/Dragon.3mf";
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: false, multiple: false, title: "Choose a project to transmogrify", filters: [{ name: "3MF project", extensions: ["3mf"] }] });
+    return typeof picked === "string" ? picked : null;
   },
   /** Makes a calibration test project (flow1, flow2) and opens it in the slicer. */
   async calibrationProject(slicer: string, account: string, printer: string, process: string, filament: FilamentIn, color: string, test: string): Promise<{ file: string; flow_ratio: number | null }> {

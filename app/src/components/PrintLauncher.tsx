@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api, inHub } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
@@ -10,6 +10,9 @@ import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, Reci
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
+import { gearLabel, gearOf, installedPlate } from "../gear";
+import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
+import { defaultMap, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -33,6 +36,10 @@ interface PrintPlan {
   support?: { slot?: string; base?: boolean };
   /** On a one-temperature printer: the nozzle temperature you nudged it to. */
   sharedTemp?: number;
+  /** The process's name in the project, when you typed one (else made from your picks). */
+  procName?: string;
+  /** The build plate (SpoolBook's plate type), when you picked one; else what's on the printer. */
+  plate?: string;
 }
 
 /** Enchantments shown before the list folds up. */
@@ -120,6 +127,10 @@ export default function PrintLauncher() {
   const recipes = recipeList(recipeSettings);
   const picked = (plan.recipes ?? []).map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
   const combos = comboList(recipeSettings);
+  // The process's own name in the project: your recipe's, or the base plus what you added.
+  const comboName = plan.combo ? combos.find((x) => x.id === plan.combo)?.name : undefined;
+  const autoName = `SB · ${comboName ?? [`${process.replace(/\s*@.*$/, "")}${plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}`, ...picked.map((r) => r.name)].join(" + ")} @${c?.nickname ?? ""}`;
+  const procName = plan.procName?.trim() || autoName;
   const clashList = useMemo(() => clashes(picked, { material: plan.material, companions: c ? [ws.companions.find((x) => x.record.id === c.id)!].filter(Boolean) : [] }), [picked.map((r) => r.id).join(","), plan.material, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   /** A recipe from the lab: its enchantments, and the process at its layer height. */
   const useCombo = (rc: RecipeCombo) => {
@@ -160,6 +171,10 @@ export default function PrintLauncher() {
     return { list: def ? [def, ...list.filter((x) => x !== def)] : list, def: def?.value ?? "" };
   };
 
+  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
+  const [source, setSource] = useState<Source | null>(null);
+  const [tmap, setTmap] = useState<string[]>([]);
+
   // Slots: what's loaded, what you plan, and whether each is feeding.
   const planned = useMemo<Companion | undefined>(() => (c ? { ...c, manual_in_use: [...new Set([...(c.manual_in_use ?? []), ...(plan.manual ?? [])])] } : undefined), [c, plan.manual]);
   const feeds = feedsOf(c);
@@ -194,9 +209,26 @@ export default function PrintLauncher() {
   const reagentOf = (id: string) => ws.reagentById.get(id)?.reagent;
   const pairs = ws.catalog?.support_interfaces ?? [];
   const mixed = c ? mixesTemps(c, ws.catalog) : { ok: true };
+  // The build plate: your pick, else what's on the printer, else the model's usual one.
+  const catPrinter = c ? (ws.catalog?.printers ?? []).find((p) => p.id === c.catalog_id) : undefined;
+  const gear = c ? gearOf(c, catPrinter) : [];
+  const ownPlates = gear.filter((g) => g.kind === "plate" && g.type);
+  const onPrinter = c ? gear.find((g) => g.id === installedPlate(c, gear))?.type : undefined;
+  const plate = plan.plate ?? onPrinter ?? (catPrinter?.default_plate ? PLATE_CHOICES.find((p) => orcaBed(p) === catPrinter.default_plate) : undefined);
+  const newSlots: NewSlot[] = inProject.map((x) => {
+    const r = reagentOf(x.what!.reagent);
+    const b = r?.bed_temp;
+    const onPlate = bedOnPlate(b, plate);
+    return { key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(r), hex: x.what!.hex, bed: onPlate ? [onPlate - 5, onPlate + 5] : b?.range };
+  });
+  // A map from another printer or plan falls back to the best match.
+  const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
+  // The filaments this print really uses: all of the plan, or what a transmogrified project's used slots map to.
+  const usedKeys = source ? new Set(map.filter((_, i) => usedOf(source.info)[i])) : null;
+  const inPlay = usedKeys ? inProject.filter((x) => usedKeys.has(slotKey(x.f, x.slot)) || slotKey(x.f, x.slot) === plan.support?.slot) : inProject;
   /** The part's material: the recipe's, else the first slot that isn't printing the interface. */
-  const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
-  const mainTemp = reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot && materialOf(reagentOf(x.what!.reagent)) === mainMaterial)?.what!.reagent ?? "")?.nozzle_temp;
+  const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inPlay.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
+  const mainTemp = reagentOf(inPlay.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot && materialOf(reagentOf(x.what!.reagent)) === mainMaterial)?.what!.reagent ?? "")?.nozzle_temp;
   const fitOf = (reagent: string) => interfaceFit(reagentOf(reagent) ?? {}, mainMaterial, pairs, mixed.ok, c?.nickname ?? "This printer", mainTemp);
   const fits = inProject.map((x) => ({ ...x, fit: fitOf(x.what!.reagent) }));
   const supportCandidates = fits.filter((x) => x.fit.ok);
@@ -209,16 +241,16 @@ export default function PrintLauncher() {
     const p = pairs.find((x) => x.nozzle && x.match && new RegExp(x.match, "i").test(name) && !(x.not_brand && new RegExp(x.not_brand, "i").test(r?.brand ?? "")));
     return p?.nozzle ? { min: p.nozzle[0], max: p.nozzle[1] } : r?.nozzle_temp;
   };
-  const oneTemp = !mixed.ok && inProject.length > 1
+  const oneTemp = !mixed.ok && inPlay.length > 1
     ? sharedTemp(
-        [...new Map(inProject.map((x) => [x.what!.reagent, x])).values()].map((x) => {
+        [...new Map(inPlay.map((x) => [x.what!.reagent, x])).values()].map((x) => {
           const r = reagentOf(x.what!.reagent);
           return { name: nameOf(x.what!.reagent), nozzle: pairTemps(x.what!.reagent), flow: r?.max_volumetric_speed ?? undefined, main: materialOf(r) === mainMaterial && slotKey(x.f, x.slot) !== (supportSlot && slotKey(supportSlot.f, supportSlot.slot)) };
         }),
         plan.sharedTemp,
       )
     : undefined;
-  const materialsInProject = [...new Set(inProject.map((x) => materialOf(reagentOf(x.what!.reagent))).filter(Boolean))];
+  const materialsInProject = [...new Set(inPlay.map((x) => materialOf(reagentOf(x.what!.reagent))).filter(Boolean))];
   const supportBase = !!plan.support?.base;
   const emptySlots = active.filter((x) => !contents(x.f, x.slot));
   const variantOf = (f: Feed, slot: number) => plan.variants?.[slotKey(f, slot)];
@@ -252,6 +284,7 @@ export default function PrintLauncher() {
     return <div className="notice">Add a printer first (My printers), then come back to start a print.</div>;
   if (!c || !rec) return null;
 
+
   const open = async (s: SlicerInfo) => {
     setBusy(s.id);
     setError("");
@@ -278,26 +311,64 @@ export default function PrintLauncher() {
       const one = oneTemp?.temp
         ? { nozzle_temperature: [String(oneTemp.temp)], nozzle_temperature_initial_layer: [String(oneTemp.temp)], ...(oneTemp.flow ? { filament_max_volumetric_speed: [String(oneTemp.flow)] } : {}) }
         : null;
-      const slots = withKeys.map(({ filament, color }) => ({ filament: one ? { ...filament, overrides: { ...(filament.overrides ?? {}), ...one } } : filament, color }));
+      const supportKey = supportSlot ? slotKey(supportSlot.f, supportSlot.slot) : "";
+      // Filament N in the project is the printer's slot N (the slicer matches them by number),
+      // so empty slots before the last filled one stay as placeholders.
+      const lastFilled = active.reduce((n, x, i) => (contents(x.f, x.slot) ? i : n), -1);
+      const order = active.slice(0, lastFilled + 1).map((x) => slotKey(x.f, x.slot));
+      const byKey = new Map(withKeys.map((x) => [x.key, x]));
+      // Transmogrify: the model's parts and paint move to the slot each old filament maps to;
+      // a slot always keeps its own filament.
+      if (source && map.some((k, i) => usedOf(source.info)[i] && !byKey.has(k))) throw new Error("Each filament the project uses needs a slot with a filament SpoolBook can build a preset for.");
+      const remap = source ? map.map((k) => Math.max(1, order.indexOf(k) + 1)) : undefined;
+      const slots = order.map((k) => {
+        const x = byKey.get(k);
+        if (!x) return { filament: null, color: "#808080" };
+        return { filament: one ? { ...x.filament, overrides: { ...(x.filament.overrides ?? {}), ...one } } : x.filament, color: x.color };
+      });
       // Slicer extruder numbers start at 1; 0 = the object's own filament.
-      const supportNo = supportSlot ? withKeys.findIndex((x) => x.key === slotKey(supportSlot.f, supportSlot.slot)) + 1 : 0;
+      const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
       const valuesOf = (r: Recipe) => {
         const v = enchantValues(r, plan.material, c.id);
         if (r !== interfaceBy || !supportNo) return v;
         return { ...v, support_interface_filament: String(supportNo), support_filament: supportBase ? String(supportNo) : "0" };
       };
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))]);
-      const bits = [`Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`];
+      // The process as its own named preset. Ticked: added to the slicer first, so the project's matches it.
+      const recipeIns = [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))];
+      const castNotes: string[] = [];
+      if (alsoCast && recipeIns.length) {
+        try {
+          const done = await api.recipePresetsCast(s.id, account, pp, [{ id: "print-setup", name: procName, full_name: procName, base: proc, values: Object.assign({}, ...recipeIns.map((r) => r.values)) }]);
+          castNotes.push(done.cast ? `Added the process “${procName}” to ${s.name}.` : done.skipped.length ? `${s.name} already has a process called “${procName}” that SpoolBook didn't make or that was changed there, so it was left alone.` : `“${procName}” was already in ${s.name}.`);
+        } catch (e) {
+          castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
+        }
+      }
+      // Ticked: the filament presets go into the slicer first, so the project's match them.
+      if (alsoCast && slots.some((x) => x.filament)) {
+        try {
+          const cast = await api.filamentPresetsCast(s.id, account, pp, slots.flatMap((x) => (x.filament ? [x.filament] : [])));
+          castNotes.push(cast.cast ? `Added ${cast.cast} filament preset${cast.cast === 1 ? "" : "s"} to ${s.name}; manage them under Slicers.` : `The filament presets were already in ${s.name}.`);
+        } catch (e) {
+          castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
+        }
+      }
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap);
+      const bits = [
+        source
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
+          : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
+      ];
+      for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
+      bits.push(...castNotes);
       if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
         const w = supportSlot.what!;
         bits.push(`${supportBase ? "Supports print" : "The support interface prints"} with ${nameOf(w.reagent)} (filament ${supportNo}).${w.planned && !w.spool ? ` Load it into ${labelOf(supportSlot.f, supportSlot.slot)} before printing.` : ""}`);
       }
-      if (res.skipped.length) bits.push(`Left out (nothing to build their preset on): ${res.skipped.join(", ")}.`);
-      if (alsoCast && slots.length) {
-        const cast = await api.filamentPresetsCast(s.id, account, pp, slots.map((x) => x.filament));
-        bits.push(cast.cast ? `Added ${cast.cast} filament preset${cast.cast === 1 ? "" : "s"} to ${s.name}; manage them under Slicers.` : `The filament presets were already in ${s.name}.`);
-      }
+      if (res.skipped.length) bits.push(`A generic filament stands in for (nothing to build their preset on): ${res.skipped.join(", ")}.`);
+      const empties = active.slice(0, order.length).filter((a) => !contents(a.f, a.slot)).map((a) => labelOf(a.f, a.slot));
+      if (empties.length) bits.push(`${empties.join(", ")} ${empties.length === 1 ? "is" : "are"} empty, so the project has a generic placeholder there to keep the numbers matching the printer.`);
       setDone(bits.join(" "));
     } catch (e) {
       setError(errText(e));
@@ -365,12 +436,14 @@ export default function PrintLauncher() {
 
   return (
     <div className="print-launch">
+        <StartFrom source={source} onSource={setSource} slots={newSlots} onMap={setTmap} hub={inHub} />
         <section className="print-step print-printer">
           <h3>1. Choose printer</h3>
           <PrinterPick value={c.id} onPick={setCid} />
         </section>
         <section className="print-step print-open-panel" aria-label="Open">
           <div className="print-summary small">
+            {source && <>✦ {source.path.split(/[\\/]/).pop()} → </>}
             <b>{c.nickname}</b> · {process || "no process"}
             {plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}
             {picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""} · {inProject.length} filament{inProject.length === 1 ? "" : "s"}
@@ -390,14 +463,44 @@ export default function PrintLauncher() {
           <label className="check small print-open-check">
             <input type="checkbox" checked={alsoCast} onChange={(e) => setAlsoCast(e.target.checked)} />
             <span>
-              Also add these filament presets to the slicer
+              Also add these presets (process and filaments) to the slicer
               <span className="muted"> · Unchecked: the slicer shows them while this project is open, but doesn't keep them.</span>
             </span>
           </label>
         </section>
+        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
 
       <section className="print-step">
         <h3>2. Process</h3>
+        <label className="field print-plate">
+          <span className="small muted">Build plate{plan.plate ? "" : onPrinter ? ` (on ${c.nickname} now)` : ""}</span>
+          <select value={plate ?? ""} onChange={(e) => setPlan({ ...plan, plate: e.target.value || undefined })}>
+            {!plate && <option value="">The slicer's usual plate</option>}
+            {ownPlates.length > 0 && (
+              <optgroup label={`Yours for ${c.nickname}`}>
+                {[...new Map(ownPlates.map((g) => [g.type!, g])).values()].map((g) => (
+                  <option key={g.id} value={g.type} disabled={!orcaBed(g.type)}>
+                    {gearLabel(g)}
+                    {orcaBed(g.type) ? "" : " (the slicer has no setting for it)"}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Other plates">
+              {PLATE_CHOICES.filter((p) => !ownPlates.some((g) => g.type === p)).map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+          {plan.plate && onPrinter && plan.plate !== onPrinter && <span className="small muted"> · {c.nickname} has {onPrinter} on now: swap it before printing.</span>}
+        </label>
+        {[...new Set(inPlay.map((x) => plateAdvice(materialOf(reagentOf(x.what!.reagent)), plate)).filter(Boolean))].map((a) => (
+          <div key={a} className="small warn-text">
+            ⚠ {a}
+          </div>
+        ))}
         {!preferred && <div className="notice small">No Orca-family slicer that prints to {c.nickname} was found. Check its Slicers card on the printer page.</div>}
         {preferred && (
           <>
@@ -447,6 +550,22 @@ export default function PrintLauncher() {
                   </div>
                 ))}
               </>
+            )}
+            {(picked.length > 0 || !!plan.layer) && (
+              <label className="field print-proc-name">
+                <span className="small muted">
+                  Process name in the project{plan.procName ? "" : " (made from your picks)"}
+                  {plan.procName && (
+                    <>
+                      {" · "}
+                      <button className="linkish small" onClick={() => setPlan({ ...plan, procName: undefined })}>
+                        Use the made-up name
+                      </button>
+                    </>
+                  )}
+                </span>
+                <input value={procName} onChange={(e) => setPlan({ ...plan, procName: e.target.value })} />
+              </label>
             )}
           </>
         )}

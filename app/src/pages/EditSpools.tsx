@@ -8,6 +8,7 @@ import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { money, spoolPrice } from "../ledger";
 import { deleteSpool, feedOf, spoolColor, spoolNo, spoolState, storeSpool, today, updateSpool } from "../spools";
+import { StoreInput } from "../components/StoreInput";
 
 type Change = {
   price: string;
@@ -262,7 +263,7 @@ export default function EditSpoolsPage(props: { from?: string }) {
           <div className="muted small" style={{ marginBottom: 8 }}>Only what you fill in changes. Blank fields are left as they are.</div>
           <div className="edit-fields">
             <label className="field">Price paid ({ws.currency})<input type="number" min={0} step="any" value={change.price} onChange={(e) => set("price", e.target.value)} /></label>
-            <label className="field">Bought from<input value={change.store} onChange={(e) => set("store", e.target.value)} /></label>
+            <label className="field">Bought from<StoreInput value={change.store} onChange={(x) => set("store", x)} /></label>
             <label className="field">Bought on<input type="date" value={change.purchased} onChange={(e) => set("purchased", e.target.value)} /></label>
             <label className="field">Lot or batch<input value={change.lot} onChange={(e) => set("lot", e.target.value)} /></label>
             <label className="field">Opened on<input type="date" value={change.opened} onChange={(e) => set("opened", e.target.value)} /></label>
