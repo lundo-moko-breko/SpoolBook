@@ -152,7 +152,7 @@ export default function PresetsPage(props: { focus?: string }) {
     "not cast", "needs update", "default",
     ...fil.owned.map((o) => o.r.reagent.material).filter((m): m is string => !!m),
   ])].slice(0, 14);
-  const needsCast = view === "overview" || view === "tune" || view === "cast";
+  const needsCast = view === "cast";
 
   return (
     <>
@@ -199,13 +199,9 @@ export default function PresetsPage(props: { focus?: string }) {
             <div style={{ marginTop: 8 }}><button className="btn primary" onClick={() => { setCheck("slicers"); setView("check"); }}>Go to Slicers</button></div>
           </div>
         )}
-        {view === "overview" && castable.length > 0 && (
+        {view === "overview" && (
           <>
-            <div className="actions" style={{ marginBottom: 10 }}>
-              <button className="btn primary" onClick={() => setView("tune")}>+ Make a preset</button>
-              <button className="btn" onClick={() => setView("cast")}>Cast what needs it…</button>
-            </div>
-            <OverviewView pick={pick} fil={fil} slicers={castable} search={search} onOpen={openBench} />
+            <FilamentsList fil={fil} slicers={orca} search={search} onOpen={openBench} onMake={() => setView("tune")} onCast={() => setView("cast")} />
           </>
         )}
         {view === "print" && <PrintLauncher />}
@@ -213,7 +209,7 @@ export default function PresetsPage(props: { focus?: string }) {
         {view === "check" && check === "mine" && <MineView fil={fil} specs={specs} slicers={slicers} castable={castable} search={search} busy={busy} run={run} onOpen={openBench} />}
         {view === "check" && check === "slicers" && <SlicersView slicers={slicers} scan={scan} search={search} busy={busy} run={run} onSwitched={setSlicers} />}
         {view === "check" && check === "standards" && <StandardsTab slicers={orca} />}
-        {view === "tune" && castable.length > 0 && <TuneWizard pick={pick} fil={fil} slicers={castable} onOpen={openBench} />}
+        {view === "tune" && <MakePreset fil={fil} slicers={orca} onOpen={openBench} />}
         {view === "cast" && castable.length > 0 && <CastView pick={pick} fil={fil} slicers={castable} search={search} onOpen={openBench} />}
         {view === "bench" && bench && <Workbench key={`${bench.reagentId}|${bench.printer}|${pick.slicer}`} target={bench} pick={pick} fil={fil} slicers={castable} onBack={() => setView(bench.from)} />}
       </div>
@@ -661,7 +657,6 @@ const STATE: Record<FilamentPresetRow["state"], { label: string; cls: string }> 
 };
 const PRINTER_KEY = "spoolbook.castPrinter";
 const SLICER_KEY = "spoolbook.castSlicer";
-const COLUMNS_KEY = "spoolbook.overviewPrinters";
 
 const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const errText = (e: unknown) => String(e).replace(/^Error: /, "");
@@ -909,185 +904,7 @@ function ScopeSwitch(props: { fil: Fil }) {
   );
 }
 
-/**
- * Overview: your filaments down the side, your printers across the top.
- * Each cell is the preset used for that pair (the default), and whether
- * it's in the slicer and up to date. Click one to open the workbench.
- */
-function OverviewView(props: { pick: Pick; fil: Fil; slicers: SlicerInfo[]; search: string; onOpen: (t: Omit<BenchTarget, "from">) => void }) {
-  const { pick, fil } = props;
-  const [extra, setExtra] = useState<string[]>([]);
-  const [cells, setCells] = useState<Record<string, FilamentPresetRow>>({});
-  const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    setExtra(lsGet(`${COLUMNS_KEY}.${pick.slicer}`).split("\n").filter(Boolean));
-    setCells({});
-  }, [pick.slicer]);
-  const saveExtra = (list: string[]) => { setExtra(list); lsSet(`${COLUMNS_KEY}.${pick.slicer}`, list.join("\n")); };
-  const allCols = [...new Set([...pick.yours, ...extra])].filter((c) => pick.printers.includes(c));
-  // A search term naming a printer narrows the columns; the rest match filaments.
-  const ts = terms(props.search);
-  const colTerms = ts.filter((t) => allCols.some((c) => c.toLowerCase().includes(t)));
-  const cols = colTerms.length ? allCols.filter((c) => colTerms.some((t) => c.toLowerCase().includes(t))) : allCols;
-  const rowQuery = ts.filter((t) => !colTerms.includes(t)).map((t) => `"${t}"`).join(" ");
-  const inputsKey = JSON.stringify(allCols.map((c) => fil.included.map(({ r }) => strip(fil.defaultInput(r.id, pick.slicer, c)))));
-  useEffect(() => {
-    if (!pick.slicer || !pick.account || !allCols.length) return;
-    let live = true;
-    setLoading(true);
-    Promise.all(allCols.map((c) => api.filamentPresets(pick.slicer, pick.account, c, fil.included.map(({ r }) => strip(fil.defaultInput(r.id, pick.slicer, c)))).then((rows) => rows.map((row) => [`${c}|${row.reagent_id}`, row] as const)).catch(() => [])))
-      .then((all) => { if (live) setCells(Object.fromEntries(all.flat())); })
-      .finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
-  }, [pick.slicer, pick.account, inputsKey]);
 
-  const rowText = (id: string) => {
-    const bits = [fil.nameOf(id), fil.materialOf(id)];
-    for (const c of cols) {
-      const cell = cells[`${c}|${id}`];
-      const saved = fil.savedFor(id, pick.slicer, c);
-      if (cell) bits.push(SHORT[cell.state], STATE[cell.state].label);
-      for (const t of saved) bits.push(t.record.variant ?? "", styleLabel(t.record.style || "balanced"), t.record.default ? "default" : "");
-    }
-    return bits;
-  };
-  const rows = fil.included.filter(({ r }) => matchesAll(rowQuery, ...rowText(r.id)));
-  const short = (p: string) => p.replace(/^(Bambu Lab|Anycubic|Creality|Elegoo|Prusa)\s+/i, "");
-  const counts = Object.values(cells).reduce<Record<string, number>>((m, c) => ({ ...m, [c.state]: (m[c.state] ?? 0) + 1 }), {});
-
-  return (
-    <>
-      <SlicerPicker pick={pick} slicers={props.slicers} />
-      <ScopeSwitch fil={fil} />
-      {pick.error && <div className="notice error">{pick.error}</div>}
-      <div className="small muted" style={{ margin: "6px 0 10px" }}>
-        The preset each filament uses on each printer: ★ is the default, used when a project is converted. Click a cell to tune it.
-        {Object.keys(counts).length > 0 && <> {(["current", "new", "outdated", "edited", "foreign", "none"] as const).filter((s) => counts[s]).map((s) => `${counts[s]} ${SHORT[s].toLowerCase()}`).join(" · ")}.</>}
-      </div>
-      {!allCols.length && pick.printers.length > 0 && <div className="small muted" style={{ marginBottom: 8 }}>None of your printers matched a printer in this slicer. Add one:</div>}
-      <div className="overview-wrap">
-        <table className="overview">
-          <thead>
-            <tr>
-              <th>Filament</th>
-              {cols.map((c) => (
-                <th key={c} title={c}>
-                  {short(c)}
-                  {extra.includes(c) && !pick.yours.includes(c) && <button className="linkish small" title="Remove this column" onClick={() => saveExtra(extra.filter((x) => x !== c))}> ×</button>}
-                </th>
-              ))}
-              <th className="add-col">
-                <select value="" onChange={(e) => e.target.value && saveExtra([...extra, e.target.value])} title="Add a printer column">
-                  <option value="">+ Printer</option>
-                  {pick.printers.filter((p) => !allCols.includes(p)).map((p) => <option key={p} value={p}>{p}</option>)}
-                </select>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ r }) => (
-              <tr key={r.id}>
-                <th scope="row">
-                  <span className="swatch-dot" style={{ background: fil.inputsFor(r.id, pick.slicer, cols[0] ?? "")[0]?.facts.color ?? "transparent" }} />
-                  {fil.nameOf(r.id)}
-                  <span className="small muted"> {fil.materialOf(r.id)}</span>
-                </th>
-                {cols.map((c) => {
-                  const cell = cells[`${c}|${r.id}`];
-                  const saved = fil.savedFor(r.id, pick.slicer, c);
-                  const def = fil.defaultInput(r.id, pick.slicer, c);
-                  const style = def?.style && def.style !== "balanced" ? styleLabel(def.style) : "";
-                  return (
-                    <td key={c}>
-                      <button className={`ov-cell ${cell ? `st-${cell.state}` : ""}`} onClick={() => props.onOpen({ reagentId: r.id, printer: c, variant: def?.variant ?? "" })} title={cell ? `${cell.name}\n${STATE[cell.state].label}` : "Loading"}>
-                        <span className="ov-state">{cell ? SHORT[cell.state] : loading ? "…" : "?"}</span>
-                        <span className="ov-meta">
-                          ★ {def?.variant || "Main"}{style && def?.variant !== style ? ` · ${style}` : ""}
-                          {saved.length > 1 ? ` +${saved.length - 1}` : ""}
-                        </span>
-                      </button>
-                    </td>
-                  );
-                })}
-                <td />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!rows.length && <div className="small muted" style={{ marginTop: 8 }}>{fil.included.length ? "No filaments match the search." : "No filaments yet: add some spools, or pick which filaments above."}</div>}
-    </>
-  );
-}
-
-/** Tune a filament: pick the filament, the printer and a style, then open it in the workbench. */
-function TuneWizard(props: { pick: Pick; fil: Fil; slicers: SlicerInfo[]; onOpen: (t: Omit<BenchTarget, "from">) => void }) {
-  const { pick, fil } = props;
-  const [reagent, setReagent] = useState<string | null>(null);
-  const [q, setQ] = useState("");
-  const [style, setStyle] = useState("balanced");
-  const ws = useWorkshop();
-  const list = fil.owned.filter(({ r }) => matchesAll(q, fil.nameOf(r.id), r.reagent.material, r.reagent.brand));
-  // Any filament in the catalog, for one you don't own yet.
-  const ownedIds = new Set(fil.owned.map((o) => o.r.id));
-  const catalog = q.trim().length >= 2 ? [...ws.reagentById.values()].filter((r) => !ownedIds.has(r.id) && matchesAll(q, r.reagent.brand, r.reagent.name, r.reagent.material)).slice(0, 40) : [];
-  const existing = reagent && pick.printer ? fil.savedFor(reagent, pick.slicer, pick.printer) : [];
-  const same = existing.find((t) => (t.record.style || "balanced") === style);
-  return (
-    <div className="wizard">
-      <section>
-        <h3><span className="step-no">1</span> Filament</h3>
-        {reagent ? (
-          <div className="small"><b>{fil.nameOf(reagent)}</b> <button className="linkish small" onClick={() => setReagent(null)}>Change</button></div>
-        ) : (
-          <>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a filament: yours, or any in the catalog…" style={{ width: "100%", marginBottom: 6 }} autoFocus />
-            <div className="pick-list">
-              {list.slice(0, 60).map(({ r }) => (
-                <button key={r.id} className="pick-item" onClick={() => setReagent(r.id)}>{fil.nameOf(r.id)} <span className="muted small">{r.reagent.material}</span></button>
-              ))}
-              {catalog.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>From the catalog (not in My filaments)</div>}
-              {catalog.map((r) => (
-                <button key={r.id} className="pick-item" onClick={() => setReagent(r.id)}>{fil.nameOf(r.id)} <span className="muted small">{r.reagent.material}</span></button>
-              ))}
-              {!list.length && !catalog.length && <div className="small muted">{q.trim().length < 2 ? "No filaments of yours match. Type two letters or more to search the catalog too." : "Nothing matches, in yours or the catalog."}</div>}
-            </div>
-          </>
-        )}
-      </section>
-      <section className={reagent ? "" : "dim"}>
-        <h3><span className="step-no">2</span> Printer</h3>
-        <SlicerPicker pick={pick} slicers={props.slicers} printer />
-        {pick.yours.length > 0 && (
-          <div className="chips">
-            {pick.yours.map((p) => <button key={p} className={`chip ${pick.printer === p ? "on" : ""}`} onClick={() => pick.setPrinter(p)}>{p}</button>)}
-          </div>
-        )}
-      </section>
-      <section className={reagent ? "" : "dim"}>
-        <h3><span className="step-no">3</span> Style</h3>
-        <div className="style-cards">
-          {STYLES.map((s) => (
-            <button key={s.id} className={`style-card ${style === s.id ? "on" : ""}`} onClick={() => setStyle(s.id)}>
-              <b>{s.label}</b>
-              <span className="small muted">{s.about}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="actions" style={{ marginTop: 12 }}>
-        <button
-          className="btn primary"
-          disabled={!reagent || !pick.printer}
-          onClick={() => reagent && props.onOpen(same ? { reagentId: reagent, printer: pick.printer, variant: same.record.variant ?? "" } : { reagentId: reagent, printer: pick.printer, variant: "", style })}
-        >
-          {same ? `Open your ${same.record.variant || "main"} preset` : "Open in the workbench"}
-        </button>
-        <span className="small muted">Next: adjust anything, save it (as a variant if you like), then calibrate and cast.</span>
-      </div>
-    </div>
-  );
-}
 
 /** Cast to a slicer: every filament's presets for one printer, and one button to cast what's new or out of date. */
 function CastView(props: { pick: Pick; fil: Fil; slicers: SlicerInfo[]; search: string; onOpen: (t: Omit<BenchTarget, "from">) => void }) {
@@ -1691,5 +1508,244 @@ function IncludeColor(props: { onChange?: () => void }) {
       />
       <span>Include color when casting (for one preset per color)</span>
     </label>
+  );
+}
+
+// ---- Filaments tab (Presets rebuild, stage 2) ----------------------------------
+
+/** A slicer printer preset for one of your printers, in one slicer. */
+interface Target { cid: string; nickname: string; slicer: string; slicerName: string; account: string; printer: string }
+
+const SLICER_SHORT: Record<string, string> = { "bambu-studio": "Bambu", orcaslicer: "Orca", "orca-slicer": "Orca", "anycubic-slicer-next": "ACS", "creality-print": "Creality", "elegoo-slicer": "Elegoo", "snapmaker-orca": "Snapmaker", "qidi-studio": "Qidi", "flashforge-orca": "Flashforge" };
+const slicerShort = (s: { id: string; name: string }) => SLICER_SHORT[s.id] ?? s.name.split(/\s+/)[0];
+
+/** For each of your printers, the slicers it uses (preferred first) and that slicer's printer preset for it. */
+function useTargets(slicers: SlicerInfo[]): { targets: Target[]; loading: boolean } {
+  const ws = useWorkshop();
+  const [per, setPer] = useState<Record<string, { account: string; machines: string[] }>>({});
+  const [loading, setLoading] = useState(false);
+  const ids = slicers.map((s) => s.id).join(",");
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    Promise.all(slicers.map((s) => Promise.all([api.slicerAccounts(s.id), api.slicerStandards(s.id, "machine")]).then(([a, m]) => [s.id, { account: a[0]?.folder ?? "", machines: m.presets.map((p) => p.name) }] as const).catch(() => null)))
+      .then((all) => { if (live) setPer(Object.fromEntries(all.filter((x): x is NonNullable<typeof x> => !!x))); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [ids]);
+  const targets: Target[] = [];
+  for (const c of ws.companions) {
+    for (const s of slicersForPrinter(c.record, slicers)) {
+      const d = per[s.id];
+      if (!d?.account) continue;
+      const printer = guessPrinter(d.machines, c.record);
+      if (printer) targets.push({ cid: c.record.id, nickname: c.record.nickname, slicer: s.id, slicerName: s.name, account: d.account, printer });
+    }
+  }
+  return { targets, loading };
+}
+
+/** The slicers a printer uses: its preferred one first, none it's marked as unable to print to. */
+function slicersForPrinter(c: { slicers?: { preferred?: string; off?: string[] } }, list: SlicerInfo[]): SlicerInfo[] {
+  const off = new Set(c.slicers?.off ?? []);
+  const ok = list.filter((s) => !off.has(s.id));
+  return [...ok.filter((s) => s.id === c.slicers?.preferred), ...ok.filter((s) => s.id !== c.slicers?.preferred)];
+}
+
+const HOW_SHORT: Record<FilamentPresetRow["how"], string> = { brand: "slicer's own", generic: "from generic", type: "from generic", related: "from a close material", material: "from typical settings", picked: "your base", none: "no base" };
+const MARK: Record<FilamentPresetRow["state"], string> = { current: "✓", new: "○", outdated: "↻", edited: "✎", foreign: "!", none: "–" };
+
+type FilView = "all" | "untuned" | "loaded";
+const FILVIEW_KEY = "spoolbook.presets.filView";
+
+/**
+ * Your filament presets by line: each line (Anycubic PETG) with its presets
+ * underneath (Balanced, then your variants), and for each of your printers
+ * the slicers it uses, marked made / in the slicer / needs update.
+ * Balanced always exists: the slicer's own brand preset, or one built from a
+ * generic with your library's data.
+ */
+function FilamentsList(props: { fil: Fil; slicers: SlicerInfo[]; search: string; onOpen: (t: Omit<BenchTarget, "from">, slicer?: string) => void; onMake: () => void; onCast: () => void }) {
+  const { fil } = props;
+  const ws = useWorkshop();
+  const { targets, loading } = useTargets(props.slicers);
+  const [view, setViewRaw] = useState<FilView>(() => (["all", "untuned", "loaded"].includes(lsGet(FILVIEW_KEY)) ? (lsGet(FILVIEW_KEY) as FilView) : "all"));
+  const setView = (v: FilView) => { setViewRaw(v); lsSet(FILVIEW_KEY, v); };
+  const [cells, setCells] = useState<Record<string, FilamentPresetRow>>({});
+  const [busy, setBusy] = useState(false);
+  const key = (t: Target, reagent: string, variant: string) => `${t.slicer}|${t.printer}|${reagent}|${variant}`;
+  const inputsKey = JSON.stringify(targets.map((t) => [t.slicer, t.printer, fil.included.flatMap(({ r }) => fil.inputsFor(r.id, t.slicer, t.printer).map(strip))]));
+  useEffect(() => {
+    if (!targets.length) return;
+    let live = true;
+    setBusy(true);
+    Promise.all(targets.map((t) => api.filamentPresets(t.slicer, t.account, t.printer, fil.included.flatMap(({ r }) => fil.inputsFor(r.id, t.slicer, t.printer).map(strip))).then((rows) => rows.map((row) => [key(t, row.reagent_id, row.variant), row] as const)).catch(() => [])))
+      .then((all) => { if (live) setCells(Object.fromEntries(all.flat())); })
+      .finally(() => { if (live) setBusy(false); });
+    return () => { live = false; };
+  }, [inputsKey]);
+
+  const loadedIds = new Set(ws.spools.map((s) => s.record).filter((s) => !s.emptied && s.location?.companion).map((s) => s.reagent_id));
+  const tunedIds = new Set(fil.tuned.map((t) => t.record.reagent_id));
+  const lines = fil.included
+    .filter(({ r }) => view === "all" || (view === "untuned" ? !tunedIds.has(r.id) : loadedIds.has(r.id)))
+    .filter(({ r }) => matchesAll(props.search, fil.nameOf(r.id), fil.materialOf(r.id), ...fil.tuned.filter((t) => t.record.reagent_id === r.id).map((t) => t.record.variant ?? "")))
+    .sort((a, b) => fil.nameOf(a.r.id).localeCompare(fil.nameOf(b.r.id)));
+  const printers = [...new Map(targets.map((t) => [t.cid, t.nickname])).entries()];
+  const counts = { all: fil.included.length, untuned: fil.included.filter(({ r }) => !tunedIds.has(r.id)).length, loaded: fil.included.filter(({ r }) => loadedIds.has(r.id)).length };
+
+  return (
+    <>
+      <div className="actions" style={{ marginBottom: 10, flexWrap: "wrap" }}>
+        <button className="btn primary" onClick={props.onMake}>+ Make a preset</button>
+        <button className="btn" onClick={props.onCast}>Cast what needs it…</button>
+        <div className="seg" role="tablist" style={{ marginLeft: "auto" }}>
+          {([["all", "All"], ["untuned", "Not tuned yet"], ["loaded", "Loaded now"]] as const).map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={view === id} className={view === id ? "on" : ""} onClick={() => setView(id)}>{label} ({counts[id]})</button>
+          ))}
+        </div>
+      </div>
+      <div className="small muted" style={{ margin: "6px 0 10px" }}>
+        Every filament you own has a Balanced preset: the slicer's own when it has one, else one built from a generic with your data. ✓ in the slicer · ○ made, not cast · ↻ needs update · ✎ changed in the slicer · – nothing to build on. Click one to tune it.
+      </div>
+      {!targets.length && !loading && <div className="notice small">None of your printers has a printer preset in a slicer SpoolBook can read. Check each printer's Slicers card.</div>}
+      <div className="fil-lines">
+        {lines.map(({ r }) => {
+          const variants = ["", ...new Set(fil.tuned.filter((t) => t.record.reagent_id === r.id && t.record.variant).map((t) => t.record.variant!))];
+          const color = fil.inputsFor(r.id, targets[0]?.slicer ?? "", targets[0]?.printer ?? "")[0]?.facts.color;
+          return (
+            <section key={r.id} className="fil-line">
+              <div className="fil-line-head">
+                <span className="swatch-dot" style={{ background: color ?? "transparent" }} />
+                <b>{fil.nameOf(r.id)}</b>
+                <span className="small muted">{fil.materialOf(r.id)}</span>
+                {loadedIds.has(r.id) && <span className="tag here">loaded</span>}
+              </div>
+              <div className="fil-presets">
+                {variants.map((v) => (
+                  <div key={v || "main"} className="fil-preset">
+                    <span className="fil-preset-name">
+                      {v || "Balanced"}
+                      {!v && (() => {
+                        const how = targets.map((t) => cells[key(t, r.id, "")]?.how).find(Boolean);
+                        return how ? <span className="small muted"> · {HOW_SHORT[how]}</span> : null;
+                      })()}
+                    </span>
+                    <span className="fil-preset-printers">
+                      {printers.map(([cid, nick]) => (
+                        <span key={cid} className="fil-printer">
+                          <span className="small muted">{nick}</span>
+                          {targets.filter((t) => t.cid === cid).map((t) => {
+                            const cell = cells[key(t, r.id, v)];
+                            const has = !v || fil.savedFor(r.id, t.slicer, t.printer).some((x) => (x.record.variant ?? "") === v);
+                            return (
+                              <button
+                                key={t.slicer}
+                                className={`fil-chip ${cell ? `st-${cell.state}` : has ? "" : "missing"}`}
+                                title={`${t.slicerName}, ${t.printer}${cell ? `\n${cell.name}\n${STATE[cell.state].label}` : has ? "" : "\nNot made for this slicer"}`}
+                                onClick={() => props.onOpen({ reagentId: r.id, printer: t.printer, variant: v }, t.slicer)}
+                              >
+                                {slicerShort({ id: t.slicer, name: t.slicerName })} {cell && has ? MARK[cell.state] : has ? (busy ? "…" : "?") : "+"}
+                              </button>
+                            );
+                          })}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      {!lines.length && <div className="small muted" style={{ marginTop: 8 }}>{fil.included.length ? "Nothing in this view." : "No filaments yet: add some spools, or make a preset for one from the catalog."}</div>}
+    </>
+  );
+}
+
+/**
+ * Make a preset, printer first: pick one of your printers, a filament (yours
+ * or any in the catalog) and a style, and SpoolBook makes it for every slicer
+ * that printer uses (saved in the library, not cast). Then it opens in the
+ * workbench in the printer's preferred slicer.
+ */
+function MakePreset(props: { fil: Fil; slicers: SlicerInfo[]; onOpen: (t: Omit<BenchTarget, "from">, slicer?: string) => void }) {
+  const { fil } = props;
+  const ws = useWorkshop();
+  const { targets } = useTargets(props.slicers);
+  const [cid, setCid] = useState(ws.companions[0]?.record.id ?? "");
+  const [reagent, setReagent] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [style, setStyle] = useState("balanced");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const mine = targets.filter((t) => t.cid === cid);
+  const list = fil.owned.filter(({ r }) => matchesAll(q, fil.nameOf(r.id), r.reagent.material, r.reagent.brand));
+  const ownedIds = new Set(fil.owned.map((o) => o.r.id));
+  const catalog = q.trim().length >= 2 ? [...ws.reagentById.values()].filter((r) => !ownedIds.has(r.id) && matchesAll(q, r.reagent.brand, r.reagent.name, r.reagent.material)).slice(0, 40) : [];
+  const variant = style === "balanced" ? "" : styleLabel(style);
+  const make = async () => {
+    if (!reagent || !mine.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      for (const t of mine) {
+        const have = fil.savedFor(reagent, t.slicer, t.printer).some((x) => (x.record.variant ?? "") === variant);
+        if (!have) await fil.saveTuned(reagent, t.slicer, t.printer, variant, { style });
+      }
+      props.onOpen({ reagentId: reagent, printer: mine[0].printer, variant }, mine[0].slicer);
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="wizard">
+      <section>
+        <h3><span className="step-no">1</span> Printer</h3>
+        <div className="chips">
+          {ws.companions.map((c) => <button key={c.record.id} className={`chip ${cid === c.record.id ? "on" : ""}`} onClick={() => setCid(c.record.id)}>{c.record.nickname}</button>)}
+        </div>
+        <div className="small muted" style={{ marginTop: 6 }}>
+          {mine.length ? `Made for ${mine.map((t) => `${t.slicerName} (${t.printer})`).join(", ")}.` : "No slicer with a printer preset for this printer was found."}
+        </div>
+      </section>
+      <section>
+        <h3><span className="step-no">2</span> Filament</h3>
+        {reagent ? (
+          <div className="small"><b>{fil.nameOf(reagent)}</b> <button className="linkish small" onClick={() => setReagent(null)}>Change</button></div>
+        ) : (
+          <>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a filament: yours, or any in the catalog…" style={{ width: "100%", marginBottom: 6 }} />
+            <div className="pick-list">
+              {list.slice(0, 60).map(({ r }) => <button key={r.id} className="pick-item" onClick={() => setReagent(r.id)}>{fil.nameOf(r.id)} <span className="muted small">{r.reagent.material}</span></button>)}
+              {catalog.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>From the catalog (not in My filaments)</div>}
+              {catalog.map((r) => <button key={r.id} className="pick-item" onClick={() => setReagent(r.id)}>{fil.nameOf(r.id)} <span className="muted small">{r.reagent.material}</span></button>)}
+              {!list.length && !catalog.length && <div className="small muted">{q.trim().length < 2 ? "No filaments of yours match. Type two letters or more to search the catalog too." : "Nothing matches, in yours or the catalog."}</div>}
+            </div>
+          </>
+        )}
+      </section>
+      <section className={reagent ? "" : "dim"}>
+        <h3><span className="step-no">3</span> Style</h3>
+        <div className="style-cards">
+          {STYLES.map((s) => (
+            <button key={s.id} className={`style-card ${style === s.id ? "on" : ""}`} onClick={() => setStyle(s.id)}>
+              <b>{s.label}</b>
+              <span className="small muted">{s.about}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      {error && <div className="notice error">{error}</div>}
+      <div className="actions" style={{ marginTop: 12 }}>
+        <button className="btn primary" disabled={busy || !reagent || !mine.length} onClick={make}>
+          {busy ? "Making…" : `Make ${variant || "Balanced"} for ${mine.length} slicer${mine.length === 1 ? "" : "s"}`}
+        </button>
+        <span className="small muted">Saved in the library, not cast. It opens in the workbench to adjust, then Attune and Cast.</span>
+      </div>
+    </div>
   );
 }

@@ -1503,3 +1503,21 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 @media (max-width: 640px) {
   .presets-tabs button { font-size: 14px; padding-left: 8px; padding-right: 8px; }
 }
+
+/* Presets › Filaments (by line) */
+.fil-lines { display: flex; flex-direction: column; gap: 8px; }
+.fil-line { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+.fil-line-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fil-presets { margin-top: 4px; }
+.fil-preset { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 8px; align-items: start; padding: 4px 0 4px 18px; border-top: 1px solid var(--line); }
+.fil-preset-name { font-weight: 600; font-size: 13px; }
+.fil-preset-printers { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.fil-printer { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fil-chip { font: inherit; font-size: 12px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); cursor: pointer; }
+.fil-chip:hover { border-color: var(--accent); }
+.fil-chip.st-current { background: color-mix(in srgb, var(--good) 14%, var(--panel)); color: var(--good); }
+.fil-chip.st-outdated, .fil-chip.st-edited, .fil-chip.st-foreign, .fil-chip.st-none { background: color-mix(in srgb, var(--warn) 14%, var(--panel)); color: var(--warn); }
+.fil-chip.missing { border-style: dashed; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .fil-preset { grid-template-columns: 1fr; padding-left: 6px; }
+}
