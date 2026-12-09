@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hub", "crates/spoolbook-vision", "crates/spoolbook-sensors", "crates/spoolbook-familiar", "crates/spoolbook-slicers", "crates/spoolbook-discovery", "crates/spoolbook-scrying", "app/src-tauri"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "AGPL-3.0-only"
 repository = "https://github.com/lundo-moko-breko/SpoolBook"
