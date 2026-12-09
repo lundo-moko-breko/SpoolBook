@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "about": "Filaments a multi-material unit can't feed through its automatic path, per unit. This is about the feeder (tubes, hubs, gears), not whether two materials bond: that's support-interfaces.json. A rule matches a filament when every field it gives matches: material (base material), name (pattern on the filament's name), brand, not_brand, not_name. `wear` is a name pattern for allowed but abrasive fills. `dry_first` lists materials the unit takes only when dried.",
+  "units": [
+    {
+      "id": "bambu-ams",
+      "name": "Bambu Lab AMS",
+      "match": "\\bAMS\\b(?!\\s*Lite)",
+      "not_supported": [
+        {
+          "what": "TPE",
+          "material": "TPE"
+        },
+        {
+          "what": "TPU other than \"TPU for AMS\"",
+          "material": "TPU",
+          "not_name": "for AMS|68D",
+          "why": "Feed it from the spool holder or the external port. The AMS HT has a rear TPU outlet, and the H3C's AMS 3H a bypass port."
+        },
+        {
+          "what": "Bambu PET-CF",
+          "brand": "Bambu",
+          "name": "PET-CF"
+        },
+        {
+          "what": "Carbon- or glass-fiber filament from other brands",
+          "name": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib",
+          "not_brand": "Bambu",
+          "why": "Abrasive fibers wear the tubes and hubs. Bambu lists its own PLA-CF, PETG-CF and PAHT-CF as supported."
+        }
+      ],
+      "dry_first": [
+        "PVA",
+        "BVOH"
+      ],
+      "level": "draft",
+      "source": "Bambu Lab's AMS comparison, as summarized by TinkerAtlas, \"Which Filaments Can't Be Used in a Multi-Material Unit\" (2026-11-13), https://tinkeratlas.com/site-posts/which-filaments-cant-be-used-in-a-multi-material-unit",
+      "note": "The source treats Bambu's full-size AMS models together. The AMS Lite isn't covered and is left out until there's a source for it. Other units (Anycubic ACE, Creality CFS, Prusa MMU, toolchangers) have their own lists and aren't covered here: check the unit's manual. A filament made for a unit (\"TPU for AMS\", \"TPU for ACE\") is taken as fit for that unit.",
+      "wear": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib"
+    }
+  ]
+}

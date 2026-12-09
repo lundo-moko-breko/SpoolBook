@@ -22,3 +22,9 @@ lists those under "Now in Orca" so they can be deleted here.
 - `support-interfaces.json`: which material makes a clean support interface
   for which main material, with a level (draft, tested, proven) and source.
   SpoolBook's Print setup uses both to suggest the interface filament.
+- `feeder-limits.json`: filaments a multi-material unit can't feed through its
+  automatic path (Bambu Lab AMS so far: TPE, TPU other than "TPU for AMS",
+  Bambu PET-CF, other brands' fiber-filled filaments; dry PVA/BVOH first).
+  Source: Bambu Lab's AMS comparison as summarized by
+  [TinkerAtlas](https://tinkeratlas.com/site-posts/which-filaments-cant-be-used-in-a-multi-material-unit)
+  (2026-11-13), facts only.

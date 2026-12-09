@@ -380,6 +380,12 @@ pub fn printer_catalog(lore_dir: &std::path::Path) -> std::result::Result<serde_
             o.insert("support_interfaces".into(), list.clone());
         }
     }
+    // What each multi-material unit can't feed (`core/added/feeder-limits.json`).
+    if let Some(limits) = read(lore_dir.join("core/added/feeder-limits.json"))? {
+        if let (Some(o), Some(list)) = (cat.as_object_mut(), limits.get("units")) {
+            o.insert("feeder_limits".into(), list.clone());
+        }
+    }
     Ok(cat)
 }
 
@@ -410,5 +416,6 @@ mod printer_catalog_tests {
         assert_eq!(c["printers"][0]["mixed_temps"], true, "the catalog's own value wins");
         assert_eq!(c["printers"][1]["mixed_temps"], false);
         assert_eq!(c["support_interfaces"][0]["interface"], "PETG");
+        assert!(c.get("feeder_limits").is_none());
     }
 }

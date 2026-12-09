@@ -1,4 +1,4 @@
-import type { Catalog, Companion, SupportInterface } from "./types";
+import type { Catalog, Companion, Feed, FeederLimits, SupportInterface } from "./types";
 
 const KNOWN = ["PETG", "PLA", "ABS", "ASA", "PVA", "BVOH", "HIPS", "TPU", "PA", "PC"];
 /** The base material ("PLA+" and "PLA Matte" are PLA). */
@@ -40,4 +40,33 @@ export function interfaceFit(
   if (!pair) return { ok: false, why: mat === mainB ? `same material as the part (${mainB}), so it bonds` : `not a known interface for ${mainB}` };
   if (!pair.same_temp && !mixed) return { ok: false, pair, why: `${printer} can't mix temperatures in one print` };
   return { ok: true, pair };
+}
+
+/** Why a feed can't take this filament, or that it must be dried first; null when it's fine. */
+export function feederIssue(
+  feed: Feed,
+  filament: { material?: string; family?: string; name?: string; brand?: string },
+  limits: FeederLimits[] | undefined,
+): { level: "no" | "dry" | "wear"; text: string; unit: FeederLimits } | null {
+  if (feed.kind !== "unit") return null;
+  const unit = (limits ?? []).find((u) => new RegExp(u.match, "i").test(feed.name));
+  if (!unit) return null;
+  const mat = materialOf(filament);
+  const name = filament.name ?? "";
+  const brand = filament.brand ?? "";
+  const re = (p: string, v: string) => new RegExp(p, "i").test(v);
+  // Made for this unit ("TPU for AMS", "TPU for ACE"): fit by its maker's word.
+  const unitWord = feed.name.match(/\b(AMS|ACE|CFS|MMU)\b/i)?.[1];
+  if (unitWord && re(`for ${unitWord}`, name)) return null;
+  for (const r of unit.not_supported) {
+    if (r.material && baseMaterial(r.material) !== mat) continue;
+    if (r.name && !re(r.name, name)) continue;
+    if (r.brand && !re(r.brand, brand)) continue;
+    if (r.not_brand && re(r.not_brand, brand)) continue;
+    if (r.not_name && re(r.not_name, name)) continue;
+    return { level: "no", text: `The ${unit.name} doesn't feed ${r.what}.${r.why ? ` ${r.why}` : ""}`, unit };
+  }
+  if (unit.wear && re(unit.wear, name)) return { level: "wear", text: `The ${unit.name} takes it, but fiber fills wear its tubes and hubs over time.`, unit };
+  if (unit.dry_first?.some((m) => baseMaterial(m) === mat)) return { level: "dry", text: `Dry ${mat} before it goes in the ${unit.name}: damp ${mat} goes soft and jams.`, unit };
+  return null;
 }

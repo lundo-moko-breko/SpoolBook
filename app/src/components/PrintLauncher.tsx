@@ -4,7 +4,7 @@ import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
 import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
-import { baseMaterial, interfaceFit, materialOf, mixesTemps } from "../supports";
+import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
 import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
@@ -202,6 +202,7 @@ export default function PrintLauncher() {
   const supportBase = !!plan.support?.base;
   const emptySlots = active.filter((x) => !contents(x.f, x.slot));
   const variantOf = (f: Feed, slot: number) => plan.variants?.[slotKey(f, slot)];
+  const manualFeeds = feeds.filter((x) => x.manual || x.kind === "holder" || x.kind === "port");
 
   const [ask, setAsk] = useState<{ feed: Feed; key: string; value: SlotPlan } | null>(null);
   const setSlot = (f: Feed, slot: number, v: SlotPlan | null) => {
@@ -462,6 +463,7 @@ export default function PrintLauncher() {
                 const loaded = loadedIn(f, slot);
                 const choices = what ? presetChoices(what.reagent) : undefined;
                 const isSupport = !!supportSlot && supportSlot.f.id === f.id && supportSlot.slot === slot;
+                const feedIssue = r ? feederIssue(f, r, ws.catalog?.feeder_limits) : null;
                 return (
                   <div key={slot} className={`print-slot ${planned && slotActive(planned, f, slot) ? "" : "off"}`}>
                     <span className="small muted print-slot-label">{slotLabel(c, f.id, slot) || `Slot ${slot}`}</span>
@@ -473,6 +475,7 @@ export default function PrintLauncher() {
                           {what.spool && <span className="small muted"> #{spoolNo(what.spool)}</span>}
                           {what.planned && <span className="small"> · planned</span>}
                           {isSupport && <span className="tag print-role">{supportBase ? "Supports" : "Support interface"}</span>}
+                          {feedIssue && <div className={`small ${feedIssue.level === "no" ? "warn-text" : "muted"}`} title={feedIssue.unit.source}>{feedIssue.level === "no" ? "⚠ " : ""}{feedIssue.text}{feedIssue.level === "no" && manualFeeds.length ? ` Try the ${manualFeeds.map((m) => m.name).join(" or ")}.` : ""}</div>}
                         </>
                       ) : (
                         <span className="muted">Empty</span>

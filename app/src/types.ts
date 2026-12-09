@@ -204,11 +204,37 @@ export interface SupportInterface {
   source?: string;
 }
 
+/** A filament a unit can't feed: every field given must match. */
+export interface FeederRule {
+  what: string;
+  material?: string;
+  name?: string;
+  brand?: string;
+  not_brand?: string;
+  not_name?: string;
+  why?: string;
+}
+/** What one kind of multi-material unit can't feed (Lore). */
+export interface FeederLimits {
+  id: string;
+  name: string;
+  /** Pattern on the feed's name ("Bambu AMS Lite"). */
+  match: string;
+  not_supported: FeederRule[];
+  dry_first?: string[];
+  /** Name pattern for fills it takes but that wear its path (fiber-filled). */
+  wear?: string;
+  level?: string;
+  source?: string;
+  note?: string;
+}
+
 export interface Catalog {
   schema: number;
   source: { name: string; url: string; ref: string; commit?: string };
   printers: CatalogPrinter[];
   support_interfaces?: SupportInterface[];
+  feeder_limits?: FeederLimits[];
 }
 
 export interface Status {
