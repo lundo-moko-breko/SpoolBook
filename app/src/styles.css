@@ -1618,7 +1618,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .fil-attune-chip { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; }
 .fil-attune-chip.at-done { border-color: var(--good); color: var(--good); }
 .fil-attune-chip.at-part { border-color: var(--warn); color: var(--warn); }
-.attune-view { max-width: 860px; display: flex; flex-direction: column; gap: 10px; }
+.attune-view { max-width: 1400px; display: flex; flex-direction: column; gap: 10px; }
 .attune-nozzle { padding: 8px 0; border-top: 1px solid var(--line); }
 .attune-nozzle:first-of-type { border-top: 0; }
 .attune-nozzle-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
@@ -1629,7 +1629,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 @media (max-width: 640px) { .attune-table td:last-child { display: none; } .fil-attune { margin-left: 0; width: 100%; } }
 
 /* Slicers › Added by SpoolBook (Presets stage 5) */
-.added { max-width: 900px; }
+.added { max-width: 1600px; }
 .added-slicer { margin-bottom: 10px; }
 .added-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .added-kind { margin: 6px 0; }
