@@ -4,7 +4,7 @@ import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
 import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
-import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps } from "../supports";
+import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
 import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
@@ -30,6 +30,8 @@ interface PrintPlan {
   variants?: Record<string, string>;
   /** Which slot prints the support interface, and whether it prints the support base too. */
   support?: { slot?: string; base?: boolean };
+  /** On a one-temperature printer: the nozzle temperature you nudged it to. */
+  sharedTemp?: number;
 }
 
 /** Enchantments shown before the list folds up. */
@@ -199,6 +201,22 @@ export default function PrintLauncher() {
   const supportCandidates = fits.filter((x) => x.fit.ok);
   const supportSlot = interfaceBy ? inProject.find((x) => slotKey(x.f, x.slot) === plan.support?.slot) ?? supportCandidates[0] : undefined;
   const supportFit = supportSlot ? fitOf(supportSlot.what!.reagent) : undefined;
+  // One nozzle temperature for everything (QuarTeks-style heads).
+  const pairTemps = (reagent: string) => {
+    const r = reagentOf(reagent);
+    const name = `${r?.brand ?? ""} ${r?.name ?? ""}`;
+    const p = pairs.find((x) => x.nozzle && x.match && new RegExp(x.match, "i").test(name) && !(x.not_brand && new RegExp(x.not_brand, "i").test(r?.brand ?? "")));
+    return p?.nozzle ? { min: p.nozzle[0], max: p.nozzle[1] } : r?.nozzle_temp;
+  };
+  const oneTemp = !mixed.ok && inProject.length > 1
+    ? sharedTemp(
+        [...new Map(inProject.map((x) => [x.what!.reagent, x])).values()].map((x) => {
+          const r = reagentOf(x.what!.reagent);
+          return { name: nameOf(x.what!.reagent), nozzle: pairTemps(x.what!.reagent), flow: r?.max_volumetric_speed ?? undefined, main: materialOf(r) === mainMaterial && slotKey(x.f, x.slot) !== (supportSlot && slotKey(supportSlot.f, supportSlot.slot)) };
+        }),
+        plan.sharedTemp,
+      )
+    : undefined;
   const materialsInProject = [...new Set(inProject.map((x) => materialOf(reagentOf(x.what!.reagent))).filter(Boolean))];
   const supportBase = !!plan.support?.base;
   const emptySlots = active.filter((x) => !contents(x.f, x.slot));
@@ -255,7 +273,11 @@ export default function PrintLauncher() {
       const withKeys = inProject
         .map(({ f, slot, what }) => ({ key: slotKey(f, slot), filament: inputFor(what!.reagent, s.id, pp, variantOf(f, slot)), color: what!.hex ?? "#808080" }))
         .filter((x): x is { key: string; filament: FilamentIn; color: string } => !!x.filament);
-      const slots = withKeys.map(({ filament, color }) => ({ filament, color }));
+      // One temperature: every filament prints at it, with the shared flow limit.
+      const one = oneTemp?.temp
+        ? { nozzle_temperature: [String(oneTemp.temp)], nozzle_temperature_initial_layer: [String(oneTemp.temp)], ...(oneTemp.flow ? { filament_max_volumetric_speed: [String(oneTemp.flow)] } : {}) }
+        : null;
+      const slots = withKeys.map(({ filament, color }) => ({ filament: one ? { ...filament, overrides: { ...(filament.overrides ?? {}), ...one } } : filament, color }));
       // Slicer extruder numbers start at 1; 0 = the object's own filament.
       const supportNo = supportSlot ? withKeys.findIndex((x) => x.key === slotKey(supportSlot.f, supportSlot.slot)) + 1 : 0;
       const valuesOf = (r: Recipe) => {
@@ -265,6 +287,7 @@ export default function PrintLauncher() {
       };
       const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))]);
       const bits = [`Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`];
+      if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
         const w = supportSlot.what!;
         bits.push(`${supportBase ? "Supports print" : "The support interface prints"} with ${nameOf(w.reagent)} (filament ${supportNo}).${w.planned && !w.spool ? ` Load it into ${labelOf(supportSlot.f, supportSlot.slot)} before printing.` : ""}`);
@@ -541,6 +564,31 @@ export default function PrintLauncher() {
             </div>
           );
         })}
+        {oneTemp && (
+          <div className="print-support">
+            <b>One nozzle temperature</b> <span className="small muted">· {c.nickname} prints every filament at the same temperature</span>
+            {oneTemp.range && oneTemp.temp ? (
+              <>
+                <div className="small" style={{ marginTop: 4 }}>
+                  Prints together at <b>{oneTemp.temp} °C</b> (they share {oneTemp.range[0]}–{oneTemp.range[1]} °C)
+                  {oneTemp.flow ? <> · flow up to {oneTemp.flow} mm³/s, limited by {oneTemp.limitedBy}</> : null}.
+                </div>
+                {oneTemp.range[1] > oneTemp.range[0] && (
+                  <label className="field" style={{ marginTop: 4, maxWidth: 360 }}>
+                    <span className="small muted">Nudge it within the shared range</span>
+                    <input type="range" min={oneTemp.range[0]} max={oneTemp.range[1]} step={1} value={oneTemp.temp} onChange={(e) => setPlan({ ...plan, sharedTemp: Number(e.target.value) })} />
+                  </label>
+                )}
+                <div className="small muted">
+                  The project sets every filament to this temperature and flow, so the slicer doesn't fight it. Lower in a filament's range means less flow: it's scaled down to 60% at the bottom, a rule of thumb until you Attune the pair.
+                  {oneTemp.unknown.length > 0 && ` No temperature data for ${oneTemp.unknown.join(", ")}, so it isn't counted.`}
+                </div>
+              </>
+            ) : (
+              <div className="small warn-text" style={{ marginTop: 4 }}>⚠ These filaments don't share a nozzle temperature, so they can't print together on {c.nickname}. Swap one for a filament that runs at the same temperature.</div>
+            )}
+          </div>
+        )}
         {interfaceBy && (
           <div className="print-support">
             <div>

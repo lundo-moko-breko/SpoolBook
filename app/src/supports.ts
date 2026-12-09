@@ -84,3 +84,47 @@ export function feederIssue(
   if (unit.dry_first?.some((m) => baseMaterial(m) === mat)) return { level: "dry", text: `Dry ${mat} before it goes in the ${unit.name}: damp ${mat} goes soft and jams.`, unit };
   return null;
 }
+
+export interface SharedTemp {
+  /** The range every filament can print at, or null when there's none. */
+  range: [number, number] | null;
+  /** The temperature picked: the main filament's own, kept inside the range. */
+  temp?: number;
+  /** Max flow at that temperature (mm³/s) and the filament that limits it. */
+  flow?: number;
+  limitedBy?: string;
+  /** Filaments with no temperature data, left out of the range. */
+  unknown: string[];
+}
+
+/**
+ * One nozzle temperature for every filament (a QuarTeks-style head): the
+ * range they share, a temperature leaning to the main filament's own, and
+ * the flow the slowest one manages there. A filament near the bottom of its
+ * range melts less per second, so its max flow is scaled down (to 60% at
+ * its minimum: a rule of thumb until Attune has real numbers).
+ */
+export function sharedTemp(fils: { name: string; nozzle?: { min?: number; max?: number; recommended?: number }; flow?: number; main?: boolean }[], nudge?: number): SharedTemp {
+  const known = fils.filter((f) => f.nozzle?.min != null && f.nozzle?.max != null);
+  const unknown = fils.filter((f) => !known.includes(f)).map((f) => f.name);
+  if (!known.length) return { range: null, unknown };
+  const lo = Math.max(...known.map((f) => f.nozzle!.min!));
+  const hi = Math.min(...known.map((f) => f.nozzle!.max!));
+  if (lo > hi) return { range: null, unknown };
+  const main = known.find((f) => f.main) ?? known[0];
+  const want = nudge ?? main.nozzle!.recommended ?? Math.round((main.nozzle!.min! + main.nozzle!.max!) / 2);
+  const temp = Math.min(hi, Math.max(lo, want));
+  let flow: number | undefined;
+  let limitedBy: string | undefined;
+  for (const f of known) {
+    if (!f.flow) continue;
+    const span = f.nozzle!.max! - f.nozzle!.min!;
+    const at = span > 0 ? (temp - f.nozzle!.min!) / span : 1;
+    const v = Math.round(f.flow * (0.6 + 0.4 * at) * 10) / 10;
+    if (flow == null || v < flow) {
+      flow = v;
+      limitedBy = f.name;
+    }
+  }
+  return { range: [lo, hi], temp, flow, limitedBy, unknown };
+}
