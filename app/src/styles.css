@@ -1493,3 +1493,116 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .trail-step.undone .trail-text { text-decoration: line-through; color: var(--ink-3); }
 .trail-error { color: var(--bad, #c0392b); }
 .bulk-job { white-space: normal; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.bench-layers { margin-top: 10px; }
+.bench-layers summary { cursor: pointer; }
+.recipes-plan section { margin-bottom: 14px; }
+.recipes-plan h3 { margin: 10px 0 6px; }
+.recipe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.recipe-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Process recipes */
+.recipes-group { margin-bottom: 14px; }
+.recipes-group h3 { margin: 10px 0 6px; }
+.recipe-card.on { border-color: var(--accent); }
+.recipe-card .check { display: flex; margin-top: auto; padding-top: 4px; }
+.recipe-open { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.recipe-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.recipe-card .good, .recipe-where .good { color: var(--good); }
+.recipe-where .warn { color: var(--warn); }
+.recipe-head { display: grid; grid-template-columns: 2fr 1fr; gap: 8px 12px; margin-bottom: 8px; }
+.recipe-settings { width: 100%; border-collapse: collapse; }
+.recipe-settings td { padding: 3px 6px 3px 0; vertical-align: middle; }
+.recipe-settings td:first-child { width: 55%; }
+.recipe-settings input { width: 100%; box-sizing: border-box; }
+.recipe-settings tr.inherited td { color: var(--ink-2); }
+.recipe-settings .mono, .recipe-editor .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+@media (max-width: 640px) {
+  .recipe-head { grid-template-columns: 1fr; }
+  .recipe-settings td:first-child { width: auto; }
+}
+
+/* Presets › Print */
+.presets-tabs button { font-size: 15px; font-weight: 600; }
+.print-launch { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+.print-step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.print-step h3 { margin: 0 0 8px; }
+.print-step select { max-width: 100%; }
+.print-feed { margin-bottom: 10px; }
+.print-feed.paused .print-feed-head b { color: var(--ink-2); }
+.print-feed-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.print-slot { display: grid; grid-template-columns: 110px 28px minmax(0, 1fr) minmax(0, 220px); align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+.print-slot.off { opacity: 0.5; }
+.print-slot-name { min-width: 0; overflow-wrap: anywhere; }
+.print-slot select { width: 100%; }
+.print-slot-empty { width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--line); display: inline-block; }
+.print-ask { margin-top: 6px; }
+.print-open { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 640px) {
+  .print-slot { grid-template-columns: 28px minmax(0, 1fr); }
+  .print-slot-label { grid-column: 1 / -1; }
+  .print-slot select { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .presets-tabs button { font-size: 14px; padding-left: 8px; padding-right: 8px; }
+}
+
+/* Presets › Filaments (by line) */
+.fil-lines { display: flex; flex-direction: column; gap: 8px; }
+.fil-line { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+.fil-line-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fil-presets { margin-top: 4px; }
+.fil-preset { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 8px; align-items: start; padding: 4px 0 4px 18px; border-top: 1px solid var(--line); }
+.fil-preset-name { font-weight: 600; font-size: 13px; }
+.fil-preset-printers { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.fil-printer { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fil-chip { font: inherit; font-size: 12px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); cursor: pointer; }
+.fil-chip:hover { border-color: var(--accent); }
+.fil-chip.st-current { background: color-mix(in srgb, var(--good) 14%, var(--panel)); color: var(--good); }
+.fil-chip.st-outdated, .fil-chip.st-edited, .fil-chip.st-foreign, .fil-chip.st-none { background: color-mix(in srgb, var(--warn) 14%, var(--panel)); color: var(--warn); }
+.fil-chip.missing { border-style: dashed; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .fil-preset { grid-template-columns: 1fr; padding-left: 6px; }
+}
+
+/* Enchantments lab (Presets stage 3) */
+.lab { max-width: 760px; }
+.lab-title { margin: 0 0 4px; }
+.lab-section { font-size: 18px; margin: 18px 0 4px; }
+.lab-step { margin: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+.lab-step h3 { margin: 0; }
+.lab-step .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-step select, .lab-name { max-width: 360px; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.lab-picked { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.lab-picked li { display: flex; align-items: center; gap: 6px; }
+.lab-picked-name { flex: 1; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.lab-add summary, .lab-sets summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.lab-group { margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.lab-actions { margin-top: 10px; flex-wrap: wrap; }
+.lab-where { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.combo-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Attune (Presets stage 4) */
+.fil-attune { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.fil-attune-chip { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; }
+.fil-attune-chip.at-done { border-color: var(--good); color: var(--good); }
+.fil-attune-chip.at-part { border-color: var(--warn); color: var(--warn); }
+.attune-view { max-width: 860px; display: flex; flex-direction: column; gap: 10px; }
+.attune-nozzle { padding: 8px 0; border-top: 1px solid var(--line); }
+.attune-nozzle:first-of-type { border-top: 0; }
+.attune-nozzle-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.attune-table { width: 100%; border-collapse: collapse; }
+.attune-table td { padding: 3px 8px 3px 0; vertical-align: baseline; }
+.attune-table td:first-child { width: 30%; }
+.attune-table tr.unset td:nth-child(2) { color: var(--ink-3); }
+@media (max-width: 640px) { .attune-table td:last-child { display: none; } .fil-attune { margin-left: 0; width: 100%; } }
+
+/* Slicers › Added by SpoolBook (Presets stage 5) */
+.added { max-width: 900px; }
+.added-slicer { margin-bottom: 10px; }
+.added-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.added-kind { margin: 6px 0; }
+.added-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.added-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.added-row.st-out .added-name, .added-row.st-missing .added-name { color: var(--ink-3); }
+.added .good { color: var(--good); }
+.added .warn { color: var(--warn); }

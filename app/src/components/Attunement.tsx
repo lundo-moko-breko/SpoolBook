@@ -62,16 +62,16 @@ export default function AttunementCard(props: { companion?: string; reagent?: st
   return (
     <div className="card">
       <div className="attune-head">
-        <h3 style={{ margin: 0 }}>Calibrations</h3>
+        <h3 style={{ margin: 0 }}>Attunements</h3>
         <span style={{ flex: 1 }} />
         <button className="btn" disabled={noLibrary || (!!props.companion && !ws.companions.length)} onClick={() => setCalibrate({ companion: props.companion, reagent: props.reagent })}>
-          Calibrate…
+          Attune…
         </button>
       </div>
       {error && <div className="notice">{error}</div>}
       {!list.length && (
         <div className="muted small">
-          None yet. Calibrate walks you through printing a test from your slicer and reading the print, and SpoolBook works out the value. Calibrated
+          None yet. Attune walks you (it calibrates) through printing a test from your slicer and reading the print, and SpoolBook works out the value. Attuned
           values go into the presets SpoolBook casts for this {props.companion ? "printer" : "filament"}.
         </div>
       )}
@@ -88,7 +88,7 @@ export default function AttunementCard(props: { companion?: string; reagent?: st
             {isOpen && (
               <div className="attune-more">
                 <div className="actions" style={{ margin: "4px 0 8px" }}>
-                  <button className="btn" onClick={() => setCalibrate({ companion: r.companion, reagent: r.reagent, nozzle: r.nozzle_size })}>Calibrate again…</button>
+                  <button className="btn" onClick={() => setCalibrate({ companion: r.companion, reagent: r.reagent, nozzle: r.nozzle_size })}>Attune again…</button>
                   <button
                     className="btn danger"
                     onClick={async () => {
@@ -265,7 +265,7 @@ export function CalibrateDialog(props: { companion?: string; reagent?: string; n
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal attune-modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Calibrate</h2>
+        <h2>Attune</h2>
         <div className="muted small" style={{ marginBottom: 8 }}>
           SpoolBook doesn't print the test itself. You print it from your slicer, look at the result, and come back here to say what you see. SpoolBook works
           out the new value, keeps it with its history, and puts it in the presets it casts for this printer and filament.

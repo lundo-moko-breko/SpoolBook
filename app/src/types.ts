@@ -756,6 +756,8 @@ export interface FilamentIn {
   inherited?: Record<string, unknown>;
   /** Calibrated values (Attunement) for this printer, filament and nozzle. */
   attuned?: import("./attune").Attuned;
+  /** Cast with the filament's color (off: one preset serves every color of the line). */
+  keep_color?: boolean;
 }
 
 export type ValueSource = "material" | "brand" | "library" | "style" | "attuned" | "main" | "yours";
@@ -781,6 +783,75 @@ export interface FilamentPresetDetail {
 }
 
 /** settings/presets.json: which of your filaments get presets, and bases picked by hand. */
+/** A process recipe in the library (settings/recipes.json). */
+export interface Recipe {
+  id: string;
+  name: string;
+  group: string;
+  about?: string;
+  /** Orca-family process settings, as text. "*0.7" scales the printer's own value. */
+  values: Record<string, string>;
+  /** Per printer (companion id): settings over the recipe's own on that printer. */
+  tuned?: Record<string, Record<string, string>>;
+  /** Made by you (not one of SpoolBook's starters). */
+  mine?: boolean;
+  /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */
+  cast?: boolean;
+  /** A filament can adjust an enchantment: settings over its own, by material ("PETG"). */
+  materials?: Record<string, Record<string, string>>;
+}
+
+/** An enchantment: a goal plus a few process settings (the Recipe record, by its spell name). */
+export type Enchantment = Recipe;
+
+/**
+ * A recipe from the Enchantments lab: a base (the slicers' own process at a
+ * layer height) plus enchantments in order, named. SpoolBook builds a version
+ * for each printer and slicer.
+ */
+export interface RecipeCombo {
+  id: string;
+  name: string;
+  /** Base layer height in mm; none: each printer's default process. */
+  layer?: number;
+  /** Enchantment ids, in order: a later one wins where two set the same setting. */
+  enchantments: string[];
+  /** Main material it's made for ("PETG"): enchantments use their adjustments for it. */
+  material?: string;
+  about?: string;
+  cast?: boolean;
+}
+
+export interface RecipeSettings {
+  id: "recipes";
+  /** Your recipes, and starters you changed (by the same id). */
+  recipes?: Recipe[];
+  /** Starters you hid. */
+  hidden?: string[];
+  /** Your recipes from the Enchantments lab. */
+  combos?: RecipeCombo[];
+  [k: string]: unknown;
+}
+
+export interface RecipeIn {
+  id: string;
+  name: string;
+  values: Record<string, string>;
+  /** Built on the printer's own process at this layer height. */
+  layer?: number;
+}
+
+export interface RecipePresetRow {
+  id: string;
+  name: string;
+  file: string;
+  base: string | null;
+  state: FilamentPresetRow["state"];
+  unknown_keys: string[];
+  left_out: string[];
+  values: Record<string, unknown>;
+}
+
 export interface PresetSettings {
   id: "presets";
   /** in_stock (default): filaments with a spool not used up; loaded: in a printer now; picked: the ones ticked. */
@@ -939,4 +1010,32 @@ export interface PrinterJob {
   print_s?: number;
   used_mm?: number;
   used_g?: number;
+}
+
+/** A preset SpoolBook added to a slicer (Presets › Slicers › Added by SpoolBook). */
+export interface AddedPreset {
+  slicer: string;
+  slicer_name: string;
+  account: string;
+  kind: "filament" | "process" | "machine";
+  file: string;
+  name: string;
+  /** same: as SpoolBook wrote it · changed: edited in the slicer · missing: gone · out: taken out, can go back. */
+  state: "same" | "changed" | "missing" | "out";
+  at: string;
+  spec_path: string;
+}
+
+export interface AddedRef {
+  slicer: string;
+  account: string;
+  kind: string;
+  file: string;
+}
+
+export interface InOutDone {
+  done: number;
+  skipped: string[];
+  running: string[];
+  backups: string[];
 }
