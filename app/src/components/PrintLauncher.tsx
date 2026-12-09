@@ -3,9 +3,9 @@ import { api } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
-import { labelOf, loadRecipeSettings, recipeFor, recipeList } from "../recipes";
+import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
-import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import Spool from "./Spool";
@@ -17,6 +17,11 @@ type SlotPlan = { spool: string } | { reagent: string; color: string } | { empty
 interface PrintPlan {
   process?: string;
   recipes?: string[];
+  /** The recipe from the Enchantments lab this plan started from, and its main material. */
+  combo?: string;
+  material?: string;
+  /** The recipe's layer height when this printer has no process at it: set over the picked process. */
+  layer?: number;
   slots?: Record<string, SlotPlan>;
   /** Manual feeds you plan to use without switching the printer over yet. */
   manual?: string[];
@@ -100,17 +105,15 @@ export default function PrintLauncher() {
   }, []);
   const recipes = recipeList(recipeSettings);
   const picked = (plan.recipes ?? []).map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
-  const clashes = useMemo(() => {
-    const seen = new Map<string, string>();
-    const out: string[] = [];
-    for (const r of picked)
-      for (const k of Object.keys(r.values)) {
-        const before = seen.get(k);
-        if (before && before !== r.name) out.push(`${before} and ${r.name} both set ${labelOf(k).toLowerCase()}: ${r.name} wins.`);
-        seen.set(k, r.name);
-      }
-    return [...new Set(out)];
-  }, [picked.map((r) => r.id).join(",")]);
+  const combos = comboList(recipeSettings);
+  const clashList = useMemo(() => clashes(picked, { material: plan.material, companions: c ? [ws.companions.find((x) => x.record.id === c.id)!].filter(Boolean) : [] }), [picked.map((r) => r.id).join(","), plan.material, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** A recipe from the lab: its enchantments, and the process at its layer height. */
+  const useCombo = (rc: RecipeCombo) => {
+    const layerOf = (p: StandardPreset) => (p.layer_height ?? Number.parseFloat(p.name)) || undefined;
+    const at = rc.layer ? processes.filter((p) => Math.abs((layerOf(p) ?? 0) - rc.layer!) < 0.001) : [];
+    const proc = at.find((p) => ["standard", "optimal", "balanced"].includes(p.quality ?? "")) ?? at[0];
+    setPlan({ ...plan, combo: rc.id, material: rc.material, recipes: [...rc.enchantments], process: proc?.name ?? plan.process, layer: rc.layer && !proc ? rc.layer : undefined });
+  };
 
   // Tuned presets, for each filament's default.
   const [tuned, setTuned] = useState<StoredRecord<PresetSpec>[]>([]);
@@ -200,7 +203,7 @@ export default function PrintLauncher() {
       const slots = inProject
         .map(({ what }) => ({ filament: inputFor(what!.reagent, s.id, pp), color: what!.hex ?? "#808080" }))
         .filter((x): x is { filament: FilamentIn; color: string } => !!x.filament);
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, picked.map((r) => recipeFor(r, c.id)));
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: enchantValues(r, plan.material, c.id) }))]);
       const bits = [`Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`];
       if (res.skipped.length) bits.push(`Left out (nothing to build their preset on): ${res.skipped.join(", ")}.`);
       if (alsoCast && slots.length) {
@@ -278,12 +281,25 @@ export default function PrintLauncher() {
             {!processes.length && !loadError && <div className="notice small">{preferred.name} has no process presets for {printerPreset || c.model}. Check the printer's Slicers card, or pick another printer.</div>}
             <label className="field">
               <span className="small muted">{preferred.name}'s own, for {printerPreset || c.model}</span>
-              <select value={process} onChange={(e) => setPlan({ ...plan, process: e.target.value })}>
+              <select value={process} onChange={(e) => setPlan({ ...plan, process: e.target.value, combo: undefined, layer: undefined })}>
                 {processes.map((p) => (
                   <option key={p.name}>{p.name}</option>
                 ))}
               </select>
             </label>
+            {plan.layer && <div className="small muted">{preferred.name} has no {plan.layer.toFixed(2)} mm process for this printer, so the project uses {process} with the layer height set to {plan.layer.toFixed(2)} mm.</div>}
+            {combos.length > 0 && (
+              <>
+                <div className="small muted" style={{ margin: "8px 0 4px" }}>Or start from one of your recipes:</div>
+                <div className="chips">
+                  {combos.map((rc) => (
+                    <button key={rc.id} className={`chip ${plan.combo === rc.id ? "on" : ""}`} title={`${layerName(rc.layer)}${rc.material ? ` · for ${rc.material}` : ""}`} onClick={() => useCombo(rc)}>
+                      {rc.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             {recipes.length > 0 && (
               <>
                 <div className="small muted" style={{ margin: "8px 0 4px" }}>Add enchantments (from the Enchantments tab), applied in the order you pick them:</div>
@@ -291,15 +307,15 @@ export default function PrintLauncher() {
                   {recipes.map((r) => {
                     const on = (plan.recipes ?? []).includes(r.id);
                     return (
-                      <button key={r.id} className={`chip ${on ? "on" : ""}`} title={r.about} onClick={() => setPlan({ ...plan, recipes: on ? (plan.recipes ?? []).filter((x) => x !== r.id) : [...(plan.recipes ?? []), r.id] })}>
+                      <button key={r.id} className={`chip ${on ? "on" : ""}`} title={r.about} onClick={() => setPlan({ ...plan, combo: undefined, recipes: on ? (plan.recipes ?? []).filter((x) => x !== r.id) : [...(plan.recipes ?? []), r.id] })}>
                         {r.name}
                       </button>
                     );
                   })}
                 </div>
-                {clashes.map((w) => (
-                  <div key={w} className="small warn-text">
-                    ⚠ {w}
+                {clashList.map((w) => (
+                  <div key={w.text} className={`small ${w.level === "block" ? "notice error" : "warn-text"}`}>
+                    {w.level === "block" ? "Can't go together: " : "⚠ "}{w.text}
                   </div>
                 ))}
               </>
@@ -407,7 +423,7 @@ export default function PrintLauncher() {
         {done && <div className="notice">{done}</div>}
         <div className="print-open">
           {slicers.map((s, i) => (
-            <button key={s.id} className={`btn ${i === 0 ? "primary big" : ""}`} disabled={!!busy || !process} onClick={() => open(s)}>
+            <button key={s.id} className={`btn ${i === 0 ? "primary big" : ""}`} disabled={!!busy || !process || clashList.some((w) => w.level === "block")} onClick={() => open(s)}>
               {busy === s.id ? "Opening…" : `Open in ${s.name}`}
             </button>
           ))}

@@ -829,6 +829,10 @@ pub struct RecipeIn {
     name: String,
     #[serde(default)]
     values: Map<String, Value>,
+    /// A recipe from the Enchantments lab: built on the printer's own
+    /// process at this layer height instead of its default process.
+    #[serde(default)]
+    layer: Option<f64>,
 }
 
 #[derive(Serialize)]
@@ -859,15 +863,19 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
     let key = sl::account_key(account);
     let log = read_log(state);
     let now = now_secs();
-    let base = ix
+    let default_base = ix
         .resolve("machine", printer)
         .and_then(|m| m.get("default_print_profile").and_then(Value::as_str).map(str::to_string))
         .filter(|b| !b.trim().is_empty() && ix.has("process", b));
-    let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
     let mut out = Vec::new();
     for r in recipes {
         let name = format!("SB · {} @{printer}", r.name.trim());
-        let Some(base_name) = base.clone() else {
+        // A layer height picks the printer's own process at that height; with
+        // none there, the default process with the layer height set over it.
+        let at_layer = r.layer.and_then(|l| ix.process_at_layer(printer, l));
+        let base = at_layer.clone().or_else(|| default_base.clone());
+        let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
+        let Some(base_name) = base else {
             out.push(PlannedRecipe {
                 row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new() },
                 plan: None,
@@ -886,6 +894,9 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
                 }
                 None => left_out.push(k.clone()),
             }
+        }
+        if let (Some(l), None) = (r.layer, &at_layer) {
+            values.entry("layer_height".to_string()).or_insert_with(|| Value::String(format!("{l}")));
         }
         values.insert("compatible_printers".into(), Value::Array(vec![Value::String(printer.to_string())]));
         let plan = sl::plan_cast_with(&ix, &cfg, account, "process", &name, Some(&base_name), &values, now)?;

@@ -5,20 +5,27 @@
 // printer's own value, so one recipe fits fast and slow printers alike.
 import { api } from "./api";
 import { guessPrinter } from "./printerPreset";
-import type { Companion, Recipe, RecipeIn, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "./types";
+import { feedSlots } from "./spools";
+import type { Companion, Enchantment, Recipe, RecipeCombo, RecipeIn, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "./types";
 
 export const RECIPE_GROUPS = ["Surfaces and accuracy", "Supports", "Strength and speed", "Multicolor purge", "Common troubles", "My recipes"];
+/** A group's heading: your own enchantments were once called "My recipes". */
+export const groupName = (g: string) => (g === "My recipes" ? "My enchantments" : g);
 
-const r = (id: string, group: string, name: string, about: string, values: Record<string, string>): Recipe => ({ id, group, name, about, values });
+/** The base layer heights the lab offers (mm). */
+export const LAYERS = [0.08, 0.12, 0.16, 0.2, 0.24, 0.28];
+export const MATERIALS = ["PLA", "PETG", "ABS", "ASA", "TPU", "PA", "PC"];
+
+const r = (id: string, group: string, name: string, about: string, values: Record<string, string>, materials?: Record<string, Record<string, string>>): Recipe => ({ id, group, name, about, values, ...(materials ? { materials } : {}) });
 
 /** SpoolBook's starter recipes: common asks and common troubles. Starting points, meant to be tuned. */
 export const STARTER_RECIPES: Recipe[] = [
-  r("ironing", "Surfaces and accuracy", "Good ironing", "Irons the top surfaces: a little flow, close passes, slower.", { ironing_type: "top", ironing_flow: "12%", ironing_spacing: "0.1", ironing_speed: "*0.7" }),
+  r("ironing", "Surfaces and accuracy", "Good ironing", "Irons the top surfaces: a little flow, close passes, slower.", { ironing_type: "top", ironing_flow: "12%", ironing_spacing: "0.1", ironing_speed: "*0.7" }, { PETG: { ironing_flow: "10%", ironing_speed: "*0.5" } }),
   r("top-surface", "Surfaces and accuracy", "High-quality top surface", "More top layers, printed slower, monotonic. Pair with Good ironing for a glassy finish.", { top_shell_layers: "5", top_surface_pattern: "monotonicline", top_surface_speed: "*0.6" }),
   r("accurate-walls", "Surfaces and accuracy", "Accurate walls", "Arachne walls, outer wall first and slower, for parts that need to fit.", { wall_generator: "arachne", wall_sequence: "outer wall/inner wall", precise_outer_wall: "1", outer_wall_speed: "*0.7" }),
   r("fine-detail", "Surfaces and accuracy", "Fine detail", "Thin layers and a slow outer wall for minis and small text.", { layer_height: "0.12", wall_generator: "arachne", outer_wall_speed: "*0.6" }),
-  r("easy-supports", "Supports", "Easy support removal", "Tree supports with a bigger gap and looser interface, so they snap off.", { enable_support: "1", support_type: "tree(auto)", support_top_z_distance: "0.25", support_interface_top_layers: "2", support_interface_spacing: "0.8", support_object_xy_distance: "0.5" }),
-  r("support-surface", "Supports", "High-quality support surface", "A dense interface close to the part, for clean undersides. Harder to remove.", { enable_support: "1", support_top_z_distance: "0.16", support_interface_top_layers: "3", support_interface_spacing: "0.2", support_interface_pattern: "rectilinear" }),
+  r("easy-supports", "Supports", "Easy support removal", "Tree supports with a bigger gap and looser interface, so they snap off.", { enable_support: "1", support_type: "tree(auto)", support_top_z_distance: "0.25", support_interface_top_layers: "2", support_interface_spacing: "0.8", support_object_xy_distance: "0.5" }, { PETG: { support_top_z_distance: "0.3", support_object_xy_distance: "0.6" } }),
+  r("support-surface", "Supports", "High-quality support surface", "A dense interface close to the part, for clean undersides. Harder to remove.", { enable_support: "1", support_top_z_distance: "0.16", support_interface_top_layers: "3", support_interface_spacing: "0.2", support_interface_pattern: "rectilinear" }, { PETG: { support_top_z_distance: "0.2" } }),
   r("support-material", "Supports", "Support material", "No gap, for a soluble or breakaway interface filament. Pick that filament for the interface in the project.", { enable_support: "1", support_top_z_distance: "0", support_bottom_z_distance: "0", support_interface_top_layers: "3", support_interface_spacing: "0", enable_prime_tower: "1" }),
   r("strong", "Strength and speed", "Strong parts", "More walls, thicker top and bottom, gyroid infill at 40%.", { wall_loops: "4", top_shell_layers: "5", bottom_shell_layers: "4", sparse_infill_density: "40%", sparse_infill_pattern: "gyroid" }),
   r("draft", "Strength and speed", "Fast draft", "Thick layers, two walls, light infill, for test fits.", { layer_height: "0.28", wall_loops: "2", top_shell_layers: "3", sparse_infill_density: "10%" }),
@@ -158,25 +165,32 @@ export async function recipeTargets(slicers: SlicerInfo[], companions: StoredRec
 
 export const targetKey = (t: RecipeTarget) => `${t.slicer}|${t.printer}`;
 
-/** Where each recipe stands on each target, by target key then recipe id. */
-export async function recipeStates(recipes: Recipe[], targets: RecipeTarget[]): Promise<Map<string, Map<string, RecipePresetRow>>> {
+/** What goes to one of your printers (by companion id): enchantments and recipes as presets. */
+export type MakeInputs = (companion: string) => RecipeIn[];
+/** Enchantments on their own, as presets. */
+export const enchantmentInputs = (list: Enchantment[]): MakeInputs => (cid) => list.map((x) => recipeFor(x, cid));
+
+/** Where each preset stands on each target, by target key then id. */
+export async function recipeStates(make: MakeInputs, targets: RecipeTarget[]): Promise<Map<string, Map<string, RecipePresetRow>>> {
   const out = new Map<string, Map<string, RecipePresetRow>>();
   for (const t of targets) {
-    const rows = await api.recipePresets(t.slicer, t.account, t.printer, recipes.map((x) => recipeFor(x, t.companion.record.id))).catch(() => [] as RecipePresetRow[]);
+    const rows = await api.recipePresets(t.slicer, t.account, t.printer, make(t.companion.record.id)).catch(() => [] as RecipePresetRow[]);
     out.set(targetKey(t), new Map(rows.map((row) => [row.id, row])));
   }
   return out;
 }
 
 /** Casts the recipes to every target. Presets changed in a slicer are left alone. */
-export async function castRecipes(recipes: Recipe[], targets: RecipeTarget[]): Promise<{ cast: number; skipped: string[]; running: string[]; failed: string[] }> {
+export async function castRecipes(make: MakeInputs, targets: RecipeTarget[]): Promise<{ cast: number; skipped: string[]; running: string[]; failed: string[] }> {
   let cast = 0;
   const skipped: string[] = [];
   const running = new Set<string>();
   const failed: string[] = [];
   for (const t of targets) {
     try {
-      const done = await api.recipePresetsCast(t.slicer, t.account, t.printer, recipes.map((x) => recipeFor(x, t.companion.record.id)));
+      const ins = make(t.companion.record.id);
+      if (!ins.length) continue;
+      const done = await api.recipePresetsCast(t.slicer, t.account, t.printer, ins);
       cast += done.cast;
       skipped.push(...done.skipped.map((n) => `${n} (${t.slicerName})`));
       if (done.cast && done.running) running.add(t.slicerName);
@@ -185,4 +199,90 @@ export async function castRecipes(recipes: Recipe[], targets: RecipeTarget[]): P
     }
   }
   return { cast, skipped, running: [...running], failed };
+}
+
+// ---- the Enchantments lab: recipes = a base plus enchantments -------------
+
+export const comboList = (s?: StoredRecord<RecipeSettings>): RecipeCombo[] => s?.record.combos ?? [];
+export const saveCombo = (c: RecipeCombo) => store((s) => ({ ...s, combos: [...(s.combos ?? []).filter((o) => o.id !== c.id), c] }));
+export const removeCombo = (id: string) => store((s) => ({ ...s, combos: (s.combos ?? []).filter((o) => o.id !== id) }));
+export const comboKey = (id: string) => `combo:${id}`;
+export const layerName = (l?: number) => (l ? `${l.toFixed(2)} mm` : "Each printer's default");
+
+/** The enchantments of a recipe, in order (ones since deleted are skipped). */
+export const comboEnchantments = (c: RecipeCombo, all: Enchantment[]) => c.enchantments.map((id) => all.find((x) => x.id === id)).filter((x): x is Enchantment => !!x);
+
+/** One enchantment's settings for a material and a printer: its own, then the material's adjustment, then the printer's tuning. */
+export const enchantValues = (e: Enchantment, material?: string, companion?: string): Record<string, string> => ({
+  ...e.values,
+  ...(material ? e.materials?.[material] ?? {} : {}),
+  ...(companion ? e.tuned?.[companion] ?? {} : {}),
+});
+
+/** A recipe as it goes to one of your printers: the enchantments merged in order, a later one winning. */
+export function comboFor(c: RecipeCombo, all: Enchantment[], companion?: string): RecipeIn {
+  const values: Record<string, string> = {};
+  for (const e of comboEnchantments(c, all)) Object.assign(values, enchantValues(e, c.material, companion));
+  return { id: comboKey(c.id), name: c.name, values, ...(c.layer ? { layer: c.layer } : {}) };
+}
+
+export const comboInputs = (combos: RecipeCombo[], all: Enchantment[]): MakeInputs => (cid) => combos.map((c) => comboFor(c, all, cid));
+export const bothInputs = (a: MakeInputs, b: MakeInputs): MakeInputs => (cid) => [...a(cid), ...b(cid)];
+
+export interface Clash {
+  /** warn: it works, know this; block: it can't be built. */
+  level: "warn" | "block";
+  text: string;
+}
+
+const on = (v?: string) => v !== undefined && v !== "0" && v !== "" && v.toLowerCase() !== "false";
+
+/**
+ * What to know before building a recipe: two enchantments setting the same
+ * thing (the later one wins), ones that cancel out (blocked), a layer height
+ * over the base, and hardware an enchantment needs.
+ */
+export function clashes(list: Enchantment[], opts: { layer?: number; material?: string; companions?: StoredRecord<Companion>[] } = {}): Clash[] {
+  const out: Clash[] = [];
+  const vals = list.map((e) => enchantValues(e, opts.material));
+  // The same setting from two enchantments: one line per group of enchantments, naming the settings.
+  const keys = new Set(vals.flatMap((v) => Object.keys(v)));
+  const overlap = new Map<string, { names: string[]; winner: string; settings: string[] }>();
+  for (const k of keys) {
+    const who = list.map((e, i) => ({ e, v: vals[i][k] })).filter((x) => x.v !== undefined);
+    if (who.length < 2 || new Set(who.map((x) => x.v)).size < 2) continue;
+    const names = who.map((x) => x.e.name);
+    const id = names.join("|");
+    const o = overlap.get(id) ?? { names, winner: names[names.length - 1], settings: [] };
+    o.settings.push(labelOf(k).replace(/ \(.*\)$/, "").toLowerCase());
+    overlap.set(id, o);
+  }
+  const and = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  for (const o of overlap.values()) {
+    out.push({ level: "warn", text: `${and(o.names)} both set ${and(o.settings)}. ${o.winner} wins, because it comes later. Move it up or down to change that.` });
+  }
+  // Ones that cancel out.
+  const vase = list.find((_, i) => on(vals[i].spiral_mode));
+  if (vase) {
+    list.forEach((e, i) => {
+      if (e === vase) return;
+      const v = vals[i];
+      const why = on(v.enable_support) ? "supports" : v.ironing_type && v.ironing_type !== "no ironing" ? "ironing" : Number(v.wall_loops) > 1 ? "more than one wall" : Number(v.top_shell_layers) > 0 ? "top layers" : Number.parseFloat(v.sparse_infill_density ?? "0") > 0 ? "infill" : "";
+      if (why) out.push({ level: "block", text: `${vase.name} prints one spiral wall, so it can't go with ${e.name} (${why}).` });
+    });
+  }
+  const purges = list.filter((e) => e.group === "Multicolor purge");
+  if (purges.length > 1) out.push({ level: "block", text: `Pick one purge level: ${purges.map((e) => e.name).join(" and ")} cancel each other out.` });
+  // A layer height over the base.
+  list.forEach((e, i) => {
+    const l = Number(vals[i].layer_height);
+    if (opts.layer && l && Math.abs(l - opts.layer) > 0.001) out.push({ level: "warn", text: `${e.name} sets the layer height to ${l} mm, over the ${opts.layer} mm base.` });
+  });
+  // Hardware: an interface in another filament needs a second slot or head.
+  const second = list.find((_, i) => vals[i].support_top_z_distance === "0" && on(vals[i].enable_support));
+  if (second && opts.companions?.length) {
+    const one = opts.companions.filter((c) => feedSlots(c.record).length < 2).map((c) => c.record.nickname);
+    if (one.length) out.push({ level: "warn", text: `${second.name} prints the support interface in a second filament. ${one.join(", ")} ${one.length === 1 ? "has" : "have"} one slot, so there it prints with the main filament.` });
+  }
+  return out;
 }
