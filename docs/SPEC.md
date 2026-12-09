@@ -1452,11 +1452,11 @@ hex-key-holder/
 └── .spoolbook/model.json                  ids, classification, tags, source, history (hidden)
 ```
 
-- **File names:** `<model>_<variant>_<revision>_<printer code>`, leaving out the parts that don't apply. `_` separates the parts and `-` sits inside a part. Everything is lowercase except the printer code. The names are safe for Windows, macOS, SMB and URLs, and a path stays under 240 characters. The pattern can be changed in Settings › Models with tokens (`{model}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
+- **File names:** `<model>_<variant>_<revision>_<printer code>_<material>_<process>`, with only the parts that differ from the base (`swing-bin_AC-KobraS1M_petg.3mf`, `swing-bin_BL-A1_pla_016hq.3mf`). `_` separates the parts and `-` sits inside a part. Everything is lowercase except the printer code. The names are safe for Windows, macOS, SMB and URLs, and a path stays under 240 characters. The pattern can be changed in Settings › Models with tokens (`{model}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
 - **Printer codes** name the printer model, not your nickname, so a farm with ten A1s shares one file per model. They're short: a brand code plus a compact model name.
   - Brands: `BL` Bambu Lab, `AC` Anycubic, `CR` Creality, `PR` Prusa, `EL` Elegoo, `QD` Qidi, `SM` Snapmaker, `FF` Flashforge, `IM` InfiMech, `VR` Voron.
   - Examples: `BL-A1`, `BL-A1Mini`, `BL-P1S`, `BL-H2D`, `AC-KobraS1M`, `AC-Kobra3`, `CR-SparkXi8`, `CR-K2Plus`, `PR-MK4S`, `PR-CoreOne`.
-  - The codes live in the Lore printer catalog. A printer without one gets a code made from its name, which you can edit. A nozzle other than 0.4 mm is added to the code (`BL-A1-0.6`) when a file needs it.
+  - The codes live in the Lore printer catalog. A printer without one gets a code made from its name, which you can edit. A nozzle other than 0.4 mm is added to the code (`BL-A1-06`). The code also shows, small, on printer tiles.
 - Print records still say which actual printer (nickname) printed a file. The file name only says which printer model it's ready for.
 - Every file SpoolBook writes carries the model id, revision and imbuement in its 3MF metadata. A file someone renames or moves by hand is found again on the next scan: first by id, then by sha256. Deleting `.spoolbook/` loses nothing that can't be rebuilt from the files and the Library index.
 - The Library keeps only the index: titles, classification, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
@@ -1465,7 +1465,8 @@ hex-key-holder/
 **Bringing in existing model folders.** There are two ways:
 
 - **Ingest:** the files are copied into the store's layout (classified, renamed, subfolders sorted). This is previewed, and the original folder is left as it was until you remove it.
-- **Link:** the folder stays where it is and SpoolBook indexes it in place, without renaming or moving anything. Linked models show in the app like any other. In the store's own tree, the classification folder gets a small text file, `_linked_<name>.txt`, that says where the linked folder lives (its path on each computer that has one). That way, someone browsing the share natively knows to look elsewhere. We use a text file instead of a symlink because the store is often a NAS share used from both Macs and Windows PCs. A symlink made on a Mac usually shows up broken or as an odd file on Windows over SMB, and Windows symlinks need admin or developer mode, so a text file is the one thing that works everywhere. A linked folder can be ingested later.
+- **Link:** the folder stays where it is and SpoolBook indexes it in place, without renaming or moving anything. Linked models show in the app like any other. In the store's own tree, the model's folder is a placeholder holding `LOCATION.txt` (where the linked folder really lives, its path on each computer that has one, "linked, managed by SpoolBook") and a clickable shortcut (`.url` on Windows, `.webloc` on a Mac). That way, someone browsing the share natively knows to look elsewhere. We use a text file instead of a symlink because the store is often a NAS share used from both Macs and Windows PCs. A symlink made on a Mac usually shows up broken or as an odd file on Windows over SMB, and Windows symlinks need admin or developer mode, so a text file is the one thing that works everywhere. Symlinks stay an advanced option for local disks on Mac and Linux. A linked folder can be ingested later.
+- Still open: review of the printer codes and the starter categories, and whether For sale wants a shop or listing level.
 
 #### Where file reads and writes happen
 
