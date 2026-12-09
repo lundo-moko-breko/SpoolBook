@@ -475,7 +475,7 @@ export default function PrintLauncher() {
                           {what.spool && <span className="small muted"> #{spoolNo(what.spool)}</span>}
                           {what.planned && <span className="small"> · planned</span>}
                           {isSupport && <span className="tag print-role">{supportBase ? "Supports" : "Support interface"}</span>}
-                          {feedIssue && <div className={`small ${feedIssue.level === "no" ? "warn-text" : "muted"}`} title={feedIssue.unit.source}>{feedIssue.level === "no" ? "⚠ " : ""}{feedIssue.text}{feedIssue.level === "no" && manualFeeds.length ? ` Try the ${manualFeeds.map((m) => m.name).join(" or ")}.` : ""}</div>}
+                          {feedIssue && <div className={`small ${feedIssue.level === "no" ? "warn-text" : "muted"}`} title={feedIssue.unit.sources?.join("\n")}>{feedIssue.level === "no" ? "⚠ " : ""}{feedIssue.text}{feedIssue.level === "no" && manualFeeds.length ? ` Try the ${manualFeeds.map((m) => m.name).join(" or ")}.` : ""}</div>}
                         </>
                       ) : (
                         <span className="muted">Empty</span>
@@ -585,7 +585,7 @@ export default function PrintLauncher() {
             {supportSlot && supportFit?.ok && supportFit.pair && (
               <div className="small muted" style={{ marginTop: 4 }}>
                 ✓ {materialOf(reagentOf(supportSlot.what!.reagent)) || supportFit.pair.interface} works as the interface for your {mainMaterial} on {c.nickname}: {supportFit.pair.kind === "different material" ? "the two don't bond, so it peels away" : supportFit.pair.kind}.
-                {supportFit.pair.level === "draft" && " (Not tested yet.)"}
+                {supportFit.pair.conditional ? ` ${supportFit.pair.conditional}` : supportFit.pair.level === "draft" ? " (Not tested yet.)" : ""}
               </div>
             )}
             {supportSlot && supportFit && !supportFit.ok && <div className="small warn-text" style={{ marginTop: 4 }}>⚠ {nameOf(supportSlot.what!.reagent)} isn't a good interface here: {supportFit.why}.</div>}

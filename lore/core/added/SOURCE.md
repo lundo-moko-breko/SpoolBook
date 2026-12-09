@@ -23,8 +23,13 @@ lists those under "Now in Orca" so they can be deleted here.
   for which main material, with a level (draft, tested, proven) and source.
   SpoolBook's Print setup uses both to suggest the interface filament.
 - `feeder-limits.json`: filaments a multi-material unit can't feed through its
-  automatic path (Bambu Lab AMS so far: TPE, TPU other than "TPU for AMS",
-  Bambu PET-CF, other brands' fiber-filled filaments; dry PVA/BVOH first).
-  Source: Bambu Lab's AMS comparison as summarized by
-  [TinkerAtlas](https://tinkeratlas.com/site-posts/which-filaments-cant-be-used-in-a-multi-material-unit)
-  (2026-11-13), facts only.
+  automatic path, per unit (Bambu AMS and AMS lite so far), from Bambu Lab's
+  wiki: [filament guide](https://wiki.bambulab.com/en/general/filament-guide-material-table),
+  [AMS lite FAQ](https://wiki.bambulab.com/en/ams-lite/manual/faq) and
+  [TPU guide](https://wiki.bambulab.com/en/knowledge-sharing/tpu-printing-guide).
+- Interface pairs cite Prusa's Knowledge Base
+  ([combining materials](https://help.prusa3d.com/article/combining-materials-xl_498103),
+  [PVA/BVOH](https://help.prusa3d.com/article/water-soluble-materials-pva-bvoh_162860),
+  [HIPS](https://help.prusa3d.com/article/hips_167118)) and Lundo's own tests.
+- Summaries are in our own words, facts only, with links. tinkeratlas.com is
+  not used as a source (its terms forbid reuse).

@@ -200,6 +200,8 @@ export interface SupportInterface {
   kind?: string;
   /** Prints at the main material's temperature. */
   same_temp?: boolean;
+  /** When it may not work ("test it first"). */
+  conditional?: string;
   level?: string;
   source?: string;
 }
@@ -213,6 +215,8 @@ export interface FeederRule {
   not_brand?: string;
   not_name?: string;
   why?: string;
+  /** "warn": the unit takes it, but its maker doesn't recommend it. Unset: it can't feed it. */
+  level?: "warn";
 }
 /** What one kind of multi-material unit can't feed (Lore). */
 export interface FeederLimits {
@@ -225,7 +229,7 @@ export interface FeederLimits {
   /** Name pattern for fills it takes but that wear its path (fiber-filled). */
   wear?: string;
   level?: string;
-  source?: string;
+  sources?: string[];
   note?: string;
 }
 

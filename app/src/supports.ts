@@ -1,6 +1,6 @@
 import type { Catalog, Companion, Feed, FeederLimits, SupportInterface } from "./types";
 
-const KNOWN = ["PETG", "PLA", "ABS", "ASA", "PVA", "BVOH", "HIPS", "TPU", "PA", "PC"];
+const KNOWN = ["PETG", "PET", "PPA", "PPS", "PLA", "ABS", "ASA", "PVA", "BVOH", "HIPS", "TPU", "PA", "PC"];
 /** The base material ("PLA+" and "PLA Matte" are PLA). */
 export function baseMaterial(m?: string): string {
   const u = (m ?? "").toUpperCase();
@@ -47,7 +47,7 @@ export function feederIssue(
   feed: Feed,
   filament: { material?: string; family?: string; name?: string; brand?: string },
   limits: FeederLimits[] | undefined,
-): { level: "no" | "dry" | "wear"; text: string; unit: FeederLimits } | null {
+): { level: "no" | "dry" | "warn"; text: string; unit: FeederLimits } | null {
   if (feed.kind !== "unit") return null;
   const unit = (limits ?? []).find((u) => new RegExp(u.match, "i").test(feed.name));
   if (!unit) return null;
@@ -64,9 +64,10 @@ export function feederIssue(
     if (r.brand && !re(r.brand, brand)) continue;
     if (r.not_brand && re(r.not_brand, brand)) continue;
     if (r.not_name && re(r.not_name, name)) continue;
+    if (r.level === "warn") return { level: "warn", text: `${unit.name}: ${r.what} isn't recommended.${r.why ? ` ${r.why}` : ""}`, unit };
     return { level: "no", text: `The ${unit.name} doesn't feed ${r.what}.${r.why ? ` ${r.why}` : ""}`, unit };
   }
-  if (unit.wear && re(unit.wear, name)) return { level: "wear", text: `The ${unit.name} takes it, but fiber fills wear its tubes and hubs over time.`, unit };
+  if (unit.wear && re(unit.wear, name)) return { level: "warn", text: `The ${unit.name} takes it, but fiber fills wear its tubes and hubs over time.`, unit };
   if (unit.dry_first?.some((m) => baseMaterial(m) === mat)) return { level: "dry", text: `Dry ${mat} before it goes in the ${unit.name}: damp ${mat} goes soft and jams.`, unit };
   return null;
 }

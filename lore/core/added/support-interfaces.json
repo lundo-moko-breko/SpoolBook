@@ -1,13 +1,96 @@
 {
   "schema": 1,
-  "about": "Materials that make a clean support interface for a main material: they don't bond to it, so the support peels away. `main` lists the main materials; `interface` is the material printed at the interface (matched on the filament's material, or on `match` against its name). `same_temp` means it prints at the main material's temperature, so it also works on printers that can't mix temperatures in one print. `level` is draft, tested or proven.",
+  "about": "Materials that make a clean support interface for a main material: they don't bond to it, so the support comes away. `main` lists the main materials; `interface` is the material printed at the interface (matched on the filament's material, or on `match` against its name). `same_temp` means it prints at the main material's temperature, so it also works on printers that can't mix temperatures in one print. `conditional` says when it may not work. `level` is draft, tested or proven. Summarized in our own words from the sources given; your own test prints can raise the level.",
   "pairs": [
-    { "main": ["PLA"], "interface": "PETG", "kind": "different material", "same_temp": false, "level": "tested", "source": "Lundo; Bambu Lab and Prusa guides on PLA/PETG interfaces" },
-    { "main": ["PETG"], "interface": "PLA", "kind": "different material", "same_temp": false, "level": "tested", "source": "Lundo; Bambu Lab and Prusa guides on PLA/PETG interfaces" },
-    { "main": ["ABS", "ASA"], "interface": "PETG", "kind": "different material", "same_temp": false, "level": "draft", "source": "Lundo" },
-    { "main": ["PLA", "PETG"], "interface": "Support for PLA/PETG", "match": "support (for|w)|breakaway|hyper.?support", "kind": "made for supports", "same_temp": true, "level": "draft", "source": "Lundo; makers' support filaments (Bambu Support for PLA/PETG, Creality Hyper-Support)" },
-    { "main": ["PLA"], "interface": "PVA", "kind": "dissolves in water", "same_temp": false, "level": "draft", "source": "Lundo" },
-    { "main": ["PLA", "PETG"], "interface": "BVOH", "kind": "dissolves in water", "same_temp": false, "level": "draft", "source": "Lundo" },
-    { "main": ["ABS", "ASA"], "interface": "HIPS", "kind": "dissolves in limonene, or breaks away", "same_temp": false, "level": "draft", "source": "Lundo" }
+    {
+      "main": [
+        "PLA"
+      ],
+      "interface": "PETG",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "tested",
+      "source": "Prusa Knowledge Base, Combining materials (Original Prusa XL): https://help.prusa3d.com/article/combining-materials-xl_498103; Lundo"
+    },
+    {
+      "main": [
+        "PETG"
+      ],
+      "interface": "PLA",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "tested",
+      "source": "Prusa Knowledge Base, Combining materials (Original Prusa XL): https://help.prusa3d.com/article/combining-materials-xl_498103; Lundo"
+    },
+    {
+      "main": [
+        "ABS",
+        "ASA"
+      ],
+      "interface": "PETG",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "PETG can partly fuse with ABS and ASA, so test it on your printer first.",
+      "source": "Lundo"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "Support for PLA/PETG",
+      "match": "support (for|w)|breakaway|hyper.?support",
+      "kind": "made for supports",
+      "same_temp": true,
+      "level": "draft",
+      "source": "Makers' support filaments (Bambu Support for PLA, Support for PLA/PETG, Support W in Bambu Lab wiki, Filament guide (material table): https://wiki.bambulab.com/en/general/filament-guide-material-table; Creality Hyper-Support)"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "PVA",
+      "kind": "dissolves in water",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Keep it very dry; it prints slowly (about 4 mm³/s).",
+      "source": "Prusa Knowledge Base, Water-soluble materials (PVA/BVOH): https://help.prusa3d.com/article/water-soluble-materials-pva-bvoh_162860"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "BVOH",
+      "kind": "dissolves in water",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Keep it very dry; it may not fully dissolve in closed-in spaces.",
+      "source": "Prusa Knowledge Base, Water-soluble materials (PVA/BVOH): https://help.prusa3d.com/article/water-soluble-materials-pva-bvoh_162860"
+    },
+    {
+      "main": [
+        "PETG"
+      ],
+      "interface": "HIPS",
+      "kind": "dissolves in limonene",
+      "same_temp": false,
+      "level": "draft",
+      "source": "Prusa Knowledge Base, HIPS: https://help.prusa3d.com/article/hips_167118"
+    },
+    {
+      "main": [
+        "ABS",
+        "ASA"
+      ],
+      "interface": "HIPS",
+      "kind": "dissolves in limonene",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Limonene also attacks some ABS and ASA: only dip briefly to loosen the supports, then take them off by hand.",
+      "source": "Prusa Knowledge Base, HIPS: https://help.prusa3d.com/article/hips_167118"
+    }
   ]
 }
