@@ -186,12 +186,29 @@ export interface CatalogPrinter {
   cover?: string;
   control?: string[];
   machine_presets?: string[];
+  /** One print can mix materials that need different nozzle temperatures (unset: yes). From Lore's printer traits. */
+  mixed_temps?: boolean;
+  mixed_temps_why?: string;
+}
+
+/** A material that makes a clean support interface for a main material (Lore). */
+export interface SupportInterface {
+  main: string[];
+  interface: string;
+  /** Matched against the filament's name, for support filaments with no material of their own. */
+  match?: string;
+  kind?: string;
+  /** Prints at the main material's temperature. */
+  same_temp?: boolean;
+  level?: string;
+  source?: string;
 }
 
 export interface Catalog {
   schema: number;
   source: { name: string; url: string; ref: string; commit?: string };
   printers: CatalogPrinter[];
+  support_interfaces?: SupportInterface[];
 }
 
 export interface Status {

@@ -165,7 +165,7 @@ export default function PresetsPage(props: { focus?: string }) {
         <h1>Print setup</h1>
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
-      <div className={`lib-page ${view === "overview" || view === "bench" || view === "print" ? "" : "reading"}`}>
+      <div className="lib-page">
         <div className="settings-tabs presets-tabs" role="tablist" style={{ marginBottom: 10 }}>
           {tabs.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tabOf(view) === id} className={tabOf(view) === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>

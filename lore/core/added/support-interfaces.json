@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "about": "Materials that make a clean support interface for a main material: they don't bond to it, so the support peels away. `main` lists the main materials; `interface` is the material printed at the interface (matched on the filament's material, or on `match` against its name). `same_temp` means it prints at the main material's temperature, so it also works on printers that can't mix temperatures in one print. `level` is draft, tested or proven.",
+  "pairs": [
+    { "main": ["PLA"], "interface": "PETG", "kind": "different material", "same_temp": false, "level": "tested", "source": "Lundo; Bambu Lab and Prusa guides on PLA/PETG interfaces" },
+    { "main": ["PETG"], "interface": "PLA", "kind": "different material", "same_temp": false, "level": "tested", "source": "Lundo; Bambu Lab and Prusa guides on PLA/PETG interfaces" },
+    { "main": ["ABS", "ASA"], "interface": "PETG", "kind": "different material", "same_temp": false, "level": "draft", "source": "Lundo" },
+    { "main": ["PLA", "PETG"], "interface": "Support for PLA/PETG", "match": "support (for|w)|breakaway|hyper.?support", "kind": "made for supports", "same_temp": true, "level": "draft", "source": "Lundo; makers' support filaments (Bambu Support for PLA/PETG, Creality Hyper-Support)" },
+    { "main": ["PLA"], "interface": "PVA", "kind": "dissolves in water", "same_temp": false, "level": "draft", "source": "Lundo" },
+    { "main": ["PLA", "PETG"], "interface": "BVOH", "kind": "dissolves in water", "same_temp": false, "level": "draft", "source": "Lundo" },
+    { "main": ["ABS", "ASA"], "interface": "HIPS", "kind": "dissolves in limonene, or breaks away", "same_temp": false, "level": "draft", "source": "Lundo" }
+  ]
+}

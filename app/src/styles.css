@@ -1527,7 +1527,30 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 
 /* Presets › Print */
 .presets-tabs button { font-size: 15px; font-weight: 600; }
-.print-launch { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+.print-launch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 1.2fr); gap: 14px; max-width: 1600px; align-items: start; }
+.print-launch > * { grid-column: 1 / -1; }
+.print-launch > .print-printer { grid-column: 1; grid-row: 1; }
+.print-launch > .print-open-panel { grid-column: 2; grid-row: 1; }
+.print-open-panel { display: flex; flex-direction: column; gap: 8px; }
+.print-summary { color: var(--ink-2); overflow-wrap: anywhere; }
+.print-open-check { display: flex; }
+.print-open-panel .notice { margin: 0; }
+@media (max-width: 1000px) {
+  .print-launch { grid-template-columns: minmax(0, 1fr); }
+  .print-launch > .print-printer, .print-launch > .print-open-panel { grid-column: 1; grid-row: auto; }
+  .print-open-panel { position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); gap: 6px; padding: 8px 12px; }
+  .print-open-panel .print-open { gap: 6px; }
+  .print-open-panel .btn:not(.primary) { font-size: 13px; padding: 4px 10px; }
+  .print-open-panel .btn.primary.big { font-size: 15px; padding: 8px 14px; }
+  .print-open-check .muted { display: none; }
+  .print-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 640px) {
+  .print-launch > .print-open-panel { order: 99; top: auto; bottom: 0; }
+  .print-launch { display: flex; flex-direction: column; }
+  .print-open-panel .print-open-check { display: none; }
+}
+.print-support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 6px; }
 .print-step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
 .print-step h3 { margin: 0 0 8px; }
 .print-step select { max-width: 100%; }
@@ -1574,7 +1597,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 }
 
 /* Enchantments lab (Presets stage 3) */
-.lab { max-width: 760px; }
+.lab { max-width: 1200px; }
 .lab-title { margin: 0 0 4px; }
 .lab-section { font-size: 18px; margin: 18px 0 4px; }
 .lab-step { margin: 14px 0; display: flex; flex-direction: column; gap: 6px; }
@@ -1617,7 +1640,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .added .warn { color: var(--warn); }
 
 /* A panel's help: a side column on wide screens, a line on phones. */
-.with-help { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 18px; }
+.with-help { max-width: 1800px; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 18px; }
 .with-help-main { flex: 1; min-width: 0; }
 .help-side { flex: 0 0 240px; position: sticky; top: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
 .help-side.folded { flex: 0 0 auto; background: none; border: 0; padding: 0; }

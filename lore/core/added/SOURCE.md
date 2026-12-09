@@ -12,3 +12,13 @@ lists those under "Now in Orca" so they can be deleted here.
 | Printer | From | Notes |
 |---|---|---|
 | Creality SPARKX i8 | [Creality Print](https://github.com/CrealityOfficial/CrealityPrint) `resources/profiles/Creality/machine/SPARKX i8 0.4 nozzle.json` at `eda82ef` (AGPL-3.0) | Same frame, plates and 260 × 260 × 255 mm area as the SPARKX i7. Creality ships a 0.4 hardened steel nozzle profile only, so far. Picture from `SPARKX i8_cover.png`. |
+
+## Printer traits and support interfaces
+
+- `printer-traits.json`: facts the slicer profiles don't carry, by catalog id
+  (works for Orca's printers too). `mixed_temps: false` means one print can't
+  mix materials that need different nozzle temperatures (the SPARKX i8 keeps
+  all four filaments in the heated channel). Unset means it can.
+- `support-interfaces.json`: which material makes a clean support interface
+  for which main material, with a level (draft, tested, proven) and source.
+  SpoolBook's Print setup uses both to suggest the interface filament.
