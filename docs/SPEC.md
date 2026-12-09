@@ -1406,27 +1406,66 @@ Models/
 - **Per computer path.** Each computer can say where the model store is mounted on it (`/Volumes/Models` on a Mac, `M:\` on Windows, `/mnt/models` on Linux), kept in that computer's settings, like slicer paths. Records refer to a file by store id, path inside the store and sha256, so a moved or remapped store still resolves, and a changed file is noticed.
 - **Moving the model store** to another place copies files, checks them, then switches over, with a preview.
 
-#### File names that show variants (planned, Dec 9)
+#### Folders, file names and classifications (planned, Dec 9)
 
-People browse the model store in Finder or Explorer without SpoolBook, often on a different NAS or share than the Library, so a file's name has to say what it is. Each model is **one folder** (Lundo's pick, Dec 9), with plain `.3mf` files side by side:
+People browse the model store in Finder or Explorer without SpoolBook, often on a different NAS or share than the Library, so folder and file names have to say what things are. They stay compact and free of spaces, so they also work in URLs, scripts and the shell.
+
+**Folders follow the model's classification.** There are two levels:
 
 ```
-Models/Personal/Tools/Hex key holder/
-├── Hex key holder.3mf                            the base
-├── Hex key holder ~ imperial.3mf                 a variant (branch)
-├── Hex key holder ~ imperial ~ r5.3mf            a kept revision of it
-├── Hex key holder ~ imperial ~ r5 @Big Max.3mf   made for a printer (imbued: a cache)
-├── source/                                       the download or design files, untouched
-├── images/                                       cover and print photos
-└── .spoolbook/model.json                         ids, tags, license, source, history (hidden)
+models/
+├── personal/                      ownership (fixed)
+│   └── tools/                     tier 1: category
+│       └── 3d-printer-tools/      tier 2: subcategory (optional)
+│           └── hex-key-holder/    the model (one folder each)
+├── for-sale/<category>/<subcategory>/<model>/
+└── client-owned/<client>/<category>/<subcategory>/<model>/
 ```
 
-- `~` comes before a variant or revision, and `@` before a printer nickname. That matches the `@printer` in SpoolBook's preset names, so a model's variants sort together. Names are kept safe for Windows, macOS and SMB: no `/ \ : * ? " < > |`, no trailing dots or spaces, and the whole path stays under 240 characters. The pattern can be changed in Settings with tokens (`{name}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
-- Every file SpoolBook writes carries the model id, revision and imbuement in its 3MF metadata. If someone renames or moves a file by hand, SpoolBook still finds it: on the next scan it matches by id, then by sha256. Deleting `.spoolbook/` loses nothing that can't be rebuilt from the files and the Library index.
-- The Library keeps only the index: titles, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
-- **Adopt in place:** point SpoolBook at an existing models folder and it indexes what's there without moving anything. Renames into the pattern are offered, previewed, and done only when you say so, with Undo from the Journal. Originals are never changed.
-- Transmogrify writes `<name> @<printer>.3mf` next to the original (today it writes "· transmogrified for <printer>"). Inside the model store, the file goes in the model's folder.
-- Still open: the separator wording (`~` vs `·`), and whether print photos sit in the model's `images/` or in the Library with the print record.
+- **Ownership** is fixed: Personal, For sale, Client owned. The last two appear when Commercial features are on. Client-owned models sit under the client's folder, so they're never offered for other jobs.
+- **Tier 1 categories** and their **tier 2 subcategories** are a list you can edit in Settings › Models. Each has a display name and a folder name: lowercase, hyphens, no spaces ("Home and Decor" → `home-and-decor`). The folder name is made automatically and can be changed. The starter list:
+  - Tools: 3D printer tools, Power tools, Hand tools, Jigs, Measurement, Adapters
+  - Home and decor: Organization, Kitchen, Garden, Lighting, Wall art
+  - Art: Sculptures, Figures, Lithophanes, Signs
+  - Toys and games: Fidgets, Puzzles, Board games, Articulated, Vehicles
+  - Cosplay: Armor, Props, Helmets, Accessories
+  - Gadgets and electronics: Enclosures, Mounts, Cable management
+  - Printer parts and upgrades: Mods, Spare parts, Spool holders
+  - Repairs and replacement parts
+  - Other (always present)
+- Tier 2 is optional. A model can sit directly in its category folder.
+- **Tags** are metadata only and never become folders: free tags like "gift", "tested" or "multicolor", searchable and usable in smart folders.
+- Changing a model's classification moves its folder. This is previewed, journaled and can be undone.
+
+**Inside a model's folder**, the printable files sit side by side, with everything else in subfolders:
+
+```
+hex-key-holder/
+├── hex-key-holder.3mf                     the base
+├── hex-key-holder_imperial.3mf            a variant (branch)
+├── hex-key-holder_imperial_r5.3mf         a kept revision of it
+├── hex-key-holder_imperial_r5_BL-A1.3mf   made for a printer model (imbued: a cache)
+├── source/                                the download or design files, untouched
+├── images/                                cover and print photos
+├── readme/                                readme, license, the designer's notes
+├── guides/                                assembly or print instructions, BOMs
+└── .spoolbook/model.json                  ids, classification, tags, source, history (hidden)
+```
+
+- **File names:** `<model>_<variant>_<revision>_<printer code>`, leaving out the parts that don't apply. `_` separates the parts and `-` sits inside a part. Everything is lowercase except the printer code. The names are safe for Windows, macOS, SMB and URLs, and a path stays under 240 characters. The pattern can be changed in Settings › Models with tokens (`{model}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
+- **Printer codes** name the printer model, not your nickname, so a farm with ten A1s shares one file per model. They're short: a brand code plus a compact model name.
+  - Brands: `BL` Bambu Lab, `AC` Anycubic, `CR` Creality, `PR` Prusa, `EL` Elegoo, `QD` Qidi, `SM` Snapmaker, `FF` Flashforge, `IM` InfiMech, `VR` Voron.
+  - Examples: `BL-A1`, `BL-A1Mini`, `BL-P1S`, `BL-H2D`, `AC-KobraS1M`, `AC-Kobra3`, `CR-SparkXi8`, `CR-K2Plus`, `PR-MK4S`, `PR-CoreOne`.
+  - The codes live in the Lore printer catalog. A printer without one gets a code made from its name, which you can edit. A nozzle other than 0.4 mm is added to the code (`BL-A1-0.6`) when a file needs it.
+- Print records still say which actual printer (nickname) printed a file. The file name only says which printer model it's ready for.
+- Every file SpoolBook writes carries the model id, revision and imbuement in its 3MF metadata. A file someone renames or moves by hand is found again on the next scan: first by id, then by sha256. Deleting `.spoolbook/` loses nothing that can't be rebuilt from the files and the Library index.
+- The Library keeps only the index: titles, classification, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
+- Transmogrify writes `<name>_<printer code>.3mf`, next to the original or, inside the model store, in the model's folder. Today it writes "· transmogrified for <nickname>".
+
+**Bringing in existing model folders.** There are two ways:
+
+- **Ingest:** the files are copied into the store's layout (classified, renamed, subfolders sorted). This is previewed, and the original folder is left as it was until you remove it.
+- **Link:** the folder stays where it is and SpoolBook indexes it in place, without renaming or moving anything. Linked models show in the app like any other. In the store's own tree, the classification folder gets a small text file, `_linked_<name>.txt`, that says where the linked folder lives (its path on each computer that has one). That way, someone browsing the share natively knows to look elsewhere. We use a text file instead of a symlink because the store is often a NAS share used from both Macs and Windows PCs. A symlink made on a Mac usually shows up broken or as an odd file on Windows over SMB, and Windows symlinks need admin or developer mode, so a text file is the one thing that works everywhere. A linked folder can be ingested later.
 
 #### Where file reads and writes happen
 
