@@ -597,8 +597,8 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[]): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null });
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },

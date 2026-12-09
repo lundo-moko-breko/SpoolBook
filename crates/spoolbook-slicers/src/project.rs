@@ -1000,12 +1000,15 @@ pub fn paint_states(s: &str) -> Vec<usize> {
 /// The project rewritten for another printer: every model, plate, painted
 /// face, modifier and per-object setting kept, the project settings replaced
 /// with `config`, and anything sliced for the old printer (G-code, slice
-/// results) left out. Filament slot numbers stay as they were, so `config`
-/// must have one filament per slot of the original, in the same order.
+/// results) left out. `remap[i]` is the new filament number for the
+/// original's filament `i + 1` (the new printer's slot order); every object,
+/// part, painted face and layer change follows it. An empty `remap` keeps the
+/// numbers, so `config` then has one filament per slot of the original.
 pub fn transmogrify_3mf(
     original: &[u8],
     target: &Target,
     config: &Map<String, Value>,
+    remap: &[usize],
 ) -> Result<Vec<u8>, String> {
     let names = zip_names(original).ok_or("That file isn't a .3mf project.")?;
     let sliced = |n: &str| {
@@ -1024,6 +1027,13 @@ pub fn transmogrify_3mf(
         }
         let mut data =
             unzip(original, n).ok_or_else(|| format!("Couldn't read {n} inside the project."))?;
+        let l = n.to_ascii_lowercase();
+        let renumber = !remap.is_empty() && remap.iter().enumerate().any(|(i, n)| *n != i + 1);
+        if renumber && l.ends_with(".model") {
+            data = renumber_paint(&String::from_utf8_lossy(&data), remap).into_bytes();
+        } else if renumber && (l.ends_with(".config") || l.ends_with(".xml")) {
+            data = renumber_settings(&String::from_utf8_lossy(&data), remap).into_bytes();
+        }
         if n == "3D/3dmodel.model" {
             data = mark_app(&String::from_utf8_lossy(&data), target).into_bytes();
         }
@@ -1045,6 +1055,99 @@ pub fn transmogrify_3mf(
         .map(|(n, b)| (n.as_str(), b.as_slice()))
         .collect();
     Ok(zip_deflated(&refs))
+}
+
+/// The new number for an original filament number (0, "the object's own", stays 0).
+fn renumbered(remap: &[usize], n: usize) -> usize {
+    if n == 0 {
+        0
+    } else {
+        remap.get(n - 1).copied().unwrap_or(n)
+    }
+}
+
+/// A painted-faces string with its filament numbers changed (format as in
+/// [`paint_states`]; splits are kept, leaves re-encoded).
+pub fn remap_paint(s: &str, remap: &[usize]) -> String {
+    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let mut out: Vec<u8> = Vec::with_capacity(nib.len() + 4);
+    let mut i = 0;
+    while i < nib.len() {
+        let code = nib[i];
+        i += 1;
+        if code & 0b11 != 0 {
+            out.push(code);
+            continue;
+        }
+        let mut state = (code >> 2) as usize;
+        if state == 3 {
+            match nib.get(i) {
+                Some(&n) => {
+                    state = n as usize + 3;
+                    i += 1;
+                }
+                None => {
+                    out.push(code);
+                    continue;
+                }
+            }
+        }
+        let new = renumbered(remap, state).min(18);
+        if new < 3 {
+            out.push((new as u8) << 2);
+        } else {
+            out.push(0b1100);
+            out.push((new - 3) as u8);
+        }
+    }
+    out.iter().rev().map(|d| char::from_digit(*d as u32, 16).unwrap_or('0').to_ascii_uppercase()).collect()
+}
+
+fn renumber_paint(model: &str, remap: &[usize]) -> String {
+    let mut text = model.to_string();
+    for key in ["paint_color=\"", "slic3rpe:mmu_segmentation=\""] {
+        let mut out = String::with_capacity(text.len());
+        let mut r: &str = &text;
+        while let Some(i) = r.find(key) {
+            let s = i + key.len();
+            let e = r[s..].find('"').map(|j| s + j).unwrap_or(r.len());
+            out.push_str(&r[..s]);
+            out.push_str(&remap_paint(&r[s..e], remap));
+            r = &r[e..];
+        }
+        out.push_str(r);
+        text = out;
+    }
+    text
+}
+
+/// Settings files (model_settings.config, layer changes): filament numbers
+/// of objects, parts, ranges and tool changes renumbered.
+fn renumber_settings(text: &str, remap: &[usize]) -> String {
+    const KEYS: [&str; 6] = ["extruder", "wall_filament", "sparse_infill_filament", "solid_infill_filament", "support_filament", "support_interface_filament"];
+    let swap = |line: &str, name: &str| -> String {
+        let pat = format!(" {name}=\"");
+        let Some(i) = line.find(&pat) else { return line.to_string() };
+        let s = i + pat.len();
+        let e = line[s..].find('"').map(|j| s + j).unwrap_or(line.len());
+        match line[s..e].trim().parse::<usize>() {
+            Ok(n) => format!("{}{}{}", &line[..s], renumbered(remap, n), &line[e..]),
+            Err(_) => line.to_string(),
+        }
+    };
+    let mut out = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        let l = line.trim_start();
+        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| KEYS.contains(&k)) {
+            swap(line, "value")
+        } else if l.starts_with("<layer") || l.starts_with("<code") {
+            swap(line, "extruder")
+        } else {
+            line.to_string()
+        };
+        out.push_str(&new);
+    }
+    out
 }
 
 /// The slicer's mark in `slice_info.config`, for slicers that check it.
@@ -1154,6 +1257,44 @@ mod transmogrify_tests {
     }
 
     #[test]
+    fn paint_strings_are_renumbered() {
+        // 1 -> 3, 2 -> 1: "4" (state 1) becomes "0C"; "8" (state 2) becomes "4".
+        assert_eq!(remap_paint("4", &[3, 1]), "0C");
+        assert_eq!(remap_paint("8", &[3, 1]), "4");
+        assert_eq!(paint_states(&remap_paint("0843", &[3, 1])), [3, 1]);
+        // 4 -> 1 shrinks a long leaf.
+        assert_eq!(remap_paint("1C", &[1, 2, 3, 1]), "4");
+    }
+
+    #[test]
+    fn filaments_follow_the_new_printers_slots() {
+        // Original: 1 PLA black, 2 PLA green, 3 PETG green. The new printer's slots:
+        // 1 TPU black (not used), 2 PETG white, 3 empty, 4 PETG grey. Old 1 -> 4, 2 -> 2, 3 -> 4.
+        let model = r#"<model><metadata name="Application">BambuStudio-02.04.00.70</metadata><resources><object id="1" name="Cube"><mesh><vertices><vertex x="0" y="0" z="0"/></vertices><triangles><triangle v1="0" v2="0" v3="0" paint_color="8"/><triangle v1="0" v2="0" v3="0" paint_color="0C"/></triangles></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"1\"/>\n<part id=\"1\" subtype=\"normal_part\">\n<metadata key=\"extruder\" value=\"3\"/>\n<metadata key=\"wall_loops\" value=\"3\"/>\n</part>\n</object>\n</config>\n";
+        let layers = "<custom_gcodes_per_layer>\n<plate>\n<layer top_z=\"2\" type=\"0\" extruder=\"2\" color=\"#00FF00\"/>\n</plate>\n</custom_gcodes_per_layer>\n";
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/custom_gcode_per_print_z.xml", layers.as_bytes())]);
+        let t = Target { app: "BambuStudio-2.0.0.7".into(), client: None };
+        let out = transmogrify_3mf(&z, &t, &Map::new(), &[4, 2, 4]).unwrap();
+        let m = String::from_utf8(unzip(&out, "3D/3dmodel.model").unwrap()).unwrap();
+        assert!(m.contains("paint_color=\"8\""), "{m}");
+        assert!(m.contains("paint_color=\"1C\""), "{m}");
+        let s = String::from_utf8(unzip(&out, "Metadata/model_settings.config").unwrap()).unwrap();
+        assert!(s.contains("<metadata key=\"extruder\" value=\"4\"/>\n<part"), "{s}");
+        assert!(s.contains("<metadata key=\"extruder\" value=\"4\"/>\n<metadata key=\"wall_loops\" value=\"3\"/>"), "{s}");
+        let l = String::from_utf8(unzip(&out, "Metadata/custom_gcode_per_print_z.xml").unwrap()).unwrap();
+        assert!(l.contains("extruder=\"2\""));
+        // Slot 1 (the TPU) and 3 (empty) are used by nothing.
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["TPU", "PETG white", "Empty", "PETG grey"] })).unwrap();
+        let names: Vec<String> = zip_names(&out).unwrap();
+        let files: Vec<(String, Vec<u8>)> = names.iter().filter(|n| !n.ends_with('/')).map(|n| (n.clone(), unzip(&out, n).unwrap())).collect();
+        let mut refs: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
+        refs.retain(|(n, _)| *n != "Metadata/project_settings.config");
+        refs.push(("Metadata/project_settings.config", &cfg));
+        assert_eq!(read_project(&zip_deflated(&refs)).unwrap().used, [false, true, false, true]);
+    }
+
+    #[test]
     fn keeps_models_and_replaces_settings() {
         let orig = painted_project();
         let mut cfg = Map::new();
@@ -1165,7 +1306,7 @@ mod transmogrify_tests {
             app: "OrcaSlicer-2.3.1".into(),
             client: None,
         };
-        let out = transmogrify_3mf(&orig, &t, &cfg).unwrap();
+        let out = transmogrify_3mf(&orig, &t, &cfg, &[]).unwrap();
         let names = zip_names(&out).unwrap();
         assert!(!names.iter().any(|n| n.ends_with(".gcode")));
         assert!(names.contains(&"Metadata/plate_1.png".to_string()));

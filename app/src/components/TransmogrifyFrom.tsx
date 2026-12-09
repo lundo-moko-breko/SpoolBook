@@ -143,7 +143,7 @@ export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (
       <div className="small muted">
         Made for {info.printer || "an unknown printer"}
         {info.process ? ` with ${info.process}` : ""} · {info.objects.length} object{info.objects.length === 1 ? "" : "s"} on {info.plates} plate{info.plates === 1 ? "" : "s"}
-        {info.painted ? " · painted colors" : ""}. Models, plates, paint and modifiers stay as they are; the printer, process and filaments below replace the old ones. SpoolBook writes a new file next to the original and never changes the original.
+        {info.painted ? " · painted colors" : ""}. Models, plates and modifiers stay as they are. Each part and painted face moves to the slot you pick, and the project's filaments become what's in your slots, in the printer's order. SpoolBook writes a new file next to the original and never changes the original.
       </div>
       {!props.slots.length && <div className="small notice">Load or plan at least one filament in step 3 to map the project's filaments to.</div>}
       {props.slots.length > 0 && (

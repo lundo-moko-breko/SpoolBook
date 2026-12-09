@@ -565,7 +565,7 @@ pub fn preset_cast(
 
 // ---- your filaments as presets ------------------------------------------------
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 pub struct FilamentIn {
     reagent_id: String,
     facts: sl::FilamentFacts,
@@ -975,7 +975,9 @@ pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: 
 /// build it, and the spool's color.
 #[derive(Deserialize)]
 pub struct StarterSlot {
-    filament: FilamentIn,
+    /// None: an empty slot, kept as a generic filament so the numbers match the printer's slots.
+    #[serde(default)]
+    filament: Option<FilamentIn>,
     color: String,
 }
 
@@ -1023,7 +1025,7 @@ fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1032,25 +1034,37 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     let ix = index(&state, &slicer, Some(&account))?;
     let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
-    let (filaments, colors): (Vec<FilamentIn>, Vec<String>) = slots.into_iter().map(|s| (s.filament, s.color)).unzip();
+    // Slots in the printer's order: filament N in the project is the printer's slot N.
+    let filaments: Vec<FilamentIn> = slots.iter().filter_map(|s| s.filament.clone()).collect();
     let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
+    let mut planned = planned.iter();
+    let generic = |color: &str| -> Option<sl::project::Slot> {
+        let (g, _) = ix.match_filament("Generic", "PLA", "PLA", &printer)?;
+        let settings = ix.resolve("filament", &g).unwrap_or_default();
+        Some(sl::project::Slot { preset: ix.project_preset("filament", &g, &g, settings), color: color.to_string() })
+    };
     let mut out = Vec::new();
     let mut skipped = Vec::new();
-    for (p, color) in planned.iter().zip(&colors) {
-        let (Some(base), Some(plan)) = (&p.row.base, &p.plan) else {
-            skipped.push(p.row.name.clone());
-            if original.is_some() {
-                // Keep the slot (painted faces and objects point at it by number) with a generic filament.
-                if let Some((generic, _)) = ix.match_filament("Generic", "PLA", "PLA", &printer) {
-                    let settings = ix.resolve("filament", &generic).unwrap_or_default();
-                    out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: color.clone() });
-                }
-            }
-            continue;
+    for s in &slots {
+        let p = match &s.filament {
+            Some(_) => planned.next(),
+            None => None,
         };
-        let mut settings = ix.resolve("filament", base).unwrap_or_default();
-        settings.extend(settings_without_meta(plan));
-        out.push(sl::project::Slot { preset: ix.project_preset("filament", &p.row.name, base, settings), color: color.clone() });
+        let built = p.and_then(|p| match (&p.row.base, &p.plan) {
+            (Some(base), Some(plan)) => {
+                let mut settings = ix.resolve("filament", base).unwrap_or_default();
+                settings.extend(settings_without_meta(plan));
+                Some(sl::project::Slot { preset: ix.project_preset("filament", &p.row.name, base, settings), color: s.color.clone() })
+            }
+            _ => {
+                skipped.push(p.row.name.clone());
+                None
+            }
+        });
+        // Nothing to build on, or an empty slot: a generic filament keeps the numbering.
+        if let Some(x) = built.or_else(|| generic(&s.color)) {
+            out.push(x);
+        }
     }
     if out.is_empty() {
         // An empty filament list would leave the slicer with none at all.
@@ -1100,7 +1114,7 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {
             // Always a new file next to the original; the original is only read.
-            let bytes = sl::project::transmogrify_3mf(orig, &target, &config)?;
+            let bytes = sl::project::transmogrify_3mf(orig, &target, &config, remap.as_deref().unwrap_or(&[]))?;
             let next = transmogrified_path(std::path::Path::new(src), &title);
             match std::fs::write(&next, &bytes) {
                 Ok(()) => next,

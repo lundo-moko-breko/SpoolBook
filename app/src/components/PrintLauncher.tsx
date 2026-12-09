@@ -312,12 +312,20 @@ export default function PrintLauncher() {
         ? { nozzle_temperature: [String(oneTemp.temp)], nozzle_temperature_initial_layer: [String(oneTemp.temp)], ...(oneTemp.flow ? { filament_max_volumetric_speed: [String(oneTemp.flow)] } : {}) }
         : null;
       const supportKey = supportSlot ? slotKey(supportSlot.f, supportSlot.slot) : "";
-      // Transmogrify: one filament per slot of the original, in its order (painted faces and
-      // objects point at them by number); a support material it didn't use goes last.
-      const order = source ? [...map, ...(supportKey && !map.includes(supportKey) ? [supportKey] : [])] : withKeys.map((x) => x.key);
+      // Filament N in the project is the printer's slot N (the slicer matches them by number),
+      // so empty slots before the last filled one stay as placeholders.
+      const lastFilled = active.reduce((n, x, i) => (contents(x.f, x.slot) ? i : n), -1);
+      const order = active.slice(0, lastFilled + 1).map((x) => slotKey(x.f, x.slot));
       const byKey = new Map(withKeys.map((x) => [x.key, x]));
-      if (source && order.some((k) => !byKey.has(k))) throw new Error("Each of the project's filaments needs a slot with a filament SpoolBook can build a preset for.");
-      const slots = order.map((k) => byKey.get(k)!).map(({ filament, color }) => ({ filament: one ? { ...filament, overrides: { ...(filament.overrides ?? {}), ...one } } : filament, color }));
+      // Transmogrify: the model's parts and paint move to the slot each old filament maps to;
+      // a slot always keeps its own filament.
+      if (source && map.some((k, i) => usedOf(source.info)[i] && !byKey.has(k))) throw new Error("Each filament the project uses needs a slot with a filament SpoolBook can build a preset for.");
+      const remap = source ? map.map((k) => Math.max(1, order.indexOf(k) + 1)) : undefined;
+      const slots = order.map((k) => {
+        const x = byKey.get(k);
+        if (!x) return { filament: null, color: "#808080" };
+        return { filament: one ? { ...x.filament, overrides: { ...(x.filament.overrides ?? {}), ...one } } : x.filament, color: x.color };
+      });
       // Slicer extruder numbers start at 1; 0 = the object's own filament.
       const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
       const valuesOf = (r: Recipe) => {
@@ -336,7 +344,7 @@ export default function PrintLauncher() {
           castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate));
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap);
       const bits = [
         source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
@@ -349,9 +357,11 @@ export default function PrintLauncher() {
         const w = supportSlot.what!;
         bits.push(`${supportBase ? "Supports print" : "The support interface prints"} with ${nameOf(w.reagent)} (filament ${supportNo}).${w.planned && !w.spool ? ` Load it into ${labelOf(supportSlot.f, supportSlot.slot)} before printing.` : ""}`);
       }
-      if (res.skipped.length) bits.push(`Left out (nothing to build their preset on): ${res.skipped.join(", ")}.`);
-      if (alsoCast && slots.length) {
-        const cast = await api.filamentPresetsCast(s.id, account, pp, slots.map((x) => x.filament));
+      if (res.skipped.length) bits.push(`A generic filament stands in for (nothing to build their preset on): ${res.skipped.join(", ")}.`);
+      const empties = active.slice(0, order.length).filter((a) => !contents(a.f, a.slot)).map((a) => labelOf(a.f, a.slot));
+      if (empties.length) bits.push(`${empties.join(", ")} ${empties.length === 1 ? "is" : "are"} empty, so the project has a generic placeholder there to keep the numbers matching the printer.`);
+      if (alsoCast && slots.some((x) => x.filament)) {
+        const cast = await api.filamentPresetsCast(s.id, account, pp, slots.flatMap((x) => (x.filament ? [x.filament] : [])));
         bits.push(cast.cast ? `Added ${cast.cast} filament preset${cast.cast === 1 ? "" : "s"} to ${s.name}; manage them under Slicers.` : `The filament presets were already in ${s.name}.`);
       }
       setDone(bits.join(" "));
