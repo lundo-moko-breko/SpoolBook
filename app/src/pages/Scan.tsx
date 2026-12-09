@@ -28,6 +28,7 @@ import { identify, type Candidate, type Identified } from "../identify";
 import { addPack, findPack, packSummary } from "../packs";
 import { PackCard, PackEditor } from "../components/Packs";
 import { assignLabel, describeTarget, findBarcode, isSpent, labelOf, newLabels, parseLabelText, parseScan, showCode } from "../labels";
+import { StoreInput } from "../components/StoreInput";
 
 
 export type Mode = "move" | "dried" | "opened" | "used" | "look" | "add";
@@ -603,7 +604,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
                   <div className="sticky-fields">
                     <label>Price each ({ws.currency})<input type="number" min={0} step="any" value={sticky.price} onChange={(e) => setSticky("price", e.target.value)} placeholder="–" /></label>
                     {sticky.price && priceCheck(ws, Number(sticky.price), 1000) && <span className="small warn-text">{priceCheck(ws, Number(sticky.price), 1000)}</span>}
-                    <label>Bought from<input value={sticky.store} onChange={(e) => setSticky("store", e.target.value)} placeholder="–" /></label>
+                    <label>Bought from<StoreInput value={sticky.store} onChange={(x) => setSticky("store", x)} placeholder="–" /></label>
                     <label>
                       Bought on
                       <input type="date" value={sticky.purchased} onChange={(e) => setSticky("purchased", e.target.value)} />
