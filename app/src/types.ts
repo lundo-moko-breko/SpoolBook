@@ -197,11 +197,17 @@ export interface SupportInterface {
   interface: string;
   /** Matched against the filament's name, for support filaments with no material of their own. */
   match?: string;
+  /** Skips this brand's filaments (their own products have their own entries). */
+  not_brand?: string;
   kind?: string;
   /** Prints at the main material's temperature. */
   same_temp?: boolean;
   /** When it may not work ("test it first"). */
   conditional?: string;
+  /** The maker's nozzle range, °C. */
+  nozzle?: [number, number];
+  /** The maker's handling notes (drying, speed, plate). */
+  tips?: string;
   level?: string;
   source?: string;
 }

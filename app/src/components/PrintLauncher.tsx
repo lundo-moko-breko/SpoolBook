@@ -193,7 +193,8 @@ export default function PrintLauncher() {
   const mixed = c ? mixesTemps(c, ws.catalog) : { ok: true };
   /** The part's material: the recipe's, else the first slot that isn't printing the interface. */
   const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
-  const fitOf = (reagent: string) => interfaceFit(reagentOf(reagent) ?? {}, mainMaterial, pairs, mixed.ok, c?.nickname ?? "This printer");
+  const mainTemp = reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot && materialOf(reagentOf(x.what!.reagent)) === mainMaterial)?.what!.reagent ?? "")?.nozzle_temp;
+  const fitOf = (reagent: string) => interfaceFit(reagentOf(reagent) ?? {}, mainMaterial, pairs, mixed.ok, c?.nickname ?? "This printer", mainTemp);
   const fits = inProject.map((x) => ({ ...x, fit: fitOf(x.what!.reagent) }));
   const supportCandidates = fits.filter((x) => x.fit.ok);
   const supportSlot = interfaceBy ? inProject.find((x) => slotKey(x.f, x.slot) === plan.support?.slot) ?? supportCandidates[0] : undefined;
@@ -586,6 +587,9 @@ export default function PrintLauncher() {
               <div className="small muted" style={{ marginTop: 4 }}>
                 ✓ {materialOf(reagentOf(supportSlot.what!.reagent)) || supportFit.pair.interface} works as the interface for your {mainMaterial} on {c.nickname}: {supportFit.pair.kind === "different material" ? "the two don't bond, so it peels away" : supportFit.pair.kind}.
                 {supportFit.pair.conditional ? ` ${supportFit.pair.conditional}` : supportFit.pair.level === "draft" ? " (Not tested yet.)" : ""}
+                {supportFit.shared && ` On ${c.nickname} both print at one temperature: set both to ${supportFit.shared[0] === supportFit.shared[1] ? supportFit.shared[0] : `${supportFit.shared[0]}–${supportFit.shared[1]}`} °C.`}
+                {supportFit.shared && supportFit.shared[1] - supportFit.shared[0] < 15 && <span className="warn-text"> ⚠ That's a narrow window: test it first.</span>}
+                {supportFit.pair.tips && <div className="small muted">Tips: {supportFit.pair.tips}</div>}
               </div>
             )}
             {supportSlot && supportFit && !supportFit.ok && <div className="small warn-text" style={{ marginTop: 4 }}>⚠ {nameOf(supportSlot.what!.reagent)} isn't a good interface here: {supportFit.why}.</div>}

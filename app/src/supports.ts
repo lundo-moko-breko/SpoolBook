@@ -22,24 +22,37 @@ export interface InterfaceFit {
   /** The pair that makes it work, or the reason it doesn't. */
   pair?: SupportInterface;
   why?: string;
+  /** On a printer that can't mix temperatures: the nozzle range both can print at. */
+  shared?: [number, number];
 }
+
+type Temps = { min?: number; max?: number } | undefined;
 
 /** Whether a filament makes a good support interface for the main material on this printer. */
 export function interfaceFit(
-  filament: { material?: string; family?: string; name?: string; brand?: string },
+  filament: { material?: string; family?: string; name?: string; brand?: string; nozzle_temp?: Temps },
   main: string,
   pairs: SupportInterface[],
   mixed: boolean,
   printer: string,
+  mainTemp?: Temps,
 ): InterfaceFit {
   const mat = materialOf(filament);
   const name = `${filament.brand ?? ""} ${filament.name ?? ""}`;
   const mainB = baseMaterial(main);
   const forMain = pairs.filter((p) => p.main.some((m) => baseMaterial(m) === mainB));
-  const pair = forMain.find((p) => (p.match ? new RegExp(p.match, "i").test(name) : baseMaterial(p.interface) === mat));
+  // A named product first ("Support for PLA/PETG"), then the plain material.
+  const pair = forMain.find((p) => p.match && new RegExp(p.match, "i").test(name) && !(p.not_brand && new RegExp(p.not_brand, "i").test(filament.brand ?? ""))) ?? forMain.find((p) => !p.match && baseMaterial(p.interface) === mat);
   if (!pair) return { ok: false, why: mat === mainB ? `same material as the part (${mainB}), so it bonds` : `not a known interface for ${mainB}` };
-  if (!pair.same_temp && !mixed) return { ok: false, pair, why: `${printer} can't mix temperatures in one print` };
-  return { ok: true, pair };
+  if (mixed) return { ok: true, pair };
+  if (!pair.same_temp) return { ok: false, pair, why: `${printer} can't mix temperatures in one print` };
+  // Same nozzle for both: their ranges must overlap.
+  const lo = pair.nozzle?.[0] ?? filament.nozzle_temp?.min;
+  const hi = pair.nozzle?.[1] ?? filament.nozzle_temp?.max;
+  if (lo == null || hi == null || mainTemp?.min == null || mainTemp?.max == null) return { ok: true, pair };
+  const shared: [number, number] = [Math.max(lo, mainTemp.min), Math.min(hi, mainTemp.max)];
+  if (shared[0] > shared[1]) return { ok: false, pair, why: `it prints at ${lo}–${hi} °C and your ${mainB} at ${mainTemp.min}–${mainTemp.max} °C, and ${printer} prints both at one temperature` };
+  return { ok: true, pair, shared };
 }
 
 /** Why a feed can't take this filament, or that it must be dried first; null when it's fine. */
