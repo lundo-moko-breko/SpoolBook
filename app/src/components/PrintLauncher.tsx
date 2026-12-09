@@ -366,7 +366,7 @@ export default function PrintLauncher() {
   return (
     <div className="print-launch">
         <section className="print-step print-printer">
-          <h3>1. Printer</h3>
+          <h3>1. Choose printer</h3>
           <PrinterPick value={c.id} onPick={setCid} />
         </section>
         <section className="print-step print-open-panel" aria-label="Open">

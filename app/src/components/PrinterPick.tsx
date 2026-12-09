@@ -65,7 +65,7 @@ function Tile({ rec, on, onPick, star }: { rec: StoredRecord<Companion>; on: boo
   const c = rec.record;
   return (
     <button className={`printer-tile ${on ? "on" : ""}`} aria-pressed={on} onClick={onPick}>
-      <PrinterPicture c={c} size={44} />
+      <PrinterPicture c={c} size={52} />
       <span className="printer-tile-text">
         <b>{c.nickname}</b>
         <span className="small muted">{c.model}</span>
@@ -104,8 +104,9 @@ export default function PrinterPick({ value, onPick }: { value: string; onPick: 
             <Tile key={x.record.id} rec={x} on={x.record.id === value} onPick={() => pick(x.record.id)} />
           ))}
         </div>
-        <button className="btn printer-more" onClick={() => setOpen(true)}>
-          More{ws.companions.length > inline.length ? ` (${ws.companions.length})` : ""}…
+        <button className="btn printer-more" onClick={() => setOpen(true)} title="Pick from all printers, with search, location and favorites">
+          <span>All printers</span>
+          {ws.companions.length > inline.length && <span className="small muted">{ws.companions.length}</span>}
         </button>
       </div>
       {open && <Picker value={value} onPick={pick} onClose={() => setOpen(false)} list={ordered} />}
