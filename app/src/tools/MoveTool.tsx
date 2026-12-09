@@ -2,12 +2,15 @@ import { ChipDump } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
 import Spool from "../components/Spool";
 import { native } from "../native";
-import { dryOffer, exposure, loadSpool, spoolColor, storeSpool, updateSpool, type SpoolRec } from "../spools";
-import type { Place, SpoolRecord } from "../types";
+import { dryOffer, exposure, loadSpool, spoolColor, storeSpool, type SpoolRec } from "../spools";
 import { boxSpools, canHold, moveBox, restoreBox, type PlaceRec } from "../boxes";
 import { placeName } from "../spools";
 import { useWorkshop, type Workshop } from "../workshop";
 import { DestSearch, Flow, ScanWindow, SpoolCard, SpoolSearch, type Dest, type Scanned } from "./Flow";
+import { journalStep, restoreSpools, snap, spoolLinks, spoolShort, type TrailStep } from "./trail";
+
+/** A destination in words: "Dryer 1", "A1 Combo, AMS Lite slot 2", "the shelf". */
+const where = (d: Dest) => (d.target ? `${d.title}${d.sub && d.target.kind === "slot" ? `, ${d.sub}` : ""}` : "the shelf");
 import { destOfSpool, resolveScan, spoolsAt, type Found } from "./resolve";
 
 type Step = "what" | "pick" | "where" | "slot" | "feeding" | "confirm" | "moving" | "done";
@@ -33,6 +36,8 @@ export default function MoveTool(props: {
   start?: SpoolRec[];
   /** Already know where it goes (Load filament into a scanned slot): ask only what. */
   to?: Dest;
+  /** From Scan: hand the finished move back (for its trail) instead of showing Moved here. */
+  onDone?: (step: TrailStep) => void;
 }) {
   const ws = useWorkshop();
   const wsRef = useRef(ws);
@@ -45,7 +50,7 @@ export default function MoveTool(props: {
   const [slots, setSlots] = useState<Dest[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [dump, setDump] = useState("");
-  const [before, setBefore] = useState<{ id: string; record: SpoolRecord }[]>([]);
+  const [last, setLast] = useState<TrailStep | null>(null);
   const [undone, setUndone] = useState(false);
   /** "Mark dried today", asked when a spool leaves a dryer or other drying storage. null = not asked. */
   const [dried, setDried] = useState<boolean | null>(null);
@@ -55,7 +60,6 @@ export default function MoveTool(props: {
   const [scannedPlace, setScannedPlace] = useState<PlaceRec | null>(null);
   /** Docking a box into a slot: the spool of it that feeds. */
   const [feeding, setFeeding] = useState<SpoolRec | null>(null);
-  const [boxBefore, setBoxBefore] = useState<{ place: Place; spools: { id: string; location?: SpoolRecord["location"] }[] } | null>(null);
   const scans = useRef(0);
   // Both known (a spool scanned right after the place it goes): straight to the move.
   const autoDest = useRef(false);
@@ -159,9 +163,14 @@ export default function MoveTool(props: {
         const spools = boxSpools(w, box.record.id).map((s) => ({ id: s.record.id, location: s.record.location }));
         await moveBox(w, w.places.find((p) => p.record.id === box.record.id) ?? box, dest.target, feeding ?? undefined);
         await w.reload();
-        setBoxBefore({ place, spools });
-        setUndone(false);
+        const text = dest.target?.kind === "slot" ? `${box.record.name} docked at ${where(dest)}` : `${box.record.name} moved to ${where(dest)}`;
+        const st = await journalStep(text, [{ text, links: {} }], async (now) => {
+          await restoreBox(now, place, spools);
+        });
         nat?.haptic("success").catch(() => {});
+        if (props.onDone) return props.onDone(st);
+        setLast(st);
+        setUndone(false);
         setStep("done");
       } catch (e) {
         await w.reload();
@@ -170,15 +179,23 @@ export default function MoveTool(props: {
       }
       return;
     }
-    const was = moving.map((s) => ({ id: s.record.id, record: { ...fresh(s).record } }));
+    // Whatever is in the slot now goes back to the shelf: Undo puts that back too.
+    const bumped = dest.target?.kind === "slot" ? spoolsAt(w, dest.target).filter((s) => !moving.some((m) => m.record.id === s.record.id)) : [];
+    const was = snap([...moving.map(fresh), ...bumped]);
+    const froms = moving.map((s) => destOfSpool(w, fresh(s)));
     try {
       for (const s of moving) {
         await moveTo(wsRef.current, fresh(s), dest, dried ?? undefined);
         await wsRef.current.reload();
       }
-      setBefore(was);
-      setUndone(false);
+      const said = (s: SpoolRec, i: number) => `${spoolShort(w, s)} moved from ${where(froms[i])} to ${where(dest)}${dried ? ", marked dried" : ""}`;
+      const entries = moving.map((s, i) => ({ text: said(fresh(s), i), links: spoolLinks(fresh(s).record) }));
+      const text = moving.length === 1 ? entries[0].text : `${moving.length} spools moved to ${where(dest)}${dried ? ", marked dried" : ""}`;
+      const st = await journalStep(text, entries, (now) => restoreSpools(now, was));
       nat?.haptic("success").catch(() => {});
+      if (props.onDone) return props.onDone(st);
+      setLast(st);
+      setUndone(false);
       setStep("done");
     } catch (e) {
       await w.reload();
@@ -188,23 +205,8 @@ export default function MoveTool(props: {
   };
 
   const undo = async () => {
-    if (box && boxBefore) {
-      await restoreBox(wsRef.current, boxBefore.place, boxBefore.spools);
-      await wsRef.current.reload();
-      return setUndone(true);
-    }
-    for (const b of before) {
-      const s = wsRef.current.spools.find((x) => x.record.id === b.id);
-      if (!s) continue;
-      const keep: (keyof SpoolRecord)[] = ["location", "moved", "dried", "dried_at", "opened"];
-      const patch: Partial<SpoolRecord> = {};
-      const drop: (keyof SpoolRecord)[] = [];
-      for (const k of keep) {
-        if (b.record[k] === undefined) drop.push(k);
-        else (patch as Record<string, unknown>)[k] = b.record[k];
-      }
-      await updateSpool(s, patch, drop);
-    }
+    if (!last?.undo) return;
+    await last.undo(wsRef.current);
     await wsRef.current.reload();
     setUndone(true);
   };
@@ -213,7 +215,6 @@ export default function MoveTool(props: {
     setBox(null);
     setScannedPlace(null);
     setFeeding(null);
-    setBoxBefore(null);
     setMoving([]);
     setDest(null);
     setAmong(null);
@@ -246,14 +247,17 @@ export default function MoveTool(props: {
 
   if (step === "what" || (step === "where" && !moving.length && !box)) {
     return (
-      <Flow title={title} step={moving.length ? "Scan another spool" : props.to ? `What goes into ${props.to.title}${props.to.sub ? `, ${props.to.sub}` : ""}?` : "What's moving?"} onClose={props.onClose} footer={moving.length > 0 && <button className="btn big wide" onClick={() => setStep("where")}>Back</button>}>
+      <Flow title={title} step={moving.length ? "Scan another spool" : props.to ? `What goes into ${props.to.title}${props.to.sub && props.to.sub !== "Location" ? `, ${props.to.sub}` : ""}?` : "What's moving?"}
+        onClose={props.onClose}
+        footer={moving.length > 0 ? <button className="btn big wide" onClick={() => setStep("where")}>Back</button> : props.onDone && props.to ? <button className="btn big wide" onClick={props.onClose}>Done here</button> : undefined}
+      >
         {message && <div className="notice">{message}</div>}
         {message && dump && <ChipDump text={dump} />}
         <ScanWindow
           key={`what-${scans.current}`}
           prompt="Scan the spool's label, chip or barcode. Or scan a location or slot to see what's in it."
           onScan={onWhat}
-          search={<SpoolSearch ws={ws} onPick={(s) => addSpools([s])} />}
+          search={(q) => <SpoolSearch ws={ws} q={q} onPick={(s) => addSpools([s])} />}
           searchLabel="Search my spools"
         />
       </Flow>
@@ -285,8 +289,8 @@ export default function MoveTool(props: {
           prompt={box ? "Scan where it's going: a room, a shelf, or a printer slot to feed from it." : "Scan the label on the shelf, dry box, printer or slot it's going to."}
           chip={false}
           onScan={onWhere}
-          search={<DestSearch ws={ws} onPick={chooseDest} noPrinters={moving.length > 1} exclude={box ? box.record.id : undefined} />}
-          searchLabel="Pick a location"
+          search={(q) => <DestSearch ws={ws} q={q} onPick={chooseDest} noPrinters={moving.length > 1} exclude={box ? box.record.id : undefined} />}
+          searchLabel="Search locations and printers"
         />
       </Flow>
     );

@@ -1,19 +1,23 @@
 import { deviceWorkflow } from "../workflow";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
-import CameraScanner, { beep } from "../components/CameraScanner";
+import CameraScanner, { beep, FORMAT_NAME, showBarcode } from "../components/CameraScanner";
+import { portal } from "../components/portal";
+import { resolveScan } from "./resolve";
+import { useTrailSlot } from "./trail";
 import Spool from "../components/Spool";
 import { native, visionFormat, type NativeScanEvent, type NativeTag } from "../native";
 import { feedSlots, placeParents, placesWithin, slotLabel, spoolColor, whereIs, type SpoolRec } from "../spools";
 import type { LabelTarget } from "../types";
 import { defaultShelf, here } from "../sites";
-import type { Workshop } from "../workshop";
+import { useWorkshop, type Workshop } from "../workshop";
 
 /**
  * A guided phone tool: one question per screen, a title, where you are in the
  * steps, and the main buttons at the bottom within thumb reach.
  */
 export function Flow(props: { title: string; step?: string; onClose?: () => void; children: ReactNode; footer?: ReactNode }) {
+  const trail = useTrailSlot();
   return (
     <div className="flow">
       <div className="flow-head">
@@ -27,7 +31,10 @@ export function Flow(props: { title: string; step?: string; onClose?: () => void
           </button>
         )}
       </div>
-      <div className="flow-body">{props.children}</div>
+      <div className="flow-body">
+        {trail}
+        {props.children}
+      </div>
       {props.footer && <div className="flow-foot">{props.footer}</div>}
     </div>
   );
@@ -39,45 +46,139 @@ export type Scanned =
   | { kind: "label"; codes: { text: string; format: string }[]; lines: string[] }
   | { kind: "chip"; uid: string; tag: NativeTag };
 
+/** What a read turned out to be, in words, for the frozen "is this right?" screen. */
+export interface ScanSaid {
+  kind: string;
+  title: string;
+  sub?: string;
+  /** What was read, as read: "QR code · SB-0012". */
+  read: string;
+}
+
+export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
+  const read =
+    s.kind === "chip"
+      ? `NFC chip · ${s.uid}`
+      : s.kind === "label"
+        ? `Label · ${s.codes.length ? s.codes.map((c) => showBarcode(c.text)).join(", ") : "no codes"}`
+        : `${FORMAT_NAME[s.format ?? ""] ?? "Code"} · ${showBarcode(s.text)}`;
+  const f = resolveScan(ws, s);
+  switch (f.kind) {
+    case "spools": {
+      if (f.spools.length > 1) return { kind: "Filament", title: f.why, sub: `You have ${f.spools.length} spools of it. Next, pick the one in your hand.`, read };
+      const sp = f.spools[0].record;
+      const r = ws.reagentById.get(sp.reagent_id)?.reagent;
+      const no = sp.id.match(/-(\d+)$/)?.[1];
+      return { kind: "Spool", title: `${r ? `${r.brand} ${r.name}` : sp.reagent_id} ${sp.color}${no ? ` #${no}` : ""}`, sub: whereIs(sp, ws.companions, ws.places), read };
+    }
+    case "dest":
+      return f.dest.target?.kind === "slot"
+        ? { kind: "Printer slot", title: `${f.dest.title}, ${f.dest.sub}`, sub: f.spools.length ? `Has ${f.spools.length === 1 ? "a spool" : `${f.spools.length} spools`}` : "Empty", read }
+        : { kind: "Location", title: f.dest.title, sub: f.spools.length ? `${f.spools.length} spool${f.spools.length === 1 ? "" : "s"} in it` : "Nothing in it", read };
+    case "printer": {
+      const c = ws.companions.find((x) => x.record.id === f.id)?.record;
+      return { kind: "Printer", title: c?.nickname ?? "Printer", sub: `${f.spools.length} spool${f.spools.length === 1 ? "" : "s"} loaded`, read };
+    }
+    default: {
+      const kind =
+        f.reason === "blank-label" ? "Blank label"
+        : f.reason === "blank-chip" ? "Blank chip"
+        : f.reason === "chip" ? "Maker's chip"
+        : f.reason === "used-up" ? "Used-up spool"
+        : f.reason === "none-owned" ? "Filament you don't have"
+        : f.reason === "foreign" ? "Another library's label"
+        : "Not known yet";
+      return { kind, title: f.message, read };
+    }
+  }
+}
+
+type Mode = "start" | "camera" | "confirm";
+
 /**
- * The scanner as its own window: the phone's camera (the iPhone app's own
- * scanner, or the browser camera), the chip reader in the app, typing a code,
- * and Search for when there's nothing to scan. Reports the first thing read.
+ * The scanner (spec §6e, "Scan, thing first"): three ways in, Camera, NFC
+ * chip, or type in the box (a code, or words to search). The camera opens
+ * full screen; on a read it beeps, freezes, and says in words what it read,
+ * with Next and Scan again. Trusted scan (Settings) skips that check.
  */
-export function ScanWindow(props: { prompt: string; onScan: (s: Scanned) => void; search?: ReactNode; searchLabel?: string; chip?: boolean; busy?: boolean }) {
+export function ScanWindow(props: {
+  prompt: string;
+  onScan: (s: Scanned) => void;
+  /** Results for what's typed in the box (live), or a list to open with a button. */
+  search?: ReactNode | ((q: string) => ReactNode);
+  searchLabel?: string;
+  chip?: boolean;
+  busy?: boolean;
+}) {
+  const ws = useWorkshop();
   const nat = native();
+  const [mode, setMode] = useState<Mode>("start");
   const [typed, setTyped] = useState("");
-  const [searching, setSearching] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [read, setRead] = useState<{ s: Scanned; still?: string; from: "camera" | "chip" } | null>(null);
+  const grab = useRef<(() => Promise<Blob>) | null>(null);
   const done = useRef(false);
-  const report = (s: Scanned) => {
+  const catching = useRef(false);
+
+  const finish = (s: Scanned) => {
     if (done.current) return;
     done.current = true;
-    if (deviceWorkflow().sound) beep(true);
-    nat?.haptic("success").catch(() => {});
     props.onScan(s);
   };
-  const reportRef = useRef(report);
-  reportRef.current = report;
+  const clearStill = () => {
+    if (read?.still) URL.revokeObjectURL(read.still);
+  };
+  useEffect(() => () => clearStill(), [read]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The iPhone app's scanner opens above the page while this window is showing.
+  /** A read: beep and buzz, then freeze and ask (or straight on, with Trusted scan). */
+  const caught = async (s: Scanned, from: "camera" | "chip") => {
+    if (catching.current || done.current) return;
+    catching.current = true;
+    const dev = deviceWorkflow();
+    if (dev.sound) beep(true);
+    nat?.haptic("success").catch(() => {});
+    if (nat && from === "camera") nat.stopScanning().catch(() => {});
+    if (dev.trusted) {
+      setMode("start");
+      return finish(s);
+    }
+    let still: string | undefined;
+    if (from === "camera" && grab.current) {
+      try {
+        still = URL.createObjectURL(await grab.current());
+      } catch {
+        /* no picture: the words are enough */
+      }
+    }
+    setRead({ s, still, from });
+    setMode("confirm");
+    catching.current = false;
+  };
+  const caughtRef = useRef(caught);
+  caughtRef.current = caught;
+
+  // The iPhone app's own scanner opens above the page only while Camera is on.
   useEffect(() => {
-    if (!nat || searching) return;
+    if (!nat || mode !== "camera") return;
     const onScan = (e: Event) => {
       const d = (e as CustomEvent<NativeScanEvent>).detail;
-      if (d.kind === "label") reportRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines });
+      if (d.kind === "label") caughtRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines }, "camera");
       else if (d.codes[0]) {
         const c = visionFormat(d.codes[0].format, d.codes[0].text);
-        reportRef.current({ kind: "code", text: c.text, format: c.format, lines: d.lines });
+        caughtRef.current({ kind: "code", text: c.text, format: c.format, lines: d.lines }, "camera");
       }
     };
     window.addEventListener("spoolbook-scan", onScan);
-    nat.startScanning("codes").catch((x) => setError(String(x).replace(/^Error: /, "")));
+    nat.startScanning("codes").catch((x) => {
+      setError(String(x).replace(/^Error: /, ""));
+      setMode("start");
+    });
     return () => {
       window.removeEventListener("spoolbook-scan", onScan);
       nat.stopScanning().catch(() => {});
     };
-  }, [nat, searching]);
+  }, [nat, mode]);
 
   const readChip = async () => {
     if (!nat) return;
@@ -85,49 +186,127 @@ export function ScanWindow(props: { prompt: string; onScan: (s: Scanned) => void
     try {
       const tag = await nat.readTag();
       if (tag.cancelled || !tag.uid) return;
-      report({ kind: "chip", uid: tag.uid, tag });
+      caught({ kind: "chip", uid: tag.uid, tag }, "chip");
     } catch (x) {
       setError(String(x).replace(/^Error: /, ""));
     }
   };
 
+  const again = () => {
+    const from = read?.from;
+    clearStill();
+    setRead(null);
+    if (from === "chip") {
+      setMode("start");
+      readChip();
+    } else setMode("camera");
+  };
+  const closeCamera = () => {
+    clearStill();
+    setRead(null);
+    setMode("start");
+  };
+
+  const live = typeof props.search === "function" ? props.search : null;
+  const list = props.search && !live ? props.search : null;
+  const chipOk = props.chip !== false && !!nat;
+  const said = read ? describeScan(ws, read.s) : null;
+
   return (
     <div className="scan-window">
       <div className="scan-prompt">{props.prompt}</div>
-      {!searching && !nat && (
-        <CameraScanner
-          onScan={(text, format) => report({ kind: "code", text, format })}
-          onLabel={api.canReadLabels ? async (img) => { const r = await api.readLabel(img); report({ kind: "label", codes: r.codes.map((c) => visionFormat(c.format, c.text)), lines: r.lines }); } : undefined}
-          assist={api.canReadLabels ? async (img) => { const r = await api.readLabel(img); const c = r.codes[0]; return c ? visionFormat(c.format, c.text) : null; } : undefined}
-        />
-      )}
-      {!searching && nat && <div className="small muted">The scanner is at the top of the screen. Tap a code to use it, or Read the label for everything on it.</div>}
       {error && <div className="notice error">{error}</div>}
-      <div className="scan-window-tools">
-        {props.chip !== false && nat && !searching && (
-          <button className="btn big" onClick={readChip} disabled={props.busy}>
-            Read a chip (NFC)
+      {mode === "camera" && nat ? (
+        <div className="scan-native">
+          <div>The camera is open at the top of the screen. Hold a code in view, or tap Read the label there for everything on it.</div>
+          <button className="btn big wide" onClick={closeCamera}>Stop the camera</button>
+        </div>
+      ) : (
+        <div className={`scan-ways ${chipOk ? "three" : ""}`}>
+          <button className="scan-way primary" disabled={props.busy} onClick={() => { setError(null); setListOpen(false); setMode("camera"); }}>
+            <span className="scan-way-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" /><path d="M8 9h3v3H8zM13 13h3v3h-3zM13 9h3M8 15h3" /></svg>
+            </span>
+            <b>Camera</b>
+            <span className="small">QR code or barcode</span>
           </button>
-        )}
-        {props.search && (
-          <button className={`btn big ${searching ? "on" : ""}`} onClick={() => setSearching(!searching)}>
-            {searching ? "Back to the scanner" : (props.searchLabel ?? "Search")}
-          </button>
-        )}
-      </div>
-      {searching && props.search}
-      {!searching && (
-        <form
-          className="scan-type"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (typed.trim()) report({ kind: "code", text: typed.trim() });
-          }}
-        >
-          <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type a code" autoCapitalize="none" spellCheck={false} />
-          <button className="btn" disabled={!typed.trim()}>Go</button>
-        </form>
+          {chipOk && (
+            <button className="scan-way" disabled={props.busy} onClick={readChip}>
+              <span className="scan-way-icon" aria-hidden>
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16" /></svg>
+              </span>
+              <b>NFC chip</b>
+              <span className="small">Hold the phone to it</span>
+            </button>
+          )}
+        </div>
       )}
+      <form
+        className="scan-type"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (typed.trim()) finish({ kind: "code", text: typed.trim() });
+        }}
+      >
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder={live ? (props.searchLabel ? `${props.searchLabel}, or type a code` : "Search, or type a code") : "Type a code"}
+          aria-label={live ? "Search, or type a code" : "Type a code"}
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="go"
+        />
+        <button className="btn" disabled={!typed.trim()}>Go</button>
+      </form>
+      {live && typed.trim() && <div className="scan-results">{live(typed)}</div>}
+      {list && (
+        <>
+          <button className={`btn big wide ${listOpen ? "on" : ""}`} onClick={() => setListOpen(!listOpen)}>
+            {listOpen ? "Hide the list" : (props.searchLabel ?? "Pick from a list")}
+          </button>
+          {listOpen && list}
+        </>
+      )}
+      {(mode === "confirm" || (mode === "camera" && !nat)) &&
+        portal(
+          <div className="scan-full" role="dialog" aria-label="Camera">
+            <div className="scan-full-head">
+              <span>{mode === "confirm" ? "Is this the right one?" : props.prompt}</span>
+              <button className="flow-close" onClick={closeCamera} aria-label="Close the camera">✕</button>
+            </div>
+            {mode === "camera" && !nat && (
+              <CameraScanner
+                grab={grab}
+                onScan={(text, format) => caught({ kind: "code", text, format }, "camera")}
+                onLabel={api.canReadLabels ? async (img) => { const r = await api.readLabel(img); caught({ kind: "label", codes: r.codes.map((c) => visionFormat(c.format, c.text)), lines: r.lines }, "camera"); } : undefined}
+                assist={api.canReadLabels ? async (img) => { const r = await api.readLabel(img); const c = r.codes[0]; return c ? visionFormat(c.format, c.text) : null; } : undefined}
+              />
+            )}
+            {mode === "confirm" && read && said && (
+              <div className="scan-confirm">
+                <div className={`scan-still ${read.still ? "" : "none"}`}>
+                  {read.still ? <img src={read.still} alt="What the camera saw" /> : <span aria-hidden>{read.from === "chip" ? "◉" : "▦"}</span>}
+                  {read.still && (
+                    <div className="scan-aim locked">
+                      <i className="c tl" /><i className="c tr" /><i className="c bl" /><i className="c br" />
+                    </div>
+                  )}
+                </div>
+                <div className="scan-said">
+                  <div className="scan-said-kind">{said.kind}</div>
+                  <div className="scan-said-title">{said.title}</div>
+                  {said.sub && <div className="scan-said-sub">{said.sub}</div>}
+                  <div className="scan-said-read">Read: <span className="mono">{said.read}</span></div>
+                </div>
+                <div className="scan-confirm-btns">
+                  <button className="btn big" onClick={again}>Scan again</button>
+                  <button className="btn primary big" onClick={() => { clearStill(); finish(read.s); }} autoFocus>Next</button>
+                </div>
+              </div>
+            )}
+          </div>,
+        )}
     </div>
   );
 }
@@ -150,9 +329,10 @@ export function SpoolCard(props: { ws: Workshop; s: SpoolRec["record"]; note?: R
 }
 
 /** Search your spools by brand, filament, color or number. */
-export function SpoolSearch(props: { ws: Workshop; onPick: (s: SpoolRec) => void; among?: SpoolRec[] }) {
+export function SpoolSearch(props: { ws: Workshop; onPick: (s: SpoolRec) => void; among?: SpoolRec[]; q?: string }) {
   const { ws } = props;
-  const [q, setQ] = useState("");
+  const [own, setQ] = useState("");
+  const q = props.q ?? own;
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const all = props.among ?? ws.spools.filter((s) => !s.record.emptied);
   const text = (s: SpoolRec) => {
@@ -162,7 +342,7 @@ export function SpoolSearch(props: { ws: Workshop; onPick: (s: SpoolRec) => void
   const found = all.filter((s) => words.every((w) => text(s).includes(w))).slice(0, 40);
   return (
     <div className="flow-search">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your spools, e.g. petg black" autoFocus={!props.among} />
+      {props.q === undefined && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your spools" autoFocus={!props.among} />}
       <div className="flow-list">
         {found.map((s) => (
           <button key={s.record.id} className="flow-row" onClick={() => props.onPick(s)}>
@@ -199,8 +379,9 @@ export function destinations(ws: Workshop): Dest[] {
   return out;
 }
 
-export function DestSearch(props: { ws: Workshop; onPick: (d: Dest) => void; noPrinters?: boolean; exclude?: string }) {
-  const [q, setQ] = useState("");
+export function DestSearch(props: { ws: Workshop; onPick: (d: Dest) => void; noPrinters?: boolean; exclude?: string; q?: string }) {
+  const [own, setQ] = useState("");
+  const q = props.q ?? own;
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const inside = props.exclude ? placesWithin(props.ws.places, props.exclude) : new Set<string>();
   const all = destinations(props.ws).filter(
@@ -209,7 +390,7 @@ export function DestSearch(props: { ws: Workshop; onPick: (d: Dest) => void; noP
   const found = all.filter((d) => words.every((w) => `${d.title} ${d.sub ?? ""}`.toLowerCase().includes(w)));
   return (
     <div className="flow-search">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search locations and printers" />
+      {props.q === undefined && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search locations and printers" />}
       <div className="flow-list">
         {found.map((d, i) => (
           <button key={i} className="flow-row" onClick={() => props.onPick(d)}>

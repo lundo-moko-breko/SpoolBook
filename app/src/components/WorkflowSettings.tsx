@@ -160,6 +160,14 @@ export default function WorkflowSettings() {
           <input type="checkbox" checked={dev.sound} onChange={(e) => saveDeviceWorkflow({ sound: e.target.checked })} />
           <span>
             <b>Beep when something is scanned</b>
+            <span className="small muted">Off mutes it. The phone still buzzes.</span>
+          </span>
+        </label>
+        <label className="check wf-check">
+          <input type="checkbox" checked={dev.trusted} onChange={(e) => saveDeviceWorkflow({ trusted: e.target.checked })} />
+          <span>
+            <b>Trusted scan</b>
+            <span className="small muted">Go straight on after a read. Off (the default): the camera freezes and shows what it read, with Next and Scan again.</span>
           </span>
         </label>
         <label className="field wf-num">

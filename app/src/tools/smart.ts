@@ -171,9 +171,9 @@ export function placeSmart(ws: Workshop, f: Extract<Found, { kind: "dest" | "pri
   const why = `${p?.name ?? f.dest.title} · ${n ? `${n} spool${n === 1 ? "" : "s"}` : "empty"}`;
   const acts: Act[] =
     p?.kind === "dryer" && n
-      ? [{ id: "dry-all", label: `Mark ${n === 1 ? "it" : `all ${n}`} dried` }, { id: "move-in", label: "Move spools here", dest: f.dest }]
-      : [{ id: "move-in", label: "Move spools here", dest: f.dest }];
-  if (n) acts.push({ id: "unload-slot", label: "Move some out" });
+      ? [{ id: "dry-all", label: `Mark ${n === 1 ? "it" : `all ${n}`} dried` }, { id: "move-in", label: "Place things here", dest: f.dest }]
+      : [{ id: "move-in", label: "Place things here", dest: f.dest }];
+  if (n) acts.splice(p?.kind === "dryer" ? 2 : 1, 0, { id: "unload-slot", label: "Move its contents" });
   return allowed(ws, { why, acts });
 }
 

@@ -157,7 +157,7 @@ export default function FindTool(props: { mark?: Mark; desiccant?: boolean; onCl
         key={`find-${scans.current}-${done.length}`}
         prompt={props.mark ? "Scan the spool's label, chip or barcode." : props.desiccant ? "Scan the label on the dry box, location or printer you just put fresh desiccant in." : "Scan a spool, a location, a printer or a box's barcode."}
         onScan={onScan}
-        search={props.desiccant ? <DesiccantList /> : <SpoolSearch ws={ws} onPick={(s) => { setHeading(""); setAt(null); setFound([s]); }} />}
+        search={props.desiccant ? <DesiccantList /> : (q) => <SpoolSearch ws={ws} q={q} onPick={(s) => { setHeading(""); setAt(null); setFound([s]); }} />}
         searchLabel={props.desiccant ? "Pick from the list" : "Search my spools"}
       />
       {log}

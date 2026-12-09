@@ -122,7 +122,7 @@ export const ISSUES: { id: JournalIssue; label: string }[] = [
 export const issueLabel = (i?: JournalIssue) => ISSUES.find((x) => x.id === i)?.label ?? "";
 export const SEVERITY = ["", "Minor", "Failed a print", "Ruined or unusable"];
 
-export async function addJournal(e: { text?: string; issue?: JournalIssue; severity?: 1 | 2 | 3; links: JournalEntry["links"]; at?: string }): Promise<void> {
+export async function addJournal(e: { text?: string; issue?: JournalIssue; severity?: 1 | 2 | 3; links: JournalEntry["links"]; at?: string }): Promise<{ path: string; version: string }> {
   const at = e.at ?? today();
   for (let tries = 0; ; tries++) {
     const id = `${at}-${Math.random().toString(36).slice(2, 8)}`;
@@ -130,8 +130,7 @@ export async function addJournal(e: { text?: string; issue?: JournalIssue; sever
       const rec: JournalEntry = { ...e, links: { ...e.links }, id, at };
       if (!rec.text?.trim()) delete rec.text;
       for (const k of Object.keys(rec.links) as (keyof JournalEntry["links"])[]) if (!rec.links[k]) delete rec.links[k];
-      await api.saveRecord("journal", rec);
-      return;
+      return await api.saveRecord("journal", rec);
     } catch (err) {
       if (tries > 3 || !String(err).includes("exist")) throw err;
     }
