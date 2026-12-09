@@ -17,6 +17,7 @@ export const PRESETS_HELP: Record<string, PanelHelp> = {
       "Check each slot: it starts from what's loaded. Change a slot to what you plan to load, and pick its preset.",
       "Open in your slicer, then add your models.",
       "Have a project made for another printer? Start from › Existing project (.3mf): match its filaments to your slots (the model's parts and paint move to the slot you pick; each slot keeps its own filament), and SpoolBook writes a transmogrified copy next to it (the original stays as it was).",
+      "Bambu-family slicers show a one-time “Customized Preset” notice for filaments the project carries that the slicer doesn't have yet. It's a safety check, not a problem: tick “Also add these presets” to avoid it, or “Don't show again” in the slicer.",
     ],
   },
   overview: {
