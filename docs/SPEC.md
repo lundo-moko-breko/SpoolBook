@@ -1418,11 +1418,11 @@ models/
 │   └── tools/                     tier 1: category
 │       └── 3d-printer-tools/      tier 2: subcategory (optional)
 │           └── hex-key-holder/    the model (one folder each)
-├── for-sale/<category>/<subcategory>/<model>/
+├── for-sale/<shop>/<category>/<subcategory>/<model>/   one shop to start: default-store
 └── client-owned/<client>/<category>/<subcategory>/<model>/
 ```
 
-- **Ownership** is fixed: Personal, For sale, Client owned. The last two appear when Commercial features are on. Client-owned models sit under the client's folder, so they're never offered for other jobs.
+- **Ownership** is fixed: Personal, For sale, Client owned. The last two appear when Commercial features are on. Client-owned models sit under the client's folder, so they're never offered for other jobs. For-sale models sit under a shop: there's one, `default-store` ("Default store", renameable), and more are added when several store connections exist (Lundo, Dec 9).
 - **Tier 1 categories** and their **tier 2 subcategories** are a list you can edit in Settings › Models. Each has a display name and a folder name: lowercase, hyphens, no spaces ("Home and Decor" → `home-and-decor`). The folder name is made automatically and can be changed. The starter list:
   - Tools: 3D printer tools, Power tools, Hand tools, Jigs, Measurement, Adapters
   - Home and decor: Organization, Kitchen, Garden, Lighting, Wall art
@@ -1466,7 +1466,7 @@ hex-key-holder/
 
 - **Ingest:** the files are copied into the store's layout (classified, renamed, subfolders sorted). This is previewed, and the original folder is left as it was until you remove it.
 - **Link:** the folder stays where it is and SpoolBook indexes it in place, without renaming or moving anything. Linked models show in the app like any other. In the store's own tree, the model's folder is a placeholder holding `LOCATION.txt` (where the linked folder really lives, its path on each computer that has one, "linked, managed by SpoolBook") and a clickable shortcut (`.url` on Windows, `.webloc` on a Mac). That way, someone browsing the share natively knows to look elsewhere. We use a text file instead of a symlink because the store is often a NAS share used from both Macs and Windows PCs. A symlink made on a Mac usually shows up broken or as an odd file on Windows over SMB, and Windows symlinks need admin or developer mode, so a text file is the one thing that works everywhere. Symlinks stay an advanced option for local disks on Mac and Linux. A linked folder can be ingested later.
-- Still open: review of the printer codes and the starter categories, and whether For sale wants a shop or listing level.
+- Still open: review of the printer codes and the starter categories.
 
 #### Where file reads and writes happen
 
