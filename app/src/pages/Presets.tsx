@@ -6,6 +6,7 @@ import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow
 import { showWhen } from "../time";
 import { guessPrinter } from "../printerPreset";
 import RecipesView from "../components/RecipesView";
+import SlicerAdded from "../components/SlicerAdded";
 import AttuneView, { attuneStatus } from "../components/AttuneView";
 import PrintLauncher from "../components/PrintLauncher";
 
@@ -54,7 +55,7 @@ const STATUS: Record<FoundPreset["status"], { label: string; cls: string }> = {
 
 type View = "print" | "overview" | "recipes" | "check" | "tune" | "cast" | "bench" | "attune";
 const MAIN: View[] = ["print", "overview", "recipes", "check"];
-type CheckView = "mine" | "slicers" | "standards";
+type CheckView = "added" | "mine" | "slicers" | "standards";
 const CHECK_KEY = "spoolbook.presetsCheck";
 const VIEW_KEY = "spoolbook.presetsView";
 
@@ -76,7 +77,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setViewRaw] = useState<View>(() => (MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
-  const [check, setCheckRaw] = useState<CheckView>(() => (["mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "mine"));
+  const [check, setCheckRaw] = useState<CheckView>(() => (["added", "mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "added"));
   const setCheck = (c: CheckView) => { setCheckRaw(c); lsSet(CHECK_KEY, c); };
   const [bench, setBench] = useState<BenchTarget | null>(null);
   const [attuneFor, setAttuneFor] = useState<string | null>(null);
@@ -148,7 +149,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const tabs: [View, string][] = [["print", "Print"], ["overview", "Filaments"], ["recipes", "Enchantments"], ["check", "Slicers"]];
   /** The tab a view sits under: Make a preset, Cast what needs it and the workbench open inside Filaments (or Slicers). */
   const tabOf = (v: View): View => (v === "tune" || v === "cast" || v === "attune" ? "overview" : v === "bench" ? (bench?.from === "check" ? "check" : "overview") : v);
-  const searchable = view === "overview" || (view === "check" && check !== "standards") || view === "cast";
+  const searchable = view === "overview" || (view === "check" && check !== "standards" && check !== "added") || view === "cast";
   const chips = [...new Set([
     ...STYLES.filter((s) => s.id !== "balanced").map((s) => s.label),
     "not cast", "needs update", "default",
@@ -176,7 +177,7 @@ export default function PresetsPage(props: { focus?: string }) {
         )}
         {view === "check" && (
           <div className="seg" role="tablist" style={{ marginBottom: 10, display: "flex", width: "fit-content" }}>
-            {([["mine", "Compare"], ["slicers", "Slicers and bring in"], ["standards", "Standards"]] as const).map(([id, label]) => (
+            {([["added", "Added by SpoolBook"], ["mine", "Compare"], ["slicers", "Slicers and bring in"], ["standards", "Standards"]] as const).map(([id, label]) => (
               <button key={id} role="tab" aria-selected={check === id} className={check === id ? "on" : ""} onClick={() => setCheck(id)}>{label}</button>
             ))}
           </div>
@@ -209,6 +210,7 @@ export default function PresetsPage(props: { focus?: string }) {
         {view === "print" && <PrintLauncher />}
         {view === "attune" && attuneFor && <AttuneView reagent={attuneFor} />}
         {view === "recipes" && <RecipesView slicers={castable} />}
+        {view === "check" && check === "added" && <SlicerAdded />}
         {view === "check" && check === "mine" && <MineView fil={fil} specs={specs} slicers={slicers} castable={castable} search={search} busy={busy} run={run} onOpen={openBench} />}
         {view === "check" && check === "slicers" && <SlicersView slicers={slicers} scan={scan} search={search} busy={busy} run={run} onSwitched={setSlicers} />}
         {view === "check" && check === "standards" && <StandardsTab slicers={orca} />}
