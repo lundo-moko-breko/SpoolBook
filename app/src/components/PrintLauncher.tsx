@@ -10,6 +10,8 @@ import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, Reci
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
+import { gearLabel, gearOf, installedPlate } from "../gear";
+import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
 import { defaultMap, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import Spool from "./Spool";
 
@@ -36,6 +38,8 @@ interface PrintPlan {
   sharedTemp?: number;
   /** The process's name in the project, when you typed one (else made from your picks). */
   procName?: string;
+  /** The build plate (SpoolBook's plate type), when you picked one; else what's on the printer. */
+  plate?: string;
 }
 
 /** Enchantments shown before the list folds up. */
@@ -205,10 +209,17 @@ export default function PrintLauncher() {
   const reagentOf = (id: string) => ws.reagentById.get(id)?.reagent;
   const pairs = ws.catalog?.support_interfaces ?? [];
   const mixed = c ? mixesTemps(c, ws.catalog) : { ok: true };
+  // The build plate: your pick, else what's on the printer, else the model's usual one.
+  const catPrinter = c ? (ws.catalog?.printers ?? []).find((p) => p.id === c.catalog_id) : undefined;
+  const gear = c ? gearOf(c, catPrinter) : [];
+  const ownPlates = gear.filter((g) => g.kind === "plate" && g.type);
+  const onPrinter = c ? gear.find((g) => g.id === installedPlate(c, gear))?.type : undefined;
+  const plate = plan.plate ?? onPrinter ?? (catPrinter?.default_plate ? PLATE_CHOICES.find((p) => orcaBed(p) === catPrinter.default_plate) : undefined);
   const newSlots: NewSlot[] = inProject.map((x) => {
     const r = reagentOf(x.what!.reagent);
     const b = r?.bed_temp;
-    return { key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(r), hex: x.what!.hex, bed: b?.range ?? (b?.default ? [b.default - 5, b.default + 5] : undefined) };
+    const onPlate = bedOnPlate(b, plate);
+    return { key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(r), hex: x.what!.hex, bed: onPlate ? [onPlate - 5, onPlate + 5] : b?.range };
   });
   // A map from another printer or plan falls back to the best match.
   const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
@@ -325,7 +336,7 @@ export default function PrintLauncher() {
           castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate));
       const bits = [
         source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
@@ -446,6 +457,35 @@ export default function PrintLauncher() {
 
       <section className="print-step">
         <h3>2. Process</h3>
+        <label className="field print-plate">
+          <span className="small muted">Build plate{plan.plate ? "" : onPrinter ? ` (on ${c.nickname} now)` : ""}</span>
+          <select value={plate ?? ""} onChange={(e) => setPlan({ ...plan, plate: e.target.value || undefined })}>
+            {!plate && <option value="">The slicer's usual plate</option>}
+            {ownPlates.length > 0 && (
+              <optgroup label={`Yours for ${c.nickname}`}>
+                {[...new Map(ownPlates.map((g) => [g.type!, g])).values()].map((g) => (
+                  <option key={g.id} value={g.type} disabled={!orcaBed(g.type)}>
+                    {gearLabel(g)}
+                    {orcaBed(g.type) ? "" : " (the slicer has no setting for it)"}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Other plates">
+              {PLATE_CHOICES.filter((p) => !ownPlates.some((g) => g.type === p)).map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+          {plan.plate && onPrinter && plan.plate !== onPrinter && <span className="small muted"> · {c.nickname} has {onPrinter} on now: swap it before printing.</span>}
+        </label>
+        {[...new Set(inPlay.map((x) => plateAdvice(materialOf(reagentOf(x.what!.reagent)), plate)).filter(Boolean))].map((a) => (
+          <div key={a} className="small warn-text">
+            ⚠ {a}
+          </div>
+        ))}
         {!preferred && <div className="notice small">No Orca-family slicer that prints to {c.nickname} was found. Check its Slicers card on the printer page.</div>}
         {preferred && (
           <>

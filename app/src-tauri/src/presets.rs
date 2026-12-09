@@ -1023,7 +1023,7 @@ fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1091,7 +1091,11 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         proc_preset.inherits = String::new();
         proc_preset.different.clear();
     }
-    let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &proc_preset, &out);
+    let mut config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &proc_preset, &out);
+    // The build plate picked in Print setup: the filaments' bed temperatures for it apply.
+    if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
+        config.insert("curr_bed_type".into(), Value::String(b));
+    }
     let target = slicers::project_app(&state, &slicer);
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {
