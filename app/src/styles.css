@@ -1385,7 +1385,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .smart-card { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .smart-why { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
 .smart-warn { font-size: 13px; font-weight: 600; color: var(--bad); padding: 8px 10px; border: 1px solid var(--bad); border-radius: 8px; background: color-mix(in srgb, var(--bad) 8%, transparent); }
-.smart-row .btn { min-width: 0; white-space: normal; }
+.smart-row .btn { min-width: 0; }
 .smart-sheet-wrap { align-items: flex-end; justify-content: center; z-index: 80; }
 .smart-sheet { width: min(520px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 16px 16px 0 0; box-shadow: var(--shadow); max-height: 80vh; overflow-y: auto; }
 /* Settings › Workflow */
@@ -1399,7 +1399,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .wf-radios { display: flex; flex-direction: column; gap: 6px; }
 .wf-num input, .wf-num select { max-width: 200px; }
 .wf-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
-.wf-presets .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; white-space: normal; height: auto; padding: 10px 12px; }
+.wf-presets .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; height: auto; padding: 10px 12px; }
 .tpl-kinds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 8px; }
 .labels-row { grid-template-columns: 116px minmax(0, 1fr) auto auto; }
 .labels-peek { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 6px 0 2px; }
@@ -1438,8 +1438,8 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .labels-printers { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .labels-printers .labels-profile .field { margin: 0; }
 .prints-table tbody tr:not(.prints-detail-row) { cursor: pointer; }
-.prints-why { display: block; white-space: normal; }
-.prints-file { white-space: normal; }
+.prints-why { display: block; }
+.prints-file { }
 .prints-votes { display: inline-flex; gap: 2px; }
 .prints-fix { margin-left: 4px; }
 .prints-detail-row > td { background: var(--panel-2); }
@@ -1451,3 +1451,45 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .prints-reason-editor { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .prints-reason-editor h3 { margin: 0; }
 .prints-reason-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+
+/* Scan, thing first (spec §6e): three ways in, a full-screen camera that freezes on a read, the trail. */
+.scan-window input::placeholder, .flow-search input::placeholder { color: var(--ink-3); opacity: .7; font-style: italic; }
+.scan-ways { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.scan-ways.three { grid-template-columns: 1fr 1fr; }
+.scan-way { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 14px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; text-align: center; }
+.scan-way .small { color: var(--ink-3); }
+.scan-way.primary { border-color: var(--accent); }
+.scan-way.primary .scan-way-icon { color: var(--accent); }
+.scan-way:disabled { opacity: .5; }
+.scan-way:active { transform: scale(.98); }
+.scan-native { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 2px solid var(--accent); border-radius: 14px; }
+.scan-results { margin-top: -2px; }
+.scan-full { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.scan-full-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 15px; }
+.scan-full-head span { flex: 1; }
+.scan-full-head .flow-close { color: #fff; background: rgba(255,255,255,.15); border-color: transparent; }
+.scan-full .scan-camera { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.scan-full .scan-view { flex: 1; margin: 0; border-radius: 0; min-height: 0; }
+.scan-full .scan-camera video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan-full .scan-status { font-size: 16px; padding: 14px 16px; }
+.scan-full .scan-tools { padding: 10px 14px 14px; margin: 0; justify-content: center; }
+.scan-full .scan-tools .btn { background: rgba(255,255,255,.14); color: #fff; border-color: transparent; }
+.scan-confirm { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.scan-still { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #111; display: flex; align-items: center; justify-content: center; }
+.scan-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-still.none { flex: 0 0 120px; font-size: 56px; color: #3ddc84; }
+.scan-said { padding: 16px 18px 6px; background: #111; }
+.scan-said-kind { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #3ddc84; font-weight: 700; }
+.scan-said-title { font-size: 22px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+.scan-said-sub { font-size: 15px; opacity: .8; margin-top: 4px; }
+.scan-said-read { font-size: 13px; opacity: .6; margin-top: 8px; word-break: break-all; }
+.scan-confirm-btns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px 18px 18px; background: #111; }
+.scan-confirm-btns .btn { min-height: 56px; font-size: 18px; }
+.scan-confirm-btns .btn:not(.primary) { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
+.trail { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; margin-bottom: 4px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 10px 10px 0; }
+.trail-step { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.trail-mark { color: var(--accent); font-weight: 700; }
+.trail-text { flex: 1; min-width: 0; }
+.trail-step.undone .trail-text { text-decoration: line-through; color: var(--ink-3); }
+.trail-error { color: var(--bad, #c0392b); }
+.bulk-job { white-space: normal; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }

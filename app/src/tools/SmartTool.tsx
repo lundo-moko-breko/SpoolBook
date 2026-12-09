@@ -13,6 +13,7 @@ import { useWorkshop } from "../workshop";
 import { useLive } from "../pages/Monitor";
 import { useDeviceWorkflow } from "../workflow";
 import { DestSearch, Flow, ScanWindow, SpoolCard, SpoolSearch, type Dest, type Scanned } from "./Flow";
+import { journalStep, restoreSpools, snap, spoolLinks, spoolShort, TrailSlot, useTrail } from "./trail";
 import MoveTool from "./MoveTool";
 import { destOf, resolveScan, type Found } from "./resolve";
 import { chainMs, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
@@ -34,9 +35,13 @@ export default function SmartTool(props: { onClose: () => void }) {
   const wsRef = useRef(ws);
   wsRef.current = ws;
   const [view, setView] = useState<View>({ kind: "scan" });
-  const [moveWith, setMoveWith] = useState<{ start?: SpoolRec[]; to?: Dest } | null>(null);
+  /** A move in progress; `several` keeps placing things into `to`, one after another. */
+  const [moveWith, setMoveWith] = useState<{ start?: SpoolRec[]; to?: Dest; several?: number } | null>(null);
+  const trail = useTrail(() => wsRef.current);
+  const [bulk, setBulk] = useState(false);
   const [weigh, setWeigh] = useState<SpoolRec | null>(null);
   const [usedUp, setUsedUp] = useState<SpoolRec | null>(null);
+  const usedUpWas = useRef<ReturnType<typeof snap>>([]);
   const [detail, setDetail] = useState<string | null>(null);
   const [link, setLink] = useState<"spool" | "place" | "chip" | null>(null);
   const [more, setMore] = useState(false);
@@ -84,12 +89,16 @@ export default function SmartTool(props: { onClose: () => void }) {
     const w = wsRef.current;
     const sp = view.kind === "spool" ? w.spools.find((x) => x.record.id === view.id) : view.kind === "none" ? view.f.spool : undefined;
     const companion = sp?.record.location?.companion ?? (view.kind === "place" ? (view.f.kind === "printer" ? view.f.id : view.f.dest.target?.kind === "slot" ? view.f.dest.target.id : undefined) : undefined);
-    const save = async (what: string, fn: () => Promise<void>) => {
+    /** Saves a change to some spools, as one step on the trail with its own Undo. */
+    const save = async (what: string, spools: SpoolRec[], fn: () => Promise<void>) => {
       setBusy(true);
+      const was = snap(spools);
       try {
         await fn();
         await w.reload();
-        setNote(what);
+        const now = (x: SpoolRec) => wsRef.current.spools.find((y) => y.record.id === x.record.id) ?? x;
+        const each = (x: SpoolRec) => `${spoolShort(w, x)} ${what}`;
+        trail.add(await journalStep(spools.length === 1 ? each(spools[0]) : `${spools.length} spools ${what}`, spools.map((x) => ({ text: each(x), links: spoolLinks(now(x).record) })), (fresh) => restoreSpools(fresh, was)));
       } catch (e) {
         setError(String(e).replace(/^Error: /, ""));
       } finally {
@@ -108,25 +117,30 @@ export default function SmartTool(props: { onClose: () => void }) {
       }
       case "open-load":
         if (!sp) return;
-        await save("Marked opened today.", () => updateSpool(sp, { opened: today() }));
+        await save("opened", [sp], () => updateSpool(sp, { opened: today() }));
         return setMoveWith({ start: [w.spools.find((x) => x.record.id === sp.record.id) ?? sp] });
       case "weigh": return sp && setWeigh(sp);
-      case "use-up": return sp && setUsedUp(sp);
-      case "dried": return sp && save("Marked dried today.", () => updateSpool(sp, driedNow()));
-      case "opened": return sp && save("Marked opened today.", () => updateSpool(sp, { opened: today() }));
+      case "use-up":
+        if (!sp) return;
+        usedUpWas.current = snap([sp]);
+        return setUsedUp(sp);
+      case "dried": return sp && save("marked dried", [sp], () => updateSpool(sp, driedNow()));
+      case "opened": return sp && save("opened", [sp], () => updateSpool(sp, { opened: today() }));
       case "restore":
         if (!sp) return;
-        await save("Restored: it's back in your spools.", () => updateSpool(sp, {}, ["emptied"]));
+        await save("restored: not used up", [sp], () => updateSpool(sp, {}, ["emptied"]));
         return setView({ kind: "spool", id: sp.record.id });
       case "details": return sp && setDetail(sp.record.id);
       case "monitor": return companion && w.go("monitor", companion);
       case "info": return companion && w.go("my-printers", companion);
-      case "load-slot": case "swap": case "move-in":
+      case "load-slot": case "swap":
         return setMoveWith({ to: a.dest });
+      case "move-in":
+        return setMoveWith({ to: a.dest, several: 1 });
       case "unload-slot":
         return view.kind === "place" && setMoveWith({ start: view.f.spools });
       case "dry-all":
-        return view.kind === "place" && save(`Marked ${view.f.spools.length} dried today.`, async () => { for (const x of view.f.spools) await updateSpool(x, driedNow()); });
+        return view.kind === "place" && save("marked dried", view.f.spools, async () => { for (const x of view.f.spools) await updateSpool(x, driedNow()); });
       case "add": return w.go("tool", "add");
       case "teach": return w.go("bulk-add");
       case "filament": return view.kind === "none" && w.go("filaments", view.f.reagent);
@@ -155,7 +169,8 @@ export default function SmartTool(props: { onClose: () => void }) {
       }
       await w.reload();
       setLink(null);
-      setNote(`Linked to ${what}. Scanning it now opens that.`);
+      trail.add(await journalStep(`${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, [{ text: `${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, links: target.kind === "spool" ? { spool: target.id } : {} }]));
+      setNote(`Scanning it now opens ${what}.`);
       if (target.kind === "spool") setView({ kind: "spool", id: target.id });
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -164,12 +179,30 @@ export default function SmartTool(props: { onClose: () => void }) {
     }
   };
 
-  if (moveWith) return <MoveTool start={moveWith.start} to={moveWith.to} onClose={props.onClose} />;
+  if (moveWith) {
+    return (
+      <TrailSlot.Provider value={trail.view}>
+        <MoveTool
+          key={moveWith.several ?? 0}
+          start={moveWith.start}
+          to={moveWith.to}
+          onClose={() => setMoveWith(null)}
+          onDone={(st) => {
+            trail.add(st);
+            setNote(null);
+            // Placing several things here: straight on to the next one.
+            setMoveWith(moveWith.several ? { ...moveWith, several: moveWith.several + 1 } : null);
+          }}
+        />
+      </TrailSlot.Provider>
+    );
+  }
 
   const footer = <button className="btn primary big wide" onClick={reset}>Scan another</button>;
 
   if (link && view.kind === "none") {
     return (
+      <TrailSlot.Provider value={trail.view}>
       <Flow title="Link" step={link === "place" ? "Which place, printer or slot?" : "Which spool?"} onClose={props.onClose} footer={<button className="btn big wide" onClick={() => setLink(null)}>Back</button>}>
         {error && <div className="notice error">{error}</div>}
         {link === "place" ? (
@@ -178,6 +211,7 @@ export default function SmartTool(props: { onClose: () => void }) {
           <SpoolSearch ws={ws} onPick={(s) => linkTo({ kind: "spool", id: s.record.id }, `${s.record.color} #${s.record.id.match(/-(\d+)$/)?.[1] ?? ""}`)} />
         )}
       </Flow>
+      </TrailSlot.Provider>
     );
   }
 
@@ -243,19 +277,28 @@ export default function SmartTool(props: { onClose: () => void }) {
 
   if (view.kind === "scan") {
     return (
-      <Flow title="Scan" step={r ? `A spool scanned now can go to ${r.title}` : "Scan anything"} onClose={props.onClose}>
+      <TrailSlot.Provider value={trail.view}>
+      <Flow
+        title="Scan"
+        step={r ? `A spool scanned now can go to ${r.title}` : trail.count ? "Scan the next thing" : "Scan anything"}
+        onClose={props.onClose}
+        footer={<button className="btn big wide" onClick={() => setBulk(true)}>More: bulk jobs…</button>}
+      >
         <ScanWindow
           key={`smart-${scans.current}`}
           prompt="Scan a spool, a shelf or box, a printer or slot, a chip or a barcode."
           onScan={onScan}
-          search={<SpoolSearch ws={ws} onPick={(s) => setView({ kind: "spool", id: s.record.id })} />}
+          search={(q) => <SpoolSearch ws={ws} q={q} onPick={(s) => setView({ kind: "spool", id: s.record.id })} />}
           searchLabel="Search my spools"
         />
+        {bulk && <BulkSheet onClose={() => setBulk(false)} />}
       </Flow>
+      </TrailSlot.Provider>
     );
   }
 
   return (
+    <TrailSlot.Provider value={trail.view}>
     <Flow title="Scan" step={step} onClose={props.onClose} footer={footer}>
       {note && <div className="notice">✓ {note}</div>}
       {error && <div className="notice error">{error}</div>}
@@ -263,9 +306,48 @@ export default function SmartTool(props: { onClose: () => void }) {
       {smart && <SmartCard smart={smart} busy={busy} onRun={run} more={more} setMore={setMore} />}
       {view.kind === "place" && body}
       {weigh && <WeighDialog spool={weigh} step="check" onClose={() => setWeigh(null)} />}
-      {usedUp && <UsedUpDialog spool={usedUp} onClose={(done) => { setUsedUp(null); if (done) setNote("Marked used up."); }} />}
+      {usedUp && (
+        <UsedUpDialog
+          spool={usedUp}
+          onClose={async (done) => {
+            const sp = usedUp;
+            setUsedUp(null);
+            if (!done) return;
+            const was = usedUpWas.current;
+            trail.add(await journalStep(`${spoolShort(ws, sp)} used up`, [{ text: `${spoolShort(ws, sp)} used up`, links: spoolLinks(sp.record) }], (fresh) => restoreSpools(fresh, was)));
+          }}
+        />
+      )}
       {detail && <SpoolDetail id={detail} onClose={() => setDetail(null)} />}
     </Flow>
+    </TrailSlot.Provider>
+  );
+}
+
+/** Scan › More: the jobs made for doing many at once. */
+function BulkSheet(props: { onClose: () => void }) {
+  const ws = useWorkshop();
+  const jobs: { label: string; sub: string; go: () => void }[] = [
+    { label: "Bulk move", sub: "Scan many spools, then where they all go.", go: () => ws.go("tool", "move") },
+    { label: "Bulk add to inventory", sub: "New spools one after another: labels, chips and weighing as you go.", go: () => ws.go("tool", "add") },
+    { label: "Mark several opened", sub: "Scan each one.", go: () => ws.go("tool", "opened") },
+    { label: "Mark several dried", sub: "Scan each one.", go: () => ws.go("tool", "dried") },
+    { label: "Mark several used up", sub: "Scan each one.", go: () => ws.go("tool", "used") },
+    { label: "Fresh desiccant", sub: "Scan the dry boxes you refilled.", go: () => ws.go("tool", "desiccant") },
+  ];
+  return portal(
+    <div className="overlay smart-sheet-wrap" onClick={props.onClose}>
+      <div className="smart-sheet" role="dialog" aria-label="Bulk jobs" onClick={(e) => e.stopPropagation()}>
+        <div className="smart-why">Bulk jobs</div>
+        {jobs.map((j) => (
+          <button key={j.label} className="btn big wide bulk-job" onClick={j.go}>
+            <b>{j.label}</b>
+            <span className="small muted">{j.sub}</span>
+          </button>
+        ))}
+        <button className="btn big wide linkish" onClick={props.onClose}>Cancel</button>
+      </div>
+    </div>,
   );
 }
 

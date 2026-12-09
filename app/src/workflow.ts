@@ -59,7 +59,10 @@ export interface DeviceWorkflow {
   smart: boolean;
   /** Seconds a scanned place stays "where the next spool goes". 0 = off. */
   chain_s: number;
+  /** Beep (and buzz) on a read. */
   sound: boolean;
+  /** Trusted scan: go straight on after a read, without the frozen "is this right?" check. */
+  trusted: boolean;
   /** Phones: open on Home or straight on Scan. */
   start: "home" | "scan";
   /** Minutes a printer shows "Finished" or "Cancelled" before it counts as idle again. 0 = until the next print. */
@@ -68,7 +71,7 @@ export interface DeviceWorkflow {
   unfit_templates: boolean;
 }
 
-export const DEVICE_DEFAULTS: DeviceWorkflow = { smart: true, chain_s: 60, sound: true, start: "home", finished_min: 30, unfit_templates: false };
+export const DEVICE_DEFAULTS: DeviceWorkflow = { smart: true, chain_s: 60, sound: true, trusted: false, start: "home", finished_min: 30, unfit_templates: false };
 const KEY = "spoolbook.device.workflow";
 const listeners = new Set<() => void>();
 
