@@ -1406,6 +1406,28 @@ Models/
 - **Per computer path.** Each computer can say where the model store is mounted on it (`/Volumes/Models` on a Mac, `M:\` on Windows, `/mnt/models` on Linux), kept in that computer's settings, like slicer paths. Records refer to a file by store id, path inside the store and sha256, so a moved or remapped store still resolves, and a changed file is noticed.
 - **Moving the model store** to another place copies files, checks them, then switches over, with a preview.
 
+#### File names that show variants (planned, Dec 9)
+
+People browse the model store in Finder or Explorer without SpoolBook, often on a different NAS or share than the Library, so a file's name has to say what it is. Each model is **one folder** (Lundo's pick, Dec 9), with plain `.3mf` files side by side:
+
+```
+Models/Personal/Tools/Hex key holder/
+├── Hex key holder.3mf                            the base
+├── Hex key holder ~ imperial.3mf                 a variant (branch)
+├── Hex key holder ~ imperial ~ r5.3mf            a kept revision of it
+├── Hex key holder ~ imperial ~ r5 @Big Max.3mf   made for a printer (imbued: a cache)
+├── source/                                       the download or design files, untouched
+├── images/                                       cover and print photos
+└── .spoolbook/model.json                         ids, tags, license, source, history (hidden)
+```
+
+- `~` comes before a variant or revision, and `@` before a printer nickname. That matches the `@printer` in SpoolBook's preset names, so a model's variants sort together. Names are kept safe for Windows, macOS and SMB: no `/ \ : * ? " < > |`, no trailing dots or spaces, and the whole path stays under 240 characters. The pattern can be changed in Settings with tokens (`{name}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
+- Every file SpoolBook writes carries the model id, revision and imbuement in its 3MF metadata. If someone renames or moves a file by hand, SpoolBook still finds it: on the next scan it matches by id, then by sha256. Deleting `.spoolbook/` loses nothing that can't be rebuilt from the files and the Library index.
+- The Library keeps only the index: titles, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
+- **Adopt in place:** point SpoolBook at an existing models folder and it indexes what's there without moving anything. Renames into the pattern are offered, previewed, and done only when you say so, with Undo from the Journal. Originals are never changed.
+- Transmogrify writes `<name> @<printer>.3mf` next to the original (today it writes "· transmogrified for <printer>"). Inside the model store, the file goes in the model's folder.
+- Still open: the separator wording (`~` vs `·`), and whether print photos sit in the model's `images/` or in the Library with the print record.
+
 #### Where file reads and writes happen
 
 | Mode | Model files go through |
