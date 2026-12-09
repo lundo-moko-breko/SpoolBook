@@ -1020,6 +1020,16 @@ pub fn transmogrify_3mf(
             || l.ends_with(".md5")
             || (l.starts_with("metadata/plate_") && l.ends_with(".json"))
     };
+    // A bed of another size moves the slicer's plate grid: objects follow their plate.
+    let old_cfg: Map<String, Value> = unzip(original, "Metadata/project_settings.config")
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let moves = match (bed_of(&old_cfg), bed_of(config)) {
+        (Some(a), Some(b)) if a != b => unzip(original, "Metadata/model_settings.config")
+            .map(|s| plate_moves(&String::from_utf8_lossy(&s), a, b))
+            .unwrap_or_default(),
+        _ => PlateMoves::default(),
+    };
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
     for n in &names {
         if n.ends_with('/') || sliced(n) {
@@ -1036,6 +1046,9 @@ pub fn transmogrify_3mf(
         }
         if n == "3D/3dmodel.model" {
             data = mark_app(&String::from_utf8_lossy(&data), target).into_bytes();
+            if !moves.by_instance.is_empty() {
+                data = move_items(&String::from_utf8_lossy(&data), &moves).into_bytes();
+            }
         }
         files.push((n.clone(), data));
     }
@@ -1055,6 +1068,124 @@ pub fn transmogrify_3mf(
         .map(|(n, b)| (n.as_str(), b.as_slice()))
         .collect();
     Ok(zip_deflated(&refs))
+}
+
+/// A printer's bed: its corner and size, from `printable_area` ("0x0", "256x0"...).
+pub fn bed_of(cfg: &Map<String, Value>) -> Option<[f64; 4]> {
+    let pts: Vec<(f64, f64)> = match cfg.get("printable_area")? {
+        Value::Array(a) => a.iter().filter_map(|v| v.as_str()).filter_map(|s| {
+            let (x, y) = s.split_once('x')?;
+            Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
+        }).collect(),
+        _ => return None,
+    };
+    if pts.len() < 3 {
+        return None;
+    }
+    let (x0, x1) = pts.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
+    let (y0, y1) = pts.iter().fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
+    (x1 > x0 && y1 > y0).then_some([x0, y0, x1 - x0, y1 - y0])
+}
+
+/// How far each object instance moves, by (object id, instance number).
+#[derive(Default)]
+pub struct PlateMoves {
+    by_instance: std::collections::HashMap<(String, usize), (f64, f64)>,
+}
+
+/// The Bambu-family plate grid: as many columns as the square root of the
+/// plate count (rounded up), a gap of a fifth of the bed between plates,
+/// rows going toward -Y (PartPlate's LOGICAL_PART_PLATE_GAP).
+fn plate_origin(i: usize, count: usize, w: f64, d: f64) -> (f64, f64) {
+    let v = (count.max(1) as f64).sqrt();
+    let r = v.round();
+    let cols = (if v > r { r + 1.0 } else { r }).max(1.0) as usize;
+    let (col, row) = (i % cols, i / cols);
+    (col as f64 * w * 1.2, -(row as f64) * d * 1.2)
+}
+
+/// Each instance on a plate keeps its place relative to the middle of its plate's bed.
+fn plate_moves(settings: &str, old: [f64; 4], new: [f64; 4]) -> PlateMoves {
+    let count = settings.matches("<plate>").count();
+    let mut out = PlateMoves::default();
+    let mut plate: Option<usize> = None;
+    let mut obj: Option<String> = None;
+    let mut inst: Option<usize> = None;
+    let mut in_inst = false;
+    let mut pending: Vec<(String, usize)> = Vec::new();
+    for line in settings.lines() {
+        let l = line.trim();
+        if l.starts_with("<plate>") {
+            plate = None;
+            pending.clear();
+        } else if l.starts_with("</plate>") {
+            if let Some(p) = plate {
+                let (ox, oy) = plate_origin(p, count, old[2], old[3]);
+                let (nx, ny) = plate_origin(p, count, new[2], new[3]);
+                let dx = (nx + new[0] + new[2] / 2.0) - (ox + old[0] + old[2] / 2.0);
+                let dy = (ny + new[1] + new[3] / 2.0) - (oy + old[1] + old[3] / 2.0);
+                for k in pending.drain(..) {
+                    out.by_instance.insert(k, (dx, dy));
+                }
+            }
+        } else if l.starts_with("<model_instance") {
+            in_inst = true;
+            obj = None;
+            inst = None;
+        } else if l.starts_with("</model_instance") {
+            if let (Some(o), Some(i)) = (obj.take(), inst.take()) {
+                pending.push((o, i));
+            }
+            in_inst = false;
+        } else if l.starts_with("<metadata ") {
+            let k = attr(l, "key").unwrap_or("");
+            let v = attr(l, "value").unwrap_or("");
+            match (in_inst, k) {
+                (false, "plater_id") => plate = v.parse::<usize>().ok().map(|n| n.saturating_sub(1)),
+                (true, "object_id") => obj = Some(v.to_string()),
+                (true, "instance_id") => inst = v.parse().ok(),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// The build items moved: `transform` holds 12 numbers, the translation last.
+fn move_items(model: &str, moves: &PlateMoves) -> String {
+    let mut seen: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut out = String::with_capacity(model.len());
+    let mut r = model;
+    while let Some(i) = r.find("<item ") {
+        let e = r[i..].find('>').map(|j| i + j).unwrap_or(r.len());
+        out.push_str(&r[..i]);
+        let tag = &r[i..e];
+        let id = attr(tag, "objectid").unwrap_or("").to_string();
+        let n = seen.entry(id.clone()).or_insert(0);
+        let key = (id, *n);
+        *n += 1;
+        let moved = moves.by_instance.get(&key).and_then(|(dx, dy)| {
+            let pat = " transform=\"";
+            let s = tag.find(pat)? + pat.len();
+            let t_end = s + tag[s..].find('"')?;
+            let mut v: Vec<f64> = tag[s..t_end].split_whitespace().filter_map(|x| x.parse().ok()).collect();
+            if v.len() != 12 {
+                return None;
+            }
+            v[9] += dx;
+            v[10] += dy;
+            let nums: Vec<String> = v.iter().map(|x| {
+                let s = format!("{:.9}", x);
+                let s = s.trim_end_matches('0').trim_end_matches('.');
+                if s == "-0" { "0".to_string() } else { s.to_string() }
+            }).collect();
+            Some(format!("{}{}{}", &tag[..s], nums.join(" "), &tag[t_end..]))
+        });
+        out.push_str(moved.as_deref().unwrap_or(tag));
+        r = &r[e..];
+    }
+    out.push_str(r);
+    out
 }
 
 /// The new number for an original filament number (0, "the object's own", stays 0).
@@ -1292,6 +1423,26 @@ mod transmogrify_tests {
         refs.retain(|(n, _)| *n != "Metadata/project_settings.config");
         refs.push(("Metadata/project_settings.config", &cfg));
         assert_eq!(read_project(&zip_deflated(&refs)).unwrap().used, [false, true, false, true]);
+    }
+
+    #[test]
+    fn objects_follow_their_plate_to_a_bigger_bed() {
+        // Three plates on an A1 (256): two columns. Object 2 on plate 2, object 3 on plate 3.
+        let model = r#"<model><metadata name="Application">BambuStudio-02.04.00.70</metadata><resources></resources><build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 128 128 10" printable="1"/><item objectid="2" transform="1 0 0 0 1 0 0 0 1 435.2 100 5" printable="1"/><item objectid="3" transform="1 0 0 0 1 0 0 0 1 128 -179.2 5" printable="1"/></build></model>"#;
+        let settings = "<config>\n<plate>\n<metadata key=\"plater_id\" value=\"1\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"1\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n<plate>\n<metadata key=\"plater_id\" value=\"2\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"2\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n<plate>\n<metadata key=\"plater_id\" value=\"3\"/>\n<model_instance>\n<metadata key=\"object_id\" value=\"3\"/>\n<metadata key=\"instance_id\" value=\"0\"/>\n</model_instance>\n</plate>\n</config>\n";
+        let old = serde_json::to_vec(&json!({ "printable_area": ["0x0", "256x0", "256x256", "0x256"] })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &old)]);
+        let mut cfg = Map::new();
+        cfg.insert("printable_area".into(), json!(["0x0", "300x0", "300x300", "0x300"]));
+        let t = Target { app: "BambuStudio-2.0.0.7".into(), client: None };
+        let out = transmogrify_3mf(&z, &t, &cfg, &[]).unwrap();
+        let m = String::from_utf8(unzip(&out, "3D/3dmodel.model").unwrap()).unwrap();
+        // Plate 1: centred (128,128 on 256 -> 150,150 on 300).
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 150 150 10\""), "{m}");
+        // Plate 2 starts at 300*1.2 = 360: 435.2-307.2 = 128 from its corner, so 360+150.
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 510 122 5\""), "{m}");
+        // Plate 3 (row 2) starts at y = -360.
+        assert!(m.contains("transform=\"1 0 0 0 1 0 0 0 1 150 -210 5\""), "{m}");
     }
 
     #[test]
