@@ -1521,3 +1521,20 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 @media (max-width: 640px) {
   .fil-preset { grid-template-columns: 1fr; padding-left: 6px; }
 }
+
+/* Enchantments lab (Presets stage 3) */
+.lab { max-width: 760px; }
+.lab-title { margin: 0 0 4px; }
+.lab-section { font-size: 18px; margin: 18px 0 4px; }
+.lab-step { margin: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+.lab-step h3 { margin: 0; }
+.lab-step .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-step select, .lab-name { max-width: 360px; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.lab-picked { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.lab-picked li { display: flex; align-items: center; gap: 6px; }
+.lab-picked-name { flex: 1; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.lab-add summary, .lab-sets summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.lab-group { margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.lab-actions { margin-top: 10px; flex-wrap: wrap; }
+.lab-where { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.combo-chips { display: flex; flex-wrap: wrap; gap: 4px; }

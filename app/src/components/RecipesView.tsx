@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useWorkshop } from "../workshop";
+import EnchantLab from "./EnchantLab";
 import {
+  bothInputs,
   castRecipes,
+  comboEnchantments,
+  comboInputs,
+  comboKey,
+  comboList,
+  enchantmentInputs,
+  groupName,
+  layerName,
+  removeCombo,
+  saveCombo,
   changedStarter,
   isStarter,
   labelOf,
@@ -19,7 +30,7 @@ import {
   targetKey,
   type RecipeTarget,
 } from "../recipes";
-import type { Recipe, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "../types";
+import type { Recipe, RecipeCombo, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "../types";
 
 const SHORT: Record<RecipePresetRow["state"], string> = { new: "Not cast", current: "Up to date", outdated: "Needs update", edited: "Changed in slicer", foreign: "Name taken", none: "No base" };
 const errText = (e: unknown) => String(e).replace(/^Error: /, "");
@@ -34,6 +45,7 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
   const ws = useWorkshop();
   const [settings, setSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
   const [editing, setEditing] = useState<Recipe | null>(null);
+  const [lab, setLab] = useState<{ combo: RecipeCombo; isNew: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -46,7 +58,11 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
     reload();
   }, []);
   const list = useMemo(() => recipeList(settings), [settings]);
+  const combos = useMemo(() => comboList(settings), [settings]);
   const everywhere = list.filter((x) => x.cast);
+  const combosEverywhere = combos.filter((x) => x.cast);
+  const allInputs = bothInputs(comboInputs(combos, list), enchantmentInputs(list));
+  const castCount = everywhere.length + combosEverywhere.length;
   const hidden = settings?.record.hidden?.length ?? 0;
 
   const findTargets = async () => {
@@ -60,27 +76,27 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
     setError(null);
     try {
       const t = targets ?? (await findTargets());
-      setStates(await recipeStates(list, t));
+      setStates(await recipeStates(allInputs, t));
     } catch (e) {
       setError(errText(e));
     } finally {
       setBusy(false);
     }
   };
-  const castAll = async (which: Recipe[]) => {
+  const castAll = async () => {
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       const t = targets ?? (await findTargets());
       if (!t.length) throw new Error("None of your printers has a printer preset in a slicer with Cast turned on.");
-      const done = await castRecipes(which, t);
+      const done = await castRecipes(bothInputs(comboInputs(combosEverywhere, list), enchantmentInputs(everywhere)), t);
       const bits = [`Cast ${done.cast} preset${done.cast === 1 ? "" : "s"} to ${new Set(t.map((x) => x.slicerName)).size} slicer${new Set(t.map((x) => x.slicerName)).size === 1 ? "" : "s"}${done.cast ? "" : " (all up to date)"}.`];
       if (done.running.length) bits.push(`Restart ${done.running.join(" and ")} to see them: slicers read presets when they start.`);
       if (done.skipped.length) bits.push(`Left alone: ${done.skipped.slice(0, 6).join(", ")}${done.skipped.length > 6 ? ` and ${done.skipped.length - 6} more` : ""}.`);
       if (done.failed.length) bits.push(`Couldn't cast: ${done.failed.join("; ")}.`);
       setNotice(bits.join(" "));
-      setStates(await recipeStates(list, t));
+      setStates(await recipeStates(allInputs, t));
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -105,6 +121,26 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
     if (!ok) return "Not in any slicer";
     return ok === targets.length ? "Up to date everywhere" : `Up to date on ${ok} of ${targets.length}`;
   };
+
+  if (lab)
+    return (
+      <EnchantLab
+        combo={lab.combo}
+        isNew={lab.isNew}
+        all={list}
+        getTargets={async () => targets ?? (await findTargets())}
+        onClose={() => setLab(null)}
+        onSave={async (c) => {
+          await saveCombo(c);
+          await reload();
+          setLab(null);
+        }}
+        onRemove={async (id) => {
+          await act(() => removeCombo(id));
+          setLab(null);
+        }}
+      />
+    );
 
   if (editing)
     return (
@@ -133,16 +169,19 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
   return (
     <div className="recipes">
       <div className="notice" style={{ marginTop: 0 }}>
-        A recipe is a goal plus a few process settings. It builds on each printer's own default process, so one recipe fits every printer: a value like <code>*0.7</code> means 70% of that printer's own speed. Mark a recipe <b>In every slicer</b> and <b>Cast to all slicers</b> puts it in each slicer as "SB · <i>recipe</i> @<i>printer</i>". Or leave it in the library and send it with one project: a model's print setup can carry the recipes it needs.
+        An <b>enchantment</b> is a goal plus a few process settings, like Good ironing or Easy support removal. A <b>recipe</b> is a base (a layer height) plus enchantments, named. Both build on each printer's own process, so one fits every printer: a value like <code>*0.7</code> means 70% of that printer's own speed. Mark one <b>In every slicer</b> and <b>Cast to all slicers</b> puts it in each slicer as "SB · <i>name</i> @<i>printer</i>". Or leave it in the library and pick it on the Print tab for one project.
       </div>
       {error && <div className="notice error">{error}</div>}
       {notice && <div className="notice">{notice}</div>}
       <div className="actions" style={{ marginBottom: 10, flexWrap: "wrap" }}>
-        <button className="btn primary" onClick={() => setEditing({ id: `my-${Date.now().toString(36)}`, name: "", group: "My recipes", values: {}, mine: true })}>
+        <button className="btn primary" onClick={() => setLab({ combo: { id: `r-${Date.now().toString(36)}`, name: "", layer: 0.2, enchantments: [] }, isNew: true })}>
           + New recipe
         </button>
-        <button className="btn" disabled={busy || !props.slicers.length || !everywhere.length} title={!everywhere.length ? "Mark a recipe In every slicer first" : ""} onClick={() => castAll(everywhere)}>
-          {busy ? "Working…" : `Cast to all slicers (${everywhere.length})`}
+        <button className="btn" onClick={() => setEditing({ id: `my-${Date.now().toString(36)}`, name: "", group: "My recipes", values: {}, mine: true })}>
+          + New enchantment
+        </button>
+        <button className="btn" disabled={busy || !props.slicers.length || !castCount} title={!castCount ? "Mark a recipe or enchantment In every slicer first" : ""} onClick={castAll}>
+          {busy ? "Working…" : `Cast to all slicers (${castCount})`}
         </button>
         <button className="btn" disabled={busy || !props.slicers.length} onClick={check}>
           Check where they are
@@ -153,19 +192,44 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
           </button>
         )}
       </div>
-      {!props.slicers.length && <div className="small muted" style={{ marginBottom: 10 }}>Turn on Cast to slicer for a slicer (Check slicers, Slicers and bring in) to cast recipes.</div>}
+      {!props.slicers.length && <div className="small muted" style={{ marginBottom: 10 }}>Turn on Cast to slicer for a slicer (Settings, Slicers) to cast.</div>}
       {targets && (
         <div className="small muted" style={{ marginBottom: 10 }}>
           {targets.length ? `Casts to ${targets.map((t) => `${t.printer} in ${t.slicerName}`).join(", ")}.` : "None of your printers has a printer preset in a slicer with Cast turned on."}
           {missing.length > 0 && ` Skipped: ${missing.join("; ")}.`}
         </div>
       )}
+      <section className="recipes-group">
+        <h3>My recipes</h3>
+        {!combos.length && <div className="small muted">None yet. <b>+ New recipe</b> opens the lab: a base layer height, then enchantments on top.</div>}
+        <div className="recipe-cards">
+          {combos.map((c) => {
+            const where = summary(comboKey(c.id));
+            const ench = comboEnchantments(c, list);
+            return (
+              <div key={c.id} className={`recipe-card combo ${c.cast ? "on" : ""}`}>
+                <button className="recipe-open" onClick={() => setLab({ combo: c, isNew: false })}>
+                  <b>{c.name}</b>
+                  <span className="small muted">{layerName(c.layer)}{c.material ? ` · for ${c.material}` : ""}</span>
+                  <span className="combo-chips">{ench.length ? ench.map((e) => <span key={e.id} className="tag">{e.name}</span>) : <span className="small muted">Base only</span>}</span>
+                  {where && <span className={`small ${where.startsWith("Up to date everywhere") ? "good" : "muted"}`}>{where}</span>}
+                </button>
+                <label className="check small">
+                  <input type="checkbox" checked={!!c.cast} onChange={(e) => act(() => saveCombo({ ...c, cast: e.target.checked }))} />
+                  <span>In every slicer</span>
+                </label>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      <h2 className="lab-section">Enchantments</h2>
       {RECIPE_GROUPS.map((g) => {
         const items = list.filter((x) => (x.group || "My recipes") === g);
         if (!items.length) return null;
         return (
           <section key={g} className="recipes-group">
-            <h3>{g}</h3>
+            <h3>{groupName(g)}</h3>
             <div className="recipe-cards">
               {items.map((rec) => {
                 const n = Object.keys(rec.values).length;
@@ -232,7 +296,7 @@ function RecipeEditor(props: {
 
   const build = (): Recipe => {
     const tuned = Object.fromEntries(Object.entries(rows).filter(([k]) => k).map(([k, v]) => [k, fromRows(v)]).filter(([, v]) => Object.keys(v).length));
-    return { id: recipe.id, name: name.trim() || "Untitled recipe", group, about: about.trim() || undefined, values: own, ...(Object.keys(tuned).length ? { tuned } : {}), ...(recipe.mine ? { mine: true } : {}), ...(cast ? { cast: true } : {}) };
+    return { id: recipe.id, name: name.trim() || "Untitled enchantment", group, about: about.trim() || undefined, values: own, ...(Object.keys(tuned).length ? { tuned } : {}), ...(recipe.mine ? { mine: true } : {}), ...(cast ? { cast: true } : {}) };
   };
   const companions = ws.companions;
   const original = starterOf(recipe.id);
@@ -242,7 +306,7 @@ function RecipeEditor(props: {
     <div className="recipe-editor">
       <div className="actions" style={{ marginBottom: 10 }}>
         <button className="btn small" onClick={props.onClose}>
-          ← Recipes
+          ← Enchantments
         </button>
       </div>
       <div className="recipe-head">
@@ -254,7 +318,7 @@ function RecipeEditor(props: {
           Group
           <select value={group} onChange={(e) => setGroup(e.target.value)}>
             {RECIPE_GROUPS.map((g) => (
-              <option key={g}>{g}</option>
+              <option key={g} value={g}>{groupName(g)}</option>
             ))}
           </select>
         </label>
@@ -281,7 +345,7 @@ function RecipeEditor(props: {
       </div>
       <div className="small muted" style={{ marginBottom: 6 }}>
         {layer
-          ? `Changes for ${companions.find((c) => c.record.id === layer)?.record.nickname ?? "this printer"} only, over the recipe's own settings.`
+          ? `Changes for ${companions.find((c) => c.record.id === layer)?.record.nickname ?? "this printer"} only, over the enchantment's own settings.`
           : <>Process settings by their slicer name. <code>*0.7</code> takes 70% of the printer's own value. Settings a slicer doesn't have are noted when you check.</>}
       </div>
       <datalist id="recipe-keys">
@@ -338,7 +402,7 @@ function RecipeEditor(props: {
         <input type="checkbox" checked={cast} onChange={(e) => setCast(e.target.checked)} />
         <span>In every slicer: Cast to all slicers keeps it there for each of your printers</span>
       </label>
-      <div className="small muted" style={{ marginBottom: 12 }}>Or leave it off and send it with a project when you need it: a model's print setup can carry this recipe.</div>
+      <div className="small muted" style={{ marginBottom: 12 }}>Or leave it off and send it with a project when you need it: pick it on the Print tab for one project.</div>
 
       {placed.length > 0 && (
         <>

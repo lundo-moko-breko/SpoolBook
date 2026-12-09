@@ -814,6 +814,39 @@ impl Index {
         best.map(|(_, n)| n)
     }
 
+    /// The slicer's own process for `printer` at `layer` mm (Enchantments:
+    /// a recipe's base). The printer's default wins when it has that layer
+    /// height; otherwise an everyday quality (standard, optimal, balanced)
+    /// before fine or fast ones.
+    pub fn process_at_layer(&self, printer: &str, layer: f64) -> Option<String> {
+        let default = self.resolve("machine", printer).and_then(|m| m.get("default_print_profile").and_then(Value::as_str).map(str::to_string));
+        let layer_of = |s: &Standard| s.layer_height.or_else(|| self.resolve("process", &s.name).and_then(|m| num_of(&m, "layer_height"))).or_else(|| {
+            let head = s.name.split("mm").next()?;
+            head.trim().parse::<f64>().ok()
+        });
+        let rank = |q: Option<&str>| match q {
+            Some("standard" | "optimal" | "balanced") => 3,
+            Some("quality" | "high quality" | "fine" | "detail") => 2,
+            None => 2,
+            Some(_) => 1,
+        };
+        let mut best: Option<(i32, String)> = None;
+        for s in self.standards("process") {
+            if !s.printers.is_empty() && !s.printers.iter().any(|p| p == printer) {
+                continue;
+            }
+            let Some(l) = layer_of(&s) else { continue };
+            if (l - layer).abs() > 0.001 {
+                continue;
+            }
+            let score = if default.as_deref() == Some(s.name.as_str()) { 10 } else { rank(s.quality.as_deref()) } + if s.printers.is_empty() { 0 } else { 4 };
+            if best.as_ref().map(|(b, n)| score > *b || (score == *b && s.name < *n)).unwrap_or(true) {
+                best = Some((score, s.name));
+            }
+        }
+        best.map(|(_, n)| n)
+    }
+
     /// The slicer's filament preset that best fits a filament from the
     /// library on `printer` (a printer preset name, or "" for any): the
     /// brand's own preset when the slicer ships one ("brand"), else the
@@ -1831,6 +1864,10 @@ mod tests {
         assert_eq!(s1.pair(&std20, "Anycubic Kobra S1 Max 0.4 nozzle").as_deref(), Some("0.20mm Standard @Anycubic Kobra S1 Max"));
         let fine = a1.standard("process", "0.12mm Fine @BBL A1").unwrap();
         assert_eq!(s1.pair(&fine, "Anycubic Kobra S1 Max 0.4 nozzle"), None);
+        // A recipe's base by layer height: everyday quality first, nothing when that height isn't there.
+        assert_eq!(s1.process_at_layer("Anycubic Kobra S1 Max 0.4 nozzle", 0.2).as_deref(), Some("0.20mm Standard @Anycubic Kobra S1 Max"));
+        assert_eq!(s1.process_at_layer("Anycubic Kobra S1 Max 0.4 nozzle", 0.12), None);
+        assert_eq!(a1.process_at_layer("Bambu Lab A1 0.4 nozzle", 0.12).as_deref(), Some("0.12mm Fine @BBL A1"));
         let petg = a1.standard("filament", "Generic PETG @BBL A1").unwrap();
         assert_eq!(s1.pair(&petg, "Anycubic Kobra S1 Max 0.4 nozzle").as_deref(), Some("Generic PETG @Anycubic Kobra S1 Max"));
         assert!(!may_read_bundled(&bundle, &bundle.join("Anycubic/AnycubicSlicerNext.conf")));

@@ -797,6 +797,29 @@ export interface Recipe {
   mine?: boolean;
   /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */
   cast?: boolean;
+  /** A filament can adjust an enchantment: settings over its own, by material ("PETG"). */
+  materials?: Record<string, Record<string, string>>;
+}
+
+/** An enchantment: a goal plus a few process settings (the Recipe record, by its spell name). */
+export type Enchantment = Recipe;
+
+/**
+ * A recipe from the Enchantments lab: a base (the slicers' own process at a
+ * layer height) plus enchantments in order, named. SpoolBook builds a version
+ * for each printer and slicer.
+ */
+export interface RecipeCombo {
+  id: string;
+  name: string;
+  /** Base layer height in mm; none: each printer's default process. */
+  layer?: number;
+  /** Enchantment ids, in order: a later one wins where two set the same setting. */
+  enchantments: string[];
+  /** Main material it's made for ("PETG"): enchantments use their adjustments for it. */
+  material?: string;
+  about?: string;
+  cast?: boolean;
 }
 
 export interface RecipeSettings {
@@ -805,6 +828,8 @@ export interface RecipeSettings {
   recipes?: Recipe[];
   /** Starters you hid. */
   hidden?: string[];
+  /** Your recipes from the Enchantments lab. */
+  combos?: RecipeCombo[];
   [k: string]: unknown;
 }
 
@@ -812,6 +837,8 @@ export interface RecipeIn {
   id: string;
   name: string;
   values: Record<string, string>;
+  /** Built on the printer's own process at this layer height. */
+  layer?: number;
 }
 
 export interface RecipePresetRow {
