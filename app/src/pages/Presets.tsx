@@ -143,7 +143,7 @@ export default function PresetsPage(props: { focus?: string }) {
   if (inHub)
     return (
       <>
-        <div className="page-head"><h1>Presets</h1></div>
+        <div className="page-head"><h1>Print setup</h1></div>
         <div className="muted">Presets are pulled and cast on the computer with your slicers.</div>
       </>
     );
@@ -162,7 +162,7 @@ export default function PresetsPage(props: { focus?: string }) {
   return (
     <>
       <div className="page-head">
-        <h1>Presets</h1>
+        <h1>Print setup</h1>
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
       <div className={`lib-page ${view === "overview" || view === "bench" || view === "print" ? "" : "reading"}`}>

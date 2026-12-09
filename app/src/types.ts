@@ -1012,7 +1012,7 @@ export interface PrinterJob {
   used_g?: number;
 }
 
-/** A preset SpoolBook added to a slicer (Presets › Slicers › Added by SpoolBook). */
+/** A preset SpoolBook added to a slicer (Print setup › Slicers › Added by SpoolBook). */
 export interface AddedPreset {
   slicer: string;
   slicer_name: string;

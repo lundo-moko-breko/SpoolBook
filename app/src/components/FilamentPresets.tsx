@@ -73,7 +73,7 @@ export default function FilamentPresets(props: { item: ResolvedReagent; stash?: 
       {!pairs.length ? (
         <div className="small muted">
           None tuned yet. When cast, SpoolBook builds one from the slicer's base and this filament's data.{" "}
-          <button className="linkish small" onClick={() => ws.go("presets")}>Tune it in Presets</button>
+          <button className="linkish small" onClick={() => ws.go("presets")}>Tune it in Print setup</button>
         </div>
       ) : (
         <table className="editor-table small">

@@ -60,7 +60,7 @@ const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 const slotKey = (f: Feed, slot: number) => `${f.id}#${slot}`;
 
 /**
- * Print (the Presets page's first tab): pick a printer, a process and what's
+ * Print (the Print setup page's first tab): pick a printer, a process and what's
  * in each slot, then open a ready project in a slicer. Nothing is cast for
  * good unless you ask.
  */

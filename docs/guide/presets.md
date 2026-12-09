@@ -5,7 +5,7 @@ SpoolBook can write filament presets into your slicers (**Cast**) and bring back
 ## Set up
 
 1. Open **Settings › Slicers**. SpoolBook finds installed slicers on its own, and you can set a path by hand.
-2. On **Presets › Slicers**, turn on **Cast to a slicer** for the slicers you want SpoolBook to write into.
+2. On **Print setup › Slicers**, turn on **Cast to a slicer** for the slicers you want SpoolBook to write into.
 
 ## How a preset is built
 
