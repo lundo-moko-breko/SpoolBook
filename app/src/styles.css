@@ -1538,3 +1538,18 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .lab-actions { margin-top: 10px; flex-wrap: wrap; }
 .lab-where { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .combo-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Attune (Presets stage 4) */
+.fil-attune { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.fil-attune-chip { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; }
+.fil-attune-chip.at-done { border-color: var(--good); color: var(--good); }
+.fil-attune-chip.at-part { border-color: var(--warn); color: var(--warn); }
+.attune-view { max-width: 860px; display: flex; flex-direction: column; gap: 10px; }
+.attune-nozzle { padding: 8px 0; border-top: 1px solid var(--line); }
+.attune-nozzle:first-of-type { border-top: 0; }
+.attune-nozzle-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.attune-table { width: 100%; border-collapse: collapse; }
+.attune-table td { padding: 3px 8px 3px 0; vertical-align: baseline; }
+.attune-table td:first-child { width: 30%; }
+.attune-table tr.unset td:nth-child(2) { color: var(--ink-3); }
+@media (max-width: 640px) { .attune-table td:last-child { display: none; } .fil-attune { margin-left: 0; width: 100%; } }

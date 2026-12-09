@@ -331,5 +331,10 @@ export function attunedFor(
   // The most recently changed one wins when you have two of the same printer.
   const last = (a: StoredRecord<AttunementRecord>) => a.record.history?.[a.record.history.length - 1]?.at ?? "";
   const best = hits.sort((a, b) => last(b).localeCompare(last(a)))[0];
-  return best && Object.keys(best.record.current ?? {}).length ? best.record.current : undefined;
+  // Temperature holds for any nozzle on the printer (spec §6, "Where settings live"): take it from another nozzle when this one has none.
+  const temp = best?.record.current?.nozzle_temp ?? list
+    .filter((a) => a.record.reagent === reagentId && a.record.current?.nozzle_temp !== undefined && (best ? a.record.companion === best.record.companion : mine.some((c) => c.id === a.record.companion)))
+    .sort((a, b) => last(b).localeCompare(last(a)))[0]?.record.current?.nozzle_temp;
+  const out = { ...(best?.record.current ?? {}), ...(temp !== undefined ? { nozzle_temp: temp } : {}) };
+  return Object.keys(out).length ? out : undefined;
 }
