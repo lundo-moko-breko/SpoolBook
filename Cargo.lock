@@ -4053,7 +4053,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "gethostname",
@@ -4075,7 +4075,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "spoolbook-core",
@@ -4084,7 +4084,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hex",
  "serde",
@@ -4096,7 +4096,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-discovery"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "if-addrs",
  "mdns-sd",
@@ -4108,7 +4108,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-familiar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "gethostname",
@@ -4129,7 +4129,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-hub"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "axum-server",
@@ -4152,7 +4152,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-scrying"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -4162,7 +4162,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-sensors"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4171,7 +4171,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-slicers"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "hex",
@@ -4183,7 +4183,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vision"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "objc2",
