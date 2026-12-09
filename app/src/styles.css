@@ -1529,8 +1529,25 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .presets-tabs button { font-size: 15px; font-weight: 600; }
 .print-launch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 1.2fr); gap: 14px; max-width: 1600px; align-items: start; }
 .print-launch > * { grid-column: 1 / -1; }
-.print-launch > .print-printer { grid-column: 1; grid-row: 1; align-self: stretch; }
-.print-launch > .print-open-panel { grid-column: 2; grid-row: 1; align-self: stretch; }
+.print-launch > .print-start { grid-row: 1; }
+.print-launch > .print-printer { grid-column: 1; grid-row: 2; align-self: stretch; }
+.print-launch > .print-open-panel { grid-column: 2; grid-row: 2; align-self: stretch; }
+.print-start { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.print-start .seg button { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.print-transmog .transmog-map { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.print-transmog .transmog-map th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; padding: 4px 6px; }
+.print-transmog .transmog-map td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+.print-transmog .transmog-map td:first-child { white-space: nowrap; }
+.print-transmog .transmog-map select { max-width: 100%; }
+.print-transmog { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .print-transmog .transmog-map thead, .print-transmog .transmog-map td:nth-child(2) { display: none; }
+  .print-transmog .transmog-map tr, .print-transmog .transmog-map td { display: block; border: 0; padding: 2px 0; }
+  .print-transmog .transmog-map tr { border-top: 1px solid var(--line); padding: 6px 0; }
+  .print-transmog .transmog-map td:first-child { white-space: normal; }
+  .print-transmog .transmog-map select { width: calc(100% - 20px); }
+}
+.print-transmog .swatch-dot { width: 12px; height: 12px; border: 1px solid var(--line); vertical-align: -1px; }
 .print-open-panel { display: flex; flex-direction: column; gap: 8px; }
 .print-summary { color: var(--ink-2); overflow-wrap: anywhere; }
 .print-open-check { display: flex; }

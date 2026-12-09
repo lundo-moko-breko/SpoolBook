@@ -16,6 +16,7 @@ export const PRESETS_HELP: Record<string, PanelHelp> = {
       "Pick the printer, then a process (or one of your recipes) and any enchantments.",
       "Check each slot: it starts from what's loaded. Change a slot to what you plan to load, and pick its preset.",
       "Open in your slicer, then add your models.",
+      "Have a project made for another printer? Start from › Existing project (.3mf): match its filaments to your slots, and SpoolBook writes a transmogrified copy next to it (the original stays as it was).",
     ],
   },
   overview: {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api, inHub } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
@@ -10,6 +10,7 @@ import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, Reci
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
+import { defaultMap, StartFrom, TransmogrifyMap, type NewSlot, type Source } from "./TransmogrifyFrom";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -247,10 +248,17 @@ export default function PrintLauncher() {
     lsSet(FOLD_KEY, v);
   };
   const [supPick, setSupPick] = useState({ fil: "", slot: "" });
+  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
+  const [source, setSource] = useState<Source | null>(null);
+  const [tmap, setTmap] = useState<string[]>([]);
 
   if (!printers.length)
     return <div className="notice">Add a printer first (My printers), then come back to start a print.</div>;
   if (!c || !rec) return null;
+
+  const newSlots: NewSlot[] = inProject.map((x) => ({ key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(reagentOf(x.what!.reagent)), hex: x.what!.hex }));
+  // A map from another printer or plan falls back to the best match.
+  const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
 
   const open = async (s: SlicerInfo) => {
     setBusy(s.id);
@@ -278,16 +286,27 @@ export default function PrintLauncher() {
       const one = oneTemp?.temp
         ? { nozzle_temperature: [String(oneTemp.temp)], nozzle_temperature_initial_layer: [String(oneTemp.temp)], ...(oneTemp.flow ? { filament_max_volumetric_speed: [String(oneTemp.flow)] } : {}) }
         : null;
-      const slots = withKeys.map(({ filament, color }) => ({ filament: one ? { ...filament, overrides: { ...(filament.overrides ?? {}), ...one } } : filament, color }));
+      const supportKey = supportSlot ? slotKey(supportSlot.f, supportSlot.slot) : "";
+      // Transmogrify: one filament per slot of the original, in its order (painted faces and
+      // objects point at them by number); a support material it didn't use goes last.
+      const order = source ? [...map, ...(supportKey && !map.includes(supportKey) ? [supportKey] : [])] : withKeys.map((x) => x.key);
+      const byKey = new Map(withKeys.map((x) => [x.key, x]));
+      if (source && order.some((k) => !byKey.has(k))) throw new Error("Each of the project's filaments needs a slot with a filament SpoolBook can build a preset for.");
+      const slots = order.map((k) => byKey.get(k)!).map(({ filament, color }) => ({ filament: one ? { ...filament, overrides: { ...(filament.overrides ?? {}), ...one } } : filament, color }));
       // Slicer extruder numbers start at 1; 0 = the object's own filament.
-      const supportNo = supportSlot ? withKeys.findIndex((x) => x.key === slotKey(supportSlot.f, supportSlot.slot)) + 1 : 0;
+      const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
       const valuesOf = (r: Recipe) => {
         const v = enchantValues(r, plan.material, c.id);
         if (r !== interfaceBy || !supportNo) return v;
         return { ...v, support_interface_filament: String(supportNo), support_filament: supportBase ? String(supportNo) : "0" };
       };
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))]);
-      const bits = [`Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`];
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path);
+      const bits = [
+        source
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
+          : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
+      ];
+      for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
       if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
         const w = supportSlot.what!;
@@ -365,12 +384,14 @@ export default function PrintLauncher() {
 
   return (
     <div className="print-launch">
+        <StartFrom source={source} onSource={setSource} slots={newSlots} onMap={setTmap} hub={inHub} />
         <section className="print-step print-printer">
           <h3>1. Choose printer</h3>
           <PrinterPick value={c.id} onPick={setCid} />
         </section>
         <section className="print-step print-open-panel" aria-label="Open">
           <div className="print-summary small">
+            {source && <>✦ {source.path.split(/[\\/]/).pop()} → </>}
             <b>{c.nickname}</b> · {process || "no process"}
             {plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}
             {picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""} · {inProject.length} filament{inProject.length === 1 ? "" : "s"}
@@ -395,6 +416,7 @@ export default function PrintLauncher() {
             </span>
           </label>
         </section>
+        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} />}
 
       <section className="print-step">
         <h3>2. Process</h3>

@@ -969,6 +969,36 @@ pub struct StarterDone {
     file: String,
     /// Filaments left out: nothing in the slicer to build their preset on.
     skipped: Vec<String>,
+    /// Transmogrify: what didn't carry over cleanly (an object bigger than the bed…).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    warnings: Vec<String>,
+}
+
+/// What an existing project holds (Transmogrify, spec §6): its printer,
+/// process, filament slots, objects and plates.
+#[tauri::command]
+pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
+    let bytes = std::fs::read(&path).map_err(|e| format!("Couldn't open {path}: {e}"))?;
+    sl::project::read_project(&bytes)
+}
+
+/// A file name next to the original that doesn't exist yet:
+/// "Dragon · transmogrified for Big Max.3mf", then "… 2.3mf"…
+fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
+    let dir = source.parent().map(PathBuf::from).unwrap_or_default();
+    let stem = source.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Project".into());
+    // Transmogrifying a transmogrified file names it after the first original.
+    let stem = stem.split(" · transmogrified for ").next().unwrap_or(&stem).to_string();
+    let base = project_file_name(&format!("{stem} · transmogrified for {printer}"));
+    let mut n = 1;
+    loop {
+        let name = if n == 1 { format!("{base}.3mf") } else { format!("{base} {n}.3mf") };
+        let p = dir.join(name);
+        if !p.exists() {
+            return p;
+        }
+        n += 1;
+    }
 }
 
 /// "Open in slicer" with a blank project: a `.3mf` with no objects, set to
@@ -976,7 +1006,13 @@ pub struct StarterDone {
 /// (with your library data, style and calibration applied), opened in the
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>) -> CmdResult<StarterDone> {
+#[allow(clippy::too_many_arguments)]
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>) -> CmdResult<StarterDone> {
+    // Transmogrify: read the original first, so a bad file stops before anything is built.
+    let original = match &source {
+        Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
+        None => None,
+    };
     let ix = index(&state, &slicer, Some(&account))?;
     let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
@@ -987,6 +1023,13 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     for (p, color) in planned.iter().zip(&colors) {
         let (Some(base), Some(plan)) = (&p.row.base, &p.plan) else {
             skipped.push(p.row.name.clone());
+            if original.is_some() {
+                // Keep the slot (painted faces and objects point at it by number) with a generic filament.
+                if let Some((generic, _)) = ix.match_filament("Generic", "PLA", "PLA", &printer) {
+                    let settings = ix.resolve("filament", &generic).unwrap_or_default();
+                    out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: color.clone() });
+                }
+            }
             continue;
         };
         let mut settings = ix.resolve("filament", base).unwrap_or_default();
@@ -1014,11 +1057,55 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         }
     }
     let proc_name = if recipes.is_empty() { process.clone() } else { format!("{process} + {}", recipes.iter().map(|r| r.name.trim()).collect::<Vec<_>>().join(" + ")) };
+    let mut warnings = Vec::new();
+    if let Some(orig) = &original {
+        warnings = bed_warnings(&machine, &sl::project::read_project(orig)?);
+    }
     let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &proc_name, &process, proc_), &out);
-    let bytes = sl::project::starter_3mf(&slicers::project_app(&state, &slicer), &title, &config);
-    let file = write_project(&state, &title, bytes)?;
+    let target = slicers::project_app(&state, &slicer);
+    let file = match (&source, &original) {
+        (Some(src), Some(orig)) => {
+            // Always a new file next to the original; the original is only read.
+            let bytes = sl::project::transmogrify_3mf(orig, &target, &config)?;
+            let next = transmogrified_path(std::path::Path::new(src), &title);
+            match std::fs::write(&next, &bytes) {
+                Ok(()) => next,
+                // A folder we can't write to (a download, a read-only share): SpoolBook's own.
+                Err(_) => write_project(&state, &format!("{} · transmogrified for {title}", std::path::Path::new(src).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()), bytes)?,
+            }
+        }
+        _ => write_project(&state, &title, sl::project::starter_3mf(&target, &title, &config))?,
+    };
     slicers::launch(&state, &slicer, Some(&file))?;
-    Ok(StarterDone { file: file.display().to_string(), skipped })
+    Ok(StarterDone { file: file.display().to_string(), skipped, warnings })
+}
+
+/// Objects that won't fit the new printer's bed or height.
+fn bed_warnings(machine: &Map<String, Value>, info: &sl::project::ProjectInfo) -> Vec<String> {
+    let first = |k: &str| match machine.get(k) {
+        Some(Value::Array(a)) => a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect::<Vec<_>>(),
+        Some(Value::String(s)) => s.split(',').map(str::to_string).collect(),
+        _ => Vec::new(),
+    };
+    let pts: Vec<(f64, f64)> = first("printable_area").iter().filter_map(|p| p.split_once('x')).filter_map(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?))).collect();
+    let (w, d) = if pts.is_empty() {
+        (f64::MAX, f64::MAX)
+    } else {
+        let xs = pts.iter().map(|p| p.0);
+        let ys = pts.iter().map(|p| p.1);
+        (xs.clone().fold(f64::MIN, f64::max) - xs.fold(f64::MAX, f64::min), ys.clone().fold(f64::MIN, f64::max) - ys.fold(f64::MAX, f64::min))
+    };
+    let h: f64 = first("printable_height").first().and_then(|s| s.trim().parse().ok()).unwrap_or(f64::MAX);
+    info.objects
+        .iter()
+        .filter(|o| {
+            let [x, y, z] = o.size;
+            // Either way round on the bed.
+            let flat = (x <= w + 0.01 && y <= d + 0.01) || (y <= w + 0.01 && x <= d + 0.01);
+            !flat || z > h + 0.01
+        })
+        .map(|o| format!("{} ({:.0} × {:.0} × {:.0} mm) is bigger than this printer's {:.0} × {:.0} × {:.0} mm build space: scale or split it in the slicer.", o.name, o.size[0], o.size[1], o.size[2], w, d, h))
+        .collect()
 }
 
 #[derive(Serialize)]

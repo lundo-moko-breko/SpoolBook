@@ -1094,3 +1094,18 @@ export interface InOutDone {
   running: string[];
   backups: string[];
 }
+
+/** What an existing .3mf project holds (Transmogrify). */
+export interface ProjectInfo {
+  app: string;
+  printer: string;
+  process: string;
+  nozzle: number | null;
+  filaments: string[];
+  colors: string[];
+  types: string[];
+  objects: { name: string; size: [number, number, number] }[];
+  plates: number;
+  painted: boolean;
+  object_settings: string[];
+}
