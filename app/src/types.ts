@@ -796,6 +796,8 @@ export interface FilamentFacts {
   fan_max?: number | null;
   cost_per_kg?: number | null;
   color?: string | null;
+  /** The printing values are only a copy of a slicer's bundled preset (Lore core). */
+  from_slicer?: boolean;
 }
 
 /** One filament going into a preset: its facts, and your saved choices for it on this printer. */

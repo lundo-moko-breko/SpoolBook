@@ -679,7 +679,9 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
                 values.insert(k, v);
             }
         }
-        for (k, v) in sl::filament_values(&f.facts, printer) {
+        // On the slicer's own preset for this filament, a copy of another slicer's values adds nothing but drift.
+        let facts = if how == "brand" && f.facts.from_slicer { f.facts.without_print_values() } else { f.facts.clone() };
+        for (k, v) in sl::filament_values(&facts, printer) {
             if k != "compatible_printers" {
                 sources.insert(k.clone(), "library");
             }

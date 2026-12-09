@@ -655,8 +655,10 @@ export function factsFor(r: ResolvedReagent, stash: StashFilament | undefined, s
     fan_max: g.fan?.max,
     cost_per_kg: costPerKg,
     color: withHex?.hex ?? ownHex ?? null,
+    from_slicer: PRINT_FIELDS.some((k) => g[k] != null) && PRINT_FIELDS.every((k) => g[k] == null || r.field_layers[k] === "core"),
   };
 }
+const PRINT_FIELDS = ["nozzle_temp", "bed_temp", "max_volumetric_speed", "flow_ratio", "fan"] as const;
 
 const HOW: Record<FilamentPresetRow["how"], string> = { brand: "Brand's own preset", generic: "Generic for its type", type: "Same type", related: "A close material, adjusted", material: "Built from the material's typical settings", picked: "Your pick", none: "Nothing to build on" };
 const STATE: Record<FilamentPresetRow["state"], { label: string; cls: string }> = {

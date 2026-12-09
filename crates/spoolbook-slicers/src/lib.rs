@@ -1284,6 +1284,35 @@ pub struct FilamentFacts {
     /// `#RRGGBB`
     #[serde(default)]
     pub color: Option<String>,
+    /// The printing values (temperatures, flow, fan) are only a copy of a
+    /// slicer's bundled preset (Lore core), not the maker's or yours.
+    #[serde(default)]
+    pub from_slicer: bool,
+}
+
+impl FilamentFacts {
+    /// Without the printing values: for a preset built on the slicer's own
+    /// preset for this filament, which knows them better than a copy of
+    /// another slicer's.
+    pub fn without_print_values(&self) -> Self {
+        Self {
+            nozzle: None,
+            nozzle_first_layer: None,
+            nozzle_min: None,
+            nozzle_max: None,
+            bed_textured: None,
+            bed_smooth: None,
+            bed_cool: None,
+            bed_engineering: None,
+            bed_supertack: None,
+            bed: None,
+            max_volumetric_speed: None,
+            flow_ratio: None,
+            fan_min: None,
+            fan_max: None,
+            ..self.clone()
+        }
+    }
 }
 
 fn orca_num(v: f64) -> Value {
