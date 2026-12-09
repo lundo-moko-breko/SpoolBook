@@ -1108,4 +1108,6 @@ export interface ProjectInfo {
   plates: number;
   painted: boolean;
   object_settings: string[];
+  /** Per filament slot: whether any object, painted face, support or the wipe tower uses it. */
+  used?: boolean[];
 }

@@ -754,6 +754,9 @@ pub struct ProjectInfo {
     pub painted: bool,
     /// Settings changed on single objects or parts (kept as they are).
     pub object_settings: Vec<String>,
+    /// Per filament slot: whether anything uses it (an object or part, a
+    /// painted face, supports, the wipe tower). Unused slots needn't be mapped.
+    pub used: Vec<bool>,
 }
 
 fn strings(v: Option<&Value>) -> Vec<String> {
@@ -787,6 +790,13 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
         types: strings(cfg.get("filament_type")),
         ..Default::default()
     };
+    let mut used_no: std::collections::BTreeSet<usize> = std::collections::BTreeSet::new();
+    let num = |k: &str| one_of(&cfg, k).parse::<usize>().unwrap_or(0);
+    let on = |k: &str| matches!(one_of(&cfg, k).as_str(), "1" | "true");
+    let mut supports_on = on("enable_support");
+    if on("enable_prime_tower") && num("wipe_tower_filament") > 0 {
+        used_no.insert(num("wipe_tower_filament"));
+    }
     let models: Vec<&String> = names
         .iter()
         .filter(|n| n.starts_with("3D/") && n.ends_with(".model"))
@@ -799,6 +809,18 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
             if let Some(i) = text.find(key) {
                 let rest = &text[i + key.len()..];
                 info.app = rest[..rest.find('<').unwrap_or(0)].to_string();
+            }
+        }
+        // Painted faces: each paint string holds the filament numbers it uses.
+        for key in ["paint_color=\"", "slic3rpe:mmu_segmentation=\""] {
+            let mut r: &str = &text;
+            while let Some(i) = r.find(key) {
+                let s = i + key.len();
+                let e = r[s..].find('"').map(|j| s + j).unwrap_or(r.len());
+                for n in paint_states(&r[s..e]) {
+                    used_no.insert(n);
+                }
+                r = &r[e.min(r.len())..];
             }
         }
         if text.contains("paint_color=")
@@ -886,11 +908,93 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
         keys.sort();
         keys.dedup();
         info.object_settings = keys;
+        // Which filament each object and part prints with (an object without one uses filament 1).
+        let mut has = true;
+        let mut depth = 0;
+        for line in text.lines() {
+            let l = line.trim();
+            if l.starts_with("<object") {
+                depth = 1;
+                has = false;
+            } else if l.starts_with("</object") {
+                if !has {
+                    used_no.insert(1);
+                }
+                depth = 0;
+            } else if depth > 0 && l.starts_with("<metadata ") {
+                let k = attr(l, "key").unwrap_or("");
+                let v = attr(l, "value").unwrap_or("");
+                let n = v.parse::<usize>().unwrap_or(0);
+                if k == "extruder" {
+                    has = true;
+                    if n > 0 {
+                        used_no.insert(n);
+                    }
+                } else if k == "enable_support" && (v == "1" || v == "true") {
+                    supports_on = true;
+                } else if matches!(k, "wall_filament" | "sparse_infill_filament" | "solid_infill_filament") && n > 0 {
+                    used_no.insert(n);
+                }
+            }
+        }
+    } else {
+        used_no.insert(1);
+    }
+    if supports_on {
+        for k in ["support_filament", "support_interface_filament"] {
+            if num(k) > 0 {
+                used_no.insert(num(k));
+            }
+        }
     }
     if info.plates == 0 {
         info.plates = 1;
     }
+    info.used = (1..=info.filaments.len()).map(|n| used_no.contains(&n)).collect();
+    // Nothing found (an unusual project): treat every slot as used.
+    if !info.used.iter().any(|u| *u) {
+        info.used = vec![true; info.filaments.len()];
+    }
     Ok(info)
+}
+
+fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
+    match cfg.get(k) {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(a)) => a.first().and_then(|x| x.as_str()).unwrap_or("").to_string(),
+        Some(Value::Number(n)) => n.to_string(),
+        Some(Value::Bool(b)) => (if *b { "1" } else { "0" }).to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The filament numbers in a painted-faces string (PrusaSlicer's and Orca's
+/// triangle-selector format): hex nibbles read from the end; a nibble whose
+/// low two bits are 0 is a leaf whose state is its top two bits, 3 meaning
+/// "the next nibble plus 3". Other nibbles split the triangle and their
+/// children follow. State 0 is the object's own filament.
+pub fn paint_states(s: &str) -> Vec<usize> {
+    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < nib.len() {
+        let code = nib[i];
+        i += 1;
+        if code & 0b11 != 0 {
+            continue;
+        }
+        let mut state = (code >> 2) as usize;
+        if state == 3 {
+            if let Some(&n) = nib.get(i) {
+                state = n as usize + 3;
+                i += 1;
+            }
+        }
+        if state > 0 && !out.contains(&state) {
+            out.push(state);
+        }
+    }
+    out
 }
 
 /// The project rewritten for another printer: every model, plate, painted
@@ -1023,8 +1127,30 @@ mod transmogrify_tests {
         assert_eq!(i.plates, 2);
         assert!(i.painted);
         assert_eq!(i.object_settings, ["wall_loops"]);
+        // Filament 2 (the object's) and 1 (painted "4" = state 1) are used.
+        assert_eq!(i.used, [true, true]);
         assert_eq!(i.objects[0].name, "Dragon");
         assert_eq!(i.objects[0].size, [300.0, 10.0, 50.0]);
+    }
+
+    #[test]
+    fn paint_strings_name_their_filaments() {
+        assert_eq!(paint_states("8"), [2]);
+        assert_eq!(paint_states("4"), [1]);
+        // State 3 and up: "C", then the next nibble (strings are read from the end).
+        assert_eq!(paint_states("0C"), [3]);
+        assert_eq!(paint_states("1C"), [4]);
+        // A split triangle ("3": three children), then leaves 1, 2 and 0.
+        assert_eq!(paint_states("0843"), [1, 2]);
+    }
+
+    #[test]
+    fn unused_slots_are_found() {
+        let model = r#"<model><metadata name="Application">OrcaSlicer-2.3.1</metadata><resources><object id="1" name="Box"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="1" z="1"/></vertices></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"3\"/>\n</object>\n</config>";
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D", "E"], "enable_support": "0", "support_filament": "5" })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
+        assert_eq!(read_project(&z).unwrap().used, [false, false, true, false, false]);
     }
 
     #[test]

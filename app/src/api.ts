@@ -610,13 +610,14 @@ export const api = {
       printer: "Bambu Lab A1 0.4 nozzle",
       process: "0.20mm Standard @BBL A1",
       nozzle: 0.4,
-      filaments: ["Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1"],
-      colors: ["#FFFFFF", "#C8312B", "#1B1B1B"],
-      types: ["PLA", "PLA", "PETG"],
+      filaments: ["Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1", "Generic PETG @BBL A1"],
+      colors: ["#FFFFFF", "#C8312B", "#1B1B1B", "#2F9B4B"],
+      types: ["PLA", "PLA", "PETG", "PETG"],
       objects: [{ name: "Dragon", size: [120, 80, 95] }, { name: "Stand", size: [90, 90, 12] }],
       plates: 2,
       painted: true,
-      object_settings: ["wall_loops"],
+      object_settings: ["wall_loops", "nozzle_temperature"],
+      used: [true, true, true, false],
     };
   },
   /** Picks a .3mf project to transmogrify. */

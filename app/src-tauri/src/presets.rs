@@ -1056,10 +1056,11 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
             }
         }
     }
+    // Settings that need each other (spec: enchantment rules): fix what the slicer would ignore.
+    let mut warnings = setting_rules(&mut proc_);
     let proc_name = if recipes.is_empty() { process.clone() } else { format!("{process} + {}", recipes.iter().map(|r| r.name.trim()).collect::<Vec<_>>().join(" + ")) };
-    let mut warnings = Vec::new();
     if let Some(orig) = &original {
-        warnings = bed_warnings(&machine, &sl::project::read_project(orig)?);
+        warnings.extend(bed_warnings(&machine, &sl::project::read_project(orig)?));
     }
     let config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &ix.project_preset("process", &proc_name, &process, proc_), &out);
     let target = slicers::project_app(&state, &slicer);
@@ -1078,6 +1079,28 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     };
     slicers::launch(&state, &slicer, Some(&file))?;
     Ok(StarterDone { file: file.display().to_string(), skipped, warnings })
+}
+
+/// Settings that only work together. The slicer silently ignores one when
+/// the other is wrong (e.g. "The precise wall option will be ignored for
+/// outer-inner or inner-outer-inner wall sequences"), so SpoolBook sets the
+/// partner and says so.
+fn setting_rules(p: &mut Map<String, Value>) -> Vec<String> {
+    let get = |p: &Map<String, Value>, k: &str| match p.get(k) {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(a)) => a.first().and_then(|x| x.as_str()).unwrap_or("").to_string(),
+        Some(Value::Bool(b)) => (if *b { "1" } else { "0" }).into(),
+        _ => String::new(),
+    };
+    let mut out = Vec::new();
+    if matches!(get(p, "precise_outer_wall").as_str(), "1" | "true") {
+        let seq = get(p, "wall_sequence");
+        if !seq.is_empty() && seq != "inner wall/outer wall" {
+            p.insert("wall_sequence".into(), Value::String("inner wall/outer wall".into()));
+            out.push(format!("Precise outer wall only works when the inner walls print first, so the wall order is set to inner/outer (it was {seq})."));
+        }
+    }
+    out
 }
 
 /// Objects that won't fit the new printer's bed or height.

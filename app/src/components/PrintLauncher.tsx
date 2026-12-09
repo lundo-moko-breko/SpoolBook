@@ -10,7 +10,7 @@ import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, Reci
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
-import { defaultMap, StartFrom, TransmogrifyMap, type NewSlot, type Source } from "./TransmogrifyFrom";
+import { defaultMap, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -161,6 +161,10 @@ export default function PrintLauncher() {
     return { list: def ? [def, ...list.filter((x) => x !== def)] : list, def: def?.value ?? "" };
   };
 
+  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
+  const [source, setSource] = useState<Source | null>(null);
+  const [tmap, setTmap] = useState<string[]>([]);
+
   // Slots: what's loaded, what you plan, and whether each is feeding.
   const planned = useMemo<Companion | undefined>(() => (c ? { ...c, manual_in_use: [...new Set([...(c.manual_in_use ?? []), ...(plan.manual ?? [])])] } : undefined), [c, plan.manual]);
   const feeds = feedsOf(c);
@@ -195,9 +199,19 @@ export default function PrintLauncher() {
   const reagentOf = (id: string) => ws.reagentById.get(id)?.reagent;
   const pairs = ws.catalog?.support_interfaces ?? [];
   const mixed = c ? mixesTemps(c, ws.catalog) : { ok: true };
+  const newSlots: NewSlot[] = inProject.map((x) => {
+    const r = reagentOf(x.what!.reagent);
+    const b = r?.bed_temp;
+    return { key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(r), hex: x.what!.hex, bed: b?.range ?? (b?.default ? [b.default - 5, b.default + 5] : undefined) };
+  });
+  // A map from another printer or plan falls back to the best match.
+  const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
+  // The filaments this print really uses: all of the plan, or what a transmogrified project's used slots map to.
+  const usedKeys = source ? new Set(map.filter((_, i) => usedOf(source.info)[i])) : null;
+  const inPlay = usedKeys ? inProject.filter((x) => usedKeys.has(slotKey(x.f, x.slot)) || slotKey(x.f, x.slot) === plan.support?.slot) : inProject;
   /** The part's material: the recipe's, else the first slot that isn't printing the interface. */
-  const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
-  const mainTemp = reagentOf(inProject.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot && materialOf(reagentOf(x.what!.reagent)) === mainMaterial)?.what!.reagent ?? "")?.nozzle_temp;
+  const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inPlay.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
+  const mainTemp = reagentOf(inPlay.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot && materialOf(reagentOf(x.what!.reagent)) === mainMaterial)?.what!.reagent ?? "")?.nozzle_temp;
   const fitOf = (reagent: string) => interfaceFit(reagentOf(reagent) ?? {}, mainMaterial, pairs, mixed.ok, c?.nickname ?? "This printer", mainTemp);
   const fits = inProject.map((x) => ({ ...x, fit: fitOf(x.what!.reagent) }));
   const supportCandidates = fits.filter((x) => x.fit.ok);
@@ -210,16 +224,16 @@ export default function PrintLauncher() {
     const p = pairs.find((x) => x.nozzle && x.match && new RegExp(x.match, "i").test(name) && !(x.not_brand && new RegExp(x.not_brand, "i").test(r?.brand ?? "")));
     return p?.nozzle ? { min: p.nozzle[0], max: p.nozzle[1] } : r?.nozzle_temp;
   };
-  const oneTemp = !mixed.ok && inProject.length > 1
+  const oneTemp = !mixed.ok && inPlay.length > 1
     ? sharedTemp(
-        [...new Map(inProject.map((x) => [x.what!.reagent, x])).values()].map((x) => {
+        [...new Map(inPlay.map((x) => [x.what!.reagent, x])).values()].map((x) => {
           const r = reagentOf(x.what!.reagent);
           return { name: nameOf(x.what!.reagent), nozzle: pairTemps(x.what!.reagent), flow: r?.max_volumetric_speed ?? undefined, main: materialOf(r) === mainMaterial && slotKey(x.f, x.slot) !== (supportSlot && slotKey(supportSlot.f, supportSlot.slot)) };
         }),
         plan.sharedTemp,
       )
     : undefined;
-  const materialsInProject = [...new Set(inProject.map((x) => materialOf(reagentOf(x.what!.reagent))).filter(Boolean))];
+  const materialsInProject = [...new Set(inPlay.map((x) => materialOf(reagentOf(x.what!.reagent))).filter(Boolean))];
   const supportBase = !!plan.support?.base;
   const emptySlots = active.filter((x) => !contents(x.f, x.slot));
   const variantOf = (f: Feed, slot: number) => plan.variants?.[slotKey(f, slot)];
@@ -248,17 +262,11 @@ export default function PrintLauncher() {
     lsSet(FOLD_KEY, v);
   };
   const [supPick, setSupPick] = useState({ fil: "", slot: "" });
-  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
-  const [source, setSource] = useState<Source | null>(null);
-  const [tmap, setTmap] = useState<string[]>([]);
 
   if (!printers.length)
     return <div className="notice">Add a printer first (My printers), then come back to start a print.</div>;
   if (!c || !rec) return null;
 
-  const newSlots: NewSlot[] = inProject.map((x) => ({ key: slotKey(x.f, x.slot), label: labelOf(x.f, x.slot), name: `${nameOf(x.what!.reagent)} ${x.what!.color}`.trim(), material: materialOf(reagentOf(x.what!.reagent)), hex: x.what!.hex }));
-  // A map from another printer or plan falls back to the best match.
-  const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
 
   const open = async (s: SlicerInfo) => {
     setBusy(s.id);
@@ -416,7 +424,7 @@ export default function PrintLauncher() {
             </span>
           </label>
         </section>
-        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} />}
+        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
 
       <section className="print-step">
         <h3>2. Process</h3>

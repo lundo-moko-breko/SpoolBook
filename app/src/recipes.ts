@@ -22,7 +22,7 @@ const r = (id: string, group: string, name: string, about: string, values: Recor
 export const STARTER_RECIPES: Recipe[] = [
   r("ironing", "Surfaces and accuracy", "Good ironing", "Irons the top surfaces: a little flow, close passes, slower.", { ironing_type: "top", ironing_flow: "12%", ironing_spacing: "0.1", ironing_speed: "*0.7" }, { PETG: { ironing_flow: "10%", ironing_speed: "*0.5" } }),
   r("top-surface", "Surfaces and accuracy", "High-quality top surface", "More top layers, printed slower, monotonic. Pair with Good ironing for a glassy finish.", { top_shell_layers: "5", top_surface_pattern: "monotonicline", top_surface_speed: "*0.6" }),
-  r("accurate-walls", "Surfaces and accuracy", "Accurate walls", "Arachne walls, outer wall first and slower, for parts that need to fit.", { wall_generator: "arachne", wall_sequence: "outer wall/inner wall", precise_outer_wall: "1", outer_wall_speed: "*0.7" }),
+  r("accurate-walls", "Surfaces and accuracy", "Accurate walls", "Arachne walls, a precise outer wall (inner walls print first, which precise walls need) and a slower outer wall, for parts that need to fit.", { wall_generator: "arachne", wall_sequence: "inner wall/outer wall", precise_outer_wall: "1", outer_wall_speed: "*0.7" }),
   r("fine-detail", "Surfaces and accuracy", "Fine detail", "Thin layers and a slow outer wall for minis and small text.", { layer_height: "0.12", wall_generator: "arachne", outer_wall_speed: "*0.6" }),
   r("easy-supports", "Supports", "Easy support removal", "Tree supports with a bigger gap and looser interface, so they snap off.", { enable_support: "1", support_type: "tree(auto)", support_top_z_distance: "0.25", support_interface_top_layers: "2", support_interface_spacing: "0.8", support_object_xy_distance: "0.5" }, { PETG: { support_top_z_distance: "0.3", support_object_xy_distance: "0.6" } }),
   r("support-surface", "Supports", "High-quality support surface", "A dense interface close to the part, for clean undersides. Harder to remove.", { enable_support: "1", support_top_z_distance: "0.16", support_interface_top_layers: "3", support_interface_spacing: "0.2", support_interface_pattern: "rectilinear" }, { PETG: { support_top_z_distance: "0.2" } }),
@@ -242,6 +242,32 @@ const on = (v?: string) => v !== undefined && v !== "0" && v !== "" && v.toLower
  * thing (the later one wins), ones that cancel out (blocked), a layer height
  * over the base, and hardware an enchantment needs.
  */
+/**
+ * Settings that only work together. Checked over the enchantments you pick
+ * (here and in the Enchantments lab); when SpoolBook opens a project it also
+ * checks the base process and sets the partner setting, saying so.
+ */
+export const RULES: { id: string; check: (v: Record<string, string>) => string | null }[] = [
+  {
+    id: "precise-wall-order",
+    check: (v) =>
+      on(v.precise_outer_wall) && v.wall_sequence && v.wall_sequence !== "inner wall/outer wall"
+        ? `Precise outer wall only works when inner walls print first, and wall order is set to ${v.wall_sequence}. SpoolBook sets inner/outer when it opens the project; change one of them to choose otherwise.`
+        : null,
+  },
+  {
+    id: "arachne-only",
+    check: (v) => {
+      const keys = ["min_bead_width", "min_feature_size", "wall_transition_angle", "wall_transition_filter_deviation", "wall_transition_length", "wall_distribution_count", "initial_layer_min_bead_width"].filter((k) => v[k] !== undefined);
+      return v.wall_generator === "classic" && keys.length ? `${keys.map((k) => labelOf(k).toLowerCase()).join(", ")} only change Arachne walls, and the wall generator is set to classic, so they do nothing.` : null;
+    },
+  },
+  {
+    id: "ironing-top-layers",
+    check: (v) => (v.ironing_type && v.ironing_type !== "no ironing" && v.top_shell_layers !== undefined && Number(v.top_shell_layers) === 0 ? "Ironing smooths top surfaces, but top layers are set to 0, so there's nothing to iron." : null),
+  },
+];
+
 export function clashes(list: Enchantment[], opts: { layer?: number; material?: string; companions?: StoredRecord<Companion>[] } = {}): Clash[] {
   const out: Clash[] = [];
   const vals = list.map((e) => enchantValues(e, opts.material));
@@ -270,6 +296,12 @@ export function clashes(list: Enchantment[], opts: { layer?: number; material?: 
       const why = on(v.enable_support) ? "supports" : v.ironing_type && v.ironing_type !== "no ironing" ? "ironing" : Number(v.wall_loops) > 1 ? "more than one wall" : Number(v.top_shell_layers) > 0 ? "top layers" : Number.parseFloat(v.sparse_infill_density ?? "0") > 0 ? "infill" : "";
       if (why) out.push({ level: "block", text: `${vase.name} prints one spiral wall, so it can't go with ${e.name} (${why}).` });
     });
+  }
+  // Settings that need each other (the slicer quietly ignores one otherwise).
+  const all = Object.assign({}, ...vals) as Record<string, string>;
+  for (const rule of RULES) {
+    const t = rule.check(all);
+    if (t) out.push({ level: "warn", text: t });
   }
   const purges = list.filter((e) => e.group === "Multicolor purge");
   if (purges.length > 1) out.push({ level: "block", text: `Pick one purge level: ${purges.map((e) => e.name).join(" and ")} cancel each other out.` });
