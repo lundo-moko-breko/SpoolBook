@@ -1011,3 +1011,31 @@ export interface PrinterJob {
   used_mm?: number;
   used_g?: number;
 }
+
+/** A preset SpoolBook added to a slicer (Presets › Slicers › Added by SpoolBook). */
+export interface AddedPreset {
+  slicer: string;
+  slicer_name: string;
+  account: string;
+  kind: "filament" | "process" | "machine";
+  file: string;
+  name: string;
+  /** same: as SpoolBook wrote it · changed: edited in the slicer · missing: gone · out: taken out, can go back. */
+  state: "same" | "changed" | "missing" | "out";
+  at: string;
+  spec_path: string;
+}
+
+export interface AddedRef {
+  slicer: string;
+  account: string;
+  kind: string;
+  file: string;
+}
+
+export interface InOutDone {
+  done: number;
+  skipped: string[];
+  running: string[];
+  backups: string[];
+}

@@ -1553,3 +1553,14 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .attune-table td:first-child { width: 30%; }
 .attune-table tr.unset td:nth-child(2) { color: var(--ink-3); }
 @media (max-width: 640px) { .attune-table td:last-child { display: none; } .fil-attune { margin-left: 0; width: 100%; } }
+
+/* Slicers › Added by SpoolBook (Presets stage 5) */
+.added { max-width: 900px; }
+.added-slicer { margin-bottom: 10px; }
+.added-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.added-kind { margin: 6px 0; }
+.added-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.added-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.added-row.st-out .added-name, .added-row.st-missing .added-name { color: var(--ink-3); }
+.added .good { color: var(--good); }
+.added .warn { color: var(--warn); }

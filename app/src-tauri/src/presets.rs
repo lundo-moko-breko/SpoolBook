@@ -1108,3 +1108,220 @@ pub fn calibration_project(state: State<'_, AppState>, slicer: String, account: 
     slicers::launch(&state, &slicer, Some(&file))?;
     Ok(TestDone { file: file.display().to_string(), flow_ratio })
 }
+
+// ---- Slicers: what SpoolBook added, take out and put back (Presets stage 5) ----
+
+const KINDS_ADDED: [&str; 3] = ["filament", "process", "machine"];
+
+/// A preset SpoolBook took out of a slicer, kept so it can go back in.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct TakenOut {
+    at: String,
+    slicer: String,
+    account_key: String,
+    kind: String,
+    file: String,
+    hash: String,
+    spec_path: String,
+    json: String,
+    info: String,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct OutLog {
+    #[serde(default)]
+    out: Vec<TakenOut>,
+}
+
+fn out_path(state: &AppState) -> String {
+    format!("casts/out-{}.json", state.settings.lock().unwrap().device_id)
+}
+
+fn read_out(state: &AppState) -> OutLog {
+    let path = out_path(state);
+    let lib = state.library.lock().unwrap();
+    lib.as_ref()
+        .and_then(|l| l.store().read(&path).ok().flatten())
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+fn write_out(state: &AppState, log: &OutLog) -> CmdResult<()> {
+    let path = out_path(state);
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("No library folder is open.")?;
+    let mut data = serde_json::to_vec_pretty(log).map_err(err)?;
+    data.push(b'\n');
+    lib.store().write(&path, &data, Expect::Any).map_err(err)?;
+    Ok(())
+}
+
+/// Only presets SpoolBook names ("SB · …") are ever taken out or put back.
+fn is_ours(file: &str) -> bool {
+    file.starts_with("SB · ") && file.ends_with(".json") && !file.contains('/') && !file.contains('\\') && !file.contains("..")
+}
+
+#[derive(Serialize)]
+pub struct AddedPreset {
+    slicer: String,
+    slicer_name: &'static str,
+    account: String,
+    kind: String,
+    file: String,
+    name: String,
+    /// same: as SpoolBook wrote it · changed: edited in the slicer · missing: gone from the slicer · out: taken out, can go back.
+    state: &'static str,
+    at: String,
+    spec_path: String,
+}
+
+/// The presets SpoolBook added to each slicer on this computer, where they
+/// stand now, and the ones taken out.
+#[tauri::command]
+pub fn slicer_added(state: State<'_, AppState>) -> CmdResult<Vec<AddedPreset>> {
+    let log = read_log(&state);
+    let mut out = Vec::new();
+    let mut accounts: HashMap<String, Vec<sl::Account>> = HashMap::new();
+    for c in &log.casts {
+        if !is_ours(&c.file) {
+            continue;
+        }
+        let Ok(cfg) = cfg_for(&c.slicer) else { continue };
+        let accs = accounts.entry(c.slicer.clone()).or_insert_with(|| sl::accounts(&cfg));
+        let Some(acc) = accs.iter().find(|a| a.key == c.account_key) else { continue };
+        let found = KINDS_ADDED.iter().find_map(|k| sl::read_user_preset(&cfg, &acc.folder, k, &c.file).ok().map(|f| (*k, f)));
+        let (kind, st) = match &found {
+            Some((k, f)) => (k.to_string(), if f.hash == c.hash { "same" } else { "changed" }),
+            None => (if c.spec_path.starts_with("recipe:") { "process".to_string() } else { "filament".to_string() }, "missing"),
+        };
+        out.push(AddedPreset { slicer: c.slicer.clone(), slicer_name: slicers::name_of(&c.slicer), account: acc.folder.clone(), kind, file: c.file.clone(), name: c.file.trim_end_matches(".json").to_string(), state: st, at: c.at.clone(), spec_path: c.spec_path.clone() });
+    }
+    for t in read_out(&state).out {
+        let Ok(cfg) = cfg_for(&t.slicer) else { continue };
+        let accs = accounts.entry(t.slicer.clone()).or_insert_with(|| sl::accounts(&cfg));
+        let Some(acc) = accs.iter().find(|a| a.key == t.account_key) else { continue };
+        out.push(AddedPreset { slicer: t.slicer.clone(), slicer_name: slicers::name_of(&t.slicer), account: acc.folder.clone(), kind: t.kind.clone(), file: t.file.clone(), name: t.file.trim_end_matches(".json").to_string(), state: "out", at: t.at.clone(), spec_path: t.spec_path.clone() });
+    }
+    out.sort_by(|a, b| a.slicer.cmp(&b.slicer).then(a.kind.cmp(&b.kind)).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+pub struct AddedRef {
+    slicer: String,
+    account: String,
+    kind: String,
+    file: String,
+}
+
+#[derive(Serialize)]
+pub struct InOutDone {
+    done: usize,
+    /// Left alone, with why.
+    skipped: Vec<String>,
+    /// Slicers open now: they need a restart to show the change.
+    running: Vec<&'static str>,
+    backups: Vec<String>,
+}
+
+/// Takes presets SpoolBook added out of a slicer: a backup of the folder
+/// first, then the preset and its .info go, kept in the library so Put back
+/// can return them. Presets changed in the slicer stay unless `changed_too`.
+#[tauri::command]
+pub fn slicer_take_out(state: State<'_, AppState>, items: Vec<AddedRef>, changed_too: bool) -> CmdResult<InOutDone> {
+    let mut log = read_log(&state);
+    let mut outs = read_out(&state);
+    let mut done = 0;
+    let mut skipped = Vec::new();
+    let mut running = Vec::new();
+    let mut backups = Vec::new();
+    let mut backed: Vec<(String, String, String)> = Vec::new();
+    for it in &items {
+        if !is_ours(&it.file) || !KINDS_ADDED.contains(&it.kind.as_str()) {
+            skipped.push(format!("{} (not one SpoolBook added)", it.file));
+            continue;
+        }
+        let key = sl::account_key(&it.account);
+        let Some(pos) = log.casts.iter().position(|c| c.slicer == it.slicer && c.account_key == key && c.file == it.file) else {
+            skipped.push(format!("{} (not in SpoolBook's cast log)", it.file));
+            continue;
+        };
+        let cfg = cfg_for(&it.slicer)?;
+        let Ok(found) = sl::read_user_preset(&cfg, &it.account, &it.kind, &it.file) else {
+            // Already gone from the slicer: just forget it.
+            log.casts.remove(pos);
+            done += 1;
+            continue;
+        };
+        if found.hash != log.casts[pos].hash && !changed_too {
+            skipped.push(format!("{} (changed in {})", it.file.trim_end_matches(".json"), slicers::name_of(&it.slicer)));
+            continue;
+        }
+        let b = (it.slicer.clone(), key.clone(), it.kind.clone());
+        if !backed.contains(&b) {
+            let dir = state.settings_path.parent().map(|p| p.join("slicer-backups").join(&it.slicer).join(&key)).ok_or("No settings folder")?;
+            backups.push(sl::backup(&cfg, &it.account, &it.kind, &dir, now_secs(), 20)?.display().to_string());
+            backed.push(b);
+        }
+        let path = cfg.join("user").join(&it.account).join(&it.kind).join(&it.file);
+        let info = path.with_extension("info");
+        let json = std::fs::read_to_string(&path).map_err(|e| format!("Couldn't read {}: {e}", it.file))?;
+        let info_text = std::fs::read_to_string(&info).unwrap_or_default();
+        std::fs::remove_file(&path).map_err(|e| format!("Couldn't take out {}: {e}", it.file))?;
+        let _ = std::fs::remove_file(&info);
+        let c = log.casts.remove(pos);
+        outs.out.retain(|t| !(t.slicer == it.slicer && t.account_key == key && t.file == it.file));
+        outs.out.push(TakenOut { at: now_iso(), slicer: it.slicer.clone(), account_key: key, kind: it.kind.clone(), file: it.file.clone(), hash: c.hash, spec_path: c.spec_path, json, info: info_text });
+        if slicers::is_running(&it.slicer) && !running.contains(&slicers::name_of(&it.slicer)) {
+            running.push(slicers::name_of(&it.slicer));
+        }
+        done += 1;
+    }
+    write_log(&state, &log)?;
+    write_out(&state, &outs)?;
+    Ok(InOutDone { done, skipped, running, backups })
+}
+
+/// Puts presets taken out back into their slicer, as they were.
+#[tauri::command]
+pub fn slicer_put_back(state: State<'_, AppState>, items: Vec<AddedRef>) -> CmdResult<InOutDone> {
+    let mut log = read_log(&state);
+    let mut outs = read_out(&state);
+    let mut done = 0;
+    let mut skipped = Vec::new();
+    let mut running = Vec::new();
+    for it in &items {
+        let key = sl::account_key(&it.account);
+        let Some(pos) = outs.out.iter().position(|t| t.slicer == it.slicer && t.account_key == key && t.file == it.file && is_ours(&t.file)) else {
+            skipped.push(format!("{} (not taken out)", it.file));
+            continue;
+        };
+        if !switches(&state, &it.slicer).cast {
+            skipped.push(format!("{} (turn on Cast to slicer for {})", it.file, slicers::name_of(&it.slicer)));
+            continue;
+        }
+        let t = outs.out[pos].clone();
+        let cfg = cfg_for(&t.slicer)?;
+        let dir = cfg.join("user").join(&it.account).join(&t.kind);
+        let path = dir.join(&t.file);
+        if path.exists() {
+            skipped.push(format!("{} (a preset with that name is there again)", t.file));
+            continue;
+        }
+        std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make {}: {e}", dir.display()))?;
+        std::fs::write(&path, t.json.as_bytes()).map_err(|e| format!("Couldn't put back {}: {e}", t.file))?;
+        if !t.info.is_empty() {
+            std::fs::write(path.with_extension("info"), t.info.as_bytes()).map_err(|e| format!("Couldn't put back {}: {e}", t.file))?;
+        }
+        log.casts.retain(|c| !(c.slicer == t.slicer && c.account_key == key && c.file == t.file));
+        log.casts.push(CastEntry { at: now_iso(), slicer: t.slicer.clone(), account_key: key, file: t.file.clone(), hash: t.hash.clone(), spec_path: t.spec_path.clone() });
+        outs.out.remove(pos);
+        if slicers::is_running(&t.slicer) && !running.contains(&slicers::name_of(&t.slicer)) {
+            running.push(slicers::name_of(&t.slicer));
+        }
+        done += 1;
+    }
+    write_log(&state, &log)?;
+    write_out(&state, &outs)?;
+    Ok(InOutDone { done, skipped, running, backups: Vec::new() })
+}
