@@ -98,6 +98,15 @@ function saveSet(key: string, s: Set<string>) {
 }
 
 const navListeners = new Set<() => void>();
+const ORDER_KEY = "spoolbook.nav.order";
+function loadOrder(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(ORDER_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
 /** Collapsed sidebar sections and hidden sidebar items. */
 export function useNavPrefs() {
   const [, bump] = useState(0);
@@ -114,10 +123,41 @@ export function useNavPrefs() {
     saveSet(key, set);
     for (const l of navListeners) l();
   };
+  const order = loadOrder();
+  const saveOrder = (ids: string[] | null) => {
+    try {
+      if (ids) localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+      else localStorage.removeItem(ORDER_KEY);
+    } catch {
+      /* not remembered */
+    }
+    for (const l of navListeners) l();
+  };
+  /** A section's items in your order on this device; ones you haven't moved keep their place. */
+  const sorted = <T extends { id: string }>(items: T[]): T[] => {
+    const at = (id: string) => {
+      const i = order.indexOf(id);
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    if (!order.length) return items;
+    return items.map((x, i) => ({ x, i })).sort((a, b) => at(a.x.id) - at(b.x.id) || a.i - b.i).map(({ x }) => x);
+  };
   return {
     collapsed,
     hidden,
     toggleSection: (id: string) => toggle("spoolbook.nav.collapsed", collapsed, id),
     toggleItem: (id: string) => toggle("spoolbook.nav.hidden", hidden, id),
+    sorted,
+    /** Moves an item up (-1) or down (1) within its section. */
+    move: (items: { id: string }[], id: string, by: -1 | 1) => {
+      const list = sorted(items).map((x) => x.id);
+      const i = list.indexOf(id);
+      const j = i + by;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      saveOrder([...order.filter((x) => !list.includes(x)), ...list]);
+    },
+    customOrder: order.length > 0,
+    resetOrder: () => saveOrder(null),
   };
 }

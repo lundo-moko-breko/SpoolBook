@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "about": "Filaments a multi-material unit can't feed through its automatic path, per unit. This is about the feeder (tubes, hubs, gears), not whether two materials bond: that's support-interfaces.json. A rule matches a filament when every field it gives matches: material (base material), name (pattern on the filament's name), brand, not_brand, not_name. A rule with level \"warn\" is allowed but not recommended. `wear` is a name pattern for allowed but abrasive fills. `dry_first` lists materials the unit takes only when dried. A filament named for a unit (\"TPU for AMS\", \"TPU for ACE\") counts as fit for it. Summarized in our own words from the makers' pages in `sources`.",
+  "units": [
+    {
+      "id": "bambu-ams",
+      "name": "Bambu Lab AMS",
+      "match": "\\bAMS\\b(?!\\s*(Lite|2|HT))",
+      "not_supported": [
+        {
+          "what": "soft TPU (95A or softer)",
+          "material": "TPU",
+          "not_name": "for AMS|[5-9][0-9]D",
+          "why": "Only 55D/77D or harder TPU feeds through the AMS; softer TPU bends inside it. Feed it from the spool holder in a sealed dry box."
+        },
+        {
+          "what": "PET, PPA or PPS with carbon or glass fiber",
+          "material": "PET",
+          "name": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib"
+        },
+        {
+          "what": "PPA-CF/GF",
+          "name": "PPA.?(CF|GF)"
+        },
+        {
+          "what": "PPS-CF/GF",
+          "name": "PPS.?(CF|GF)"
+        },
+        {
+          "what": "wood, stone or metal-filled PLA that's brittle, rough or soft",
+          "name": "wood|rock|stone|marble|metal|bronze|copper|steel",
+          "level": "warn",
+          "why": "Fine when it isn't brittle, rough or soft."
+        }
+      ],
+      "wear": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib",
+      "dry_first": [
+        "PVA",
+        "BVOH"
+      ],
+      "level": "tested",
+      "sources": [
+        "Bambu Lab wiki, Filament guide (material table): https://wiki.bambulab.com/en/general/filament-guide-material-table",
+        "Bambu Lab wiki, TPU printing guide: https://wiki.bambulab.com/en/knowledge-sharing/tpu-printing-guide"
+      ],
+      "note": "Bambu's pages cover the AMS and AMS lite; the AMS 2 Pro and AMS HT aren't split out yet, so they get no warnings. Some brands' fiber-filled filaments are too brittle or hard and can break in the feed path."
+    },
+    {
+      "id": "bambu-ams-lite",
+      "name": "Bambu Lab AMS lite",
+      "match": "\\bAMS\\s*Lite\\b",
+      "not_supported": [
+        {
+          "what": "TPU",
+          "material": "TPU",
+          "not_name": "for AMS",
+          "why": "Feed it from the spool holder."
+        },
+        {
+          "what": "TPE",
+          "material": "TPE",
+          "why": "Feed it from the spool holder."
+        },
+        {
+          "what": "carbon- or glass-fiber filament other than Bambu's PLA-CF, PETG-CF, PA-CF and PAHT-CF",
+          "name": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib",
+          "not_brand": "Bambu",
+          "why": "Too hard or brittle for the AMS lite's path. Feed it from the spool holder."
+        },
+        {
+          "what": "PET, PPA or PPS with carbon or glass fiber",
+          "material": "PET",
+          "name": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib"
+        },
+        {
+          "what": "PPA-CF/GF",
+          "name": "PPA.?(CF|GF)"
+        },
+        {
+          "what": "PPS-CF/GF",
+          "name": "PPS.?(CF|GF)"
+        },
+        {
+          "what": "glow-in-the-dark PLA",
+          "name": "glow",
+          "level": "warn",
+          "why": "Bambu doesn't recommend it in the AMS lite: it's abrasive."
+        },
+        {
+          "what": "PETG-CF",
+          "name": "PETG.?CF",
+          "level": "warn",
+          "why": "Bambu lists it as not recommended in the AMS lite's table."
+        },
+        {
+          "what": "wood, stone or metal-filled PLA that's brittle, rough or soft",
+          "name": "wood|rock|stone|marble|metal|bronze|copper|steel",
+          "level": "warn",
+          "why": "Fine when it isn't brittle, rough or soft."
+        }
+      ],
+      "wear": "(^|[^A-Za-z])(CF|GF)([^A-Za-z]|$)|carbon|glass.?fib",
+      "dry_first": [
+        "PVA",
+        "BVOH"
+      ],
+      "level": "tested",
+      "sources": [
+        "Bambu Lab wiki, Filament guide (material table): https://wiki.bambulab.com/en/general/filament-guide-material-table",
+        "Bambu Lab wiki, AMS lite FAQ: https://wiki.bambulab.com/en/ams-lite/manual/faq",
+        "Bambu Lab wiki, TPU printing guide: https://wiki.bambulab.com/en/knowledge-sharing/tpu-printing-guide"
+      ],
+      "note": "The AMS lite has no transmission gear, so it's stricter than the AMS about soft, rough or brittle filament. Spools 40–68 mm wide with a 53–58 mm hole."
+    }
+  ]
+}

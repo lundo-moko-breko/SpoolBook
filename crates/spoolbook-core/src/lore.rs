@@ -359,6 +359,33 @@ pub fn printer_catalog(lore_dir: &std::path::Path) -> std::result::Result<serde_
             }
         }
     }
+    // Facts the slicer profiles don't carry (`core/added/printer-traits.json`),
+    // laid under each printer by id: a field the catalog already has wins.
+    if let Some(traits) = read(lore_dir.join("core/added/printer-traits.json"))? {
+        let by_id = traits.get("printers").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+        if let Some(list) = cat.get_mut("printers").and_then(|v| v.as_array_mut()) {
+            for p in list.iter_mut() {
+                let Some(t) = p.get("id").and_then(|v| v.as_str()).and_then(|id| by_id.get(id)).and_then(|t| t.as_object()).cloned() else { continue };
+                if let Some(o) = p.as_object_mut() {
+                    for (k, v) in t {
+                        o.entry(k).or_insert(v);
+                    }
+                }
+            }
+        }
+    }
+    // Which materials print a good support interface for which (`core/added/support-interfaces.json`).
+    if let Some(pairs) = read(lore_dir.join("core/added/support-interfaces.json"))? {
+        if let (Some(o), Some(list)) = (cat.as_object_mut(), pairs.get("pairs")) {
+            o.insert("support_interfaces".into(), list.clone());
+        }
+    }
+    // What each multi-material unit can't feed (`core/added/feeder-limits.json`).
+    if let Some(limits) = read(lore_dir.join("core/added/feeder-limits.json"))? {
+        if let (Some(o), Some(list)) = (cat.as_object_mut(), limits.get("units")) {
+            o.insert("feeder_limits".into(), list.clone());
+        }
+    }
     Ok(cat)
 }
 
@@ -375,5 +402,20 @@ mod printer_catalog_tests {
         let ids: Vec<_> = c["printers"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap().to_string()).collect();
         assert_eq!(ids, ["a", "b"]);
         assert!(c["printers"][0].get("x").is_none(), "Orca's own entry wins");
+    }
+
+    #[test]
+    fn lays_traits_and_support_pairs_on() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("core/orca")).unwrap();
+        std::fs::create_dir_all(d.path().join("core/added")).unwrap();
+        std::fs::write(d.path().join("core/orca/printers.json"), r#"{"printers":[{"id":"a","mixed_temps":true},{"id":"b"}]}"#).unwrap();
+        std::fs::write(d.path().join("core/added/printer-traits.json"), r#"{"printers":{"a":{"mixed_temps":false},"b":{"mixed_temps":false}}}"#).unwrap();
+        std::fs::write(d.path().join("core/added/support-interfaces.json"), r#"{"pairs":[{"main":["PLA"],"interface":"PETG"}]}"#).unwrap();
+        let c = super::printer_catalog(d.path()).unwrap();
+        assert_eq!(c["printers"][0]["mixed_temps"], true, "the catalog's own value wins");
+        assert_eq!(c["printers"][1]["mixed_temps"], false);
+        assert_eq!(c["support_interfaces"][0]["interface"], "PETG");
+        assert!(c.get("feeder_limits").is_none());
     }
 }

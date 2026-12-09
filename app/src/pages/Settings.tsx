@@ -153,23 +153,44 @@ function GeneralTab() {
         <div className="small muted" style={{ marginTop: 6 }}>Scans and new spools start at this location's default shelf, and on a phone the lists show what's there. Each device keeps its own.</div>
 
         <h2>Sidebar</h2>
-        <div className="small muted" style={{ marginBottom: 8 }}>Untick what you don't use. Click a section's name in the sidebar to fold it away.</div>
+        <div className="small muted" style={{ marginBottom: 8 }}>Untick what you don't use, and move items up or down (kept on this device). Click a section's name in the sidebar to fold it away.</div>
         <div className="nav-prefs">
           {NAV.map((sec) => (
             <div key={sec.id}>
               <div className="nav-prefs-title">{sec.title}</div>
-              {sec.items
+              {nav
+                .sorted(sec.items)
                 .filter((n) => !(ws.colorsOnly && n.spoolsOnly))
-                .map((n) => (
-                  <label key={n.id} className="check nav-pref">
-                    <input type="checkbox" checked={!nav.hidden.has(n.id)} onChange={() => nav.toggleItem(n.id)} />
-                    <Icon name={n.icon} /> {ws.colorsOnly && n.colorsLabel ? n.colorsLabel : n.label}
-                  </label>
+                .map((n, i, list) => (
+                  <div key={n.id} className="nav-pref-row">
+                    <label className="check nav-pref">
+                      <input type="checkbox" checked={!nav.hidden.has(n.id)} onChange={() => nav.toggleItem(n.id)} />
+                      <Icon name={n.icon} /> {ws.colorsOnly && n.colorsLabel ? n.colorsLabel : n.label}
+                    </label>
+                    <span className="nav-pref-move">
+                      <button className="btn small ghost" aria-label={`Move ${n.label} up`} title="Move up" disabled={i === 0} onClick={() => nav.move(sec.items, n.id, -1)}>
+                        ↑
+                      </button>
+                      <button className="btn small ghost" aria-label={`Move ${n.label} down`} title="Move down" disabled={i === list.length - 1} onClick={() => nav.move(sec.items, n.id, 1)}>
+                        ↓
+                      </button>
+                    </span>
+                  </div>
                 ))}
             </div>
           ))}
         </div>
-        <div className="small muted" style={{ marginTop: 6 }}>Settings always stays at the bottom.</div>
+        <div className="small muted" style={{ marginTop: 6 }}>
+          Settings always stays at the bottom.
+          {nav.customOrder && (
+            <>
+              {" "}
+              <button className="linkish small" onClick={nav.resetOrder}>
+                Reset to the default order
+              </button>
+            </>
+          )}
+        </div>
 
         <h2>About</h2>
         <div className="about-card">

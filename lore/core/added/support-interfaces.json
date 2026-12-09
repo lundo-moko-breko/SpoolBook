@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "about": "Materials that make a clean support interface for a main material: they don't bond to it, so the support comes away. `main` lists the main materials; `interface` is the material printed at the interface (matched on the filament's material, or on `match` against its name; `not_brand` skips a brand). `same_temp` means it prints at the main material's temperature, so it also works on printers that can't mix temperatures in one print. `nozzle` is the maker's nozzle range [min, max] in °C; on a printer that can't mix temperatures, it must overlap the part's range. `tips` are the maker's handling notes. `conditional` says when it may not work. `level` is draft, tested or proven. Summarized in our own words from the sources given; your own test prints can raise the level.",
+  "pairs": [
+    {
+      "main": [
+        "PLA"
+      ],
+      "interface": "PETG",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "tested",
+      "source": "Prusa Knowledge Base, Combining materials (Original Prusa XL): https://help.prusa3d.com/article/combining-materials-xl_498103; Lundo"
+    },
+    {
+      "main": [
+        "PETG"
+      ],
+      "interface": "PLA",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "tested",
+      "source": "Prusa Knowledge Base, Combining materials (Original Prusa XL): https://help.prusa3d.com/article/combining-materials-xl_498103; Lundo"
+    },
+    {
+      "main": [
+        "ABS",
+        "ASA"
+      ],
+      "interface": "PETG",
+      "kind": "different material",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "PETG can partly fuse with ABS and ASA, so test it on your printer first.",
+      "source": "Lundo"
+    },
+    {
+      "main": [
+        "PLA"
+      ],
+      "interface": "Bambu Support for PLA",
+      "match": "support for pla(?!\\s*/)",
+      "kind": "made for supports, peels off",
+      "same_temp": true,
+      "nozzle": [
+        220,
+        230
+      ],
+      "level": "tested",
+      "tips": "Dry at 55 °C for 8 h and keep it under 20% RH. Print at 220–230 °C, under 200 mm/s. Use glue on the plate.",
+      "source": "Bambu Lab Technical Data Sheet V1.0, Support for PLA (store page: https://us.store.bambulab.com/products/support-for-pla-new)"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "Bambu Support for PLA/PETG",
+      "match": "support for pla\\s*/\\s*petg",
+      "kind": "made for supports, peels off",
+      "same_temp": true,
+      "nozzle": [
+        190,
+        240
+      ],
+      "level": "tested",
+      "tips": "It takes up more water than PLA: dry at 75 °C for 8 h and keep it under 20% RH. Print at 190–240 °C, under 100 mm/s. Use glue on the plate.",
+      "source": "Bambu Lab Technical Data Sheet V1.0, Support for PLA/PETG (store page: https://us.store.bambulab.com/products/support-for-pla-petg)"
+    },
+    {
+      "main": [
+        "ABS",
+        "ASA"
+      ],
+      "interface": "Bambu Support for ABS",
+      "match": "support for abs",
+      "kind": "made for supports (HIPS-based), peels off",
+      "same_temp": true,
+      "nozzle": [
+        240,
+        270
+      ],
+      "level": "tested",
+      "conditional": "Bambu makes it for ABS; ASA is untested.",
+      "tips": "Dry at 80 °C for 4 h and keep it under 20% RH. Print at 240–270 °C, under 100 mm/s, bed 80–100 °C. Use glue on the plate.",
+      "source": "Bambu Lab Technical Data Sheet V1.0, Support for ABS (store page: https://us.store.bambulab.com/products/support-for-abs)"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "Other support filaments for PLA/PETG",
+      "match": "support (for )?(pla|w\\b)|breakaway|hyper.?support",
+      "kind": "made for supports",
+      "same_temp": true,
+      "level": "draft",
+      "source": "Makers' support filaments (Bambu Support W in https://wiki.bambulab.com/en/general/filament-guide-material-table; Creality Hyper-Support)",
+      "not_brand": "Bambu"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "PVA",
+      "kind": "dissolves in water",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Keep it very dry; it prints slowly (about 4 mm³/s).",
+      "source": "Prusa Knowledge Base, Water-soluble materials (PVA/BVOH): https://help.prusa3d.com/article/water-soluble-materials-pva-bvoh_162860"
+    },
+    {
+      "main": [
+        "PLA",
+        "PETG"
+      ],
+      "interface": "BVOH",
+      "kind": "dissolves in water",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Keep it very dry; it may not fully dissolve in closed-in spaces.",
+      "source": "Prusa Knowledge Base, Water-soluble materials (PVA/BVOH): https://help.prusa3d.com/article/water-soluble-materials-pva-bvoh_162860"
+    },
+    {
+      "main": [
+        "PETG"
+      ],
+      "interface": "HIPS",
+      "kind": "dissolves in limonene",
+      "same_temp": false,
+      "level": "draft",
+      "source": "Prusa Knowledge Base, HIPS: https://help.prusa3d.com/article/hips_167118"
+    },
+    {
+      "main": [
+        "ABS",
+        "ASA"
+      ],
+      "interface": "HIPS",
+      "kind": "dissolves in limonene",
+      "same_temp": false,
+      "level": "draft",
+      "conditional": "Limonene also attacks some ABS and ASA: only dip briefly to loosen the supports, then take them off by hand.",
+      "source": "Prusa Knowledge Base, HIPS: https://help.prusa3d.com/article/hips_167118"
+    }
+  ]
+}

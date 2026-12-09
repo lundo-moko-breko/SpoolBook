@@ -9,6 +9,7 @@ import PrinterForm from "../components/PrinterForm";
 import LoadedSpools, { LoadedStrip } from "../components/LoadedSpools";
 import LabelPrinter from "../components/LabelPrinter";
 import PrinterPicture, { PictureControls } from "../components/PrinterPicture";
+import { FavStar } from "../components/PrinterPick";
 import GearCard from "../components/GearCard";
 import PrinterSlicersCard from "../components/PrinterSlicers";
 import AttunementCard from "../components/Attunement";
@@ -155,12 +156,13 @@ export default function MyPrintersPage(props: { focus?: string }) {
           </div>
         )}
         <div className="pgrid" hidden={view !== "tiles"}>
-          {listed.map(({ record: c }) => {
+          {listed.map((rec) => {
+            const c = rec.record;
             const cat = c.catalog_id ? byCatalog.get(c.catalog_id) : undefined;
             return (
               <button key={c.id} className={`pcard companion ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                 <PrinterPicture c={c} size={88} className="pcard-pic" />
-                <span className="pm big-name">{c.nickname}</span>
+                <span className="pm big-name">{c.nickname} {rec && <FavStar rec={rec} onSaved={ws.reload} />}</span>
                 <span className="pb">{c.model}</span>
                 <span className="small muted">
                   {cat?.build_volume ? `${cat.build_volume.x} × ${cat.build_volume.y} × ${cat.build_volume.z} mm` : ""}

@@ -21,12 +21,12 @@ export const NAV: NavSection[] = [
     title: "My workshop",
     items: [
       { id: "my-printers", label: "My printers", icon: "anvil" },
+      { id: "presets", label: "Print setup", icon: "wand" },
       { id: "monitor", label: "Printer monitor", icon: "mirror" },
       { id: "prints", label: "Print log", icon: "hourglass" },
       { id: "my-filaments", label: "My filaments", icon: "flask" },
       { id: "places", label: "Locations", icon: "spire", spoolsOnly: true },
       { id: "labels", label: "Labels", icon: "sigil", spoolsOnly: true },
-      { id: "presets", label: "Presets", icon: "wand" },
     ],
   },
   {

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "about": "Facts about printers that the slicer profiles don't carry, by catalog id. SpoolBook lays these under the catalog entry; a field the catalog already has wins. Each printer can override them on its own page.",
+  "printers": {
+    "creality-sparkx-i8": {
+      "mixed_temps": false,
+      "mixed_temps_why": "All four filaments sit in the heated nozzle channel at once, so everything loaded must print at the same temperature. Supports need a support filament made for that temperature.",
+      "traits_level": "draft",
+      "traits_source": "Lundo (owner), Creality's QuarTeks description"
+    }
+  }
+}

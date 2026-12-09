@@ -186,12 +186,65 @@ export interface CatalogPrinter {
   cover?: string;
   control?: string[];
   machine_presets?: string[];
+  /** One print can mix materials that need different nozzle temperatures (unset: yes). From Lore's printer traits. */
+  mixed_temps?: boolean;
+  mixed_temps_why?: string;
+}
+
+/** A material that makes a clean support interface for a main material (Lore). */
+export interface SupportInterface {
+  main: string[];
+  interface: string;
+  /** Matched against the filament's name, for support filaments with no material of their own. */
+  match?: string;
+  /** Skips this brand's filaments (their own products have their own entries). */
+  not_brand?: string;
+  kind?: string;
+  /** Prints at the main material's temperature. */
+  same_temp?: boolean;
+  /** When it may not work ("test it first"). */
+  conditional?: string;
+  /** The maker's nozzle range, °C. */
+  nozzle?: [number, number];
+  /** The maker's handling notes (drying, speed, plate). */
+  tips?: string;
+  level?: string;
+  source?: string;
+}
+
+/** A filament a unit can't feed: every field given must match. */
+export interface FeederRule {
+  what: string;
+  material?: string;
+  name?: string;
+  brand?: string;
+  not_brand?: string;
+  not_name?: string;
+  why?: string;
+  /** "warn": the unit takes it, but its maker doesn't recommend it. Unset: it can't feed it. */
+  level?: "warn";
+}
+/** What one kind of multi-material unit can't feed (Lore). */
+export interface FeederLimits {
+  id: string;
+  name: string;
+  /** Pattern on the feed's name ("Bambu AMS Lite"). */
+  match: string;
+  not_supported: FeederRule[];
+  dry_first?: string[];
+  /** Name pattern for fills it takes but that wear its path (fiber-filled). */
+  wear?: string;
+  level?: string;
+  sources?: string[];
+  note?: string;
 }
 
 export interface Catalog {
   schema: number;
   source: { name: string; url: string; ref: string; commit?: string };
   printers: CatalogPrinter[];
+  support_interfaces?: SupportInterface[];
+  feeder_limits?: FeederLimits[];
 }
 
 export interface Status {
@@ -372,6 +425,8 @@ export interface Companion {
   slicers?: { preferred?: string; off?: string[] };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
+  /** Starred: shown first where you pick a printer. */
+  favorite?: boolean;
   notes?: string;
   [k: string]: unknown;
 }
@@ -1012,7 +1067,7 @@ export interface PrinterJob {
   used_g?: number;
 }
 
-/** A preset SpoolBook added to a slicer (Presets › Slicers › Added by SpoolBook). */
+/** A preset SpoolBook added to a slicer (Print setup › Slicers › Added by SpoolBook). */
 export interface AddedPreset {
   slicer: string;
   slicer_name: string;

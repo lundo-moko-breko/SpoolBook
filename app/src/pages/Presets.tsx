@@ -8,6 +8,8 @@ import { guessPrinter } from "../printerPreset";
 import RecipesView from "../components/RecipesView";
 import SlicerAdded from "../components/SlicerAdded";
 import AttuneView, { attuneStatus } from "../components/AttuneView";
+import HelpPanel from "../components/HelpPanel";
+import { PRESETS_HELP } from "../help";
 import PrintLauncher from "../components/PrintLauncher";
 
 const KIND_LABEL: Record<PresetKind, string> = { filament: "Filament", process: "Process", machine: "Printer" };
@@ -141,7 +143,7 @@ export default function PresetsPage(props: { focus?: string }) {
   if (inHub)
     return (
       <>
-        <div className="page-head"><h1>Presets</h1></div>
+        <div className="page-head"><h1>Print setup</h1></div>
         <div className="muted">Presets are pulled and cast on the computer with your slicers.</div>
       </>
     );
@@ -160,15 +162,18 @@ export default function PresetsPage(props: { focus?: string }) {
   return (
     <>
       <div className="page-head">
-        <h1>Presets</h1>
+        <h1>Print setup</h1>
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
-      <div className={`lib-page ${view === "overview" || view === "bench" || view === "print" ? "" : "reading"}`}>
+      <div className="lib-page">
         <div className="settings-tabs presets-tabs" role="tablist" style={{ marginBottom: 10 }}>
           {tabs.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tabOf(view) === id} className={tabOf(view) === id ? "on" : ""} onClick={() => setView(id)}>{label}</button>
           ))}
         </div>
+        <div className="with-help">
+        <HelpPanel help={PRESETS_HELP[view === "tune" || view === "attune" ? view : tabOf(view)]} />
+        <div className="with-help-main">
         {(view === "tune" || view === "cast" || view === "attune") && (
           <div className="actions" style={{ marginBottom: 10 }}>
             <button className="btn small" onClick={() => setView("overview")}>← Filaments</button>
@@ -217,6 +222,8 @@ export default function PresetsPage(props: { focus?: string }) {
         {view === "tune" && <MakePreset fil={fil} slicers={orca} onOpen={openBench} />}
         {view === "cast" && castable.length > 0 && <CastView pick={pick} fil={fil} slicers={castable} search={search} onOpen={openBench} />}
         {view === "bench" && bench && <Workbench key={`${bench.reagentId}|${bench.printer}|${pick.slicer}`} target={bench} pick={pick} fil={fil} slicers={castable} onBack={() => setView(bench.from)} />}
+        </div>
+        </div>
       </div>
     </>
   );
