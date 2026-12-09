@@ -122,15 +122,21 @@ export const ISSUES: { id: JournalIssue; label: string }[] = [
 export const issueLabel = (i?: JournalIssue) => ISSUES.find((x) => x.id === i)?.label ?? "";
 export const SEVERITY = ["", "Minor", "Failed a print", "Ruined or unusable"];
 
+/** A new Journal entry's record, with a fresh id unless given one. */
+export function journalRecord(e: { text?: string; issue?: JournalIssue; severity?: 1 | 2 | 3; links: JournalEntry["links"]; at?: string }, id?: string): JournalEntry {
+  const at = e.at ?? today();
+  const rec: JournalEntry = { ...e, links: { ...e.links }, id: id ?? `${at}-${Math.random().toString(36).slice(2, 8)}`, at };
+  if (!rec.text?.trim()) delete rec.text;
+  for (const k of Object.keys(rec.links) as (keyof JournalEntry["links"])[]) if (!rec.links[k]) delete rec.links[k];
+  return rec;
+}
+
 export async function addJournal(e: { text?: string; issue?: JournalIssue; severity?: 1 | 2 | 3; links: JournalEntry["links"]; at?: string }): Promise<{ path: string; version: string }> {
   const at = e.at ?? today();
   for (let tries = 0; ; tries++) {
     const id = `${at}-${Math.random().toString(36).slice(2, 8)}`;
     try {
-      const rec: JournalEntry = { ...e, links: { ...e.links }, id, at };
-      if (!rec.text?.trim()) delete rec.text;
-      for (const k of Object.keys(rec.links) as (keyof JournalEntry["links"])[]) if (!rec.links[k]) delete rec.links[k];
-      return await api.saveRecord("journal", rec);
+      return await api.saveRecord("journal", journalRecord(e, id));
     } catch (err) {
       if (tries > 3 || !String(err).includes("exist")) throw err;
     }

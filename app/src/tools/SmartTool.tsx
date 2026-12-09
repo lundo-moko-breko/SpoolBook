@@ -7,7 +7,7 @@ import WeighDialog from "../components/Weigh";
 import { holdersAt } from "../desiccant";
 import { assignLabel, labelOf, showCode } from "../labels";
 import { linkChip } from "../runeSpool";
-import { driedNow, spoolState, today, updateSpool, type SpoolRec } from "../spools";
+import { driedNow, patched, saveAll, spoolState, today, updateSpool, type SpoolRec } from "../spools";
 import type { LabelTarget } from "../types";
 import { useWorkshop } from "../workshop";
 import { useLive } from "../pages/Monitor";
@@ -140,7 +140,7 @@ export default function SmartTool(props: { onClose: () => void }) {
       case "unload-slot":
         return view.kind === "place" && setMoveWith({ start: view.f.spools });
       case "dry-all":
-        return view.kind === "place" && save("marked dried", view.f.spools, async () => { for (const x of view.f.spools) await updateSpool(x, driedNow()); });
+        return view.kind === "place" && save("marked dried", view.f.spools, () => saveAll(view.f.spools.map((x) => patched(x, driedNow()))));
       case "add": return w.go("tool", "add");
       case "teach": return w.go("bulk-add");
       case "filament": return view.kind === "none" && w.go("filaments", view.f.reagent);

@@ -1,5 +1,7 @@
 //! The user's library folder (spec §3): `library.json` plus one file per record.
 
+use std::collections::HashMap;
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -26,6 +28,16 @@ pub struct LibraryInfo {
 pub struct Library {
     store: Box<dyn Store>,
     pub info: LibraryInfo,
+    /// Records already read, by path, with the size and change time they
+    /// had. Listing a kind re-reads only files that changed since, which
+    /// matters on a network share where every read is a round trip.
+    cache: Mutex<HashMap<String, Cached>>,
+}
+
+struct Cached {
+    size: u64,
+    modified: u128,
+    record: StoredRecord,
 }
 
 impl Library {
@@ -43,7 +55,7 @@ impl Library {
                         info.schema
                     )));
                 }
-                Ok(Library { store, info })
+                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
             }
             None => {
                 if !store.list("")?.is_empty() {
@@ -60,7 +72,7 @@ impl Library {
                     extra: Map::new(),
                 };
                 store.write(LIBRARY_FILE, &to_pretty(&info)?, Expect::Absent)?;
-                Ok(Library { store, info })
+                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
             }
         }
     }
@@ -309,6 +321,7 @@ impl Library {
         if !path.starts_with(kind.dir()) {
             return Err(Error::BadPath(path));
         }
+        self.forget(&path);
         let version = self.store.write(&path, &to_pretty(&Value::Object(obj))?, expect)?;
         Ok((path, version))
     }
@@ -327,13 +340,27 @@ impl Library {
                 problems.push(format!("{}: looks like a sync conflict copy made by your cloud drive", e.path));
                 continue;
             }
+            if let Some(m) = e.modified {
+                if let Some(c) = self.cache.lock().unwrap().get(&e.path) {
+                    if c.size == e.size && c.modified == m {
+                        out.push(c.record.clone());
+                        continue;
+                    }
+                }
+            }
             let Some(bytes) = self.store.read(&e.path)? else { continue };
             match serde_json::from_slice::<Value>(&bytes) {
-                Ok(record @ Value::Object(_)) => out.push(StoredRecord {
-                    path: e.path,
-                    version: version_of(&bytes),
-                    record,
-                }),
+                Ok(record @ Value::Object(_)) => {
+                    let rec = StoredRecord { path: e.path, version: version_of(&bytes), record };
+                    if let Some(m) = e.modified {
+                        // Only cache what we read whole: a file caught mid-write by
+                        // another computer would have another size next time.
+                        if bytes.len() as u64 == e.size {
+                            self.cache.lock().unwrap().insert(rec.path.clone(), Cached { size: e.size, modified: m, record: rec.clone() });
+                        }
+                    }
+                    out.push(rec)
+                }
                 _ => problems.push(format!("{}: not valid JSON", e.path)),
             }
         }
@@ -347,7 +374,13 @@ impl Library {
         {
             return Err(Error::BadPath(path.to_string()));
         }
+        self.forget(path);
         self.store.remove(path, Expect::Version(expect))
+    }
+
+    /// Drops a record from the read cache, so the next list reads the file.
+    fn forget(&self, path: &str) {
+        self.cache.lock().unwrap().remove(path);
     }
 }
 
@@ -656,5 +689,29 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("taxes.pdf"), b"x").unwrap();
         assert!(Library::open_or_create(Box::new(FolderStore::new(dir.path())), "x").is_err());
+    }
+
+    #[test]
+    fn list_rereads_only_changed_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        lib.save_record(RecordKind::Place, json!({"id": "shelf", "name": "Shelf"}), None, None, "d").unwrap();
+        let (a, _) = lib.list_records(RecordKind::Place).unwrap();
+        assert_eq!(a.len(), 1);
+        // Another computer edits the file: the next list sees it.
+        let file = dir.path().join(&a[0].path);
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::fs::write(&file, br#"{"id": "shelf", "name": "Top shelf, left"}"#).unwrap();
+        let (b, _) = lib.list_records(RecordKind::Place).unwrap();
+        assert_eq!(b[0].record["name"], "Top shelf, left");
+        assert_ne!(a[0].version, b[0].version);
+        // A save here is seen at once, and the old version is refused.
+        lib.save_record(RecordKind::Place, json!({"id": "shelf", "name": "Rack"}), Some(&b[0].path), Some(b[0].version.clone()), "d").unwrap();
+        let (c, _) = lib.list_records(RecordKind::Place).unwrap();
+        assert_eq!(c[0].record["name"], "Rack");
+        assert!(lib.save_record(RecordKind::Place, json!({"id": "shelf", "name": "x"}), Some(&b[0].path), Some(b[0].version.clone()), "d").is_err());
+        // A deleted file is gone from the list.
+        lib.delete_record(&c[0].path, c[0].version.clone()).unwrap();
+        assert!(lib.list_records(RecordKind::Place).unwrap().0.is_empty());
     }
 }
