@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { api } from "../api";
-import { addJournal } from "../ledger";
-import type { SpoolRec } from "../spools";
+import { api, type SaveItem } from "../api";
+import { addJournal, journalRecord } from "../ledger";
+import { saveAll, type SpoolRec } from "../spools";
 import type { JournalEntry, SpoolRecord } from "../types";
 import type { Workshop } from "../workshop";
 
@@ -33,10 +33,12 @@ export const snap = (list: SpoolRec[]): SpoolRecord[] => list.map((s) => JSON.pa
 
 /** Puts spools back exactly as they were in `before`. */
 export async function restoreSpools(ws: Workshop, before: SpoolRecord[]): Promise<void> {
+  const items: SaveItem[] = [];
   for (const b of before) {
     const now = ws.spools.find((x) => x.record.id === b.id);
-    if (now) await api.saveRecord("spool", b, now.path, now.version);
+    if (now) items.push({ kind: "spool", record: b, path: now.path, version: now.version });
   }
+  await saveAll(items);
 }
 
 /**
@@ -46,12 +48,11 @@ export async function restoreSpools(ws: Workshop, before: SpoolRecord[]): Promis
  */
 export async function journalStep(text: string, entries: { text: string; links: JournalEntry["links"] }[], back?: (ws: Workshop) => Promise<void>): Promise<TrailStep> {
   const saved: { path: string; version: string }[] = [];
-  for (const e of entries) {
-    try {
-      saved.push(await addJournal(e));
-    } catch {
-      /* the step happened; only its Journal line is missing */
-    }
+  // All lines in one trip; a line whose made-up id was taken gets one more try.
+  const out = await api.saveRecords(entries.map((e) => ({ kind: "journal" as const, record: journalRecord(e) }))).catch(() => entries.map(() => ({ error: "" })));
+  for (const [i, o] of out.entries()) {
+    if ("path" in o) saved.push(o);
+    else await addJournal(entries[i]).then((s) => saved.push(s)).catch(() => { /* the step happened; only its Journal line is missing */ });
   }
   return {
     text,

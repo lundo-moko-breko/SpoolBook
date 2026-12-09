@@ -34,6 +34,10 @@ pub struct Entry {
     /// Path relative to the store root.
     pub path: String,
     pub size: u64,
+    /// Last change time in nanoseconds since 1970, when the store knows it.
+    /// With `size` it tells a caller whether a file it read before changed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified: Option<u128>,
 }
 
 pub trait Store: Send + Sync {
@@ -160,8 +164,13 @@ impl Store for FolderStore {
                         .map(|c| c.as_os_str().to_string_lossy().into_owned())
                         .collect::<Vec<_>>()
                         .join("/");
-                    let size = ent.metadata().map(|m| m.len()).unwrap_or(0);
-                    out.push(Entry { path: rel, size });
+                    let meta = ent.metadata().ok();
+                    let size = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+                    let modified = meta
+                        .and_then(|m| m.modified().ok())
+                        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                        .map(|d| d.as_nanos());
+                    out.push(Entry { path: rel, size, modified });
                 }
             }
         }

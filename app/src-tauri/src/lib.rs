@@ -8,7 +8,7 @@ mod presets;
 mod slicers;
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -56,6 +56,10 @@ pub(crate) struct AppState {
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
+    /// The filament catalog with your own filaments on top, and the stamp of
+    /// your reagent files it was built from. Rebuilding it reads thousands of
+    /// Lore files, so a reload only does that when your filaments changed.
+    reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
 }
 
 #[derive(Serialize)]
@@ -154,14 +158,60 @@ fn rename_library(state: State<'_, AppState>, name: String) -> CmdResult<Status>
 }
 
 /// Every reagent with Core, Catalog, Community and your own layers applied.
+/// `known` is the stamp from the last answer: when nothing changed since,
+/// the answer is just `{ stamp, unchanged: true }` instead of the whole
+/// catalog (about 12 MB, which a phone would otherwise fetch on every save).
 #[tauri::command]
-fn load_reagents_cmd(state: State<'_, AppState>) -> CmdResult<Loaded> {
-    reagents_now(&state)
+fn load_reagents_cmd(state: State<'_, AppState>, known: Option<String>) -> CmdResult<ReagentsReply> {
+    reagents_reply(&state, known)
 }
 
-fn reagents_now(state: &AppState) -> CmdResult<Loaded> {
-    let bundled = FolderStore::new(&state.lore_dir);
+/// Serializes the shared catalog without copying it.
+struct SharedLoaded(Arc<Loaded>);
+
+impl Serialize for SharedLoaded {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.0.serialize(s)
+    }
+}
+
+#[derive(Serialize)]
+struct ReagentsReply {
+    stamp: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    unchanged: bool,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    loaded: Option<SharedLoaded>,
+}
+
+fn reagents_reply(state: &AppState, known: Option<String>) -> CmdResult<ReagentsReply> {
+    let (stamp, loaded) = reagents_now(state)?;
+    if known.as_deref() == Some(stamp.as_str()) {
+        return Ok(ReagentsReply { stamp, unchanged: true, loaded: None });
+    }
+    Ok(ReagentsReply { stamp, unchanged: false, loaded: Some(SharedLoaded(loaded)) })
+}
+
+/// The merged catalog, rebuilt only when your own reagent files changed
+/// (here or on another computer sharing the library).
+pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)> {
     let lib = state.library.lock().unwrap();
+    let stamp = match lib.as_ref() {
+        Some(lib) => {
+            let mut s = lib.info.id.clone();
+            for e in lib.store().list("reagents").map_err(err)? {
+                s.push_str(&format!("|{}:{}:{}", e.path, e.size, e.modified.unwrap_or(0)));
+            }
+            version_of(s.as_bytes())
+        }
+        None => "none".to_string(),
+    };
+    if let Some((s, l)) = state.reagents_cache.lock().unwrap().as_ref() {
+        if *s == stamp {
+            return Ok((stamp, l.clone()));
+        }
+    }
+    let bundled = FolderStore::new(&state.lore_dir);
     let mut sources = vec![
         Source { layer: Layer::Core, store: &bundled, dir: "core".into() },
         Source { layer: Layer::Catalog, store: &bundled, dir: "catalog".into() },
@@ -170,7 +220,9 @@ fn reagents_now(state: &AppState) -> CmdResult<Loaded> {
     if let Some(lib) = lib.as_ref() {
         sources.push(Source { layer: Layer::Personal, store: lib.store(), dir: "reagents".into() });
     }
-    load_reagents(&sources).map_err(err)
+    let loaded = Arc::new(load_reagents(&sources).map_err(err)?);
+    *state.reagents_cache.lock().unwrap() = Some((stamp.clone(), loaded.clone()));
+    Ok((stamp, loaded))
 }
 
 /// The printer catalog built from OrcaSlicer's profiles, plus printers taken from other slicers.
@@ -207,6 +259,41 @@ fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<Stri
     let device = state.settings.lock().unwrap().device_id.clone();
     let (path, version) = lib.save_record(kind, record, path.as_deref(), version, &device).map_err(err)?;
     Ok(Saved { path, version })
+}
+
+/// One record of a batch save.
+#[derive(Deserialize)]
+struct SaveItem {
+    kind: RecordKind,
+    record: Value,
+    path: Option<String>,
+    version: Option<String>,
+}
+
+/// How one record of a batch went: saved, or why not.
+#[derive(Serialize)]
+#[serde(untagged)]
+enum SaveOutcome {
+    Saved(Saved),
+    Failed { error: String },
+}
+
+/// Saves many records in one go, e.g. a whole bulk scan from the phone: one
+/// round trip instead of one per spool. Each record is checked and saved on
+/// its own, in order, so one stale record doesn't lose the rest.
+#[tauri::command]
+fn save_records(state: State<'_, AppState>, items: Vec<SaveItem>) -> CmdResult<Vec<SaveOutcome>> {
+    Ok(save_many(&state, items))
+}
+
+fn save_many(state: &AppState, items: Vec<SaveItem>) -> Vec<SaveOutcome> {
+    items
+        .into_iter()
+        .map(|i| match save_now(state, i.kind, i.record, i.path, i.version) {
+            Ok(s) => SaveOutcome::Saved(s),
+            Err(error) => SaveOutcome::Failed { error },
+        })
+        .collect()
 }
 
 #[tauri::command]
@@ -275,7 +362,14 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let v = match cmd {
         "get_status" => serde_json::to_value(status_now(state)),
-        "load_reagents_cmd" => serde_json::to_value(reagents_now(state)?),
+        "load_reagents_cmd" => {
+            #[derive(Deserialize)]
+            struct Known {
+                known: Option<String>,
+            }
+            let a: Known = serde_json::from_value(args).unwrap_or(Known { known: None });
+            serde_json::to_value(reagents_reply(state, a.known)?)
+        }
         "load_printers" => return printers_now(state),
         "list_records" => {
             let a: Kind = serde_json::from_value(args).map_err(parse)?;
@@ -284,6 +378,14 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "save_record" => {
             let a: Save = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(save_now(state, a.kind, a.record, a.path, a.version)?)
+        }
+        "save_records" => {
+            #[derive(Deserialize)]
+            struct Many {
+                items: Vec<SaveItem>,
+            }
+            let a: Many = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(save_many(state, a.items))
         }
         "delete_record" => {
             let a: Delete = serde_json::from_value(args).map_err(parse)?;
@@ -553,6 +655,7 @@ pub fn run() {
                 hub_stage: Mutex::new(None),
                 sensor_poll: Mutex::new(None),
                 sensor_error: Mutex::new(None),
+                reagents_cache: Mutex::new(None),
             };
             if settings.device_id.is_empty() {
                 // Random enough to tell this computer's edits apart; not secret.
@@ -581,6 +684,7 @@ pub fn run() {
             set_library,
             rename_library,
             load_reagents_cmd,
+            save_records,
             load_printers,
             save_record,
             delete_record,

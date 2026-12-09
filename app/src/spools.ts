@@ -1,5 +1,5 @@
 import { dayOf, now, showWhen } from "./time";
-import { api } from "./api";
+import { api, type SaveItem } from "./api";
 import type { Catalog, CatalogPrinter, ColorPattern, Companion, Enclosure, Feed, LabelRecord, LabelTarget, OwnedColor, Place, Reagent, ResolvedReagent, SpoolRecord, StashFilament, Storage, StoredRecord } from "./types";
 import { slugify } from "./util";
 import { defaultShelf } from "./sites";
@@ -283,35 +283,51 @@ export async function addSpools(
   const taken = new Set(spools.map((s) => s.record.id));
   const pkg = packageFor(reagent, color.name);
   let next = 1;
-  for (let i = 0; i < n; i++) {
-    for (let tries = 0; ; tries++) {
-      while (taken.has(`${base}-${next}`)) next++;
-      const id = `${base}-${next}`;
-      taken.add(id);
-      const record: SpoolRecord = {
-        id,
-        reagent_id: reagentId,
-        color: color.name,
-        weight_g: pkg?.weight_g ?? 1000,
-        ...(pkg?.spool_weight_g ? { spool_weight_g: pkg.spool_weight_g } : {}),
-        ...(pkg?.gtin ? { gtin: pkg.gtin } : {}),
-        added: today(),
-        ...extra,
-      };
-      try {
-        await api.saveRecord("spool", record);
-        break;
-      } catch (e) {
-        if (tries >= 5 || !/exist/i.test(String(e))) throw e;
-      }
-    }
+  const make = (): SpoolRecord => {
+    while (taken.has(`${base}-${next}`)) next++;
+    const id = `${base}-${next}`;
+    taken.add(id);
+    return {
+      id,
+      reagent_id: reagentId,
+      color: color.name,
+      weight_g: pkg?.weight_g ?? 1000,
+      ...(pkg?.spool_weight_g ? { spool_weight_g: pkg.spool_weight_g } : {}),
+      ...(pkg?.gtin ? { gtin: pkg.gtin } : {}),
+      added: today(),
+      ...extra,
+    };
+  };
+  // All of them in one trip; any whose number was taken meanwhile tries the next ones.
+  let todo = n;
+  for (let tries = 0; todo > 0; tries++) {
+    const out = await api.saveRecords(Array.from({ length: todo }, () => ({ kind: "spool" as const, record: make() })));
+    const bad = out.filter((o): o is { error: string } => "error" in o);
+    if (bad.some((b) => !/exist/i.test(b.error)) || (bad.length && tries >= 5)) throw new Error(bad.find((b) => !/exist/i.test(b.error))?.error ?? bad[0].error);
+    todo = bad.length;
   }
 }
 
-export async function updateSpool(s: SpoolRec, patch: Partial<SpoolRecord>, drop: (keyof SpoolRecord)[] = []): Promise<void> {
+/** A spool record with a change applied, ready to save (alone or in a batch). */
+export function patched(s: SpoolRec, patch: Partial<SpoolRecord>, drop: (keyof SpoolRecord)[] = []): SaveItem {
   const record = { ...s.record, ...patch };
   for (const k of drop) delete record[k];
-  await api.saveRecord("spool", record, s.path, s.version);
+  return { kind: "spool", record, path: s.path, version: s.version };
+}
+
+export async function updateSpool(s: SpoolRec, patch: Partial<SpoolRecord>, drop: (keyof SpoolRecord)[] = []): Promise<void> {
+  const i = patched(s, patch, drop);
+  await api.saveRecord(i.kind, i.record, i.path, i.version);
+}
+
+/**
+ * Saves many changes in one trip (fast on a phone through the Hub). Each
+ * saves on its own; if any didn't, this throws after the rest are saved.
+ */
+export async function saveAll(items: SaveItem[]): Promise<void> {
+  const out = await api.saveRecords(items);
+  const bad = out.filter((o): o is { error: string } => "error" in o);
+  if (bad.length) throw new Error(`${bad.length} of ${items.length} didn't save: ${bad[0].error.replace(/^Error: /, "")}`);
 }
 
 /** Loads a spool into a printer slot. Whatever was in that slot goes back to the shelf. */
@@ -329,10 +345,16 @@ export async function loadSpool(spools: SpoolRec[], places: Places, s: SpoolRec,
 }
 
 /** Puts a spool in one of your places, or back on the shelf (`place` null). */
-export const storeSpool = (places: Places, s: SpoolRec, place: string | null, dried?: boolean) =>
+export const storeSpool = async (places: Places, s: SpoolRec, place: string | null, dried?: boolean): Promise<void> => {
+  const i = stored(places, s, place, dried);
+  await api.saveRecord(i.kind, i.record, i.path, i.version);
+};
+
+/** The change `storeSpool` saves, for saving several at once. */
+export const stored = (places: Places, s: SpoolRec, place: string | null, dried?: boolean): SaveItem =>
   place
-    ? updateSpool(s, { ...leaving(s.record, places, dried), location: { place }, moved: today() })
-    : updateSpool(s, { ...leaving(s.record, places, dried), moved: today() }, ["location"]);
+    ? patched(s, { ...leaving(s.record, places, dried), location: { place }, moved: today() })
+    : patched(s, { ...leaving(s.record, places, dried), moved: today() }, ["location"]);
 
 /** Takes a spool out of a printer: back into the box it came from (a docked box), else the shelf. */
 export const unloadSpool = (s: SpoolRec) =>

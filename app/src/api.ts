@@ -195,6 +195,12 @@ let previewSlicers: SlicerInfo[] = [
 ];
 let previewName = "Preview";
 
+/** The last filament catalog from the app or Hub, and its stamp (see `reagents`). */
+let reagentsCache: { stamp: string; loaded: Loaded } | null = null;
+
+export type SaveItem = { kind: RecordKind; record: { id: string; brand?: unknown }; path?: string; version?: string };
+export type SaveOutcome = { path: string; version: string } | { error: string };
+
 // Preview: a made-up print, so the monitor can be seen without a printer.
 function previewLiveOne(host = ""): Live {
   if (host === "offline") return { online: false, state: "offline", temps: [], slots: [], camera: false, thumbnail: false, problem: "The printer isn't answering. Is it on, and is this the right address?" };
@@ -248,7 +254,15 @@ export const api = {
   },
 
   async reagents(): Promise<Loaded> {
-    if (remote) return call("load_reagents_cmd");
+    if (remote) {
+      // The catalog is big (thousands of filaments): ask for it again only when
+      // your own filaments changed. An older Hub just sends it every time.
+      const r = await call<Loaded & { stamp?: string; unchanged?: boolean }>("load_reagents_cmd", { known: reagentsCache?.stamp ?? null });
+      if (r.unchanged && reagentsCache) return reagentsCache.loaded;
+      const loaded: Loaded = { reagents: r.reagents, issues: r.issues };
+      reagentsCache = r.stamp ? { stamp: r.stamp, loaded } : null;
+      return loaded;
+    }
     const loaded = await preview<Loaded>("reagents.json");
     // Overlay in-memory personal reagents (preview only, no variant inheritance).
     for (const rec of mem.values()) {
@@ -282,6 +296,32 @@ export const api = {
     const v = String(Number(mem.get(p)?.version ?? 0) + 1);
     mem.set(p, { path: p, version: v, record });
     return { path: p, version: v };
+  },
+
+  /**
+   * Saves several records in one trip (a bulk scan, a batch move). Each one
+   * is saved on its own, in order: the answer says per record whether it
+   * saved, so one stale record doesn't undo the rest.
+   */
+  async saveRecords(items: SaveItem[]): Promise<SaveOutcome[]> {
+    if (!items.length) return [];
+    if (remote) {
+      try {
+        return await call<SaveOutcome[]>("save_records", { items: items.map((i) => ({ ...i, path: i.path ?? null, version: i.version ?? null })) });
+      } catch (e) {
+        // An older Hub doesn't know batches yet: one at a time.
+        if (!/Unknown command|only be done on the computer/i.test(String(e))) throw e;
+      }
+    }
+    const out: SaveOutcome[] = [];
+    for (const i of items) {
+      try {
+        out.push(await api.saveRecord(i.kind, i.record, i.path, i.version));
+      } catch (e) {
+        out.push({ error: String(e) });
+      }
+    }
+    return out;
   },
 
   async deleteRecord(path: string, version: string): Promise<void> {

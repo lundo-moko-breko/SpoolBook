@@ -2,7 +2,7 @@ import { ChipDump } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
 import Spool from "../components/Spool";
 import { native } from "../native";
-import { dryOffer, exposure, loadSpool, spoolColor, storeSpool, type SpoolRec } from "../spools";
+import { dryOffer, exposure, loadSpool, saveAll, spoolColor, storeSpool, stored, type SpoolRec } from "../spools";
 import { boxSpools, canHold, moveBox, restoreBox, type PlaceRec } from "../boxes";
 import { placeName } from "../spools";
 import { useWorkshop, type Workshop } from "../workshop";
@@ -184,8 +184,16 @@ export default function MoveTool(props: {
     const was = snap([...moving.map(fresh), ...bumped]);
     const froms = moving.map((s) => destOfSpool(w, fresh(s)));
     try {
-      for (const s of moving) {
-        await moveTo(wsRef.current, fresh(s), dest, dried ?? undefined);
+      const t = dest.target;
+      if (t?.kind === "slot") {
+        // Into a printer: one at a time, since each can bump what's loaded.
+        for (const s of moving) {
+          await moveTo(wsRef.current, fresh(s), dest, dried ?? undefined);
+          await wsRef.current.reload();
+        }
+      } else {
+        // To a place or the shelf: every spool in one save, then one reload.
+        await saveAll(moving.map((s) => stored(w.places, fresh(s), t ? t.id : null, dried ?? undefined)));
         await wsRef.current.reload();
       }
       const said = (s: SpoolRec, i: number) => `${spoolShort(w, s)} moved from ${where(froms[i])} to ${where(dest)}${dried ? ", marked dried" : ""}`;
