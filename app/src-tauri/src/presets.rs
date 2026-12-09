@@ -589,6 +589,10 @@ pub struct FilamentIn {
     /// applied over the style and under your changes.
     #[serde(default)]
     attuned: Option<sl::Attuned>,
+    /// Cast with the filament's color. Off by default: one preset serves every
+    /// color of the line (projects carry each spool's color themselves).
+    #[serde(default)]
+    keep_color: bool,
 }
 
 /// The brand's own preset, borrowed from a slicer.
@@ -708,7 +712,11 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
                 values.insert(k.clone(), v.clone());
             }
         }
-        let plan = sl::plan_cast_with(&ix, &cfg, account, "filament", &name, Some(&base_name), &values, now)?;
+        let mut cast_values = values.clone();
+        if !f.keep_color {
+            cast_values.remove("default_filament_colour");
+        }
+        let plan = sl::plan_cast_with(&ix, &cfg, account, "filament", &name, Some(&base_name), &cast_values, now)?;
         let logged = log.casts.iter().find(|c| c.slicer == slicer && c.account_key == key && c.file == plan.file);
         let on_disk = if plan.exists { sl::read_user_preset(&cfg, account, "filament", &plan.file).ok() } else { None };
         let state_ = match (&on_disk, logged) {
@@ -804,6 +812,131 @@ pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account
         sl::write_cast(plan)?;
         log.casts.retain(|c| !(c.slicer == slicer && c.account_key == key && c.file == plan.file));
         log.casts.push(CastEntry { at: now_iso(), slicer: slicer.clone(), account_key: key.clone(), file: plan.file.clone(), hash: plan.hash(), spec_path: format!("reagent:{}", p.row.reagent_id) });
+    }
+    if !todo.is_empty() {
+        write_log(&state, &log)?;
+    }
+    Ok(FilamentCastDone { cast: todo.len(), skipped, running: slicers::is_running(&slicer), backup })
+}
+
+// ---- process recipes ---------------------------------------------------------
+
+/// A process recipe (a goal plus a few settings, from the library) as it
+/// goes to one printer: its own settings with that printer's tuning on top.
+#[derive(Deserialize)]
+pub struct RecipeIn {
+    id: String,
+    name: String,
+    #[serde(default)]
+    values: Map<String, Value>,
+}
+
+#[derive(Serialize)]
+pub struct RecipeRow {
+    id: String,
+    name: String,
+    file: String,
+    /// The printer's own default process, which the recipe builds on.
+    base: Option<String>,
+    /// As for filaments: new, current, outdated, edited, foreign, or none.
+    state: &'static str,
+    /// Settings this slicer's base doesn't list (it may not have them).
+    unknown_keys: Vec<String>,
+    /// Scaled settings ("*0.7") with no number in the base to scale: left out.
+    left_out: Vec<String>,
+    /// What's cast over the base, in the slicer's own shapes.
+    values: Map<String, Value>,
+}
+
+struct PlannedRecipe {
+    row: RecipeRow,
+    plan: Option<sl::CastPlan>,
+}
+
+fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, recipes: &[RecipeIn]) -> CmdResult<Vec<PlannedRecipe>> {
+    let cfg = cfg_for(slicer)?;
+    let ix = index(state, slicer, Some(account))?;
+    let key = sl::account_key(account);
+    let log = read_log(state);
+    let now = now_secs();
+    let base = ix
+        .resolve("machine", printer)
+        .and_then(|m| m.get("default_print_profile").and_then(Value::as_str).map(str::to_string))
+        .filter(|b| !b.trim().is_empty() && ix.has("process", b));
+    let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
+    let mut out = Vec::new();
+    for r in recipes {
+        let name = format!("SB · {} @{printer}", r.name.trim());
+        let Some(base_name) = base.clone() else {
+            out.push(PlannedRecipe {
+                row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new() },
+                plan: None,
+            });
+            continue;
+        };
+        let mut values = Map::new();
+        let mut left_out = Vec::new();
+        for (k, v) in &r.values {
+            if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
+                continue;
+            }
+            match sl::recipe_value(v, current.get(k)) {
+                Some(x) => {
+                    values.insert(k.clone(), x);
+                }
+                None => left_out.push(k.clone()),
+            }
+        }
+        values.insert("compatible_printers".into(), Value::Array(vec![Value::String(printer.to_string())]));
+        let plan = sl::plan_cast_with(&ix, &cfg, account, "process", &name, Some(&base_name), &values, now)?;
+        let logged = log.casts.iter().find(|c| c.slicer == slicer && c.account_key == key && c.file == plan.file);
+        let on_disk = if plan.exists { sl::read_user_preset(&cfg, account, "process", &plan.file).ok() } else { None };
+        let state_ = match (&on_disk, logged) {
+            (None, _) => "new",
+            (Some(_), None) => "foreign",
+            (Some(d), Some(c)) if d.hash != c.hash => "edited",
+            (Some(d), Some(_)) if sl::diff(&d.values, &settings_without_meta(&plan)).is_empty() => "current",
+            _ => "outdated",
+        };
+        values.remove("compatible_printers");
+        out.push(PlannedRecipe {
+            row: RecipeRow { id: r.id.clone(), name, file: plan.file.clone(), base: Some(base_name), state: state_, unknown_keys: plan.unknown_keys.clone(), left_out, values },
+            plan: Some(plan),
+        });
+    }
+    Ok(out)
+}
+
+/// Each recipe as an "SB ·" process preset on `printer` (a printer preset
+/// name in that slicer), built on that printer's default process.
+#[tauri::command]
+pub fn recipe_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<Vec<RecipeRow>> {
+    Ok(plan_recipes(&state, &slicer, &account, &printer, &recipes)?.into_iter().map(|p| p.row).collect())
+}
+
+/// Casts each recipe that's new or out of date on `printer`. Presets changed
+/// in the slicer, and ones SpoolBook didn't make, are left alone.
+#[tauri::command]
+pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<FilamentCastDone> {
+    if !switches(&state, &slicer).cast {
+        return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
+    }
+    let planned = plan_recipes(&state, &slicer, &account, &printer, &recipes)?;
+    let todo: Vec<&PlannedRecipe> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated")).collect();
+    let skipped = planned.iter().filter(|p| matches!(p.row.state, "edited" | "foreign" | "none")).map(|p| p.row.name.clone()).collect();
+    let mut backup = None;
+    if !todo.is_empty() {
+        let cfg = cfg_for(&slicer)?;
+        let dir = state.settings_path.parent().map(|p| p.join("slicer-backups").join(&slicer).join(sl::account_key(&account)).join("process")).ok_or("No settings folder")?;
+        backup = Some(sl::backup(&cfg, &account, "process", &dir, now_secs(), 20)?.display().to_string());
+    }
+    let mut log = read_log(&state);
+    let key = sl::account_key(&account);
+    for p in &todo {
+        let plan = p.plan.as_ref().expect("planned");
+        sl::write_cast(plan)?;
+        log.casts.retain(|c| !(c.slicer == slicer && c.account_key == key && c.file == plan.file));
+        log.casts.push(CastEntry { at: now_iso(), slicer: slicer.clone(), account_key: key.clone(), file: plan.file.clone(), hash: plan.hash(), spec_path: format!("recipe:{}", p.row.id) });
     }
     if !todo.is_empty() {
         write_log(&state, &log)?;

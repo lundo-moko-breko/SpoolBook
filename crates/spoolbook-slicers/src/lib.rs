@@ -1527,6 +1527,38 @@ pub fn style_values(style: &str, current: &Map<String, Value>, material: &str) -
     out
 }
 
+/// A process recipe's setting in the shape the slicer keeps it: "*0.7" (or
+/// "×0.7") scales the base's own number, and a plain value is spread over a
+/// per-extruder list when the base keeps one. None when a scaled value has no
+/// number in the base to scale.
+pub fn recipe_value(v: &Value, base: Option<&Value>) -> Option<Value> {
+    let scale = |b: &str, f: f64| -> Option<String> {
+        let n: f64 = b.trim().trim_end_matches('%').parse().ok()?;
+        let pct = b.trim().ends_with('%');
+        let x = n * f;
+        let txt = if n.fract() == 0.0 && !b.contains('.') { format!("{}", x.round()) } else { format!("{}", (x * 100.0).round() / 100.0) };
+        Some(if pct { format!("{txt}%") } else { txt })
+    };
+    if let Some(s) = v.as_str() {
+        let t = s.trim();
+        if let Some(f) = t.strip_prefix('*').or_else(|| t.strip_prefix('×')).and_then(|f| f.trim().parse::<f64>().ok()) {
+            return match base? {
+                Value::String(b) => scale(b, f).map(Value::String),
+                Value::Array(a) if !a.is_empty() => a
+                    .iter()
+                    .map(|x| x.as_str().and_then(|b| scale(b, f)).map(Value::String))
+                    .collect::<Option<Vec<_>>>()
+                    .map(Value::Array),
+                _ => None,
+            };
+        }
+        if let Some(Value::Array(a)) = base {
+            return Some(Value::Array(vec![Value::String(t.to_string()); a.len().max(1)]));
+        }
+    }
+    Some(v.clone())
+}
+
 /// One setting that differs between two presets.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Change {
@@ -1556,6 +1588,18 @@ pub fn diff(before: &Map<String, Value>, after: &Map<String, Value>) -> Vec<Chan
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn recipe_values_fit_the_base() {
+        use serde_json::json;
+        assert_eq!(super::recipe_value(&json!("*0.7"), Some(&json!(["200"]))), Some(json!(["140"])));
+        assert_eq!(super::recipe_value(&json!("×0.5"), Some(&json!("0.25"))), Some(json!("0.13")));
+        assert_eq!(super::recipe_value(&json!("*2"), Some(&json!("15%"))), Some(json!("30%")));
+        assert_eq!(super::recipe_value(&json!("*0.7"), None), None);
+        assert_eq!(super::recipe_value(&json!("30"), Some(&json!(["25", "25"]))), Some(json!(["30", "30"])));
+        assert_eq!(super::recipe_value(&json!("top"), Some(&json!("no ironing"))), Some(json!("top")));
+        assert_eq!(super::recipe_value(&json!("1"), None), Some(json!("1")));
+    }
+
     use super::*;
     use serde_json::json;
 
