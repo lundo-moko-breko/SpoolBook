@@ -201,7 +201,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -221,7 +221,7 @@ export interface LabelRecord {
   target?: LabelTarget;
   created?: string;
   /** Each time it was printed: when, with which address in the QR, on which layout. */
-  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string }[];
+  printed?: { at: string; address: string; layout: string; variant_of?: string; sheet?: string; text?: string; profile?: string }[];
   /** Someone else's codes that mean this label, e.g. the serial on a filament box's sticker. */
   aliases?: string[];
   /** Where it was stuck before, newest last. */
@@ -253,8 +253,12 @@ export interface LabelSettings {
   /** Your own label templates (see labelTemplates.ts), and the one new sheets use. */
   templates?: unknown[];
   default_template?: string;
+  /** Default template per kind of thing a label is on, per shape: { printer: { round: "…", rect: "…" } }. */
+  kind_defaults?: Partial<Record<"spool" | "place" | "slot" | "companion" | "item" | "blank", { round?: string; rect?: string }>>;
   /** Your own label stocks (page size, grid, margins), see labels.ts Layout. */
   stocks?: unknown[];
+  /** Paper printers' own corrections (labels.ts PaperPrinter), shared by every computer. */
+  paper_printers?: unknown[];
   [k: string]: unknown;
 }
 
@@ -281,6 +285,8 @@ export interface LabelVariant {
   template?: string;
   /** When it was printed, UTC, newest last. */
   printed?: string[];
+  /** The paper printer profile it last printed with (labels.ts PaperPrinter), reused for reprints. */
+  profile?: string;
 }
 
 /** `settings/stash.json`: library-wide, so every computer agrees. */
@@ -750,6 +756,8 @@ export interface FilamentIn {
   inherited?: Record<string, unknown>;
   /** Calibrated values (Attunement) for this printer, filament and nozzle. */
   attuned?: import("./attune").Attuned;
+  /** Cast with the filament's color (off: one preset serves every color of the line). */
+  keep_color?: boolean;
 }
 
 export type ValueSource = "material" | "brand" | "library" | "style" | "attuned" | "main" | "yours";
@@ -775,6 +783,75 @@ export interface FilamentPresetDetail {
 }
 
 /** settings/presets.json: which of your filaments get presets, and bases picked by hand. */
+/** A process recipe in the library (settings/recipes.json). */
+export interface Recipe {
+  id: string;
+  name: string;
+  group: string;
+  about?: string;
+  /** Orca-family process settings, as text. "*0.7" scales the printer's own value. */
+  values: Record<string, string>;
+  /** Per printer (companion id): settings over the recipe's own on that printer. */
+  tuned?: Record<string, Record<string, string>>;
+  /** Made by you (not one of SpoolBook's starters). */
+  mine?: boolean;
+  /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */
+  cast?: boolean;
+  /** A filament can adjust an enchantment: settings over its own, by material ("PETG"). */
+  materials?: Record<string, Record<string, string>>;
+}
+
+/** An enchantment: a goal plus a few process settings (the Recipe record, by its spell name). */
+export type Enchantment = Recipe;
+
+/**
+ * A recipe from the Enchantments lab: a base (the slicers' own process at a
+ * layer height) plus enchantments in order, named. SpoolBook builds a version
+ * for each printer and slicer.
+ */
+export interface RecipeCombo {
+  id: string;
+  name: string;
+  /** Base layer height in mm; none: each printer's default process. */
+  layer?: number;
+  /** Enchantment ids, in order: a later one wins where two set the same setting. */
+  enchantments: string[];
+  /** Main material it's made for ("PETG"): enchantments use their adjustments for it. */
+  material?: string;
+  about?: string;
+  cast?: boolean;
+}
+
+export interface RecipeSettings {
+  id: "recipes";
+  /** Your recipes, and starters you changed (by the same id). */
+  recipes?: Recipe[];
+  /** Starters you hid. */
+  hidden?: string[];
+  /** Your recipes from the Enchantments lab. */
+  combos?: RecipeCombo[];
+  [k: string]: unknown;
+}
+
+export interface RecipeIn {
+  id: string;
+  name: string;
+  values: Record<string, string>;
+  /** Built on the printer's own process at this layer height. */
+  layer?: number;
+}
+
+export interface RecipePresetRow {
+  id: string;
+  name: string;
+  file: string;
+  base: string | null;
+  state: FilamentPresetRow["state"];
+  unknown_keys: string[];
+  left_out: string[];
+  values: Record<string, unknown>;
+}
+
 export interface PresetSettings {
   id: "presets";
   /** in_stock (default): filaments with a spool not used up; loaded: in a printer now; picked: the ones ticked. */
@@ -906,6 +983,12 @@ export interface Live {
   model?: string;
   firmware?: string;
   problem?: string;
+  /**
+   * Set by the app, not the printer: the last print ended (finished or
+   * cancelled) and when SpoolBook first saw that. Once it is older than the
+   * device's "finished" time, `state` reads idle and this keeps the news.
+   */
+  ended?: { state: "complete" | "cancelled"; at: string; file?: string };
 }
 
 export interface LiveEntry {
@@ -927,4 +1010,32 @@ export interface PrinterJob {
   print_s?: number;
   used_mm?: number;
   used_g?: number;
+}
+
+/** A preset SpoolBook added to a slicer (Presets › Slicers › Added by SpoolBook). */
+export interface AddedPreset {
+  slicer: string;
+  slicer_name: string;
+  account: string;
+  kind: "filament" | "process" | "machine";
+  file: string;
+  name: string;
+  /** same: as SpoolBook wrote it · changed: edited in the slicer · missing: gone · out: taken out, can go back. */
+  state: "same" | "changed" | "missing" | "out";
+  at: string;
+  spec_path: string;
+}
+
+export interface AddedRef {
+  slicer: string;
+  account: string;
+  kind: string;
+  file: string;
+}
+
+export interface InOutDone {
+  done: number;
+  skipped: string[];
+  running: string[];
+  backups: string[];
 }

@@ -5,6 +5,7 @@ import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
 import { feedsOf, isAt, spoolColor } from "../spools";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
+import { deviceWorkflow } from "../workflow";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -105,7 +106,7 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
   // One read at a time; the next waits for this one to finish.
   usePoll(async () => {
     try {
-      setList(await within(api.printersLive(), 10000));
+      setList(settle(await within(api.printersLive(), 10000), deviceWorkflow().finished_min));
       setAt(Date.now());
       setError(null);
     } catch (e) {
@@ -113,6 +114,71 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
     }
   }, EVERY_MS, on, []);
   return { list, error, at };
+}
+
+const ENDED_KEY = "spoolbook.printers.ended";
+
+/**
+ * Printers (Klipper especially) keep saying "complete" until the next print
+ * starts, which leaves the monitor saying Finished for days. This notes when
+ * each print was first seen ending (per device) and, after `minutes`, shows
+ * the printer as idle with the last print kept in `ended`.
+ */
+export function settle(list: LiveEntry[], minutes: number, now = Date.now()): LiveEntry[] {
+  let seen: Record<string, { key: string; at: string; ack?: boolean }> = {};
+  try {
+    seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
+  } catch {
+    /* start fresh */
+  }
+  let changed = false;
+  const out = list.map((e) => {
+    const st = e.live.state;
+    if (st !== "complete" && st !== "cancelled") {
+      if ((st === "printing" || st === "paused") && seen[e.id]) {
+        delete seen[e.id];
+        changed = true;
+      }
+      return e;
+    }
+    const key = `${st}|${e.live.file ?? ""}`;
+    if (seen[e.id]?.key !== key) {
+      seen[e.id] = { key, at: e.at || new Date(now).toISOString() };
+      changed = true;
+    }
+    const ended = { state: st, at: seen[e.id].at, file: e.live.file };
+    const old = seen[e.id].ack || minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
+    return { ...e, live: { ...e.live, ended, ...(old ? { state: "idle" as const } : {}) } };
+  });
+  if (changed) {
+    try {
+      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
+    } catch {
+      /* private mode */
+    }
+  }
+  return out;
+}
+
+/** "Bed cleared": shows the printer as idle now, on this device. Nothing is sent to the printer. */
+export function acknowledgeEnded(id: string) {
+  try {
+    const seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
+    if (seen[id]) {
+      seen[id].ack = true;
+      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
+    }
+  } catch {
+    /* private mode */
+  }
+}
+
+/** "finished 2 h ago" for a printer back to idle after a print. */
+export function endedLine(l: Live): string | null {
+  if (!l.ended || l.state !== "idle") return null;
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(l.ended.at)) / 60000));
+  const ago = m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  return `Last print ${l.ended.state === "complete" ? "finished" : "cancelled"} ${ago}`;
 }
 
 /** "Updated 4 s ago", turning into a warning once reads stop coming in. */
@@ -263,6 +329,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
       )}
       {!busy && l.state !== "offline" && l.file && (l.state === "complete" || l.state === "cancelled" || l.state === "error") && <span className="live-file small muted">{fileName(l.file)}</span>}
       {l.state === "offline" && <span className="small muted">{l.problem}</span>}
+      {endedLine(l) && <span className="live-file small muted">{endedLine(l)}</span>}
       {l.online && (
         <span className="live-mini-foot small">
           <span className="live-temps">
@@ -273,7 +340,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
           {l.slots.length > 0 && (
             <span className="live-dots" aria-label="Slots">
               {l.slots.map((s) => (
-                <span key={s.index} className={`live-dot ${l.active_slot === s.index ? "on" : ""} ${s.status}`} style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} title={`${s.index + 1}: ${s.status === "empty" ? "empty" : [s.material, s.name].filter(Boolean).join(" ")}`} />
+                <span key={s.index} className={`live-dot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} title={`${s.index + 1}: ${s.status === "empty" ? "empty" : [s.material, s.name].filter(Boolean).join(" ")}`} />
               ))}
             </span>
           )}
@@ -314,6 +381,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
     }
   }, 3000, view === "camera", [entry.id]);
 
+  const [cleared, setCleared] = useState(false);
+  useEffect(() => setCleared(false), [entry.id, l.state]);
+
   useEffect(() => {
     if (!l.online) return;
     api.printerHistory(entry.id, 8).then(setJobs).catch(() => setJobs([]));
@@ -350,6 +420,15 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
       <div className="live-info">
         <div className="muted small">{[l.model, entry.host].filter(Boolean).join(" · ")}</div>
         {l.problem && <div className="notice small">{l.problem}</div>}
+        {endedLine(l) && <div className="small muted">{endedLine(l)}{l.ended?.file ? `: ${fileName(l.ended.file)}` : ""}</div>}
+        {(l.state === "complete" || l.state === "cancelled") && (
+          <div className="row" style={{ gap: 8, alignItems: "center" }}>
+            <button className="btn" onClick={() => { acknowledgeEnded(entry.id); setCleared(true); }} disabled={cleared} title="Show this printer as idle now. Nothing is sent to the printer.">
+              {cleared ? "Cleared" : "Bed cleared"}
+            </button>
+            <span className="small muted">Back to Idle on its own after the time set in Settings › Workflow.</span>
+          </div>
+        )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
 
         {l.file && (
@@ -389,7 +468,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                 const sp = spoolIn(s);
                 const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
                 return (
-                  <div key={s.index} className={`live-slot ${l.active_slot === s.index ? "on" : ""} ${s.status}`} title={[s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
+                  <div key={s.index} className={`live-slot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} title={[s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
                     <span className="live-slot-n">{s.index + 1}</span>
                     <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
                     <span className="live-slot-text">

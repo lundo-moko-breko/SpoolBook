@@ -75,12 +75,18 @@ export function isSpent(ws: Pick<Workshop, "spools">, l: LabelRec): boolean {
 export const formerLabels = (labels: LabelRec[], t: LabelTarget) => labels.filter((l) => !isChipLabel(l) && l.record.was?.some((w) => sameTarget(w.target, t)));
 
 /** Notes that labels were printed, with the address their QR codes carry. */
-export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string): Promise<void> {
+/** The words a label carries (name · second line), kept with each print so a rename can be spotted. */
+export const faceText = (f: LabelFace) => [f.title, f.sub && f.sub.trim().toLowerCase() !== f.title.trim().toLowerCase() ? f.sub : undefined].filter(Boolean).join(" · ");
+
+/** What a label said when it was last printed, if SpoolBook kept it. */
+export const printedText = (l: LabelRecord) => [...(l.printed ?? [])].reverse().find((p) => p.text !== undefined)?.text;
+
+export async function markPrinted(labels: LabelRec[], codes: string[], address: string, layout: string, variantOf?: string, sheet?: string, texts?: Record<string, string>, profile?: string): Promise<void> {
   const at = new Date().toISOString();
   for (const code of new Set(codes)) {
     const l = labels.find((x) => x.record.id === code);
     if (!l) continue;
-    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}) }] };
+    const record: LabelRecord = { ...l.record, printed: [...(l.record.printed ?? []), { at, address, layout, ...(variantOf ? { variant_of: variantOf } : {}), ...(sheet ? { sheet } : {}), ...(texts?.[code] !== undefined ? { text: texts[code] } : {}), ...(profile ? { profile } : {}) }] };
     await api.saveRecord("label", record, l.path, l.version);
   }
 }
@@ -285,7 +291,12 @@ export interface LabelFace {
   location?: string;
   /** More facts for template fields: brand, material, color, dates… (see labelTemplates FIELD_NAME). */
   values?: Record<string, string>;
+  /** What it's on, to pick that kind's template: spool, printer (companion), slot, place, item, or blank. */
+  kind?: LabelKind;
 }
+
+export type LabelKind = LabelTarget["kind"] | "blank";
+export const kindOf = (t?: LabelTarget): LabelKind => t?.kind ?? "blank";
 
 /** Words for the thing a label is stuck on: "SUNLU PETG" / "Black #2" / "245 °C · bed 70 °C". */
 export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; sub?: string; details?: string; hex?: string; location?: string; values?: Record<string, string> } {
@@ -338,11 +349,13 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
     const slot = slotLabel(c, t.feed, t.slot) || "Spool holder";
     return { title: c.nickname, sub: slot, values: { name: `${c.nickname}, ${slot}`, kind: "Printer slot" } };
   }
-  return { title: c.nickname, sub: c.model, values: { name: c.nickname, kind: c.model ?? "Printer" } };
+  // A printer still named after its model shows the name once.
+  const same = !c.model || c.nickname.trim().toLowerCase() === c.model.trim().toLowerCase();
+  return { title: c.nickname, sub: same ? undefined : c.model, values: { name: c.nickname, kind: c.model ?? "Printer" } };
 }
 
 export function faceOf(ws: Workshop, l: LabelRecord): LabelFace {
-  return { code: showCode(l.id), ...describeTarget(ws, l.target) };
+  return { code: showCode(l.id), kind: kindOf(l.target), ...describeTarget(ws, l.target) };
 }
 
 // ---- layouts ----------------------------------------------------------------
@@ -365,6 +378,30 @@ export interface Layout {
   note?: string;
   /** The maker doesn't publish margins and spacing; these are a best guess to check with a test page. */
   estimated?: boolean;
+  /** Other product numbers sold on the same sheet (the maker's "template compatibility" list), for search. */
+  aliases?: string[];
+  /** Rounded corners on square stickers, mm (drawn in test pages only). */
+  corner?: number;
+  /** The built-in template this stock prints with unless you pick another. */
+  template?: string;
+}
+
+/** Expands "Presta 36485-36489" style ranges into single numbers. */
+const nums = (...list: string[]): string[] =>
+  list.flatMap((x) => {
+    const m = /^(.*?)(\d+)-(\d+)$/.exec(x);
+    if (!m) return [x];
+    const out: string[] = [];
+    for (let n = Number(m[2]); n <= Number(m[3]); n++) out.push(`${m[1]}${n}`);
+    return out;
+  });
+
+/** Does a stock match what someone typed (its name, number, or any number it's also sold as)? */
+export function layoutMatches(l: Layout, q: string): boolean {
+  const t = q.trim().toLowerCase().replace(/^0+(?=\d)/, "");
+  if (!t) return true;
+  const hay = [l.name, l.id, ...(l.aliases ?? [])].map((x) => x.toLowerCase());
+  return t.split(/\s+/).every((w) => hay.some((h) => h.includes(w) || h.replace(/(^|\s)0+(?=\d)/g, "$1").includes(w)));
 }
 
 /** Per-sheet fine tuning, mm: shift everything, and stretch the spacing between labels. */
@@ -386,6 +423,86 @@ export function nudged(layout: Layout, n?: Partial<LayoutNudge>): Layout {
     pitchX: layout.pitchX + (n.dpx ?? 0),
     pitchY: layout.pitchY + (n.dpy ?? 0),
   };
+}
+
+/**
+ * A paper printer's own correction, kept apart from the sheets: most office
+ * printers stretch or shrink the page a little across or down, the same on
+ * every sheet. Saved in the library (settings/labels.json "paper_printers"),
+ * so every computer printing to that printer uses the same fix.
+ */
+export interface PaperPrinter {
+  id: string;
+  /** What people call it, e.g. "Office Brother laser". */
+  name: string;
+  /** The system's name for the printer, to tell which one to pick in the print dialog. */
+  queue?: string;
+  /** Correction, percent: 100 is none; 101.2 spreads everything 1.2% wider. */
+  across: number;
+  down: number;
+  /** Shift everything, mm (right and down are positive). */
+  dx: number;
+  dy: number;
+  note?: string;
+}
+
+export const AS_DESIGNED = "";
+
+export const paperPrinters = (ws: Pick<Workshop, "labelSettings">): PaperPrinter[] =>
+  ((ws.labelSettings?.record.paper_printers as PaperPrinter[] | undefined) ?? []).filter((p) => p && p.id);
+
+const PRINTER_KEY = "spoolbook.labels.paperPrinter";
+/** The profile this computer used last ("" = as designed). */
+export function lastPaperPrinter(ws: Pick<Workshop, "labelSettings">): string {
+  let id = "";
+  try {
+    id = localStorage.getItem(PRINTER_KEY) ?? "";
+  } catch {
+    /* private window */
+  }
+  return paperPrinters(ws).some((p) => p.id === id) ? id : AS_DESIGNED;
+}
+export function rememberPaperPrinter(id: string) {
+  try {
+    localStorage.setItem(PRINTER_KEY, id);
+  } catch {
+    /* private window */
+  }
+}
+
+export async function savePaperPrinters(ws: Pick<Workshop, "labelSettings">, fn: (list: PaperPrinter[]) => PaperPrinter[]): Promise<void> {
+  await saveLabelSettings(ws, (cur) => ({ paper_printers: fn(((cur.paper_printers as PaperPrinter[] | undefined) ?? []).filter((p) => p && p.id)) }));
+}
+
+/**
+ * A layout as a printer needs to be told it, so it comes out as designed:
+ * positions and sizes scaled from the page's top-left corner, then shifted.
+ * The stock itself never changes.
+ */
+export function corrected(layout: Layout, p?: PaperPrinter | null): Layout {
+  if (!p) return layout;
+  const a = (p.across || 100) / 100;
+  const d = (p.down || 100) / 100;
+  if (a === 1 && d === 1 && !p.dx && !p.dy) return layout;
+  return {
+    ...layout,
+    left: layout.left * a + (p.dx ?? 0),
+    top: layout.top * d + (p.dy ?? 0),
+    pitchX: layout.pitchX * a,
+    pitchY: layout.pitchY * d,
+    label: { w: layout.label.w * a, h: layout.label.h * d },
+  };
+}
+
+/**
+ * The across (or down) correction that fixes a measured drift: the last
+ * column printed `off` mm from where it belongs (left/up is negative),
+ * measured against the first column `span` mm away.
+ */
+export function correctionFor(current: number, off: number, span: number): number {
+  if (!span) return current;
+  // What actually printed is (1 + off/span) times what we asked for.
+  return Math.round(((current || 100) / (1 + off / span)) * 100) / 100;
 }
 
 const IN = 25.4;
@@ -418,8 +535,10 @@ export const LAYOUTS: Layout[] = [
     rows: 20,
     left: 0.3 * IN,
     top: 0.5 * IN,
-    pitchX: 2.0625 * IN,
+    // Checked against Avery's 5167 template PDF (Dec 7): columns are 2.05 in apart.
+    pitchX: 2.05 * IN,
     pitchY: 0.5 * IN,
+    aliases: nums("15667", "18167", "18667", "22892", "48267", "48467", "48867", "5139", "5267", "5667", "5967", "64507", "8167", "8667", "8867", "8927", "95667", "Presta 36445-36449", "Presta 36504-36508", "Presta 36544-36548", "Presta 94203"),
   },
   {
     id: "avery-5163",
@@ -446,11 +565,12 @@ export const LAYOUTS: Layout[] = [
     top: 0.5 * IN,
     pitchX: 2.75 * IN,
     pitchY: 1 * IN,
+    aliases: nums("15509", "15660", "15700", "15960", "16460", "16790", "18160", "18260", "18660", "22837", "28660", "38260", "45160", "48160", "48460", "48860", "48960", "5136", "5260", "55160", "5520", "55360", "5620", "5630", "5660", "58160", "58660", "5960", "6240", "6521", "6525", "6526", "6585", "80509", "8160", "8215", "8250", "8460", "85560", "8620", "8660", "88560", "8860", "8920", "95520", "95915", "Presta 94200", "Presta 97180"),
   },
   {
-    // Avery doesn't publish this sheet's margins: 8 × 10 on a 1 in grid, centred, is our best guess.
+    // Avery Presta 94102: ¾ in squares, 8 × 10 on a 1 in grid, ⅜ in from the left and ⅝ in from the top (Avery's template PDF, Dec 7).
     id: "avery-94102",
-    name: "Avery 94102 · ¾ in square, 80 per sheet (QR and code only)",
+    name: "Avery Presta 94102 · ¾ in square, 80 per sheet (QR and code only)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
@@ -460,39 +580,206 @@ export const LAYOUTS: Layout[] = [
     top: 0.625 * IN,
     pitchX: 1 * IN,
     pitchY: 1 * IN,
-    estimated: true,
   },
   {
-    // Avery Presta 94066 (blank sheets sold as 94500): 1 in circles, 63 per sheet. Margins not published: 7 × 9 on a 1⅛ in grid, centred.
+    // Avery Presta 94066: 1 in circles, 7 × 9; columns 1 1/12 in apart and rows 1⅛ in, ½ in margins (Avery's template PDF, Dec 7).
+    // (94500 is the 48-per-sheet 5224 sheet.)
     id: "avery-94066",
-    name: "Avery 94066 / 94500 · 1 in round, 63 per sheet (QR, code, words around the edge)",
+    name: "Avery Presta 94066 · 1 in round, 63 per sheet",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 1 * IN, h: 1 * IN },
     cols: 7,
     rows: 9,
-    left: 0.375 * IN,
+    left: 0.5 * IN,
     top: 0.5 * IN,
-    pitchX: 1.125 * IN,
+    pitchX: 78 / 72 * IN,
     pitchY: 1.125 * IN,
     round: true,
-    estimated: true,
   },
   {
-    // Avery Presta 94072: ¾ in circles, 108 per sheet. Margins not published: 9 × 12 on a ⅞ in grid, centred.
+    // Avery 5224 template, from Avery's own template PDF: 6 × 8 circles of 1 in on a 1¼ in grid, ⅝ in from the top and left.
+    // The same sheet is sold as 05224, 5232 / 05232 and Presta 94500, 97203, 5656, 36485–36489, 36529–36533, 36579–36583.
+    id: "avery-5224",
+    name: "Avery 5224 · 1 in round, 48 per sheet (also 05224, 5232, Presta 94500)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1 * IN, h: 1 * IN },
+    cols: 6,
+    rows: 8,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 1.25 * IN,
+    pitchY: 1.25 * IN,
+    round: true,
+    aliases: nums("05224", "05232", "5232", "Presta 36485-36489", "Presta 36529-36533", "Presta 36579-36583", "Presta 5656", "Presta 94500", "Presta 97203"),
+  },
+  {
+    // Avery Presta 94072: ¾ in circles, 9 × 12; ⅞ in across, 0.84375 in down, ⅜ in from the left, 0.484 in from the top (Avery's template PDF, Dec 7).
     id: "avery-94072",
-    name: "Avery 94072 · ¾ in round, 108 per sheet (QR and code only)",
+    name: "Avery Presta 94072 · ¾ in round, 108 per sheet (QR and code only)",
     group: "Sticker sheets",
     page: LETTER,
     label: { w: 0.75 * IN, h: 0.75 * IN },
     cols: 9,
     rows: 12,
     left: 0.375 * IN,
-    top: 0.3125 * IN,
+    top: 34.85 / 72 * IN,
     pitchX: 0.875 * IN,
-    pitchY: 0.875 * IN,
+    pitchY: 60.75 / 72 * IN,
     round: true,
-    estimated: true,
+  },
+  // ---- From Avery's own template PDFs (Lundo sent them Dec 7); positions read from the PDFs' outlines. ----
+  {
+    id: "avery-97197",
+    name: "Avery Presta 97197 · 1 in square, 48 per sheet (also 5658, 94103)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1 * IN, h: 1 * IN },
+    cols: 6,
+    rows: 8,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 1.25 * IN,
+    pitchY: 1.25 * IN,
+    corner: 0.8,
+    aliases: nums("5658", "69993", "Presta 94103"),
+  },
+  {
+    id: "avery-94082",
+    name: "Avery Presta 94082 · 1¼ in round, 48 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.25 * IN, h: 1.25 * IN },
+    cols: 6,
+    rows: 8,
+    left: 0.34375 * IN,
+    top: 0.28125 * IN,
+    pitchX: 1.3125 * IN,
+    pitchY: 1.3125 * IN,
+    round: true,
+    template: "round-details",
+  },
+  {
+    id: "avery-94505",
+    name: "Avery Presta 94505 · 1¼ in round, 30 per sheet (also 69678)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.25 * IN, h: 1.25 * IN },
+    cols: 5,
+    rows: 6,
+    left: 0.375 * IN,
+    top: 0.8125 * IN,
+    pitchX: 1.625 * IN,
+    pitchY: 1.625 * IN,
+    round: true,
+    template: "round-details",
+    aliases: ["69678"],
+  },
+  {
+    id: "avery-94091",
+    name: "Avery Presta 94091 · 1½ in round, 30 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 5,
+    rows: 6,
+    left: 0.25 * IN,
+    top: 0.6875 * IN,
+    pitchX: 1.625 * IN,
+    pitchY: 1.625 * IN,
+    round: true,
+    template: "round-details",
+  },
+  {
+    id: "avery-94506",
+    name: "Avery Presta 94506 · 1½ in round, 20 per sheet (also 5228, 8293)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 5,
+    left: 0.5 * IN,
+    top: 0.75 * IN,
+    pitchX: 2 * IN,
+    pitchY: 2 * IN,
+    round: true,
+    template: "round-details",
+    aliases: nums("05228", "5228", "8293", "8324", "Presta 36490-36494", "Presta 36534-36538", "Presta 36584-36588"),
+  },
+  {
+    id: "avery-22805",
+    name: "Avery 22805 · 1½ in square, 24 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 6,
+    left: 56.15 / 72 * IN,
+    top: 0.5 * IN,
+    pitchX: 130.55 / 72 * IN,
+    pitchY: 1.7 * IN,
+    template: "square-lines",
+  },
+  {
+    id: "avery-94106",
+    name: "Avery Presta 94106 · 1½ in square, 20 per sheet",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 1.5 * IN, h: 1.5 * IN },
+    cols: 4,
+    rows: 5,
+    left: 0.5 * IN,
+    top: 0.625 * IN,
+    pitchX: 2 * IN,
+    pitchY: 148.5 / 72 * IN,
+    corner: 0.8,
+    template: "square-lines",
+  },
+  {
+    id: "avery-22806",
+    name: "Avery 22806 · 2 in square, 12 per sheet (also 22816, 5908, 94107)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 2 * IN, h: 2 * IN },
+    cols: 3,
+    rows: 4,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 2.625 * IN,
+    pitchY: 186 / 72 * IN,
+    template: "square-full",
+    aliases: nums("22565", "22816", "22853", "22921", "22960", "5908", "64503", "64510", "80510", "Presta 36475-36479", "Presta 94107", "Presta 97198"),
+  },
+  {
+    id: "avery-22807",
+    name: "Avery 22807 · 2 in round, 12 per sheet (also 22817, 5907, 94501)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 2 * IN, h: 2 * IN },
+    cols: 3,
+    rows: 4,
+    left: 0.625 * IN,
+    top: 0.625 * IN,
+    pitchX: 2.625 * IN,
+    pitchY: 186 / 72 * IN,
+    round: true,
+    template: "round-full",
+    aliases: nums("22205", "22612", "22817", "22825", "22877", "22921", "22923", "22933", "40105", "41464", "41494", "5657", "5907", "64502", "80510", "92807", "Presta 36495-36498", "Presta 94501", "Presta 97217"),
+  },
+  {
+    id: "avery-5366",
+    name: "Avery 5366 · 3⁷⁄₁₆ × ⅔ in, 30 per sheet (file-folder strips: shelves, bins, dry boxes)",
+    group: "Sticker sheets",
+    page: LETTER,
+    label: { w: 247.54 / 72 * IN, h: 47.95 / 72 * IN },
+    cols: 2,
+    rows: 15,
+    left: 38.2 / 72 * IN,
+    top: 0.5 * IN,
+    pitchX: 4 * IN,
+    pitchY: 47.95 / 72 * IN,
+    aliases: nums("45366", "48266", "48366", "5029", "5566", "6505", "75366", "8066", "8366", "8478", "8593", "Presta 94210"),
   },
   {
     id: "avery-l7651",
@@ -522,6 +809,8 @@ export const LAYOUTS: Layout[] = [
   },
   single("tape-12", "12 mm tape · 12 × 30 mm (Brother, Niimbot)", 30, 12),
   single("tape-29", "29 mm square (Brother DK-22210)", 29, 29),
+  { ...single("brother-dk1218", "Brother DK-1218 · 24 mm round (about 1 in), die-cut roll", 24, 24, "Direct thermal: darkens in a filament dryer."), round: true },
+  single("brother-dk1221", "Brother DK-1221 · 23 mm square, die-cut roll", 23, 23, "Direct thermal: darkens in a filament dryer."),
   single("tape-62", "62 × 29 mm (Brother DK-22205)", 62, 29),
   single("dymo-30332", "Dymo 30332 · 1 × 1 in", IN, IN),
   single("dymo-30336", "Dymo 30336 · 2⅛ × 1 in", 2.125 * IN, IN),
@@ -566,11 +855,13 @@ export function qrSvgPath(text: string): { d: string; n: number } {
  * Lays out labels as a PDF: sheets for sticker paper, one page per label for
  * label printers. `skip` leaves the first N spots empty, for part-used sheets.
  */
-export async function labelsPdf(faces: LabelFace[], layout: Layout, address: string, skip = 0, template?: LabelTemplate, library?: string): Promise<Uint8Array> {
+export async function labelsPdf(faces: (LabelFace | null)[], layout: Layout, address: string, skip = 0, templateOrPick?: LabelTemplate | ((f: LabelFace) => LabelTemplate | undefined), library?: string): Promise<Uint8Array> {
   const { jsPDF } = await import("jspdf");
   const pw = layout.page.w;
   const ph = layout.page.h;
   const doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: pw > ph ? "landscape" : "portrait" });
+  // Ask PDF viewers to print at actual size, not "fit to page" (which shrinks the sheet and makes labels drift).
+  doc.viewerPreferences({ PrintScaling: "None" });
   const per = layout.cols * layout.rows;
   let spot = layout.cols * layout.rows > 1 ? Math.min(skip, per - 1) : 0;
   faces.forEach((f, i) => {
@@ -578,6 +869,11 @@ export async function labelsPdf(faces: LabelFace[], layout: Layout, address: str
     const k = spot % per;
     const x = layout.left + (k % layout.cols) * layout.pitchX;
     const y = layout.top + Math.floor(k / layout.cols) * layout.pitchY;
+    if (!f) {
+      spot++; // left empty: reprinting only some labels keeps the others' places
+      return;
+    }
+    const template = typeof templateOrPick === "function" ? templateOrPick(f) : templateOrPick;
     if (template && template.id !== AUTO_TEMPLATE) drawTemplate(doc, f, template, x, y, layout.label.w, layout.label.h, address, library);
     else if (layout.round) drawRound(doc, f, x, y, Math.min(layout.label.w, layout.label.h), address);
     else drawLabel(doc, f, x, y, layout.label.w, layout.label.h, address);
@@ -590,11 +886,14 @@ export async function labelsPdf(faces: LabelFace[], layout: Layout, address: str
  * An alignment test: every label's outline and its number, for printing on
  * plain paper and holding against a sheet of labels up to the light.
  */
-export async function testPagePdf(layout: Layout): Promise<Uint8Array> {
+export async function testPagePdf(layout: Layout, profile?: PaperPrinter | null): Promise<Uint8Array> {
+  const ra = (profile?.across || 100) / 100;
   const { jsPDF } = await import("jspdf");
   const pw = layout.page.w;
   const ph = layout.page.h;
   const doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: pw > ph ? "landscape" : "portrait" });
+  // Ask PDF viewers to print at actual size, not "fit to page" (which shrinks the sheet and makes labels drift).
+  doc.viewerPreferences({ PrintScaling: "None" });
   doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.2);
   doc.setTextColor(0, 0, 0);
@@ -612,6 +911,17 @@ export async function testPagePdf(layout: Layout): Promise<Uint8Array> {
     doc.setFontSize(Math.max(4, Math.min(7, h * 0.25)));
     doc.text(String(k + 1), x + 0.8, y + 0.8, { baseline: "top" });
   }
+  // Scale check: a 100 mm ruler along the top. If it doesn't measure 100 mm, the printer scaled the page
+  // (labels then drift more the further they are from the corner): print at 100% / Actual size.
+  const rx = Math.max(6, (pw - 100) / 2);
+  const ry = Math.max(3, Math.min(layout.top - 3, 6));
+  doc.setLineWidth(0.15);
+  doc.line(rx, ry, rx + 100 * ra, ry);
+  for (let mm = 0; mm <= 100; mm++) doc.line(rx + mm * ra, ry, rx + mm * ra, ry - (mm % 10 === 0 ? 2.2 : mm % 5 === 0 ? 1.5 : 0.8));
+  doc.setFontSize(5);
+  for (let cm = 0; cm <= 10; cm++) doc.text(String(cm * 10), rx + cm * 10 * ra, ry + 0.6, { align: "center", baseline: "top" });
+  doc.setFontSize(6);
+  doc.text(profile ? `With "${profile.name}" this line should measure exactly 100 mm. If not, change its Across %.` : "This line should measure exactly 100 mm. Shorter or longer means the page was scaled.", rx + 50 * ra, ry + 3, { align: "center", baseline: "top" });
   doc.setFontSize(7);
   doc.text(`${layout.name}. Print at 100% (actual size) on plain paper, then hold it against a label sheet up to the light.`, pw / 2, ph - 3, { align: "center", maxWidth: pw - 10 });
   return new Uint8Array(doc.output("arraybuffer"));
@@ -671,7 +981,7 @@ export function roundShape(d: number) {
 
 /** The words around a round label: what it's on along the top, its link along the bottom. */
 export function ringWords(f: LabelFace, address: string): { top: string; bottom: string } {
-  const top = [f.title, f.sub].filter(Boolean).join(" · ") || "SpoolBook";
+  const top = [f.title, f.sub && f.sub.trim().toLowerCase() !== f.title.trim().toLowerCase() ? f.sub : undefined].filter(Boolean).join(" · ") || "SpoolBook";
   // The link as people would type it: host in lower case, the code as printed.
   return { top, bottom: `${address.toLowerCase()}/L/${f.code.toUpperCase()}` };
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
-import { describeTarget, labelAddress, labelsPdf, NO_NUDGE, nudged, saveLabelSettings, showCode, type LabelFace } from "../labels";
+import { corrected, describeTarget, labelAddress, labelsPdf, lastPaperPrinter, NO_NUDGE, nudged, paperPrinters, saveLabelSettings, showCode, type LabelFace, type LabelKind } from "../labels";
 import {
   AUTO_TEMPLATE,
   FIELD_NAME,
@@ -14,6 +14,7 @@ import {
   type FieldKind,
   type LabelTemplate,
   type TemplateField,
+  LABEL_KINDS,
 } from "../labelTemplates";
 import { useWorkshop } from "../workshop";
 import { LabelPreview } from "./LabelPrinter";
@@ -108,7 +109,7 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
       const list = savedList();
       await store(list.some((t) => t.id === draft.id) ? list.map((t) => (t.id === draft.id ? plain(draft) : t)) : [...list, plain(draft)]);
       setDraft(null);
-      setNote(current.builtin ? "Saved your version of this built-in template. Reset brings the original back." : "Saved. Every computer using this library prints with it.");
+      setNote(current.builtin ? "Saved your version of this built-in template. Reset brings the original back." : `Saved "${current.name}". Every computer using this library prints with it.`);
     });
   const remove = () =>
     run(async () => {
@@ -121,6 +122,15 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
       if (!current.builtin) setCurrentId(AUTO_TEMPLATE);
     });
   const makeDefault = () => run(() => saveLabelSettings(ws, { default_template: current.id }));
+  const kindDefaults = ws.labelSettings?.record.kind_defaults ?? {};
+  const shape = current.shape;
+  const toggleKind = (kind: LabelKind) =>
+    run(() => {
+      const now = { ...kindDefaults };
+      const mine = now[kind]?.[shape] === current.id;
+      now[kind] = { ...(now[kind] ?? {}), [shape]: mine ? undefined : current.id };
+      return saveLabelSettings(ws, { kind_defaults: now });
+    });
   const copyJson = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(plain(current), null, 2));
@@ -157,7 +167,7 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
     run(async () => {
       const per = stock.cols * stock.rows;
       const faces = Array.from({ length: Math.min(per, 200) }, () => sample);
-      const pdf = await labelsPdf(faces, nudged(stock, ws.labelSettings?.record.nudge?.[stock.id] ?? NO_NUDGE), address, 0, current, library);
+      const pdf = await labelsPdf(faces, corrected(nudged(stock, ws.labelSettings?.record.nudge?.[stock.id] ?? NO_NUDGE), paperPrinters(ws).find((p) => p.id === lastPaperPrinter(ws))), address, 0, current, library);
       const ok = await api.saveFile(`SpoolBook template test ${current.name.replace(/[/\\:]/g, "-")}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (ok) setNote("Test sheet saved as a PDF. Print it at 100% (actual size) on plain paper.");
     });
@@ -204,6 +214,19 @@ export default function TemplateEditor(props: { onClose: () => void; onStocks: (
           <div className="tpl-title">
             {editable ? <input className="labels-name" value={current.name} onChange={(e) => setDraft({ ...current, name: e.target.value })} aria-label="Template name" /> : <b>{current.name}</b>}
           </div>
+          {current.id !== AUTO_TEMPLATE && (
+            <div className="tpl-kinds">
+              <span className="small muted">Use for {shape === "round" ? "round" : "square and rectangle"} labels on:</span>
+              {LABEL_KINDS.map((k) => {
+                const on = kindDefaults[k.id]?.[shape] === current.id;
+                return (
+                  <button key={k.id} className={`chip ${on ? "on" : ""}`} aria-pressed={on} disabled={busy || !!draft} onClick={() => toggleKind(k.id)} title={on ? "Tap to stop using it for these" : `Print ${k.name.toLowerCase()} with this template`}>
+                    {on ? "✓ " : ""}{k.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="tpl-actions">
             {def === current.id ? <span className="badge">Default for new sheets</span> : <button className="btn" disabled={busy || !!draft} onClick={makeDefault}>Use for new sheets</button>}
             <button className="btn" disabled={busy || !!draft} onClick={duplicate}>Duplicate</button>

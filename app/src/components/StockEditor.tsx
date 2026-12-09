@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { LAYOUTS, allLayouts, isCustomLayout, layoutById, saveLabelSettings, testPagePdf, type Layout } from "../labels";
+import { LAYOUTS, allLayouts, isCustomLayout, layoutById, layoutMatches, saveLabelSettings, testPagePdf, type Layout } from "../labels";
 import { newFieldId } from "../labelTemplates";
 import { useWorkshop } from "../workshop";
 
@@ -17,6 +17,7 @@ const r3 = (v: number) => Math.round(v * 1000) / 1000;
  */
 export default function StockEditor(props: { onClose: () => void }) {
   const ws = useWorkshop();
+  const [find, setFind] = useState("");
   const [id, setId] = useState(ws.labelSettings?.record.layout ?? allLayouts()[0].id);
   const [draft, setDraft] = useState<Layout | null>(null);
   const [inch, setInch] = useState(true);
@@ -100,9 +101,11 @@ export default function StockEditor(props: { onClose: () => void }) {
       </div>
       <div className="tpl-body">
         <div className="tpl-list">
+          <input type="search" placeholder="Find by number (5160, 94500…)" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a stock" />
           {(["Your stocks", "Sticker sheets", "Label printers"] as const).map((g) => {
-            const list = allLayouts().filter((l) => (g === "Your stocks" ? l.group === g && !LAYOUTS.some((b) => b.id === l.id) : LAYOUTS.some((b) => b.id === l.id && b.group === g)));
-            if (!list.length && g === "Your stocks") return <div key={g} className="small muted">Copy a stock to make your own, or correct a built-in one.</div>;
+            const list = allLayouts().filter((l) => (g === "Your stocks" ? l.group === g && !LAYOUTS.some((b) => b.id === l.id) : LAYOUTS.some((b) => b.id === l.id && b.group === g)) && layoutMatches(l, find));
+            if (!list.length && g === "Your stocks" && !find.trim()) return <div key={g} className="small muted">Copy a stock to make your own, or correct a built-in one.</div>;
+            if (!list.length) return null;
             return (
               <div key={g}>
                 <div className="small muted tpl-group">{g}</div>
@@ -110,6 +113,7 @@ export default function StockEditor(props: { onClose: () => void }) {
                   <button key={l.id} className={`labels-sheet ${cur.id === l.id ? "on" : ""}`} onClick={() => { setDraft(null); setId(l.id); }}>
                     <b>{l.name.split(" · ")[0]}</b>
                     <span className="small muted">
+                      {l.name.split(" · ")[1]?.split(",")[0] ? `${l.name.split(" · ")[1].split(",")[0]} · ` : ""}
                       {l.cols * l.rows > 1 ? `${l.cols} × ${l.rows}` : "one per page"}
                       {isCustomLayout(l.id) && LAYOUTS.some((b) => b.id === l.id) ? " · changed" : ""}
                     </span>
@@ -123,6 +127,7 @@ export default function StockEditor(props: { onClose: () => void }) {
           <div className="tpl-title">
             <input className="labels-name" value={cur.name} onChange={(e) => set({ name: e.target.value })} aria-label="Stock name" />
           </div>
+          {cur.aliases?.length ? <div className="small muted" style={{ marginBottom: 6 }}>Also sold as: {cur.aliases.join(", ")}</div> : null}
           <div className="tpl-actions">
             <button className="btn" onClick={duplicate} disabled={busy}>Copy as my own</button>
             {!builtin && !draft && <button className="btn danger" onClick={remove} disabled={busy}>Delete</button>}

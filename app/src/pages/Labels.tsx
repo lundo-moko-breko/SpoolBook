@@ -15,6 +15,10 @@ import {
   newLabels,
   NO_NUDGE,
   nudged,
+  corrected,
+  lastPaperPrinter,
+  paperPrinters,
+  testPagePdf,
   removeSheet,
   sameTarget,
   saveSheet,
@@ -23,11 +27,15 @@ import {
   type LabelFace,
   type LabelRec,
   type Sheet,
+  kindOf,
+  faceText,
+  printedText,
 } from "../labels";
-import { templateFor } from "../labelTemplates";
+import { templateFor, templateForKind, templatePicker } from "../labelTemplates";
 import { TemplateSelect } from "../components/TemplatePreview";
 import TemplateEditor from "../components/TemplateEditor";
 import StockEditor from "../components/StockEditor";
+import PaperPrinterPicker from "../components/PaperPrinterPicker";
 import { today } from "../spools";
 import { showWhen } from "../time";
 import type { LabelTarget, LabelVariant } from "../types";
@@ -39,7 +47,7 @@ const stockName = (id: string) => layoutById(id).name.split(" · ")[0];
 
 /** A label's face: what it's on now, or "Scan to link" while blank. */
 function faceFor(ws: Workshop, l: LabelRec): LabelFace {
-  const f: LabelFace = { code: showCode(l.record.id), ...describeTarget(ws, l.record.target) };
+  const f: LabelFace = { code: showCode(l.record.id), kind: kindOf(l.record.target), ...describeTarget(ws, l.record.target) };
   if (!l.record.target) Object.assign(f, { title: "SpoolBook", sub: "Scan to link" });
   return f;
 }
@@ -68,6 +76,7 @@ export default function LabelsPage() {
   const sheets = allSheets(ws);
   const [selected, setSelected] = useState<string | "new" | "all" | null>(null);
   const [tool, setTool] = useState<"templates" | "stocks" | null>(null);
+  const [printers, setPrinters] = useState(false);
   const [pickMode, setPickMode] = useState(false);
   const sheet = sheets.find((s) => s.id === selected);
   // QR stickers and NFC chips are kept apart: a chip is a tag, not a printed code.
@@ -84,10 +93,12 @@ export default function LabelsPage() {
         <h1>Labels</h1>
         <button className="btn" onClick={() => setTool("templates")} title="Choose what goes where on a label, and the template new sheets use">Templates…</button>
         <button className="btn" onClick={() => setTool("stocks")} title="Page size, labels across and down, margins and spacing">Page layouts…</button>
+        <button className={`btn ${printers ? "on" : ""}`} onClick={() => setPrinters(!printers)} title="Your paper printers' own corrections, and a test page to check them">Printers…</button>
         <span className="muted small">
           {codes.size} QR codes · {inUse} in use · {codes.size - inUse} blank{notOnSheet ? ` · ${notOnSheet} not on a sheet` : ""}{chips ? ` · ${chips} NFC chip${chips === 1 ? "" : "s"}` : ""}
         </span>
       </div>
+      {printers && <PrinterProfiles onClose={() => setPrinters(false)} />}
       <div className={`labels-page ${selected ? "has-detail" : ""}`}>
         <div className="labels-list">
           <button className="btn primary big wide" onClick={() => setSelected("new")}>+ Add more labels</button>
@@ -122,6 +133,43 @@ export default function LabelsPage() {
         </div>
       </div>
     </>
+  );
+}
+
+/** Paper printer profiles on their own: make, edit and check them with a test page, outside any print job. */
+function PrinterProfiles(props: { onClose: () => void }) {
+  const ws = useWorkshop();
+  const [profileId, setProfileId] = useState(() => lastPaperPrinter(ws));
+  const [layoutId, setLayoutId] = useState(ws.labelSettings?.record.layout ?? "avery-5224");
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const layout = layoutById(layoutId);
+  const test = async () => {
+    setError(null);
+    setNote(null);
+    try {
+      const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
+      const pdf = await testPagePdf(corrected(nudged(layout, ws.labelSettings?.record.nudge?.[layout.id] ?? NO_NUDGE), profile), profile);
+      if (await api.saveFile(`SpoolBook test page ${layout.id}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] }))
+        setNote("Test page saved. Print it at 100% on plain paper. The ruler should be 100 mm; then hold it against a sheet up to the light, and if the last column or bottom row is off, Edit the profile and use Work out %.");
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+  return (
+    <div className="labels-printers">
+      <div className="labels-profile">
+        <PaperPrinterPicker value={profileId} onChange={setProfileId} layout={layout} />
+        <label className="field">
+          Test on
+          <StockSelect value={layoutId} onChange={setLayoutId} />
+        </label>
+        <button className="btn" disabled={!ws.status?.library || layout.cols * layout.rows <= 1} onClick={test}>Test page</button>
+        <button className="btn" onClick={props.onClose}>Done</button>
+      </div>
+      {error && <div className="notice error">{error}</div>}
+      {note && <div className="muted small">{note}</div>}
+    </div>
   );
 }
 
@@ -255,6 +303,11 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [preview, setPreview] = useState(sheet.variants[sheet.variants.length - 1]?.id);
+  // Which paper printer this computer prints to; starts on the one this sheet last printed with.
+  const [profileId, setProfileId] = useState(() => {
+    const last = [...sheet.variants].reverse().find((v) => v.profile)?.profile;
+    return paperPrinters(ws).some((p) => p.id === last) ? last! : lastPaperPrinter(ws);
+  });
   const address = labelAddress(ws);
 
   const run = async (f: () => Promise<void>) => {
@@ -276,21 +329,32 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
   };
   const setVariant = (v: LabelVariant) => run(() => save({ variants: sheet.variants.map((x) => (x.id === v.id ? v : x)) }));
 
-  const print = (v: LabelVariant) =>
+  const print = (v: LabelVariant, only?: Set<string>) =>
     run(async () => {
       const layout = layoutById(v.layout);
-      const faces = labels.map((l) => faceFor(ws, l));
-      if (!faces.length) throw new Error("No labels left on this sheet.");
+      const picked = only ? labels.filter((l) => only.has(l.record.id)) : labels;
+      // Reprinting some: the others' places stay empty, so each new sticker lands on its old spot.
+      const faces: (LabelFace | null)[] = labels.map((l) => (!only || only.has(l.record.id) ? faceFor(ws, l) : null));
+      while (faces.length && faces[faces.length - 1] === null) faces.pop();
+      if (!picked.length) throw new Error("No labels left on this sheet.");
       const nudge = ws.labelSettings?.record.nudge?.[v.layout] ?? NO_NUDGE;
-      const pdf = await labelsPdf(faces, nudged(layout, nudge), address, v.skip, templateFor(ws, layout, v.template), ws.status?.library?.name);
-      const saved = await api.saveFile(`SpoolBook ${sheetName(sheet).replace(/[/\\:]/g, "-")} ${stockName(v.layout)}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
+      const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
+      const pdf = await labelsPdf(faces, corrected(nudged(layout, nudge), profile), address, v.skip, templatePicker(ws, layout, v.template), ws.status?.library?.name);
+      const saved = await api.saveFile(`SpoolBook ${sheetName(sheet).replace(/[/\\:]/g, "-")} ${stockName(v.layout)}${only ? " (changed)" : ""}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
       if (!saved) return;
       const at = new Date().toISOString();
-      const id = await saveSheet(ws, { ...sheet, variants: sheet.variants.map((x) => (x.id === v.id ? { ...x, printed: [...(x.printed ?? []), at] } : x)) });
-      await markPrinted((await api.listRecords<LabelRec["record"]>("label")).records, labels.map((l) => l.record.id), address, v.layout, undefined, id);
+      const id = await saveSheet(ws, { ...sheet, variants: sheet.variants.map((x) => (x.id === v.id ? { ...x, printed: [...(x.printed ?? []), at], profile: profile?.id } : x)) });
+      const texts = Object.fromEntries(picked.map((l) => [l.record.id, faceText(faceFor(ws, l))]));
+      await markPrinted((await api.listRecords<LabelRec["record"]>("label")).records, picked.map((l) => l.record.id), address, v.layout, undefined, id, texts, profile?.id);
       if (id !== sheet.id) props.onMoved(id);
-      setNote(`${faces.length} label${faces.length === 1 ? "" : "s"} saved as a PDF. Print it at 100% (actual size).`);
+      setNote(`${picked.length} label${picked.length === 1 ? "" : "s"} saved as a PDF${only ? ", each in its old place on the sheet" : ""}${profile ? `, corrected for ${profile.name}` : ""}. Print it at 100% (actual size).`);
     });
+
+  /** Labels whose words changed since they were printed (a printer or spool renamed). */
+  const changed = labels.filter((l) => {
+    const was = printedText(l.record);
+    return was !== undefined && was !== faceText(faceFor(ws, l));
+  });
 
   const relink = (l: LabelRec, key: string) =>
     run(async () => {
@@ -306,6 +370,17 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
 
   const shown = sheet.variants.find((v) => v.id === preview) ?? sheet.variants[0];
   const sample = labels.find((l) => l.record.target) ?? labels[0];
+  const [peek, setPeek] = useState<string | null>(null);
+  const previewOf = (l: LabelRec) => {
+    if (!shown) return null;
+    const layout = layoutById(shown.layout);
+    return (
+      <div className="labels-peek">
+        <LabelPreview face={faceFor(ws, l)} address={address} w={layout.label.w} h={layout.label.h} round={layout.round} template={shown.template ? templateFor(ws, layout, shown.template) : templateForKind(ws, layout, kindOf(l.record.target))} library={ws.status?.library?.name} />
+        <span className="small muted">On {stockName(shown.layout)}, with today's names. Printing again uses them too; the code stays the same.</span>
+      </div>
+    );
+  };
 
   return (
     <div className="labels-sheet-detail">
@@ -319,6 +394,28 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
         The same codes on any stock: each way keeps its own start position. Links point to <b>{address}</b>
         {sheet.address && sheet.address !== address ? ` (last printed with ${sheet.address}: print again to update)` : ""}.
       </div>
+      {shown && (
+        <div className="labels-profile">
+          <PaperPrinterPicker value={profileId} onChange={setProfileId} layout={layoutById(shown.layout)} />
+          {layoutById(shown.layout).cols * layoutById(shown.layout).rows > 1 && (
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const layout = layoutById(shown.layout);
+                  const profile = paperPrinters(ws).find((p) => p.id === profileId) ?? null;
+                  const pdf = await testPagePdf(corrected(nudged(layout, ws.labelSettings?.record.nudge?.[layout.id] ?? NO_NUDGE), profile), profile);
+                  const saved = await api.saveFile(`SpoolBook test page ${layout.id}.pdf`, pdf, { name: "PDF", extensions: ["pdf"] });
+                  if (saved) setNote("Test page saved. Print it at 100% on plain paper, check the ruler is 100 mm, and hold it against a sheet up to the light.");
+                })
+              }
+            >
+              Test page on {stockName(shown.layout)}
+            </button>
+          )}
+        </div>
+      )}
       <div className="labels-variants">
         {sheet.variants.map((v) => {
           const per = layoutById(v.layout).cols * layoutById(v.layout).rows;
@@ -345,17 +442,25 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
       {shown && sample && (
         <div className="labels-preview">
           <span className="small muted">Looks like, on {stockName(shown.layout)}</span>
-          <LabelPreview face={faceFor(ws, sample)} address={address} w={layoutById(shown.layout).label.w} h={layoutById(shown.layout).label.h} round={layoutById(shown.layout).round} template={templateFor(ws, layoutById(shown.layout), shown.template)} library={ws.status?.library?.name} />
+          <LabelPreview face={faceFor(ws, sample)} address={address} w={layoutById(shown.layout).label.w} h={layoutById(shown.layout).label.h} round={layoutById(shown.layout).round} template={shown.template ? templateFor(ws, layoutById(shown.layout), shown.template) : templateForKind(ws, layoutById(shown.layout), kindOf(sample.record.target))} library={ws.status?.library?.name} />
         </div>
       )}
       {note && <div className="notice">{note}</div>}
       {error && <div className="notice error">{error}</div>}
 
       <h3>Labels on it</h3>
+      {changed.length > 0 && shown && (
+        <div className="notice">
+          {changed.length} label{changed.length === 1 ? "" : "s"} changed since printed (something was renamed or relinked). The codes stay the same, so stickers already on things keep working.
+          <div className="actions" style={{ marginTop: 6 }}>
+            <button className="btn" disabled={busy} onClick={() => print(shown, new Set(changed.map((l) => l.record.id)))}>Reprint changed on {stockName(shown.layout)}</button>
+          </div>
+        </div>
+      )}
       <div className="small muted" style={{ marginBottom: 6 }}>Link a code to something now, or leave it blank and link it the first time you scan it. Bigger stock prints the name.</div>
       <div className="labels-table">
         {labels.map((l) => (
-          <LabelRow key={l.record.id} l={l} groups={groups} busy={busy} onRelink={relink} onDelete={removeLabel} />
+          <LabelRow key={l.record.id} l={l} groups={groups} busy={busy} onRelink={relink} onDelete={removeLabel} note={changed.includes(l) ? `Printed as "${printedText(l.record)}"` : undefined} peeked={peek === l.record.id} onPeek={() => setPeek(peek === l.record.id ? null : l.record.id)} preview={peek === l.record.id ? previewOf(l) : undefined} />
         ))}
         {!labels.length && <div className="muted small">Every code on this sheet was deleted.</div>}
       </div>
@@ -393,7 +498,7 @@ function SheetDetail(props: { sheet: Sheet; onMoved: (id: string | null) => void
 type Groups = ReturnType<typeof useTargets>;
 
 /** One code: what it's linked to (change it here), and delete. */
-function LabelRow(props: { l: LabelRec; groups: Groups; busy: boolean; onRelink: (l: LabelRec, key: string) => void; onDelete: (l: LabelRec) => void; note?: string; checked?: boolean; onCheck?: (on: boolean) => void }) {
+function LabelRow(props: { l: LabelRec; groups: Groups; busy: boolean; onRelink: (l: LabelRec, key: string) => void; onDelete: (l: LabelRec) => void; note?: string; checked?: boolean; onCheck?: (on: boolean) => void; peeked?: boolean; onPeek?: () => void; preview?: React.ReactNode }) {
   const ws = useWorkshop();
   const { l, groups } = props;
   const [asking, setAsking] = useState(false);
@@ -427,6 +532,9 @@ function LabelRow(props: { l: LabelRec; groups: Groups; busy: boolean; onRelink:
         </select>
         {(props.note || others.length > 0) && <span className="small muted">{[props.note, others.length ? `also: ${others.join(", ")}` : ""].filter(Boolean).join(" · ")}</span>}
       </span>
+      {props.onPeek && !chip && (
+        <button className={`btn small-btn ${props.peeked ? "on" : ""}`} onClick={props.onPeek} aria-pressed={!!props.peeked} title="See this sticker" aria-label={`See ${showCode(l.record.id)}`}>👁</button>
+      )}
       {asking ? (
         <span className="labels-ask">
           <button className="btn small-btn danger" disabled={props.busy} onClick={() => props.onDelete(l)}>Delete</button>
@@ -435,6 +543,7 @@ function LabelRow(props: { l: LabelRec; groups: Groups; busy: boolean; onRelink:
       ) : (
         <button className="btn small-btn" disabled={props.busy} onClick={() => (l.record.target ? setAsking(true) : props.onDelete(l))} title="Delete this code: scanning it then finds nothing" aria-label={`Delete ${showCode(l.record.id)}`}>✕</button>
       )}
+      {props.preview}
     </div>
   );
 }

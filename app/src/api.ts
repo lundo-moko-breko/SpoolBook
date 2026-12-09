@@ -1,4 +1,4 @@
-import type { CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
+import type { AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -96,7 +96,7 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
@@ -157,6 +157,12 @@ const previewStandards: (StandardPreset & { slicer: string })[] = [
   std("anycubic-slicer-next", "filament", "Anycubic PETG @Anycubic Kobra S1 Max", "Anycubic", S1, { filament_type: "PETG", filament_vendor: "Anycubic" }),
   std("anycubic-slicer-next", "filament", "Generic PETG @Anycubic Kobra S1 Max", "Anycubic", S1, { filament_type: "PETG", filament_vendor: "Generic" }),
   std("anycubic-slicer-next", "machine", S1, "Anycubic", S1, { printers: [] }),
+];
+const previewAdded: AddedPreset[] = [
+  { slicer: "bambu-studio", slicer_name: "Bambu Studio", account: "default", kind: "filament", file: "SB · SUNLU PETG @BBL A1.json", name: "SB · SUNLU PETG @BBL A1", state: "same", at: "2026-12-07T20:11:00Z", spec_path: "reagent:sunlu-petg" },
+  { slicer: "bambu-studio", slicer_name: "Bambu Studio", account: "default", kind: "filament", file: "SB · Inland PLA @BBL A1.json", name: "SB · Inland PLA @BBL A1", state: "changed", at: "2026-12-06T18:02:00Z", spec_path: "reagent:inland-pla" },
+  { slicer: "bambu-studio", slicer_name: "Bambu Studio", account: "default", kind: "process", file: "SB · Easy support removal @Bambu Lab A1 0.4 nozzle.json", name: "SB · Easy support removal @Bambu Lab A1 0.4 nozzle", state: "same", at: "2026-12-08T01:20:00Z", spec_path: "recipe:easy-supports" },
+  { slicer: "anycubic-slicer-next", slicer_name: "Anycubic Slicer Next", account: "default", kind: "filament", file: "SB · Anycubic PLA Basic @Anycubic Kobra S1 Max.json", name: "SB · Anycubic PLA Basic @Anycubic Kobra S1 Max", state: "missing", at: "2026-12-05T15:40:00Z", spec_path: "reagent:anycubic-pla-basic" },
 ];
 const previewCast = new Set<string>();
 const previewFound: { slicer: string; account: string; kind: PresetKind; name: string; file: string; inherits: string; hash: string; values: Record<string, unknown> }[] = [
@@ -536,13 +542,58 @@ export const api = {
     todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
     return { cast: todo.length, skipped: rows.filter((r) => r.state === "none").map((r) => r.name), running: slicer === "bambu-studio", backup: todo.length ? "slicer-backups/…" : null };
   },
+  /** Each process recipe as an "SB ·" preset on a printer, built on that printer's default process. */
+  async recipePresets(slicer: string, account: string, printer: string, recipes: RecipeIn[]): Promise<RecipePresetRow[]> {
+    if (remote) return call("recipe_presets", { slicer, account, printer, recipes });
+    return recipes.map((r) => {
+      const name = `SB · ${r.name.trim()} @${printer}`;
+      const values = Object.fromEntries(Object.entries(r.values).filter(([, v]) => v.trim()));
+      return { id: r.id, name, file: `${name}.json`, base: "0.20mm Standard @BBL A1", state: previewCast.has(`${slicer}|${name}`) ? "current" : "new", unknown_keys: [], left_out: [], values };
+    });
+  },
+  async recipePresetsCast(slicer: string, account: string, printer: string, recipes: RecipeIn[]): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
+    if (remote) return call("recipe_presets_cast", { slicer, account, printer, recipes });
+    const rows = await this.recipePresets(slicer, account, printer, recipes);
+    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
+    todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
+    return { cast: todo.length, skipped: [], running: false, backup: todo.length ? "slicer-backups/…" : null };
+  },
+  /** The presets SpoolBook added to slicers on this computer, and the ones taken out. */
+  async slicerAdded(): Promise<AddedPreset[]> {
+    if (remote) return call("slicer_added", {});
+    return previewAdded.map((x) => ({ ...x }));
+  },
+  /** Takes presets SpoolBook added out of their slicer (backup first). */
+  async slicerTakeOut(items: AddedRef[], changedToo: boolean): Promise<InOutDone> {
+    if (remote) return call("slicer_take_out", { items, changedToo });
+    let done = 0;
+    const skipped: string[] = [];
+    for (const it of items) {
+      const x = previewAdded.find((p) => p.slicer === it.slicer && p.file === it.file);
+      if (!x || x.state === "out") continue;
+      if (x.state === "changed" && !changedToo) { skipped.push(`${x.name} (changed in ${x.slicer_name})`); continue; }
+      x.state = "out";
+      done++;
+    }
+    return { done, skipped, running: [], backups: done ? ["slicer-backups/…"] : [] };
+  },
+  /** Puts taken-out presets back into their slicer. */
+  async slicerPutBack(items: AddedRef[]): Promise<InOutDone> {
+    if (remote) return call("slicer_put_back", { items });
+    let done = 0;
+    for (const it of items) {
+      const x = previewAdded.find((p) => p.slicer === it.slicer && p.file === it.file && p.state === "out");
+      if (x) { x.state = "same"; done++; }
+    }
+    return { done, skipped: [], running: [], backups: [] };
+  },
   /** Opens a slicer on its own. */
   async slicerOpen(id: string): Promise<void> {
     if (remote) return call("slicer_open", { id });
   },
   /** Writes a blank project set to a printer, process and the loaded filaments, and opens it in the slicer. */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string): Promise<{ file: string; skipped: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn; color: string }[], title: string, recipes?: RecipeIn[]): Promise<{ file: string; skipped: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null });
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },
   /** Makes a calibration test project (flow1, flow2) and opens it in the slicer. */

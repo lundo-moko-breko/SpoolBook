@@ -814,6 +814,39 @@ impl Index {
         best.map(|(_, n)| n)
     }
 
+    /// The slicer's own process for `printer` at `layer` mm (Enchantments:
+    /// a recipe's base). The printer's default wins when it has that layer
+    /// height; otherwise an everyday quality (standard, optimal, balanced)
+    /// before fine or fast ones.
+    pub fn process_at_layer(&self, printer: &str, layer: f64) -> Option<String> {
+        let default = self.resolve("machine", printer).and_then(|m| m.get("default_print_profile").and_then(Value::as_str).map(str::to_string));
+        let layer_of = |s: &Standard| s.layer_height.or_else(|| self.resolve("process", &s.name).and_then(|m| num_of(&m, "layer_height"))).or_else(|| {
+            let head = s.name.split("mm").next()?;
+            head.trim().parse::<f64>().ok()
+        });
+        let rank = |q: Option<&str>| match q {
+            Some("standard" | "optimal" | "balanced") => 3,
+            Some("quality" | "high quality" | "fine" | "detail") => 2,
+            None => 2,
+            Some(_) => 1,
+        };
+        let mut best: Option<(i32, String)> = None;
+        for s in self.standards("process") {
+            if !s.printers.is_empty() && !s.printers.iter().any(|p| p == printer) {
+                continue;
+            }
+            let Some(l) = layer_of(&s) else { continue };
+            if (l - layer).abs() > 0.001 {
+                continue;
+            }
+            let score = if default.as_deref() == Some(s.name.as_str()) { 10 } else { rank(s.quality.as_deref()) } + if s.printers.is_empty() { 0 } else { 4 };
+            if best.as_ref().map(|(b, n)| score > *b || (score == *b && s.name < *n)).unwrap_or(true) {
+                best = Some((score, s.name));
+            }
+        }
+        best.map(|(_, n)| n)
+    }
+
     /// The slicer's filament preset that best fits a filament from the
     /// library on `printer` (a printer preset name, or "" for any): the
     /// brand's own preset when the slicer ships one ("brand"), else the
@@ -1068,9 +1101,12 @@ pub fn plan_cast_with(
         id_key.into(),
         Value::Array(vec![Value::String(name.trim().into())]),
     );
+    // The base's version, or the nearest one up its inherits chain (Bambu's
+    // "@BBL A1" presets leave it to their parents), like the slicer's own presets.
     let version = base_raw
         .as_ref()
         .and_then(|m| str_of(m, "version"))
+        .or_else(|| flat.as_ref().and_then(|m| str_of(m, "version")))
         .unwrap_or_else(|| "1.0.0.0".into());
     out.insert("version".into(), Value::String(version));
     let mut json = serde_json::to_vec_pretty(&Value::Object(out)).map_err(|e| e.to_string())?;
@@ -1524,6 +1560,38 @@ pub fn style_values(style: &str, current: &Map<String, Value>, material: &str) -
     out
 }
 
+/// A process recipe's setting in the shape the slicer keeps it: "*0.7" (or
+/// "×0.7") scales the base's own number, and a plain value is spread over a
+/// per-extruder list when the base keeps one. None when a scaled value has no
+/// number in the base to scale.
+pub fn recipe_value(v: &Value, base: Option<&Value>) -> Option<Value> {
+    let scale = |b: &str, f: f64| -> Option<String> {
+        let n: f64 = b.trim().trim_end_matches('%').parse().ok()?;
+        let pct = b.trim().ends_with('%');
+        let x = n * f;
+        let txt = if n.fract() == 0.0 && !b.contains('.') { format!("{}", x.round()) } else { format!("{}", (x * 100.0).round() / 100.0) };
+        Some(if pct { format!("{txt}%") } else { txt })
+    };
+    if let Some(s) = v.as_str() {
+        let t = s.trim();
+        if let Some(f) = t.strip_prefix('*').or_else(|| t.strip_prefix('×')).and_then(|f| f.trim().parse::<f64>().ok()) {
+            return match base? {
+                Value::String(b) => scale(b, f).map(Value::String),
+                Value::Array(a) if !a.is_empty() => a
+                    .iter()
+                    .map(|x| x.as_str().and_then(|b| scale(b, f)).map(Value::String))
+                    .collect::<Option<Vec<_>>>()
+                    .map(Value::Array),
+                _ => None,
+            };
+        }
+        if let Some(Value::Array(a)) = base {
+            return Some(Value::Array(vec![Value::String(t.to_string()); a.len().max(1)]));
+        }
+    }
+    Some(v.clone())
+}
+
 /// One setting that differs between two presets.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Change {
@@ -1553,6 +1621,18 @@ pub fn diff(before: &Map<String, Value>, after: &Map<String, Value>) -> Vec<Chan
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn recipe_values_fit_the_base() {
+        use serde_json::json;
+        assert_eq!(super::recipe_value(&json!("*0.7"), Some(&json!(["200"]))), Some(json!(["140"])));
+        assert_eq!(super::recipe_value(&json!("×0.5"), Some(&json!("0.25"))), Some(json!("0.13")));
+        assert_eq!(super::recipe_value(&json!("*2"), Some(&json!("15%"))), Some(json!("30%")));
+        assert_eq!(super::recipe_value(&json!("*0.7"), None), None);
+        assert_eq!(super::recipe_value(&json!("30"), Some(&json!(["25", "25"]))), Some(json!(["30", "30"])));
+        assert_eq!(super::recipe_value(&json!("top"), Some(&json!("no ironing"))), Some(json!("top")));
+        assert_eq!(super::recipe_value(&json!("1"), None), Some(json!("1")));
+    }
+
     use super::*;
     use serde_json::json;
 
@@ -1784,6 +1864,10 @@ mod tests {
         assert_eq!(s1.pair(&std20, "Anycubic Kobra S1 Max 0.4 nozzle").as_deref(), Some("0.20mm Standard @Anycubic Kobra S1 Max"));
         let fine = a1.standard("process", "0.12mm Fine @BBL A1").unwrap();
         assert_eq!(s1.pair(&fine, "Anycubic Kobra S1 Max 0.4 nozzle"), None);
+        // A recipe's base by layer height: everyday quality first, nothing when that height isn't there.
+        assert_eq!(s1.process_at_layer("Anycubic Kobra S1 Max 0.4 nozzle", 0.2).as_deref(), Some("0.20mm Standard @Anycubic Kobra S1 Max"));
+        assert_eq!(s1.process_at_layer("Anycubic Kobra S1 Max 0.4 nozzle", 0.12), None);
+        assert_eq!(a1.process_at_layer("Bambu Lab A1 0.4 nozzle", 0.12).as_deref(), Some("0.12mm Fine @BBL A1"));
         let petg = a1.standard("filament", "Generic PETG @BBL A1").unwrap();
         assert_eq!(s1.pair(&petg, "Anycubic Kobra S1 Max 0.4 nozzle").as_deref(), Some("Generic PETG @Anycubic Kobra S1 Max"));
         assert!(!may_read_bundled(&bundle, &bundle.join("Anycubic/AnycubicSlicerNext.conf")));
