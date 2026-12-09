@@ -1407,6 +1407,68 @@ Models/
 - **Per computer path.** Each computer can say where the model store is mounted on it (`/Volumes/Models` on a Mac, `M:\` on Windows, `/mnt/models` on Linux), kept in that computer's settings, like slicer paths. Records refer to a file by store id, path inside the store and sha256, so a moved or remapped store still resolves, and a changed file is noticed.
 - **Moving the model store** to another place copies files, checks them, then switches over, with a preview.
 
+#### Folders, file names and classifications (planned, Dec 9)
+
+People browse the model store in Finder or Explorer without SpoolBook, often on a different NAS or share than the Library, so folder and file names have to say what things are. They stay compact and free of spaces, so they also work in URLs, scripts and the shell.
+
+**Folders follow the model's classification.** There are two levels:
+
+```
+models/
+├── personal/                      ownership (fixed)
+│   └── tools/                     tier 1: category
+│       └── 3d-printer-tools/      tier 2: subcategory (optional)
+│           └── hex-key-holder/    the model (one folder each)
+├── for-sale/<shop>/<category>/<subcategory>/<model>/   one shop to start: default-store
+└── client-owned/<client>/<category>/<subcategory>/<model>/
+```
+
+- **Ownership** is fixed: Personal, For sale, Client owned. The last two appear when Commercial features are on. Client-owned models sit under the client's folder, so they're never offered for other jobs. For-sale models sit under a shop: there's one, `default-store` ("Default store", renameable), and more are added when several store connections exist (Lundo, Dec 9).
+- **Tier 1 categories** and their **tier 2 subcategories** are a list you can edit in Settings › Models. Each has a display name and a folder name: lowercase, hyphens, no spaces ("Home and Decor" → `home-and-decor`). The folder name is made automatically and can be changed. The starter list:
+  - Tools: 3D printer tools, Power tools, Hand tools, Jigs, Measurement, Adapters
+  - Home and decor: Organization, Kitchen, Garden, Lighting, Wall art
+  - Art: Sculptures, Figures, Lithophanes, Signs
+  - Toys and games: Fidgets, Puzzles, Board games, Articulated, Vehicles
+  - Cosplay: Armor, Props, Helmets, Accessories
+  - Gadgets and electronics: Enclosures, Mounts, Cable management
+  - Printer parts and upgrades: Mods, Spare parts, Spool holders
+  - Repairs and replacement parts
+  - Other (always present)
+- Tier 2 is optional. A model can sit directly in its category folder.
+- **Tags** are metadata only and never become folders: free tags like "gift", "tested" or "multicolor", searchable and usable in smart folders.
+- Changing a model's classification moves its folder. This is previewed, journaled and can be undone.
+
+**Inside a model's folder**, the printable files sit side by side, with everything else in subfolders:
+
+```
+hex-key-holder/
+├── hex-key-holder.3mf                     the base
+├── hex-key-holder_imperial.3mf            a variant (branch)
+├── hex-key-holder_imperial_r5.3mf         a kept revision of it
+├── hex-key-holder_imperial_r5_BL-A1.3mf   made for a printer model (imbued: a cache)
+├── source/                                the download or design files, untouched
+├── images/                                cover and print photos
+├── readme/                                readme, license, the designer's notes
+├── guides/                                assembly or print instructions, BOMs
+└── .spoolbook/model.json                  ids, classification, tags, source, history (hidden)
+```
+
+- **File names:** `<model>_<variant>_<revision>_<printer code>_<material>_<process>`, with only the parts that differ from the base (`swing-bin_AC-KobraS1M_petg.3mf`, `swing-bin_BL-A1_pla_016hq.3mf`). `_` separates the parts and `-` sits inside a part. Everything is lowercase except the printer code. The names are safe for Windows, macOS, SMB and URLs, and a path stays under 240 characters. The pattern can be changed in Settings › Models with tokens (`{model}`, `{variant}`, `{revision}`, `{printer}`, `{material}`, `{process}`).
+- **Printer codes** name the printer model, not your nickname, so a farm with ten A1s shares one file per model. They're short: a brand code plus a compact model name.
+  - Brands: `BL` Bambu Lab, `AC` Anycubic, `CR` Creality, `PR` Prusa, `EL` Elegoo, `QD` Qidi, `SM` Snapmaker, `FF` Flashforge, `IM` InfiMech, `VR` Voron.
+  - Examples: `BL-A1`, `BL-A1Mini`, `BL-P1S`, `BL-H2D`, `AC-KobraS1M`, `AC-Kobra3`, `CR-SparkXi8`, `CR-K2Plus`, `PR-MK4S`, `PR-CoreOne`.
+  - The codes live in the Lore printer catalog. A printer without one gets a code made from its name, which you can edit. A nozzle other than 0.4 mm is added to the code (`BL-A1-06`). The code also shows, small, on printer tiles.
+- Print records still say which actual printer (nickname) printed a file. The file name only says which printer model it's ready for.
+- Every file SpoolBook writes carries the model id, revision and imbuement in its 3MF metadata. A file someone renames or moves by hand is found again on the next scan: first by id, then by sha256. Deleting `.spoolbook/` loses nothing that can't be rebuilt from the files and the Library index.
+- The Library keeps only the index: titles, classification, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
+- Transmogrify writes `<name>_<printer code>.3mf`, next to the original or, inside the model store, in the model's folder. Today it writes "· transmogrified for <nickname>".
+
+**Bringing in existing model folders.** There are two ways:
+
+- **Ingest:** the files are copied into the store's layout (classified, renamed, subfolders sorted). This is previewed, and the original folder is left as it was until you remove it.
+- **Link:** the folder stays where it is and SpoolBook indexes it in place, without renaming or moving anything. Linked models show in the app like any other. In the store's own tree, the model's folder is a placeholder holding `LOCATION.txt` (where the linked folder really lives, its path on each computer that has one, "linked, managed by SpoolBook") and a clickable shortcut (`.url` on Windows, `.webloc` on a Mac). That way, someone browsing the share natively knows to look elsewhere. We use a text file instead of a symlink because the store is often a NAS share used from both Macs and Windows PCs. A symlink made on a Mac usually shows up broken or as an odd file on Windows over SMB, and Windows symlinks need admin or developer mode, so a text file is the one thing that works everywhere. Symlinks stay an advanced option for local disks on Mac and Linux. A linked folder can be ingested later.
+- Still open: review of the printer codes and the starter categories.
+
 #### Where file reads and writes happen
 
 | Mode | Model files go through |
@@ -1450,6 +1512,12 @@ The **Sanctum** is a SpoolBook server you can self-host or use as a hosted servi
 - **Storage of your choice:** metadata in PostgreSQL (or SQLite for a small home server). Model blobs on local disk or any S3-compatible bucket.
 - **Your own data in the cloud:** each user's companions, Chronicle, Vault, attunements and personal Lore are stored privately on the Sanctum (or a hosted one), with sharing to a guild or the public only when chosen.
 - **Web app:** the same UI as the desktop app, served in a browser, for browsing the Vault, Lore and inventory from anywhere.
+  - **Web client from the Hub (planned, Lundo, Dec 9).** A Hub or server install can serve the full SpoolBook UI to browsers on the network, for people without the native app. Settings › Web server:
+    - on or off, port, and which network interface to listen on
+    - HTTP or HTTPS; for HTTPS, the Hub's own self-signed certificate (the one phones already pin) or an imported one (PEM certificate + key, or PKCS#12), with its expiry shown and a reminder before it runs out
+    - who may sign in: paired devices first, then accounts and roles when multi-user lands
+  - **What a browser can't do,** and what it gets instead: no local files, so Open in slicer and Cast become **Download** (the `.3mf` project or a preset bundle to import), and imports (projects, preset packs, model files) become **Upload**. No slicer launching and no watched folders. Features that need the native app are labelled so, rather than hidden.
+  - Later: import and export connectors for model sites and shop listings (metadata only, within each site's terms; see Portals).
 - **Updates feed:** Lore updates, enchantment packs, refreshed vendor profiles, and server-side data sheet parsing, delivered to clients (the "web backend" idea from the start of planning).
 - **Scroll hub:** an optional public or guild-only place to share and discover scrolls.
 - **Print-farm hub (later):** a Sanctum on the same network as the printers can run the Scrying adapters for every companion, so loaded spools and status are known even when no desktop app is open.
