@@ -1511,6 +1511,12 @@ The **Sanctum** is a SpoolBook server you can self-host or use as a hosted servi
 - **Storage of your choice:** metadata in PostgreSQL (or SQLite for a small home server). Model blobs on local disk or any S3-compatible bucket.
 - **Your own data in the cloud:** each user's companions, Chronicle, Vault, attunements and personal Lore are stored privately on the Sanctum (or a hosted one), with sharing to a guild or the public only when chosen.
 - **Web app:** the same UI as the desktop app, served in a browser, for browsing the Vault, Lore and inventory from anywhere.
+  - **Web client from the Hub (planned, Lundo, Dec 9).** A Hub or server install can serve the full SpoolBook UI to browsers on the network, for people without the native app. Settings › Web server:
+    - on or off, port, and which network interface to listen on
+    - HTTP or HTTPS; for HTTPS, the Hub's own self-signed certificate (the one phones already pin) or an imported one (PEM certificate + key, or PKCS#12), with its expiry shown and a reminder before it runs out
+    - who may sign in: paired devices first, then accounts and roles when multi-user lands
+  - **What a browser can't do,** and what it gets instead: no local files, so Open in slicer and Cast become **Download** (the `.3mf` project or a preset bundle to import), and imports (projects, preset packs, model files) become **Upload**. No slicer launching and no watched folders. Features that need the native app are labelled so, rather than hidden.
+  - Later: import and export connectors for model sites and shop listings (metadata only, within each site's terms; see Portals).
 - **Updates feed:** Lore updates, enchantment packs, refreshed vendor profiles, and server-side data sheet parsing, delivered to clients (the "web backend" idea from the start of planning).
 - **Scroll hub:** an optional public or guild-only place to share and discover scrolls.
 - **Print-farm hub (later):** a Sanctum on the same network as the printers can run the Scrying adapters for every companion, so loaded spools and status are known even when no desktop app is open.
