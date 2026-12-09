@@ -25,7 +25,19 @@ interface PrintPlan {
   slots?: Record<string, SlotPlan>;
   /** Manual feeds you plan to use without switching the printer over yet. */
   manual?: string[];
+  /** The filament preset per slot: a variant's name, "" for the main (Balanced) one. Unset = the default. */
+  variants?: Record<string, string>;
+  /** Which slot prints the support interface, and whether it prints the support base too. */
+  support?: { slot?: string; base?: boolean };
 }
+
+/** Enchantments shown before the list folds up. */
+const FOLD_AT = 8;
+const FOLD_KEY = "spoolbook.print.enchantments.open";
+/** Filaments made for supports: soluble or breakaway. */
+const isSupportMaterial = (r?: { name?: string; material?: string; brand?: string }) => !!r && /\b(PVA|BVOH|HIPS|support|breakaway)\b/i.test(`${r.material ?? ""} ${r.name ?? ""}`);
+/** An enchantment that prints the interface in a second filament (no gap). */
+const interfaceRecipe = (r: Recipe) => r.values.support_top_z_distance === "0" && ["1", "true"].includes(r.values.enable_support ?? "");
 
 const PRINTER_KEY = "spoolbook.print.printer";
 const planKey = (id: string) => `spoolbook.print.plan.${id}`;
@@ -120,19 +132,30 @@ export default function PrintLauncher() {
   useEffect(() => {
     api.listRecords<PresetSpec>("preset").then((r) => setTuned(r.records.filter((x) => !!x.record.reagent_id))).catch(() => {});
   }, []);
-  const inputFor = (reagentId: string, slicer: string, printer: string): FilamentIn | null => {
+  const inputsFor = (reagentId: string, slicer: string, printer: string) => {
     const r = ws.reagentById.get(reagentId);
-    if (!r || !c) return null;
+    if (!r || !c) return [];
     const st = ws.stash.find((x) => x.record.reagent_id === reagentId)?.record;
     const facts = factsFor(r, st, ws.spools.map((x) => x.record).filter((x) => x.reagent_id === reagentId));
     const saved = tuned.filter((t) => t.record.reagent_id === reagentId && t.record.slicer === slicer && t.record.printer === printer);
     const attuned = attunedFor(attunements, reagentId, printer, [c], new Map((ws.catalog?.printers ?? []).map((p) => [p.id, p])));
-    const all = buildInputs(reagentId, facts, saved, attuned);
-    const pick = all.find((i) => i.saved?.record.default) ?? all.find((i) => !i.variant) ?? all[0];
+    return buildInputs(reagentId, facts, saved, attuned);
+  };
+  /** The filament preset for a slot: the variant you picked if this slicer has it, else the default. */
+  const inputFor = (reagentId: string, slicer: string, printer: string, variant?: string): FilamentIn | null => {
+    const all = inputsFor(reagentId, slicer, printer);
+    const pick = (variant !== undefined ? all.find((i) => (i.variant ?? "") === variant) : undefined) ?? all.find((i) => i.saved?.record.default) ?? all.find((i) => !i.variant) ?? all[0];
     if (!pick) return null;
     const { saved: _s, ...input } = pick;
     void _s;
     return { ...input, ...(castKeepsColor() ? { keep_color: true } : {}) };
+  };
+  /** The preset choices for a filament on the preferred slicer: Balanced (or your default) first, then variants. */
+  const presetChoices = (reagentId: string) => {
+    const all = preferred ? inputsFor(reagentId, preferred.id, printerPreset) : [];
+    const list = all.map((i) => ({ value: i.variant ?? "", label: i.variant || "Balanced", star: !!i.saved?.record.default }));
+    const def = list.find((x) => x.star) ?? list.find((x) => !x.value) ?? list[0];
+    return { list: def ? [def, ...list.filter((x) => x !== def)] : list, def: def?.value ?? "" };
   };
 
   // Slots: what's loaded, what you plan, and whether each is feeding.
@@ -158,6 +181,19 @@ export default function PrintLauncher() {
   const rows = feeds.flatMap((f) => Array.from({ length: f.slots }, (_, i) => ({ f, slot: i + 1 })));
   const active = rows.filter(({ f, slot }) => planned && slotActive(planned, f, slot));
   const inProject = active.map((x) => ({ ...x, what: contents(x.f, x.slot) })).filter((x) => x.what);
+  const nameOf = (reagent: string) => {
+    const r = ws.reagentById.get(reagent)?.reagent;
+    return r ? `${r.brand} ${r.name}` : reagent;
+  };
+  const labelOf = (f: Feed, slot: number) => (c ? slotLabel(c, f.id, slot) : "") || `${f.name} slot ${slot}`;
+
+  // The support interface: which slot prints it, when an enchantment calls for a second filament.
+  const interfaceBy = picked.find(interfaceRecipe);
+  const supportCandidates = inProject.filter((x) => isSupportMaterial(ws.reagentById.get(x.what!.reagent)?.reagent));
+  const supportSlot = interfaceBy ? inProject.find((x) => slotKey(x.f, x.slot) === plan.support?.slot) ?? supportCandidates[0] : undefined;
+  const supportBase = !!plan.support?.base;
+  const emptySlots = active.filter((x) => !contents(x.f, x.slot));
+  const variantOf = (f: Feed, slot: number) => plan.variants?.[slotKey(f, slot)];
 
   const [ask, setAsk] = useState<{ feed: Feed; key: string; value: SlotPlan } | null>(null);
   const setSlot = (f: Feed, slot: number, v: SlotPlan | null) => {
@@ -176,6 +212,12 @@ export default function PrintLauncher() {
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [alsoCast, setAlsoCast] = useState(false);
+  const [foldOpen, setFoldOpenRaw] = useState<boolean | null>(() => lsGet<boolean | null>(FOLD_KEY, null));
+  const setFoldOpen = (v: boolean) => {
+    setFoldOpenRaw(v);
+    lsSet(FOLD_KEY, v);
+  };
+  const [supPick, setSupPick] = useState({ fil: "", slot: "" });
 
   if (!printers.length)
     return <div className="notice">Add a printer first (My printers), then come back to start a print.</div>;
@@ -200,11 +242,23 @@ export default function PrintLauncher() {
         }
       }
       if (!proc) throw new Error(`${s.name} has no process preset for ${pp}.`);
-      const slots = inProject
-        .map(({ what }) => ({ filament: inputFor(what!.reagent, s.id, pp), color: what!.hex ?? "#808080" }))
-        .filter((x): x is { filament: FilamentIn; color: string } => !!x.filament);
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: enchantValues(r, plan.material, c.id) }))]);
+      const withKeys = inProject
+        .map(({ f, slot, what }) => ({ key: slotKey(f, slot), filament: inputFor(what!.reagent, s.id, pp, variantOf(f, slot)), color: what!.hex ?? "#808080" }))
+        .filter((x): x is { key: string; filament: FilamentIn; color: string } => !!x.filament);
+      const slots = withKeys.map(({ filament, color }) => ({ filament, color }));
+      // Slicer extruder numbers start at 1; 0 = the object's own filament.
+      const supportNo = supportSlot ? withKeys.findIndex((x) => x.key === slotKey(supportSlot.f, supportSlot.slot)) + 1 : 0;
+      const valuesOf = (r: Recipe) => {
+        const v = enchantValues(r, plan.material, c.id);
+        if (r !== interfaceBy || !supportNo) return v;
+        return { ...v, support_interface_filament: String(supportNo), support_filament: supportBase ? String(supportNo) : "0" };
+      };
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))]);
       const bits = [`Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`];
+      if (supportSlot && supportNo) {
+        const w = supportSlot.what!;
+        bits.push(`${supportBase ? "Supports print" : "The support interface prints"} with ${nameOf(w.reagent)} (filament ${supportNo}).${w.planned && !w.spool ? ` Load it into ${labelOf(supportSlot.f, supportSlot.slot)} before printing.` : ""}`);
+      }
       if (res.skipped.length) bits.push(`Left out (nothing to build their preset on): ${res.skipped.join(", ")}.`);
       if (alsoCast && slots.length) {
         const cast = await api.filamentPresetsCast(s.id, account, pp, slots.map((x) => x.filament));
@@ -260,6 +314,20 @@ export default function PrintLauncher() {
     return { reagent, color: color ?? "" };
   };
 
+  const folds = recipes.length > FOLD_AT;
+  const showAll = !folds || (foldOpen ?? false);
+  const supportOptions = [...ws.stash]
+    .flatMap((st) => st.record.colors.map((col) => ({ reagent: st.record.reagent_id, color: col.name, sup: isSupportMaterial(ws.reagentById.get(st.record.reagent_id)?.reagent) })))
+    .sort((a, b) => Number(b.sup) - Number(a.sup) || nameOf(a.reagent).localeCompare(nameOf(b.reagent)));
+  const planSupport = () => {
+    const [reagent, color] = supPick.fil.split("|");
+    const at = emptySlots.find((x) => slotKey(x.f, x.slot) === (supPick.slot || (emptySlots[0] && slotKey(emptySlots[0].f, emptySlots[0].slot))));
+    if (!reagent || !at) return;
+    const key = slotKey(at.f, at.slot);
+    setPlan({ ...plan, slots: { ...(plan.slots ?? {}), [key]: { reagent, color: color ?? "" } }, support: { ...(plan.support ?? {}), slot: key } });
+    setSupPick({ fil: "", slot: "" });
+  };
+
   return (
     <div className="print-launch">
       <section className="print-step">
@@ -304,7 +372,7 @@ export default function PrintLauncher() {
               <>
                 <div className="small muted" style={{ margin: "8px 0 4px" }}>Add enchantments (from the Enchantments tab), applied in the order you pick them:</div>
                 <div className="chips">
-                  {recipes.map((r) => {
+                  {(showAll ? recipes : picked).map((r) => {
                     const on = (plan.recipes ?? []).includes(r.id);
                     return (
                       <button key={r.id} className={`chip ${on ? "on" : ""}`} title={r.about} onClick={() => setPlan({ ...plan, combo: undefined, recipes: on ? (plan.recipes ?? []).filter((x) => x !== r.id) : [...(plan.recipes ?? []), r.id] })}>
@@ -312,6 +380,11 @@ export default function PrintLauncher() {
                       </button>
                     );
                   })}
+                  {folds && (
+                    <button className="chip ghost" onClick={() => setFoldOpen(!showAll)}>
+                      {showAll ? "Show only the picked ones" : `${picked.length ? "+ " : ""}Show all enchantments (${recipes.length})`}
+                    </button>
+                  )}
                 </div>
                 {clashList.map((w) => (
                   <div key={w.text} className={`small ${w.level === "block" ? "notice error" : "warn-text"}`}>
@@ -352,6 +425,8 @@ export default function PrintLauncher() {
                 const what = contents(f, slot);
                 const r = what ? ws.reagentById.get(what.reagent)?.reagent : undefined;
                 const loaded = loadedIn(f, slot);
+                const choices = what ? presetChoices(what.reagent) : undefined;
+                const isSupport = !!supportSlot && supportSlot.f.id === f.id && supportSlot.slot === slot;
                 return (
                   <div key={slot} className={`print-slot ${planned && slotActive(planned, f, slot) ? "" : "off"}`}>
                     <span className="small muted print-slot-label">{slotLabel(c, f.id, slot) || `Slot ${slot}`}</span>
@@ -362,11 +437,24 @@ export default function PrintLauncher() {
                           <b>{r ? `${r.brand} ${r.name}` : what.reagent}</b> {what.color}
                           {what.spool && <span className="small muted"> #{spoolNo(what.spool)}</span>}
                           {what.planned && <span className="small"> · planned</span>}
+                          {isSupport && <span className="tag print-role">{supportBase ? "Supports" : "Support interface"}</span>}
                         </>
                       ) : (
                         <span className="muted">Empty</span>
                       )}
                     </span>
+                    {choices ? (
+                      <select aria-label="Filament preset" title="Filament preset" value={variantOf(f, slot) ?? choices.def} disabled={choices.list.length < 2} onChange={(e) => setPlan({ ...plan, variants: { ...(plan.variants ?? {}), [slotKey(f, slot)]: e.target.value } })}>
+                        {choices.list.map((x) => (
+                          <option key={x.value} value={x.value}>
+                            {x.star ? "★ " : ""}
+                            {x.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="print-slot-nopreset" />
+                    )}
                     <select aria-label="Change what's in this slot" value={valueOf(f, slot)} onChange={(e) => setSlot(f, slot, parse(e.target.value))}>
                       <option value="">{loaded ? "What's loaded" : "Empty (nothing loaded)"}</option>
                       {loaded && <option value="empty">Leave empty</option>}
@@ -414,6 +502,75 @@ export default function PrintLauncher() {
             </div>
           );
         })}
+        {interfaceBy && (
+          <div className="print-support">
+            <div>
+              <b>Support material</b>
+              {interfaceBy.name !== "Support material" && <span className="small muted"> for {interfaceBy.name}</span>}
+            </div>
+            <div className="seg" role="radiogroup" style={{ margin: "6px 0" }}>
+              <button className={!supportBase ? "on" : ""} onClick={() => setPlan({ ...plan, support: { ...(plan.support ?? {}), base: false } })}>
+                Interface only
+              </button>
+              <button className={supportBase ? "on" : ""} onClick={() => setPlan({ ...plan, support: { ...(plan.support ?? {}), base: true } })}>
+                Base and interface
+              </button>
+            </div>
+            <div className="small muted">{supportBase ? "The whole support prints in it." : "Only the layers touching the part print in it; the rest of the support uses the main filament."}</div>
+            {inProject.length > 1 && (
+              <label className="field" style={{ marginTop: 6 }}>
+                <span className="small muted">Prints with</span>
+                <select value={supportSlot ? slotKey(supportSlot.f, supportSlot.slot) : ""} onChange={(e) => setPlan({ ...plan, support: { ...(plan.support ?? {}), slot: e.target.value || undefined } })}>
+                  {!supportSlot && <option value="">Pick a slot</option>}
+                  {[...supportCandidates, ...inProject.filter((x) => !supportCandidates.includes(x))].map((x) => (
+                    <option key={slotKey(x.f, x.slot)} value={slotKey(x.f, x.slot)}>
+                      {labelOf(x.f, x.slot)} · {nameOf(x.what!.reagent)} {x.what!.color}
+                      {supportCandidates.includes(x) ? " (support material)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {supportSlot && supportSlot.what!.planned && !supportSlot.what!.spool && (
+              <div className="small warn-text" style={{ marginTop: 4 }}>
+                Load {nameOf(supportSlot.what!.reagent)} {supportSlot.what!.color} into {labelOf(supportSlot.f, supportSlot.slot)} before printing.
+              </div>
+            )}
+            {!supportCandidates.length && (
+              <div className="notice small" style={{ marginTop: 6 }}>
+                ⚠ None of the filaments in this project is a support material (PVA, BVOH, HIPS or breakaway).
+                {emptySlots.length ? (
+                  <>
+                    {" "}Plan one for an empty slot:
+                    <div className="actions" style={{ marginTop: 6, flexWrap: "wrap" }}>
+                      <select aria-label="Support filament" value={supPick.fil} onChange={(e) => setSupPick({ ...supPick, fil: e.target.value })}>
+                        <option value="">Pick a filament…</option>
+                        {supportOptions.map((o) => (
+                          <option key={`${o.reagent}|${o.color}`} value={`${o.reagent}|${o.color}`}>
+                            {nameOf(o.reagent)} {o.color}
+                            {o.sup ? " (support material)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <select aria-label="Slot for it" value={supPick.slot || slotKey(emptySlots[0].f, emptySlots[0].slot)} onChange={(e) => setSupPick({ ...supPick, slot: e.target.value })}>
+                        {emptySlots.map((x) => (
+                          <option key={slotKey(x.f, x.slot)} value={slotKey(x.f, x.slot)}>
+                            {labelOf(x.f, x.slot)}
+                          </option>
+                        ))}
+                      </select>
+                      <button className="btn small" disabled={!supPick.fil} onClick={planSupport}>
+                        Plan it
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <> Every slot is in use: change one above to a support filament, then pick it here.</>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="print-step">
@@ -430,7 +587,10 @@ export default function PrintLauncher() {
         </div>
         <label className="check small" style={{ display: "flex", marginTop: 8 }}>
           <input type="checkbox" checked={alsoCast} onChange={(e) => setAlsoCast(e.target.checked)} />
-          <span>Also add these filament presets to the slicer (otherwise they live only in this project)</span>
+          <span>
+            Also add these filament presets to the slicer
+            <span className="muted"> · Unchecked: the slicer shows them while this project is open, but doesn't keep them.</span>
+          </span>
         </label>
         <div className="small muted" style={{ marginTop: 4 }}>
           {inProject.length} filament{inProject.length === 1 ? "" : "s"} go in the project, in slot order. Your choices for {c.nickname} are remembered on this computer.
