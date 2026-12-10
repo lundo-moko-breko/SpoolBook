@@ -7,7 +7,11 @@ import WeighDialog from "./Weigh";
 import type { Companion, Feed } from "../types";
 import { useWorkshop } from "../workshop";
 import Spool from "./Spool";
+import { labelOf, showCode } from "../labels";
 import { enclosureNote, exposure, feedActive, feedHeads, feedsOf, feedStorage, headOf, headOfSlot, headsOf, isAt, sharedFeed, slotActive, wiringLabel, pausedBy, switchManual, slotLabel, storageLabel, loadSpool, spoolColor, spoolNo, trackUntracked, unloadSpool, whereIs, type SpoolRec } from "../spools";
+
+/** Touch screens open with a tap; mice with a double-click. */
+const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
 export const left = (s: SpoolRec) =>
   s.record.remaining_g !== undefined ? `${Math.round(s.record.remaining_g)} g left` : s.record.opened ? "not weighed" : "full";
@@ -40,6 +44,11 @@ export default function LoadedSpools(props: { companion: Companion }) {
   const [error, setError] = useState<string | null>(null);
   const feeds = feedsOf(c);
   const stored = ws.companions.find((x) => x.record.id === c.id);
+  /** The spool's QR label code, else its number. */
+  const codeOf = (s: SpoolRec) => {
+    const l = labelOf(ws.labels, { kind: "spool", id: s.record.id });
+    return l ? showCode(l.record.id) : `#${spoolNo(s.record)}`;
+  };
   const inSlot = (feed: string, slot: number) => ws.spools.find((s) => !s.record.emptied && isAt(s.record, c, feed, slot));
 
   const run = async (f: () => Promise<void>) => {
@@ -88,12 +97,18 @@ export default function LoadedSpools(props: { companion: Companion }) {
                   <div className="slot-label"><LabelChip target={{ kind: "slot", id: c.id, feed: f.id, slot }} compact /></div>
                   {s ? (
                     <>
-                      <button className="slot-open" onClick={() => setDetail(s.record.id)} title="Details, notes and edits">
+                      <button
+                        className="slot-open"
+                        onClick={() => touch() && setDetail(s.record.id)}
+                        onDoubleClick={() => setDetail(s.record.id)}
+                        title={`${r ? `${r.brand} ${r.name} ` : ""}${s.record.color} · ${codeOf(s)} · ${left(s)}\n${touch() ? "Tap" : "Double-click"} to open this spool`}
+                      >
                         <Spool color={spoolColor(ws.stash, s.record)} size={56} traits={r?.traits} />
+                        <span className="slot-code">{codeOf(s)}</span>
                       </button>
                       <button className="slot-name linkish" onClick={() => setDetail(s.record.id)} title="Details, notes and edits">{s.record.color}</button>
                       <div className="small muted">{r ? `${r.brand} ${r.name}` : s.record.reagent_id}</div>
-                      <div className="small muted">#{spoolNo(s.record)} · {left(s)}</div>
+                      <div className="small muted">{left(s)}</div>
                       {note && (
                         <div className="exposure small" title={note}>
                           💧 {note.split(".")[0]}
@@ -112,7 +127,9 @@ export default function LoadedSpools(props: { companion: Companion }) {
                     </>
                   ) : (
                     <>
-                      <div className="slot-ring" />
+                      <button className="slot-open" disabled={busy || !ws.status?.library} onClick={() => touch() && setPicking({ feed: f, slot })} onDoubleClick={() => setPicking({ feed: f, slot })} title="Empty: double-click to load a spool">
+                        <div className="slot-ring" />
+                      </button>
                       <div className="small muted">Empty</div>
                       <div className="slot-actions">
                         <button className="btn" disabled={busy || !ws.status?.library} onClick={() => setPicking({ feed: f, slot })}>Load…</button>

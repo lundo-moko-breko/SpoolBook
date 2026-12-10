@@ -6,6 +6,7 @@ import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
 import { feedsOf, isAt, spoolColor, spoolNo } from "../spools";
+import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 
@@ -480,7 +481,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                       {sp ? (
                         <>
                           <span className="muted small">{c && <Spool color={c} size={12} />} {nameOf(sp.record.reagent_id)} {sp.record.color}</span>
-                          <span className="muted small">#{spoolNo(sp.record)} · {left(sp)}</span>
+                          <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
                         </>
                       ) : s.status === "loaded" ? (
                         <span className="muted small">{s.name ? `${s.name} · ` : ""}not linked to a spool in SpoolBook</span>
