@@ -1711,3 +1711,24 @@ button.live-slot:disabled { cursor: default; }
 .print-plate select { margin-left: 6px; }
 
 .printer-code { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: .03em; color: var(--muted, inherit); vertical-align: middle; }
+
+/* My filaments on a phone: one list, filters pinned on top. */
+.pf { padding: 0 12px; }
+.pf-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 6px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); }
+.pf-top { display: flex; gap: 8px; }
+.pf-top .search { flex: 1; min-width: 0; }
+.pf-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pf-chips .chip { flex: none; }
+.pf-count { display: flex; justify-content: space-between; align-items: center; }
+.pf-count label { display: flex; gap: 6px; align-items: center; }
+.pf-list { display: flex; flex-direction: column; }
+.pf-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 2px; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: left; width: 100%; }
+.pf-row.used { opacity: .55; }
+.pf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pf-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.pf-code { font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+.pf-full { display: block; margin: 12px auto; }
+@media (max-width: 599px) {
+  .modal.spool-detail { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; overflow-y: auto; }
+}

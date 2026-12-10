@@ -14,6 +14,7 @@ import FilamentPicker from "../components/FilamentPicker";
 import OwnColors from "../components/OwnColors";
 import ReagentEditor from "../components/ReagentEditor";
 import ProductPageDialog from "../components/ProductPage";
+import PhoneFilaments from "../components/PhoneFilaments";
 
 type View = "material" | "brand" | "color" | "where";
 const VIEWS: { id: View; label: string }[] = [
@@ -113,6 +114,15 @@ export default function MyFilamentsPage(props: { focus?: string }) {
     }
   };
   const noLibrary = !ws.status?.library;
+  const [narrow, setNarrow] = useState(() => typeof matchMedia === "function" && matchMedia("(max-width: 599px)").matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const m = matchMedia("(max-width: 599px)");
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  const [listAll, setListAll] = useState(false);
   // A filament just created here: ask for its colors once it has loaded.
   const [pendingOwn, setPendingOwn] = useState<string | null>(null);
   useEffect(() => {
@@ -223,8 +233,59 @@ export default function MyFilamentsPage(props: { focus?: string }) {
   const current = shown.find((o) => o.s.record.id === selected) ?? shown[0];
   const totalSpools = shown.reduce((n, o) => n + filN(o.s.record), 0);
 
+  const dialogs = (
+    <>
+      {fromPage && <ProductPageDialog onClose={() => setFromPage(false)} onDone={(id) => setSelected(id)} />}
+      {picking && (
+        <FilamentPicker
+          title="Add a filament you own"
+          onClose={() => setPicking(false)}
+          onPick={(r) => {
+            setPicking(false);
+            setOwning(r);
+          }}
+          onCreate={() => {
+            setPicking(false);
+            setCreating(true);
+          }}
+        />
+      )}
+      {owning && (
+        <OwnColors
+          reagent={owning}
+          existing={ws.stashById.get(owning.id)}
+          onClose={() => setOwning(null)}
+          onSaved={() => setSelected(owning.id)}
+        />
+      )}
+      {placesOpen && <PlacesEditor onClose={() => setPlacesOpen(false)} />}
+      {creating && (
+        <ReagentEditor
+          editor={{ mode: "new" }}
+          existingIds={new Set(ws.reagentById.keys())}
+          onClose={() => setCreating(false)}
+          onSaved={async (id) => {
+            setCreating(false);
+            await ws.reload();
+            setPendingOwn(id);
+          }}
+        />
+      )}
+    </>
+  );
+  // A phone gets one plain list of spools (desktop and tablet keep the full page).
+  if (narrow && !co && !listAll) {
+    return (
+      <>
+        <PhoneFilaments onAdd={() => setPicking(true)} noLibrary={noLibrary} />
+        <button className="linkish small pf-full" onClick={() => setListAll(true)}>Show the full page (by filament, colors, locations)</button>
+        {dialogs}
+      </>
+    );
+  }
   return (
     <>
+      {narrow && !co && <button className="linkish small pf-full" onClick={() => setListAll(false)}>‹ Back to the spool list</button>}
       <div className="page-head">
         <h1>My filaments</h1>
         <span className="muted small">
@@ -441,42 +502,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
           </div>
         </div>
       )}
-      {fromPage && <ProductPageDialog onClose={() => setFromPage(false)} onDone={(id) => setSelected(id)} />}
-      {picking && (
-        <FilamentPicker
-          title="Add a filament you own"
-          onClose={() => setPicking(false)}
-          onPick={(r) => {
-            setPicking(false);
-            setOwning(r);
-          }}
-          onCreate={() => {
-            setPicking(false);
-            setCreating(true);
-          }}
-        />
-      )}
-      {owning && (
-        <OwnColors
-          reagent={owning}
-          existing={ws.stashById.get(owning.id)}
-          onClose={() => setOwning(null)}
-          onSaved={() => setSelected(owning.id)}
-        />
-      )}
-      {placesOpen && <PlacesEditor onClose={() => setPlacesOpen(false)} />}
-      {creating && (
-        <ReagentEditor
-          editor={{ mode: "new" }}
-          existingIds={new Set(ws.reagentById.keys())}
-          onClose={() => setCreating(false)}
-          onSaved={async (id) => {
-            setCreating(false);
-            await ws.reload();
-            setPendingOwn(id);
-          }}
-        />
-      )}
+      {dialogs}
     </>
   );
 }
