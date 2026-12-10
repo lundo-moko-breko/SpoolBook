@@ -1043,6 +1043,8 @@ export interface Live {
   thumbnail: boolean;
   model?: string;
   firmware?: string;
+  /** The printer's light, where SpoolBook can switch it. */
+  light?: boolean;
   problem?: string;
   /**
    * Set by the app, not the printer: the last print ended (finished or

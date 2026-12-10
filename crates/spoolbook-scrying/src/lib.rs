@@ -70,6 +70,9 @@ pub struct Live {
     pub model: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub firmware: Option<String>,
+    /// The printer's light, where it can be switched: on or off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light: Option<bool>,
     /// Why it couldn't be read (offline, refused, not that kind of printer).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub problem: Option<String>,

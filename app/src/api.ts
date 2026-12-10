@@ -383,6 +383,11 @@ export const api = {
     if (remote) return call("printers_live");
     return previewLive();
   },
+  /** Switches a printer's light; answers the new state. */
+  async printerLight(id: string, on: boolean): Promise<boolean> {
+    if (remote) return call("printer_light", { id, on });
+    return on;
+  },
   async printerCamera(id: string): Promise<string> {
     if (remote) return call("printer_camera", { id });
     throw new Error("No camera in the preview.");

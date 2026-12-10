@@ -386,6 +386,11 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
+  // The light as switched here, until the next poll says otherwise.
+  const [lightNow, setLightNow] = useState<boolean | undefined>(undefined);
+  const [lightBusy, setLightBusy] = useState(false);
+  useEffect(() => setLightNow(undefined), [l.light]);
+  const light = lightNow ?? l.light;
   useEffect(() => setCleared(false), [entry.id, l.state]);
 
   useEffect(() => {
@@ -419,6 +424,26 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
           <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
         </div>
+        {light !== undefined && (
+          <button
+            className={`btn small-btn live-light ${light ? "on" : ""}`}
+            disabled={lightBusy}
+            aria-pressed={light}
+            title={light ? "Turn the printer's light off" : "Turn the printer's light on"}
+            onClick={async () => {
+              setLightBusy(true);
+              try {
+                setLightNow(await api.printerLight(entry.id, !light));
+              } catch (e) {
+                setImgError(String(e));
+              } finally {
+                setLightBusy(false);
+              }
+            }}
+          >
+            💡 Light {light ? "on" : "off"}
+          </button>
+        )}
       </div>
 
       <div className="live-info">

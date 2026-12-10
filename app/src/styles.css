@@ -1732,3 +1732,6 @@ button.live-slot:disabled { cursor: default; }
 @media (max-width: 599px) {
   .modal.spool-detail { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; overflow-y: auto; }
 }
+
+.live-light { margin-left: 8px; }
+.live-light.on { background: #f5d76e; color: #3a2a00; border-color: #e2bd3c; }
