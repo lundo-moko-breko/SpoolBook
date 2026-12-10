@@ -419,6 +419,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
         </div>
+        <div className="live-picture-row">
         <div className="seg live-picture-pick" role="tablist" aria-label="Picture">
           {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => setView("camera")}>Camera</button>}
           {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
@@ -429,7 +430,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
             className={`btn small-btn live-light ${light ? "on" : ""}`}
             disabled={lightBusy}
             aria-pressed={light}
-            title={light ? "Turn the printer's light off" : "Turn the printer's light on"}
+            title={`Light: ${light ? "on" : "off"} (click to switch)`}
             onClick={async () => {
               setLightBusy(true);
               try {
@@ -441,9 +442,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
               }
             }}
           >
-            💡 Light {light ? "on" : "off"}
+            💡
           </button>
         )}
+        </div>
       </div>
 
       <div className="live-info">
