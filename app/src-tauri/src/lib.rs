@@ -729,6 +729,7 @@ pub fn run() {
             scrying::printer_camera,
             scrying::printer_thumbnail,
             scrying::printer_history,
+            scrying::printer_light,
             scrying::printer_test,
             network::network_settings_save,
             network::network_scan,

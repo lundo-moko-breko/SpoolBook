@@ -202,7 +202,27 @@ impl Client {
         let m = meta.as_ref().filter(|(f, _)| f == &file).map(|(_, m)| m);
         let mut l = parse(&status, Some(&info), m);
         l.camera = objects.as_ref().map(|o| o.camera).unwrap_or(false);
+        l.light = self.light().map(|(_, on)| on);
         l
+    }
+
+    /// The printer's light: a Moonraker power device named like a light
+    /// (Rinkhals calls it `chamber_light`), and whether it's on.
+    pub fn light(&self) -> Option<(String, bool)> {
+        let v = self.get("/machine/device_power/devices").ok()?;
+        v.get("devices")?.as_array()?.iter().find_map(|d| {
+            let name = d.get("device")?.as_str()?;
+            let n = name.to_ascii_lowercase();
+            (n.contains("light") || n.contains("led") || n.contains("lamp")).then(|| (name.to_string(), d.get("status").and_then(Value::as_str) == Some("on")))
+        })
+    }
+
+    /// Switches the light on or off.
+    pub fn set_light(&self, on: bool) -> Result<bool, String> {
+        let (name, _) = self.light().ok_or("This printer has no light SpoolBook can switch.")?;
+        let url = format!("{}/machine/device_power/device?device={}&action={}", self.base, enc(&name), if on { "on" } else { "off" });
+        self.agent.post(&url).call().map_err(friendly)?;
+        Ok(on)
     }
 }
 

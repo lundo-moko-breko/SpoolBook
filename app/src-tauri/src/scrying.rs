@@ -168,6 +168,12 @@ pub fn test_now(kind: &str, host: &str) -> CmdResult<Live> {
 }
 
 #[derive(Deserialize)]
+pub struct LightArgs {
+    pub id: String,
+    pub on: bool,
+}
+
+#[derive(Deserialize)]
 pub struct IdArgs {
     pub id: String,
     #[serde(default)]
@@ -198,6 +204,18 @@ pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u3
     tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<AppState>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
 }
 
+/// Switches a printer's light (Moonraker power device).
+pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
+    let (_, host) = find(state, id)?;
+    moonraker::Client::new(&host).set_light(on)
+}
+
+#[tauri::command]
+pub async fn printer_light(app: tauri::AppHandle, id: String, on: bool) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || light_now(&app.state::<AppState>(), &id, on)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn printer_test(kind: String, host: String) -> CmdResult<Live> {
     tauri::async_runtime::spawn_blocking(move || test_now(&kind, &host)).await.map_err(|e| e.to_string())?
@@ -212,6 +230,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
+        "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
         _ => return None,
     })
 }

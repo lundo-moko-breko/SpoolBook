@@ -18,6 +18,7 @@ import { enclosureLabel, enclosureOf, feedsOf, placeParents } from "../spools";
 import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { placeIn } from "../sites";
 import { isLinked, useNetworkFinds } from "../components/NetworkFinds";
+import { printerCode } from "../printerCode";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -163,7 +164,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
               <button key={c.id} className={`pcard companion ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                 <PrinterPicture c={c} size={88} className="pcard-pic" />
                 <span className="pm big-name">{c.nickname} {rec && <FavStar rec={rec} onSaved={ws.reload} />}</span>
-                <span className="pb">{c.model}</span>
+                <span className="pb">{c.model} <span className="printer-code">{printerCode(c.brand, c.model)}</span></span>
                 <span className="small muted">
                   {cat?.build_volume ? `${cat.build_volume.x} × ${cat.build_volume.y} × ${cat.build_volume.z} mm` : ""}
                 </span>
@@ -201,7 +202,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   <PrinterPicture c={c} size={120} />
                   <div>
                     <h2 style={{ margin: 0 }}>{c.nickname} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
-                    <div className="muted">{c.brand} · {c.model}</div>
+                    <div className="muted">{c.brand} · {c.model} <span className="printer-code" title="Short code for this printer model, used in file names">{printerCode(c.brand, c.model)}</span></div>
                     <PictureControls rec={open} onSaved={() => ws.reload()} />
                   </div>
                 </div>

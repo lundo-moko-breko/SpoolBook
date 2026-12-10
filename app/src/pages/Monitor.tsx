@@ -3,7 +3,10 @@ import { api } from "../api";
 import type { Companion, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
-import { feedsOf, isAt, spoolColor } from "../spools";
+import SpoolDetail from "../components/SpoolDetail";
+import { left } from "../components/LoadedSpools";
+import { feedsOf, isAt, spoolColor, spoolNo } from "../spools";
+import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 
@@ -382,6 +385,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
   }, 3000, view === "camera", [entry.id]);
 
   const [cleared, setCleared] = useState(false);
+  const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
+  // The light as switched here, until the next poll says otherwise.
+  const [lightNow, setLightNow] = useState<boolean | undefined>(undefined);
+  const [lightBusy, setLightBusy] = useState(false);
+  useEffect(() => setLightNow(undefined), [l.light]);
+  const light = lightNow ?? l.light;
   useEffect(() => setCleared(false), [entry.id, l.state]);
 
   useEffect(() => {
@@ -410,10 +419,32 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
         </div>
+        <div className="live-picture-row">
         <div className="seg live-picture-pick" role="tablist" aria-label="Picture">
           {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => setView("camera")}>Camera</button>}
           {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
           <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
+        </div>
+        {light !== undefined && (
+          <button
+            className={`btn small-btn live-light ${light ? "on" : ""}`}
+            disabled={lightBusy}
+            aria-pressed={light}
+            title={`Light: ${light ? "on" : "off"} (click to switch)`}
+            onClick={async () => {
+              setLightBusy(true);
+              try {
+                setLightNow(await api.printerLight(entry.id, !light));
+              } catch (e) {
+                setImgError(String(e));
+              } finally {
+                setLightBusy(false);
+              }
+            }}
+          >
+            💡
+          </button>
+        )}
         </div>
       </div>
 
@@ -460,6 +491,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           </div>
         )}
 
+        {spoolOpen && <SpoolDetail id={spoolOpen} onClose={() => setSpoolOpen(null)} />}
         {l.slots.length > 0 && (
           <div>
             <div className="section-title">Slots</div>
@@ -468,18 +500,21 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                 const sp = spoolIn(s);
                 const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
                 return (
-                  <div key={s.index} className={`live-slot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} title={[s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
+                  <button key={s.index} className={`live-slot ${sp ? "tappable" : ""} ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} disabled={!sp} onClick={() => sp && setSpoolOpen(sp.record.id)} title={sp ? "Open this spool" : [s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
                     <span className="live-slot-n">{s.index + 1}</span>
                     <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
                     <span className="live-slot-text">
                       <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}</span>
                       {sp ? (
-                        <span className="muted small">{c && <Spool color={c} size={12} />} {nameOf(sp.record.reagent_id)} {sp.record.color}</span>
-                      ) : s.status === "loaded" && s.name ? (
-                        <span className="muted small">{s.name}</span>
+                        <>
+                          <span className="muted small">{c && <Spool color={c} size={12} />} {nameOf(sp.record.reagent_id)} {sp.record.color}</span>
+                          <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
+                        </>
+                      ) : s.status === "loaded" ? (
+                        <span className="muted small">{s.name ? `${s.name} · ` : ""}not linked to a spool in SpoolBook</span>
                       ) : null}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>

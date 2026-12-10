@@ -1261,6 +1261,12 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .live-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 .live-slot.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .live-slot.slot-empty { opacity: 0.6; }
+button.live-slot { background: none; color: inherit; font: inherit; text-align: left; width: 100%; }
+button.live-slot:disabled { cursor: default; }
+.live-slot.tappable { cursor: pointer; }
+.live-slot.tappable:active { background: var(--hover, rgba(127,127,127,.12)); }
+.slot-open { position: relative; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.slot-code { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 1px 5px; border-radius: 6px; background: rgba(0,0,0,.62); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; pointer-events: none; }
 .live-slot-n { font-size: 0.75rem; opacity: 0.7; width: 1em; text-align: center; }
 .live-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
 .live-slot-text { display: flex; flex-direction: column; min-width: 0; }
@@ -1298,6 +1304,7 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .live-picture-state { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; border-color: transparent; }
 .live-picture-state.printing { background: var(--accent); }
 .live-picture-pick { align-self: flex-start; }
+.live-picture-row { align-self: flex-start; }
 .live-info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .live-bar.big { height: 12px; border-radius: 6px; }
 .live-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -1703,3 +1710,30 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .print-proc-name input { width: 100%; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .print-plate { display: block; margin-bottom: 8px; }
 .print-plate select { margin-left: 6px; }
+
+.printer-code { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: .03em; color: var(--muted, inherit); vertical-align: middle; }
+
+/* My filaments on a phone: one list, filters pinned on top. */
+.pf { padding: 0 12px; }
+.pf-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 6px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); }
+.pf-top { display: flex; gap: 8px; }
+.pf-top .search { flex: 1; min-width: 0; }
+.pf-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pf-chips .chip { flex: none; }
+.pf-count { display: flex; justify-content: space-between; align-items: center; }
+.pf-count label { display: flex; gap: 6px; align-items: center; }
+.pf-list { display: flex; flex-direction: column; }
+.pf-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 2px; background: none; border: 0; border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: left; width: 100%; }
+.pf-row.used { opacity: .55; }
+.pf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pf-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.pf-code { font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+.pf-full { display: block; margin: 12px auto; }
+@media (max-width: 599px) {
+  .modal.spool-detail { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; overflow-y: auto; }
+}
+
+.live-picture-row { display: flex; align-items: center; gap: 8px; }
+.live-light { padding: 2px 8px; min-height: 0; line-height: 1.4; }
+.live-light.on { background: #f5d76e; color: #3a2a00; border-color: #e2bd3c; }
