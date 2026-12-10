@@ -9,7 +9,7 @@ import { useWorkshop } from "../workshop";
 import Spool from "./Spool";
 import { enclosureNote, exposure, feedActive, feedHeads, feedsOf, feedStorage, headOf, headOfSlot, headsOf, isAt, sharedFeed, slotActive, wiringLabel, pausedBy, switchManual, slotLabel, storageLabel, loadSpool, spoolColor, spoolNo, trackUntracked, unloadSpool, whereIs, type SpoolRec } from "../spools";
 
-const left = (s: SpoolRec) =>
+export const left = (s: SpoolRec) =>
   s.record.remaining_g !== undefined ? `${Math.round(s.record.remaining_g)} g left` : s.record.opened ? "not weighed" : "full";
 
 /** Small row of loaded spools for a printer card. */
@@ -88,10 +88,12 @@ export default function LoadedSpools(props: { companion: Companion }) {
                   <div className="slot-label"><LabelChip target={{ kind: "slot", id: c.id, feed: f.id, slot }} compact /></div>
                   {s ? (
                     <>
-                      <Spool color={spoolColor(ws.stash, s.record)} size={56} traits={r?.traits} />
+                      <button className="slot-open" onClick={() => setDetail(s.record.id)} title="Details, notes and edits">
+                        <Spool color={spoolColor(ws.stash, s.record)} size={56} traits={r?.traits} />
+                      </button>
                       <button className="slot-name linkish" onClick={() => setDetail(s.record.id)} title="Details, notes and edits">{s.record.color}</button>
                       <div className="small muted">{r ? `${r.brand} ${r.name}` : s.record.reagent_id}</div>
-                      <div className="small muted">{left(s)}</div>
+                      <div className="small muted">#{spoolNo(s.record)} · {left(s)}</div>
                       {note && (
                         <div className="exposure small" title={note}>
                           💧 {note.split(".")[0]}

@@ -1261,6 +1261,11 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .live-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 .live-slot.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .live-slot.slot-empty { opacity: 0.6; }
+button.live-slot { background: none; color: inherit; font: inherit; text-align: left; width: 100%; }
+button.live-slot:disabled { cursor: default; }
+.live-slot.tappable { cursor: pointer; }
+.live-slot.tappable:active { background: var(--hover, rgba(127,127,127,.12)); }
+.slot-open { background: none; border: 0; padding: 0; cursor: pointer; }
 .live-slot-n { font-size: 0.75rem; opacity: 0.7; width: 1em; text-align: center; }
 .live-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
 .live-slot-text { display: flex; flex-direction: column; min-width: 0; }
