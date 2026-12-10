@@ -1709,3 +1709,5 @@ button.live-slot:disabled { cursor: default; }
 .print-proc-name input { width: 100%; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .print-plate { display: block; margin-bottom: 8px; }
 .print-plate select { margin-left: 6px; }
+
+.printer-code { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: .03em; color: var(--muted, inherit); vertical-align: middle; }
