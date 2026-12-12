@@ -1021,20 +1021,46 @@ fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
     }
 }
 
+/// A user's printer connection in a slicer (address and type; never the login).
+#[derive(Serialize)]
+pub struct ConnectionRow {
+    pub name: String,
+    pub host_type: String,
+    pub host: String,
+}
+
+/// The printer presets the user made in a slicer for this printer, with a connection set up.
+#[tauri::command]
+pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
+    let cfg = cfg_for(&slicer)?;
+    let ix = index(&state, &slicer, Some(&account))?;
+    Ok(sl::connections(&cfg)
+        .into_iter()
+        .filter(|c| c.account == account || account.is_empty())
+        .filter(|c| c.inherits.as_deref() == Some(printer.as_str()) || ix.system_parent("machine", &c.name).as_deref() == Some(printer.as_str()))
+        .map(|c| ConnectionRow { name: c.name, host_type: c.host_type, host: c.host })
+        .collect())
+}
+
 /// "Open in slicer" with a blank project: a `.3mf` with no objects, set to
 /// the printer preset, the process, and a filament preset per loaded slot
 /// (with your library data, style and calibration applied), opened in the
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
         None => None,
     };
     let ix = index(&state, &slicer, Some(&account))?;
-    let machine = ix.resolve("machine", &printer).ok_or_else(|| format!("{} has no printer preset called “{printer}”.", slicers::name_of(&slicer)))?;
+    // The printer as the user set it up in the slicer (its own preset with the connection
+    // to the printer), when one is chosen; the slicer's own printer otherwise. Only the
+    // preset's name goes in the project: the address and login stay in the slicer.
+    let machine_name = connection.as_deref().map(str::trim).filter(|c| !c.is_empty() && *c != printer).unwrap_or(&printer).to_string();
+    let mut machine = ix.resolve("machine", &machine_name).ok_or_else(|| format!("{} has no printer preset called “{machine_name}”.", slicers::name_of(&slicer)))?;
+    sl::without_host(&mut machine);
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
     // Slots in the printer's order: filament N in the project is the printer's slot N.
     let filaments: Vec<FilamentIn> = slots.iter().filter_map(|s| s.filament.clone()).collect();
@@ -1114,7 +1140,7 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         proc_preset.inherits = String::new();
         proc_preset.different.clear();
     }
-    let mut config = sl::project::project_config(&ix.project_preset("machine", &printer, &printer, machine), &proc_preset, &out);
+    let mut config = sl::project::project_config(&ix.project_preset("machine", &machine_name, &machine_name, machine), &proc_preset, &out);
     // The build plate picked in Print setup: the filaments' bed temperatures for it apply.
     if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
         config.insert("curr_bed_type".into(), Value::String(b));

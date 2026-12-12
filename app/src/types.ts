@@ -422,7 +422,7 @@ export interface Companion {
   /** Where it is on the network, once linked to a find: kept up to date when DHCP moves it. */
   network?: PrinterNetwork;
   /** Slicers for this printer: the one you use, and the ones that can't print to it (unset: every slicer found can). */
-  slicers?: { preferred?: string; off?: string[] };
+  slicers?: { preferred?: string; off?: string[]; /** Per slicer: the name of the printer preset made in that slicer (with its connection) projects should open with. "" = the slicer's own. */ connection?: Record<string, string> };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
   /** Starred: shown first where you pick a printer. */
@@ -968,6 +968,14 @@ export interface PrinterNetwork {
   model_code?: string;
   /** When it was last seen (UTC). */
   last_seen?: string;
+}
+
+/** A printer preset a user made in a slicer with a connection to the printer (never the login). */
+export interface SlicerConnection {
+  name: string;
+  /** "moonraker", "octoprint"... */
+  host_type: string;
+  host: string;
 }
 
 /** A printer (or likely printer) seen on the network. */

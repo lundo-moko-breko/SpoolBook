@@ -391,6 +391,59 @@ pub fn scan(cfg: &Path) -> (Vec<Found>, Vec<String>) {
     (found, skipped)
 }
 
+/// Settings that say how to reach a printer's host (Orca's "physical printer" connection):
+/// the address and the login. They stay in the user's own printer preset in the slicer;
+/// SpoolBook never copies them into projects, its library, logs or the Hub.
+pub fn is_host_setting(key: &str) -> bool {
+    key.starts_with("printhost_") || matches!(key, "print_host" | "host_type" | "print_host_webui" | "bbl_use_printhost")
+}
+
+/// Takes the connection settings (address and login) out of a preset's settings.
+pub fn without_host(settings: &mut Map<String, Value>) {
+    settings.retain(|k, _| !is_host_setting(k));
+}
+
+/// A printer connection found in a user's own printer preset: where the slicer sends jobs.
+/// Never carries the login.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct Connection {
+    /// The user's printer preset: what a project names so the slicer picks it.
+    pub name: String,
+    pub account: String,
+    /// "moonraker", "octoprint", "prusalink"...
+    pub host_type: String,
+    /// The address as typed (never a key).
+    pub host: String,
+    /// The preset it builds on (the slicer's own printer, usually).
+    pub inherits: Option<String>,
+}
+
+/// The user's printer presets that have a print host set.
+pub fn connections(cfg: &Path) -> Vec<Connection> {
+    let mut out = Vec::new();
+    for acct in accounts(cfg) {
+        let dir = cfg.join("user").join(&acct.folder).join("machine");
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        let mut files: Vec<String> = rd.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".json")).collect();
+        files.sort();
+        for f in files {
+            let Ok(p) = read_user_preset(cfg, &acct.folder, "machine", &f) else { continue };
+            let host = str_of(&p.values, "print_host").unwrap_or_default();
+            if host.trim().is_empty() {
+                continue;
+            }
+            out.push(Connection {
+                name: p.name,
+                account: acct.folder.clone(),
+                host_type: str_of(&p.values, "host_type").unwrap_or_default(),
+                host: host.trim().to_string(),
+                inherits: p.inherits,
+            });
+        }
+    }
+    out
+}
+
 /// Whether `path` is a bundled preset under `root`, a slicer's own profiles
 /// folder (`<config>/system`, or the app's `Resources/profiles`).
 pub fn may_read_bundled(root: &Path, path: &Path) -> bool {
@@ -1759,6 +1812,47 @@ mod tests {
         );
         assert_eq!(found[1].account, "default");
         assert_ne!(inland.account_key, "1234567890");
+    }
+
+    #[test]
+    fn finds_printer_connections_without_logins() {
+        let d = bambu();
+        let c = d.path();
+        put(
+            &c.join("user/default/machine/Bambu Lab A1 0.4 nozzle Octo.json"),
+            r#"{"name":"Bambu Lab A1 0.4 nozzle Octo","inherits":"Bambu Lab A1 0.4 nozzle","host_type":"octoprint","print_host":"10.0.1.49","printhost_apikey":"SECRETKEY","printhost_password":"pw"}"#,
+        );
+        put(&c.join("user/default/machine/Plain.json"), r#"{"name":"Plain","inherits":"Bambu Lab A1 0.4 nozzle"}"#);
+        let found = connections(c);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "Bambu Lab A1 0.4 nozzle Octo");
+        assert_eq!(found[0].host, "10.0.1.49");
+        assert_eq!(found[0].host_type, "octoprint");
+        assert_eq!(found[0].inherits.as_deref(), Some("Bambu Lab A1 0.4 nozzle"));
+        assert!(!serde_json::to_string(&found).unwrap().contains("SECRET"));
+        let mut m: Map<String, Value> = serde_json::from_str(r#"{"print_host":"x","printhost_apikey":"k","printhost_user":"u","host_type":"moonraker","nozzle_diameter":["0.4"]}"#).unwrap();
+        without_host(&mut m);
+        assert_eq!(m.keys().collect::<Vec<_>>(), ["nozzle_diameter"]);
+    }
+
+    #[test]
+    fn a_projects_printer_carries_no_connection_or_login() {
+        let d = bambu();
+        let c = d.path();
+        put(
+            &c.join("user/default/machine/Bambu Lab A1 0.4 nozzle Octo.json"),
+            r#"{"name":"Bambu Lab A1 0.4 nozzle Octo","inherits":"Bambu Lab A1 0.4 nozzle","host_type":"octoprint","print_host":"10.0.1.49","printhost_apikey":"SECRETKEY","nozzle_diameter":["0.4"]}"#,
+        );
+        let ix = Index::build(c, Some("default"));
+        let name = "Bambu Lab A1 0.4 nozzle Octo";
+        let mut m = ix.resolve("machine", name).unwrap();
+        assert!(m.contains_key("printhost_apikey"), "the slicer's own preset has it");
+        without_host(&mut m);
+        let p = ix.project_preset("machine", name, name, m);
+        assert_eq!(p.name, name);
+        assert_eq!(p.inherits, "Bambu Lab A1 0.4 nozzle");
+        let text = serde_json::to_string(&(p.settings.clone(), p.different.clone())).unwrap();
+        assert!(!text.contains("SECRET") && !text.contains("10.0.1.49") && !text.contains("print_host"), "{text}");
     }
 
     #[test]

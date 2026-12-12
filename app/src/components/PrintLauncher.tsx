@@ -6,10 +6,11 @@ import { guessPrinter } from "../printerPreset";
 import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
-import type { Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { SlicerConnection, Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
+import { connectionWords, pickConnection } from "../slicerConnection";
 import { gearLabel, gearOf, installedPlate } from "../gear";
 import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
 import { defaultMap, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
@@ -118,6 +119,41 @@ export default function PrintLauncher() {
   }, [preferred?.id, c?.id, nozzle]);
   const standard = processes.find((p) => p.quality === "standard" && p.layer_height === 0.2) ?? processes.find((p) => /standard/i.test(p.name)) ?? processes[0];
   const process = processes.some((p) => p.name === plan.process) ? plan.process! : standard?.name ?? "";
+
+  // Printer presets the user made in each slicer with a connection (Moonraker at an address...).
+  // Projects name the chosen one so the slicer opens with the right printer and its connection.
+  const [conns, setConns] = useState<Record<string, SlicerConnection[]>>({});
+  useEffect(() => {
+    if (!c) return;
+    let stop = false;
+    (async () => {
+      const out: Record<string, SlicerConnection[]> = {};
+      for (const s of slicers) {
+        try {
+          const [accounts, machines] = await Promise.all([api.slicerAccounts(s.id), api.slicerStandards(s.id, "machine")]);
+          const pp = s.id === preferred?.id ? printerPreset : guessPrinter(machines.presets.map((x) => x.name), c, nozzle);
+          if (!pp) continue;
+          const rows = await api.slicerConnections(s.id, accounts[0]?.folder ?? "default", pp);
+          if (rows.length) out[s.id] = rows;
+        } catch {
+          /* a slicer that can't be read just shows no choice */
+        }
+      }
+      if (!stop) setConns(out);
+    })();
+    return () => { stop = true; };
+  }, [c?.id, slicers.map((s) => s.id).join(","), printerPreset, nozzle]);
+  const connFor = (sid: string) => (c && conns[sid] ? pickConnection(c, sid, conns[sid]) : { name: "", auto: true });
+  const chooseConn = async (sid: string, name: string) => {
+    if (!rec) return;
+    const slicersPref = { ...(rec.record.slicers ?? {}), connection: { ...(rec.record.slicers?.connection ?? {}), [sid]: name } };
+    try {
+      await api.saveRecord("companion", { ...rec.record, slicers: slicersPref } as Companion, rec.path, rec.version);
+      await ws.reload();
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
 
   // Recipes from the Enchantments tab.
   const [recipeSettings, setRecipeSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
@@ -353,7 +389,7 @@ export default function PrintLauncher() {
           castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name);
       const bits = [
         source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
@@ -453,6 +489,19 @@ export default function PrintLauncher() {
           {loadError && <div className="notice error">{loadError}</div>}
           {error && <div className="notice error">{error}</div>}
           {done && <div className="notice">{done}</div>}
+          {slicers.filter((s) => conns[s.id]?.length).map((s) => {
+            const pick = connFor(s.id);
+            return (
+              <label key={s.id} className="field small print-conn">
+                Printer in {s.name}
+                <select value={pick.name} onChange={(e) => chooseConn(s.id, e.target.value)}>
+                  <option value="">{s.name}'s own printer (no connection)</option>
+                  {conns[s.id].map((r) => <option key={r.name} value={r.name}>{r.name} ({connectionWords(r)})</option>)}
+                </select>
+                {pick.name && pick.auto && <span className="muted"> · picked because its address is this printer's</span>}
+              </label>
+            );
+          })}
           <div className="print-open">
             {slicers.map((s, i) => (
               <button key={s.id} className={`btn ${i === 0 ? "primary big" : ""}`} disabled={!!busy || !process || !!blocked} onClick={() => open(s)}>
