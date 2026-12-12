@@ -1,4 +1,4 @@
-import type { AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
+import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -642,8 +642,8 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[]): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null });
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },
@@ -697,6 +697,11 @@ export const api = {
     const plan = await this.presetCastPlan(path, slicer, account, name, base);
     if (plan.foreign && !replace) throw new Error(`${plan.slicer_name} already has a preset called ${name}, and SpoolBook didn't make it. Choose another name, or replace it.`);
     return { file: plan.file, running: plan.running, backup: "~/Library/Application Support/app.spoolbook/slicer-backups/…" };
+  },
+  /** The printer presets made in a slicer for this printer that have a connection set (address and type only). */
+  async slicerConnections(slicer: string, account: string, printer: string): Promise<SlicerConnection[]> {
+    if (remote) return call("slicer_connections", { slicer, account, printer });
+    return [];
   },
   async pickFile(title: string): Promise<string | null> {
     const { open } = await import("@tauri-apps/plugin-dialog");
