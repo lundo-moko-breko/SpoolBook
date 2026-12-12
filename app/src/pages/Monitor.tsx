@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, hubToken, inHub } from "../api";
 import type { Companion, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
@@ -375,7 +375,30 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
     return () => { stop = true; };
   }, [view, entry.id, l.file]);
 
-  // The camera: a new picture every few seconds while it's on and the page is visible.
+  // The camera. On a phone through the Hub it's the printer's live stream (a continuous
+  // MJPEG feed the Hub passes on); anywhere else, or if the stream won't start, a new
+  // picture as soon as the last one has arrived. Nothing runs while the page is hidden.
+  const [streamOk, setStreamOk] = useState(true);
+  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
+  const [seenN, setSeenN] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const v = document.visibilityState === "visible";
+      setSeen(v);
+      if (v) setSeenN((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", f);
+    return () => document.removeEventListener("visibilitychange", f);
+  }, []);
+  // A printer with no stream is asked again now and then (a camera that was off may be on).
+  useEffect(() => {
+    if (streamOk) return;
+    const t = setTimeout(() => setStreamOk(true), 60000);
+    return () => clearTimeout(t);
+  }, [streamOk]);
+  const streaming = inHub && view === "camera" && streamOk && seen;
+  const streamUrl = streaming ? `/camera/${encodeURIComponent(entry.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  const shown = streamUrl ?? img;
   usePoll(async () => {
     try {
       setImg(await within(api.printerCamera(entry.id), 8000));
@@ -383,7 +406,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
     } catch (e) {
       setImgError(String(e).replace(/^Error: /, ""));
     }
-  }, 3000, view === "camera", [entry.id]);
+  }, 400, view === "camera" && !(inHub && streamOk), [entry.id]);
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
@@ -414,8 +437,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
         <div className="live-picture">
           {view === "off" ? (
             <span className="live-picture-note">{l.camera ? "Camera off" : l.online ? "No camera found on this printer" : "Not connected"}</span>
-          ) : img ? (
-            <img src={img} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} />
+          ) : shown ? (
+            <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
           ) : (
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
@@ -427,10 +450,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
           <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
         </div>
-        {img && view !== "off" && (
+        {shown && view !== "off" && (
           <button className="btn small-btn" title="Full screen (pinch or scroll to zoom)" aria-label="Full screen" onClick={() => setFull(true)}>⛶</button>
         )}
-        {full && img && <ZoomView src={img} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)} />}
+        {full && shown && <ZoomView src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)} />}
         {light !== undefined && (
           <button
             className={`btn small-btn live-light ${light ? "on" : ""}`}

@@ -17,6 +17,7 @@ use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr, TcpListener};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::io::Read;
 use std::time::{Duration, Instant};
 
 use axum::body::Body;
@@ -36,6 +37,12 @@ use devices::Devices;
 pub type Dispatch = Arc<dyn Fn(&str, Value) -> Result<Value, String> + Send + Sync>;
 /// The web app's files by path (`index.html`, `assets/x.js`): bytes and MIME type.
 pub type Assets = Arc<dyn Fn(&str) -> Option<(Vec<u8>, String)> + Send + Sync>;
+
+/// Opens a printer's live camera stream by printer id: its content type and a reader of the stream.
+pub type CameraStream = Arc<dyn Fn(&str) -> Result<(String, Box<dyn std::io::Read + Send>), String> + Send + Sync>;
+
+/// Most viewers of one printer's camera at once; more would only slow its camera down.
+const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
@@ -84,6 +91,8 @@ struct Shared {
     dispatch: Dispatch,
     assets: Assets,
     devices: Mutex<Devices>,
+    camera: Mutex<Option<CameraStream>>,
+    viewers: Mutex<std::collections::HashMap<String, usize>>,
     pairing: Mutex<Option<(String, Instant)>>,
     ca_pem: String,
     library_name: String,
@@ -275,6 +284,8 @@ impl Hub {
             dispatch,
             assets,
             devices: Mutex::new(Devices::load(opts.data_dir.join("hub-devices.json"))),
+            camera: Mutex::new(None),
+            viewers: Mutex::new(std::collections::HashMap::new()),
             pairing: Mutex::new(None),
             ca_pem: ca.cert_pem.clone(),
             library_name: opts.library_name.clone(),
@@ -350,6 +361,11 @@ impl Hub {
         self.shared.devices.lock().unwrap().list()
     }
 
+    /// Lets paired phones watch printer cameras through the Hub (`/camera/<id>/stream`).
+    pub fn set_camera(&self, open: CameraStream) {
+        *self.shared.camera.lock().unwrap() = Some(open);
+    }
+
     pub fn revoke(&self, id: &str) -> Result<(), String> {
         self.shared.devices.lock().unwrap().revoke(id)
     }
@@ -361,6 +377,7 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/pair", post(pair))
         // Room for a phone photo of a label (read_label).
         .route("/api/call/{cmd}", post(call).layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)))
+        .route("/camera/{id}/stream", get(camera_stream))
         .route("/spoolbook-ca.crt", get(ca_cert))
         .route("/spoolbook-ca.mobileconfig", get(ca_profile))
         .fallback(get(asset))
@@ -442,6 +459,96 @@ async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: He
         Ok(Ok(v)) => Json(v).into_response(),
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+#[derive(Deserialize)]
+struct StreamQuery {
+    /// An <img> can't send headers, so the pairing token comes in the address.
+    #[serde(default)]
+    t: String,
+}
+
+/// Counts a viewer of one printer's camera, and takes it off again when the stream ends.
+struct Viewer {
+    shared: Arc<Shared>,
+    id: String,
+}
+impl Drop for Viewer {
+    fn drop(&mut self) {
+        let mut v = self.shared.viewers.lock().unwrap();
+        if let Some(n) = v.get_mut(&self.id) {
+            *n = n.saturating_sub(1);
+            if *n == 0 {
+                v.remove(&self.id);
+            }
+        }
+    }
+}
+
+/// A printer's live camera, passed straight through (no re-encoding) to a paired phone.
+/// Only printers the app knows can be asked for, and only by paired devices.
+async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
+    let token = if q.t.is_empty() { None } else { Some(q.t.as_str()) };
+    let Some(device) = token.and_then(|t| s.devices.lock().unwrap().check(t)) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    if device.kind.as_deref() == Some("familiar") {
+        return fail(StatusCode::FORBIDDEN, "A Familiar can only report readings.");
+    }
+    let Some(open) = s.camera.lock().unwrap().clone() else {
+        return fail(StatusCode::NOT_FOUND, "This Hub has no camera streaming.");
+    };
+    {
+        let mut v = s.viewers.lock().unwrap();
+        let n = v.entry(id.clone()).or_insert(0);
+        if *n >= CAMERA_VIEWERS {
+            return fail(StatusCode::TOO_MANY_REQUESTS, "Too many people are watching this camera.");
+        }
+        *n += 1;
+    }
+    let viewer = Viewer { shared: s.clone(), id: id.clone() };
+    let pid = id.clone();
+    let opened = tokio::task::spawn_blocking(move || open(&pid)).await;
+    let (mime, mut reader) = match opened {
+        Ok(Ok(x)) => x,
+        Ok(Err(e)) => return fail(StatusCode::BAD_GATEWAY, &e),
+        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    };
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(4);
+    // A thread reads the printer's stream; when the phone goes away the send fails and it stops.
+    tokio::task::spawn_blocking(move || {
+        let _viewer = viewer;
+        let mut buf = vec![0u8; 32 * 1024];
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    if tx.blocking_send(Ok(buf[..n].to_vec())).is_err() {
+                        break;
+                    }
+                }
+                Err(e) => {
+                    let _ = tx.blocking_send(Err(e));
+                    break;
+                }
+            }
+        }
+    });
+    let body = Body::from_stream(ChunkStream(rx));
+    Response::builder()
+        .header(header::CONTENT_TYPE, mime)
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(body)
+        .unwrap_or_else(|_| fail(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't start the stream."))
+}
+
+/// A channel as a stream (axum wants one for a streamed body).
+struct ChunkStream(tokio::sync::mpsc::Receiver<Result<Vec<u8>, std::io::Error>>);
+impl futures_core::Stream for ChunkStream {
+    type Item = Result<Vec<u8>, std::io::Error>;
+    fn poll_next(mut self: std::pin::Pin<&mut Self>, cx: &mut std::task::Context<'_>) -> std::task::Poll<Option<Self::Item>> {
+        self.0.poll_recv(cx)
     }
 }
 

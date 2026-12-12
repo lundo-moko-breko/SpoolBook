@@ -4134,6 +4134,7 @@ dependencies = [
  "axum",
  "axum-server",
  "base64 0.22.1",
+ "futures-core",
  "gethostname",
  "getrandom 0.2.17",
  "hex",

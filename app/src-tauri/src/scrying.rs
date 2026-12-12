@@ -134,6 +134,12 @@ pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
     moonraker::Client::new(&host).snapshot()
 }
 
+/// A printer's live camera stream, for the Hub to pass on to phones.
+pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
+    let (_, host) = find(state, id)?;
+    moonraker::Client::new(&host).open_stream()
+}
+
 /// The picture the slicer put in the file being printed (data URL), if any.
 pub fn thumbnail_now(state: &AppState, id: &str) -> CmdResult<Option<String>> {
     let (w, host) = find(state, id)?;
