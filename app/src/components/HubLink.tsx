@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { hubLink, inHub, onHubLink, pingHub, type HubLinkState } from "../api";
+import { hubLink, inHub, onHubLink, pingHub, reconnectHub, refreshHub, type HubLinkState } from "../api";
 import { useWorkshop } from "../workshop";
 
 /** How long ago, in words: "just now", "2 min ago". */
@@ -31,13 +31,15 @@ export default function HubLink(props: { compact?: boolean }) {
     const check = () => document.visibilityState === "visible" && pingHub();
     check();
     const t = setInterval(() => { check(); tick((x) => x + 1); }, 20000);
-    document.addEventListener("visibilitychange", check);
-    window.addEventListener("online", check);
+    // Back in front or a new network: old connections may be dead, so drop them first.
+    const fresh = () => document.visibilityState === "visible" && refreshHub();
+    document.addEventListener("visibilitychange", fresh);
+    window.addEventListener("online", fresh);
     return () => {
       off();
       clearInterval(t);
-      document.removeEventListener("visibilitychange", check);
-      window.removeEventListener("online", check);
+      document.removeEventListener("visibilitychange", fresh);
+      window.removeEventListener("online", fresh);
     };
   }, [ws]);
   if (!inHub) return null;
@@ -56,7 +58,10 @@ export default function HubLink(props: { compact?: boolean }) {
           {l.state === "offline" && (
             <span className="small">Changes can't be saved until it's back. Check that the computer running the Hub is on and this phone is on the same network.{l.error ? ` (${l.error})` : ""}</span>
           )}
-          <button className="btn" onClick={() => pingHub()}>Check now</button>
+          <span className="row">
+            <button className="btn" onClick={() => refreshHub()}>Check now</button>
+            <button className="btn" onClick={() => reconnectHub()} title="Drop the connection and open the Hub again, at whichever address answers now">Reconnect</button>
+          </span>
         </div>
       )}
     </span>

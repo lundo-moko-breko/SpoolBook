@@ -16,18 +16,26 @@ const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: co
 export const left = (s: SpoolRec) =>
   s.record.remaining_g !== undefined ? `${Math.round(s.record.remaining_g)} g left` : s.record.opened ? "not weighed" : "full";
 
-/** Small row of loaded spools for a printer card. */
+/** Small row of a printer's slots for its card: one dot per slot, in slot order, empty ones as rings. */
 export function LoadedStrip(props: { companion: string }) {
   const ws = useWorkshop();
+  const c = ws.companions.find((x) => x.record.id === props.companion)?.record;
   const loaded = ws.spools.filter((s) => s.record.location?.companion === props.companion && !s.record.emptied);
-  if (!loaded.length) return null;
+  if (!c || !loaded.length) return null;
+  const feeds = feedsOf(c);
   return (
     <span className="spool-row">
-      {loaded
-        .sort((a, b) => (a.record.location?.feed ?? "").localeCompare(b.record.location?.feed ?? "") || (a.record.location?.slot ?? 1) - (b.record.location?.slot ?? 1))
-        .map((s) => (
-          <Spool key={s.record.id} color={spoolColor(ws.stash, s.record)} size={22} />
-        ))}
+      {feeds.map((f) => (
+        <span key={f.id} className="spool-row-feed" title={f.name}>
+          {Array.from({ length: f.slots }, (_, i) => {
+            const s = loaded.find((x) => isAt(x.record, c, f.id, i + 1));
+            const col = s && spoolColor(ws.stash, s.record);
+            return s && col
+              ? <Spool key={i} color={col} size={22} title={`${f.slots > 1 ? `Slot ${i + 1}: ` : ""}${col.name}`} />
+              : <span key={i} className="spool-empty-dot" title={`Slot ${i + 1}: empty`} />;
+          })}
+        </span>
+      ))}
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { portal } from "./portal";
 import { useState } from "react";
 import type { WeighStep } from "../types";
 import { useWorkshop } from "../workshop";
-import { addWeighing, STEP_LABEL } from "../ledger";
+import { addWeighing, editWeighing, removeWeighing, STEP_LABEL } from "../ledger";
 import { spoolNo, type SpoolRec } from "../spools";
 
 /**
@@ -93,20 +93,63 @@ export default function WeighDialog(props: { spool: SpoolRec; step: WeighStep; o
 
 /** A spool's weighings, newest first. */
 export function WeighHistory(props: { spool: SpoolRec }) {
-  const list = [...(props.spool.record.weighings ?? [])].reverse();
+  const ws = useWorkshop();
+  const all = props.spool.record.weighings ?? [];
+  const list = all.map((w, i) => ({ w, i })).reverse();
+  const [editing, setEditing] = useState<number | null>(null);
+  const [gross, setGross] = useState("");
+  const [tare, setTare] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   if (!list.length) return <div className="small muted">Not weighed yet.</div>;
+  const run = async (f: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await f();
+      await ws.reload();
+      setEditing(null);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const g = gross.trim() ? Number(gross) : NaN;
+  const t = tare.trim() ? Number(tare) : undefined;
   return (
-    <table className="weigh-history small">
-      <tbody>
-        {list.map((w, i) => (
-          <tr key={i}>
-            <td>{w.at.slice(0, 10)}</td>
-            <td>{STEP_LABEL[w.step] ?? w.step}</td>
-            <td>{Math.round(w.gross_g)} g{w.step === "used_up" ? " empty" : ""}</td>
-            <td>{w.net_g !== undefined && w.step !== "used_up" ? `${Math.round(w.net_g)} g left` : ""}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <table className="weigh-history small">
+        <tbody>
+          {list.map(({ w, i }) =>
+            editing === i ? (
+              <tr key={i}>
+                <td>{w.at.slice(0, 10)}</td>
+                <td colSpan={3}>
+                  <span className="row">
+                    <input type="number" min={0} step="any" inputMode="decimal" autoFocus value={gross} onChange={(e) => setGross(e.target.value)} aria-label={w.step === "used_up" ? "Empty spool (g)" : "Scale reads (g)"} style={{ width: 90 }} />
+                    {w.step !== "used_up" && <input type="number" min={0} step="any" inputMode="decimal" value={tare} onChange={(e) => setTare(e.target.value)} placeholder="empty spool" aria-label="Empty spool (g)" style={{ width: 90 }} />}
+                    <button className="btn small-btn" disabled={busy || !Number.isFinite(g) || g < 0 || (t !== undefined && !(Number.isFinite(t) && t >= 0))} onClick={() => run(() => editWeighing(props.spool, i, g, t))}>Save</button>
+                    <button className="btn small-btn" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
+                  </span>
+                </td>
+              </tr>
+            ) : (
+              <tr key={i}>
+                <td>{w.at.slice(0, 10)}</td>
+                <td>{STEP_LABEL[w.step] ?? w.step}</td>
+                <td>{Math.round(w.gross_g)} g{w.step === "used_up" ? " empty" : ""}{w.was_gross_g !== undefined && <span className="muted" title="Corrected later"> (was {Math.round(w.was_gross_g)})</span>}</td>
+                <td>{w.net_g !== undefined && w.step !== "used_up" ? `${Math.round(w.net_g)} g left` : ""}</td>
+                <td className="nowrap">
+                  <button className="linkish small" title="Fix this reading" onClick={() => { setEditing(i); setGross(String(w.gross_g)); setTare(w.step !== "used_up" && w.tare_g !== undefined ? String(w.tare_g) : ""); }}>Edit</button>{" "}
+                  <button className="linkish small" title="Take this reading out" disabled={busy} onClick={() => run(() => removeWeighing(props.spool, i))}>Delete</button>
+                </td>
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+      {error && <div className="small" style={{ color: "var(--danger, #b3261e)" }}>{error}</div>}
+    </>
   );
 }

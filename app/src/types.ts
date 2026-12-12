@@ -368,6 +368,8 @@ export interface Weighing {
   net_g?: number;
   /** "manual", or the scale's id. */
   source: string;
+  /** When it was corrected later: what the scale reading was typed as before. */
+  was_gross_g?: number;
 }
 
 export type JournalIssue = "tangle" | "brittle" | "wet" | "clog" | "adhesion" | "stringing" | "warping" | "diameter" | "color" | "spool" | "feed" | "other";
