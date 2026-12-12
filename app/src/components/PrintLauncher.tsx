@@ -123,6 +123,7 @@ export default function PrintLauncher() {
   // Printer presets the user made in each slicer with a connection (Moonraker at an address...).
   // Projects name the chosen one so the slicer opens with the right printer and its connection.
   const [conns, setConns] = useState<Record<string, SlicerConnection[]>>({});
+  const [changeConn, setChangeConn] = useState<string | null>(null);
   useEffect(() => {
     if (!c) return;
     let stop = false;
@@ -143,7 +144,7 @@ export default function PrintLauncher() {
     })();
     return () => { stop = true; };
   }, [c?.id, slicers.map((s) => s.id).join(","), printerPreset, nozzle]);
-  const connFor = (sid: string) => (c && conns[sid] ? pickConnection(c, sid, conns[sid]) : { name: "", auto: true });
+  const connFor = (sid: string) => (c && conns[sid] ? pickConnection(c, sid, conns[sid]) : { name: "", auto: true, ask: false });
   const chooseConn = async (sid: string, name: string) => {
     if (!rec) return;
     const slicersPref = { ...(rec.record.slicers ?? {}), connection: { ...(rec.record.slicers?.connection ?? {}), [sid]: name } };
@@ -491,15 +492,24 @@ export default function PrintLauncher() {
           {done && <div className="notice">{done}</div>}
           {slicers.filter((s) => conns[s.id]?.length).map((s) => {
             const pick = connFor(s.id);
+            const changing = changeConn === s.id || pick.ask;
             return (
-              <label key={s.id} className="field small print-conn">
-                Printer in {s.name}
-                <select value={pick.name} onChange={(e) => chooseConn(s.id, e.target.value)}>
-                  <option value="">{s.name}'s own printer (no connection)</option>
-                  {conns[s.id].map((r) => <option key={r.name} value={r.name}>{r.name} ({connectionWords(r)})</option>)}
-                </select>
-                {pick.name && pick.auto && <span className="muted"> · picked because its address is this printer's</span>}
-              </label>
+              <div key={s.id} className="small print-conn">
+                {changing ? (
+                  <label className="field">
+                    Which of your printers in {s.name} is this one?
+                    <select value={pick.name} onChange={(e) => { chooseConn(s.id, e.target.value); setChangeConn(null); }}>
+                      <option value="">{s.name}'s own printer (no connection)</option>
+                      {conns[s.id].map((r) => <option key={r.name} value={r.name}>{r.name} ({connectionWords(r)})</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <span className="muted">
+                    {pick.name ? <>Opens as “{pick.name}” in {s.name}. </> : <>Opens as {s.name}'s own printer. </>}
+                    <button className="linkish small" onClick={() => setChangeConn(s.id)}>Change</button>
+                  </span>
+                )}
+              </div>
             );
           })}
           <div className="print-open">

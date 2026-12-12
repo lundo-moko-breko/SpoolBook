@@ -12,13 +12,16 @@ export const connectionWords = (c: SlicerConnection) => `${TYPES[c.host_type.toL
 const addressesOf = (c: Companion) => [c.network?.ip, c.network?.host, c.scrying?.host].map(bareHost).filter(Boolean);
 
 /**
- * Which connection to open with: the one you chose for this slicer ("" = the slicer's own),
- * else the only one whose address is this printer's, else the slicer's own.
+ * Which connection to open with, without asking: the one you chose for this slicer if you ever
+ * did ("" = the slicer's own), else the one whose address is this printer's, else the only one
+ * there is. Only when several fit and none is this printer's does it need a choice (`ask`).
  */
-export function pickConnection(c: Companion, slicer: string, rows: SlicerConnection[]): { name: string; auto: boolean } {
+export function pickConnection(c: Companion, slicer: string, rows: SlicerConnection[]): { name: string; auto: boolean; ask: boolean } {
   const chosen = c.slicers?.connection?.[slicer];
-  if (chosen !== undefined) return { name: rows.some((r) => r.name === chosen) ? chosen : "", auto: false };
+  if (chosen !== undefined) return { name: rows.some((r) => r.name === chosen) ? chosen : "", auto: false, ask: false };
   const mine = addressesOf(c);
   const hits = rows.filter((r) => mine.includes(bareHost(r.host)));
-  return hits.length === 1 ? { name: hits[0].name, auto: true } : { name: "", auto: true };
+  if (hits.length === 1) return { name: hits[0].name, auto: true, ask: false };
+  if (!hits.length && rows.length === 1) return { name: rows[0].name, auto: true, ask: false };
+  return { name: "", auto: true, ask: rows.length > 1 };
 }

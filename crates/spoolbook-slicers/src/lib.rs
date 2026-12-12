@@ -391,16 +391,17 @@ pub fn scan(cfg: &Path) -> (Vec<Found>, Vec<String>) {
     (found, skipped)
 }
 
-/// Settings that say how to reach a printer's host (Orca's "physical printer" connection):
-/// the address and the login. They stay in the user's own printer preset in the slicer;
-/// SpoolBook never copies them into projects, its library, logs or the Hub.
-pub fn is_host_setting(key: &str) -> bool {
-    key.starts_with("printhost_") || matches!(key, "print_host" | "host_type" | "print_host_webui" | "bbl_use_printhost")
+/// Settings that are a print host's login (API key, user, password, certificate file). They
+/// stay in the user's own printer preset in the slicer; SpoolBook never copies them into
+/// projects, its library, logs or the Hub. The host's address and type are not secret and stay,
+/// so a project's printer matches the user's preset exactly.
+pub fn is_host_secret(key: &str) -> bool {
+    key.starts_with("printhost_") && ["apikey", "password", "user", "cafile", "token", "secret"].iter().any(|w| key.contains(w))
 }
 
-/// Takes the connection settings (address and login) out of a preset's settings.
-pub fn without_host(settings: &mut Map<String, Value>) {
-    settings.retain(|k, _| !is_host_setting(k));
+/// Takes the logins out of a preset's settings.
+pub fn without_secrets(settings: &mut Map<String, Value>) {
+    settings.retain(|k, _| !is_host_secret(k));
 }
 
 /// A printer connection found in a user's own printer preset: where the slicer sends jobs.
@@ -1830,13 +1831,15 @@ mod tests {
         assert_eq!(found[0].host_type, "octoprint");
         assert_eq!(found[0].inherits.as_deref(), Some("Bambu Lab A1 0.4 nozzle"));
         assert!(!serde_json::to_string(&found).unwrap().contains("SECRET"));
-        let mut m: Map<String, Value> = serde_json::from_str(r#"{"print_host":"x","printhost_apikey":"k","printhost_user":"u","host_type":"moonraker","nozzle_diameter":["0.4"]}"#).unwrap();
-        without_host(&mut m);
-        assert_eq!(m.keys().collect::<Vec<_>>(), ["nozzle_diameter"]);
+        let mut m: Map<String, Value> = serde_json::from_str(r#"{"print_host":"x","printhost_apikey":"k","printhost_user":"u","printhost_port":"80","host_type":"moonraker","nozzle_diameter":["0.4"]}"#).unwrap();
+        without_secrets(&mut m);
+        let mut keys: Vec<&String> = m.keys().collect();
+        keys.sort();
+        assert_eq!(keys, ["host_type", "nozzle_diameter", "print_host", "printhost_port"]);
     }
 
     #[test]
-    fn a_projects_printer_carries_no_connection_or_login() {
+    fn a_projects_printer_is_the_users_preset_without_its_login() {
         let d = bambu();
         let c = d.path();
         put(
@@ -1847,12 +1850,15 @@ mod tests {
         let name = "Bambu Lab A1 0.4 nozzle Octo";
         let mut m = ix.resolve("machine", name).unwrap();
         assert!(m.contains_key("printhost_apikey"), "the slicer's own preset has it");
-        without_host(&mut m);
+        without_secrets(&mut m);
         let p = ix.project_preset("machine", name, name, m);
         assert_eq!(p.name, name);
         assert_eq!(p.inherits, "Bambu Lab A1 0.4 nozzle");
         let text = serde_json::to_string(&(p.settings.clone(), p.different.clone())).unwrap();
-        assert!(!text.contains("SECRET") && !text.contains("10.0.1.49") && !text.contains("print_host"), "{text}");
+        assert!(!text.contains("SECRET") && !text.contains("printhost_apikey"), "{text}");
+        // The rest matches the user's preset, so the slicer shows it selected and unchanged.
+        assert_eq!(p.settings.get("print_host"), Some(&json!("10.0.1.49")));
+        assert_eq!(p.settings.get("host_type"), Some(&json!("octoprint")));
     }
 
     #[test]

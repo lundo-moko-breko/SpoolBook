@@ -1060,7 +1060,7 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
     // preset's name goes in the project: the address and login stay in the slicer.
     let machine_name = connection.as_deref().map(str::trim).filter(|c| !c.is_empty() && *c != printer).unwrap_or(&printer).to_string();
     let mut machine = ix.resolve("machine", &machine_name).ok_or_else(|| format!("{} has no printer preset called “{machine_name}”.", slicers::name_of(&slicer)))?;
-    sl::without_host(&mut machine);
+    sl::without_secrets(&mut machine);
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
     // Slots in the printer's order: filament N in the project is the printer's slot N.
     let filaments: Vec<FilamentIn> = slots.iter().filter_map(|s| s.filament.clone()).collect();
