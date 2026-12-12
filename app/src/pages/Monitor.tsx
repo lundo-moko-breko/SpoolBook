@@ -9,6 +9,7 @@ import { feedsOf, isAt, spoolColor, spoolNo } from "../spools";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
+import ZoomView from "../components/ZoomView";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -389,6 +390,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
   // The light as switched here, until the next poll says otherwise.
   const [lightNow, setLightNow] = useState<boolean | undefined>(undefined);
   const [lightBusy, setLightBusy] = useState(false);
+  const [full, setFull] = useState(false);
   useEffect(() => setLightNow(undefined), [l.light]);
   const light = lightNow ?? l.light;
   useEffect(() => setCleared(false), [entry.id, l.state]);
@@ -425,6 +427,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
           {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
           <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
         </div>
+        {img && view !== "off" && (
+          <button className="btn small-btn" title="Full screen (pinch or scroll to zoom)" aria-label="Full screen" onClick={() => setFull(true)}>⛶</button>
+        )}
+        {full && img && <ZoomView src={img} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)} />}
         {light !== undefined && (
           <button
             className={`btn small-btn live-light ${light ? "on" : ""}`}
