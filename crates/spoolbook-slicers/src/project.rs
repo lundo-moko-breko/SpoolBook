@@ -68,6 +68,7 @@ pub fn project_config(printer: &Preset, process: &Preset, slots: &[Slot]) -> Map
     for (k, v) in settings_of(&printer.settings).into_iter().chain(settings_of(&process.settings)) {
         // Which printers a preset suits is the preset's business, not the project's.
         if !k.starts_with("compatible_") {
+            let v = point_text(&k, v);
             out.insert(k, v);
         }
     }
@@ -118,6 +119,18 @@ pub fn project_config(printer: &Preset, process: &Preset, slots: &[Slot]) -> Map
     out.insert("name".into(), Value::String("project_settings".into()));
     out.insert("from".into(), Value::String("project".into()));
     out
+}
+
+/// Settings that hold one point, which Orca and Bambu Studio write as "x,y".
+/// Orca 2.5 refuses "0x0" in these and then drops every setting in the project,
+/// so the printer, process and filaments all fall back to its defaults.
+const POINT_KEYS: [&str; 4] = ["bed_mesh_min", "bed_mesh_max", "bed_mesh_probe_distance", "best_object_pos"];
+
+fn point_text(key: &str, v: Value) -> Value {
+    match v {
+        Value::String(s) if POINT_KEYS.contains(&key) && !s.contains(',') && s.contains('x') => Value::String(s.replacen('x', ",", 1)),
+        other => other,
+    }
 }
 
 fn first(v: &Value) -> Value {
@@ -220,7 +233,7 @@ mod tests {
 
     #[test]
     fn one_entry_per_slot() {
-        let printer = m(json!({ "name": "Bambu Lab A1 0.4 nozzle", "inherits": "fdm_bbl", "nozzle_diameter": ["0.4"], "printable_area": ["0x0", "256x0", "256x256", "0x256"] }));
+        let printer = m(json!({ "name": "Bambu Lab A1 0.4 nozzle", "inherits": "fdm_bbl", "nozzle_diameter": ["0.4"], "printable_area": ["0x0", "256x0", "256x256", "0x256"], "bed_mesh_max": "0x0", "best_object_pos": "0.5x0.5" }));
         let process = m(json!({ "name": "0.20mm Standard @BBL A1", "layer_height": "0.2" }));
         let a = Slot {
             preset: Preset { name: "Inland PLA @BBL A1".into(), settings: m(json!({ "name": "x", "nozzle_temperature": ["215"], "filament_flow_ratio": ["0.98"], "filament_id": "GFL99" })), inherits: "Generic PLA @BBL A1".into(), different: vec!["nozzle_temperature".into(), "filament_flow_ratio".into()] },
@@ -229,6 +242,9 @@ mod tests {
         let b = Slot { preset: Preset::system("SUNLU PETG @BBL A1", m(json!({ "nozzle_temperature": ["245"] }))), color: "#1b1b1b".into() };
         let c = project_config(&Preset::system("Bambu Lab A1 0.4 nozzle", printer), &Preset::system("0.20mm Standard @BBL A1", process), &[a, b]);
         assert_eq!(c["nozzle_temperature"], json!(["215", "245"]));
+        // One point as Orca writes it; a list of points keeps its "x".
+        assert_eq!((&c["bed_mesh_max"], &c["best_object_pos"]), (&json!("0,0"), &json!("0.5,0.5")));
+        assert_eq!(c["printable_area"][1], "256x0");
         assert_eq!(c["filament_flow_ratio"], json!(["0.98", "0.98"]));
         assert_eq!(c["filament_colour"], json!(["#F3E325", "#1B1B1B"]));
         assert_eq!(c["filament_settings_id"], json!(["Inland PLA @BBL A1", "SUNLU PETG @BBL A1"]));

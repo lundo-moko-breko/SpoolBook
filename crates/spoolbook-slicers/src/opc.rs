@@ -10,7 +10,8 @@
 //! name, its own settings (not inherited ones) and its `inherits`.
 //!
 //! Presets come back as the JSON a vendor folder would hold, settings in
-//! Orca's text form ("0.2", ["215"], "0x0", "50%"), so the rest of this crate
+//! Orca's text form ("0.2", ["215"], "0,0" for one point, ["0x0", "350x0"]
+//! for a list of points, "50%"), so the rest of this crate
 //! reads them like any other preset. Anything unexpected stops the read: a
 //! file this can't follow is skipped, never half read.
 
@@ -260,11 +261,11 @@ fn read_value(r: &mut Reader, dict: &Dict, ty: u16) -> Result<Value, String> {
         }
         POINT => {
             let (x, y) = (r.f64()?, r.f64()?);
-            s(format!("{}x{}", num(x), num(y)))
+            s(format!("{},{}", num(x), num(y)))
         }
         POINT3 => {
             let (x, y, z) = (r.f64()?, r.f64()?, r.f64()?);
-            s(format!("{}x{}x{}", num(x), num(y), num(z)))
+            s(format!("{},{},{}", num(x), num(y), num(z)))
         }
         BOOL => s(if r.u8()? != 0 { "1" } else { "0" }.into()),
         ENUM | 0x4009 => {
@@ -365,9 +366,9 @@ mod tests {
         st(&mut b, "Anycubic");
         st(&mut b, "2.4.0.11");
         // dictionary
-        strs(&mut b, &["layer_height", "compatible_printers", "nozzle_temperature", "printable_area", "wall_generator", "enable_arc_fitting"]);
-        b.extend_from_slice(&6u64.to_le_bytes());
-        for t in [FLOAT, STRING + VECTOR, INT + VECTOR, POINT + VECTOR, ENUM, BOOL] {
+        strs(&mut b, &["layer_height", "compatible_printers", "nozzle_temperature", "printable_area", "wall_generator", "enable_arc_fitting", "bed_mesh_max"]);
+        b.extend_from_slice(&7u64.to_le_bytes());
+        for t in [FLOAT, STRING + VECTOR, INT + VECTOR, POINT + VECTOR, ENUM, BOOL, POINT] {
             b.extend_from_slice(&t.to_le_bytes());
         }
         strs(&mut b, &["", "arachne"]);
@@ -417,7 +418,11 @@ mod tests {
         b.extend_from_slice(&1u32.to_le_bytes());
         st(&mut b, "Anycubic Kobra S1 Max 0.4 nozzle");
         st(&mut b, "machine/x.json");
-        b.extend_from_slice(&2u32.to_le_bytes());
+        b.extend_from_slice(&3u32.to_le_bytes());
+        b.extend_from_slice(&6u16.to_le_bytes());
+        for v in [250.5f64, 0.0] {
+            b.extend_from_slice(&v.to_le_bytes());
+        }
         b.extend_from_slice(&3u16.to_le_bytes());
         b.extend_from_slice(&2u64.to_le_bytes());
         for v in [0.0f64, 0.0, 350.0, 0.0] {
@@ -458,6 +463,8 @@ mod tests {
         let m = &p.presets[1];
         assert_eq!(m.kind, "machine");
         assert_eq!(m.preset["printable_area"], serde_json::json!(["0x0", "350x0"]));
+        // One point is "x,y" (Orca refuses "0x0" there and drops the whole project's settings).
+        assert_eq!(m.preset["bed_mesh_max"], "250.5,0");
         assert_eq!(m.preset["nozzle_temperature"], serde_json::json!(["nil"]));
     }
 

@@ -6,6 +6,7 @@ import { feedSlots, isAt, slotLabel, spoolColor } from "../spools";
 import type { Companion, FilamentIn, PresetSpec, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { guessPrinter } from "../printerPreset";
+import { pickConnection } from "../slicerConnection";
 import { portal } from "./portal";
 import Spool from "./Spool";
 
@@ -240,7 +241,9 @@ export function StarterDialog(props: { companion: Companion; onClose: () => void
       const slots = loaded
         .map(({ s }) => ({ filament: pick.inputFor(s.reagent_id), color: spoolColor(ws.stash, s).hex ?? "#808080" }))
         .filter((x): x is { filament: FilamentIn; color: string } => !!x.filament);
-      const res = await api.slicerOpenProject(slicer.id, account, printer, process, slots, c.nickname);
+      // The printer as set up in the slicer with its connection, when there's one for this printer.
+      const rows = await api.slicerConnections(slicer.id, account, printer).catch(() => []);
+      const res = await api.slicerOpenProject(slicer.id, account, printer, process, slots, c.nickname, undefined, undefined, undefined, undefined, undefined, pickConnection(c, slicer.id, rows).name);
       setDone(`Opened in ${slicer.name}.${res.skipped.length ? ` Left out (nothing to build their preset on): ${res.skipped.join(", ")}.` : ""}`);
     } catch (e) {
       setError(String(e).replace(/^\w*Error: /, ""));
