@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var bridge: Bridge
+    @Environment(\.scenePhase) private var phase
     @AppStorage("hubOrigin") private var hubOrigin = ""
     /// The pairing link just scanned (it carries the one-time code); used once.
     @State private var pairLink: URL?
@@ -43,7 +44,16 @@ struct ContentView: View {
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
         }
-        .onAppear { bridge.localNetwork.check() }
+        .onAppear { bridge.localNetwork.check(); bridge.watchNetwork() }
+        .onChange(of: phase) { _, now in
+            // Back from the background: the old connections may be dead (new network, VPN).
+            if now == .active { bridge.emit("spoolbook-network", ["reason": "foreground"]) }
+        }
+        .onReceive(bridge.reconnect) { _ in
+            // A new web view at whichever address answers now.
+            bridge.panel = nil
+            start = nil
+        }
         .onReceive(bridge.$origin.compactMap { $0 }) { o in
             if o != hubOrigin { hubOrigin = o }
         }

@@ -325,7 +325,9 @@ input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid
 .group-head .muted { font-weight: 400; }
 .swatch-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .spool { display: block; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
-.spool-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.spool-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px; }
+.spool-row-feed { display: inline-flex; gap: 4px; }
+.spool-empty-dot { width: 22px; height: 22px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 50%; }
 .list.wide { width: 540px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; padding: 10px 12px 14px; }
 .shelf-tile {
@@ -1737,3 +1739,12 @@ button.live-slot:disabled { cursor: default; }
 .live-picture-row { display: flex; align-items: center; gap: 8px; }
 .live-light { padding: 2px 8px; min-height: 0; line-height: 1.4; }
 .live-light.on { background: #f5d76e; color: #3a2a00; border-color: #e2bd3c; }
+
+/* Full-screen picture with its own pinch zoom (components/ZoomView.tsx). */
+.zoom-view { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
+.zoom-stage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; will-change: transform; }
+.zoom-bar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 6px; }
+.zoom-bar .btn { background: rgba(0, 0, 0, 0.55); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+/* The app pages don't pinch-zoom (the iPhone app could get stuck zoomed in); pictures zoom full screen instead. */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }

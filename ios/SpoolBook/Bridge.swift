@@ -1,4 +1,5 @@
 import Combine
+import Network
 import SwiftUI
 import UIKit
 import WebKit
@@ -40,6 +41,12 @@ final class Bridge: ObservableObject {
     @Published var panel: ScanMode?
     @Published var oneShot: OneShotRequest?
     let forgot = PassthroughSubject<Void, Never>()
+    /// Open the Hub afresh: find the address that answers now and load a new page there.
+    let reconnect = PassthroughSubject<Void, Never>()
+    /// Watches Wi-Fi / cellular / VPN (Tailscale) changes and tells the page, which
+    /// drops requests stuck on the old network and checks the Hub again.
+    private let path = NWPathMonitor()
+    private var lastPath: String?
     weak var web: WKWebView?
     let localNetwork = LocalNetwork()
     /// The address the page last loaded from, saved by ContentView.
@@ -63,6 +70,7 @@ final class Bridge: ObservableObject {
         writeTag: (job) => post("writeTag", job || {}),
         haptic: (kind) => post("haptic", { kind: kind || "success" }),
         forget: () => post("forget"),
+        reconnect: () => post("reconnect"),
         saveToken: (token) => post("saveToken", { token: String(token) }),
         addresses: (urls) => post("addresses", { urls: Array.from(urls || []).map(String) }),
         openSettings: () => post("openSettings"),
@@ -96,6 +104,20 @@ final class Bridge: ObservableObject {
         guard panel != nil else { return }
         panel = nil
         emit("spoolbook-scan-stop", nil)
+    }
+
+    func watchNetwork() {
+        path.pathUpdateHandler = { [weak self] p in
+            let sig = "\(p.status)|" + p.availableInterfaces.map { "\($0.type)\($0.name)" }.joined(separator: ",")
+            DispatchQueue.main.async {
+                guard let self else { return }
+                defer { self.lastPath = sig }
+                guard let was = self.lastPath, was != sig else { return }
+                netLog.notice("network changed: \(sig, privacy: .public)")
+                self.emit("spoolbook-network", ["reason": "network"])
+            }
+        }
+        path.start(queue: DispatchQueue(label: "app.spoolbook.path"))
     }
 
     func forget() {
@@ -167,6 +189,10 @@ final class Bridge: ObservableObject {
         case "open":
             // Back to the Hub from an error page (which has no address of its own).
             if let url = URL(string: body["url"] as? String ?? ""), url.scheme == "https" { web?.load(URLRequest(url: url)) }
+            reply(true, nil)
+        case "reconnect":
+            netLog.notice("reconnect asked by the page")
+            reconnect.send()
             reply(true, nil)
         case "forget":
             forget()

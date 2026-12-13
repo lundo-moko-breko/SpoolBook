@@ -22,6 +22,8 @@ export interface PrintRecord {
   print_s?: number;
   used_mm?: number;
   used_g?: number;
+  /** Grams you say it used (0 = none), which wins over what the printer reported. */
+  used_g_you?: number;
   /** Your call on how it came out; kept apart from what the printer reported. */
   verdict?: Verdict;
   /** Quick reasons, as "<cause>:<words>", e.g. "model:Wrong orientation". */
@@ -39,6 +41,13 @@ export interface PrintRecord {
 }
 
 export type PrintRec = StoredRecord<PrintRecord>;
+
+/** Grams a print used: yours if you set it, else the printer's. */
+export const gramsOf = (r: PrintRecord) => r.used_g_you ?? r.used_g ?? 0;
+
+/** A job that stopped before any filament came out. */
+export const failedBeforePrinting = (r: PrintRecord) =>
+  r.used_g_you === 0 || ((r.status === "error" || r.status === "cancelled") && !r.used_g && !r.used_mm && r.used_g_you === undefined);
 
 /** A printer's word for how a job ended, in ours. */
 export function statusOf(s: string): PrintStatus {

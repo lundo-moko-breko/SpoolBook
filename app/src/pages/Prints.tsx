@@ -9,6 +9,8 @@ import {
   openFix,
   reasonGroup,
   reasonGroups,
+  failedBeforePrinting,
+  gramsOf,
   reasonKey,
   reasonWords,
   roomOf,
@@ -134,7 +136,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
     return {
       count: shown.length,
       secs: shown.reduce((s, p) => s + (p.record.print_s ?? 0), 0),
-      grams: shown.reduce((s, p) => s + (p.record.used_g ?? 0), 0),
+      grams: shown.reduce((s, p) => s + gramsOf(p.record), 0),
       rate: ended.length ? Math.round((ok / ended.length) * 100) : null,
     };
   }, [shown]);
@@ -230,7 +232,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
                         {prev && <span className="prints-why small warn-text">Last time: {(prev.record.reasons ?? []).filter((x) => groups.find((g) => g.id === reasonGroup(x))?.fix).map(reasonWords).join(", ") || "needed a fix"} (not marked fixed)</span>}
                       </td>
                       <td className="nowrap muted">{r.print_s ? hours(r.print_s) : ""}</td>
-                      <td className="nowrap muted">{r.used_g ? `${r.used_g} g` : r.used_mm ? `${(r.used_mm / 1000).toFixed(1)} m` : ""}</td>
+                      <td className="nowrap muted" title={failedBeforePrinting(r) ? "Failed before printing: no filament used" : r.used_g_you !== undefined ? `You set this (the printer said ${r.used_g ?? "nothing"})` : undefined}>{failedBeforePrinting(r) ? "none" : r.used_g_you !== undefined ? `${r.used_g_you} g` : r.used_g ? `${r.used_g} g` : r.used_mm ? `${(r.used_mm / 1000).toFixed(1)} m` : ""}</td>
                       <td><span className={`prints-status ${r.status}`}>{STATUS_LABEL[r.status] ?? r.status}</span></td>
                       <td className="nowrap" onClick={(e) => e.stopPropagation()}>
                         <Votes p={p} judge={judge} />
@@ -326,6 +328,25 @@ function PrintDetail(props: {
           ))}
         </div>
       )}
+      <div className="prints-grams row small">
+        <label className="field" style={{ margin: 0 }}>
+          Filament used (g)
+          <input
+            type="number" min={0} step="any" inputMode="decimal" style={{ width: 110 }}
+            key={String(r.used_g_you)}
+            defaultValue={r.used_g_you ?? ""}
+            placeholder={r.used_g ? `${r.used_g} (printer)` : "unknown"}
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              const n = v === "" ? undefined : Number(v);
+              if (n !== undefined && !(Number.isFinite(n) && n >= 0)) return;
+              if (n !== r.used_g_you) props.change({ used_g_you: n });
+            }}
+          />
+        </label>
+        {r.used_g_you !== 0 && <button className="btn small-btn" onClick={() => props.change({ used_g_you: 0 })} title="It stopped before any filament came out">Failed before printing: no filament</button>}
+        {r.used_g_you !== undefined && <button className="linkish small" onClick={() => props.change({ used_g_you: undefined })}>Use the printer's number</button>}
+      </div>
       <label className="field">
         Note
         <textarea rows={2} value={note} placeholder="What happened, what to change next time" onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (r.note ?? "") && props.change({ note: note.trim() || undefined })} />

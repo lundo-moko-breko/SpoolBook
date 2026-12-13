@@ -561,6 +561,8 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     let a = app.clone();
     let assets: spoolbook_hub::Assets = std::sync::Arc::new(move |path: &str| a.asset_resolver().get(path.to_string()).map(|x| (x.bytes, x.mime_type)));
     let hub = spoolbook_hub::Hub::start(opts, &ca, dispatch, assets).await?;
+    let c = app.clone();
+    hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(&c.state::<AppState>(), id)));
     *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
     publish_hub_record(&app.state::<AppState>());
     Ok(())

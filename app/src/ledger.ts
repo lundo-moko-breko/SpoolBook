@@ -103,6 +103,40 @@ export async function addWeighing(s: SpoolRec, step: WeighStep, gross: number, t
   await updateSpool(s, patch);
 }
 
+/** What a spool's weighings say now: grams left from the latest reading, and the empty spool's weight. */
+function fromWeighings(list: Weighing[]): { patch: Partial<SpoolRecord>; drop: (keyof SpoolRecord)[] } {
+  const patch: Partial<SpoolRecord> = { weighings: list };
+  const drop: (keyof SpoolRecord)[] = [];
+  const net = [...list].reverse().find((w) => w.step !== "used_up" && w.net_g !== undefined);
+  if (net?.net_g !== undefined) patch.remaining_g = net.net_g;
+  else drop.push("remaining_g");
+  const empty = [...list].reverse().find((w) => w.step === "used_up") ?? [...list].reverse().find((w) => w.tare_g !== undefined);
+  if (empty) patch.spool_weight_g = empty.step === "used_up" ? empty.gross_g : empty.tare_g;
+  return { patch, drop };
+}
+
+/** Corrects a reading typed wrong (`i` counts from the oldest). The grams left follow the latest reading. */
+export async function editWeighing(s: SpoolRec, i: number, gross: number, tare?: number): Promise<void> {
+  const list = [...(s.record.weighings ?? [])];
+  const w = list[i];
+  if (!w) return;
+  const t = w.step === "used_up" ? undefined : tare;
+  list[i] =
+    w.step === "used_up"
+      ? { ...w, gross_g: gross, tare_g: gross, net_g: 0, was_gross_g: w.was_gross_g ?? w.gross_g }
+      : { ...w, gross_g: gross, ...(t !== undefined ? { tare_g: t, net_g: Math.max(0, gross - t) } : { tare_g: undefined, net_g: undefined }), was_gross_g: w.was_gross_g ?? w.gross_g };
+  for (const k of ["tare_g", "net_g"] as const) if (list[i][k] === undefined) delete list[i][k];
+  const { patch, drop } = fromWeighings(list);
+  await updateSpool(s, patch, drop);
+}
+
+/** Takes a wrong reading out of the history. */
+export async function removeWeighing(s: SpoolRec, i: number): Promise<void> {
+  const list = (s.record.weighings ?? []).filter((_, j) => j !== i);
+  const { patch, drop } = fromWeighings(list);
+  await updateSpool(s, patch, drop);
+}
+
 // ---- journal ----------------------------------------------------------------
 
 export const ISSUES: { id: JournalIssue; label: string }[] = [

@@ -39,6 +39,40 @@ function setLink(l: HubLinkState) {
   link = l;
   for (const f of linkListeners) f(l);
 }
+/** A call timed out: if the Hub still answers a ping, the page's connections are stuck, so start over. */
+async function noteStuck() {
+  stuck += 1;
+  if (stuck >= 2 && (await pingHub())) reconnectHub();
+}
+
+/**
+ * The network changed (Wi-Fi, cellular, Tailscale) or the app came back to the
+ * front: cancel calls stuck on the old connections and check the Hub again.
+ * If it can't be reached, reopen it from scratch.
+ */
+export async function refreshHub(): Promise<boolean> {
+  for (const c of inflight) c.abort();
+  inflight.clear();
+  setLink({ state: "checking", at: link.at });
+  const ok = await pingHub();
+  if (!ok) setTimeout(() => { pingHub().then((again) => { if (!again) reconnectHub(); }); }, 3000);
+  return ok;
+}
+
+/** Start the connection over: the iPhone app finds the address that answers now and opens a new page; a browser reloads. */
+export function reconnectHub() {
+  for (const c of inflight) c.abort();
+  inflight.clear();
+  stuck = 0;
+  const native = (window as unknown as { spoolbookNative?: { reconnect?(): Promise<boolean> } }).spoolbookNative;
+  if (native?.reconnect) native.reconnect().catch(() => location.reload());
+  else location.reload();
+}
+
+if (inHub && typeof window !== "undefined") {
+  window.addEventListener("spoolbook-network", () => { refreshHub(); });
+}
+
 /** Asks the Hub if it's there (a tiny request), and updates the link state. */
 export async function pingHub(): Promise<boolean> {
   try {
@@ -55,19 +89,37 @@ export async function pingHub(): Promise<boolean> {
   }
 }
 
+/** Calls to the Hub still waiting for an answer; a network change cancels them. */
+const inflight = new Set<AbortController>();
+/** Slow commands (big reads, slicer work) get longer before we call them stuck. */
+const SLOW = /^(load_|list_|cast|open_|transmogrify|pull|scan|save_records|find_)/;
+/** Calls that timed out in a row although the Hub answered a ping: the page's connections are stuck. */
+let stuck = 0;
+
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (inHub) {
     let res: Response;
+    const ctl = new AbortController();
+    inflight.add(ctl);
+    const t = setTimeout(() => ctl.abort(new DOMException("timeout", "TimeoutError")), SLOW.test(cmd) ? 90000 : 25000);
     try {
       res = await fetch(`/api/call/${cmd}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${hubToken() ?? ""}` },
         body: JSON.stringify(args ?? {}),
+        cache: "no-store",
+        signal: ctl.signal,
       });
     } catch (e) {
-      setLink({ state: "offline", at: link.at, error: String(e).replace(/^\w*Error: /, "") });
+      const timedOut = ctl.signal.reason instanceof DOMException && ctl.signal.reason.name === "TimeoutError";
+      setLink({ state: "offline", at: link.at, error: timedOut ? "No answer" : String(e).replace(/^\w*Error: /, "") });
+      if (timedOut) noteStuck();
       throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this phone is on the same network.");
+    } finally {
+      clearTimeout(t);
+      inflight.delete(ctl);
     }
+    stuck = 0;
     setLink({ state: "online", at: Date.now() });
     const body = await res.json().catch(() => ({}));
     if (res.status === 401) throw new NotPaired(body.error ?? "This device isn't paired with the Hub.");

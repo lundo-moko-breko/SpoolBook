@@ -139,6 +139,38 @@ impl Client {
         }
     }
 
+    /// The first webcam's live stream path (an MJPEG stream), Moonraker's list else the usual one.
+    pub fn stream_path(&self) -> String {
+        let listed = self.get("/server/webcams/list").ok().and_then(|v| {
+            v.get("webcams")?.as_array()?.iter().find(|w| w.get("enabled").and_then(Value::as_bool) != Some(false))?.get("stream_url")?.as_str().map(String::from)
+        });
+        match listed {
+            Some(u) if u.starts_with('/') || u.starts_with("http") => u,
+            Some(u) if !u.is_empty() => format!("/{u}"),
+            _ => "/webcam/?action=stream".into(),
+        }
+    }
+
+    /// Opens the camera's live stream (multipart MJPEG): its content type and a reader that
+    /// keeps delivering pictures until dropped. No total timeout; a stall of 10 s ends it.
+    pub fn open_stream(&self) -> Result<(String, Box<dyn std::io::Read + Send>), String> {
+        let p = self.stream_path();
+        let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_millis(1500)).timeout_read(Duration::from_secs(10)).build();
+        let url = if p.starts_with("http") {
+            p
+        } else {
+            // Moonraker itself doesn't serve the camera; the printer's web server on port 80 does.
+            let host = self.base.trim_start_matches("http://").rsplit_once(':').map(|(h, _)| h.to_string()).unwrap_or_default();
+            format!("http://{host}{}", p)
+        };
+        let r = agent.get(&url).call().map_err(friendly)?;
+        let mime = r.content_type().to_string();
+        if !mime.starts_with("multipart/") && !mime.starts_with("image/") {
+            return Err("The camera didn't send a stream.".into());
+        }
+        Ok((r.header("Content-Type").unwrap_or(&mime).to_string(), Box::new(r.into_reader())))
+    }
+
     /// A camera picture right now, as a data URL.
     pub fn snapshot(&self) -> Result<String, String> {
         let p = self.snapshot_path();
