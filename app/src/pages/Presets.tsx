@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { attunedFor, useAttunements, type Attuned } from "../attune";
 import { api, inHub } from "../api";
 import { useWorkshop } from "../workshop";
-import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow, PresetSettings, ResolvedReagent, SpoolRecord, StashFilament, CastPlan, FoundPreset, PresetChange, PresetKind, PresetPairs, PresetSpec, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StoredRecord } from "../types";
+import type { FilamentFacts, FilamentIn, FilamentPresetDetail, FilamentPresetRow, PresetSettings, ResolvedReagent, SpoolRecord, StashFilament, CastPlan, FoundPreset, PresetChange, SlicerChange, PresetKind, PresetPairs, PresetSpec, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StoredRecord } from "../types";
 import { showWhen } from "../time";
 import { guessPrinter } from "../printerPreset";
 import RecipesView from "../components/RecipesView";
@@ -941,6 +941,7 @@ function CastView(props: { pick: Pick; fil: Fil; slicers: SlicerInfo[]; search: 
   const key = (r: { reagent_id: string; variant?: string }) => `${r.reagent_id}|${r.variant ?? ""}`;
   const shown = rows?.filter((r) => matchesAll(props.search, fil.nameOf(r.reagent_id), fil.materialOf(r.reagent_id), r.variant, styleLabel(r.style || "balanced"), SHORT[r.state], STATE[r.state].label, r.base)) ?? null;
   const todo = rows?.filter((r) => r.state === "new" || r.state === "outdated").length ?? 0;
+  const edited = rows?.filter((r) => r.state === "edited").length ?? 0;
   return (
     <>
       <div className="small muted" style={{ marginBottom: 8 }}>
@@ -996,9 +997,59 @@ function CastView(props: { pick: Pick; fil: Fil; slicers: SlicerInfo[]; search: 
           >
             {todo ? `Cast ${todo} ${todo === 1 ? "preset" : "presets"}` : "All up to date"}
           </button>
+          {edited > 0 && (
+            <button
+              className="btn"
+              disabled={busy}
+              title="Their current files are backed up first"
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                setNotice(null);
+                try {
+                  const r = await api.filamentPresetsCast(pick.slicer, pick.account, pick.printer, send, true);
+                  const sl = props.slicers.find((s) => s.id === pick.slicer)?.name;
+                  setNotice(`Cast ${r.cast} ${r.cast === 1 ? "preset" : "presets"} into ${sl}, replacing ${edited} changed there (backed up first).${r.running ? ` Restart ${sl} to see them.` : ""}`);
+                  refresh();
+                } catch (e) {
+                  setError(errText(e));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Also replace {edited} changed in the slicer
+            </button>
+          )}
         </div>
       )}
     </>
+  );
+}
+
+/** A preset changed in the slicer since SpoolBook cast it: what differs, and which side to keep. */
+function SlicerConflict(props: { slicerName: string; changes: SlicerChange[]; busy: boolean; onOverwrite: () => void; onTakeTheirs: () => void }) {
+  const show = (v: unknown) => (v === undefined || v === null ? "—" : Array.isArray(v) ? v.map(String).join(", ") : String(v));
+  const theirs = props.changes.some((c) => c.before !== undefined && c.before !== null);
+  return (
+    <div className="notice" style={{ marginBottom: 8 }}>
+      <div className="small">This preset was changed in {props.slicerName} after SpoolBook put it there.</div>
+      {props.changes.length > 0 && (
+        <table className="small" style={{ margin: "6px 0", width: "100%" }}>
+          <thead><tr><th style={{ textAlign: "left" }}>Setting</th><th style={{ textAlign: "left" }}>{props.slicerName}</th><th style={{ textAlign: "left" }}>SpoolBook</th></tr></thead>
+          <tbody>
+            {props.changes.slice(0, 12).map((c) => (
+              <tr key={c.key}><td><code>{c.key}</code></td><td>{show(c.before)}</td><td>{show(c.after)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {props.changes.length > 12 && <div className="small muted">…and {props.changes.length - 12} more.</div>}
+      <div className="actions" style={{ marginTop: 6, flexWrap: "wrap" }}>
+        <button className="btn primary" disabled={props.busy} onClick={props.onOverwrite} title={`${props.slicerName}'s copy is backed up first`}>Use SpoolBook's</button>
+        {theirs && <button className="btn" disabled={props.busy} onClick={props.onTakeTheirs}>Keep {props.slicerName}'s</button>}
+      </div>
+    </div>
   );
 }
 
@@ -1160,6 +1211,26 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
             <div className="small muted" style={{ marginTop: 4 }}>The default is what a project uses for this filament on this printer.</div>
           </div>
           {row && <div style={{ marginBottom: 8 }}><span className={`tag ${STATE[row.state].cls}`}>{STATE[row.state].label}</span></div>}
+          {row?.state === "edited" && (
+            <SlicerConflict
+              slicerName={sl}
+              changes={row.slicer_changes ?? []}
+              busy={busy}
+              onOverwrite={() => act(async () => {
+                const r = await api.filamentPresetsCast(pick.slicer, pick.account, printer, [strip(inp)], true);
+                setNotice(r.cast ? `Replaced ${sl}'s copy with SpoolBook's. The old one is in the backup${r.backup ? ` (${r.backup})` : ""}.${r.running ? ` Restart ${sl} to see it.` : ""}` : "Nothing to cast.");
+                refresh();
+              })}
+              onTakeTheirs={() => act(async () => {
+                const theirs = Object.fromEntries((row.slicer_changes ?? []).filter((c) => c.before !== undefined && c.before !== null).map((c) => [c.key, c.before]));
+                await fil.saveTuned(reagentId, pick.slicer, printer, variant, { values: { ...(inp.overrides ?? {}), ...theirs } }, saved);
+                // Cast it back so SpoolBook and the slicer agree again (same values, now SpoolBook's).
+                await api.filamentPresetsCast(pick.slicer, pick.account, printer, [strip({ ...inp, overrides: { ...(inp.overrides ?? {}), ...theirs } })], true);
+                setNotice(`Kept ${sl}'s values and saved them in SpoolBook.`);
+                refresh();
+              })}
+            />
+          )}
           <button
             className="btn primary"
             disabled={busy || !row || !(row.state === "new" || row.state === "outdated")}

@@ -628,6 +628,8 @@ pub struct FilamentRow {
     /// changes, for a variant) or yours.
     values: Map<String, Value>,
     sources: BTreeMap<String, &'static str>,
+    /// When edited: each setting where the slicer's copy (before) differs from what SpoolBook would cast (after).
+    slicer_changes: Vec<sl::Change>,
 }
 
 struct Planned {
@@ -654,7 +656,7 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
         };
         let Some(base_name) = base.clone() else {
             out.push(Planned {
-                row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file, base: None, how, state: "none", unknown_keys: Vec::new(), donor: None, values: Map::new(), sources: BTreeMap::new() },
+                row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file, base: None, how, state: "none", unknown_keys: Vec::new(), donor: None, values: Map::new(), sources: BTreeMap::new(), slicer_changes: Vec::new() },
                 plan: None,
             });
             continue;
@@ -728,8 +730,9 @@ fn plan_filaments(state: &AppState, slicer: &str, account: &str, printer: &str, 
             (Some(d), Some(_)) if sl::diff(&d.values, &settings_without_meta(&plan)).is_empty() => "current",
             _ => "outdated",
         };
+        let slicer_changes = slicer_changes(state_, on_disk.as_ref(), &plan);
         out.push(Planned {
-            row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file: plan.file.clone(), base, how, state: state_, unknown_keys: plan.unknown_keys.clone(), donor, values, sources },
+            row: FilamentRow { reagent_id: f.reagent_id.clone(), variant: f.variant.clone(), style: f.style.clone(), name, file: plan.file.clone(), base, how, state: state_, unknown_keys: plan.unknown_keys.clone(), donor, values, sources, slicer_changes },
             plan: Some(plan),
         });
     }
@@ -770,6 +773,14 @@ pub fn filament_preset_detail(state: State<'_, AppState>, slicer: String, accoun
     Ok(FilamentDetail { row, base_values })
 }
 
+/// For a preset changed in the slicer: what differs between the slicer's copy and SpoolBook's.
+fn slicer_changes(state: &str, on_disk: Option<&sl::Found>, plan: &sl::CastPlan) -> Vec<sl::Change> {
+    match on_disk {
+        Some(d) if state == "edited" => sl::diff(&d.values, &settings_without_meta(plan)),
+        _ => Vec::new(),
+    }
+}
+
 fn settings_without_meta(plan: &sl::CastPlan) -> Map<String, Value> {
     serde_json::from_slice::<Map<String, Value>>(&plan.json).map(|m| sl::settings_of(&m)).unwrap_or_default()
 }
@@ -792,15 +803,18 @@ pub struct FilamentCastDone {
 }
 
 /// Casts a preset for each filament that's new or out of date. Presets
-/// changed in the slicer, and ones SpoolBook didn't make, are left alone.
+/// changed in the slicer are left alone unless `overwrite`; ones SpoolBook
+/// didn't make always are.
 #[tauri::command]
-pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<FilamentCastDone> {
+pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
+    // Overwrite: presets changed in the slicer get SpoolBook's version too (after the backup).
+    let overwrite = overwrite.unwrap_or(false);
     let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
-    let todo: Vec<&Planned> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated")).collect();
-    let skipped = planned.iter().filter(|p| matches!(p.row.state, "edited" | "foreign" | "none")).map(|p| p.row.name.clone()).collect();
+    let todo: Vec<&Planned> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated") || (overwrite && p.row.state == "edited")).collect();
+    let skipped = planned.iter().filter(|p| matches!(p.row.state, "foreign" | "none") || (!overwrite && p.row.state == "edited")).map(|p| p.row.name.clone()).collect();
     let mut backup = None;
     if !todo.is_empty() {
         let cfg = cfg_for(&slicer)?;
@@ -858,6 +872,8 @@ pub struct RecipeRow {
     left_out: Vec<String>,
     /// What's cast over the base, in the slicer's own shapes.
     values: Map<String, Value>,
+    /// When edited: the slicer's copy (before) against SpoolBook's (after).
+    slicer_changes: Vec<sl::Change>,
 }
 
 struct PlannedRecipe {
@@ -885,7 +901,7 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
         let Some(base_name) = base else {
             out.push(PlannedRecipe {
-                row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new() },
+                row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new(), slicer_changes: Vec::new() },
                 plan: None,
             });
             continue;
@@ -928,8 +944,9 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
             _ => "outdated",
         };
         values.remove("compatible_printers");
+        let slicer_changes = slicer_changes(state_, on_disk.as_ref(), &plan);
         out.push(PlannedRecipe {
-            row: RecipeRow { id: r.id.clone(), name, file: plan.file.clone(), base: Some(base_name), state: state_, unknown_keys: plan.unknown_keys.clone(), left_out, values },
+            row: RecipeRow { id: r.id.clone(), name, file: plan.file.clone(), base: Some(base_name), state: state_, unknown_keys: plan.unknown_keys.clone(), left_out, values, slicer_changes },
             plan: Some(plan),
         });
     }
@@ -944,15 +961,16 @@ pub fn recipe_presets(state: State<'_, AppState>, slicer: String, account: Strin
 }
 
 /// Casts each recipe that's new or out of date on `printer`. Presets changed
-/// in the slicer, and ones SpoolBook didn't make, are left alone.
+/// in the slicer are left alone unless `overwrite`; ones SpoolBook didn't make always are.
 #[tauri::command]
-pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<FilamentCastDone> {
+pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
+    let overwrite = overwrite.unwrap_or(false);
     let planned = plan_recipes(&state, &slicer, &account, &printer, &recipes)?;
-    let todo: Vec<&PlannedRecipe> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated")).collect();
-    let skipped = planned.iter().filter(|p| matches!(p.row.state, "edited" | "foreign" | "none")).map(|p| p.row.name.clone()).collect();
+    let todo: Vec<&PlannedRecipe> = planned.iter().filter(|p| matches!(p.row.state, "new" | "outdated") || (overwrite && p.row.state == "edited")).collect();
+    let skipped = planned.iter().filter(|p| matches!(p.row.state, "foreign" | "none") || (!overwrite && p.row.state == "edited")).map(|p| p.row.name.clone()).collect();
     let mut backup = None;
     if !todo.is_empty() {
         let cfg = cfg_for(&slicer)?;
