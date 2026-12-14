@@ -30,7 +30,7 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-pub use bridge::{BRIDGE_PORT, SLICER_ALLOWED};
+pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
 use devices::Devices;
@@ -48,7 +48,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_bridge_pending", "printer_bridge_start", "printer_bridge_discard"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -840,16 +840,17 @@ mod tests {
         let req = format!("POST /p/lil-panda/api/files/local HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
         let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
         assert_eq!(status, 201, "{body}");
-        let waiting = dir.path().join("bridge/lil-panda");
+        let queue = dir.path().join("bridge/lil-panda");
+        let waiting = std::fs::read_dir(&queue).unwrap().next().unwrap().unwrap().path();
         assert_eq!(std::fs::read(waiting.join("Cube.gcode.3mf")).unwrap(), b"PK-data");
-        let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("pending.json")).unwrap()).unwrap();
+        let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
         assert_eq!((meta["print"].clone(), meta["plate"].clone(), meta["from"].clone()), (json!(true), json!(2), json!("OrcaSlicer")));
         assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_bridge_received" && a["id"] == "lil-panda"));
 
         // The printer's page can run its own printer's commands only, over plain HTTP.
         let call = |cmd: &str, body: &str, key: &str| format!("POST /api/call/{cmd} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).into_bytes();
         let k = key.clone();
-        let ok = call("printer_bridge_pending", r#"{"id":"lil-panda"}"#, &k);
+        let ok = call("printer_queue", r#"{"id":"lil-panda"}"#, &k);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, ok)).await.unwrap().0, 200);
         let other = call("printer_job", r#"{"id":"big-max","action":"stop"}"#, &k);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, other)).await.unwrap().0, 403);

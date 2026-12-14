@@ -3,13 +3,14 @@ import { api } from "../api";
 import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
 import { EnclosureTips } from "./MonitorParts";
 import { enclosureOf } from "../spools";
-import type { BridgePending, Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
+import type { QueuedJob, Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
 import Spool from "./Spool";
 import { looksLike, slotSpools, duration } from "../pages/Monitor";
 import { spoolColor } from "../spools";
 import { recordStart, type RunSlot } from "../printRuns";
+import type { QueueChoices } from "../types";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -59,7 +60,7 @@ function dryTempFor(material?: string): number {
  * card starts it from where it waits instead of asking for a file, and
  * offers to discard it.
  */
-export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: BridgePending; onDiscarded?: () => void }) {
+export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void }) {
   const pending = props.pending;
   const ws = useWorkshop();
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
@@ -142,7 +143,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const discard = async () => {
     setBusy(true);
     try {
-      await api.bridgeDiscard(entry.id);
+      await api.queueRemove(entry.id, pending!.job);
       props.onDiscarded?.();
       props.onClose();
     } catch (e) {
@@ -154,6 +155,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   useEffect(() => {
     if (pending) {
       takeFile("", pending.file);
+      const saved = pending.choices?.args;
+      if (saved) {
+        setMap(Object.fromEntries(saved.map.map((m) => [m.paint_index, m.slot])));
+        if (saved.name) setJobName(saved.name);
+      }
       return;
     }
     pick();
@@ -184,7 +190,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     return [...seen].filter(([, n]) => n > 1).map(([s]) => s);
   }, [map]);
   const busyPrinter = l.state === "printing" || l.state === "paused";
-  const blocked = !file || !path || busyPrinter || !l.online || rows.some((r) => !r.slot || r.slot.status !== "loaded");
+  // While it prints, the card queues the file with these choices; "Plate cleared, start next" starts it.
+  const queueing = busyPrinter;
+  const blocked = !file || (!path && !pending) || (queueing ? rows.some((r) => !r.slot) : !l.online || rows.some((r) => !r.slot || r.slot.status !== "loaded"));
   const warnings = rows.reduce((n, r) => n + r.warnings.length, 0);
 
   const start = async () => {
@@ -201,26 +209,6 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       }));
       const temp = dryTemp ?? dryTempFor(file.filaments[0]?.material);
       writeOpts(entry.id, { timelapse, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
-      let note = "";
-      try {
-        const choices = {
-          id: entry.id,
-          map: sm,
-          timelapse,
-          ai_detect: aiDetect,
-          auto_leveling: level,
-          vibration_compensation: resonance,
-          flow_calibration: flow,
-          name: jobName,
-          ...(dry && !bambu ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
-        };
-        const tookAll = pending ? await api.bridgeStart(choices) : await api.printerPrintStart({ ...choices, path: path! });
-        if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
-      } catch (e) {
-        const m = String(e).replace(/^Error: /, "");
-        if (!m.startsWith("The print started")) throw e;
-        note = ` ${m}`;
-      }
       const plan: RunSlot[] = rows.map((r) => ({
         index: r.f.index,
         slot: r.slot!.index,
@@ -230,6 +218,33 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         ...(r.f.grams !== undefined ? { planned_g: r.f.grams } : {}),
         ...(r.f.meters !== undefined ? { planned_m: r.f.meters } : {}),
       }));
+      const args: QueueChoices["args"] = {
+        map: sm,
+        timelapse,
+        ai_detect: aiDetect,
+        auto_leveling: level,
+        vibration_compensation: resonance,
+        flow_calibration: flow,
+        name: jobName,
+        ...(dry && !bambu ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
+      };
+      if (queueing) {
+        const job = pending ? pending.job : await api.queueAdd(entry.id, path!);
+        await api.queueSave(entry.id, job, { args, name: jobName.trim() || file.name, plan, ...(file.total_g !== undefined ? { total_g: file.total_g } : {}) });
+        props.onStarted(`Queued for ${entry.nickname}. When this print is done and the plate is clear, press "Plate cleared, start next".`);
+        props.onClose();
+        return;
+      }
+      let note = "";
+      try {
+        const choices = { id: entry.id, ...args };
+        const tookAll = pending ? await api.queueStart({ ...choices, job: pending.job }) : await api.printerPrintStart({ ...choices, path: path! });
+        if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
+      } catch (e) {
+        const m = String(e).replace(/^Error: /, "");
+        if (!m.startsWith("The print started")) throw e;
+        note = ` ${m}`;
+      }
       await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
       props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}`);
       props.onClose();
@@ -249,7 +264,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
         <h2>Start print</h2>
-        {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits here until you start it.</p>}
+        {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits in the queue until you start it.</p>}
+        {queueing && file && <p className="small muted">{entry.nickname} is printing. Choose the slots and options now; the file waits in its queue, and starts when you press "Plate cleared, start next".</p>}
         <div className="start-printer">
           <label className="field">
             Printer
@@ -357,14 +373,14 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         <div className="modal-foot">
           {pending ? (
             <>
-              <button className="btn" disabled={busy} onClick={discard} title="Remove the file the slicer sent">Discard</button>
+              <button className="btn" disabled={busy} onClick={discard} title="Take this file out of the queue">Remove</button>
               <button className="btn" onClick={props.onClose}>Not now</button>
             </>
           ) : (
             <button className="btn" onClick={props.onClose}>Cancel</button>
           )}
           <button className="btn primary" disabled={busy || blocked} onClick={start}>
-            {busy && file ? "Sending…" : warnings ? "Start anyway" : "Start print"}
+            {busy && file ? (queueing ? "Queueing…" : "Sending…") : queueing ? "Queue it" : warnings ? "Start anyway" : "Start print"}
           </button>
         </div>
       </div>

@@ -52,9 +52,10 @@ pub const SLICER_ALLOWED: &[&str] = &[
     "printer_job",
     "printer_fan",
     "printer_dry",
-    "printer_bridge_pending",
-    "printer_bridge_start",
-    "printer_bridge_discard",
+    "printer_queue",
+    "printer_queue_start",
+    "printer_queue_save",
+    "printer_queue_remove",
 ];
 
 /// Commands that name no printer.
@@ -249,14 +250,19 @@ async fn files(State(s): State<Arc<Shared>>, Path(id): Path<String>, headers: He
     Json(json!({ "files": [], "free": 0 })).into_response()
 }
 
-/// What waits for a printer: the file and what the slicer said about it.
+/// A printer's queue: one folder per waiting job (`<job-id>/` with the file and `job.json`).
 pub(crate) fn printer_dir(bridge: &FsPath, id: &str) -> PathBuf {
     bridge.join(id)
 }
 
-/// A sliced file from the slicer. It waits for this printer (replacing
-/// whatever waited before) until someone starts or discards it on the
-/// printer's page.
+/// A new job id that sorts by arrival: milliseconds since 1970, then a few random letters.
+pub fn job_id() -> String {
+    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    format!("{ms:015}-{}", crate::random_token(4))
+}
+
+/// A sliced file from the slicer. It joins the end of this printer's queue
+/// and waits until someone starts or removes it on the printer's page.
 async fn upload(State(s): State<Arc<Shared>>, Path(id): Path<String>, headers: HeaderMap, Query(q): Query<KeyQuery>, mut form: Multipart) -> Response {
     let device = match slicer(&s, &id, &headers, &q) {
         Ok(d) => d,
@@ -265,7 +271,8 @@ async fn upload(State(s): State<Arc<Shared>>, Path(id): Path<String>, headers: H
     let Some(id) = safe_id(&id) else {
         return fail(StatusCode::BAD_REQUEST, "That isn't a printer id.");
     };
-    let dir = printer_dir(&s.bridge_dir, &id);
+    let job = job_id();
+    let dir = printer_dir(&s.bridge_dir, &id).join(&job);
     if let Err(e) = std::fs::create_dir_all(&dir) {
         return fail(StatusCode::INTERNAL_SERVER_ERROR, &format!("Couldn't keep the file: {e}"));
     }
@@ -311,29 +318,20 @@ async fn upload(State(s): State<Arc<Shared>>, Path(id): Path<String>, headers: H
     };
     let lower = name.to_ascii_lowercase();
     if !(lower.ends_with(".gcode") || lower.ends_with(".gcode.3mf") || lower.ends_with(".3mf") || lower.ends_with(".gco") || lower.ends_with(".g") || lower.ends_with(".bgcode")) {
-        let _ = std::fs::remove_file(&part);
+        let _ = std::fs::remove_dir_all(&dir);
         return fail(StatusCode::UNSUPPORTED_MEDIA_TYPE, "SpoolBook takes sliced files: .gcode or .gcode.3mf.");
-    }
-    // Only the newest file waits.
-    if let Ok(list) = std::fs::read_dir(&dir) {
-        for e in list.flatten() {
-            let p = e.path();
-            if p != part {
-                let _ = std::fs::remove_file(p);
-            }
-        }
     }
     if let Err(e) = std::fs::rename(&part, dir.join(&name)) {
         return fail(StatusCode::INTERNAL_SERVER_ERROR, &format!("Couldn't keep the file: {e}"));
     }
     let at = time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
-    let meta = json!({ "name": name, "print": print, "plate": plate, "from": device.name, "at": at, "size": size });
-    if let Err(e) = std::fs::write(dir.join("pending.json"), serde_json::to_vec_pretty(&meta).unwrap_or_default()) {
+    let meta = json!({ "job": job, "name": name, "print": print, "plate": plate, "from": device.name, "at": at, "size": size });
+    if let Err(e) = std::fs::write(dir.join("job.json"), serde_json::to_vec_pretty(&meta).unwrap_or_default()) {
         return fail(StatusCode::INTERNAL_SERVER_ERROR, &format!("Couldn't keep the file: {e}"));
     }
     // Lets the app note it (and tell the window); nothing starts here.
     let dispatch = s.dispatch.clone();
-    let note = json!({ "id": id, "name": name, "print": print });
+    let note = json!({ "id": id, "job": job, "name": name, "print": print });
     let _ = tokio::task::spawn_blocking(move || dispatch("printer_bridge_received", note)).await;
     (
         StatusCode::CREATED,
@@ -359,8 +357,8 @@ mod tests {
         let d = slicer_for("lil-panda");
         assert!(slicer_may(&d, "printer_job", &json!({"id": "lil-panda", "action": "pause"})).is_ok());
         assert!(slicer_may(&d, "printer_job", &json!({"id": "big-max", "action": "pause"})).is_err());
-        assert!(slicer_may(&d, "printer_bridge_start", &json!({"args": {"id": "lil-panda"}})).is_ok());
-        assert!(slicer_may(&d, "printer_bridge_start", &json!({"args": {"id": "big-max"}})).is_err());
+        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "lil-panda"}})).is_ok());
+        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "big-max"}})).is_err());
         assert!(slicer_may(&d, "save_record", &json!({"kind": "print", "record": {}})).is_ok());
         assert!(slicer_may(&d, "save_record", &json!({"kind": "spool", "record": {}})).is_err());
         assert!(slicer_may(&d, "delete_record", &json!({})).is_err());

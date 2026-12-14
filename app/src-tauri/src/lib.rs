@@ -32,6 +32,9 @@ pub(crate) struct Settings {
     /// The slicer bridge's port (plain HTTP); 0 turns it off. Default 7130.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     bridge_port: Option<u16>,
+    /// Watch folders on this computer, by printer id: a sliced file dropped in joins that printer's queue.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) watch_folders: std::collections::BTreeMap<String, String>,
     /// Slicer locations set by hand on this computer, by slicer id.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub(crate) slicer_paths: std::collections::BTreeMap<String, String>,
@@ -716,6 +719,7 @@ pub fn run() {
             let hub_on = settings.hub_enabled;
             *state.settings.lock().unwrap() = settings;
             app.manage(state);
+            scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
             if hub_on {
                 // Start the Hub once the library is open, without holding up the window.
@@ -790,9 +794,13 @@ pub fn run() {
             scrying::printer_dry,
             scrying::printer_print_info,
             scrying::printer_print_start,
-            scrying::printer_bridge_pending,
-            scrying::printer_bridge_start,
-            scrying::printer_bridge_discard,
+            scrying::printer_queue,
+            scrying::printer_queue_start,
+            scrying::printer_queue_save,
+            scrying::printer_queue_remove,
+            scrying::printer_queue_add,
+            scrying::printer_watch_folder,
+            scrying::printer_set_watch_folder,
             scrying::printer_test,
             scrying::printer_bambu_test,
             scrying::printer_bambu_code,

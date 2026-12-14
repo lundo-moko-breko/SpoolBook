@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
+use tauri::Emitter;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -589,7 +590,7 @@ pub async fn printer_job(app: tauri::AppHandle, id: String, action: String) -> C
 // ---- Printing a sliced file ----------------------------------------------------
 
 /// What a sliced file needs, for the Start print card.
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct PrintFile {
     pub name: String,
     pub size: u64,
@@ -627,6 +628,9 @@ pub struct StartArgs {
     /// Which plate of a .gcode.3mf to print, when the slicer said.
     #[serde(default)]
     pub plate: Option<u32>,
+    /// A queued file to start (printer_queue_start); the first in the queue when left out.
+    #[serde(default)]
+    pub job: Option<String>,
     pub map: Vec<anycubic::SlotMap>,
     /// Timelapse, AI detection and the calibration choices (bed leveling, resonance, flow).
     #[serde(flatten)]
@@ -720,100 +724,290 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
     Ok(true)
 }
 
-// ---- files sent by a slicer (the Hub's slicer bridge) -----------------------
+// ---- print queue: files from a slicer, a watch folder or SpoolBook ----------
 
-/// Where a slicer's file waits for printer `id`: `<app folder>/bridge/<id>/`.
-fn bridge_dir(state: &AppState, id: &str) -> CmdResult<std::path::PathBuf> {
+/// Each printer's queue, on the computer that runs the Hub: `<app folder>/bridge/<printer>/<job>/`
+/// holds the file and `job.json`. Job ids sort by arrival.
+fn queue_dir(state: &AppState, id: &str) -> CmdResult<std::path::PathBuf> {
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
         return Err("That isn't a printer id.".into());
     }
     Ok(state.settings_path.parent().map(std::path::Path::to_path_buf).unwrap_or_default().join("bridge").join(id))
 }
 
-/// What the slicer said about the waiting file.
-#[derive(Deserialize, Serialize, Clone)]
-struct BridgeMeta {
-    name: String,
-    #[serde(default)]
-    print: bool,
-    #[serde(default)]
-    plate: Option<u32>,
-    #[serde(default)]
-    from: Option<String>,
-    #[serde(default)]
-    at: Option<String>,
+fn job_dir(state: &AppState, id: &str, job: &str) -> CmdResult<std::path::PathBuf> {
+    if job.is_empty() || !job.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err("That isn't a queued job.".into());
+    }
+    Ok(queue_dir(state, id)?.join(job))
 }
 
-/// A file a slicer sent, waiting for someone to start it.
+/// What's known about a queued file: where it came from, and the slots and
+/// options chosen for it (`choices`, saved by the Start print card's "Queue it").
+#[derive(Deserialize, Serialize, Clone)]
+pub struct JobMeta {
+    pub job: String,
+    pub name: String,
+    /// The slicer asked to print right away ("Upload and print").
+    #[serde(default)]
+    pub print: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plate: Option<u32>,
+    /// "OrcaSlicer → Lil Panda", "Watch folder", "SpoolBook".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<String>,
+    /// The Start print card's choices, kept as the card wrote them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choices: Option<Value>,
+}
+
+/// A queued file, ready for the Start print card.
 #[derive(Serialize)]
-pub struct Pending {
+pub struct Queued {
     #[serde(flatten)]
-    meta: BridgeMeta,
+    meta: JobMeta,
     file: PrintFile,
 }
 
-fn bridge_meta(state: &AppState, id: &str) -> CmdResult<Option<(BridgeMeta, std::path::PathBuf)>> {
-    let dir = bridge_dir(state, id)?;
-    let Ok(bytes) = std::fs::read(dir.join("pending.json")) else { return Ok(None) };
-    let meta: BridgeMeta = serde_json::from_slice(&bytes).map_err(|e| format!("The waiting file's note is damaged: {e}"))?;
-    let path = dir.join(&meta.name);
-    Ok(path.is_file().then_some((meta, path)))
-}
-
-pub fn bridge_pending_now(state: &AppState, id: &str) -> CmdResult<Option<Pending>> {
-    let Some((meta, path)) = bridge_meta(state, id)? else { return Ok(None) };
-    let (name, bytes) = read_print_file(&path.to_string_lossy())?;
-    let mut info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
-    if meta.plate.is_some() {
-        info.plate = meta.plate;
+/// The printer's queue, first in first.
+fn jobs(state: &AppState, id: &str) -> CmdResult<Vec<(JobMeta, std::path::PathBuf)>> {
+    let dir = queue_dir(state, id)?;
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        let Ok(bytes) = std::fs::read(p.join("job.json")) else { continue };
+        let Ok(mut meta) = serde_json::from_slice::<JobMeta>(&bytes) else { continue };
+        meta.job = e.file_name().to_string_lossy().into_owned();
+        let file = p.join(&meta.name);
+        if file.is_file() {
+            out.push((meta, file));
+        }
     }
-    Ok(Some(Pending { meta, file: PrintFile { name, size: bytes.len() as u64, info } }))
+    out.sort_by(|a, b| a.0.job.cmp(&b.0.job));
+    Ok(out)
 }
 
-pub fn bridge_discard_now(state: &AppState, id: &str) -> CmdResult<bool> {
-    let dir = bridge_dir(state, id)?;
+/// Reading a sliced file takes a moment; the queue is asked every few seconds.
+static INFO_CACHE: std::sync::LazyLock<Mutex<HashMap<std::path::PathBuf, PrintFile>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn print_file_at(path: &std::path::Path) -> CmdResult<PrintFile> {
+    if let Some(f) = INFO_CACHE.lock().unwrap().get(path) {
+        return Ok(f.clone());
+    }
+    let (name, bytes) = read_print_file(&path.to_string_lossy())?;
+    let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    let f = PrintFile { name, size: bytes.len() as u64, info };
+    let mut cache = INFO_CACHE.lock().unwrap();
+    if cache.len() > 64 {
+        cache.clear();
+    }
+    cache.insert(path.to_path_buf(), f.clone());
+    Ok(f)
+}
+
+pub fn queue_now(state: &AppState, id: &str) -> CmdResult<Vec<Queued>> {
+    let mut out = Vec::new();
+    for (meta, path) in jobs(state, id)? {
+        let mut file = match print_file_at(&path) {
+            Ok(f) => f,
+            // A damaged file still shows, so it can be removed.
+            Err(_) => PrintFile { name: meta.name.clone(), size: 0, info: Default::default() },
+        };
+        if meta.plate.is_some() {
+            file.info.plate = meta.plate;
+        }
+        out.push(Queued { meta, file });
+    }
+    Ok(out)
+}
+
+fn now_stamp() -> String {
+    now_rfc3339()
+}
+
+/// Adds a copy of a sliced file to the end of a printer's queue.
+pub fn queue_add_file(state: &AppState, id: &str, src: &std::path::Path, from: &str) -> CmdResult<String> {
+    let job = spoolbook_hub::job_id();
+    let dir = job_dir(state, id, &job)?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't add it to the queue: {e}"))?;
+    let raw = src.file_name().and_then(|n| n.to_str()).ok_or("That isn't a file.")?;
+    let name = crate::handoff::safe_name(raw);
+    std::fs::copy(src, dir.join(&name)).map_err(|e| {
+        let _ = std::fs::remove_dir_all(&dir);
+        format!("Couldn't add it to the queue: {e}")
+    })?;
+    let meta = JobMeta { job: job.clone(), name, print: false, plate: None, from: Some(from.into()), at: Some(now_stamp()), choices: None };
+    std::fs::write(dir.join("job.json"), serde_json::to_vec_pretty(&meta).map_err(crate::err)?).map_err(|e| format!("Couldn't add it to the queue: {e}"))?;
+    Ok(job)
+}
+
+pub fn queue_remove_now(state: &AppState, id: &str, job: &str) -> CmdResult<bool> {
+    let dir = job_dir(state, id, job)?;
     if dir.is_dir() {
-        std::fs::remove_dir_all(&dir).map_err(|e| format!("Couldn't remove the waiting file: {e}"))?;
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("Couldn't remove it from the queue: {e}"))?;
     }
     Ok(true)
 }
 
-/// Starts the file a slicer sent, with the choices from the Start print card. It's removed once the printer has it.
-pub fn bridge_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
-    let (meta, path) = bridge_meta(state, &a.id)?.ok_or("Nothing is waiting for this printer. Send the file from the slicer again.")?;
+/// Keeps the Start print card's choices with a queued file, so "Plate cleared, start next" can start it.
+pub fn queue_save_now(state: &AppState, id: &str, job: &str, choices: Value) -> CmdResult<bool> {
+    let dir = job_dir(state, id, job)?;
+    let path = dir.join("job.json");
+    let mut meta: JobMeta = serde_json::from_slice(&std::fs::read(&path).map_err(|_| "That file has left the queue.")?).map_err(crate::err)?;
+    meta.choices = Some(choices);
+    std::fs::write(&path, serde_json::to_vec_pretty(&meta).map_err(crate::err)?).map_err(|e| format!("Couldn't save the choices: {e}"))?;
+    Ok(true)
+}
+
+/// Starts a queued file (the first, unless `job` names one) with the card's
+/// choices. It leaves the queue once the printer has it.
+pub fn queue_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
+    let all = jobs(state, &a.id)?;
+    let (meta, path) = match a.job.as_deref() {
+        Some(j) => all.into_iter().find(|(m, _)| m.job == j),
+        None => all.into_iter().next(),
+    }
+    .ok_or("That file has left the queue. Send it again.")?;
     a.path = path.to_string_lossy().into_owned();
     a.plate = a.plate.or(meta.plate);
     let id = a.id.clone();
     match print_start_now(state, a) {
         Ok(v) => {
-            let _ = bridge_discard_now(state, &id);
+            let _ = queue_remove_now(state, &id, &meta.job);
             Ok(v)
         }
         // The print is going even though a later step (the dryer) failed.
         Err(e) if e.starts_with("The print started") => {
-            let _ = bridge_discard_now(state, &id);
+            let _ = queue_remove_now(state, &id, &meta.job);
             Err(e)
         }
         Err(e) => Err(e),
     }
 }
 
-#[tauri::command]
-pub async fn printer_bridge_pending(app: tauri::AppHandle, id: String) -> CmdResult<Option<Pending>> {
-    use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || bridge_pending_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+#[derive(Deserialize)]
+pub struct JobArgsQ {
+    pub id: String,
+    #[serde(default)]
+    pub job: String,
+    #[serde(default)]
+    pub choices: Value,
 }
 
 #[tauri::command]
-pub async fn printer_bridge_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
+pub async fn printer_queue(app: tauri::AppHandle, id: String) -> CmdResult<Vec<Queued>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || bridge_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn printer_bridge_discard(app: tauri::AppHandle, id: String) -> CmdResult<bool> {
+pub async fn printer_queue_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    bridge_discard_now(&app.state::<AppState>(), &id)
+    tauri::async_runtime::spawn_blocking(move || queue_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn printer_queue_save(app: tauri::AppHandle, id: String, job: String, choices: Value) -> CmdResult<bool> {
+    use tauri::Manager;
+    queue_save_now(&app.state::<AppState>(), &id, &job, choices)
+}
+
+#[tauri::command]
+pub fn printer_queue_remove(app: tauri::AppHandle, id: String, job: String) -> CmdResult<bool> {
+    use tauri::Manager;
+    queue_remove_now(&app.state::<AppState>(), &id, &job)
+}
+
+/// Adds a file from this computer to a printer's queue (Start print › Queue it, on the computer).
+#[tauri::command]
+pub async fn printer_queue_add(app: tauri::AppHandle, id: String, path: String) -> CmdResult<String> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || queue_add_file(&app.state::<AppState>(), &id, std::path::Path::new(&path), "SpoolBook")).await.map_err(|e| e.to_string())?
+}
+
+// ---- watch folders: a sliced file dropped in a printer's folder joins its queue ----
+
+const SLICED_ENDINGS: [&str; 5] = [".gcode", ".gcode.3mf", ".gco", ".bgcode", ".3mf"];
+
+fn is_sliced_name(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    !n.starts_with('.') && !n.starts_with('~') && !n.ends_with(".part") && !n.ends_with(".tmp") && SLICED_ENDINGS.iter().any(|e| n.ends_with(e))
+}
+
+/// Looks in every printer's watch folder every few seconds. A file whose size
+/// hasn't changed since the last look (it has finished copying) is added to
+/// the queue, then moved into the folder's "Added" folder so it's added once.
+pub fn start_watch_folders(app: tauri::AppHandle) {
+    use tauri::Manager;
+    std::thread::spawn(move || {
+        let mut sizes: HashMap<std::path::PathBuf, u64> = HashMap::new();
+        loop {
+            std::thread::sleep(Duration::from_secs(4));
+            let state = app.state::<AppState>();
+            let folders = state.settings.lock().unwrap().watch_folders.clone();
+            let mut seen = std::collections::HashSet::new();
+            for (printer, folder) in folders {
+                let dir = std::path::Path::new(&folder);
+                for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                    let p = e.path();
+                    let name = e.file_name().to_string_lossy().into_owned();
+                    let Ok(meta) = e.metadata() else { continue };
+                    if !meta.is_file() || !is_sliced_name(&name) || meta.len() == 0 {
+                        continue;
+                    }
+                    seen.insert(p.clone());
+                    let before = sizes.insert(p.clone(), meta.len());
+                    if before != Some(meta.len()) {
+                        continue;
+                    }
+                    if queue_add_file(&state, &printer, &p, "Watch folder").is_ok() {
+                        let done = dir.join("Added");
+                        let _ = std::fs::create_dir_all(&done);
+                        let mut to = done.join(&name);
+                        if to.exists() {
+                            to = done.join(format!("{}-{name}", now_stamp().replace([':', '-'], "").chars().take(15).collect::<String>()));
+                        }
+                        let _ = std::fs::rename(&p, &to);
+                        sizes.remove(&p);
+                        let _ = app.emit("queue-changed", &printer);
+                    }
+                }
+            }
+            sizes.retain(|p, _| seen.contains(p));
+        }
+    });
+}
+
+#[tauri::command]
+pub fn printer_watch_folder(app: tauri::AppHandle, id: String) -> Option<String> {
+    use tauri::Manager;
+    app.state::<AppState>().settings.lock().unwrap().watch_folders.get(&id).cloned()
+}
+
+/// Sets (or with none, stops) a printer's watch folder on this computer.
+#[tauri::command]
+pub fn printer_set_watch_folder(app: tauri::AppHandle, id: String, path: Option<String>) -> CmdResult<()> {
+    use tauri::Manager;
+    let state = app.state::<AppState>();
+    queue_dir(&state, &id)?;
+    let settings = {
+        let mut s = state.settings.lock().unwrap();
+        match path.map(|p| p.trim().to_string()).filter(|p| !p.is_empty()) {
+            Some(p) => {
+                if !std::path::Path::new(&p).is_dir() {
+                    return Err("That folder isn't there.".into());
+                }
+                s.watch_folders.insert(id, p);
+            }
+            None => {
+                s.watch_folders.remove(&id);
+            }
+        }
+        s.clone()
+    };
+    crate::save_settings(&state, &settings)
 }
 
 #[tauri::command]
@@ -846,12 +1040,28 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_job" => serde_json::from_value::<JobArgs>(args).map_err(parse).and_then(|a| job_now(state, &a.id, &a.action)).map(Value::Bool),
         "printer_trend" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(trend_now(&a.id)))),
         "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
-        "printer_bridge_pending" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| bridge_pending_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
-        "printer_bridge_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| bridge_start_now(state, a)).map(Value::Bool),
-        "printer_bridge_discard" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| bridge_discard_now(state, &a.id)).map(Value::Bool),
-        // The Hub's note that a slicer sent a file: it waits, nothing starts.
+        "printer_queue" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| queue_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
+        "printer_queue_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| queue_start_now(state, a)).map(Value::Bool),
+        "printer_queue_save" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_save_now(state, &a.id, &a.job, a.choices)).map(Value::Bool),
+        "printer_queue_remove" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_remove_now(state, &a.id, &a.job)).map(Value::Bool),
+        // The Hub's note that a slicer sent a file: it joined the queue, nothing starts.
         "printer_bridge_received" => Ok(Value::Null),
         "printer_dry" => serde_json::from_value::<DryBoxArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| dry_now(state, &a)).map(Value::Bool),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_sliced_name;
+
+    #[test]
+    fn watch_folders_take_finished_sliced_files_only() {
+        for ok in ["Cube.gcode", "Cube_plate_1.gcode.3mf", "x.GCO", "y.bgcode"] {
+            assert!(is_sliced_name(ok), "{ok}");
+        }
+        for no in [".Cube.gcode", "~Cube.gcode", "Cube.gcode.part", "Cube.stl", "notes.txt", "Cube.gcode.tmp"] {
+            assert!(!is_sliced_name(no), "{no}");
+        }
+    }
 }

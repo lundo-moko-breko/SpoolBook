@@ -1,5 +1,5 @@
 import { portal } from "./portal";
-import SlicerSend from "./SlicerSend";
+import SlicerSend, { WatchFolder } from "./SlicerSend";
 import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
 import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
@@ -495,7 +495,12 @@ export default function PrinterForm(props: {
                 )}
               </div>
             )}
-            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu") && <SlicerSend id={c.id} nickname={c.nickname} />}
+            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu") && (
+              <>
+                <SlicerSend id={c.id} nickname={c.nickname} />
+                <WatchFolder id={c.id} />
+              </>
+            )}
             <label className="field wide">
               Notes
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />

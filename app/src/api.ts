@@ -1,4 +1,4 @@
-import type { BridgePending, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -658,21 +658,46 @@ export const api = {
     remote && !inHub ? call("hub_slicer_key", { id, name: name ?? null }) : Promise.resolve({ key: "preview-key-not-real", urls: [`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`] }),
   hubSlicerUrls: (id: string): Promise<string[]> => (remote && !inHub ? call("hub_slicer_urls", { id }) : Promise.resolve([`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`])),
 
-  // ---- files a slicer sent (the Hub's slicer bridge) ----
-  /** The file waiting for this printer, if a slicer sent one. */
-  async bridgePending(id: string): Promise<BridgePending | null> {
-    if (remote) return call("printer_bridge_pending", { id });
+  // ---- each printer's queue: files from a slicer, a watch folder or SpoolBook ----
+  async printerQueue(id: string): Promise<QueuedJob[]> {
+    if (remote) return call("printer_queue", { id });
+    return [];
+  },
+  /** Starts a queued file (the first unless `job` names one) with the Start print card's choices. */
+  async queueStart(args: { id: string; job?: string } & QueueChoices["args"]): Promise<boolean> {
+    if (remote) return call("printer_queue_start", { args });
+    return true;
+  },
+  /** Keeps the card's choices with a queued file, for "Plate cleared, start next". */
+  async queueSave(id: string, job: string, choices: QueueChoices): Promise<boolean> {
+    if (remote) return call("printer_queue_save", { id, job, choices });
+    return true;
+  },
+  async queueRemove(id: string, job: string): Promise<boolean> {
+    if (remote) return call("printer_queue_remove", { id, job });
+    return true;
+  },
+  /** Adds a sliced file on this computer to a printer's queue. Returns its job id. */
+  async queueAdd(id: string, path: string): Promise<string> {
+    if (remote && !inHub) return call("printer_queue_add", { id, path });
+    if (inHub) throw new Error("Add files to the queue from the computer running the Hub, or send them from the slicer.");
+    return "preview-job";
+  },
+  /** This printer's watch folder on this computer, if one is set. */
+  async watchFolder(id: string): Promise<string | null> {
+    if (remote && !inHub) return call("printer_watch_folder", { id });
     return null;
   },
-  /** Starts the waiting file with the Start print card's choices. */
-  async bridgeStart(args: { id: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
-    if (remote) return call("printer_bridge_start", { args });
-    return true;
+  async setWatchFolder(id: string, path: string | null): Promise<void> {
+    if (remote && !inHub) return call("printer_set_watch_folder", { id, path });
   },
-  async bridgeDiscard(id: string): Promise<boolean> {
-    if (remote) return call("printer_bridge_discard", { id });
-    return true;
+  async pickWatchFolder(title: string): Promise<string | null> {
+    if (!inTauri) return "~/Prints/Lil Panda";
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: true, multiple: false, title });
+    return typeof picked === "string" ? picked : null;
   },
+
 
   // ---- the Hub: on a phone ----
   /** Pairs this phone with the code from the computer's QR, and remembers its token. */

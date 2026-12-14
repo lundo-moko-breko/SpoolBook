@@ -95,11 +95,47 @@ export default function SlicerSend(props: { id: string; nickname: string }) {
             </ol>
             <span className="muted">
               Bambu Lab printers: OrcaSlicer hides the Wi-Fi icon until you allow it. In the printer settings (Advanced view on), Basic information, tick <b>Use 3rd-party print host</b>, save the preset, then follow the steps above.
-              OrcaSlicer then uses this page in the Device tab instead of Bambu's. Bambu Studio has no such setting: export the sliced file and use Print a file… on the monitor.
+              OrcaSlicer then uses this page in the Device tab instead of Bambu's. Bambu Studio has no such setting: use a watch folder (below), or Print a file… on the monitor.
             </span>
           </details>
         </>
       )}
+      {error && <div className="notice error small">{error}</div>}
+    </div>
+  );
+}
+
+/**
+ * A folder on this computer for this printer: a sliced file saved or exported
+ * into it joins the printer's queue (then moves into its "Added" folder).
+ */
+export function WatchFolder(props: { id: string }) {
+  const [folder, setFolder] = useState<string | null | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api.watchFolder(props.id).then(setFolder).catch(() => setFolder(null));
+  }, [props.id]);
+  const set = async (path: string | null) => {
+    setError(null);
+    try {
+      await api.setWatchFolder(props.id, path);
+      setFolder(path);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    }
+  };
+  if (folder === undefined) return null;
+  return (
+    <div className="slicer-send">
+      <div className="field">Watch folder</div>
+      <div className="muted small">
+        Export or save a sliced file (.gcode or .gcode.3mf) into this folder and it joins this printer's queue, then moves into the folder's "Added" folder. Works with Bambu Studio and any slicer, and with a shared folder on your network. Nothing starts until you press Start.
+      </div>
+      <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        {folder ? <code className="slicer-send-value">{folder}</code> : <span className="small muted">None</span>}
+        <button className="btn small-btn" onClick={async () => { const p = await api.pickWatchFolder("Choose this printer's watch folder"); if (p) set(p); }}>{folder ? "Change…" : "Choose a folder…"}</button>
+        {folder && <button className="btn small-btn" onClick={() => set(null)}>Stop watching</button>}
+      </div>
       {error && <div className="notice error small">{error}</div>}
     </div>
   );

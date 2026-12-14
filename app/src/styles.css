@@ -1996,3 +1996,14 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .slicer-send-value { font-size: 12px; overflow-wrap: anywhere; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
 .slicer-send-steps { margin: 6px 0; padding-left: 20px; }
 .slicer-send-steps li { margin: 3px 0; }
+
+/* Monitor › Queue */
+.mon-queue { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; background: var(--panel); }
+.mon-queue-head { display: flex; align-items: center; gap: 8px; }
+.mon-queue-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; }
+.mon-queue-n { width: 22px; height: 22px; border-radius: 50%; background: var(--panel-2); display: grid; place-items: center; font-size: 12px; }
+.mon-queue-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .mon-queue-row { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+  .mon-queue-row > .small { grid-column: 2 / -1; grid-row: 2; }
+}

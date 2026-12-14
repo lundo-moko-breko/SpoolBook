@@ -1143,15 +1143,27 @@ export interface SlicedFilament {
   meters?: number;
   preset_id?: string;
 }
-/** A sliced file a slicer sent to a printer's SpoolBook address, waiting to be started. */
-export interface BridgePending {
+/** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
+export interface QueueChoices {
+  /** The start command's arguments, without the file (it's the queued one). */
+  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } };
+  /** The job name and the print record's plan, for taking filament off the spools afterwards. */
+  name: string;
+  plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
+  total_g?: number;
+}
+
+/** A file waiting in a printer's queue: from a slicer, a watch folder, or SpoolBook. */
+export interface QueuedJob {
+  job: string;
   name: string;
   /** The slicer asked to print right away ("Upload and print"). */
   print: boolean;
   plate?: number;
-  /** The slicer key's name, e.g. "OrcaSlicer → Lil Panda". */
+  /** "Slicer → Lil Panda", "Watch folder", "SpoolBook". */
   from?: string;
   at?: string;
+  choices?: QueueChoices;
   file: SlicedFile;
 }
 
