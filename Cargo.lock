@@ -4156,6 +4156,8 @@ name = "spoolbook-scrying"
 version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
+ "ring",
+ "rustls",
  "serde",
  "serde_json",
  "ureq",

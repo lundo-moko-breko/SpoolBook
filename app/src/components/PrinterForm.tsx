@@ -1,6 +1,6 @@
 import { portal } from "./portal";
-import { Fragment, useDeferredValue, useMemo, useState } from "react";
-import { api } from "../api";
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { api, inHub } from "../api";
 import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
 import { slugify } from "../util";
@@ -43,14 +43,29 @@ export default function PrinterForm(props: {
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
   const route = c?.scrying as ScryingRoute | undefined;
-  const [liveKind, setLiveKind] = useState<"" | "moonraker">(route?.kind ?? "");
+  const [liveKind, setLiveKind] = useState<"" | "moonraker" | "bambu">(route?.kind ?? "");
   const [liveHost, setLiveHost] = useState(route?.host ?? "");
   const [liveTest, setLiveTest] = useState<{ busy?: boolean; live?: Live; error?: string } | null>(null);
   const linkedIp = (fromFind ? networkOfFind(fromFind).ip : c?.network?.ip) ?? "";
+  // Bambu: serial (else the linked one), access code (typed now; the saved one stays in the keychain), trusted certificate.
+  const linkedSerial = (fromFind ? networkOfFind(fromFind).serial : c?.network?.serial) ?? "";
+  const [bambuSerial, setBambuSerial] = useState(route?.serial ?? "");
+  const [bambuCode, setBambuCode] = useState("");
+  const [bambuPin, setBambuPin] = useState(route?.pin ?? "");
+  const [hasCode, setHasCode] = useState(false);
+  useEffect(() => {
+    if (c?.id && route?.kind === "bambu" && !inHub) api.printerBambuHasCode(c.id).then(setHasCode).catch(() => {});
+  }, [c?.id]);
   const testLive = async () => {
     setLiveTest({ busy: true });
     try {
-      setLiveTest({ live: await api.printerTest(liveKind || "moonraker", liveHost.trim() || linkedIp) });
+      if (liveKind === "bambu") {
+        const r = await api.printerBambuTest(c?.id, liveHost.trim() || linkedIp, bambuSerial.trim() || linkedSerial, bambuCode.trim() || undefined);
+        setBambuPin(r.pin);
+        setLiveTest({ live: r.live });
+      } else {
+        setLiveTest({ live: await api.printerTest(liveKind || "moonraker", liveHost.trim() || linkedIp) });
+      }
     } catch (e) {
       setLiveTest({ error: String(e).replace(/^Error: /, "") });
     }
@@ -110,6 +125,8 @@ export default function PrinterForm(props: {
   const addFound = (f: NetFind, guess?: CatalogPrinter) => {
     setFromFind(f);
     if (f.name) setNickname(f.name);
+    // A Bambu printer found on the network: its live status needs only the access code.
+    if (f.kind === "bambu" && !liveKind) setLiveKind("bambu");
     if (guess) pick(guess);
     else setQuery([f.maker, f.model].filter(Boolean).join(" ") || "");
     setTab("catalog");
@@ -149,12 +166,17 @@ export default function PrinterForm(props: {
       feed_storage: undefined,
       notes: notes.trim() || undefined,
       in: place || undefined,
-      scrying: liveKind ? { kind: liveKind, host: liveHost.trim() || undefined } : undefined,
+      scrying: liveKind
+        ? liveKind === "bambu"
+          ? { kind: "bambu", host: liveHost.trim() || undefined, serial: bambuSerial.trim() || undefined, pin: bambuPin || undefined }
+          : { kind: liveKind, host: liveHost.trim() || undefined }
+        : undefined,
       ...(fromFind ? { network: networkOfFind(fromFind) } : {}),
     };
     setBusy(true);
     try {
       await api.saveRecord("companion", record, existing?.path, existing?.version);
+      if (liveKind === "bambu" && bambuCode.trim()) await api.printerBambuCode(id, bambuCode.trim());
       // Spools in a feed or slot that no longer exists go back on the shelf.
       for (const sp of ws.spools) {
         const l = sp.record.location;
@@ -401,9 +423,10 @@ export default function PrinterForm(props: {
             <div className="form-grid">
               <label className="field">
                 Read it from the printer
-                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker"); setLiveTest(null); }}>
+                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker" | "bambu"); setLiveTest(null); }}>
                   <option value="">Off</option>
                   <option value="moonraker">Klipper (Moonraker), including Rinkhals</option>
+                  <option value="bambu">Bambu Lab (local network, access code)</option>
                 </select>
                 <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Only reads; it never controls the printer.</span>
               </label>
@@ -411,18 +434,43 @@ export default function PrinterForm(props: {
                 <label className="field">
                   Address
                   <input value={liveHost} onChange={(e) => { setLiveHost(e.target.value); setLiveTest(null); }} placeholder={linkedIp ? `${linkedIp} (from Find on my network)` : "192.168.1.50 or printer.local"} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-                  <span className="from">Leave blank to follow the address Find on my network linked. Add <b>:port</b> if it isn't 7125.</span>
+                  <span className="from">Leave blank to follow the address Find on my network linked.{liveKind === "moonraker" && <> Add <b>:port</b> if it isn't 7125.</>}</span>
                 </label>
               )}
+              {liveKind === "bambu" && (
+                <>
+                  <label className="field">
+                    Serial number
+                    <input value={bambuSerial} onChange={(e) => { setBambuSerial(e.target.value); setLiveTest(null); }} placeholder={linkedSerial ? `${linkedSerial} (from Find on my network)` : "On the printer: Settings › Device"} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
+                  </label>
+                  <label className="field">
+                    Access code
+                    {inHub ? (
+                      <span className="from">Set this on the computer running the Hub. It stays in that computer's keychain and never goes to phones.</span>
+                    ) : (
+                      <>
+                        <input type="password" value={bambuCode} onChange={(e) => { setBambuCode(e.target.value); setLiveTest(null); }} placeholder={hasCode ? "Saved in the keychain (type to replace)" : "8 characters, on the printer's screen"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                        <span className="from">On the printer: Settings › Network (WLAN), "Access Code". Kept in this computer's keychain, never in your library. It changes when LAN mode is switched.</span>
+                      </>
+                    )}
+                  </label>
+                </>
+              )}
             </div>
+            {liveKind === "bambu" && (
+              <div className="muted small" style={{ marginBottom: 8 }}>
+                Reads status, AMS slots and the camera straight from the printer, no Bambu account needed, and works with cloud mode on. Printing from SpoolBook will need LAN mode with Developer Mode later.
+                {bambuPin && <> Trusted certificate <code>{bambuPin.slice(0, 12)}…</code>{" "}<button className="btn" style={{ padding: "0 6px" }} onClick={() => { setBambuPin(""); setLiveTest(null); }}>Trust again</button></>}
+              </div>
+            )}
             {liveKind && (
               <div className="live-test">
-                <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp)} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
+                <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp) || (liveKind === "bambu" && (inHub || (!bambuSerial.trim() && !linkedSerial)))} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
                 {liveTest?.error && <span className="small bad-text">{liveTest.error}</span>}
                 {liveTest?.live && (
                   <span className="small">
                     {liveTest.live.online
-                      ? `Found ${liveTest.live.model ?? "a Klipper printer"}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.`
+                      ? `Found ${liveTest.live.model ?? (liveKind === "bambu" ? "the printer" : "a Klipper printer")}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.${liveKind === "bambu" && bambuCode.trim() ? " Save to keep the access code in the keychain." : ""}`
                       : liveTest.live.problem}
                   </span>
                 )}

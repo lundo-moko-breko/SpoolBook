@@ -424,8 +424,23 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
   }, [entry.id, l.online, l.state]);
 
   // Which SpoolBook spool sits in each slot the printer reports: the printer's first unit (ACE, AMS).
-  const unit = feedsOf(printer).find((f) => f.kind === "unit");
-  const spoolIn = (slot: LiveSlot) => (unit ? ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, unit.id, slot.index + 1)) : undefined);
+  // Slots past the first unit's go to the next unit (two AMS = 8 slots); a Bambu "External spool" is the spool holder.
+  const feeds = feedsOf(printer);
+  const units = feeds.filter((f) => f.kind === "unit");
+  const holder = feeds.find((f) => f.kind === "holder");
+  const placeOf = (slot: LiveSlot): { feed: string; n: number } | undefined => {
+    if (slot.unit === "External spool") return holder ? { feed: holder.id, n: 1 } : undefined;
+    let i = slot.index;
+    for (const u of units) {
+      if (i < u.slots) return { feed: u.id, n: i + 1 };
+      i -= u.slots;
+    }
+    return undefined;
+  };
+  const spoolIn = (slot: LiveSlot) => {
+    const at = placeOf(slot);
+    return at ? ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, at.feed, at.n)) : undefined;
+  };
   const nameOf = (id: string) => {
     const r = ws.reagentById.get(id)?.reagent;
     return r ? `${r.brand} ${r.name}` : id;
@@ -530,7 +545,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                 const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
                 return (
                   <button key={s.index} className={`live-slot ${sp ? "tappable" : ""} ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} disabled={!sp} onClick={() => sp && setSpoolOpen(sp.record.id)} title={sp ? "Open this spool" : [s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
-                    <span className="live-slot-n">{s.index + 1}</span>
+                    <span className="live-slot-n">{s.unit === "External spool" ? "Ext" : s.index + 1}</span>
                     <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
                     <span className="live-slot-text">
                       <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}</span>
@@ -540,7 +555,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                           <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
                         </>
                       ) : s.status === "loaded" ? (
-                        <span className="muted small">{s.name ? `${s.name} · ` : ""}not linked to a spool in SpoolBook</span>
+                        <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}not linked to a spool in SpoolBook</span>
                       ) : null}
                     </span>
                   </button>

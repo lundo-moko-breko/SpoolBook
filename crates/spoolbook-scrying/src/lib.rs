@@ -5,6 +5,7 @@
 //! open Klipper) is the first route. Each printer kind turns what it reports
 //! into the same [`Live`] shape, so the app shows every printer the same way.
 
+pub mod bambu;
 pub mod moonraker;
 
 use serde::{Deserialize, Serialize};
@@ -12,12 +13,18 @@ use serde::{Deserialize, Serialize};
 /// How to reach a printer, from the printer record's `scrying` field.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Route {
-    /// `moonraker` for now; `bambu`, `octoprint`, `prusalink` later.
+    /// `moonraker` or `bambu`; `octoprint`, `prusalink` later.
     pub kind: String,
     /// Address, with an optional port ("192.168.1.50" or "printer.home.lan:7125").
     /// Unset: the printer's linked network address.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host: Option<String>,
+    /// Bambu: the printer's serial number. Unset: the one found on the network.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serial: Option<String>,
+    /// Bambu: the fingerprint of the printer's certificate, trusted on first use.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pin: Option<String>,
 }
 
 /// One printer's state right now, the same for every kind of printer.
@@ -106,6 +113,18 @@ pub struct Slot {
     /// A spool id the printer keeps for this slot (Spoolman-style), if any.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spool_id: Option<String>,
+    /// How much is left, 0 to 100, where the printer knows (Bambu AMS with Bambu spools).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remain_pct: Option<f64>,
+    /// The spool's own tag as the printer read it (Bambu tray UUID), for linking to a SpoolBook spool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tag: Option<String>,
+    /// Which unit the slot is in ("AMS", "AMS 2", "External spool").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    /// The printer's filament preset id for the slot (Bambu tray_info_idx, e.g. "GFA00").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset_id: Option<String>,
 }
 
 /// One finished (or stopped) print from the printer's own history.

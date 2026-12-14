@@ -1010,10 +1010,14 @@ export interface NetworkSettings {
 
 /** How SpoolBook reads a printer's live status (Scrying), on the printer record as `scrying`. */
 export interface ScryingRoute {
-  /** "moonraker" (Klipper, incl. Rinkhals) for now. */
-  kind: "moonraker";
+  /** "moonraker" (Klipper, incl. Rinkhals) or "bambu" (Bambu Lab, local network). */
+  kind: "moonraker" | "bambu";
   /** Address with optional port. Unset: the printer's linked network address. */
   host?: string;
+  /** Bambu: the serial number. Unset: the one Find on my network linked. */
+  serial?: string;
+  /** Bambu: the printer's certificate fingerprint, trusted on first use. The access code lives in the keychain, never here. */
+  pin?: string;
 }
 
 export interface LiveTemp {
@@ -1030,6 +1034,14 @@ export interface LiveSlot {
   name?: string;
   vendor?: string;
   spool_id?: string;
+  /** 0 to 100, where the printer measures it (Bambu AMS, tagged Bambu spools). */
+  remain_pct?: number;
+  /** The spool's tag as the printer read it (Bambu tray UUID). */
+  tag?: string;
+  /** "AMS", "AMS 2", "External spool". */
+  unit?: string;
+  /** The printer's own filament preset id (Bambu tray_info_idx). */
+  preset_id?: string;
 }
 
 /** A printer's state right now, the same for every kind of printer. */
