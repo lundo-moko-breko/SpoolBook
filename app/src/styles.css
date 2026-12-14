@@ -1805,7 +1805,13 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .ov-slot .live-dot { width: 10px; height: 10px; border: 1px solid rgba(255,255,255,0.6); }
 .ov-warn { color: #ffd27a; }
 .zoom-view .cam-ov { z-index: 5; font-size: 15px; padding-top: env(safe-area-inset-top); }
-.zoom-view .cam-ov .ov-box-top, .wall-kiosk .wall-tile:first-child .ov-box-top { padding-right: 64px; }
+/* The overlay's top bar stops short of the close button rather than running under it. */
+.zoom-view .cam-ov .ov-box-top { margin-right: calc(max(10px, env(safe-area-inset-right)) + 58px); border-bottom-right-radius: 8px; }
+/* The close button gets its own layer (WebKit can paint a clipped picture over a later z-index),
+   and on a phone the overlay starts below it instead of sharing the top edge. */
+.zoom-bar, .wall-exit { transform: translateZ(0); }
+/* Full-screen wall: a thin strip on top holds the close button, so no tile sits under it. */
+.wall.wall-kiosk { padding-top: calc(max(8px, env(safe-area-inset-top)) + 52px); }
 .zoom-view .cam-ov.ov-small { font-size: 12px; }
 .zoom-view .cam-ov.ov-large { font-size: 20px; }
 .wall-link { display: flex; flex-direction: column; gap: 8px; }

@@ -28,6 +28,18 @@ const PAGES = [
   { name: "home", nav: "Home" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "camera-full", nav: "Printer monitor", then: async (p) => {
+    await p.click(".live-mini >> nth=0");
+    await p.click("button[aria-label='Full screen']");
+    await p.waitForTimeout(300);
+    // The close button must not be covered by the camera overlay.
+    const hit = await p.evaluate(() => {
+      const x = document.querySelector(".zoom-bar button[aria-label='Close full screen']").getBoundingClientRect();
+      return [...document.querySelectorAll(".zoom-view .ov-box")].some((b) => { const r = b.getBoundingClientRect(); return r.width && r.left < x.right && r.right > x.left && r.top < x.bottom && r.bottom > x.top; });
+    });
+    await p.keyboard.press("Escape");
+    if (hit) throw new Error("the camera overlay covers the full-screen close button");
+  } },
   { name: "wall", nav: "Printer monitor", then: (p) => p.click("button:has-text('All cameras')") },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
