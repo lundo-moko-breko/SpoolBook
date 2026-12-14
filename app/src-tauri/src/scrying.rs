@@ -237,6 +237,12 @@ pub fn printer_trend(id: String) -> Vec<Sample> {
 }
 
 /// Every printer with a live route, read now (all at once).
+/// One printer read now, or None when it isn't watched.
+pub(crate) fn live_one(state: &AppState, id: &str) -> Option<Live> {
+    let w = watched(state).ok()?.into_iter().find(|w| w.id == id)?;
+    Some(read_one(&w).live)
+}
+
 pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
     let list = watched(state)?;
     let out: Vec<LiveEntry> = std::thread::scope(|s| {
@@ -1033,6 +1039,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
     let to = |v: Result<Value, serde_json::Error>| v.map_err(crate::err);
     Some(match cmd {
         "printers_live" => live_now(state).and_then(|v| to(serde_json::to_value(v))),
+        "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),

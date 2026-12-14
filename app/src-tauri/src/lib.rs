@@ -4,6 +4,7 @@
 mod sensors;
 mod network;
 mod scrying;
+mod lanes;
 mod handoff;
 mod presets;
 mod slicers;

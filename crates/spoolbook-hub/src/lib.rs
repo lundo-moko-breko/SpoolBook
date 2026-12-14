@@ -869,4 +869,60 @@ mod tests {
         assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", &key))).await.unwrap().0, 403);
         hub.stop();
     }
+
+    #[tokio::test]
+    async fn a_slicer_reads_slots_and_sends_like_moonraker() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let seen = Arc::new(Mutex::new(Vec::<(String, Value)>::new()));
+        let log = seen.clone();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| {
+            log.lock().unwrap().push((cmd.to_string(), args.clone()));
+            Ok(match cmd {
+                "printer_lanes" => json!({ "namespace": "lane_data", "value": { "lane1": { "lane": "0", "material": "PLA", "color": "#000000" } } }),
+                _ => json!([]),
+            })
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, bridge_port: Some(0) }, &ca, dispatch, assets)
+            .await
+            .unwrap();
+        let port = hub.info.bridge_port.unwrap();
+        let (key, _) = hub.add_slicer("big-max", "OrcaSlicer").unwrap();
+        let get = |path: &str, key: &str| format!("GET {path} HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nConnection: close\r\n\r\n").into_bytes();
+        // At the root (the key names the printer) and under the printer's path.
+        for path in ["/server/info", "/p/big-max/server/info"] {
+            let req = get(path, &key);
+            let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
+            assert_eq!(status, 200, "{path}");
+            assert!(body.contains("\"klippy_state\":\"ready\""), "{body}");
+        }
+        let req = get("/p/lil-panda/server/info", &key);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 403);
+        let req = get("/server/database/item?namespace=lane_data", &key);
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
+        assert_eq!(status, 200);
+        assert!(body.contains("\"lane1\""), "{body}");
+        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_lanes" && a["id"] == "big-max"));
+        let req = get("/server/database/item?namespace=other", &key);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 404);
+
+        // Moonraker's upload, then print/start: the job waits, marked to print.
+        let b = "XyZboundary";
+        let form = format!("--{b}\r\nContent-Disposition: form-data; name=\"root\"\r\n\r\ngcodes\r\n--{b}\r\nContent-Disposition: form-data; name=\"print\"\r\n\r\nfalse\r\n--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"Cube.gcode\"\r\nContent-Type: application/octet-stream\r\n\r\nG28\r\n--{b}--\r\n");
+        let req = format!("POST /server/files/upload HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
+        assert_eq!(status, 201, "{body}");
+        let start = r#"{"jsonrpc":"2.0","method":"printer.print.start","params":{"filename":"Cube.gcode"},"id":7}"#;
+        let req = format!("POST /printer/print/start HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{start}", start.len());
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
+        assert_eq!(status, 200, "{body}");
+        let waiting = std::fs::read_dir(dir.path().join("bridge/big-max")).unwrap().next().unwrap().unwrap().path();
+        let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
+        assert_eq!(meta["print"], json!(true));
+        // G-code commands aren't run.
+        let req = format!("POST /printer/gcode/script HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap().0, 403);
+        hub.stop();
+    }
 }

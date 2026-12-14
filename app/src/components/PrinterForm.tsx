@@ -1,5 +1,6 @@
 import { portal } from "./portal";
 import SlicerSend, { WatchFolder } from "./SlicerSend";
+import QuickCast from "./QuickCast";
 import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
 import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
@@ -501,6 +502,7 @@ export default function PrinterForm(props: {
                 <WatchFolder id={c.id} />
               </>
             )}
+            {existing && c && !inHub && <QuickCast printer={c} />}
             <label className="field wide">
               Notes
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />

@@ -2007,3 +2007,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .mon-queue-row { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
   .mon-queue-row > .small { grid-column: 2 / -1; grid-row: 2; }
 }
+
+/* Quick sync: cast presets for what's loaded (Printers › Edit). */
+.quick-cast .quick-cast-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quick-cast .quick-cast-row .small { flex: 1 1 220px; min-width: 0; }

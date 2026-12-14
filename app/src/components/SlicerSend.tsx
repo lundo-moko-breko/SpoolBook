@@ -98,6 +98,17 @@ export default function SlicerSend(props: { id: string; nickname: string }) {
               OrcaSlicer then uses this page in the Device tab instead of Bambu's. Bambu Studio has no such setting: use a watch folder (below), or Print a file… on the monitor.
             </span>
           </details>
+          <details className="small">
+            <summary>Filament Sync from SpoolBook (OrcaSlicer 2.5 and later)</summary>
+            <ol className="slicer-send-steps">
+              <li>Do the steps above first.</li>
+              <li>In this printer's settings (Advanced view on), Basic information, set <b>Printer Agent</b> to <b>Moonraker</b> and save the preset.</li>
+              <li>Press the Sync button next to Filaments on the Prepare tab. Each slot gets the filament loaded in it here in SpoolBook, in its color, with the maker's preset for that filament (or the generic one for its type).</li>
+            </ol>
+            <span className="muted">
+              With this agent, Print sends the file the way Klipper printers take it; SpoolBook still holds it for the Start print card. SpoolBook never changes the printer preset: you set the agent yourself, and can set it back.
+            </span>
+          </details>
         </>
       )}
       {error && <div className="notice error small">{error}</div>}

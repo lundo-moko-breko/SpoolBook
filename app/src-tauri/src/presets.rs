@@ -386,7 +386,7 @@ type IndexCache = Mutex<HashMap<String, (Instant, Arc<sl::Index>)>>;
 
 /// A slicer's preset index, kept for a couple of minutes: building one reads
 /// every bundled preset (thousands of small files).
-fn index(state: &AppState, slicer: &str, account: Option<&str>) -> CmdResult<Arc<sl::Index>> {
+pub(crate) fn index(state: &AppState, slicer: &str, account: Option<&str>) -> CmdResult<Arc<sl::Index>> {
     static CACHE: OnceLock<IndexCache> = OnceLock::new();
     let key = format!("{slicer}/{}", account.unwrap_or(""));
     let cache = CACHE.get_or_init(Default::default);
