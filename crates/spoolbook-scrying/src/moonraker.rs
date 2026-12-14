@@ -21,8 +21,9 @@ pub struct Client {
 #[derive(Debug, Clone, Default)]
 pub struct Objects {
     pub names: Vec<String>,
-    /// Moonraker lists a webcam (or the printer is known to have one).
-    pub camera: bool,
+    /// Moonraker lists a webcam. None until it has answered: a busy printer
+    /// (starting a print) can time out, and that mustn't read as "no camera".
+    pub camera: Option<bool>,
 }
 
 impl Objects {
@@ -93,8 +94,13 @@ impl Client {
     pub fn objects(&self) -> Result<Objects, String> {
         let v = self.get("/printer/objects/list")?;
         let names = v.get("objects").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
-        let camera = self.get("/server/webcams/list").ok().and_then(|v| v.get("webcams")?.as_array().map(|a| !a.is_empty())).unwrap_or(false);
-        Ok(Objects { names, camera })
+        Ok(Objects { names, camera: self.has_camera() })
+    }
+
+    /// Whether Moonraker lists a webcam; None when it didn't answer.
+    fn has_camera(&self) -> Option<bool> {
+        let v = self.get("/server/webcams/list").ok()?;
+        Some(v.get("webcams").and_then(Value::as_array).is_some_and(|a| !a.is_empty()))
     }
 
     pub fn query(&self, objects: &Objects) -> Result<Value, String> {
@@ -252,7 +258,10 @@ impl Client {
         }
         let m = meta.as_ref().filter(|(f, _)| f == &file).map(|(_, m)| m);
         let mut l = parse(&status, Some(&info), m);
-        l.camera = objects.as_ref().map(|o| o.camera).unwrap_or(false);
+        if let Some(o) = objects.as_mut().filter(|o| o.camera.is_none()) {
+            o.camera = self.has_camera();
+        }
+        l.camera = objects.as_ref().and_then(|o| o.camera).unwrap_or(false);
         l.light = self.light().map(|(_, on)| on);
         l
     }
@@ -510,7 +519,7 @@ mod tests {
 
     #[test]
     fn picks_objects_to_ask_for() {
-        let o = Objects { camera: false, names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan", "fan_generic aux"].iter().map(|s| s.to_string()).collect() };
+        let o = Objects { camera: Some(false), names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan", "fan_generic aux"].iter().map(|s| s.to_string()).collect() };
         assert_eq!(o.wanted(), ["print_stats", "heater_bed", "mmu", "fan", "extruder", "extruder1", "heater_generic chamber", "fan_generic aux"]);
     }
 
