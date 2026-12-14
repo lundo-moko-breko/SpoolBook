@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, hubToken, inHub } from "../api";
+import { api, hubToken, inHub, wallLink } from "../api";
+import { qrSvgPath } from "../labels";
 import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
-import { useWorkshop } from "../workshop";
+import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
@@ -10,6 +11,9 @@ import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
+import { portal } from "../components/portal";
+import { amountLeft, lowPct } from "../tools/smart";
+import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -229,6 +233,8 @@ export default function MonitorPage(props: { focus?: string }) {
   const focus = props.focus && watched.some((c) => c.record.id === props.focus) ? props.focus : undefined;
   const entry = focus ? list?.find((e) => e.id === focus) : undefined;
 
+  if (props.focus === WALL) return <Wall list={list} at={at} error={error} />;
+
   if (focus) {
     const printer = watched.find((c) => c.record.id === focus)!.record;
     return (
@@ -267,6 +273,7 @@ export default function MonitorPage(props: { focus?: string }) {
         <span className="muted small hide-phone">Live from your printers. Only reads; nothing here changes what a printer does.</span>
         <span style={{ flex: 1 }} />
         <Updated at={at} />
+        {sorted.some((e) => e.live.camera) && <button className="btn" onClick={() => ws.go("monitor", WALL)} title="Every printer's camera on one screen">All cameras</button>}
         <button className="btn" onClick={() => ws.go("my-printers")}>My printers</button>
       </div>
       <div className="monitor">
@@ -366,6 +373,40 @@ function looksLike(slot: LiveSlot, material: string | undefined, hex: string | u
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 90;
 }
 
+/**
+ * Which SpoolBook spool sits in each slot the printer reports. Slots go to the
+ * printer's units in order (two AMS = 8 slots). A Bambu "External spool" goes to
+ * the feed marked External port (several through a Y: the one picked on the
+ * Monitor, else the only one whose spool matches), else the spool holder.
+ */
+export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
+  const feeds = feedsOf(printer);
+  const units = feeds.filter((f) => f.kind === "unit");
+  const holder = feeds.find((f) => f.kind === "holder");
+  const marked = feeds.filter((f) => f.kind !== "unit" && f.ext_port);
+  const extFeeds: Feed[] = marked.length ? marked : holder ? [holder] : [];
+  const loadedIn = (f: Feed) => ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, f.id, 1));
+  const looksLikeSpool = (slot: LiveSlot, sp: SpoolRec) => looksLike(slot, ws.reagentById.get(sp.record.reagent_id)?.reagent.material, spoolColor(ws.stash, sp.record).hex);
+  const extSlot = l.slots.find((s) => s.unit === "External spool");
+  const extMatches = extSlot && extSlot.status === "loaded" ? extFeeds.filter((f) => { const sp = loadedIn(f); return sp && looksLikeSpool(extSlot, sp); }) : [];
+  const picked = extFeeds.find((f) => f.id === printer.ext_feed);
+  const extFeed: Feed | undefined = extFeeds.length === 1 ? extFeeds[0] : picked ?? (extMatches.length === 1 ? extMatches[0] : undefined);
+  const placeOf = (slot: LiveSlot): { feed: string; n: number } | undefined => {
+    if (slot.unit === "External spool") return extFeed ? { feed: extFeed.id, n: 1 } : undefined;
+    let i = slot.index;
+    for (const u of units) {
+      if (i < u.slots) return { feed: u.id, n: i + 1 };
+      i -= u.slots;
+    }
+    return undefined;
+  };
+  const spoolIn = (slot: LiveSlot) => {
+    const at = placeOf(slot);
+    return at ? ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, at.feed, at.n)) : undefined;
+  };
+  return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn };
+}
+
 function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
@@ -436,19 +477,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
   // Which SpoolBook spool sits in each slot the printer reports: the printer's first unit (ACE, AMS).
   // Slots past the first unit's go to the next unit (two AMS = 8 slots); a Bambu "External spool" is the spool holder.
-  const feeds = feedsOf(printer);
-  const units = feeds.filter((f) => f.kind === "unit");
-  const holder = feeds.find((f) => f.kind === "holder");
-  // The external spool input: the feeds marked for it (several = a Y splitter), else the spool holder.
-  const marked = feeds.filter((f) => f.kind !== "unit" && f.ext_port);
-  const extFeeds: Feed[] = marked.length ? marked : holder ? [holder] : [];
-  const loadedIn = (f: Feed) => ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, f.id, 1));
-  const extSlot = l.slots.find((s) => s.unit === "External spool");
-  const looksLikeSpool = (slot: LiveSlot, sp: SpoolRec) => looksLike(slot, ws.reagentById.get(sp.record.reagent_id)?.reagent.material, spoolColor(ws.stash, sp.record).hex);
-  // Which of them feeds now: the one picked on this screen, else the only one whose spool matches what the printer reports.
-  const extMatches = extSlot && extSlot.status === "loaded" ? extFeeds.filter((f) => { const sp = loadedIn(f); return sp && looksLikeSpool(extSlot, sp); }) : [];
-  const picked = extFeeds.find((f) => f.id === printer.ext_feed);
-  const extFeed: Feed | undefined = extFeeds.length === 1 ? extFeeds[0] : picked ?? (extMatches.length === 1 ? extMatches[0] : undefined);
+  const { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn } = slotSpools(ws, printer, l);
+  const overlay = useOverlayPrefs();
   const [extBusy, setExtBusy] = useState(false);
   const pickExt = async (f: Feed) => {
     const stored = ws.companions.find((c) => c.record.id === printer.id);
@@ -460,19 +490,6 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     } finally {
       setExtBusy(false);
     }
-  };
-  const placeOf = (slot: LiveSlot): { feed: string; n: number } | undefined => {
-    if (slot.unit === "External spool") return extFeed ? { feed: extFeed.id, n: 1 } : undefined;
-    let i = slot.index;
-    for (const u of units) {
-      if (i < u.slots) return { feed: u.id, n: i + 1 };
-      i -= u.slots;
-    }
-    return undefined;
-  };
-  const spoolIn = (slot: LiveSlot) => {
-    const at = placeOf(slot);
-    return at ? ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, at.feed, at.n)) : undefined;
   };
   const nameOf = (id: string) => {
     const r = ws.reagentById.get(id)?.reagent;
@@ -501,7 +518,11 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {shown && view !== "off" && (
           <button className="btn small-btn" title="Full screen (pinch or scroll to zoom)" aria-label="Full screen" onClick={() => setFull(true)}>⛶</button>
         )}
-        {full && shown && <ZoomView src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)} />}
+        {full && shown && (
+          <ZoomView src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)}>
+            {view === "camera" && <CameraOverlay entry={entry} printer={printer} style={overlay.camera} prefs={overlay} />}
+          </ZoomView>
+        )}
         {light !== undefined && (
           <button
             className={`btn small-btn live-light ${light ? "on" : ""}`}
@@ -638,6 +659,486 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The monitor's "All cameras" screen (the multiviewer). */
+export const WALL = "~cameras";
+const WALL_ORDER_KEY = "spoolbook.wall.order";
+const WALL_SNAP_KEY = "spoolbook.wall.snapshots";
+
+function readPref<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : (JSON.parse(v) as T);
+  } catch {
+    return fallback;
+  }
+}
+function writePref(key: string, v: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Columns for n tiles: 1, 2, 2x2, 3x2, 3x3, then 4 wide. */
+const wallCols = (n: number) => (n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4);
+
+/** Wall layouts: how many tiles a page holds, and its columns. "10" = 8 small on top, 2 big below. */
+const LAYOUTS: { id: string; label: string; per: number; cols: number }[] = [
+  { id: "auto", label: "Fit all", per: 0, cols: 0 },
+  { id: "1", label: "1", per: 1, cols: 1 },
+  { id: "2", label: "2", per: 2, cols: 2 },
+  { id: "4", label: "4 (2×2)", per: 4, cols: 2 },
+  { id: "6", label: "6 (3×2)", per: 6, cols: 3 },
+  { id: "9", label: "9 (3×3)", per: 9, cols: 3 },
+  { id: "16", label: "16 (4×4)", per: 16, cols: 4 },
+  { id: "10", label: "8 + 2 big", per: 8, cols: 4 },
+];
+const WALL_LAYOUT_KEY = "spoolbook.wall.layout";
+const WALL_BIG_KEY = "spoolbook.wall.big";
+const WALL_CYCLE_KEY = "spoolbook.wall.cycle";
+
+/** layout and page from a "#wall&layout=9&page=2" address, so a page can be bookmarked. */
+function wallHash(): { layout?: string; page?: number } {
+  if (typeof location === "undefined" || !location.hash.startsWith("#wall")) return {};
+  const q = new URLSearchParams(location.hash.slice(1));
+  const page = Number(q.get("page"));
+  return { layout: q.get("layout") ?? undefined, page: page > 0 ? page : undefined };
+}
+
+/**
+ * Every printer with a camera in one grid, each with its status on top.
+ * Through the Hub each tile is the live stream (the Hub pulls each camera once
+ * however many screens watch); on the desktop, or with "Snapshots" on for a
+ * slow link, each tile is a picture every few seconds. Read-only.
+ */
+function Wall(props: { list: LiveEntry[] | null; at: number; error: string | null }) {
+  const ws = useWorkshop();
+  const [order, setOrder] = useState<string[]>(() => readPref(WALL_ORDER_KEY, []));
+  const [snaps, setSnaps] = useState<boolean>(() => readPref(WALL_SNAP_KEY, false));
+  const [kiosk, setKiosk] = useState(wallLink);
+  const [share, setShare] = useState(false);
+  const [big, setBig] = useState<string | null>(null);
+  const [drag, setDrag] = useState<string | null>(null);
+  const [layoutId, setLayoutId] = useState<string>(() => wallHash().layout ?? readPref(WALL_LAYOUT_KEY, "auto"));
+  const [page, setPage] = useState<number>(() => wallHash().page ?? 1);
+  const [bigs, setBigs] = useState<[string | null, string | null]>(() => readPref(WALL_BIG_KEY, [null, null]));
+  const [cycle, setCycle] = useState<number>(() => readPref(WALL_CYCLE_KEY, 0));
+  const layout = LAYOUTS.find((x) => x.id === layoutId) ?? LAYOUTS[0];
+  const cams = (props.list ?? []).filter((e) => e.live.camera);
+  const rank = (id: string) => {
+    const i = order.indexOf(id);
+    return i < 0 ? 1000 : i;
+  };
+  const tiles = [...cams].sort((a, b) => rank(a.id) - rank(b.id) || byActivity(a, b));
+  const pages = layout.per ? Math.max(1, Math.ceil(tiles.length / layout.per)) : 1;
+  const pageNow = Math.min(page, pages);
+  const shown = big ? tiles.filter((t) => t.id === big) : layout.per ? tiles.slice((pageNow - 1) * layout.per, pageNow * layout.per) : tiles;
+  const spotlight = layout.id === "10" && !big;
+  // The two big viewers of "8 + 2 big": what was sent there, else the first cameras.
+  const bigIds = spotlight ? ([0, 1] as const).map((i) => (bigs[i] && tiles.some((t) => t.id === bigs[i]) ? bigs[i] : tiles[i]?.id ?? null)) : [];
+  const sendBig = (i: 0 | 1, id: string) => {
+    const next: [string | null, string | null] = [...bigs] as [string | null, string | null];
+    next[i] = id;
+    setBigs(next);
+    writePref(WALL_BIG_KEY, next);
+  };
+  const pickLayout = (id: string) => {
+    setLayoutId(id);
+    setPage(1);
+    writePref(WALL_LAYOUT_KEY, id);
+  };
+  const turn = (d: number) => setPage((p) => ((Math.min(p, pages) - 1 + d + pages) % pages) + 1);
+  // In a browser the address follows the layout and page, so each page can be bookmarked.
+  useEffect(() => {
+    if (!inHub) return;
+    history.replaceState(null, "", `${location.pathname}#wall&layout=${layout.id}&page=${pageNow}`);
+  }, [layout.id, pageNow]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
+      if (e.key === "ArrowRight") turn(1);
+      if (e.key === "ArrowLeft") turn(-1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages]);
+  // Turn the pages by themselves, for a wall nobody touches.
+  useEffect(() => {
+    if (!cycle || pages < 2) return;
+    const t = setInterval(() => turn(1), cycle * 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cycle, pages]);
+  const noCam = (props.list ?? []).filter((e) => !e.live.camera);
+
+  const moveTo = (id: string, before: string) => {
+    if (id === before) return;
+    const ids = tiles.map((t) => t.id).filter((x) => x !== id);
+    ids.splice(ids.indexOf(before), 0, id);
+    setOrder(ids);
+    writePref(WALL_ORDER_KEY, ids);
+  };
+  const goKiosk = async (on: boolean) => {
+    setKiosk(on);
+    try {
+      if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+      if (!on && document.fullscreenElement) await document.exitFullscreen?.();
+    } catch {
+      /* the window just fills instead */
+    }
+  };
+  useEffect(() => {
+    const f = () => !document.fullscreenElement && setKiosk(false);
+    document.addEventListener("fullscreenchange", f);
+    return () => document.removeEventListener("fullscreenchange", f);
+  }, []);
+  useEffect(() => {
+    if (!kiosk) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && goKiosk(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kiosk]);
+
+  const live = inHub && !snaps;
+  const tileFor = (e: LiveEntry, extra: { className?: string; onPick?: () => void; onPickRight?: () => void } = {}) => (
+          <WallTile
+            key={`${extra.className ?? ""}${e.id}`}
+            entry={e}
+            printer={ws.companions.find((c) => c.record.id === e.id)?.record}
+            prefs={prefs}
+            live={live}
+            every={every}
+            dragging={drag === e.id}
+            className={extra.className}
+            compact={(layout.id === "10" && !extra.className) || layout.id === "16"}
+            onPick={extra.onPick}
+            onPickRight={extra.onPickRight}
+            onOpen={() => ws.go("monitor", e.id)}
+            onBig={() => setBig(big ? null : e.id)}
+            onDragStart={() => setDrag(e.id)}
+            onDragEnd={() => setDrag(null)}
+            onDropHere={() => drag && moveTo(drag, e.id)}
+          />
+        );
+  const prefs = useOverlayPrefs();
+  // A wall screen stays awake while it shows the cameras.
+  useEffect(() => {
+    if (!kiosk) return;
+    type Lock = { release: () => Promise<void> };
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<Lock> } };
+    let lock: Lock | undefined;
+    const get = () => {
+      if (document.visibilityState === "visible") nav.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {});
+    };
+    get();
+    document.addEventListener("visibilitychange", get);
+    return () => {
+      document.removeEventListener("visibilitychange", get);
+      lock?.release().catch(() => {});
+    };
+  }, [kiosk]);
+  // More tiles = a slower picture each, so a weak computer or link keeps up.
+  const every = shown.length > 4 ? 3000 : shown.length > 1 ? 1500 : 800;
+
+  // Full screen, the wall is lifted out of the page (like the full-screen camera), so the
+  // app's top bar and tab bar can't sit over it.
+  const view = (
+    <div className={`wall ${kiosk ? "wall-kiosk" : ""}`}>
+      {!kiosk && (
+        <div className="page-head monitor-head">
+          <button className="btn" onClick={() => (big ? setBig(null) : ws.go("monitor"))} aria-label="Back">‹ {big ? "All cameras" : "Monitor"}</button>
+          <h1>All cameras</h1>
+          <span style={{ flex: 1 }} />
+          <Updated at={props.at} />
+          {inHub && (
+            <label className="small wall-snaps" title="A picture every few seconds instead of live video: easier on a slow link, like away from home">
+              <input type="checkbox" checked={snaps} onChange={(e) => { setSnaps(e.target.checked); writePref(WALL_SNAP_KEY, e.target.checked); }} /> Snapshots
+            </label>
+          )}
+          <select className="select" value={layout.id} onChange={(e) => pickLayout(e.target.value)} aria-label="Layout" title="How many cameras on a page">
+            {LAYOUTS.map((x) => (
+              <option key={x.id} value={x.id}>{x.label}</option>
+            ))}
+          </select>
+          {pages > 1 && (
+            <select className="select" value={cycle} onChange={(e) => { setCycle(Number(e.target.value)); writePref(WALL_CYCLE_KEY, Number(e.target.value)); }} aria-label="Turn pages" title="Turn the pages by themselves">
+              <option value={0}>Pages: by hand</option>
+              <option value={15}>Next page every 15 s</option>
+              <option value={30}>Every 30 s</option>
+              <option value={60}>Every minute</option>
+            </select>
+          )}
+          {!inHub && <button className="btn" onClick={() => setShare(true)} title="A link that opens this wall on a TV, a Raspberry Pi or any browser">Link for another screen</button>}
+          <button className="btn" onClick={() => goKiosk(true)} title="Fill the screen, for a spare monitor. Esc to leave.">Full screen</button>
+        </div>
+      )}
+      {share && <WallLink hash={`layout=${layout.id}&page=${pageNow}`} onClose={() => setShare(false)} />}
+      {kiosk && <button className="btn small-btn wall-exit" onClick={() => goKiosk(false)} aria-label="Leave full screen">✕</button>}
+      {props.error && <div className="notice error">{props.error}</div>}
+      {props.list === null && !props.error && <div className="muted">Asking your printers…</div>}
+      {props.list !== null && tiles.length === 0 && <div className="empty"><p>None of your watched printers has a camera SpoolBook can show.</p></div>}
+      <div className={`wall-grid ${spotlight ? "wall-spotlight" : ""}`} style={{ ["--wall-cols" as string]: String(big ? 1 : layout.cols || wallCols(shown.length)) }}>
+        {shown.map((e) => tileFor(e, spotlight ? { onPick: () => sendBig(0, e.id), onPickRight: () => sendBig(1, e.id) } : {}))}
+        {spotlight &&
+          bigIds.map((id, i) => {
+            const e = tiles.find((t) => t.id === id);
+            return e ? tileFor(e, { className: `wall-big wall-big-${i}` }) : <div key={`big${i}`} className={`wall-tile wall-big wall-big-${i}`}><span className="wall-note">Click a camera to show it here{i ? " (right-click)" : ""}</span></div>;
+          })}
+      </div>
+      {pages > 1 && !big && (
+        <div className={`wall-pager ${kiosk ? "wall-pager-kiosk" : ""}`}>
+          <button className="btn small-btn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
+          <span className="small">Page {pageNow} of {pages}</span>
+          <button className="btn small-btn" onClick={() => turn(1)} aria-label="Next page">›</button>
+        </div>
+      )}
+      {!kiosk && !big && noCam.length > 0 && <div className="muted small">No camera: {noCam.map((e) => e.nickname).join(", ")}.</div>}
+      {!kiosk && !big && tiles.length > 1 && (
+        <div className="muted small">
+          Drag a tile to move it. Double-click a tile to show just that one; click its name for the printer's own screen.
+          {spotlight ? " Click a small tile to show it in the left big viewer, right-click (or long-press) for the right one." : ""}
+          {pages > 1 ? " ← and → turn the pages." : ""}
+        </div>
+      )}
+    </div>
+  );
+  return kiosk ? portal(view) : view;
+}
+
+function WallTile(props: {
+  entry: LiveEntry;
+  printer?: Companion;
+  prefs: OverlayPrefs;
+  live: boolean;
+  every: number;
+  dragging: boolean;
+  className?: string;
+  compact?: boolean;
+  /** "8 + 2 big": a click sends this camera to the left big viewer, a right-click to the right one. */
+  onPick?: () => void;
+  onPickRight?: () => void;
+  onOpen: () => void;
+  onBig: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onDropHere: () => void;
+}) {
+  const { entry: e } = props;
+  const l = e.live;
+  const [img, setImg] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [streamOk, setStreamOk] = useState(true);
+  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
+  const [seenN, setSeenN] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const v = document.visibilityState === "visible";
+      setSeen(v);
+      if (v) setSeenN((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", f);
+    return () => document.removeEventListener("visibilitychange", f);
+  }, []);
+  useEffect(() => {
+    if (streamOk) return;
+    const t = setTimeout(() => setStreamOk(true), 60000);
+    return () => clearTimeout(t);
+  }, [streamOk]);
+  const streaming = props.live && streamOk && seen && l.online;
+  const url = streaming ? `/camera/${encodeURIComponent(e.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  usePoll(async () => {
+    try {
+      setImg(await within(api.printerCamera(e.id), 8000));
+      setProblem(null);
+    } catch (err) {
+      setProblem(String(err).replace(/^Error: /, ""));
+    }
+  }, props.every, !streaming && l.online, [e.id]);
+  const pic = url ?? img;
+  // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
+  const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
+  const alarm = l.state === "error" || l.state === "paused";
+  return (
+    <div
+      className={`wall-tile state-${l.state} ${alarm ? "alarm" : ""} ${props.dragging ? "dragging" : ""} ${props.className ?? ""} ${props.onPick ? "pickable" : ""}`}
+      onClick={props.onPick}
+      onContextMenu={props.onPickRight ? (ev) => { ev.preventDefault(); props.onPickRight!(); } : undefined}
+      draggable
+      onDragStart={(ev) => { ev.dataTransfer.effectAllowed = "move"; props.onDragStart(); }}
+      onDragEnd={props.onDragEnd}
+      onDragOver={(ev) => ev.preventDefault()}
+      onDrop={(ev) => { ev.preventDefault(); props.onDropHere(); }}
+      onDoubleClick={props.onBig}
+    >
+      {pic ? (
+        <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && setStreamOk(false)} />
+      ) : (
+        <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
+      )}
+      <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
+      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
+        {STYLE_LABEL[style]}
+      </button>
+    </div>
+  );
+}
+
+const ROUTE_LABEL: Record<string, string> = { moonraker: "Klipper", bambu: "Bambu LAN" };
+
+/**
+ * Status over a printer's camera: printer and status on top; file, progress,
+ * layer and times, temperatures and filament slots below. What shows, and how,
+ * is set per device in Settings › General (Camera overlay).
+ */
+export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; style: OverlayStyle; prefs: OverlayPrefs }) {
+  const ws = useWorkshop();
+  const { entry: e, prefs, style, printer } = props;
+  const [shown, setShown] = useState(false);
+  if (style === "off") return null;
+  const l = e.live;
+  const it = style === "full" ? prefs.items : { status: true, file: false, progress: true, times: false, temps: false, filaments: false, warnings: true };
+  const busy = active(l);
+  const map = printer ? slotSpools(ws, printer, l) : undefined;
+  const route = printer?.scrying?.kind;
+  const low = lowPct(ws);
+  const temps = l.temps.filter((t) => t.actual > 0 || t.target);
+  const slotWarn = (s: LiveSlot) => {
+    const sp = map?.spoolIn(s);
+    if (!sp || s.status !== "loaded") return null;
+    if (!map!.looksLikeSpool(s, sp)) return "Doesn't match the spool SpoolBook has here";
+    const { pct } = amountLeft(sp.record);
+    return pct !== undefined && pct <= low ? `Low: ${pct}% left` : null;
+  };
+  const top = (
+    <div className="ov-row ov-top">
+      <b className="ov-name">{e.nickname}</b>
+      {it.status && <span className={`live-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>}
+      {it.status && route && style === "full" && <span className="ov-route">{ROUTE_LABEL[route] ?? route}</span>}
+      {busy && it.progress && l.progress !== undefined && <span className="ov-pct">{Math.round(l.progress * 100)}%</span>}
+    </div>
+  );
+  const details = (
+    <>
+      {it.file && l.file && (busy || l.state === "complete" || l.state === "error") && <div className="ov-row ov-file">{fileName(l.file)}</div>}
+      {busy && it.times && (
+        <div className="ov-row">
+          {l.layer !== undefined && l.layers ? <span>Layer {l.layer}/{l.layers}</span> : null}
+          {l.remaining_s !== undefined && <span>{duration(l.remaining_s)} left · done {finishesAt(l.remaining_s)}</span>}
+        </div>
+      )}
+      {it.temps && temps.length > 0 && (
+        <div className="ov-row">
+          {temps.map((t) => (
+            <span key={t.name}>{short(t.name)} {Math.round(t.actual)}°{t.target ? `/${Math.round(t.target)}°` : ""}</span>
+          ))}
+        </div>
+      )}
+      {it.filaments && l.slots.length > 0 && (
+        <div className="ov-slots">
+          {l.slots.map((s) => {
+            const sp = map?.spoolIn(s);
+            const warn = it.warnings ? slotWarn(s) : null;
+            const code = sp ? (labelOf(ws.labels, { kind: "spool", id: sp.record.id }) ? showCode(labelOf(ws.labels, { kind: "spool", id: sp.record.id })!.record.id) : `#${spoolNo(sp.record)}`) : "";
+            return (
+              <span key={s.index} className={`ov-slot ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} title={warn ?? undefined}>
+                <span className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
+                <span>{s.unit === "External spool" ? "Ext" : s.index + 1}</span>
+                {s.status !== "empty" && <span>{s.material ?? ""}</span>}
+                {sp && <span className="ov-dim">{code} · {left(sp)}</span>}
+                {warn && <span className="ov-warn" aria-label={warn}>⚠</span>}
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {it.warnings && l.problem && l.online && <div className="ov-row ov-problem">⚠ {l.problem}</div>}
+    </>
+  );
+  const bar = busy && it.progress && l.progress !== undefined ? <span className="wall-bar"><span style={{ width: `${l.progress * 100}%` }} /></span> : null;
+  const cls = `cam-ov ov-${prefs.size} ${prefs.autohide && !shown ? "ov-autohide" : ""} ${prefs.position === "bottom" ? "ov-at-bottom" : ""}`;
+  return (
+    <div className={cls} style={{ ["--ov-bg" as string]: `rgba(0,0,0,${prefs.opacity / 100})` }} onClick={() => prefs.autohide && setShown((x) => !x)}>
+      {prefs.position === "edges" ? (
+        <>
+          <div className="ov-box ov-box-top">{top}</div>
+          {style === "full" && <div className="ov-box ov-box-bottom">{details}</div>}
+        </>
+      ) : (
+        <div className="ov-box ov-box-bottom">
+          {top}
+          {style === "full" && details}
+        </div>
+      )}
+      {bar}
+    </div>
+  );
+}
+
+/**
+ * Makes a link that opens All cameras full screen on another screen. Each link
+ * is its own view-only device on the Hub: it can watch printers and cameras and
+ * change nothing, and Settings › Devices removes it.
+ */
+function WallLink(props: { hash: string; onClose: () => void }) {
+  const [name, setName] = useState("Wall screen");
+  const [link, setLink] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const make = async () => {
+    setError(null);
+    try {
+      setLink(`${await api.hubWallLink(name)}&${props.hash}`);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    }
+  };
+  const qr = link ? qrSvgPath(link) : null;
+  return (
+    <div className="notice wall-link">
+      <b>Link for another screen</b>
+      {!link ? (
+        <>
+          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Settings › Devices.</span>
+          <label className="field">
+            Name this screen
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <div className="row">
+            <button className="btn primary" onClick={make}>Make link</button>
+            <button className="btn" onClick={props.onClose}>Cancel</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="wall-link-body">
+            {qr && (
+              <svg viewBox={`-2 -2 ${qr.n + 4} ${qr.n + 4}`} width={150} height={150} role="img" aria-label="QR code of the link" shapeRendering="crispEdges">
+                <rect x={-2} y={-2} width={qr.n + 4} height={qr.n + 4} fill="#fff" />
+                <path d={qr.d} fill="#000" />
+              </svg>
+            )}
+            <div className="wall-link-text">
+              <code className="path">{link}</code>
+              <div className="row">
+                <button className="btn" onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? "Copied" : "Copy link"}</button>
+                <a className="btn" href={link} target="_blank" rel="noreferrer">Open in browser</a>
+                <button className="btn" onClick={props.onClose}>Done</button>
+              </div>
+              <span className="small muted">
+                The link holds this screen's key, so share it only with screens you own. Once opened, bookmarking the page keeps working on that browser. The first time, the browser may warn that the Hub's certificate isn't trusted: choose to continue, or trust the Hub as the pairing page explains.
+              </span>
+            </div>
+          </div>
+        </>
+      )}
+      {error && <div className="small" style={{ color: "var(--bad)" }}>{error}</div>}
     </div>
   );
 }

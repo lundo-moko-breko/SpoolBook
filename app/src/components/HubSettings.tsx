@@ -161,7 +161,7 @@ export default function HubSettings() {
           {hub.devices.map((d) => (
             <div key={d.id} className="hub-device">
               <span>
-                <b>{d.name}</b> <span className="small muted">{d.kind === "familiar" ? "Familiar · " : ""}paired {d.paired_at.slice(0, 10)}{d.last_seen ? `, last used ${d.last_seen.slice(0, 10)}` : ""}</span>
+                <b>{d.name}</b> <span className="small muted">{d.kind === "familiar" ? "Familiar · " : d.kind === "viewer" ? "View-only screen · " : ""}paired {d.paired_at.slice(0, 10)}{d.last_seen ? `, last used ${d.last_seen.slice(0, 10)}` : ""}</span>
               </span>
               <button className="linkish small" disabled={busy} onClick={() => run(() => api.hubRevoke(d.id))}>Remove</button>
             </div>

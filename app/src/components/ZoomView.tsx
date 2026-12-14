@@ -59,8 +59,8 @@ export default function ZoomView(props: { src: string; alt: string; onClose: () 
       >
         <img src={props.src} alt={props.alt} draggable={false} style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }} />
       </div>
+      {props.children}
       <div className="zoom-bar">
-        {props.children}
         {z.s > 1 && <button className="btn" onClick={() => setZ({ s: 1, x: 0, y: 0 })}>Fit</button>}
         <button className="btn" onClick={props.onClose} aria-label="Close full screen">✕</button>
       </div>

@@ -52,6 +52,11 @@ pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers
 /// may run: it only reports what it hears.
 pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 
+/// Commands a view-only screen (a wall display from "Link for another screen")
+/// may run: it reads printers, cameras and the records the overlay needs, and
+/// changes nothing.
+pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history"];
+
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
 
@@ -369,6 +374,14 @@ impl Hub {
     pub fn revoke(&self, id: &str) -> Result<(), String> {
         self.shared.devices.lock().unwrap().revoke(id)
     }
+
+    /// A view-only screen for the camera wall: adds it as a device and returns the
+    /// link that opens All cameras on it, key included (after the #, so it never
+    /// reaches a server log). Remove it in Settings like any device.
+    pub fn add_viewer(&self, name: &str) -> Result<String, String> {
+        let (_, token) = self.shared.devices.lock().unwrap().add(name, Some("viewer"))?;
+        Ok(format!("{}/#wall&t={token}", self.info.pair_url))
+    }
 }
 
 fn router(shared: Arc<Shared>) -> Router {
@@ -443,8 +456,19 @@ async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: He
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
     let familiar = device.kind.as_deref() == Some("familiar");
-    if !(if familiar { FAMILIAR_ALLOWED } else { ALLOWED }).contains(&cmd.as_str()) {
-        return fail(StatusCode::FORBIDDEN, if familiar { "A Familiar can only report readings." } else { "That can only be done on the computer." });
+    let viewer = device.kind.as_deref() == Some("viewer");
+    let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else { ALLOWED };
+    if !allowed.contains(&cmd.as_str()) {
+        return fail(
+            StatusCode::FORBIDDEN,
+            if familiar {
+                "A Familiar can only report readings."
+            } else if viewer {
+                "This screen can only watch printers."
+            } else {
+                "That can only be done on the computer."
+            },
+        );
     }
     let mut args = body.map(|Json(v)| v).unwrap_or(Value::Null);
     // The app learns who is calling from the Hub, never from the caller.
@@ -676,6 +700,16 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("familiar_report".into()), fh.clone(), Some(Json(json!({ "sensors": [] })))).await.status(), StatusCode::OK);
         assert_eq!(call(State(s.clone()), Path("familiar_report".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(hub.devices()[1].kind.as_deref(), Some("familiar"));
+        hub.revoke(&hub.devices()[1].id.clone()).unwrap();
+
+        // A wall screen's link carries its key after the #, and it may only watch.
+        let link = hub.add_viewer("Garage TV").unwrap();
+        assert!(link.starts_with(&format!("{}/#wall&t=", hub.info.pair_url)), "{link}");
+        let mut vh = HeaderMap::new();
+        vh.insert(header::AUTHORIZATION, format!("Bearer {}", link.rsplit("t=").next().unwrap()).parse().unwrap());
+        assert_eq!(call(State(s.clone()), Path("printers_live".into()), vh.clone(), None).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("save_record".into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("printer_light".into()), vh, None).await.status(), StatusCode::FORBIDDEN);
         hub.revoke(&hub.devices()[1].id.clone()).unwrap();
 
         // Removing the device locks it out.

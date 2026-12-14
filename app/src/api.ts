@@ -11,6 +11,27 @@ const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window
 export const inHub = !inTauri && (import.meta.env.PROD || (typeof document !== "undefined" && !!document.querySelector('meta[name="spoolbook-hub"]')));
 
 const TOKEN_KEY = "spoolbook.hub.token";
+
+/**
+ * Opened from a wall link (Hub address + "#wall&t=<key>", made on the computer):
+ * keeps the view-only key, takes it out of the address bar, and the app opens
+ * All cameras full screen. A bookmark of the plain "#wall" address works after.
+ */
+export const wallLink: boolean = (() => {
+  if (!inHub || typeof location === "undefined" || !location.hash.startsWith("#wall")) return false;
+  const t = new URLSearchParams(location.hash.slice(1)).get("t");
+  if (t) {
+    try {
+      localStorage.setItem(TOKEN_KEY, t);
+    } catch {
+      /* private window: works for this visit only */
+    }
+    const q = new URLSearchParams(location.hash.slice(1));
+    q.delete("t");
+    history.replaceState(null, "", `${location.pathname}#${q.toString().replace(/^wall=/, "wall")}`);
+  }
+  return true;
+})();
 export function hubToken(): string | null {
   try {
     const t = localStorage.getItem(TOKEN_KEY);
@@ -268,7 +289,7 @@ function previewLiveOne(host = ""): Live {
       { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic" },
       { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic" },
     ],
-    active_slot: 1, camera: false, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
+    active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
   };
 }
 async function previewLive(): Promise<LiveEntry[]> {
@@ -442,7 +463,9 @@ export const api = {
   },
   async printerCamera(id: string): Promise<string> {
     if (remote) return call("printer_camera", { id });
-    throw new Error("No camera in the preview.");
+    // Preview: a plain picture standing in for a camera.
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#3a3f47"/><rect x="220" y="230" width="200" height="40" fill="#6b7280"/><text x="320" y="190" fill="#cbd5e1" font-family="sans-serif" font-size="28" text-anchor="middle">${id} camera (preview)</text></svg>`;
+    return `data:image/svg+xml;base64,${btoa(svg)}`;
   },
   async printerThumbnail(id: string): Promise<string | null> {
     if (remote) return call("printer_thumbnail", { id });
@@ -532,6 +555,8 @@ export const api = {
   hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
+  /** A view-only link that opens All cameras on another screen (adds it as a device). */
+  hubWallLink: (name: string): Promise<string> => call("hub_wall_link", { name }),
 
   // ---- the Hub: on a phone ----
   /** Pairs this phone with the code from the computer's QR, and remembers its token. */

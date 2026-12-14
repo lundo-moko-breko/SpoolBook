@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, inHub } from "../api";
 import type { StashSettings } from "../types";
 import { useWorkshop } from "../workshop";
+import { OVERLAY_ITEMS, OVERLAY_PRESETS, saveOverlayPrefs, useOverlayPrefs, type OverlayStyle } from "../overlay";
 import { PRESETS, saveDeviceWorkflow, useDeviceWorkflow, type LibraryWorkflow, type WeighMode } from "../workflow";
 
 const WEIGH: { id: WeighMode; label: string; text: string }[] = [
@@ -178,6 +179,74 @@ export default function WorkflowSettings() {
           </select>
         </label>
       </section>
+      <CameraOverlaySettings />
     </div>
+  );
+}
+
+/** Settings › General: what the status overlay on printer cameras shows, on this device. */
+function CameraOverlaySettings() {
+  const o = useOverlayPrefs();
+  const style = (key: "wall" | "camera", label: string) => (
+    <label className="field wf-num">
+      {label}
+      <select value={o[key]} onChange={(e) => saveOverlayPrefs({ [key]: e.target.value as OverlayStyle })}>
+        <option value="full">Full</option>
+        <option value="minimal">Minimal (name, status, progress)</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+  );
+  return (
+    <section className="wf-section">
+      <h3>Camera overlay <span className="scope-badge computer">Only here</span></h3>
+      <div className="small muted">The printer and print status shown over camera pictures in All cameras and the full-screen camera. Each tile also has its own Full / Minimal / Off button.</div>
+      <div className="wf-presets">
+        {OVERLAY_PRESETS.map((p) => (
+          <button key={p.id} className="btn small-btn" onClick={() => saveOverlayPrefs({ ...p.set, tiles: {} })}>{p.label}</button>
+        ))}
+      </div>
+      {style("wall", "All cameras tiles")}
+      {style("camera", "Full-screen camera")}
+      <div className="wf-group">
+        <b>Full shows</b>
+        {OVERLAY_ITEMS.map((it) => (
+          <label key={it.id} className="check wf-check">
+            <input type="checkbox" checked={o.items[it.id]} onChange={(e) => saveOverlayPrefs({ items: { ...o.items, [it.id]: e.target.checked } })} />
+            <span>
+              <b>{it.label}</b>
+              <span className="small muted">{it.hint}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <label className="field wf-num">
+        Place it
+        <select value={o.position} onChange={(e) => saveOverlayPrefs({ position: e.target.value as "edges" | "bottom" })}>
+          <option value="edges">Name on top, details at the bottom</option>
+          <option value="bottom">All at the bottom</option>
+        </select>
+      </label>
+      <label className="field wf-num">
+        Text size
+        <select value={o.size} onChange={(e) => saveOverlayPrefs({ size: e.target.value as "small" | "normal" | "large" })}>
+          <option value="small">Small</option>
+          <option value="normal">Normal</option>
+          <option value="large">Large (a wall screen across the room)</option>
+        </select>
+      </label>
+      <label className="field wf-num">
+        Background
+        <input type="range" min={20} max={90} step={5} value={o.opacity} onChange={(e) => saveOverlayPrefs({ opacity: Number(e.target.value) })} aria-label="Overlay background darkness" />
+        <span className="small muted">{o.opacity}% dark</span>
+      </label>
+      <label className="check wf-check">
+        <input type="checkbox" checked={o.autohide} onChange={(e) => saveOverlayPrefs({ autohide: e.target.checked })} />
+        <span>
+          <b>Hide until pointed at</b>
+          <span className="small muted">Shows when the pointer is over the picture. On a phone, tap the picture.</span>
+        </span>
+      </label>
+    </section>
   );
 }
