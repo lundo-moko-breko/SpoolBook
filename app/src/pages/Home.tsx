@@ -1,5 +1,6 @@
 import Icon from "../components/Icon";
 import DesiccantCard from "../components/DesiccantCard";
+import PullRefresh from "../components/PullRefresh";
 import { holders } from "../desiccant";
 import { homePrinters } from "../printerPrefs";
 import { spoolColor, spoolNo } from "../spools";
@@ -21,52 +22,70 @@ function Tile(props: { icon: string; glyph?: string; title: string; text: string
 /** States that deserve a warning on top of the monitor box. */
 const TROUBLE = new Set(["error", "paused"]);
 
+/** Soonest finish among printing printers, as "done 4:10 PM". */
+function soonest(list: LiveEntry[]): string | null {
+  const left = list.filter((e) => e.live.state === "printing" && e.live.remaining_s !== undefined).map((e) => e.live.remaining_s!);
+  if (!left.length) return null;
+  const t = new Date(Date.now() + Math.min(...left) * 1000);
+  return `next done ${t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+}
+
 /**
- * Every watched printer as one dot, colored by what it's doing, so 3 or 20
- * printers read at a glance. A warning sits on top when one needs you.
+ * The monitor on Home: one big tile. Its top (the summary, and a warning when
+ * a printer needs you) opens the Printer monitor; below it each printer is a
+ * small button with its name and state, filling up as it prints, that opens
+ * that printer's screen.
  */
-function MonitorBox(props: { list: LiveEntry[] | null; error: string | null; onOpen: () => void }) {
-  const list = [...(props.list ?? [])].sort(byActivity);
+function MonitorBox(props: { list: LiveEntry[] | null; order: string[]; error: string | null; onOpen: () => void; onPrinter: (id: string) => void }) {
+  const rank = (id: string) => {
+    const i = props.order.indexOf(id);
+    return i < 0 ? 1000 : i;
+  };
+  const list = [...(props.list ?? [])].sort((a, b) => byActivity(a, b) || rank(a.id) - rank(b.id));
   const trouble = list.filter((e) => TROUBLE.has(e.live.state));
-  const printing = list.filter((e) => e.live.state === "printing").length;
   const counts = Object.entries(list.reduce<Record<string, number>>((m, e) => ({ ...m, [e.live.state]: (m[e.live.state] ?? 0) + 1 }), {}))
     .map(([st, n]) => `${n} ${(STATE_LABEL[st] ?? st).toLowerCase()}`)
     .join(" · ");
+  const next = soonest(list);
+  // Enough to read at a glance; the rest are a tap away on the monitor.
+  const MAX = 9;
+  const shown = list.slice(0, list.length > MAX ? MAX - 1 : MAX);
+  const more = list.length - shown.length;
   return (
-    <button className={`home-monitor ${trouble.length ? "trouble" : ""}`} onClick={props.onOpen} aria-label={`Printer monitor: ${counts || "asking your printers"}`}>
-      <span className="home-monitor-head">
-        <Icon name="mirror" size={20} />
-        <b>Monitor</b>
-        <span className="muted small">{props.list === null ? (props.error ? "Can't reach the printers" : "Asking…") : counts}</span>
-      </span>
-      <span className="home-dots" aria-hidden="true">
-        {list.map((e) => (
-          <span key={e.id} className={`home-dot state-${e.live.state}`} title={`${e.nickname}: ${STATE_LABEL[e.live.state] ?? e.live.state}`}>
-            {e.live.state === "printing" && e.live.progress !== undefined && <span className="home-dot-fill" style={{ height: `${Math.round(e.live.progress * 100)}%` }} />}
-          </span>
-        ))}
-      </span>
-      {trouble.length > 0 && (
-        <span className="home-monitor-alert">
-          <span aria-hidden="true">⚠</span> {trouble.map((e) => `${e.nickname} ${(STATE_LABEL[e.live.state] ?? e.live.state).toLowerCase()}`).join(", ")}
+    <div className={`home-monitor ${trouble.length ? "trouble" : ""}`}>
+      <button className="home-monitor-top" onClick={props.onOpen} aria-label={`Printer monitor: ${counts || "asking your printers"}`}>
+        <span className="home-icon"><Icon name="mirror" size={26} /></span>
+        <span className="home-monitor-sum">
+          <span className="home-title">Monitor</span>
+          <span className="home-text">{props.list === null ? (props.error ? "Can't reach the printers" : "Asking your printers…") : [counts, next].filter(Boolean).join(" · ")}</span>
+          {trouble.length > 0 && (
+            <span className="home-monitor-alert">
+              <span aria-hidden="true">⚠</span> {trouble.map((e) => `${e.nickname} ${(STATE_LABEL[e.live.state] ?? e.live.state).toLowerCase()}`).join(", ")}
+            </span>
+          )}
+        </span>
+      </button>
+      {shown.length > 0 && (
+        <span className="home-chips">
+          {shown.map((e) => {
+            const l = e.live;
+            const busy = l.state === "printing" || l.state === "paused";
+            const pct = busy && l.progress !== undefined ? Math.round(l.progress * 100) : undefined;
+            return (
+              <button key={e.id} className={`home-chip state-${l.state}`} style={pct !== undefined ? { ["--p" as string]: `${pct}%` } : undefined} onClick={() => props.onPrinter(e.id)} title={`${e.nickname}: ${STATE_LABEL[l.state] ?? l.state}`}>
+                <span className="home-chip-name">{e.nickname}</span>
+                <span className="home-chip-state">{pct !== undefined ? `${pct}%` : STATE_LABEL[l.state] ?? l.state}</span>
+              </button>
+            );
+          })}
+          {more > 0 && (
+            <button className="home-chip more" onClick={props.onOpen}>
+              <span className="home-chip-name">+{more} more</span>
+            </button>
+          )}
         </span>
       )}
-      {!trouble.length && printing > 0 && <span className="home-monitor-note small muted">Tap for cameras and progress</span>}
-    </button>
-  );
-}
-
-/** One printer as a small square: name, state, progress. */
-function Square(props: { e: LiveEntry; onOpen: () => void }) {
-  const l = props.e.live;
-  const busy = l.state === "printing" || l.state === "paused";
-  return (
-    <button className={`home-square state-${l.state}`} onClick={props.onOpen}>
-      <span className="home-square-name">{props.e.nickname}</span>
-      <span className={`home-square-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
-      {busy && l.progress !== undefined ? <b className="home-square-pct">{Math.round(l.progress * 100)}%</b> : <span className="home-square-pct" />}
-      {busy && l.progress !== undefined && <span className="live-bar"><span style={{ width: `${l.progress * 100}%` }} /></span>}
-    </button>
+    </div>
   );
 }
 
@@ -119,20 +138,15 @@ export default function HomePage() {
   const watched = ws.companions.filter((c) => c.record.scrying);
   const { list, error } = useLive(watched.length > 0);
   const live = list ?? [];
-  const { ids, favorites } = homePrinters(watched.map((c) => c.record.id));
-  const squares = ids.map((id) => live.find((e) => e.id === id)).filter((e): e is LiveEntry => !!e).slice(0, 8);
+  const { ids } = homePrinters(watched.map((c) => c.record.id));
   const recent = activity(ws, live);
   return (
+    <PullRefresh onRefresh={() => ws.reload()}>
     <div className="home-page">
       {name && <div className="home-lib">{name}</div>}
       {watched.length > 0 ? (
         <>
-          <MonitorBox list={list} error={error} onOpen={() => go("monitor")} />
-          {squares.length > 0 && (
-            <div className="home-squares" aria-label={favorites ? "Favorite printers" : "Recent printers"}>
-              {squares.map((e) => <Square key={e.id} e={e} onOpen={() => go("monitor", e.id)} />)}
-            </div>
-          )}
+          <MonitorBox list={list} order={ids} error={error} onOpen={() => go("monitor")} onPrinter={(id) => go("monitor", id)} />
         </>
       ) : (
         !ws.colorsOnly && ws.companions.length > 0 && (
@@ -167,6 +181,7 @@ export default function HomePage() {
         </div>
       )}
     </div>
+    </PullRefresh>
   );
 }
 
