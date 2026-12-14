@@ -1386,8 +1386,27 @@ pub fn filament_values(f: &FilamentFacts, printer: &str) -> Map<String, Value> {
     };
     set("nozzle_temperature", f.nozzle);
     set("nozzle_temperature_initial_layer", f.nozzle_first_layer.or(f.nozzle));
-    set("nozzle_temperature_range_low", f.nozzle_min);
-    set("nozzle_temperature_range_high", f.nozzle_max);
+    // The recommended range goes in whole or not at all: half of one (only the
+    // top from the data sheet, the bottom left from the base preset) can end up
+    // above the print temperature, and the slicer then refuses to mix it with
+    // filaments that print a little cooler. A missing end comes from the
+    // material's usual range, and the range always holds the print temperature.
+    if f.nozzle_min.is_some() || f.nozzle_max.is_some() {
+        let usual = material_defaults(&f.material);
+        let usual_of = |k: &str| usual.get(k).and_then(|v| v.as_array()?.first()?.as_str()?.parse::<f64>().ok());
+        let mut low = f.nozzle_min.or_else(|| usual_of("nozzle_temperature_range_low"));
+        let mut high = f.nozzle_max.or_else(|| usual_of("nozzle_temperature_range_high"));
+        for t in [f.nozzle, f.nozzle_first_layer].into_iter().flatten() {
+            low = low.map(|l| l.min(t));
+            high = high.map(|h| h.max(t));
+        }
+        if let (Some(l), Some(h)) = (low, high) {
+            if l <= h {
+                set("nozzle_temperature_range_low", Some(l));
+                set("nozzle_temperature_range_high", Some(h));
+            }
+        }
+    }
     let any_plate = f.bed_textured.or(f.bed_smooth).or(f.bed_cool).or(f.bed_engineering).or(f.bed_supertack).is_some();
     let fallback = if any_plate { None } else { f.bed };
     for (key, v) in [
@@ -1705,6 +1724,22 @@ pub fn diff(before: &Map<String, Value>, after: &Map<String, Value>) -> Vec<Chan
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn nozzle_ranges_go_in_whole() {
+        // JAYO's sheet gives only the top: the bottom is PETG's usual, not the base preset's 240.
+        let f = FilamentFacts { brand: "JAYO".into(), name: "High Speed Matte PETG".into(), material: "PETG".into(), nozzle: Some(250.0), nozzle_max: Some(270.0), ..Default::default() };
+        let v = filament_values(&f, "");
+        assert_eq!(v["nozzle_temperature_range_low"], orca_num(220.0));
+        assert_eq!(v["nozzle_temperature_range_high"], orca_num(270.0));
+        // The range always holds the print temperature.
+        let f = FilamentFacts { material: "PLA".into(), nozzle: Some(235.0), nozzle_min: Some(190.0), nozzle_max: Some(220.0), ..Default::default() };
+        assert_eq!(filament_values(&f, "")["nozzle_temperature_range_high"], orca_num(235.0));
+        // No range known: the base preset's stays.
+        let f = FilamentFacts { material: "PLA".into(), nozzle: Some(210.0), ..Default::default() };
+        assert!(filament_values(&f, "").get("nozzle_temperature_range_low").is_none());
+    }
+
     #[test]
     fn recipe_values_fit_the_base() {
         use serde_json::json;
