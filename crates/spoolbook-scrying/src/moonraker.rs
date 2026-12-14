@@ -394,6 +394,7 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
                 name: s(&name, i).filter(|_| loaded),
                 vendor: s(&vendor, i).filter(|_| loaded),
                 spool_id: spool.filter(|_| loaded),
+                ..Default::default()
             });
         }
         l.active_slot = mmu.get("gate").and_then(Value::as_i64).filter(|g| *g >= 0 && (*g as usize) < n).map(|g| g as u32);

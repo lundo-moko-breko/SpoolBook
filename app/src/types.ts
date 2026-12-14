@@ -415,6 +415,8 @@ export interface Companion {
   heads?: number;
   /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
   enclosure?: Enclosure;
+  /** Of the feeds sharing the external spool input through a Y, the one feeding now (feed id). */
+  ext_feed?: string;
   /** Manual feeds switched in right now, by feed id. */
   manual_in_use?: string[];
   /** Nozzles and build plates you own for this printer, with how many. */
@@ -619,6 +621,11 @@ export interface Feed {
   slot_heads?: number[];
   /** Where the unit sits, if not on the printer (an AMS on the shelf above). It still feeds this printer. */
   in?: string;
+  /**
+   * Goes into the printer's one external spool input (a Bambu printer's "External spool"),
+   * maybe with others through a Y splitter. Unset on every feed = the spool holder does.
+   */
+  ext_port?: boolean;
   /** Dries what's in it (ACE 2 Pro, AMS 2 Pro). Unset = the usual for that unit. */
   can_dry?: boolean;
   desiccant?: Desiccant;
@@ -1019,10 +1026,14 @@ export interface NetworkSettings {
 
 /** How SpoolBook reads a printer's live status (Scrying), on the printer record as `scrying`. */
 export interface ScryingRoute {
-  /** "moonraker" (Klipper, incl. Rinkhals) for now. */
-  kind: "moonraker";
+  /** "moonraker" (Klipper, incl. Rinkhals) or "bambu" (Bambu Lab, local network). */
+  kind: "moonraker" | "bambu";
   /** Address with optional port. Unset: the printer's linked network address. */
   host?: string;
+  /** Bambu: the serial number. Unset: the one Find on my network linked. */
+  serial?: string;
+  /** Bambu: the printer's certificate fingerprint, trusted on first use. The access code lives in the keychain, never here. */
+  pin?: string;
 }
 
 export interface LiveTemp {
@@ -1039,6 +1050,14 @@ export interface LiveSlot {
   name?: string;
   vendor?: string;
   spool_id?: string;
+  /** 0 to 100, where the printer measures it (Bambu AMS, tagged Bambu spools). */
+  remain_pct?: number;
+  /** The spool's tag as the printer read it (Bambu tray UUID). */
+  tag?: string;
+  /** "AMS", "AMS 2", "External spool". */
+  unit?: string;
+  /** The printer's own filament preset id (Bambu tray_info_idx). */
+  preset_id?: string;
 }
 
 /** A printer's state right now, the same for every kind of printer. */

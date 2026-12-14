@@ -462,6 +462,23 @@ export const api = {
     if (!host.trim()) throw new Error("Type the printer's address first.");
     return previewLiveOne(host);
   },
+  /** Tries a Bambu printer before saving (desktop only). The code typed now, else the saved one, is used and not stored. */
+  async printerBambuTest(id: string | undefined, host: string, serial: string, code?: string): Promise<{ live: Live; pin: string }> {
+    if (remote && !inHub) return call("printer_bambu_test", { id, host, serial, code });
+    if (inHub) throw new Error("Set up a Bambu printer's access code on the computer running the Hub.");
+    if (!host.trim() || !serial.trim()) throw new Error("Type the printer's address and serial number first.");
+    return { live: await previewLiveOne(host), pin: "preview" };
+  },
+  /** Saves (or with "" forgets) a Bambu printer's access code in this computer's keychain. */
+  async printerBambuCode(id: string, code: string): Promise<boolean> {
+    if (remote && !inHub) return call("printer_bambu_code", { id, code });
+    if (inHub) throw new Error("Set up a Bambu printer's access code on the computer running the Hub.");
+    return !!code.trim();
+  },
+  async printerBambuHasCode(id: string): Promise<boolean> {
+    if (remote && !inHub) return call("printer_bambu_has_code", { id });
+    return false;
+  },
   async sensorReadings(days = 7): Promise<SensorReading[]> {
     if (remote) return call("sensor_readings", { days });
     // A made-up week: a dry box creeping up as its desiccant gives out, a room going up and down.

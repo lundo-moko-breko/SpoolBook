@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
-use spoolbook_scrying::{moonraker, Job, Live, Route};
+use spoolbook_scrying::{bambu, moonraker, Job, Live, Route};
 
 use crate::{AppState, CmdResult};
 
@@ -23,6 +23,8 @@ const FRESH: Duration = Duration::from_millis(1500);
 #[derive(Default)]
 struct Conn {
     host: String,
+    /// Bambu: the open MQTT watch.
+    watch: Option<bambu::Watch>,
     objects: Option<moonraker::Objects>,
     meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
@@ -47,6 +49,8 @@ struct Watched {
     nickname: String,
     route: Route,
     host: Option<String>,
+    /// Bambu: the serial (from the route, else the network link).
+    serial: Option<String>,
 }
 
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
@@ -57,15 +61,17 @@ fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
         .into_iter()
         .filter_map(|r| {
             let route: Route = serde_json::from_value(r.record.get("scrying")?.clone()).ok()?;
-            if route.kind != "moonraker" {
+            if route.kind != "moonraker" && route.kind != "bambu" {
                 return None;
             }
             let host = route.host.clone().filter(|h| !h.trim().is_empty()).or_else(|| r.record.pointer("/network/ip").and_then(Value::as_str).map(String::from));
+            let serial = route.serial.clone().filter(|s| !s.trim().is_empty()).or_else(|| r.record.pointer("/network/serial").and_then(Value::as_str).map(String::from));
             Some(Watched {
                 id: r.record.get("id")?.as_str()?.to_string(),
                 nickname: r.record.get("nickname").and_then(Value::as_str).unwrap_or("").to_string(),
                 route,
                 host,
+                serial,
             })
         })
         .collect())
@@ -104,9 +110,21 @@ fn read_one(w: &Watched) -> LiveEntry {
             return LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live: live.clone(), at: at.clone() };
         }
     }
-    let client = moonraker::Client::new(&host);
-    let Conn { objects, meta, .. } = &mut *c;
-    let live = client.live(objects, meta);
+    let live = if w.route.kind == "bambu" {
+        match bambu_target(w, &host) {
+            Err(e) => Live::offline(e),
+            Ok(t) => {
+                if c.watch.as_ref().is_none_or(|x| x.target() != &t || !x.alive()) {
+                    c.watch = Some(bambu::Watch::start(t));
+                }
+                c.watch.as_ref().unwrap().live(Duration::from_secs(6))
+            }
+        }
+    } else {
+        let client = moonraker::Client::new(&host);
+        let Conn { objects, meta, .. } = &mut *c;
+        client.live(objects, meta)
+    };
     let at = now_rfc3339();
     c.last = Some((Instant::now(), live.clone(), at.clone()));
     LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, at }
@@ -130,19 +148,28 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
 
 /// A camera picture right now (data URL).
 pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
-    let (_, host) = find(state, id)?;
+    let (w, host) = find(state, id)?;
+    if w.route.kind == "bambu" {
+        return bambu::snapshot(&bambu_target(&w, &host)?);
+    }
     moonraker::Client::new(&host).snapshot()
 }
 
 /// A printer's live camera stream, for the Hub to pass on to phones.
 pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
-    let (_, host) = find(state, id)?;
+    let (w, host) = find(state, id)?;
+    if w.route.kind == "bambu" {
+        return bambu::open_stream(&bambu_target(&w, &host)?);
+    }
     moonraker::Client::new(&host).open_stream()
 }
 
 /// The picture the slicer put in the file being printed (data URL), if any.
 pub fn thumbnail_now(state: &AppState, id: &str) -> CmdResult<Option<String>> {
     let (w, host) = find(state, id)?;
+    if w.route.kind == "bambu" {
+        return Ok(None);
+    }
     let file = read_one(&w).live.file;
     let Some(file) = file else { return Ok(None) };
     let c = conn(id);
@@ -157,20 +184,84 @@ pub fn thumbnail_now(state: &AppState, id: &str) -> CmdResult<Option<String>> {
 }
 
 pub fn history_now(state: &AppState, id: &str, limit: u32) -> CmdResult<Vec<Job>> {
-    let (_, host) = find(state, id)?;
+    let (w, host) = find(state, id)?;
+    if w.route.kind == "bambu" {
+        return Ok(Vec::new());
+    }
     moonraker::Client::new(&host).history(limit.clamp(1, 50))
 }
 
 /// Tries an address before it's saved: what the printer says, or why not.
 pub fn test_now(kind: &str, host: &str) -> CmdResult<Live> {
     if kind != "moonraker" {
-        return Err("Only Klipper (Moonraker) printers can be read so far.".into());
+        return Err("Use the Bambu test for Bambu printers.".into());
     }
     if host.trim().is_empty() {
         return Err("Type the printer's address first.".into());
     }
     let (mut o, mut m) = (None, None);
     Ok(moonraker::Client::new(host).live(&mut o, &mut m))
+}
+
+// ---- Bambu: access code in the keychain, serial and certificate on the route ----
+
+fn code_entry(printer_id: &str) -> CmdResult<keyring::Entry> {
+    keyring::Entry::new(crate::KEYCHAIN_SERVICE, &format!("bambu-{printer_id}")).map_err(|e| format!("Keychain: {e}"))
+}
+
+fn bambu_code(printer_id: &str) -> Option<String> {
+    code_entry(printer_id).ok()?.get_password().ok().filter(|c| !c.trim().is_empty())
+}
+
+fn bambu_target(w: &Watched, host: &str) -> CmdResult<bambu::Target> {
+    let serial = w.serial.clone().ok_or("No serial number yet. Add it in the printer's Live status settings.")?;
+    let code = bambu_code(&w.id).ok_or("No access code yet. Add it in the printer's Live status settings.")?;
+    Ok(bambu::Target { host: host.to_string(), serial, code, pin: w.route.pin.clone() })
+}
+
+/// What a Bambu test found: the status, and the certificate to trust from now on.
+#[derive(Serialize)]
+pub struct BambuTest {
+    live: Live,
+    pin: String,
+}
+
+/// Tries a Bambu printer before its settings are saved. The code given here, or
+/// else the one already in the keychain for `id`, is used; nothing is stored.
+pub fn bambu_test_now(id: Option<&str>, host: &str, serial: &str, code: Option<&str>) -> CmdResult<BambuTest> {
+    if host.trim().is_empty() || serial.trim().is_empty() {
+        return Err("Type the printer's address and serial number first.".into());
+    }
+    let code = code.map(str::to_string).filter(|c| !c.trim().is_empty()).or_else(|| id.and_then(bambu_code)).ok_or("Type the access code from the printer's screen.")?;
+    let (live, pin) = bambu::test(&bambu::Target { host: host.trim().into(), serial: serial.trim().into(), code, pin: None })?;
+    Ok(BambuTest { live, pin })
+}
+
+#[tauri::command]
+pub async fn printer_bambu_test(id: Option<String>, host: String, serial: String, code: Option<String>) -> CmdResult<BambuTest> {
+    tauri::async_runtime::spawn_blocking(move || bambu_test_now(id.as_deref(), &host, &serial, code.as_deref())).await.map_err(|e| e.to_string())?
+}
+
+/// Saves (or with an empty code, forgets) a Bambu printer's access code in the keychain.
+/// Desktop only: phones never send or see it.
+#[tauri::command]
+pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
+    let e = code_entry(&id)?;
+    if code.trim().is_empty() {
+        let _ = e.delete_credential();
+        return Ok(false);
+    }
+    e.set_password(code.trim()).map_err(|e| format!("Couldn't save the access code in the keychain: {e}"))?;
+    if let Some(c) = conns().lock().unwrap().get(&id) {
+        c.lock().unwrap().watch = None;
+    }
+    Ok(true)
+}
+
+/// Whether a Bambu printer has an access code saved (never the code itself).
+#[tauri::command]
+pub fn printer_bambu_has_code(id: String) -> bool {
+    bambu_code(&id).is_some()
 }
 
 #[derive(Deserialize)]
@@ -212,7 +303,10 @@ pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u3
 
 /// Switches a printer's light (Moonraker power device).
 pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
-    let (_, host) = find(state, id)?;
+    let (w, host) = find(state, id)?;
+    if w.route.kind == "bambu" {
+        return Err("The light on Bambu printers can't be switched from SpoolBook yet.".into());
+    }
     moonraker::Client::new(&host).set_light(on)
 }
 

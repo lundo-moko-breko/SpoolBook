@@ -1,6 +1,6 @@
 [package]
 name = "spoolbook-scrying"
-description = "Live printer status for SpoolBook (read-only): Moonraker / Klipper first"
+description = "Live printer status for SpoolBook (read-only): Moonraker / Klipper and Bambu Lab LAN"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,3 +11,5 @@ serde.workspace = true
 serde_json.workspace = true
 ureq = { version = "2", default-features = false, features = ["json"] }
 base64 = "0.22"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+ring = "0.17"
