@@ -28,6 +28,7 @@ const PAGES = [
   { name: "home", nav: "Home" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "wall", nav: "Printer monitor", then: (p) => p.click("button:has-text('All cameras')") },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
   { name: "filaments", nav: "My filaments" },

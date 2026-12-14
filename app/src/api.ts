@@ -26,7 +26,9 @@ export const wallLink: boolean = (() => {
     } catch {
       /* private window: works for this visit only */
     }
-    history.replaceState(null, "", `${location.pathname}#wall`);
+    const q = new URLSearchParams(location.hash.slice(1));
+    q.delete("t");
+    history.replaceState(null, "", `${location.pathname}#${q.toString().replace(/^wall=/, "wall")}`);
   }
   return true;
 })();
@@ -287,7 +289,7 @@ function previewLiveOne(host = ""): Live {
       { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic" },
       { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic" },
     ],
-    active_slot: 1, camera: false, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
+    active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
   };
 }
 async function previewLive(): Promise<LiveEntry[]> {
@@ -461,7 +463,9 @@ export const api = {
   },
   async printerCamera(id: string): Promise<string> {
     if (remote) return call("printer_camera", { id });
-    throw new Error("No camera in the preview.");
+    // Preview: a plain picture standing in for a camera.
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#3a3f47"/><rect x="220" y="230" width="200" height="40" fill="#6b7280"/><text x="320" y="190" fill="#cbd5e1" font-family="sans-serif" font-size="28" text-anchor="middle">${id} camera (preview)</text></svg>`;
+    return `data:image/svg+xml;base64,${btoa(svg)}`;
   },
   async printerThumbnail(id: string): Promise<string | null> {
     if (remote) return call("printer_thumbnail", { id });

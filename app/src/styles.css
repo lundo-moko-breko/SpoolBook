@@ -1755,7 +1755,7 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 
 /* All cameras (multiviewer) and the camera overlay */
 .wall { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; min-width: 0; }
-.wall .page-head { padding-left: 0; padding-right: 0; }
+.wall .page-head { padding-left: 0; padding-right: 0; flex-wrap: wrap; row-gap: 6px; }
 .wall-snaps { display: inline-flex; align-items: center; gap: 4px; }
 .wall-grid { display: grid; grid-template-columns: repeat(var(--wall-cols, 2), minmax(0, 1fr)); gap: 8px; }
 .wall-tile { position: relative; aspect-ratio: 16 / 9; background: #000; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; cursor: grab; }
@@ -1805,3 +1805,13 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .wall-link-body { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .wall-link-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 240px; }
 .wall-link-text code { word-break: break-all; }
+.wall-tile.pickable { cursor: pointer; }
+.wall-spotlight .wall-big { aspect-ratio: auto; min-height: 0; }
+.wall-spotlight .wall-big-0 { grid-column: 1 / span 2; grid-row: 3 / span 2; }
+.wall-spotlight .wall-big-1 { grid-column: 3 / span 2; grid-row: 3 / span 2; }
+.wall-pager { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.wall-pager-kiosk { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 901; background: rgba(0,0,0,0.5); color: #fff; padding: 4px 8px; border-radius: 999px; opacity: 0.35; }
+.wall-pager-kiosk:hover { opacity: 1; }
+@media (max-width: 600px) {
+  .wall-spotlight .wall-big-0, .wall-spotlight .wall-big-1 { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }
+}

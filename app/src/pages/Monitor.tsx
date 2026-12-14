@@ -686,6 +686,29 @@ function writePref(key: string, v: unknown) {
 /** Columns for n tiles: 1, 2, 2x2, 3x2, 3x3, then 4 wide. */
 const wallCols = (n: number) => (n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4);
 
+/** Wall layouts: how many tiles a page holds, and its columns. "10" = 8 small on top, 2 big below. */
+const LAYOUTS: { id: string; label: string; per: number; cols: number }[] = [
+  { id: "auto", label: "Fit all", per: 0, cols: 0 },
+  { id: "1", label: "1", per: 1, cols: 1 },
+  { id: "2", label: "2", per: 2, cols: 2 },
+  { id: "4", label: "4 (2×2)", per: 4, cols: 2 },
+  { id: "6", label: "6 (3×2)", per: 6, cols: 3 },
+  { id: "9", label: "9 (3×3)", per: 9, cols: 3 },
+  { id: "16", label: "16 (4×4)", per: 16, cols: 4 },
+  { id: "10", label: "8 + 2 big", per: 8, cols: 4 },
+];
+const WALL_LAYOUT_KEY = "spoolbook.wall.layout";
+const WALL_BIG_KEY = "spoolbook.wall.big";
+const WALL_CYCLE_KEY = "spoolbook.wall.cycle";
+
+/** layout and page from a "#wall&layout=9&page=2" address, so a page can be bookmarked. */
+function wallHash(): { layout?: string; page?: number } {
+  if (typeof location === "undefined" || !location.hash.startsWith("#wall")) return {};
+  const q = new URLSearchParams(location.hash.slice(1));
+  const page = Number(q.get("page"));
+  return { layout: q.get("layout") ?? undefined, page: page > 0 ? page : undefined };
+}
+
 /**
  * Every printer with a camera in one grid, each with its status on top.
  * Through the Hub each tile is the live stream (the Hub pulls each camera once
@@ -700,13 +723,57 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
   const [share, setShare] = useState(false);
   const [big, setBig] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
+  const [layoutId, setLayoutId] = useState<string>(() => wallHash().layout ?? readPref(WALL_LAYOUT_KEY, "auto"));
+  const [page, setPage] = useState<number>(() => wallHash().page ?? 1);
+  const [bigs, setBigs] = useState<[string | null, string | null]>(() => readPref(WALL_BIG_KEY, [null, null]));
+  const [cycle, setCycle] = useState<number>(() => readPref(WALL_CYCLE_KEY, 0));
+  const layout = LAYOUTS.find((x) => x.id === layoutId) ?? LAYOUTS[0];
   const cams = (props.list ?? []).filter((e) => e.live.camera);
   const rank = (id: string) => {
     const i = order.indexOf(id);
     return i < 0 ? 1000 : i;
   };
   const tiles = [...cams].sort((a, b) => rank(a.id) - rank(b.id) || byActivity(a, b));
-  const shown = big ? tiles.filter((t) => t.id === big) : tiles;
+  const pages = layout.per ? Math.max(1, Math.ceil(tiles.length / layout.per)) : 1;
+  const pageNow = Math.min(page, pages);
+  const shown = big ? tiles.filter((t) => t.id === big) : layout.per ? tiles.slice((pageNow - 1) * layout.per, pageNow * layout.per) : tiles;
+  const spotlight = layout.id === "10" && !big;
+  // The two big viewers of "8 + 2 big": what was sent there, else the first cameras.
+  const bigIds = spotlight ? ([0, 1] as const).map((i) => (bigs[i] && tiles.some((t) => t.id === bigs[i]) ? bigs[i] : tiles[i]?.id ?? null)) : [];
+  const sendBig = (i: 0 | 1, id: string) => {
+    const next: [string | null, string | null] = [...bigs] as [string | null, string | null];
+    next[i] = id;
+    setBigs(next);
+    writePref(WALL_BIG_KEY, next);
+  };
+  const pickLayout = (id: string) => {
+    setLayoutId(id);
+    setPage(1);
+    writePref(WALL_LAYOUT_KEY, id);
+  };
+  const turn = (d: number) => setPage((p) => ((Math.min(p, pages) - 1 + d + pages) % pages) + 1);
+  // In a browser the address follows the layout and page, so each page can be bookmarked.
+  useEffect(() => {
+    if (!inHub) return;
+    history.replaceState(null, "", `${location.pathname}#wall&layout=${layout.id}&page=${pageNow}`);
+  }, [layout.id, pageNow]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
+      if (e.key === "ArrowRight") turn(1);
+      if (e.key === "ArrowLeft") turn(-1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages]);
+  // Turn the pages by themselves, for a wall nobody touches.
+  useEffect(() => {
+    if (!cycle || pages < 2) return;
+    const t = setInterval(() => turn(1), cycle * 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cycle, pages]);
   const noCam = (props.list ?? []).filter((e) => !e.live.camera);
 
   const moveTo = (id: string, before: string) => {
@@ -739,6 +806,26 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
   }, [kiosk]);
 
   const live = inHub && !snaps;
+  const tileFor = (e: LiveEntry, extra: { className?: string; onPick?: () => void; onPickRight?: () => void } = {}) => (
+          <WallTile
+            key={`${extra.className ?? ""}${e.id}`}
+            entry={e}
+            printer={ws.companions.find((c) => c.record.id === e.id)?.record}
+            prefs={prefs}
+            live={live}
+            every={every}
+            dragging={drag === e.id}
+            className={extra.className}
+            compact={(layout.id === "10" && !extra.className) || layout.id === "16"}
+            onPick={extra.onPick}
+            onPickRight={extra.onPickRight}
+            onOpen={() => ws.go("monitor", e.id)}
+            onBig={() => setBig(big ? null : e.id)}
+            onDragStart={() => setDrag(e.id)}
+            onDragEnd={() => setDrag(null)}
+            onDropHere={() => drag && moveTo(drag, e.id)}
+          />
+        );
   const prefs = useOverlayPrefs();
   // A wall screen stays awake while it shows the cameras.
   useEffect(() => {
@@ -772,35 +859,51 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
               <input type="checkbox" checked={snaps} onChange={(e) => { setSnaps(e.target.checked); writePref(WALL_SNAP_KEY, e.target.checked); }} /> Snapshots
             </label>
           )}
+          <select className="select" value={layout.id} onChange={(e) => pickLayout(e.target.value)} aria-label="Layout" title="How many cameras on a page">
+            {LAYOUTS.map((x) => (
+              <option key={x.id} value={x.id}>{x.label}</option>
+            ))}
+          </select>
+          {pages > 1 && (
+            <select className="select" value={cycle} onChange={(e) => { setCycle(Number(e.target.value)); writePref(WALL_CYCLE_KEY, Number(e.target.value)); }} aria-label="Turn pages" title="Turn the pages by themselves">
+              <option value={0}>Pages: by hand</option>
+              <option value={15}>Next page every 15 s</option>
+              <option value={30}>Every 30 s</option>
+              <option value={60}>Every minute</option>
+            </select>
+          )}
           {!inHub && <button className="btn" onClick={() => setShare(true)} title="A link that opens this wall on a TV, a Raspberry Pi or any browser">Link for another screen</button>}
           <button className="btn" onClick={() => goKiosk(true)} title="Fill the screen, for a spare monitor. Esc to leave.">Full screen</button>
         </div>
       )}
-      {share && <WallLink onClose={() => setShare(false)} />}
+      {share && <WallLink hash={`layout=${layout.id}&page=${pageNow}`} onClose={() => setShare(false)} />}
       {kiosk && <button className="btn small-btn wall-exit" onClick={() => goKiosk(false)} aria-label="Leave full screen">✕</button>}
       {props.error && <div className="notice error">{props.error}</div>}
       {props.list === null && !props.error && <div className="muted">Asking your printers…</div>}
       {props.list !== null && tiles.length === 0 && <div className="empty"><p>None of your watched printers has a camera SpoolBook can show.</p></div>}
-      <div className="wall-grid" style={{ ["--wall-cols" as string]: String(wallCols(shown.length)) }}>
-        {shown.map((e) => (
-          <WallTile
-            key={e.id}
-            entry={e}
-            printer={ws.companions.find((c) => c.record.id === e.id)?.record}
-            prefs={prefs}
-            live={live}
-            every={every}
-            dragging={drag === e.id}
-            onOpen={() => ws.go("monitor", e.id)}
-            onBig={() => setBig(big ? null : e.id)}
-            onDragStart={() => setDrag(e.id)}
-            onDragEnd={() => setDrag(null)}
-            onDropHere={() => drag && moveTo(drag, e.id)}
-          />
-        ))}
+      <div className={`wall-grid ${spotlight ? "wall-spotlight" : ""}`} style={{ ["--wall-cols" as string]: String(big ? 1 : layout.cols || wallCols(shown.length)) }}>
+        {shown.map((e) => tileFor(e, spotlight ? { onPick: () => sendBig(0, e.id), onPickRight: () => sendBig(1, e.id) } : {}))}
+        {spotlight &&
+          bigIds.map((id, i) => {
+            const e = tiles.find((t) => t.id === id);
+            return e ? tileFor(e, { className: `wall-big wall-big-${i}` }) : <div key={`big${i}`} className={`wall-tile wall-big wall-big-${i}`}><span className="wall-note">Click a camera to show it here{i ? " (right-click)" : ""}</span></div>;
+          })}
       </div>
+      {pages > 1 && !big && (
+        <div className={`wall-pager ${kiosk ? "wall-pager-kiosk" : ""}`}>
+          <button className="btn small-btn" onClick={() => turn(-1)} aria-label="Previous page">‹</button>
+          <span className="small">Page {pageNow} of {pages}</span>
+          <button className="btn small-btn" onClick={() => turn(1)} aria-label="Next page">›</button>
+        </div>
+      )}
       {!kiosk && !big && noCam.length > 0 && <div className="muted small">No camera: {noCam.map((e) => e.nickname).join(", ")}.</div>}
-      {!kiosk && !big && tiles.length > 1 && <div className="muted small">Drag a tile to move it. Double-click a tile to show just that one; click its name for the printer's own screen.</div>}
+      {!kiosk && !big && tiles.length > 1 && (
+        <div className="muted small">
+          Drag a tile to move it. Double-click a tile to show just that one; click its name for the printer's own screen.
+          {spotlight ? " Click a small tile to show it in the left big viewer, right-click (or long-press) for the right one." : ""}
+          {pages > 1 ? " ← and → turn the pages." : ""}
+        </div>
+      )}
     </div>
   );
 }
@@ -812,6 +915,11 @@ function WallTile(props: {
   live: boolean;
   every: number;
   dragging: boolean;
+  className?: string;
+  compact?: boolean;
+  /** "8 + 2 big": a click sends this camera to the left big viewer, a right-click to the right one. */
+  onPick?: () => void;
+  onPickRight?: () => void;
   onOpen: () => void;
   onBig: () => void;
   onDragStart: () => void;
@@ -850,11 +958,14 @@ function WallTile(props: {
     }
   }, props.every, !streaming && l.online, [e.id]);
   const pic = url ?? img;
-  const style: OverlayStyle = props.prefs.tiles[e.id] ?? props.prefs.wall;
+  // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
+  const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
   const alarm = l.state === "error" || l.state === "paused";
   return (
     <div
-      className={`wall-tile state-${l.state} ${alarm ? "alarm" : ""} ${props.dragging ? "dragging" : ""}`}
+      className={`wall-tile state-${l.state} ${alarm ? "alarm" : ""} ${props.dragging ? "dragging" : ""} ${props.className ?? ""} ${props.onPick ? "pickable" : ""}`}
+      onClick={props.onPick}
+      onContextMenu={props.onPickRight ? (ev) => { ev.preventDefault(); props.onPickRight!(); } : undefined}
       draggable
       onDragStart={(ev) => { ev.dataTransfer.effectAllowed = "move"; props.onDragStart(); }}
       onDragEnd={props.onDragEnd}
@@ -971,7 +1082,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
  * is its own view-only device on the Hub: it can watch printers and cameras and
  * change nothing, and Settings › Devices removes it.
  */
-function WallLink(props: { onClose: () => void }) {
+function WallLink(props: { hash: string; onClose: () => void }) {
   const [name, setName] = useState("Wall screen");
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -979,7 +1090,7 @@ function WallLink(props: { onClose: () => void }) {
   const make = async () => {
     setError(null);
     try {
-      setLink(await api.hubWallLink(name));
+      setLink(`${await api.hubWallLink(name)}&${props.hash}`);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     }
