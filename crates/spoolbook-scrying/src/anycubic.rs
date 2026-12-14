@@ -713,6 +713,61 @@ pub fn test(host: &str) -> Result<Live, String> {
     Ok(live)
 }
 
+/// Hides what's secret in a message before it's shown: signed upload addresses,
+/// tokens, logins.
+pub fn redact(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            for (k, x) in m.iter_mut() {
+                let lk = k.to_ascii_lowercase();
+                if matches!(lk.as_str(), "token" | "password" | "username" | "cn" | "usn" | "fileuploadurl" | "file_key" | "sign") {
+                    if x.is_string() && !x.as_str().unwrap_or("").is_empty() {
+                        *x = Value::String("(hidden)".into());
+                    }
+                } else if lk == "url" {
+                    if let Some(u) = x.as_str() {
+                        *x = Value::String(u.split('?').next().unwrap_or("").to_string() + if u.contains('?') { "?(hidden)" } else { "" });
+                    }
+                } else {
+                    redact(x);
+                }
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(redact),
+        _ => {}
+    }
+}
+
+/// Watches what's said to and by a printer for a while (commands from the
+/// vendor's slicer included, where the printer's broker shares them), and hands
+/// each message over with secrets hidden. For learning which options a slicer
+/// sends; nothing is sent to the printer but the usual status questions.
+pub fn listen(host: &str, secs: u64, mut each: impl FnMut(&str, &Value)) -> Result<(), String> {
+    let (_, s) = handshake(host)?;
+    let (mut t, mut p) = open(&s)?;
+    let io = |_| "The printer closed the LAN Mode connection.".to_string();
+    t.write_all(&subscribe_packet(2, &format!("{TOPIC}/web/printer/{}/{}/#", s.model_id, s.device_id))).map_err(io)?;
+    t.write_all(&subscribe_packet(3, &format!("{TOPIC}/slicer/printer/{}/{}/#", s.model_id, s.device_id))).map_err(io)?;
+    let until = Instant::now() + Duration::from_secs(secs);
+    let mut ping = Instant::now();
+    while Instant::now() < until {
+        if ping.elapsed() > Duration::from_secs(30) {
+            t.write_all(&[0xC0, 0]).map_err(io)?;
+            ping = Instant::now();
+        }
+        if let Some((k, body)) = p.next(&mut t).map_err(io)? {
+            if let Some((topic, payload)) = parse_publish(k, &body) {
+                let mut v = serde_json::from_slice::<Value>(payload).unwrap_or_else(|_| Value::String(String::from_utf8_lossy(payload).into_owned()));
+                redact(&mut v);
+                let short = topic.replace(&s.device_id, "<device>");
+                each(&short, &v);
+            }
+        }
+    }
+    let _ = t.write_all(&[0xE0, 0]);
+    Ok(())
+}
+
 // ---- Commands ------------------------------------------------------------------
 
 /// Pause, resume or stop the current job.
@@ -726,6 +781,12 @@ pub fn job(w: &Watch, action: &str) -> Result<(), String> {
 pub fn set_light(w: &Watch, on: bool) -> Result<bool, String> {
     w.command("light", "control", json!({"type": 2, "status": if on { 1 } else { 0 }, "brightness": if on { 100 } else { 0 }}), Duration::from_secs(10))?;
     Ok(on)
+}
+
+/// Starts (or with `on` false, stops) an ACE unit's dryer: `box_id` from 0, temperature °C, minutes.
+pub fn dry(w: &Watch, box_id: u32, on: bool, temp: u32, minutes: u32) -> Result<(), String> {
+    let status = json!({"status": if on { 1 } else { 0 }, "target_temp": if on { temp } else { 0 }, "duration": if on { minutes } else { 0 }, "remain_time": null});
+    w.command("multiColorBox", "setDry", json!({"multi_color_box": [{"id": box_id, "drying_status": status}]}), Duration::from_secs(15)).map(|_| ())
 }
 
 /// Which ACE slot feeds one of the file's filaments.

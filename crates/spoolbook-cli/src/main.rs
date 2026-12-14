@@ -4,6 +4,7 @@
 //!   spoolbook check-lore <lore dir>
 //!   spoolbook dump-lore <lore dir> <out dir>   (preview data for UI work in a browser)
 //!   spoolbook scry <address[:port]> [--history]   (read a Klipper printer's live status once; read-only)
+//!   spoolbook anycubic-listen <address> [minutes]   (show what an Anycubic printer in LAN Mode hears and says, secrets hidden)
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -22,6 +23,7 @@ fn main() -> ExitCode {
         Some("check-lore") => check_lore(&args[1..]),
         Some("dump-lore") => dump_lore(&args[1..]),
         Some("scry") => scry(&args[1..]),
+        Some("anycubic-listen") => anycubic_listen(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match res {
@@ -37,7 +39,8 @@ const USAGE: &str = "usage:
   spoolbook import-orca <orca resources/profiles> <out dir> --ref <tag> [--commit <sha>] [--control <printer-control.csv>]
   spoolbook check-lore <lore dir>
   spoolbook dump-lore <lore dir> <out dir>
-  spoolbook scry <address[:port]> [--history]";
+  spoolbook scry <address[:port]> [--history]
+  spoolbook anycubic-listen <address> [minutes]";
 
 fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
@@ -182,6 +185,20 @@ mod tests {
             vec!["a", "b, c", r#"say "hi""#, "", ""]
         );
     }
+}
+
+/// Shows what an Anycubic printer in LAN Mode hears and says (commands from
+/// Anycubic Slicer Next included), with secrets hidden. Prints one JSON line per message.
+fn anycubic_listen(args: &[String]) -> Result<(), String> {
+    let host = args.first().ok_or(USAGE)?;
+    let minutes: u64 = args.get(1).and_then(|m| m.parse().ok()).unwrap_or(5);
+    eprintln!("Listening to {host} for {minutes} min. Start a print from Anycubic Slicer Next now.");
+    spoolbook_scrying::anycubic::listen(host, minutes * 60, |topic, v| {
+        if v.get("action").and_then(|a| a.as_str()) == Some("report") && !topic.contains("/web/") && !topic.contains("/slicer/") {
+            return; // routine status
+        }
+        println!("{}", serde_json::json!({"topic": topic, "message": v}));
+    })
 }
 
 /// Reads a Klipper (Moonraker) printer once and prints what SpoolBook sees.

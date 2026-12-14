@@ -19,17 +19,70 @@ const sameMaterial = (a?: string, b?: string) => {
  * Start print: choose a sliced file, check which slot feeds each of its
  * filaments, and send it. The printer fetches the file from this computer.
  */
+/** The last options used on each printer (this device). */
+interface PrintOpts {
+  timelapse?: boolean;
+  ai?: boolean;
+  dry?: boolean;
+  dryTemp?: number;
+  dryHours?: number;
+}
+const optsKey = (id: string) => `spoolbook.print.opts.${id}`;
+function readOpts(id: string): PrintOpts {
+  try {
+    return JSON.parse(localStorage.getItem(optsKey(id)) ?? "{}") as PrintOpts;
+  } catch {
+    return {};
+  }
+}
+function writeOpts(id: string, o: PrintOpts) {
+  try {
+    localStorage.setItem(optsKey(id), JSON.stringify(o));
+  } catch {
+    // Private window: just not remembered.
+  }
+}
+
+/** A drying temperature for a material in an ACE (it tops out at 70 °C). */
+function dryTempFor(material?: string): number {
+  const m = (material ?? "").toUpperCase();
+  if (/PA|NYLON|PC/.test(m)) return 70;
+  if (/ABS|ASA/.test(m)) return 60;
+  if (/PETG|PCTG/.test(m)) return 55;
+  if (/TPU|TPE/.test(m)) return 50;
+  return 45;
+}
+
 export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void }) {
   const ws = useWorkshop();
-  const { entry, printer } = props;
+  const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
+  const [targetId, setTargetId] = useState(props.entry.id);
+  useEffect(() => {
+    api.printersLive().then((all) => setOthers(all.filter((e) => e.live.control === "anycubic" || e.id === props.entry.id))).catch(() => {});
+  }, [props.entry.id]);
+  const entry = others.find((e) => e.id === targetId) ?? props.entry;
+  const printer = ws.companions.find((c) => c.record.id === entry.id)?.record ?? props.printer;
   const l = entry.live;
+  const [jobName, setJobName] = useState("");
+  const saved = readOpts(entry.id);
   const [path, setPath] = useState<string | null>(null);
   const [file, setFile] = useState<SlicedFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [map, setMap] = useState<Record<number, number>>({});
-  const [timelapse, setTimelapse] = useState(false);
-  const [aiDetect, setAiDetect] = useState(false);
+  const [timelapse, setTimelapse] = useState(!!saved.timelapse);
+  const [aiDetect, setAiDetect] = useState(!!saved.ai);
+  const [dry, setDry] = useState(!!saved.dry);
+  const [dryTemp, setDryTemp] = useState<number | undefined>(saved.dryTemp);
+  const [dryHours, setDryHours] = useState(saved.dryHours ?? 4);
+  useEffect(() => {
+    const o = readOpts(targetId);
+    setTimelapse(!!o.timelapse);
+    setAiDetect(!!o.ai);
+    setDry(!!o.dry);
+    setDryTemp(o.dryTemp);
+    setDryHours(o.dryHours ?? 4);
+  }, [targetId]);
   const { spoolIn } = slotSpools(ws, printer, l);
   const usable = l.slots.filter((s) => s.unit !== "External spool");
 
@@ -42,6 +95,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       const f = await api.printerPrintInfo(p);
       setPath(p);
       setFile(f);
+      setJobName(f.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, ""));
       // Filament N goes to slot N when that slot is loaded; else the slot that looks most like it.
       const m: Record<number, number> = {};
       const taken = new Set<number>();
@@ -84,7 +138,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       }
       return { f, slot, sp, warnings };
     });
-  }, [file, map, l.slots, ws.spools]);
+  }, [file, map, l.slots, ws.spools, targetId]);
 
   const doubled = useMemo(() => {
     const seen = new Map<number, number>();
@@ -107,7 +161,16 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         slot_color: r.slot!.color || r.f.color || "#808080",
         material: r.f.material || r.slot!.material || "PLA",
       }));
-      await api.printerPrintStart({ id: entry.id, path, map: sm, timelapse, ai_detect: aiDetect });
+      const temp = dryTemp ?? dryTempFor(file.filaments[0]?.material);
+      writeOpts(entry.id, { timelapse, ai: aiDetect, dry, dryTemp, dryHours });
+      let note = "";
+      try {
+        await api.printerPrintStart({ id: entry.id, path, map: sm, timelapse, ai_detect: aiDetect, name: jobName, ...(dry ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}) });
+      } catch (e) {
+        const m = String(e).replace(/^Error: /, "");
+        if (!m.startsWith("The print started")) throw e;
+        note = ` ${m}`;
+      }
       const plan: RunSlot[] = rows.map((r) => ({
         index: r.f.index,
         slot: r.slot!.index,
@@ -117,8 +180,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         ...(r.f.grams !== undefined ? { planned_g: r.f.grams } : {}),
         ...(r.f.meters !== undefined ? { planned_m: r.f.meters } : {}),
       }));
-      await recordStart(printer.id, file.name, plan, file.total_g).catch(() => {});
-      props.onStarted(`Sent to ${entry.nickname}. It fetches the file, then heats up and starts.`);
+      await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
+      props.onStarted(`Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}`);
       props.onClose();
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -135,13 +198,28 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
-        <h2>Print on {entry.nickname}</h2>
+        <h2>Start print</h2>
+        <div className="start-printer">
+          <label className="field">
+            Printer
+            <select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+              {others.map((e) => (
+                <option key={e.id} value={e.id}>{e.nickname}{e.live.online ? (e.live.state === "printing" || e.live.state === "paused" ? " (busy)" : "") : " (offline)"}</option>
+              ))}
+            </select>
+          </label>
+          <span className="start-strip" title="What's loaded now">
+            {usable.map((s) => (
+              <span key={s.index} className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} title={`Slot ${s.index + 1}: ${s.status === "empty" ? "empty" : s.material ?? "loaded"}`} />
+            ))}
+          </span>
+        </div>
         {!file && !error && <p className="muted">{busy ? "Reading the file…" : "Choose a sliced file (.gcode.3mf or .gcode)."}</p>}
         {file && (
           <div className="start-file">
             {file.thumbnail && <img src={file.thumbnail} alt="" />}
             <div>
-              <b className="start-name" title={file.name}>{file.name}</b>
+              <input className="start-name" value={jobName} onChange={(e) => setJobName(e.target.value)} aria-label="Job name" title={`File: ${file.name}`} />
               <div className="muted small">
                 {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ?? ""].filter(Boolean).join(" · ")}
               </div>
@@ -184,6 +262,21 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           <div className="start-options">
             <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Timelapse</label>
             <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>
+          </div>
+        )}
+        {file && (
+          <div className="start-options start-dry">
+            <label className="check"><input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} /> Dry the filament during the print</label>
+            {dry && (
+              <>
+                <label className="start-num">
+                  <input type="number" min={35} max={70} value={dryTemp ?? dryTempFor(file.filaments[0]?.material)} onChange={(e) => setDryTemp(Number(e.target.value) || undefined)} /> °C
+                </label>
+                <label className="start-num">
+                  <input type="number" min={0.5} max={24} step={0.5} value={dryHours} onChange={(e) => setDryHours(Math.max(0.5, Number(e.target.value) || 4))} /> hours
+                </label>
+              </>
+            )}
           </div>
         )}
         {file && <p className="small muted">When the print ends, SpoolBook takes the grams off the spools in these slots: all of them for a finished print, the share it got through if it stops.</p>}

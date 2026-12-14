@@ -491,7 +491,7 @@ export const api = {
     };
   },
   /** Hands the file to the printer and starts it with the chosen slots (desktop). */
-  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean }): Promise<boolean> {
+  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
     if (remote && !inHub) return call("printer_print_start", { args });
     if (inHub) throw new Error("Start prints from the computer running the Hub for now.");
     return true;

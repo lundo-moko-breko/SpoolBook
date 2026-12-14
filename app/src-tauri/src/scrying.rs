@@ -458,6 +458,18 @@ pub struct StartArgs {
     pub timelapse: bool,
     #[serde(default)]
     pub ai_detect: bool,
+    /// The name the job gets on the printer (keeps the file's ending).
+    #[serde(default)]
+    pub name: Option<String>,
+    /// Run the ACE dryer during the print: °C and minutes, on each box in use.
+    #[serde(default)]
+    pub dry: Option<DryArgs>,
+}
+
+#[derive(Deserialize)]
+pub struct DryArgs {
+    pub temp: u32,
+    pub minutes: u32,
 }
 
 /// Hands the file to the printer and starts it with the chosen slots.
@@ -470,13 +482,35 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     };
     let (name, bytes) = read_print_file(&a.path)?;
     spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
-    let name = crate::handoff::safe_name(&name);
+    let ending = if name.to_ascii_lowercase().ends_with(".gcode.3mf") { ".gcode.3mf" } else { ".gcode" };
+    let name = match a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) {
+        Some(n) => {
+            let n = n.trim_end_matches(".3mf").trim_end_matches(".gcode");
+            crate::handoff::safe_name(&format!("{n}{ending}"))
+        }
+        None => crate::handoff::safe_name(&name),
+    };
     let md5 = anycubic::md5_of(&bytes);
     let size = bytes.len() as u64;
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
     let mut c = c.lock().unwrap();
-    anycubic::start(lan_watch(&mut c, &host), &url, &md5, size, &name, &a.map, a.timelapse, a.ai_detect)?;
+    let w = lan_watch(&mut c, &host);
+    anycubic::start(w, &url, &md5, size, &name, &a.map, a.timelapse, a.ai_detect)?;
+    let mut dry_problem = None;
+    if let Some(d) = &a.dry {
+        let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
+        boxes.sort_unstable();
+        boxes.dedup();
+        for b in boxes {
+            if let Err(e) = anycubic::dry(w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
+                dry_problem = Some(e);
+            }
+        }
+    }
     c.last = None;
+    if let Some(e) = dry_problem {
+        return Err(format!("The print started, but the dryer didn't: {e}"));
+    }
     Ok(true)
 }
 
