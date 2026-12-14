@@ -1,4 +1,5 @@
 import { portal } from "./portal";
+import SlicerSend from "./SlicerSend";
 import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
 import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
@@ -467,7 +468,7 @@ export default function PrinterForm(props: {
             </div>
             {liveKind === "bambu" && (
               <div className="muted small" style={{ marginBottom: 8 }}>
-                Reads status, AMS slots and the camera straight from the printer, no Bambu account needed, and works with cloud mode on. Printing from SpoolBook will need LAN mode with Developer Mode later.
+                Reads status, AMS slots and the camera straight from the printer, no Bambu account needed, and works with cloud mode on. Printing from SpoolBook needs LAN Only Mode and Developer Mode on (printer: Settings › Network), and a sliced .gcode.3mf.
                 {bambuPin && <> Trusted certificate <code>{bambuPin.slice(0, 12)}…</code>{" "}<button className="btn" style={{ padding: "0 6px" }} onClick={() => { setBambuPin(""); setLiveTest(null); }}>Trust again</button></>}
               </div>
             )}
@@ -494,6 +495,7 @@ export default function PrinterForm(props: {
                 )}
               </div>
             )}
+            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu") && <SlicerSend id={c.id} nickname={c.nickname} />}
             <label className="field wide">
               Notes
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />

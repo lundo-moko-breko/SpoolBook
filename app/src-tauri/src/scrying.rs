@@ -621,7 +621,12 @@ pub async fn printer_print_info(path: String) -> CmdResult<PrintFile> {
 #[derive(Deserialize)]
 pub struct StartArgs {
     pub id: String,
+    /// The sliced file on this computer. Left out for a file a slicer sent (it waits in the bridge folder).
+    #[serde(default)]
     pub path: String,
+    /// Which plate of a .gcode.3mf to print, when the slicer said.
+    #[serde(default)]
+    pub plate: Option<u32>,
     pub map: Vec<anycubic::SlotMap>,
     /// Timelapse, AI detection and the calibration choices (bed leveling, resonance, flow).
     #[serde(flatten)]
@@ -649,7 +654,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
     let c = match control(state, &a.id)? {
         Control::Lan(c, host) => (c, host),
-        Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, info.plate.unwrap_or(1)),
+        Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1)),
         Control::Moonraker(_) => return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into()),
     };
     let (c, host) = c;
@@ -715,6 +720,102 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
     Ok(true)
 }
 
+// ---- files sent by a slicer (the Hub's slicer bridge) -----------------------
+
+/// Where a slicer's file waits for printer `id`: `<app folder>/bridge/<id>/`.
+fn bridge_dir(state: &AppState, id: &str) -> CmdResult<std::path::PathBuf> {
+    if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("That isn't a printer id.".into());
+    }
+    Ok(state.settings_path.parent().map(std::path::Path::to_path_buf).unwrap_or_default().join("bridge").join(id))
+}
+
+/// What the slicer said about the waiting file.
+#[derive(Deserialize, Serialize, Clone)]
+struct BridgeMeta {
+    name: String,
+    #[serde(default)]
+    print: bool,
+    #[serde(default)]
+    plate: Option<u32>,
+    #[serde(default)]
+    from: Option<String>,
+    #[serde(default)]
+    at: Option<String>,
+}
+
+/// A file a slicer sent, waiting for someone to start it.
+#[derive(Serialize)]
+pub struct Pending {
+    #[serde(flatten)]
+    meta: BridgeMeta,
+    file: PrintFile,
+}
+
+fn bridge_meta(state: &AppState, id: &str) -> CmdResult<Option<(BridgeMeta, std::path::PathBuf)>> {
+    let dir = bridge_dir(state, id)?;
+    let Ok(bytes) = std::fs::read(dir.join("pending.json")) else { return Ok(None) };
+    let meta: BridgeMeta = serde_json::from_slice(&bytes).map_err(|e| format!("The waiting file's note is damaged: {e}"))?;
+    let path = dir.join(&meta.name);
+    Ok(path.is_file().then_some((meta, path)))
+}
+
+pub fn bridge_pending_now(state: &AppState, id: &str) -> CmdResult<Option<Pending>> {
+    let Some((meta, path)) = bridge_meta(state, id)? else { return Ok(None) };
+    let (name, bytes) = read_print_file(&path.to_string_lossy())?;
+    let mut info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    if meta.plate.is_some() {
+        info.plate = meta.plate;
+    }
+    Ok(Some(Pending { meta, file: PrintFile { name, size: bytes.len() as u64, info } }))
+}
+
+pub fn bridge_discard_now(state: &AppState, id: &str) -> CmdResult<bool> {
+    let dir = bridge_dir(state, id)?;
+    if dir.is_dir() {
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("Couldn't remove the waiting file: {e}"))?;
+    }
+    Ok(true)
+}
+
+/// Starts the file a slicer sent, with the choices from the Start print card. It's removed once the printer has it.
+pub fn bridge_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
+    let (meta, path) = bridge_meta(state, &a.id)?.ok_or("Nothing is waiting for this printer. Send the file from the slicer again.")?;
+    a.path = path.to_string_lossy().into_owned();
+    a.plate = a.plate.or(meta.plate);
+    let id = a.id.clone();
+    match print_start_now(state, a) {
+        Ok(v) => {
+            let _ = bridge_discard_now(state, &id);
+            Ok(v)
+        }
+        // The print is going even though a later step (the dryer) failed.
+        Err(e) if e.starts_with("The print started") => {
+            let _ = bridge_discard_now(state, &id);
+            Err(e)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+#[tauri::command]
+pub async fn printer_bridge_pending(app: tauri::AppHandle, id: String) -> CmdResult<Option<Pending>> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || bridge_pending_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn printer_bridge_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || bridge_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn printer_bridge_discard(app: tauri::AppHandle, id: String) -> CmdResult<bool> {
+    use tauri::Manager;
+    bridge_discard_now(&app.state::<AppState>(), &id)
+}
+
 #[tauri::command]
 pub async fn printer_print_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
@@ -745,6 +846,11 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_job" => serde_json::from_value::<JobArgs>(args).map_err(parse).and_then(|a| job_now(state, &a.id, &a.action)).map(Value::Bool),
         "printer_trend" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(trend_now(&a.id)))),
         "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
+        "printer_bridge_pending" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| bridge_pending_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
+        "printer_bridge_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| bridge_start_now(state, a)).map(Value::Bool),
+        "printer_bridge_discard" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| bridge_discard_now(state, &a.id)).map(Value::Bool),
+        // The Hub's note that a slicer sent a file: it waits, nothing starts.
+        "printer_bridge_received" => Ok(Value::Null),
         "printer_dry" => serde_json::from_value::<DryBoxArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| dry_now(state, &a)).map(Value::Bool),
         _ => return None,
     })

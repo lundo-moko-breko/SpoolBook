@@ -1,0 +1,103 @@
+import { useEffect, useState } from "react";
+import { api } from "../api";
+
+/**
+ * "Send from your slicer": the values to paste into a slicer's printer
+ * connection (OctoPrint type), so the slicer's Print button sends the file
+ * here and its Device tab shows this printer's SpoolBook page. SpoolBook
+ * never edits slicer printer presets: these are copied by hand.
+ */
+export default function SlicerSend(props: { id: string; nickname: string }) {
+  const [urls, setUrls] = useState<string[] | null>(null);
+  const [key, setKey] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [which, setWhich] = useState(0);
+
+  useEffect(() => {
+    api.hubSlicerUrls(props.id).then(setUrls).catch(() => setUrls([]));
+  }, [props.id]);
+
+  const make = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api.hubSlicerKey(props.id, `Slicer → ${props.nickname}`);
+      setKey(r.key);
+      setUrls(r.urls);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copy = async (label: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(label);
+      setTimeout(() => setCopied((c) => (c === label ? null : c)), 1500);
+    } catch {
+      setError("Couldn't copy. Select the text and copy it by hand.");
+    }
+  };
+
+  const host = urls?.[which] ?? urls?.[0];
+  const row = (label: string, value: string, hint?: string) => (
+    <div className="slicer-send-row">
+      <span className="slicer-send-label">{label}</span>
+      <code className="slicer-send-value">{value}</code>
+      <button className="btn small-btn" onClick={() => copy(label, value)}>{copied === label ? "Copied" : "Copy"}</button>
+      {hint && <span className="from">{hint}</span>}
+    </div>
+  );
+
+  return (
+    <div className="slicer-send">
+      <div className="field">Send from your slicer</div>
+      <div className="muted small">
+        OrcaSlicer and its relatives can send straight to SpoolBook. You check the slots and options in the slicer's Device tab, and it shows this printer's monitor while it prints.
+        The Hub has to be on (Settings › Devices); any computer that can reach it can send, with or without SpoolBook.
+      </div>
+      {urls && urls.length === 0 && !key && <div className="notice small">Turn the Hub on first (Settings › Devices). Slicers send through it.</div>}
+      {urls && urls.length > 0 && (
+        <>
+          {urls.length > 1 && (
+            <label className="field" style={{ maxWidth: 420 }}>
+              The slicer runs on
+              <select value={which} onChange={(e) => setWhich(Number(e.target.value))}>
+                {urls.map((u, i) => (
+                  <option key={u} value={i}>{i === 0 ? "This computer" : `Another computer: ${u.replace(/^http:\/\//, "").replace(/\/p\/.*$/, "")}`}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {host && row("Host", host)}
+          {key ? (
+            <>
+              {row("API key", key, "Shown once. Making a new key stops the old one.")}
+              {host && row("Device UI", `${host}/ui#k=${key}`)}
+            </>
+          ) : (
+            <div className="row" style={{ gap: 8, alignItems: "center", margin: "6px 0" }}>
+              <button className="btn" disabled={busy} onClick={make}>{busy ? "Making…" : "Make a slicer key"}</button>
+              <span className="small muted">A key for this printer only. It also goes in the Device UI address.</span>
+            </div>
+          )}
+          <details className="small">
+            <summary>Where these go in OrcaSlicer</summary>
+            <ol className="slicer-send-steps">
+              <li>Pick this printer's preset, then click the Wi-Fi icon next to it (Connection).</li>
+              <li>Host type: <b>OctoPrint</b>. Paste <b>Host</b> into "Hostname, IP or URL" and the <b>API key</b> into "API Key / Password".</li>
+              <li>Paste <b>Device UI</b> into "Device UI". Press <b>Test</b>, then OK.</li>
+              <li>After slicing, press <b>Print</b> (or Send). The Device tab shows the Start print card; press Start and it becomes the monitor.</li>
+            </ol>
+            <span className="muted">Bambu Lab presets may hide this, because OrcaSlicer sends to them through Bambu's own network. If yours does, export the sliced file and use Print a file… on the monitor.</span>
+          </details>
+        </>
+      )}
+      {error && <div className="notice error small">{error}</div>}
+    </div>
+  );
+}

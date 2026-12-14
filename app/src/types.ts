@@ -1143,6 +1143,18 @@ export interface SlicedFilament {
   meters?: number;
   preset_id?: string;
 }
+/** A sliced file a slicer sent to a printer's SpoolBook address, waiting to be started. */
+export interface BridgePending {
+  name: string;
+  /** The slicer asked to print right away ("Upload and print"). */
+  print: boolean;
+  plate?: number;
+  /** The slicer key's name, e.g. "OrcaSlicer → Lil Panda". */
+  from?: string;
+  at?: string;
+  file: SlicedFile;
+}
+
 export interface SlicedFile {
   name: string;
   size: number;

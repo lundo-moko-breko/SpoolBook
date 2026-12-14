@@ -1982,3 +1982,17 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .live-options { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .live-options .on { color: var(--good); }
 .live-options .off { color: var(--ink-3); }
+
+/* A printer's page in a slicer's Device tab: no menus, edge to edge. */
+.bridge-page { padding: 12px 16px; min-height: 100vh; background: var(--bg); box-sizing: border-box; }
+.bridge-page .page-head h1 { margin: 0; font-size: 20px; }
+.mon-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Printers › Send from your slicer */
+.slicer-send { margin: 4px 0 12px; display: grid; gap: 6px; }
+.slicer-send-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.slicer-send-row .from { grid-column: 2 / -1; font-size: 12px; color: var(--ink-3); }
+.slicer-send-label { font-size: 13px; color: var(--ink-2); }
+.slicer-send-value { font-size: 12px; overflow-wrap: anywhere; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.slicer-send-steps { margin: 6px 0; padding-left: 20px; }
+.slicer-send-steps li { margin: 3px 0; }

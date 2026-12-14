@@ -3,7 +3,7 @@ import { api } from "../api";
 import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
 import { EnclosureTips } from "./MonitorParts";
 import { enclosureOf } from "../spools";
-import type { Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
+import type { BridgePending, Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
 import Spool from "./Spool";
@@ -54,11 +54,19 @@ function dryTempFor(material?: string): number {
   return Math.max(DRYER_MIN, Math.min(DRYER_MAX, careFor(material)?.temp ?? 45));
 }
 
-export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void }) {
+/**
+ * `pending`: a file a slicer sent to this printer's SpoolBook address. The
+ * card starts it from where it waits instead of asking for a file, and
+ * offers to discard it.
+ */
+export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: BridgePending; onDiscarded?: () => void }) {
+  const pending = props.pending;
   const ws = useWorkshop();
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
   const [targetId, setTargetId] = useState(props.entry.id);
   useEffect(() => {
+    // A file a slicer sent belongs to its printer.
+    if (pending) return;
     api.printersLive().then((all) => setOthers(all.filter((e) => e.live.control === "anycubic" || e.live.control === "bambu" || e.id === props.entry.id))).catch(() => {});
   }, [props.entry.id]);
   const entry = others.find((e) => e.id === targetId) ?? props.entry;
@@ -96,30 +104,34 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   // Bambu prints can feed from the external spool holder; Anycubic LAN prints take ACE slots only.
   const usable = l.slots.filter((s) => bambu || s.unit !== "External spool");
 
+  /** Shows a file's filaments and picks a slot for each. */
+  const takeFile = (p: string, f: SlicedFile) => {
+    setPath(p);
+    setFile(f);
+    setJobName(f.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, ""));
+    // Filament N goes to slot N when that slot is loaded; else the slot that looks most like it.
+    const m: Record<number, number> = {};
+    const taken = new Set<number>();
+    for (const fil of f.filaments) {
+      const same = usable.find((s) => s.index === fil.index && s.status === "loaded");
+      const like = usable.find((s) => s.status === "loaded" && !taken.has(s.index) && looksLike(s, fil.material, fil.color));
+      const any = usable.find((s) => s.status === "loaded" && !taken.has(s.index));
+      const pickSlot = same ?? like ?? any;
+      if (pickSlot) {
+        m[fil.index] = pickSlot.index;
+        taken.add(pickSlot.index);
+      }
+    }
+    setMap(m);
+  };
+
   const pick = async () => {
     setError(null);
     const p = await api.pickSliced();
     if (!p) return;
     setBusy(true);
     try {
-      const f = await api.printerPrintInfo(p);
-      setPath(p);
-      setFile(f);
-      setJobName(f.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, ""));
-      // Filament N goes to slot N when that slot is loaded; else the slot that looks most like it.
-      const m: Record<number, number> = {};
-      const taken = new Set<number>();
-      for (const fil of f.filaments) {
-        const same = usable.find((s) => s.index === fil.index && s.status === "loaded");
-        const like = usable.find((s) => s.status === "loaded" && !taken.has(s.index) && looksLike(s, fil.material, fil.color));
-        const any = usable.find((s) => s.status === "loaded" && !taken.has(s.index));
-        const pickSlot = same ?? like ?? any;
-        if (pickSlot) {
-          m[fil.index] = pickSlot.index;
-          taken.add(pickSlot.index);
-        }
-      }
-      setMap(m);
+      takeFile(p, await api.printerPrintInfo(p));
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {
@@ -127,7 +139,23 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     }
   };
 
+  const discard = async () => {
+    setBusy(true);
+    try {
+      await api.bridgeDiscard(entry.id);
+      props.onDiscarded?.();
+      props.onClose();
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+      setBusy(false);
+    }
+  };
+
   useEffect(() => {
+    if (pending) {
+      takeFile("", pending.file);
+      return;
+    }
     pick();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -160,7 +188,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const warnings = rows.reduce((n, r) => n + r.warnings.length, 0);
 
   const start = async () => {
-    if (!file || !path) return;
+    if (!file || (!path && !pending)) return;
     setBusy(true);
     setError(null);
     try {
@@ -175,9 +203,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       writeOpts(entry.id, { timelapse, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
       let note = "";
       try {
-        const tookAll = await api.printerPrintStart({
+        const choices = {
           id: entry.id,
-          path,
           map: sm,
           timelapse,
           ai_detect: aiDetect,
@@ -186,7 +213,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           flow_calibration: flow,
           name: jobName,
           ...(dry && !bambu ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
-        });
+        };
+        const tookAll = pending ? await api.bridgeStart(choices) : await api.printerPrintStart({ ...choices, path: path! });
         if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
       } catch (e) {
         const m = String(e).replace(/^Error: /, "");
@@ -221,10 +249,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
         <h2>Start print</h2>
+        {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits here until you start it.</p>}
         <div className="start-printer">
           <label className="field">
             Printer
-            <select value={targetId} onChange={(e) => setTargetId(e.target.value)}>
+            <select value={targetId} disabled={!!pending} onChange={(e) => setTargetId(e.target.value)}>
               {others.map((e) => (
                 <option key={e.id} value={e.id}>{e.nickname}{e.live.online ? (e.live.state === "printing" || e.live.state === "paused" ? " (busy)" : "") : " (offline)"}</option>
               ))}
@@ -245,7 +274,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
               <div className="muted small">
                 {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ?? ""].filter(Boolean).join(" · ")}
               </div>
-              <button className="linkish small" onClick={pick} disabled={busy}>Choose another file</button>
+              {!pending && <button className="linkish small" onClick={pick} disabled={busy}>Choose another file</button>}
             </div>
           </div>
         )}
@@ -326,7 +355,14 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         {file && <p className="small muted">When the print ends, SpoolBook takes the grams off the spools in these slots: all of them for a finished print, the share it got through if it stops.</p>}
         {error && <div className="notice error">{error}</div>}
         <div className="modal-foot">
-          <button className="btn" onClick={props.onClose}>Cancel</button>
+          {pending ? (
+            <>
+              <button className="btn" disabled={busy} onClick={discard} title="Remove the file the slicer sent">Discard</button>
+              <button className="btn" onClick={props.onClose}>Not now</button>
+            </>
+          ) : (
+            <button className="btn" onClick={props.onClose}>Cancel</button>
+          )}
           <button className="btn primary" disabled={busy || blocked} onClick={start}>
             {busy && file ? "Sending…" : warnings ? "Start anyway" : "Start print"}
           </button>

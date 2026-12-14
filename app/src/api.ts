@@ -1,4 +1,4 @@
-import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { BridgePending, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -32,7 +32,30 @@ export const wallLink: boolean = (() => {
   }
   return true;
 })();
+let bridgeKey: string | null = null;
+/**
+ * The printer page a slicer shows in its Device tab: `/p/<printer-id>/ui`,
+ * served by the Hub's slicer bridge, with the printer's slicer key after the
+ * # (`#k=<key>`). The key is kept for this page and taken out of the address.
+ */
+export const bridgePrinter: string | null = (() => {
+  if (!inHub || typeof location === "undefined") return null;
+  const m = location.pathname.match(/^\/p\/([A-Za-z0-9_-]+)(?:\/ui)?\/?$/);
+  if (!m) return null;
+  const k = new URLSearchParams(location.hash.slice(1)).get("k");
+  if (k) {
+    try {
+      localStorage.setItem(TOKEN_KEY, k);
+    } catch {
+      /* private window: this visit only */
+    }
+    bridgeKey = k;
+    history.replaceState(null, "", location.pathname);
+  }
+  return m[1];
+})();
 export function hubToken(): string | null {
+  if (bridgeKey) return bridgeKey;
   try {
     const t = localStorage.getItem(TOKEN_KEY);
     if (t) return t;
@@ -630,6 +653,26 @@ export const api = {
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
   /** A view-only link that opens All cameras on another screen (adds it as a device). */
   hubWallLink: (name: string): Promise<string> => call("hub_wall_link", { name }),
+  /** A slicer key for one printer and the addresses to paste into the slicer. Replaces the printer's earlier key. */
+  hubSlicerKey: (id: string, name?: string): Promise<{ key: string; urls: string[] }> =>
+    remote && !inHub ? call("hub_slicer_key", { id, name: name ?? null }) : Promise.resolve({ key: "preview-key-not-real", urls: [`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`] }),
+  hubSlicerUrls: (id: string): Promise<string[]> => (remote && !inHub ? call("hub_slicer_urls", { id }) : Promise.resolve([`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`])),
+
+  // ---- files a slicer sent (the Hub's slicer bridge) ----
+  /** The file waiting for this printer, if a slicer sent one. */
+  async bridgePending(id: string): Promise<BridgePending | null> {
+    if (remote) return call("printer_bridge_pending", { id });
+    return null;
+  },
+  /** Starts the waiting file with the Start print card's choices. */
+  async bridgeStart(args: { id: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
+    if (remote) return call("printer_bridge_start", { args });
+    return true;
+  },
+  async bridgeDiscard(id: string): Promise<boolean> {
+    if (remote) return call("printer_bridge_discard", { id });
+    return true;
+  },
 
   // ---- the Hub: on a phone ----
   /** Pairs this phone with the code from the computer's QR, and remembers its token. */

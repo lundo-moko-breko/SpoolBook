@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { api, hubToken, inHub, wallLink } from "../api";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { BridgePending, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
@@ -260,6 +260,37 @@ const FILTERS: { id: string; label: string; keep: (l: Live) => boolean }[] = [
  * tap one for its own screen. Read-only.
  */
 export default function MonitorPage(props: { focus?: string }) {
+  if (bridgePrinter) return <BridgeMonitor id={bridgePrinter} />;
+  return <MonitorPages focus={props.focus} />;
+}
+
+/**
+ * One printer's page for a slicer's Device tab: no menus, the monitor, and the
+ * Start print card for a file the slicer just sent.
+ */
+function BridgeMonitor(props: { id: string }) {
+  const ws = useWorkshop();
+  const { list, error, at } = useLive();
+  const entry = list?.find((e) => e.id === props.id);
+  const printer = ws.companions.find((c) => c.record.id === props.id)?.record;
+  return (
+    <div className="bridge-page">
+      <div className="page-head monitor-head">
+        <h1>{printer?.nickname ?? "Printer"}</h1>
+        <span style={{ flex: 1 }} />
+        <Updated at={at} />
+      </div>
+      <div className="monitor">
+        {error && <div className="notice error">{error}</div>}
+        {!printer ? <div className="muted">{ws.companions.length ? "SpoolBook doesn't know this printer. Check the address in the slicer's printer settings." : "Loading…"}</div>
+          : entry ? <Detail entry={entry} printer={printer} onSaved={ws.reload} openSent />
+          : <div className="muted">Asking {printer.nickname}…</div>}
+      </div>
+    </div>
+  );
+}
+
+function MonitorPages(props: { focus?: string }) {
   const ws = useWorkshop();
   const { list, error, at } = useLive();
   const [filter, setFilter] = useState("all");
@@ -447,7 +478,7 @@ export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
   return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn };
 }
 
-function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void }) {
+function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void; openSent?: boolean }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
   const l = entry.live;
@@ -504,6 +535,18 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
   // Printing and job control: each command asks first.
   const [starting, setStarting] = useState(false);
+  // A file a slicer sent to this printer's SpoolBook address waits here. In the
+  // slicer's Device tab (openSent) its Start print card opens by itself.
+  const [sent, setSent] = useState<BridgePending | null>(null);
+  const [sentOpen, setSentOpen] = useState(false);
+  const sentSeen = useRef<string | null>(null);
+  usePoll(async () => {
+    const p = await api.bridgePending(entry.id).catch(() => null);
+    setSent(p);
+    const key = p ? `${p.name}|${p.at ?? ""}` : null;
+    if (p && props.openSent && key !== sentSeen.current) setSentOpen(true);
+    sentSeen.current = key;
+  }, 4000, l.control === "anycubic" || l.control === "bambu", [entry.id]);
   const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
   const [jobNote, setJobNote] = useState<string | null>(null);
@@ -796,6 +839,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
 
+        {sent && !sentOpen && (
+          <div className="notice small mon-sent" role="status">
+            <b>{sent.file.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, "")}</b> is waiting for this printer{sent.from ? `, sent from ${sent.from.replace(/ → .*$/, "")}` : ""}.{" "}
+            <button className="btn small-btn primary" onClick={() => setSentOpen(true)}>Review and start…</button>
+          </div>
+        )}
         {l.online && (
           <div className="live-controls">
             {(l.control === "anycubic" || l.control === "bambu") && !inHub && !busy && (
@@ -822,6 +871,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </div>
         )}
         {starting && <StartPrint entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
+        {sent && sentOpen && (
+          <StartPrint key={`${sent.name}|${sent.at}`} entry={entry} printer={printer} pending={sent} onClose={() => setSentOpen(false)} onDiscarded={() => setSent(null)} onStarted={(m) => { setSent(null); setJobNote(m); }} />
+        )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
         {spoolOpen && <SpoolDetail id={spoolOpen} onClose={() => setSpoolOpen(null)} />}
