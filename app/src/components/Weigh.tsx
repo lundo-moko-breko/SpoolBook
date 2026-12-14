@@ -2,7 +2,7 @@ import { portal } from "./portal";
 import { useState } from "react";
 import type { WeighStep } from "../types";
 import { useWorkshop } from "../workshop";
-import { addWeighing, editWeighing, removeWeighing, STEP_LABEL } from "../ledger";
+import { addWeighing, editWeighing, looksLikeKg, parseGrams, removeWeighing, STEP_LABEL } from "../ledger";
 import { spoolNo, type SpoolRec } from "../spools";
 
 /**
@@ -19,9 +19,12 @@ export default function WeighDialog(props: { spool: SpoolRec; step: WeighStep; o
   const [tare, setTare] = useState(r.spool_weight_g !== undefined ? String(r.spool_weight_g) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const g = gross.trim() ? Number(gross) : NaN;
-  const t = tare.trim() ? Number(tare) : undefined;
+  const g = parseGrams(gross);
+  const t = tare.trim() ? parseGrams(tare) : undefined;
   const empty = step === "used_up";
+  // Kilograms typed into a grams box (1.13 for a full spool): offer the grams it meant.
+  const kgGross = looksLikeKg(g, empty ? "tare" : "gross", t);
+  const kgTare = !empty && t !== undefined ? looksLikeKg(t, "tare") : undefined;
   const left = !empty && Number.isFinite(g) && t !== undefined ? Math.max(0, g - t) : null;
   const ok = Number.isFinite(g) && g >= 0 && (t === undefined || (Number.isFinite(t) && t >= 0));
 
@@ -60,12 +63,12 @@ export default function WeighDialog(props: { spool: SpoolRec; step: WeighStep; o
         <div className="weigh-grid">
           <label className="field">
             {empty ? "Empty spool" : "Scale reads"} (g)
-            <input type="number" min={0} step="any" inputMode="decimal" autoFocus value={gross} onChange={(e) => setGross(e.target.value)} />
+            <input type="text" inputMode="decimal" autoFocus value={gross} onChange={(e) => setGross(e.target.value)} placeholder="g, or 1.13 kg" />
           </label>
           {!empty && (
             <label className="field" title="The empty spool. Weigh one once, or check the maker's site.">
               Empty spool (g)
-              <input type="number" min={0} step="any" inputMode="decimal" value={tare} onChange={(e) => setTare(e.target.value)} placeholder="unknown" />
+              <input type="text" inputMode="decimal" value={tare} onChange={(e) => setTare(e.target.value)} placeholder="unknown" />
             </label>
           )}
           <label className="field">
@@ -77,6 +80,12 @@ export default function WeighDialog(props: { spool: SpoolRec; step: WeighStep; o
             </select>
           </label>
         </div>
+        {(kgGross !== undefined || kgTare !== undefined) && (
+          <div className="notice small warn-text" role="alert">
+            {kgGross !== undefined && <>Did you mean {kgGross} g ({g} kg)? <button type="button" className="btn small-btn" onClick={() => setGross(String(kgGross))}>Use {kgGross} g</button> </>}
+            {kgTare !== undefined && <>An empty spool of {t} g is very light. Did you mean {kgTare} g? <button type="button" className="btn small-btn" onClick={() => setTare(String(kgTare))}>Use {kgTare} g</button></>}
+          </div>
+        )}
         <div className="small" style={{ minHeight: 20 }}>
           {left !== null ? <b>{Math.round(left)} g of filament left</b> : !empty && Number.isFinite(g) ? <span className="muted">Add the empty spool's weight to work out what's left.</span> : null}
         </div>
@@ -115,8 +124,9 @@ export function WeighHistory(props: { spool: SpoolRec }) {
       setBusy(false);
     }
   };
-  const g = gross.trim() ? Number(gross) : NaN;
-  const t = tare.trim() ? Number(tare) : undefined;
+  const g = parseGrams(gross);
+  const t = tare.trim() ? parseGrams(tare) : undefined;
+  const grams = (n: number) => (n < 10 ? String(Math.round(n * 100) / 100) : String(Math.round(n)));
   return (
     <>
       <table className="weigh-history small">
@@ -127,8 +137,8 @@ export function WeighHistory(props: { spool: SpoolRec }) {
                 <td>{w.at.slice(0, 10)}</td>
                 <td colSpan={3}>
                   <span className="row">
-                    <input type="number" min={0} step="any" inputMode="decimal" autoFocus value={gross} onChange={(e) => setGross(e.target.value)} aria-label={w.step === "used_up" ? "Empty spool (g)" : "Scale reads (g)"} style={{ width: 90 }} />
-                    {w.step !== "used_up" && <input type="number" min={0} step="any" inputMode="decimal" value={tare} onChange={(e) => setTare(e.target.value)} placeholder="empty spool" aria-label="Empty spool (g)" style={{ width: 90 }} />}
+                    <input type="text" inputMode="decimal" autoFocus value={gross} onChange={(e) => setGross(e.target.value)} aria-label={w.step === "used_up" ? "Empty spool (g)" : "Scale reads (g)"} style={{ width: 90 }} />
+                    {w.step !== "used_up" && <input type="text" inputMode="decimal" value={tare} onChange={(e) => setTare(e.target.value)} placeholder="empty spool" aria-label="Empty spool (g)" style={{ width: 90 }} />}
                     <button className="btn small-btn" disabled={busy || !Number.isFinite(g) || g < 0 || (t !== undefined && !(Number.isFinite(t) && t >= 0))} onClick={() => run(() => editWeighing(props.spool, i, g, t))}>Save</button>
                     <button className="btn small-btn" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
                   </span>
@@ -138,9 +148,23 @@ export function WeighHistory(props: { spool: SpoolRec }) {
               <tr key={i}>
                 <td>{w.at.slice(0, 10)}</td>
                 <td>{STEP_LABEL[w.step] ?? w.step}</td>
-                <td>{Math.round(w.gross_g)} g{w.step === "used_up" ? " empty" : ""}{w.was_gross_g !== undefined && <span className="muted" title="Corrected later"> (was {Math.round(w.was_gross_g)})</span>}</td>
+                <td>{grams(w.gross_g)} g{w.step === "used_up" ? " empty" : ""}{w.was_gross_g !== undefined && <span className="muted" title="Corrected later"> (was {grams(w.was_gross_g)})</span>}</td>
                 <td>{w.net_g !== undefined && w.step !== "used_up" ? `${Math.round(w.net_g)} g left` : ""}</td>
                 <td className="nowrap">
+                  {(() => {
+                    // A reading typed in kilograms: one tap puts it right, kept as a correction ("was …").
+                    const used = w.step === "used_up";
+                    const fixG = looksLikeKg(w.gross_g, used ? "tare" : "gross", w.tare_g);
+                    const fixT = !used && w.tare_g !== undefined ? looksLikeKg(w.tare_g, "tare") : undefined;
+                    if (fixG === undefined && fixT === undefined) return null;
+                    const ng = fixG ?? w.gross_g;
+                    const nt = used ? undefined : fixT ?? w.tare_g;
+                    return (
+                      <button className="btn small-btn warn-text" title={`Looks like kilograms in a grams box. Change it to ${ng} g${nt !== undefined && fixT !== undefined ? `, empty spool ${nt} g` : ""}.`} disabled={busy} onClick={() => run(() => editWeighing(props.spool, i, ng, nt))}>
+                        Fix: {ng} g{fixT !== undefined ? ` / ${nt} g` : ""}?
+                      </button>
+                    );
+                  })()}{" "}
                   <button className="linkish small" title="Fix this reading" onClick={() => { setEditing(i); setGross(String(w.gross_g)); setTare(w.step !== "used_up" && w.tare_g !== undefined ? String(w.tare_g) : ""); }}>Edit</button>{" "}
                   <button className="linkish small" title="Take this reading out" disabled={busy} onClick={() => run(() => removeWeighing(props.spool, i))}>Delete</button>
                 </td>

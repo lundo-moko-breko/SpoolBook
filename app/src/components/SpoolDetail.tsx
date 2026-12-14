@@ -8,7 +8,7 @@ import LabelChip from "./LinkLabel";
 import { assignLabel, formerLabels, labelOf, showCode } from "../labels";
 import { deleteSpool, feedOf, spoolColor, spoolNo, spoolState, updateSpool, useUpSpool, type SpoolRec } from "../spools";
 import type { JournalIssue } from "../types";
-import { addJournal, addWeighing, ISSUES, money, perKg, priceCheck, SEVERITY, spoolPrice } from "../ledger";
+import { addJournal, addWeighing, ISSUES, looksLikeKg, parseGrams, money, perKg, priceCheck, SEVERITY, spoolPrice } from "../ledger";
 import JournalPanel from "./Journal";
 import WeighDialog, { WeighHistory } from "./Weigh";
 import FilamentPicker from "./FilamentPicker";
@@ -66,7 +66,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
           continue;
         }
         if ((NUMS as readonly string[]).includes(k)) {
-          const n = Number(v);
+          const n = k === "price" ? Number(v) : parseGrams(v);
           if (!Number.isFinite(n) || n < 0) throw new Error(k === "price" ? "The price needs to be a number, 0 or more" : `${k.replace(/_g$/, "").replace("_", " ")} needs to be grams, 0 or more`);
           (patch as Record<string, unknown>)[k] = n;
         } else (patch as Record<string, unknown>)[k] = v;
@@ -124,7 +124,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
   const field = (k: string, label: string, type = "text", hint?: string) => (
     <label className="field">
       {label}
-      <input type={type} value={draft[k]} onChange={(e) => set(k, e.target.value)} />
+      <input type={type === "number" && k.endsWith("_g") ? "text" : type} inputMode={type === "number" ? "decimal" : undefined} value={draft[k]} onChange={(e) => set(k, e.target.value)} />
       {hint && <span className="from">{hint}</span>}
     </label>
   );
@@ -270,7 +270,10 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
           {field("store", "Bought from")}
           {field("purchased", "Bought on", "date")}
           {field("weight_g", "Filament on a full spool (g)", "number")}
-          {field("spool_weight_g", "Empty spool (g)", "number")}
+          {field("spool_weight_g", "Empty spool (g)", "number", (() => {
+            const fix = looksLikeKg(parseGrams(draft.spool_weight_g), "tare");
+            return fix !== undefined ? `Very light for a spool. Did you mean ${fix} g?` : undefined;
+          })())}
           {field("remaining_g", "Filament left (g)", "number", "Blank = not weighed yet")}
           {field("gtin", "Barcode", "text")}
           {field("added", "Added", "date")}

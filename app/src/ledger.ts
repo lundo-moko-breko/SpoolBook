@@ -208,3 +208,28 @@ export function priceCheck(ws: Pick<Workshop, "spools" | "currency">, price: num
   if (kg < mid / 5) return `That's only ${money(kg, ws.currency)} per kg, far less than your other spools (about ${money(mid, ws.currency)}). Is it right?`;
   return undefined;
 }
+
+// ---- typed weights ------------------------------------------------------------
+
+/**
+ * Grams from what someone typed: "1130", "1130 g", "1.13 kg", "2.5 lb", "40 oz".
+ * NaN when it isn't a weight; blank is NaN too.
+ */
+export function parseGrams(text: string): number {
+  const m = text.trim().toLowerCase().replace(",", ".").match(/^(\d+(?:\.\d*)?|\.\d+)\s*(kg|g|lbs?|oz)?$/);
+  if (!m) return NaN;
+  const n = Number(m[1]);
+  const per: Record<string, number> = { kg: 1000, g: 1, lb: 453.592, lbs: 453.592, oz: 28.3495 };
+  return Math.round(n * per[m[2] ?? "g"] * 100) / 100;
+}
+
+/**
+ * A reading that looks like kilograms typed into a grams box: a spool on the
+ * scale weighs more than 10 g, and an empty spool more than 5 g. Returns the
+ * grams it probably meant, or undefined when it looks fine.
+ */
+export function looksLikeKg(g: number, kind: "gross" | "tare", tare?: number): number | undefined {
+  if (!Number.isFinite(g) || g <= 0) return undefined;
+  const small = kind === "tare" ? g < 5 : g < 10 && (tare === undefined || g < tare);
+  return small ? Math.round(g * 1000) : undefined;
+}
