@@ -59,7 +59,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
   const [targetId, setTargetId] = useState(props.entry.id);
   useEffect(() => {
-    api.printersLive().then((all) => setOthers(all.filter((e) => e.live.control === "anycubic" || e.id === props.entry.id))).catch(() => {});
+    api.printersLive().then((all) => setOthers(all.filter((e) => e.live.control === "anycubic" || e.live.control === "bambu" || e.id === props.entry.id))).catch(() => {});
   }, [props.entry.id]);
   const entry = others.find((e) => e.id === targetId) ?? props.entry;
   const printer = ws.companions.find((c) => c.record.id === entry.id)?.record ?? props.printer;
@@ -92,7 +92,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   }, [targetId]);
   const { spoolIn } = slotSpools(ws, printer, l);
   const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
-  const usable = l.slots.filter((s) => s.unit !== "External spool");
+  const bambu = l.control === "bambu";
+  // Bambu prints can feed from the external spool holder; Anycubic LAN prints take ACE slots only.
+  const usable = l.slots.filter((s) => bambu || s.unit !== "External spool");
 
   const pick = async () => {
     setError(null);
@@ -183,7 +185,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           vibration_compensation: resonance,
           flow_calibration: flow,
           name: jobName,
-          ...(dry ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
+          ...(dry && !bambu ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
         });
         if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
       } catch (e) {
@@ -201,7 +203,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         ...(r.f.meters !== undefined ? { planned_m: r.f.meters } : {}),
       }));
       await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
-      props.onStarted(`Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}`);
+      props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}`);
       props.onClose();
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -212,7 +214,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
 
   const slotLabel = (s: LiveSlot) => {
     const sp = spoolIn(s);
-    return `${s.index + 1}: ${s.status === "empty" ? "Empty" : [s.material, sp ? `${ws.reagentById.get(sp.record.reagent_id)?.reagent.brand ?? ""} ${sp.record.color}`.trim() : ""].filter(Boolean).join(" · ")}`;
+    return `${s.unit === "External spool" ? "External" : s.index + 1}: ${s.status === "empty" ? "Empty" : [s.material, sp ? `${ws.reagentById.get(sp.record.reagent_id)?.reagent.brand ?? ""} ${sp.record.color}`.trim() : ""].filter(Boolean).join(" · ")}`;
   };
 
   return portal(
@@ -234,7 +236,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             ))}
           </span>
         </div>
-        {!file && !error && <p className="muted">{busy ? "Reading the file…" : "Choose a sliced file (.gcode.3mf or .gcode)."}</p>}
+        {!file && !error && <p className="muted">{busy ? "Reading the file…" : bambu ? "Choose a sliced file (.gcode.3mf)." : "Choose a sliced file (.gcode.3mf or .gcode)."}</p>}
         {file && (
           <div className="start-file">
             {file.thumbnail && <img src={file.thumbnail} alt="" />}
@@ -288,10 +290,10 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         {file && (
           <div className="start-options">
             <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Timelapse</label>
-            <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>
+            {!bambu && <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>}
           </div>
         )}
-        {file && (
+        {file && !bambu && (
           <div className="start-options start-dry">
             <label className="check"><input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} /> Dry the filament during the print</label>
             {dry && (
@@ -306,7 +308,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             )}
           </div>
         )}
-        {file && dry && (() => {
+        {file && dry && !bambu && (() => {
           // Everything loaded in the boxes that will run their dryers, not only what this print uses.
           const boxes = new Set(rows.filter((r) => r.slot).map((r) => Math.floor(r.slot!.index / 4)));
           const loaded = usable.filter((s) => s.status === "loaded" && boxes.has(Math.floor(s.index / 4))).map((s) => ({ slot: s.index, material: s.material }));

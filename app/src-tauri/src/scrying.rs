@@ -118,10 +118,7 @@ fn read_one(w: &Watched) -> LiveEntry {
         match bambu_target(w, &host) {
             Err(e) => Live::offline(e),
             Ok(t) => {
-                if c.watch.as_ref().is_none_or(|x| x.target() != &t || !x.alive()) {
-                    c.watch = Some(bambu::Watch::start(t));
-                }
-                c.watch.as_ref().unwrap().live(Duration::from_secs(6))
+                bambu_watch(&mut c, t).live(Duration::from_secs(6))
             }
         }
     } else if w.route.kind == "anycubic" {
@@ -246,6 +243,14 @@ pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
     Ok(out)
+}
+
+/// The Bambu watch for a printer, started (or restarted) as needed.
+fn bambu_watch(c: &mut Conn, t: bambu::Target) -> &bambu::Watch {
+    if c.watch.as_ref().is_none_or(|x| x.target() != &t || !x.alive()) {
+        c.watch = Some(bambu::Watch::start(t));
+    }
+    c.watch.as_ref().unwrap()
 }
 
 /// The LAN Mode watch for a printer, started (or restarted) as needed.
@@ -459,7 +464,12 @@ pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u3
 pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
     let (w, host) = find(state, id)?;
     if w.route.kind == "bambu" {
-        return Err("The light on Bambu printers can't be switched from SpoolBook yet.".into());
+        let t = bambu_target(&w, &host)?;
+        let c = conn(id);
+        let mut c = c.lock().unwrap();
+        let on = bambu::set_light(bambu_watch(&mut c, t), on)?;
+        c.last = None;
+        return Ok(on);
     }
     if w.route.kind == "anycubic" {
         let c = conn(id);
@@ -474,6 +484,7 @@ const NO_LAN_CAMERA: &str = "Anycubic LAN Mode sends its camera as a video strea
 /// How SpoolBook controls a printer: its LAN Mode, or Moonraker.
 enum Control {
     Lan(Arc<Mutex<Conn>>, String),
+    Bambu(Arc<Mutex<Conn>>, bambu::Target),
     Moonraker(String),
 }
 
@@ -490,7 +501,8 @@ fn control(state: &AppState, id: &str) -> CmdResult<Control> {
             };
             Ok(if on { Control::Lan(c, host) } else { Control::Moonraker(host) })
         }
-        _ => Err("SpoolBook can't control this printer yet. Bambu printing comes next.".into()),
+        "bambu" => Ok(Control::Bambu(conn(id), bambu_target(&w, &host)?)),
+        _ => Err("SpoolBook can't control this printer yet.".into()),
     }
 }
 
@@ -503,6 +515,11 @@ pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
             c.last = None;
         }
         Control::Moonraker(host) => moonraker::Client::new(&host).job(action)?,
+        Control::Bambu(c, t) => {
+            let mut c = c.lock().unwrap();
+            bambu::job(bambu_watch(&mut c, t), action)?;
+            c.last = None;
+        }
     }
     Ok(true)
 }
@@ -516,6 +533,7 @@ pub fn fan_now(state: &AppState, id: &str, fan: &str, pct: u32) -> CmdResult<boo
             c.last = None;
         }
         Control::Moonraker(host) => moonraker::Client::new(&host).set_fan(fan, pct)?,
+        Control::Bambu(..) => return Err("Setting fans on Bambu printers from SpoolBook isn't built yet.".into()),
     }
     Ok(true)
 }
@@ -627,11 +645,14 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     if a.map.is_empty() {
         return Err("Choose a slot for each filament first.".into());
     }
-    let Control::Lan(c, host) = control(state, &a.id)? else {
-        return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into());
-    };
     let (name, bytes) = read_print_file(&a.path)?;
-    spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    let c = match control(state, &a.id)? {
+        Control::Lan(c, host) => (c, host),
+        Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, info.plate.unwrap_or(1)),
+        Control::Moonraker(_) => return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into()),
+    };
+    let (c, host) = c;
     let ending = if name.to_ascii_lowercase().ends_with(".gcode.3mf") { ".gcode.3mf" } else { ".gcode" };
     let name = match a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) {
         Some(n) => {
@@ -663,6 +684,35 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     }
     // false = started, but without the calibration choices (the printer refused them).
     Ok(calibration_taken)
+}
+
+/// Bambu: the file goes to the printer's storage, then starts with its slots mapped to trays.
+fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str, bytes: &[u8], plate: u32) -> CmdResult<bool> {
+    if !name.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("Bambu printers take a sliced .gcode.3mf. In Bambu Studio or Orca, use Export plate sliced file.".into());
+    }
+    let file = bambu::storage_name(a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(name));
+    let mut c = c.lock().unwrap();
+    let w = bambu_watch(&mut c, t);
+    let live = w.live(Duration::from_secs(6));
+    // The external spool holder is tray 254; AMS slots are unit × 4 + slot.
+    let map: Vec<(u32, i32)> = a
+        .map
+        .iter()
+        .map(|m| {
+            let ext = live.slots.iter().any(|s| s.index == m.slot && s.unit.as_deref() == Some("External spool"));
+            (m.paint_index, if ext { 254 } else { m.slot as i32 })
+        })
+        .collect();
+    let o = bambu::PrintOptions {
+        bed_leveling: a.opts.auto_leveling.unwrap_or(true),
+        flow_calibration: a.opts.flow_calibration.unwrap_or(false),
+        vibration_calibration: a.opts.vibration_compensation.unwrap_or(false),
+        timelapse: a.opts.timelapse,
+    };
+    bambu::print(w, &file, bytes, plate, &map, &o)?;
+    c.last = None;
+    Ok(true)
 }
 
 #[tauri::command]

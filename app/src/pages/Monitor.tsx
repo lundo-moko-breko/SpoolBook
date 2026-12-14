@@ -798,7 +798,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
         {l.online && (
           <div className="live-controls">
-            {l.control === "anycubic" && !inHub && !busy && (
+            {(l.control === "anycubic" || l.control === "bambu") && !inHub && !busy && (
               <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
             )}
             {busy && !ask && l.control && (
