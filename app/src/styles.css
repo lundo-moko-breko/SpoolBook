@@ -1933,6 +1933,17 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .mon-env { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; border-top: 1px dashed var(--line); }
 .mon-drying { color: var(--ember); font-weight: 600; }
 .mon-dry-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mon-dry-form { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; }
+.mon-dry-picks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mon-dry-picks > .muted { flex: 1 1 100%; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.mon-dry-picks .chip { border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; border-radius: 14px; padding: 3px 10px; cursor: pointer; }
+.mon-dry-picks .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.mon-dry-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mon-tips { display: flex; flex-direction: column; gap: 6px; }
+.mon-tip { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-size: 13px; }
+.mon-tip.warn { border-color: var(--warn); }
+.mon-tip.closed { border-left: 3px solid var(--ser-bed); }
+.mon-tip.vent { border-left: 3px solid var(--ser-chamber); }
 
 .slot-spool { position: relative; display: inline-block; flex: none; }
 .slot-spool .spool { width: 100%; height: 100%; }

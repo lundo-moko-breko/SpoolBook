@@ -5,6 +5,7 @@ import { api } from "../api";
 import type { Live, LiveFan, LiveFeeder, TrendSample } from "../types";
 import Spool from "./Spool";
 import { SECTIONS, type MonitorLayout, type SectionId } from "../monitorLayout";
+import { CARE_LIST, careFor, DRYER_MAX, DRYER_MIN, harmedBy, safeForAll, type EnclosureTip, type MaterialCare } from "../drying";
 
 /** A box with a header that folds it away. `summary` shows in the header while folded. */
 export function Box(props: { title: ReactNode; open: boolean; onToggle: (open: boolean) => void; summary?: ReactNode; extra?: ReactNode; className?: string; children: ReactNode }) {
@@ -245,14 +246,56 @@ export function Fans(props: { fans: LiveFan[]; printerId: string; canSet: boolea
 
 const minutesText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.round(m)} min`);
 
+/** What's loaded in a feeder, for the dryer's advice. `maker` = the spool's own drying figures, where the catalog has them. */
+export interface LoadedForDry {
+  slot: number;
+  material?: string;
+  maker?: { name: string; temp?: number; hours?: number };
+}
+
+/** A drying preset to pick: by material, or the spool maker's own figures. */
+interface DryPick {
+  key: string;
+  label: string;
+  temp: number;
+  hours: number;
+  /** Below the recommendation because the dryer can't go higher. */
+  capped?: boolean;
+}
+
+function pickFrom(label: string, key: string, temp: number, hours: number): DryPick {
+  const t = Math.round(Math.max(DRYER_MIN, Math.min(DRYER_MAX, temp)));
+  return { key, label, temp: t, hours, capped: temp > DRYER_MAX };
+}
+
 /** The bottom of a feeder box: its temperature, humidity and dryer. */
-export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boolean; material?: string }) {
-  const { f } = props;
+export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boolean; loaded: LoadedForDry[] }) {
+  const { f, loaded } = props;
+  const first = careFor(loaded.find((l) => l.material)?.material);
   const [ask, setAsk] = useState(false);
-  const [temp, setTemp] = useState(() => dryTempFor(props.material));
-  const [hours, setHours] = useState(4);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<DryPick | null>(null);
+  // Mixed loads start at the warmest temperature that's safe for everything in the unit.
+  const [temp, setTemp] = useState(() => Math.min(first?.temp ?? 45, safeForAll(loaded) ?? DRYER_MAX));
+  const [hours, setHours] = useState(first?.hours ?? 4);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const harmed = harmedBy(temp, loaded);
+  const safe = safeForAll(loaded);
+  // The unit's own materials (and makers' figures) first, then everything else.
+  const picks: DryPick[] = [];
+  for (const l of loaded) {
+    if (l.maker?.temp) picks.push(pickFrom(`${l.maker.name} (maker's figures)`, `maker:${l.slot}`, l.maker.temp, l.maker.hours ?? 6));
+  }
+  const here = new Set(loaded.map((l) => careFor(l.material)).filter((c): c is MaterialCare => !!c));
+  for (const c of here) picks.push(pickFrom(c.label, c.label, c.temp, c.hours));
+  const others = CARE_LIST.filter((c) => !here.has(c)).map((c) => pickFrom(c.label, c.label, c.temp, c.hours));
+  const choose = (p: DryPick) => {
+    setTemp(p.temp);
+    setHours(p.hours);
+    setPicked(p);
+    setPicking(false);
+  };
   const run = async (on: boolean) => {
     setBusy(true);
     setNote(null);
@@ -284,26 +327,61 @@ export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boo
         )
       )}
       {ask && (
-        <span className="mon-dry-ask">
-          <label className="start-num"><input type="number" min={35} max={70} value={temp} onChange={(e) => setTemp(Number(e.target.value) || 45)} /> °C</label>
-          <label className="start-num"><input type="number" min={0.5} max={24} step={0.5} value={hours} onChange={(e) => setHours(Math.max(0.5, Number(e.target.value) || 4))} /> h</label>
-          <button className="btn primary small-btn" disabled={busy} onClick={() => run(true)}>{busy ? "Sending…" : "Start drying"}</button>
-          <button className="btn small-btn" disabled={busy} onClick={() => setAsk(false)}>Cancel</button>
-        </span>
+        <div className="mon-dry-form">
+          <div className="mon-dry-ask">
+            <button className="btn small-btn" aria-expanded={picking} onClick={() => setPicking(!picking)}>Pick by material…</button>
+            <label className="start-num"><input type="number" min={DRYER_MIN} max={DRYER_MAX} value={temp} onChange={(e) => { setTemp(Math.max(DRYER_MIN, Math.min(DRYER_MAX, Number(e.target.value) || 45))); setPicked(null); }} /> °C</label>
+            <label className="start-num"><input type="number" min={0.5} max={24} step={0.5} value={hours} onChange={(e) => { setHours(Math.max(0.5, Number(e.target.value) || 4)); setPicked(null); }} /> h</label>
+          </div>
+          {picking && (
+            <div className="mon-dry-picks" role="listbox" aria-label="Drying by material">
+              {picks.length > 0 && <span className="muted">In this unit</span>}
+              {picks.map((p) => (
+                <button key={p.key} role="option" aria-selected={picked?.key === p.key} className={`chip ${picked?.key === p.key ? "on" : ""}`} onClick={() => choose(p)}>
+                  {p.label} · {p.temp}° {p.hours} h
+                </button>
+              ))}
+              <span className="muted">Other materials</span>
+              {others.map((p) => (
+                <button key={p.key} role="option" aria-selected={picked?.key === p.key} className={`chip ${picked?.key === p.key ? "on" : ""}`} onClick={() => choose(p)}>
+                  {p.label} · {p.temp}° {p.hours} h
+                </button>
+              ))}
+            </div>
+          )}
+          {picked?.capped && <span className="muted">{picked.label} likes it warmer, but SpoolBook sets the dryer to {DRYER_MAX}° at most. Give it longer instead.</span>}
+          {harmed.length > 0 && (
+            <div className="mon-dry-warn warn-text" role="alert">
+              {harmed.map((h) => `Slot ${h.slot + 1} (${h.label}) softens above about ${h.max}°`).join("; ")}. At {temp}° it can deform or stick to itself.
+              {safe !== undefined && safe < temp && (
+                <button className="btn small-btn" onClick={() => { setTemp(safe); setPicked(null); }}>Use {safe}°, safe for everything loaded</button>
+              )}
+            </div>
+          )}
+          <span className="muted">The unit may cap the temperature at its own maximum.</span>
+          <div className="mon-dry-ask">
+            <button className={`btn small-btn ${harmed.length ? "danger" : "primary"}`} disabled={busy} onClick={() => run(true)}>{busy ? "Sending…" : harmed.length ? "Dry anyway" : "Start drying"}</button>
+            <button className="btn small-btn" disabled={busy} onClick={() => { setAsk(false); setPicking(false); }}>Cancel</button>
+          </div>
+        </div>
       )}
       {note && <span className="muted">{note}</span>}
     </div>
   );
 }
 
-/** A comfortable drying temperature for a material (the ACE goes up to 70 °C). */
-export function dryTempFor(material?: string): number {
-  const m = (material ?? "").toUpperCase();
-  if (/PA|NYLON|PC/.test(m)) return 70;
-  if (/ABS|ASA/.test(m)) return 65;
-  if (/PETG|PET/.test(m)) return 60;
-  if (/TPU|TPE/.test(m)) return 50;
-  return 45;
+/** Tips for an enclosed printer: keep it shut or let it breathe, from what's printing. */
+export function EnclosureTips(props: { tips: EnclosureTip[] }) {
+  return (
+    <div className="mon-tips">
+      {props.tips.map((t) => (
+        <div key={t.kind} className={`mon-tip ${t.kind}`}>
+          <span aria-hidden>{t.kind === "closed" ? "🔒" : t.kind === "vent" ? "🌬" : "⚠️"}</span>
+          <span>{t.text}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /** A slot's spool: as full as what's left, turning with a strand running out while it feeds. */

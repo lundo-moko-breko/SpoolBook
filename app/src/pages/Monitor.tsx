@@ -6,13 +6,14 @@ import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
-import { feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
+import { enclosureOf, feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
+import { enclosureTips } from "../drying";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
-import { Arrange, Box, FeederEnv, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
+import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
@@ -580,11 +581,27 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     );
   };
 
+  // What a dryer needs to know about each loaded slot: its material and the maker's drying figures.
+  const loadedForDry = (slots: LiveSlot[]): LoadedForDry[] =>
+    slots.filter((s) => s.status === "loaded").map((s) => {
+      const sp = spoolIn(s);
+      const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined;
+      return { slot: s.index, material: rg?.material ?? s.material, ...(rg?.drying?.temp ? { maker: { name: `${rg.brand} ${rg.name}`, temp: rg.drying.temp, hours: rg.drying.hours } } : {}) };
+    });
+  // Enclosed printers: tips for what's printing (the feeding slot), else for what's loaded.
+  const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
+  const feedingSlot = busy && l.active_slot !== undefined ? l.slots.find((s) => s.index === l.active_slot) : undefined;
+  const tips = enclosed && l.online
+    ? enclosureTips(feedingSlot ? [feedingSlot.material] : l.slots.filter((s) => s.status === "loaded").map((s) => s.material), busy ? l.temps.find((t) => t.name === "chamber")?.actual : undefined)
+    : [];
   const section = (id: SectionId): ReactNode => {
     const box = (title: ReactNode, body: ReactNode, summary?: ReactNode) => (
       <Box key={id} title={title} open={isOpen(id)} onToggle={(o) => setOpen(id, o)} summary={summary}>{body}</Box>
     );
     switch (id) {
+      case "enclosure":
+        if (!tips.length) return null;
+        return box("Enclosure tips", <EnclosureTips tips={tips} />, <span className="muted">{tips[0].kind === "closed" ? "Keep it closed" : tips[0].kind === "vent" ? "Let it breathe" : "Chamber warm"}</span>);
       case "job":
         if (!l.file) return null;
         return box(
@@ -639,7 +656,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                   summary={<span className="live-dots">{slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>}
                 >
                   <div className="live-slots">{slots.map(slotTile)}</div>
-                  {feeder && <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} material={slots.find((s) => s.status === "loaded")?.material} />}
+                  {feeder && <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} loaded={loadedForDry(slots)} />}
                 </Box>
               );
             })}

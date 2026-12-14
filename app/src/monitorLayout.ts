@@ -2,10 +2,11 @@
 // Which boxes are folded: per device and per printer.
 import { useEffect, useState } from "react";
 
-export type SectionId = "job" | "panels" | "chart" | "feeders" | "fans" | "recent";
+export type SectionId = "job" | "enclosure" | "panels" | "chart" | "feeders" | "fans" | "recent";
 
 export const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
   { id: "job", label: "Print", hint: "The file, time left, layers and grams" },
+  { id: "enclosure", label: "Enclosure tips", hint: "On enclosed printers: keep it shut or let it breathe, for what's printing" },
   { id: "panels", label: "Temperatures and progress", hint: "Nozzle, bed, chamber and progress, with history lines" },
   { id: "chart", label: "Temperature chart", hint: "All temperatures on one chart, up to the last hour" },
   { id: "feeders", label: "Filament", hint: "Slots by feeder (ACE, AMS, spool holder), with the feeder's temperature, humidity and dryer" },
