@@ -67,15 +67,89 @@ impl ServerCertVerifier for Pinned {
             _ => Ok(ServerCertVerified::assertion()),
         }
     }
+    // Bambu's certificates are X.509 version 1, which rustls's own checker (webpki)
+    // refuses outright. The fingerprint pin already decides trust, so the handshake
+    // signature is checked here straight against the certificate's public key.
     fn verify_tls12_signature(&self, m: &[u8], c: &CertificateDer<'_>, d: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls12_signature(m, c, d, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
+        verify_signature(m, c.as_ref(), d)
     }
     fn verify_tls13_signature(&self, m: &[u8], c: &CertificateDer<'_>, d: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls13_signature(m, c, d, &rustls::crypto::ring::default_provider().signature_verification_algorithms)
+        verify_signature(m, c.as_ref(), d)
     }
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
         self.schemes.clone()
     }
+}
+
+/// The handshake signatures SpoolBook can check itself.
+const SCHEMES: [SignatureScheme; 8] = [
+    SignatureScheme::RSA_PKCS1_SHA256,
+    SignatureScheme::RSA_PKCS1_SHA384,
+    SignatureScheme::RSA_PKCS1_SHA512,
+    SignatureScheme::RSA_PSS_SHA256,
+    SignatureScheme::RSA_PSS_SHA384,
+    SignatureScheme::RSA_PSS_SHA512,
+    SignatureScheme::ECDSA_NISTP256_SHA256,
+    SignatureScheme::ECDSA_NISTP384_SHA384,
+];
+
+fn verify_signature(msg: &[u8], cert: &[u8], d: &DigitallySignedStruct) -> Result<HandshakeSignatureValid, rustls::Error> {
+    use ring::signature as sig;
+    let bad = || rustls::Error::General("unreadable printer certificate".into());
+    let key = cert_public_key(cert).ok_or_else(bad)?;
+    let alg: &dyn sig::VerificationAlgorithm = match d.scheme {
+        SignatureScheme::RSA_PKCS1_SHA256 => &sig::RSA_PKCS1_2048_8192_SHA256,
+        SignatureScheme::RSA_PKCS1_SHA384 => &sig::RSA_PKCS1_2048_8192_SHA384,
+        SignatureScheme::RSA_PKCS1_SHA512 => &sig::RSA_PKCS1_2048_8192_SHA512,
+        SignatureScheme::RSA_PSS_SHA256 => &sig::RSA_PSS_2048_8192_SHA256,
+        SignatureScheme::RSA_PSS_SHA384 => &sig::RSA_PSS_2048_8192_SHA384,
+        SignatureScheme::RSA_PSS_SHA512 => &sig::RSA_PSS_2048_8192_SHA512,
+        SignatureScheme::ECDSA_NISTP256_SHA256 => &sig::ECDSA_P256_SHA256_ASN1,
+        SignatureScheme::ECDSA_NISTP384_SHA384 => &sig::ECDSA_P384_SHA384_ASN1,
+        _ => return Err(rustls::Error::PeerIncompatible(rustls::PeerIncompatible::NoSignatureSchemesInCommon)),
+    };
+    sig::UnparsedPublicKey::new(alg, key)
+        .verify(msg, d.signature())
+        .map(|_| HandshakeSignatureValid::assertion())
+        .map_err(|_| rustls::Error::InvalidCertificate(rustls::CertificateError::BadSignature))
+}
+
+/// One DER element: (tag, contents, rest).
+fn der(b: &[u8]) -> Option<(u8, &[u8], &[u8])> {
+    let (&tag, b) = b.split_first()?;
+    let (&first, mut b) = b.split_first()?;
+    let len = if first < 0x80 {
+        first as usize
+    } else {
+        let n = (first & 0x7f) as usize;
+        if n == 0 || n > 4 || b.len() < n {
+            return None;
+        }
+        let v = b[..n].iter().fold(0usize, |a, &x| a << 8 | x as usize);
+        b = &b[n..];
+        v
+    };
+    (b.len() >= len).then(|| (tag, &b[..len], &b[len..]))
+}
+
+/// The public key bits from a certificate's SubjectPublicKeyInfo (any X.509 version):
+/// the RSAPublicKey for RSA, the point for EC, as ring wants them.
+fn cert_public_key(cert: &[u8]) -> Option<&[u8]> {
+    let (0x30, c, _) = der(cert)? else { return None };
+    let (0x30, mut tbs, _) = der(c)? else { return None };
+    // [0] version is only there on v2/v3 certificates.
+    if tbs.first() == Some(&0xa0) {
+        tbs = der(tbs)?.2;
+    }
+    // serial, signature algorithm, issuer, validity, subject
+    for _ in 0..5 {
+        tbs = der(tbs)?.2;
+    }
+    let (0x30, spki, _) = der(tbs)? else { return None };
+    let (0x30, _, rest) = der(spki)? else { return None };
+    let (0x03, bits, _) = der(rest)? else { return None };
+    let (&0, key) = bits.split_first()? else { return None };
+    Some(key)
 }
 
 type Tls = StreamOwned<ClientConnection, TcpStream>;
@@ -89,7 +163,7 @@ fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Resul
     tcp.set_write_timeout(Some(Duration::from_secs(5))).ok();
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let seen = Arc::new(Mutex::new(None));
-    let verifier = Pinned { want: pin.map(str::to_string), seen: seen.clone(), schemes: provider.signature_verification_algorithms.supported_schemes() };
+    let verifier = Pinned { want: pin.map(str::to_string), seen: seen.clone(), schemes: SCHEMES.to_vec() };
     let cfg = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|e| e.to_string())?
@@ -102,11 +176,12 @@ fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Resul
     // Finish the handshake now, so a refused certificate shows up here.
     while tls.conn.is_handshaking() {
         if let Err(e) = tls.conn.complete_io(&mut tls.sock) {
-            let changed = e.to_string().contains("certificate changed");
+            let detail = e.to_string();
+            let changed = detail.contains("certificate changed");
             return Err(if changed {
                 "This printer showed a different security certificate from the one SpoolBook trusted. If you replaced or reset it, choose Trust again in its Live status settings.".into()
             } else {
-                "The printer refused the secure connection.".into()
+                format!("The secure connection to the printer failed ({detail}).")
             });
         }
     }
@@ -622,6 +697,23 @@ pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // A throwaway self-signed key made for these tests (X.509 v1, like Bambu's,
+    // and the same key as v3), plus an RSA PKCS#1 SHA-256 signature of MSG.
+    const MSG: &[u8] = b"spoolbook test message";
+
+    #[test]
+    fn reads_keys_from_v1_and_v3_certificates() {
+        let v1 = include_bytes!("fixtures/test_cert_v1.der");
+        let v3 = include_bytes!("fixtures/test_cert_v3.der");
+        let k1 = cert_public_key(v1).expect("v1 key");
+        assert_eq!(Some(k1), cert_public_key(v3));
+        let sig = include_bytes!("fixtures/test_cert_sig.bin");
+        let ok = ring::signature::UnparsedPublicKey::new(&ring::signature::RSA_PKCS1_2048_8192_SHA256, k1);
+        assert!(ok.verify(MSG, sig).is_ok());
+        assert!(ok.verify(b"something else", sig).is_err());
+        assert!(cert_public_key(&v1[..40]).is_none());
+    }
 
     #[test]
     fn packets_round_trip() {
