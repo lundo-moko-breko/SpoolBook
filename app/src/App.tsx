@@ -1,6 +1,6 @@
 import { setCustomLayouts, type Layout } from "./labels";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, hubToken, inHub, isPreview, NotPaired, wallLink } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
@@ -77,27 +77,42 @@ export default function App() {
       setSpoolRecs(sp.records);
       setSettings(st.records);
       setPlaces(pl.records.sort((a, b) => a.record.name.localeCompare(b.record.name)));
+      // It worked: an old "can't reach the Hub" note no longer applies.
+      setError(null);
     } catch (e) {
       if (e instanceof NotPaired) setPairing({ message: e.message });
       else setError(String(e));
     }
   }, []);
 
+  const start = useCallback(async (first: boolean) => {
+    try {
+      const s = await api.status();
+      setStatus(s);
+      if (first && !s.library) setPage(inHub ? "settings" : "library");
+      setCatalog(await api.printers());
+      await reload();
+    } catch (e) {
+      if (e instanceof NotPaired) setPairing({ message: e.message });
+      else setError(String(e));
+    }
+  }, [reload]);
+
   useEffect(() => {
     if (pairing) return;
-    (async () => {
-      try {
-        const s = await api.status();
-        setStatus(s);
-        if (!s.library) setPage(inHub ? "settings" : "library");
-        setCatalog(await api.printers());
-        await reload();
-      } catch (e) {
-        if (e instanceof NotPaired) setPairing({ message: e.message });
-        else setError(String(e));
-      }
-    })();
-  }, [reload, pairing]);
+    start(true);
+  }, [start, pairing]);
+
+  // The Hub answers again (pull to refresh, the network came back, Reconnect):
+  // if loading had failed, load everything again, which also clears the old error.
+  const errorRef = useRef(error);
+  errorRef.current = error;
+  useEffect(() => {
+    if (!inHub || pairing) return;
+    return onHubLink((l) => {
+      if (l.state === "online" && errorRef.current) start(false);
+    });
+  }, [start, pairing]);
 
   // Changes made elsewhere (the phone through the Hub, another computer on the same library):
   // read the library again when this window comes back to the front, unless you're typing in a field.
@@ -287,7 +302,7 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
-          {error && <div className="notice error" style={{ margin: 16 }}>{error}</div>}
+          {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "prints" && <PrintsPage focus={focus} />}
