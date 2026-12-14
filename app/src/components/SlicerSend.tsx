@@ -93,7 +93,10 @@ export default function SlicerSend(props: { id: string; nickname: string }) {
               <li>Paste <b>Device UI</b> into "Device UI". Press <b>Test</b>, then OK.</li>
               <li>After slicing, press <b>Print</b> (or Send). The Device tab shows the Start print card; press Start and it becomes the monitor.</li>
             </ol>
-            <span className="muted">Bambu Lab presets may hide this, because OrcaSlicer sends to them through Bambu's own network. If yours does, export the sliced file and use Print a file… on the monitor.</span>
+            <span className="muted">
+              Bambu Lab printers: OrcaSlicer hides the Wi-Fi icon until you allow it. In the printer settings (Advanced view on), Basic information, tick <b>Use 3rd-party print host</b>, save the preset, then follow the steps above.
+              OrcaSlicer then uses this page in the Device tab instead of Bambu's. Bambu Studio has no such setting: export the sliced file and use Print a file… on the monitor.
+            </span>
           </details>
         </>
       )}
