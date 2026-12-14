@@ -1263,6 +1263,10 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
 .live-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
 .live-slot.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .live-slot.slot-empty { opacity: 0.6; }
+.live-ext { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.live-ext-pick { align-self: flex-start; align-items: center; flex-wrap: wrap; max-width: 100%; }
+.live-ext-pick > span { padding: 0 8px; }
+.live-ext-pick button { padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; }
 button.live-slot { background: none; color: inherit; font: inherit; text-align: left; width: 100%; }
 button.live-slot:disabled { cursor: default; }
 .live-slot.tappable { cursor: pointer; }

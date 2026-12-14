@@ -158,9 +158,11 @@ export default function PrinterForm(props: {
         slots: Math.max(1, Math.round(f.slots || 1)),
         ...feedNozzles(f, heads),
         manual: f.manual || undefined,
+        ext_port: (liveKind === "bambu" && f.kind !== "unit" && f.ext_port) || undefined,
       })),
       heads: heads > 1 ? heads : undefined,
       enclosure: enclosure || undefined,
+      ext_feed: feeds.some((f) => f.id === c?.ext_feed && f.ext_port) ? c?.ext_feed : undefined,
       manual_in_use: (c?.manual_in_use ?? []).filter((id) => feeds.some((f) => f.id === id && f.manual)),
       slots: undefined,
       feed_storage: undefined,
@@ -374,6 +376,11 @@ export default function PrinterForm(props: {
                     <label title="You switch over to it by hand, and the units on its nozzle can't feed until you switch back">
                       <input type="checkbox" checked={!!f.manual} onChange={(e) => setFeedField(i, { manual: e.target.checked || undefined })} /> By hand
                     </label>
+                    {liveKind === "bambu" && f.kind !== "unit" && (
+                      <label title="Goes into the printer's External spool input. Tick it on several feeds that share that input through a Y splitter, and the Monitor works out which one is feeding.">
+                        <input type="checkbox" checked={!!f.ext_port} onChange={(e) => setFeedField(i, { ext_port: e.target.checked || undefined })} /> External port
+                      </label>
+                    )}
                   </div>
                 {heads > 1 && f.slot_heads && (
                   <div className="feed-wiring small">
@@ -415,7 +422,7 @@ export default function PrinterForm(props: {
               )}
             </div>
             <div className="muted small" style={{ marginBottom: 12 }}>
-              Several units feed at the same time (two AMS units = 8 colors). Tick <b>By hand</b> for a feed you switch over to yourself, like the A1's spool holder
+              Several units feed at the same time (two AMS units = 8 colors). {liveKind === "bambu" && <>Tick <b>External port</b> on each feed that goes into the printer's External spool input (two through a Y splitter is fine). </>}Tick <b>By hand</b> for a feed you switch over to yourself, like the A1's spool holder
               or a top TPU mount: while it's in use, the units on that nozzle pause. Added an enclosure, like SUNLU's for the AMS Lite? Set that feed to
               "Enclosed with desiccant".
             </div>

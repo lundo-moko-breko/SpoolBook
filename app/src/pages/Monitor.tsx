@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { api, hubToken, inHub } from "../api";
-import type { Companion, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
-import { feedsOf, isAt, spoolColor, spoolNo } from "../spools";
+import { feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
@@ -254,7 +254,7 @@ export default function MonitorPage(props: { focus?: string }) {
         </div>
         <div className="monitor">
           {error && <div className="notice error">{error}</div>}
-          {entry ? <Detail key={focus} entry={entry} printer={printer} /> : <div className="muted">Asking {printer.nickname}…</div>}
+          {entry ? <Detail key={focus} entry={entry} printer={printer} onSaved={ws.reload} /> : <div className="muted">Asking {printer.nickname}…</div>}
         </div>
       </>
     );
@@ -355,7 +355,18 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
 }
 
 /** One printer's screen: the camera area on top, then the job, temperatures, slots and recent prints. */
-function Detail(props: { entry: LiveEntry; printer: Companion }) {
+/** Whether a spool looks like what the printer says is loaded: same material and a close color. */
+function looksLike(slot: LiveSlot, material: string | undefined, hex: string | undefined): boolean {
+  const norm = (m?: string) => (m ?? "").toUpperCase().replace(/[^A-Z]/g, "");
+  const a = norm(slot.material), b = norm(material);
+  if (a && b && !(a.startsWith(b) || b.startsWith(a))) return false;
+  const rgb = (h?: string) => (h && /^#?[0-9a-f]{6}/i.test(h) ? [0, 2, 4].map((i) => parseInt(h.replace("#", "").slice(i, i + 2), 16)) : undefined);
+  const x = rgb(slot.color), y = rgb(hex);
+  if (!x || !y) return !!(a && b);
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 90;
+}
+
+function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
   const l = entry.live;
@@ -428,8 +439,30 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
   const feeds = feedsOf(printer);
   const units = feeds.filter((f) => f.kind === "unit");
   const holder = feeds.find((f) => f.kind === "holder");
+  // The external spool input: the feeds marked for it (several = a Y splitter), else the spool holder.
+  const marked = feeds.filter((f) => f.kind !== "unit" && f.ext_port);
+  const extFeeds: Feed[] = marked.length ? marked : holder ? [holder] : [];
+  const loadedIn = (f: Feed) => ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, f.id, 1));
+  const extSlot = l.slots.find((s) => s.unit === "External spool");
+  const looksLikeSpool = (slot: LiveSlot, sp: SpoolRec) => looksLike(slot, ws.reagentById.get(sp.record.reagent_id)?.reagent.material, spoolColor(ws.stash, sp.record).hex);
+  // Which of them feeds now: the one picked on this screen, else the only one whose spool matches what the printer reports.
+  const extMatches = extSlot && extSlot.status === "loaded" ? extFeeds.filter((f) => { const sp = loadedIn(f); return sp && looksLikeSpool(extSlot, sp); }) : [];
+  const picked = extFeeds.find((f) => f.id === printer.ext_feed);
+  const extFeed: Feed | undefined = extFeeds.length === 1 ? extFeeds[0] : picked ?? (extMatches.length === 1 ? extMatches[0] : undefined);
+  const [extBusy, setExtBusy] = useState(false);
+  const pickExt = async (f: Feed) => {
+    const stored = ws.companions.find((c) => c.record.id === printer.id);
+    if (!stored) return;
+    setExtBusy(true);
+    try {
+      await api.saveRecord("companion", { ...stored.record, ext_feed: f.id } as Companion, stored.path, stored.version);
+      props.onSaved();
+    } finally {
+      setExtBusy(false);
+    }
+  };
   const placeOf = (slot: LiveSlot): { feed: string; n: number } | undefined => {
-    if (slot.unit === "External spool") return holder ? { feed: holder.id, n: 1 } : undefined;
+    if (slot.unit === "External spool") return extFeed ? { feed: extFeed.id, n: 1 } : undefined;
     let i = slot.index;
     for (const u of units) {
       if (i < u.slots) return { feed: u.id, n: i + 1 };
@@ -543,7 +576,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
               {l.slots.map((s) => {
                 const sp = spoolIn(s);
                 const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
-                return (
+                const btn = (
                   <button key={s.index} className={`live-slot ${sp ? "tappable" : ""} ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} disabled={!sp} onClick={() => sp && setSpoolOpen(sp.record.id)} title={sp ? "Open this spool" : [s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
                     <span className="live-slot-n">{s.unit === "External spool" ? "Ext" : s.index + 1}</span>
                     <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
@@ -555,10 +588,31 @@ function Detail(props: { entry: LiveEntry; printer: Companion }) {
                           <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
                         </>
                       ) : s.status === "loaded" ? (
-                        <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}not linked to a spool in SpoolBook</span>
+                        <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}{s.unit === "External spool" && extFeeds.length > 1 && !extFeed ? "which feed is it on?" : "not linked to a spool in SpoolBook"}</span>
                       ) : null}
+                      {sp && s.status === "loaded" && s.unit === "External spool" && !looksLikeSpool(s, sp) && (
+                        <span className="small warn-text">The printer's External spool setting doesn't match this spool. Update it on the printer so it prints with the right settings.</span>
+                      )}
                     </span>
                   </button>
+                );
+                if (s.unit !== "External spool" || extFeeds.length < 2) return btn;
+                return (
+                  <div key={s.index} className="live-ext">
+                    {btn}
+                    <div className="seg live-ext-pick" role="group" aria-label="Feeding the external spool input">
+                      <span className="muted small">Feeding from</span>
+                      {extFeeds.map((f) => {
+                        const sp = loadedIn(f);
+                        const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
+                        return (
+                          <button key={f.id} className={extFeed?.id === f.id ? "on" : ""} aria-pressed={extFeed?.id === f.id} disabled={extBusy} onClick={() => pickExt(f)} title={sp ? `${nameOf(sp.record.reagent_id)} ${sp.record.color}` : "Nothing loaded here in SpoolBook"}>
+                            {c && <Spool color={c} size={10} />} {f.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>

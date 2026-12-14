@@ -415,6 +415,8 @@ export interface Companion {
   heads?: number;
   /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
   enclosure?: Enclosure;
+  /** Of the feeds sharing the external spool input through a Y, the one feeding now (feed id). */
+  ext_feed?: string;
   /** Manual feeds switched in right now, by feed id. */
   manual_in_use?: string[];
   /** Nozzles and build plates you own for this printer, with how many. */
@@ -619,6 +621,11 @@ export interface Feed {
   slot_heads?: number[];
   /** Where the unit sits, if not on the printer (an AMS on the shelf above). It still feeds this printer. */
   in?: string;
+  /**
+   * Goes into the printer's one external spool input (a Bambu printer's "External spool"),
+   * maybe with others through a Y splitter. Unset on every feed = the spool holder does.
+   */
+  ext_port?: boolean;
   /** Dries what's in it (ACE 2 Pro, AMS 2 Pro). Unset = the usual for that unit. */
   can_dry?: boolean;
   desiccant?: Desiccant;
