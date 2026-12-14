@@ -632,10 +632,11 @@ export const api = {
     const [row] = await this.filamentPresets(slicer, account, printer, [filament]);
     return { row, base_values: { nozzle_temperature: ["240"], nozzle_temperature_initial_layer: ["240"], nozzle_temperature_range_low: ["220"], nozzle_temperature_range_high: ["260"], textured_plate_temp: ["70"], hot_plate_temp: ["70"], cool_plate_temp: ["0"], filament_flow_ratio: ["0.95"], filament_max_volumetric_speed: ["12"], pressure_advance: ["0.02"], fan_min_speed: ["10"], fan_max_speed: ["40"], slow_down_layer_time: ["12"], filament_density: ["1.27"], filament_diameter: ["1.75"], filament_cost: ["20"], filament_retraction_length: ["nil"], filament_start_gcode: ["; filament start gcode"], default_filament_colour: [""] } };
   },
-  async filamentPresetsCast(slicer: string, account: string, printer: string, filaments: FilamentIn[]): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
-    if (remote) return call("filament_presets_cast", { slicer, account, printer, filaments });
+  /** overwrite: also replace presets changed in the slicer (the slicer's files are backed up first). */
+  async filamentPresetsCast(slicer: string, account: string, printer: string, filaments: FilamentIn[], overwrite = false): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
+    if (remote) return call("filament_presets_cast", { slicer, account, printer, filaments, overwrite });
     const rows = await this.filamentPresets(slicer, account, printer, filaments);
-    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
+    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated" || (overwrite && r.state === "edited"));
     todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
     return { cast: todo.length, skipped: rows.filter((r) => r.state === "none").map((r) => r.name), running: slicer === "bambu-studio", backup: todo.length ? "slicer-backups/…" : null };
   },
@@ -648,10 +649,10 @@ export const api = {
       return { id: r.id, name, file: `${name}.json`, base: "0.20mm Standard @BBL A1", state: previewCast.has(`${slicer}|${name}`) ? "current" : "new", unknown_keys: [], left_out: [], values };
     });
   },
-  async recipePresetsCast(slicer: string, account: string, printer: string, recipes: RecipeIn[]): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
-    if (remote) return call("recipe_presets_cast", { slicer, account, printer, recipes });
+  async recipePresetsCast(slicer: string, account: string, printer: string, recipes: RecipeIn[], overwrite = false): Promise<{ cast: number; skipped: string[]; running: boolean; backup: string | null }> {
+    if (remote) return call("recipe_presets_cast", { slicer, account, printer, recipes, overwrite });
     const rows = await this.recipePresets(slicer, account, printer, recipes);
-    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated");
+    const todo = rows.filter((r) => r.state === "new" || r.state === "outdated" || (overwrite && r.state === "edited"));
     todo.forEach((r) => previewCast.add(`${slicer}|${r.name}`));
     return { cast: todo.length, skipped: [], running: false, backup: todo.length ? "slicer-backups/…" : null };
   },

@@ -834,6 +834,14 @@ export interface FilamentPresetRow {
   how: "brand" | "generic" | "type" | "related" | "material" | "picked" | "none";
   state: "new" | "current" | "outdated" | "edited" | "foreign" | "none";
   unknown_keys: string[];
+  /** When edited: each setting where the slicer's copy (before) differs from SpoolBook's (after). */
+  slicer_changes?: SlicerChange[];
+}
+
+export interface SlicerChange {
+  key: string;
+  before: unknown;
+  after: unknown;
 }
 
 export interface FilamentPresetDetail {
@@ -913,6 +921,7 @@ export interface RecipePresetRow {
   unknown_keys: string[];
   left_out: string[];
   values: Record<string, unknown>;
+  slicer_changes?: SlicerChange[];
 }
 
 export interface PresetSettings {
