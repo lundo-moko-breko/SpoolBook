@@ -1096,6 +1096,10 @@ export interface Live {
   last_job?: PrinterJob;
   /** How SpoolBook can control this printer: "anycubic" (LAN Mode: start, pause, stop) or "moonraker" (pause, stop). */
   control?: "anycubic" | "moonraker";
+  /** What the printer is doing within the print, in plain words ("Bed leveling", "Flow calibration"). */
+  stage?: string;
+  /** The print options the printer says the job runs with. */
+  options?: { name: string; on: boolean }[];
   /** Fans the printer reports. */
   fans?: LiveFan[];
   /** Filament units with their own sensors or dryer (ACE, AMS). */

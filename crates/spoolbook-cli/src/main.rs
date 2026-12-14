@@ -4,7 +4,7 @@
 //!   spoolbook check-lore <lore dir>
 //!   spoolbook dump-lore <lore dir> <out dir>   (preview data for UI work in a browser)
 //!   spoolbook scry <address[:port]> [--history]   (read a Klipper printer's live status once; read-only)
-//!   spoolbook anycubic-listen <address> [minutes]   (show what an Anycubic printer in LAN Mode hears and says, secrets hidden)
+//!   spoolbook anycubic-listen <address> [minutes] [--all]   (show what an Anycubic printer in LAN Mode hears and says, secrets hidden)
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -40,7 +40,7 @@ const USAGE: &str = "usage:
   spoolbook check-lore <lore dir>
   spoolbook dump-lore <lore dir> <out dir>
   spoolbook scry <address[:port]> [--history]
-  spoolbook anycubic-listen <address> [minutes]";
+  spoolbook anycubic-listen <address> [minutes] [--all]";
 
 fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
@@ -192,9 +192,11 @@ mod tests {
 fn anycubic_listen(args: &[String]) -> Result<(), String> {
     let host = args.first().ok_or(USAGE)?;
     let minutes: u64 = args.get(1).and_then(|m| m.parse().ok()).unwrap_or(5);
+    // --all: the printer's routine status reports too (stages, temperatures).
+    let all = args.iter().any(|a| a == "--all");
     eprintln!("Listening to {host} for {minutes} min. Start a print from Anycubic Slicer Next now.");
     spoolbook_scrying::anycubic::listen(host, minutes * 60, |topic, v| {
-        if v.get("action").and_then(|a| a.as_str()) == Some("report") && !topic.contains("/web/") && !topic.contains("/slicer/") {
+        if !all && v.get("action").and_then(|a| a.as_str()) == Some("report") && !topic.contains("/web/") && !topic.contains("/slicer/") {
             return; // routine status
         }
         println!("{}", serde_json::json!({"topic": topic, "message": v}));

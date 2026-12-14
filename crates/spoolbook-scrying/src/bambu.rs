@@ -357,6 +357,43 @@ fn tray_slot(index: u32, tray: &Value, unit: String) -> Slot {
     }
 }
 
+/// Bambu's stage numbers (`stg_cur`), in plain words.
+fn bambu_stage(n: i64) -> Option<&'static str> {
+    Some(match n {
+        0 => "Printing",
+        1 => "Bed leveling",
+        2 => "Heating the bed",
+        3 => "Resonance compensation",
+        4 => "Changing filament",
+        5 | 16 | 30 => "Paused",
+        6 => "Paused: filament ran out",
+        7 => "Heating the nozzle",
+        8 | 19 => "Flow calibration",
+        9 => "Scanning the bed",
+        10 => "Checking the first layer",
+        11 => "Checking the build plate",
+        12 | 18 => "Calibrating the lidar",
+        13 => "Homing",
+        14 => "Cleaning the nozzle",
+        15 => "Checking the nozzle temperature",
+        17 => "Paused: front cover fell",
+        20 => "Paused: nozzle temperature problem",
+        21 => "Paused: bed temperature problem",
+        22 => "Unloading filament",
+        24 => "Loading filament",
+        25 | 31 => "Motor noise calibration",
+        26 => "Paused: AMS lost",
+        27 => "Paused: hotend fan too slow",
+        28 => "Paused: chamber temperature problem",
+        29 => "Cooling the chamber",
+        32 => "Paused: filament on the nozzle",
+        33 => "Paused: cutter problem",
+        34 => "Paused: first layer problem",
+        35 => "Paused: nozzle clog",
+        _ => return None,
+    })
+}
+
 /// What a printer's merged report says, in SpoolBook's shape.
 pub fn live_from(report: &Value) -> Live {
     let p = report.get("print").cloned().unwrap_or(Value::Null);
@@ -464,6 +501,8 @@ pub fn live_from(report: &Value) -> Live {
         control: None,
         fans,
         feeders,
+        stage: num(g("stg_cur")).and_then(|n| bambu_stage(n as i64)).filter(|_| state == "printing" || state == "paused").map(str::to_string),
+        options: Vec::new(),
     }
 }
 

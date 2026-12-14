@@ -94,12 +94,25 @@ pub struct Live {
     /// `anycubic` (LAN Mode) or `moonraker`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub control: Option<String>,
+    /// What the printer is doing within the print, in plain words: "Bed leveling",
+    /// "Heating the bed", "Flow calibration", "Printing".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    /// The print options the printer says it took for the current job (Anycubic LAN Mode).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<JobOption>,
     /// Fans the printer reports, and which SpoolBook can set.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fans: Vec<Fan>,
     /// Filament units with their own sensors or dryer (ACE, AMS): one per unit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub feeders: Vec<Feeder>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct JobOption {
+    pub name: String,
+    pub on: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]

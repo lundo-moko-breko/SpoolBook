@@ -290,6 +290,7 @@ function previewLiveOne(host = "", idle = false): Live {
       { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic", remain_pct: 23, unit: "ACE" },
     ],
     active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
+    options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
     fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
     ...(idle ? { state: "idle" as const, file: undefined, progress: undefined, layer: undefined, layers: undefined, elapsed_s: undefined, remaining_s: undefined, used_g: undefined, total_g: undefined, temps: [{ name: "nozzle", actual: 24, target: 0 }, { name: "bed", actual: 23 }] } : {}),

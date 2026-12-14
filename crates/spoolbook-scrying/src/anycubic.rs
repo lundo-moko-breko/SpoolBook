@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::bambu::{client_id, connect_packet, parse_publish, publish_packet, subscribe_packet, Tls};
-use crate::{split_host, Drying, Fan, Feeder, Job, Live, Slot, Temp};
+use crate::{split_host, Drying, Fan, Feeder, Job, JobOption, Live, Slot, Temp};
 
 pub const INFO_PORT: u16 = 18910;
 pub const BROKER_PORT: u16 = 9883;
@@ -309,6 +309,8 @@ fn ask_all(t: &mut Tls, s: &Session) -> std::io::Result<()> {
     for (kind, action) in QUERIES {
         t.write_all(&publish_packet(&command_topic(s, kind), json!({"type": kind, "action": action, "data": {}}).to_string().as_bytes()))?;
     }
+    // What the current job runs with (Anycubic's slicer asks the same, about once a minute).
+    t.write_all(&publish_packet(&command_topic(s, "print"), json!({"type": "print", "action": "getTaskSettings", "msgid": random(8, b"0123456789abcdef"), "data": {"taskid": "-1"}}).to_string().as_bytes()))?;
     t.flush()
 }
 
@@ -538,7 +540,22 @@ fn take_report(g: &mut Shared, v: Value) {
             g.events.remove(0);
         }
     }
+    // The job's stage comes as the `state` of print reports ("auto_leveling", "printing").
+    if kind == "print" && matches!(action, "start" | "update" | "report") {
+        if let Some(st) = v.get("state").and_then(Value::as_str).filter(|s| !matches!(*s, "done" | "success" | "failed" | "")) {
+            g.reports.insert("stage".into(), json!(st));
+        }
+    }
     let Some(data) = v.get("data").filter(|d| d.is_object()) else { return };
+    // What the printer took for the job it just started: bed leveling, flow, timelapse, AI.
+    if kind == "print" && action == "getTaskSettings" {
+        g.reports.insert("task_settings".into(), data.clone());
+        return;
+    }
+    if kind == "buried" && action == "PrintStart" {
+        g.reports.insert("print_start".into(), data.clone());
+        return;
+    }
     match kind.as_str() {
         "info" => {
             g.reports.insert("info".into(), data.clone());
@@ -607,6 +624,10 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
             _ => "printing",
         }
     };
+    // The stage: the job's own state, else the last print report's.
+    let raw_stage = Some(pstate).filter(|s| !s.is_empty()).or_else(|| r.get("stage").and_then(Value::as_str).filter(|_| project.is_some()));
+    let stage = if project.is_none() { None } else { raw_stage.map(stage_label) };
+    let options = if project.is_some() { print_options(r.get("task_settings"), r.get("print_start")) } else { Vec::new() };
     let message = match (status, pstate) {
         (Some(4), _) | (_, "downloading") => Some("Fetching the file…".to_string()),
         (Some(5), _) | (_, "checking") => Some("Checking the file…".to_string()),
@@ -677,7 +698,67 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         control: Some("anycubic".into()),
         fans,
         feeders,
+        stage,
+        options,
     }
+}
+
+/// The printer's word for a stage, in plain words. Unknown ones are tidied up as they are.
+pub fn stage_label(raw: &str) -> String {
+    match raw {
+        "downloading" => "Fetching the file".into(),
+        "checking" => "Checking the file".into(),
+        "preheating" | "heating" => "Heating up".into(),
+        "auto_leveling" | "leveling" => "Bed leveling".into(),
+        "flow_calibration" | "flow_calibrating" => "Flow calibration".into(),
+        "vibration_compensation" | "resonance" => "Resonance compensation".into(),
+        "printing" => "Printing".into(),
+        "paused" | "pausing" => "Paused".into(),
+        "resuming" => "Resuming".into(),
+        "stoping" | "stopping" => "Stopping".into(),
+        "stoped" | "stopped" => "Stopped".into(),
+        "finished" => "Finished".into(),
+        other => {
+            let t = other.replace('_', " ");
+            let mut c = t.chars();
+            c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+        }
+    }
+}
+
+/// The options the printer says the job runs with: its answer to getTaskSettings where it
+/// gives one (the same names Anycubic's slicer sends), else what it reported when the job started.
+fn print_options(settings: Option<&Value>, started: Option<&Value>) -> Vec<JobOption> {
+    let on = |v: &Value| match v {
+        Value::Bool(b) => Some(*b),
+        Value::Number(n) => n.as_f64().map(|x| x > 0.0),
+        Value::Object(o) => o.get("status").and_then(Value::as_f64).map(|x| x > 0.0),
+        _ => None,
+    };
+    let mut out = Vec::new();
+    if let Some(t) = settings.map(|s| s.get("task_settings").unwrap_or(s)) {
+        for (keys, name) in [
+            (&["auto_leveling"][..], "Bed leveling"),
+            (&["vibration_compensation"][..], "Resonance compensation"),
+            (&["flow_calibration"][..], "Flow calibration"),
+            (&["timelapse", "camera_timelapse"][..], "Timelapse"),
+            (&["ai_settings", "ai_detect"][..], "AI failure detection"),
+        ] {
+            if let Some(v) = keys.iter().find_map(|k| t.get(*k)).and_then(on) {
+                out.push(JobOption { name: name.into(), on: v });
+            }
+        }
+    }
+    if out.is_empty() {
+        if let Some(v) = started {
+            for (k, name) in [("bed_leveling", "Bed leveling"), ("flow_calibration", "Flow calibration"), ("time_lapse", "Timelapse"), ("spaghetti_detection", "AI failure detection")] {
+                if let Some(b) = v.get(k).and_then(on) {
+                    out.push(JobOption { name: name.into(), on: b });
+                }
+            }
+        }
+    }
+    out
 }
 
 /// The ACE units' own readings: box temperature, humidity (some units read 0: no sensor),
@@ -1045,6 +1126,21 @@ mod tests {
         r.insert("fan".into(), json!({"fan_speed_pct": 100, "aux_fan_speed_pct": 0, "box_fan_level": 0}));
         let l = live_from(&r);
         assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, false)]);
+    }
+
+    #[test]
+    fn reads_stage_and_options() {
+        let mut r = Map::new();
+        r.insert("info".into(), json!({"project": {"print_status": 1, "filename": "a.gcode"}}));
+        r.insert("stage".into(), json!("auto_leveling"));
+        r.insert("task_settings".into(), json!({"taskid": "-1", "task_settings": {"auto_leveling": 1, "vibration_compensation": 0, "timelapse": {"status": 1}}}));
+        r.insert("print_start".into(), json!({"bed_leveling": true, "flow_calibration": true}));
+        let l = live_from(&r);
+        assert_eq!(l.stage.as_deref(), Some("Bed leveling"));
+        assert_eq!(l.options.iter().map(|o| (o.name.as_str(), o.on)).collect::<Vec<_>>(), [("Bed leveling", true), ("Resonance compensation", false), ("Timelapse", true)]);
+        r.remove("task_settings");
+        assert_eq!(live_from(&r).options.len(), 2);
+        assert_eq!(stage_label("purging_nozzle"), "Purging nozzle");
     }
 
     #[test]

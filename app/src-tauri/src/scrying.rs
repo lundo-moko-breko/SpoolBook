@@ -158,6 +158,10 @@ fn add_lan(live: &mut Live, lan: Live) {
         live.fans = lan.fans;
     }
     live.feeders = lan.feeders;
+    if lan.stage.is_some() {
+        live.stage = lan.stage;
+    }
+    live.options = lan.options;
     for s in live.slots.iter_mut() {
         if let Some(x) = lan.slots.iter().find(|x| x.index == s.index) {
             if s.unit.is_none() {

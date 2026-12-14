@@ -22,6 +22,29 @@ import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type Overlay
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
 
+/** The state in a few words: the printer's own stage while it prints ("Bed leveling"), else the state. */
+export function stateText(l: Live): string {
+  const busy = l.state === "printing" || l.state === "paused";
+  return busy && l.stage ? l.stage : STATE_LABEL[l.state] ?? l.state;
+}
+
+/** Stages before the print proper, shown as getting ready. */
+const PREP = /level|heat|calibrat|compensat|purg|clean|load|hom|scan|check|fetch|cool/i;
+
+/** A clear status beside Pause and Stop: a colored dot and the stage in words. Not a button. */
+function StatusChip(props: { l: Live }) {
+  const { l } = props;
+  const text = stateText(l);
+  const kind = l.state === "printing" && l.stage && PREP.test(l.stage) ? "prep" : /paused/i.test(text) ? "paused" : l.state;
+  const layer = l.state === "printing" && kind !== "prep" && l.layer !== undefined && l.layers ? ` · layer ${l.layer} of ${l.layers}` : "";
+  return (
+    <span className={`status-chip ${kind}`} role="status" aria-live="polite">
+      <span className="status-dot" aria-hidden />
+      <span>{text}{layer}</span>
+    </span>
+  );
+}
+
 export const STATE_LABEL: Record<string, string> = {
   idle: "Idle",
   printing: "Printing",
@@ -330,7 +353,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
     <button className={`live-mini state-${l.state}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
-        <span className={`live-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
+        <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
       {busy && (
         <>
@@ -608,6 +631,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           "Print",
           <div className="live-job">
             <div className="live-file" title={l.file}><b>{fileName(l.file)}</b></div>
+            {l.options && l.options.length > 0 && (
+              <div className="live-options small" title="What the printer says this print runs with">
+                <span className="muted">Printer confirmed:</span>
+                {l.options.map((o) => <span key={o.name} className={o.on ? "on" : "off"}>{o.on ? "✓" : "✕"} {o.name}</span>)}
+              </div>
+            )}
             <div className="live-stats">
               {busy && l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
               {l.layer !== undefined && l.layers ? <div><b>{l.layer} / {l.layers}</b><span>layer</span></div> : null}
@@ -754,12 +783,13 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
 
-        {l.online && l.control && (
+        {l.online && (
           <div className="live-controls">
+            <StatusChip l={l} />
             {l.control === "anycubic" && !inHub && !busy && (
               <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
             )}
-            {busy && !ask && (
+            {busy && !ask && l.control && (
               <>
                 {l.state === "paused" ? (
                   <button className="btn" disabled={jobBusy} onClick={() => setAsk("resume")}>Resume</button>
@@ -1146,7 +1176,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
   const top = (
     <div className="ov-row ov-top">
       <b className="ov-name">{e.nickname}</b>
-      {it.status && <span className={`live-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>}
+      {it.status && <span className={`live-state ${l.state}`}>{stateText(l)}</span>}
       {it.status && route && style === "full" && <span className="ov-route">{ROUTE_LABEL[route] ?? route}</span>}
       {busy && it.progress && l.progress !== undefined && <span className="ov-pct">{Math.round(l.progress * 100)}%</span>}
     </div>

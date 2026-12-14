@@ -1964,3 +1964,21 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .mon-fan { grid-template-columns: minmax(70px, 1fr) minmax(40px, 1.4fr) 3em auto; }
   .live-slots { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The printer's status beside Pause and Stop: a dot and words, not a button. */
+.live-controls { align-items: center; }
+.status-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 999px; background: var(--panel-2); font-weight: 600; font-size: 15px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; cursor: default; user-select: none; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.status-chip.printing .status-dot { background: var(--accent); animation: status-pulse 1.6s ease-in-out infinite; }
+.status-chip.prep { background: color-mix(in srgb, var(--ember) 14%, var(--panel-2)); }
+.status-chip.prep .status-dot { background: var(--ember); animation: status-pulse 1s ease-in-out infinite; }
+.status-chip.paused .status-dot { background: var(--warn); }
+.status-chip.error { background: color-mix(in srgb, var(--bad) 14%, var(--panel-2)); }
+.status-chip.error .status-dot { background: var(--bad); }
+.status-chip.complete .status-dot { background: var(--good); }
+.status-chip.offline .status-dot { background: transparent; border: 2px solid var(--ink-3); box-sizing: border-box; }
+@keyframes status-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .status-chip .status-dot { animation: none !important; } }
+.live-options { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.live-options .on { color: var(--good); }
+.live-options .off { color: var(--ink-3); }
