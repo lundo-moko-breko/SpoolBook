@@ -1773,10 +1773,10 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .wall-note { position: absolute; inset: 0; display: grid; place-items: center; color: #ccc; font-size: 13px; padding: 16px; text-align: center; }
 .wall-style { position: absolute; top: 6px; right: 6px; z-index: 3; border: 0; border-radius: 6px; padding: 2px 8px; background: rgba(0,0,0,0.55); color: #fff; font: inherit; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
 .wall-tile:hover .wall-style, .wall-style:focus-visible { opacity: 1; }
-.wall-kiosk { position: fixed; inset: 0; z-index: 900; background: #000; padding: 4px; overflow: auto; }
+.wall-kiosk { position: fixed; inset: 0; z-index: 1000; background: #000; padding: 4px; overflow: auto; }
 .wall-kiosk .wall-grid { gap: 4px; min-height: 100%; align-content: center; }
 .wall-kiosk .wall-tile { border-radius: 4px; }
-.wall-exit { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 902; opacity: 0.7; min-width: 44px; min-height: 44px; font-size: 18px; background: rgba(0,0,0,0.55); color: #fff; border-color: rgba(255,255,255,0.3); }
+.wall-exit { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 1002; opacity: 0.7; min-width: 44px; min-height: 44px; font-size: 18px; background: rgba(0,0,0,0.55); color: #fff; border-color: rgba(255,255,255,0.3); }
 .wall-exit:hover { opacity: 1; }
 .wall-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.15); z-index: 2; }
 .wall-bar > span { display: block; height: 100%; background: var(--accent); }
@@ -1824,7 +1824,7 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .wall-spotlight .wall-big-0 { grid-column: 1 / span 2; grid-row: 3 / span 2; }
 .wall-spotlight .wall-big-1 { grid-column: 3 / span 2; grid-row: 3 / span 2; }
 .wall-pager { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.wall-pager-kiosk { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 901; background: rgba(0,0,0,0.5); color: #fff; padding: 4px 8px; border-radius: 999px; opacity: 0.35; }
+.wall-pager-kiosk { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1001; background: rgba(0,0,0,0.5); color: #fff; padding: 4px 8px; border-radius: 999px; opacity: 0.35; }
 .wall-pager-kiosk:hover { opacity: 1; }
 @media (max-width: 600px) {
   .wall-spotlight .wall-big-0, .wall-spotlight .wall-big-1 { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }

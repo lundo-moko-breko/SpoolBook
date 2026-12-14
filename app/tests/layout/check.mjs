@@ -41,6 +41,19 @@ const PAGES = [
     if (hit) throw new Error("the camera overlay covers the full-screen close button");
   } },
   { name: "wall", nav: "Printer monitor", then: (p) => p.click("button:has-text('All cameras')") },
+  { name: "wall-full", nav: "Printer monitor", then: async (p) => {
+    await p.click("button:has-text('All cameras')");
+    await p.click("button:has-text('Full screen')");
+    await p.waitForTimeout(300);
+    // Nothing (the app's top bar, the tab bar, a tile) may sit on the close button.
+    const top = await p.evaluate(() => {
+      const b = document.querySelector(".wall-exit");
+      const r = b.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b;
+    });
+    await p.click(".wall-exit");
+    if (!top) throw new Error("something covers the full-screen wall's close button");
+  } },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
   { name: "filaments", nav: "My filaments" },

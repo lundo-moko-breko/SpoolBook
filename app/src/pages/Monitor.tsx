@@ -11,6 +11,7 @@ import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
+import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
@@ -846,7 +847,9 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
   // More tiles = a slower picture each, so a weak computer or link keeps up.
   const every = shown.length > 4 ? 3000 : shown.length > 1 ? 1500 : 800;
 
-  return (
+  // Full screen, the wall is lifted out of the page (like the full-screen camera), so the
+  // app's top bar and tab bar can't sit over it.
+  const view = (
     <div className={`wall ${kiosk ? "wall-kiosk" : ""}`}>
       {!kiosk && (
         <div className="page-head monitor-head">
@@ -906,6 +909,7 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
       )}
     </div>
   );
+  return kiosk ? portal(view) : view;
 }
 
 function WallTile(props: {
