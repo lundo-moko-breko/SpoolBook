@@ -133,13 +133,100 @@ fn read_one(w: &Watched) -> LiveEntry {
         if live.online {
             // Rinkhals on an Anycubic printer: with LAN Mode on as well, printing and
             // control go through the printer's own LAN Mode; else through Moonraker.
-            live.control = Some(if lan_on(&mut c, &w.id, &host) { "anycubic" } else { "moonraker" }.into());
+            let on = lan_on(&mut c, &w.id, &host);
+            live.control = Some(if on { "anycubic" } else { "moonraker" }.into());
+            if on {
+                // LAN Mode knows what Moonraker doesn't: the ACE's own sensors and dryer,
+                // the fans it can set, what's left on tagged spools.
+                let extra = lan_watch(&mut c, &host).live(Duration::ZERO);
+                if extra.online {
+                    add_lan(&mut live, extra);
+                }
+            }
         }
         live
     };
     let at = now_rfc3339();
+    remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), at.clone()));
     LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, at }
+}
+
+/// Folds LAN Mode's readings into a Moonraker reading of the same printer.
+fn add_lan(live: &mut Live, lan: Live) {
+    if !lan.fans.is_empty() {
+        live.fans = lan.fans;
+    }
+    live.feeders = lan.feeders;
+    for s in live.slots.iter_mut() {
+        if let Some(x) = lan.slots.iter().find(|x| x.index == s.index) {
+            if s.unit.is_none() {
+                s.unit = x.unit.clone();
+            }
+            if s.remain_pct.is_none() {
+                s.remain_pct = x.remain_pct;
+            }
+        }
+    }
+    if !live.temps.iter().any(|t| t.name == "chamber") {
+        if let Some(t) = lan.temps.into_iter().find(|t| t.name == "chamber") {
+            live.temps.push(t);
+        }
+    }
+}
+
+// ---- History: temperatures and progress over the last hour -----------------------
+
+/// One look at a printer, for the history lines under the monitor's panels.
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Milliseconds since 1970.
+    pub t: i64,
+    /// name → [actual, target or 0].
+    pub temps: HashMap<String, [f64; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub progress: Option<f64>,
+}
+
+const SAMPLE_EVERY: Duration = Duration::from_secs(10);
+const KEEP: usize = 360;
+
+type Trends = Mutex<HashMap<String, (Instant, std::collections::VecDeque<Sample>)>>;
+fn trends() -> &'static Trends {
+    static T: OnceLock<Trends> = OnceLock::new();
+    T.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn remember(id: &str, live: &Live) {
+    if !live.online {
+        return;
+    }
+    let mut all = trends().lock().unwrap();
+    let e = all.entry(id.to_string()).or_insert_with(|| (Instant::now() - SAMPLE_EVERY, Default::default()));
+    if e.0.elapsed() < SAMPLE_EVERY {
+        return;
+    }
+    e.0 = Instant::now();
+    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    let busy = live.state == "printing" || live.state == "paused";
+    e.1.push_back(Sample {
+        t,
+        temps: live.temps.iter().map(|x| (x.name.clone(), [x.actual, x.target.unwrap_or(0.0)])).collect(),
+        progress: if busy { live.progress } else { None },
+    });
+    while e.1.len() > KEEP {
+        e.1.pop_front();
+    }
+}
+
+/// A printer's readings over the last hour (every 10 s while SpoolBook watches it).
+pub fn trend_now(id: &str) -> Vec<Sample> {
+    trends().lock().unwrap().get(id).map(|(_, v)| v.iter().cloned().collect()).unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn printer_trend(id: String) -> Vec<Sample> {
+    trend_now(&id)
 }
 
 /// Every printer with a live route, read now (all at once).
@@ -411,6 +498,61 @@ pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
     Ok(true)
 }
 
+/// Sets a fan's speed. The print's own G-code can change it again.
+pub fn fan_now(state: &AppState, id: &str, fan: &str, pct: u32) -> CmdResult<bool> {
+    match control(state, id)? {
+        Control::Lan(c, host) => {
+            let mut c = c.lock().unwrap();
+            anycubic::set_fan(lan_watch(&mut c, &host), fan, pct)?;
+            c.last = None;
+        }
+        Control::Moonraker(host) => moonraker::Client::new(&host).set_fan(fan, pct)?,
+    }
+    Ok(true)
+}
+
+/// Starts or stops a filament unit's dryer (Anycubic ACE).
+pub fn dry_now(state: &AppState, a: &DryBoxArgs) -> CmdResult<bool> {
+    let Control::Lan(c, host) = control(state, &a.id)? else {
+        return Err("Drying from SpoolBook needs the printer's LAN Mode.".into());
+    };
+    let mut c = c.lock().unwrap();
+    anycubic::dry(lan_watch(&mut c, &host), a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
+    c.last = None;
+    Ok(true)
+}
+
+#[derive(Deserialize)]
+pub struct FanArgs {
+    pub id: String,
+    pub fan: String,
+    pub pct: u32,
+}
+
+#[derive(Deserialize)]
+pub struct DryBoxArgs {
+    pub id: String,
+    /// The unit's number, from 0.
+    pub unit: u32,
+    pub on: bool,
+    #[serde(default)]
+    pub temp: Option<u32>,
+    #[serde(default)]
+    pub minutes: Option<u32>,
+}
+
+#[tauri::command]
+pub async fn printer_fan(app: tauri::AppHandle, args: FanArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<AppState>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn printer_dry(app: tauri::AppHandle, args: DryBoxArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<AppState>(), &args)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn printer_job(app: tauri::AppHandle, id: String, action: String) -> CmdResult<bool> {
     use tauri::Manager;
@@ -542,6 +684,9 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
         "printer_job" => serde_json::from_value::<JobArgs>(args).map_err(parse).and_then(|a| job_now(state, &a.id, &a.action)).map(Value::Bool),
+        "printer_trend" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(trend_now(&a.id)))),
+        "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
+        "printer_dry" => serde_json::from_value::<DryBoxArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| dry_now(state, &a)).map(Value::Bool),
         _ => return None,
     })
 }
