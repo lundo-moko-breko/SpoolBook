@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
-use spoolbook_scrying::{bambu, moonraker, Job, Live, Route};
+use spoolbook_scrying::{anycubic, bambu, moonraker, Job, Live, Route};
 
 use crate::{AppState, CmdResult};
 
@@ -25,6 +25,10 @@ struct Conn {
     host: String,
     /// Bambu: the open MQTT watch.
     watch: Option<bambu::Watch>,
+    /// Anycubic LAN Mode: the open MQTT watch (status for `anycubic` routes, commands for any Anycubic printer).
+    lan: Option<anycubic::Watch>,
+    /// Whether the printer answers as an Anycubic in LAN Mode, and when that was last checked.
+    lan_seen: Option<(Instant, bool)>,
     objects: Option<moonraker::Objects>,
     meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
@@ -61,7 +65,7 @@ fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
         .into_iter()
         .filter_map(|r| {
             let route: Route = serde_json::from_value(r.record.get("scrying")?.clone()).ok()?;
-            if route.kind != "moonraker" && route.kind != "bambu" {
+            if !matches!(route.kind.as_str(), "moonraker" | "bambu" | "anycubic") {
                 return None;
             }
             let host = route.host.clone().filter(|h| !h.trim().is_empty()).or_else(|| r.record.pointer("/network/ip").and_then(Value::as_str).map(String::from));
@@ -120,14 +124,118 @@ fn read_one(w: &Watched) -> LiveEntry {
                 c.watch.as_ref().unwrap().live(Duration::from_secs(6))
             }
         }
+    } else if w.route.kind == "anycubic" {
+        lan_watch(&mut c, &host).live(Duration::from_secs(8))
     } else {
         let client = moonraker::Client::new(&host);
         let Conn { objects, meta, .. } = &mut *c;
-        client.live(objects, meta)
+        let mut live = client.live(objects, meta);
+        if live.online {
+            // Rinkhals on an Anycubic printer: with LAN Mode on as well, printing and
+            // control go through the printer's own LAN Mode; else through Moonraker.
+            let on = lan_on(&mut c, &w.id, &host);
+            live.control = Some(if on { "anycubic" } else { "moonraker" }.into());
+            if on {
+                // LAN Mode knows what Moonraker doesn't: the ACE's own sensors and dryer,
+                // the fans it can set, what's left on tagged spools.
+                let extra = lan_watch(&mut c, &host).live(Duration::ZERO);
+                if extra.online {
+                    add_lan(&mut live, extra);
+                }
+            }
+        }
+        live
     };
     let at = now_rfc3339();
+    remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), at.clone()));
     LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, at }
+}
+
+/// Folds LAN Mode's readings into a Moonraker reading of the same printer.
+fn add_lan(live: &mut Live, lan: Live) {
+    if !lan.fans.is_empty() {
+        live.fans = lan.fans;
+    }
+    live.feeders = lan.feeders;
+    // Moonraker on Rinkhals only knows jobs it saw by their temporary path; LAN Mode
+    // names the job as it was sent (and the last one once it's done).
+    if let Some(f) = lan.file.clone().or_else(|| lan.last_job.as_ref().map(|j| j.file.clone()).filter(|f| !f.is_empty())) {
+        live.file = Some(f);
+    }
+    if lan.stage.is_some() {
+        live.stage = lan.stage;
+    }
+    live.options = lan.options;
+    for s in live.slots.iter_mut() {
+        if let Some(x) = lan.slots.iter().find(|x| x.index == s.index) {
+            if s.unit.is_none() {
+                s.unit = x.unit.clone();
+            }
+            if s.remain_pct.is_none() {
+                s.remain_pct = x.remain_pct;
+            }
+        }
+    }
+    if !live.temps.iter().any(|t| t.name == "chamber") {
+        if let Some(t) = lan.temps.into_iter().find(|t| t.name == "chamber") {
+            live.temps.push(t);
+        }
+    }
+}
+
+// ---- History: temperatures and progress over the last hour -----------------------
+
+/// One look at a printer, for the history lines under the monitor's panels.
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Milliseconds since 1970.
+    pub t: i64,
+    /// name → [actual, target or 0].
+    pub temps: HashMap<String, [f64; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub progress: Option<f64>,
+}
+
+const SAMPLE_EVERY: Duration = Duration::from_secs(10);
+const KEEP: usize = 360;
+
+type Trends = Mutex<HashMap<String, (Instant, std::collections::VecDeque<Sample>)>>;
+fn trends() -> &'static Trends {
+    static T: OnceLock<Trends> = OnceLock::new();
+    T.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn remember(id: &str, live: &Live) {
+    if !live.online {
+        return;
+    }
+    let mut all = trends().lock().unwrap();
+    let e = all.entry(id.to_string()).or_insert_with(|| (Instant::now() - SAMPLE_EVERY, Default::default()));
+    if e.0.elapsed() < SAMPLE_EVERY {
+        return;
+    }
+    e.0 = Instant::now();
+    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    let busy = live.state == "printing" || live.state == "paused";
+    e.1.push_back(Sample {
+        t,
+        temps: live.temps.iter().map(|x| (x.name.clone(), [x.actual, x.target.unwrap_or(0.0)])).collect(),
+        progress: if busy { live.progress } else { None },
+    });
+    while e.1.len() > KEEP {
+        e.1.pop_front();
+    }
+}
+
+/// A printer's readings over the last hour (every 10 s while SpoolBook watches it).
+pub fn trend_now(id: &str) -> Vec<Sample> {
+    trends().lock().unwrap().get(id).map(|(_, v)| v.iter().cloned().collect()).unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn printer_trend(id: String) -> Vec<Sample> {
+    trend_now(&id)
 }
 
 /// Every printer with a live route, read now (all at once).
@@ -140,6 +248,34 @@ pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
     Ok(out)
 }
 
+/// The LAN Mode watch for a printer, started (or restarted) as needed.
+fn lan_watch<'a>(c: &'a mut Conn, host: &str) -> &'a anycubic::Watch {
+    if c.lan.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
+        c.lan = Some(anycubic::Watch::start(host));
+    }
+    c.lan.as_ref().unwrap()
+}
+
+/// Whether a printer answers as an Anycubic in LAN Mode. Checked in the background
+/// every few minutes, so a printer that isn't one costs nothing on each read.
+fn lan_on(c: &mut Conn, id: &str, host: &str) -> bool {
+    const AGAIN: Duration = Duration::from_secs(300);
+    let known = c.lan_seen.map(|(_, on)| on).unwrap_or(false);
+    if c.lan_seen.is_none_or(|(t, _)| t.elapsed() > AGAIN) {
+        c.lan_seen = Some((Instant::now(), known));
+        let (host, id) = (host.to_string(), id.to_string());
+        std::thread::spawn(move || {
+            let on = anycubic::discover(&host).map(|d| d.ctrl_type == "lan").unwrap_or(false);
+            let c = conn(&id);
+            let mut c = c.lock().unwrap();
+            if c.host == host {
+                c.lan_seen = Some((Instant::now(), on));
+            }
+        });
+    }
+    known
+}
+
 fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
     let w = watched(state)?.into_iter().find(|w| w.id == id).ok_or("That printer has no live status set up.")?;
     let host = w.host.clone().ok_or("That printer has no address yet.")?;
@@ -149,6 +285,9 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
 /// A camera picture right now (data URL).
 pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
     let (w, host) = find(state, id)?;
+    if w.route.kind == "anycubic" {
+        return Err(NO_LAN_CAMERA.into());
+    }
     if w.route.kind == "bambu" {
         return bambu::snapshot(&bambu_target(&w, &host)?);
     }
@@ -158,6 +297,9 @@ pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
 /// A printer's live camera stream, for the Hub to pass on to phones.
 pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
     let (w, host) = find(state, id)?;
+    if w.route.kind == "anycubic" {
+        return Err(NO_LAN_CAMERA.into());
+    }
     if w.route.kind == "bambu" {
         return bambu::open_stream(&bambu_target(&w, &host)?);
     }
@@ -167,7 +309,7 @@ pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<
 /// The picture the slicer put in the file being printed (data URL), if any.
 pub fn thumbnail_now(state: &AppState, id: &str) -> CmdResult<Option<String>> {
     let (w, host) = find(state, id)?;
-    if w.route.kind == "bambu" {
+    if w.route.kind != "moonraker" {
         return Ok(None);
     }
     let file = read_one(&w).live.file;
@@ -185,7 +327,7 @@ pub fn thumbnail_now(state: &AppState, id: &str) -> CmdResult<Option<String>> {
 
 pub fn history_now(state: &AppState, id: &str, limit: u32) -> CmdResult<Vec<Job>> {
     let (w, host) = find(state, id)?;
-    if w.route.kind == "bambu" {
+    if w.route.kind != "moonraker" {
         return Ok(Vec::new());
     }
     moonraker::Client::new(&host).history(limit.clamp(1, 50))
@@ -193,6 +335,12 @@ pub fn history_now(state: &AppState, id: &str, limit: u32) -> CmdResult<Vec<Job>
 
 /// Tries an address before it's saved: what the printer says, or why not.
 pub fn test_now(kind: &str, host: &str) -> CmdResult<Live> {
+    if kind == "anycubic" {
+        if host.trim().is_empty() {
+            return Err("Type the printer's address first.".into());
+        }
+        return anycubic::test(host.trim());
+    }
     if kind != "moonraker" {
         return Err("Use the Bambu test for Bambu printers.".into());
     }
@@ -271,6 +419,12 @@ pub struct LightArgs {
 }
 
 #[derive(Deserialize)]
+pub struct JobArgs {
+    pub id: String,
+    pub action: String,
+}
+
+#[derive(Deserialize)]
 pub struct IdArgs {
     pub id: String,
     #[serde(default)]
@@ -307,7 +461,214 @@ pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
     if w.route.kind == "bambu" {
         return Err("The light on Bambu printers can't be switched from SpoolBook yet.".into());
     }
+    if w.route.kind == "anycubic" {
+        let c = conn(id);
+        let mut c = c.lock().unwrap();
+        return anycubic::set_light(lan_watch(&mut c, &host), on);
+    }
     moonraker::Client::new(&host).set_light(on)
+}
+
+const NO_LAN_CAMERA: &str = "Anycubic LAN Mode sends its camera as a video stream SpoolBook can't show yet. With Rinkhals, use its Moonraker route for the camera.";
+
+/// How SpoolBook controls a printer: its LAN Mode, or Moonraker.
+enum Control {
+    Lan(Arc<Mutex<Conn>>, String),
+    Moonraker(String),
+}
+
+fn control(state: &AppState, id: &str) -> CmdResult<Control> {
+    let (w, host) = find(state, id)?;
+    match w.route.kind.as_str() {
+        "anycubic" => Ok(Control::Lan(conn(id), host)),
+        "moonraker" => {
+            let c = conn(id);
+            let seen = c.lock().unwrap().lan_seen.map(|(_, on)| on);
+            let on = match seen {
+                Some(on) => on,
+                None => anycubic::discover(&host).map(|d| d.ctrl_type == "lan").unwrap_or(false),
+            };
+            Ok(if on { Control::Lan(c, host) } else { Control::Moonraker(host) })
+        }
+        _ => Err("SpoolBook can't control this printer yet. Bambu printing comes next.".into()),
+    }
+}
+
+/// Pause, resume or stop the print on a printer. The app asks first.
+pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
+    match control(state, id)? {
+        Control::Lan(c, host) => {
+            let mut c = c.lock().unwrap();
+            anycubic::job(lan_watch(&mut c, &host), action)?;
+            c.last = None;
+        }
+        Control::Moonraker(host) => moonraker::Client::new(&host).job(action)?,
+    }
+    Ok(true)
+}
+
+/// Sets a fan's speed. The print's own G-code can change it again.
+pub fn fan_now(state: &AppState, id: &str, fan: &str, pct: u32) -> CmdResult<bool> {
+    match control(state, id)? {
+        Control::Lan(c, host) => {
+            let mut c = c.lock().unwrap();
+            anycubic::set_fan(lan_watch(&mut c, &host), fan, pct)?;
+            c.last = None;
+        }
+        Control::Moonraker(host) => moonraker::Client::new(&host).set_fan(fan, pct)?,
+    }
+    Ok(true)
+}
+
+/// Starts or stops a filament unit's dryer (Anycubic ACE).
+pub fn dry_now(state: &AppState, a: &DryBoxArgs) -> CmdResult<bool> {
+    let Control::Lan(c, host) = control(state, &a.id)? else {
+        return Err("Drying from SpoolBook needs the printer's LAN Mode.".into());
+    };
+    let mut c = c.lock().unwrap();
+    anycubic::dry(lan_watch(&mut c, &host), a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
+    c.last = None;
+    Ok(true)
+}
+
+#[derive(Deserialize)]
+pub struct FanArgs {
+    pub id: String,
+    pub fan: String,
+    pub pct: u32,
+}
+
+#[derive(Deserialize)]
+pub struct DryBoxArgs {
+    pub id: String,
+    /// The unit's number, from 0.
+    pub unit: u32,
+    pub on: bool,
+    #[serde(default)]
+    pub temp: Option<u32>,
+    #[serde(default)]
+    pub minutes: Option<u32>,
+}
+
+#[tauri::command]
+pub async fn printer_fan(app: tauri::AppHandle, args: FanArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<AppState>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn printer_dry(app: tauri::AppHandle, args: DryBoxArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<AppState>(), &args)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn printer_job(app: tauri::AppHandle, id: String, action: String) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || job_now(&app.state::<AppState>(), &id, &action)).await.map_err(|e| e.to_string())?
+}
+
+// ---- Printing a sliced file ----------------------------------------------------
+
+/// What a sliced file needs, for the Start print card.
+#[derive(Serialize)]
+pub struct PrintFile {
+    pub name: String,
+    pub size: u64,
+    #[serde(flatten)]
+    pub info: spoolbook_slicers::sliced::SlicedInfo,
+}
+
+fn read_print_file(path: &str) -> CmdResult<(String, Vec<u8>)> {
+    let p = std::path::Path::new(path);
+    let name = p.file_name().and_then(|n| n.to_str()).ok_or("That isn't a file.")?.to_string();
+    let meta = std::fs::metadata(p).map_err(|e| format!("Couldn't read the file: {e}"))?;
+    if meta.len() > 1 << 30 {
+        return Err("That file is over 1 GB.".into());
+    }
+    Ok((name, std::fs::read(p).map_err(|e| format!("Couldn't read the file: {e}"))?))
+}
+
+#[tauri::command]
+pub async fn printer_print_info(path: String) -> CmdResult<PrintFile> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (name, bytes) = read_print_file(&path)?;
+        let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+        Ok(PrintFile { name, size: bytes.len() as u64, info })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Deserialize)]
+pub struct StartArgs {
+    pub id: String,
+    pub path: String,
+    pub map: Vec<anycubic::SlotMap>,
+    /// Timelapse, AI detection and the calibration choices (bed leveling, resonance, flow).
+    #[serde(flatten)]
+    pub opts: anycubic::StartOptions,
+    /// The name the job gets on the printer (keeps the file's ending).
+    #[serde(default)]
+    pub name: Option<String>,
+    /// Run the ACE dryer during the print: °C and minutes, on each box in use.
+    #[serde(default)]
+    pub dry: Option<DryArgs>,
+}
+
+#[derive(Deserialize)]
+pub struct DryArgs {
+    pub temp: u32,
+    pub minutes: u32,
+}
+
+/// Hands the file to the printer and starts it with the chosen slots.
+pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
+    if a.map.is_empty() {
+        return Err("Choose a slot for each filament first.".into());
+    }
+    let Control::Lan(c, host) = control(state, &a.id)? else {
+        return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into());
+    };
+    let (name, bytes) = read_print_file(&a.path)?;
+    spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    let ending = if name.to_ascii_lowercase().ends_with(".gcode.3mf") { ".gcode.3mf" } else { ".gcode" };
+    let name = match a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) {
+        Some(n) => {
+            let n = n.trim_end_matches(".3mf").trim_end_matches(".gcode");
+            crate::handoff::safe_name(&format!("{n}{ending}"))
+        }
+        None => crate::handoff::safe_name(&name),
+    };
+    let md5 = anycubic::md5_of(&bytes);
+    let size = bytes.len() as u64;
+    let url = crate::handoff::serve_once(bytes, &name, &host)?;
+    let mut c = c.lock().unwrap();
+    let w = lan_watch(&mut c, &host);
+    let calibration_taken = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts)?;
+    let mut dry_problem = None;
+    if let Some(d) = &a.dry {
+        let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
+        boxes.sort_unstable();
+        boxes.dedup();
+        for b in boxes {
+            if let Err(e) = anycubic::dry(w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
+                dry_problem = Some(e);
+            }
+        }
+    }
+    c.last = None;
+    if let Some(e) = dry_problem {
+        return Err(format!("The print started, but the dryer didn't: {e}"));
+    }
+    // false = started, but without the calibration choices (the printer refused them).
+    Ok(calibration_taken)
+}
+
+#[tauri::command]
+pub async fn printer_print_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || print_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -331,6 +692,10 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
+        "printer_job" => serde_json::from_value::<JobArgs>(args).map_err(parse).and_then(|a| job_now(state, &a.id, &a.action)).map(Value::Bool),
+        "printer_trend" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(trend_now(&a.id)))),
+        "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
+        "printer_dry" => serde_json::from_value::<DryBoxArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| dry_now(state, &a)).map(Value::Bool),
         _ => return None,
     })
 }

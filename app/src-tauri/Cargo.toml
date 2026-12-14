@@ -23,6 +23,7 @@ spoolbook-discovery = { path = "../../crates/spoolbook-discovery" }
 spoolbook-scrying = { path = "../../crates/spoolbook-scrying" }
 base64 = "0.22"
 gethostname = "1"
+ring = "0.17"
 keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"

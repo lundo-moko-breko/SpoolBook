@@ -33,8 +33,8 @@ export interface PrintRecord {
   fix_needed?: boolean;
   /** When you marked that fixed, UTC. */
   fixed?: string;
-  /** Where it came from: the printer's history, or typed in. */
-  source?: "printer" | "manual";
+  /** Where it came from: the printer's history, typed in, or started from SpoolBook. */
+  source?: "printer" | "manual" | "spoolbook";
   /** The printer's own job id. */
   job?: string;
   [k: string]: unknown;

@@ -8,7 +8,7 @@ use std::time::Duration;
 use base64::Engine;
 use serde_json::{json, Map, Value};
 
-use crate::{color_hex, split_host, Job, Live, Slot, Temp};
+use crate::{color_hex, split_host, Fan, Job, Live, Slot, Temp};
 
 pub const DEFAULT_PORT: u16 = 7125;
 
@@ -28,7 +28,7 @@ pub struct Objects {
 impl Objects {
     /// The objects worth asking for: job, progress, heaters, the ACE/MMU.
     pub fn wanted(&self) -> Vec<String> {
-        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks"]
+        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks", "fan"]
             .iter()
             .filter(|n| self.names.iter().any(|x| x == *n))
             .map(|s| s.to_string())
@@ -36,7 +36,8 @@ impl Objects {
         for n in &self.names {
             let extruder = n == "extruder" || (n.starts_with("extruder") && n[8..].chars().all(|c| c.is_ascii_digit()));
             let chamber = (n.starts_with("heater_generic ") || n.starts_with("temperature_sensor ")) && n.to_ascii_lowercase().contains("chamber");
-            if extruder || chamber {
+            let fan = n.starts_with("fan_generic ");
+            if extruder || chamber || fan {
                 out.push(n.clone());
             }
         }
@@ -109,6 +110,24 @@ impl Client {
             .into_json()
             .map_err(|e| e.to_string())?;
         Ok(result(v).get("status").cloned().unwrap_or(Value::Null))
+    }
+
+    /// Runs G-code on the printer (fan speeds).
+    pub fn gcode(&self, script: &str) -> Result<(), String> {
+        self.agent.post(&format!("{}/printer/gcode/script?script={}", self.base, enc(script))).call().map_err(friendly)?;
+        Ok(())
+    }
+
+    /// Sets a fan: `part` (M106) or a `fan_generic` by its name, 0 to 100 %.
+    pub fn set_fan(&self, fan: &str, pct: u32) -> Result<(), String> {
+        let pct = pct.min(100);
+        if fan == "part" {
+            return self.gcode(&format!("M106 S{}", (pct as f64 * 2.55).round() as u32));
+        }
+        if fan.is_empty() || !fan.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+            return Err("That isn't a fan on this printer.".into());
+        }
+        self.gcode(&format!("SET_FAN_SPEED FAN={fan} SPEED={:.2}", pct as f64 / 100.0))
     }
 
     /// The slicer's notes on a file: estimated time, filament, thumbnails.
@@ -249,6 +268,18 @@ impl Client {
         })
     }
 
+    /// Pause, resume or cancel the current print (confirmed by the user first).
+    pub fn job(&self, action: &str) -> Result<(), String> {
+        let path = match action {
+            "pause" => "/printer/print/pause",
+            "resume" => "/printer/print/resume",
+            "stop" => "/printer/print/cancel",
+            _ => return Err("Unknown job command.".into()),
+        };
+        self.agent.post(&format!("{}{path}", self.base)).call().map_err(friendly)?;
+        Ok(())
+    }
+
     /// Switches the light on or off.
     pub fn set_light(&self, on: bool) -> Result<bool, String> {
         let (name, _) = self.light().ok_or("This printer has no light SpoolBook can switch.")?;
@@ -367,6 +398,22 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
             }
         }
     }
+    // Fans: the part fan and any named ones.
+    if let Value::Object(m) = status {
+        if let Some(v) = m.get("fan").and_then(|f| f.get("speed")).and_then(Value::as_f64) {
+            l.fans.push(Fan { id: "part".into(), name: "Part cooling".into(), pct: (v * 100.0).round(), settable: true });
+        }
+        let mut named: Vec<(&String, &Value)> = m.iter().filter(|(k, _)| k.starts_with("fan_generic ")).collect();
+        named.sort_by_key(|(k, _)| k.as_str());
+        for (k, v) in named {
+            let id = k["fan_generic ".len()..].to_string();
+            let name = id.replace('_', " ");
+            let name = name[..1].to_uppercase() + &name[1..];
+            if let Some(sp) = v.get("speed").and_then(Value::as_f64) {
+                l.fans.push(Fan { id, name, pct: (sp * 100.0).round(), settable: true });
+            }
+        }
+    }
     // ACE / MMU gates (Happy Hare's shape, which Rinkhals follows for the ACE).
     if let Some(mmu) = status.get("mmu").filter(|v| v.is_object()) {
         let n = mmu.get("num_gates").and_then(Value::as_u64).unwrap_or(0).min(64) as usize;
@@ -463,8 +510,8 @@ mod tests {
 
     #[test]
     fn picks_objects_to_ask_for() {
-        let o = Objects { camera: false, names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan"].iter().map(|s| s.to_string()).collect() };
-        assert_eq!(o.wanted(), ["print_stats", "heater_bed", "mmu", "extruder", "extruder1", "heater_generic chamber"]);
+        let o = Objects { camera: false, names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan", "fan_generic aux"].iter().map(|s| s.to_string()).collect() };
+        assert_eq!(o.wanted(), ["print_stats", "heater_bed", "mmu", "fan", "extruder", "extruder1", "heater_generic chamber", "fan_generic aux"]);
     }
 
     #[test]

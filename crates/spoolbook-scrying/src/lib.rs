@@ -5,6 +5,7 @@
 //! open Klipper) is the first route. Each printer kind turns what it reports
 //! into the same [`Live`] shape, so the app shows every printer the same way.
 
+pub mod anycubic;
 pub mod bambu;
 pub mod moonraker;
 
@@ -13,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// How to reach a printer, from the printer record's `scrying` field.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Route {
-    /// `moonraker` or `bambu`; `octoprint`, `prusalink` later.
+    /// `moonraker`, `bambu` or `anycubic` (LAN Mode); `octoprint`, `prusalink` later.
     pub kind: String,
     /// Address, with an optional port ("192.168.1.50" or "printer.home.lan:7125").
     /// Unset: the printer's linked network address.
@@ -83,6 +84,76 @@ pub struct Live {
     /// Why it couldn't be read (offline, refused, not that kind of printer).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub problem: Option<String>,
+    /// The printer's own id for the current job, where it gives one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub job_id: Option<String>,
+    /// How the last job ended, where the printer still says (Anycubic LAN Mode).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_job: Option<Job>,
+    /// How SpoolBook can start, pause and stop prints on this printer, if it can:
+    /// `anycubic` (LAN Mode) or `moonraker`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control: Option<String>,
+    /// What the printer is doing within the print, in plain words: "Bed leveling",
+    /// "Heating the bed", "Flow calibration", "Printing".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage: Option<String>,
+    /// The print options the printer says it took for the current job (Anycubic LAN Mode).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<JobOption>,
+    /// Fans the printer reports, and which SpoolBook can set.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fans: Vec<Fan>,
+    /// Filament units with their own sensors or dryer (ACE, AMS): one per unit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub feeders: Vec<Feeder>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct JobOption {
+    pub name: String,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct Fan {
+    /// What `set_fan` takes: `part`, `aux`, `box`, or a Klipper fan name.
+    pub id: String,
+    /// "Part cooling", "Aux", "Chamber".
+    pub name: String,
+    /// 0 to 100.
+    pub pct: f64,
+    /// SpoolBook can change it on this printer.
+    #[serde(default)]
+    pub settable: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct Feeder {
+    /// The same name the slots carry in `unit` ("ACE", "ACE 2", "AMS").
+    pub unit: String,
+    /// The printer's number for the unit, from 0 (what drying commands take).
+    pub id: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temp: Option<f64>,
+    /// Relative humidity in %, where the unit measures it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub humidity: Option<f64>,
+    /// Set while the unit's dryer runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drying: Option<Drying>,
+    /// SpoolBook can start and stop its dryer.
+    #[serde(default)]
+    pub can_dry: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct Drying {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<f64>,
+    /// Minutes left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remain_min: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -128,7 +199,7 @@ pub struct Slot {
 }
 
 /// One finished (or stopped) print from the printer's own history.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct Job {
     pub id: String,
     pub file: String,

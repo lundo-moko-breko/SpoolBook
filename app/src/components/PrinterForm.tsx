@@ -43,7 +43,7 @@ export default function PrinterForm(props: {
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
   const route = c?.scrying as ScryingRoute | undefined;
-  const [liveKind, setLiveKind] = useState<"" | "moonraker" | "bambu">(route?.kind ?? "");
+  const [liveKind, setLiveKind] = useState<"" | "moonraker" | "bambu" | "anycubic">(route?.kind ?? "");
   const [liveHost, setLiveHost] = useState(route?.host ?? "");
   const [liveTest, setLiveTest] = useState<{ busy?: boolean; live?: Live; error?: string } | null>(null);
   const linkedIp = (fromFind ? networkOfFind(fromFind).ip : c?.network?.ip) ?? "";
@@ -430,12 +430,13 @@ export default function PrinterForm(props: {
             <div className="form-grid">
               <label className="field">
                 Read it from the printer
-                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker" | "bambu"); setLiveTest(null); }}>
+                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker" | "bambu" | "anycubic"); setLiveTest(null); }}>
                   <option value="">Off</option>
                   <option value="moonraker">Klipper (Moonraker), including Rinkhals</option>
                   <option value="bambu">Bambu Lab (local network, access code)</option>
+                  <option value="anycubic">Anycubic LAN Mode (Kobra S1, S1 Max, Kobra X, 3, 4)</option>
                 </select>
-                <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Only reads; it never controls the printer.</span>
+                <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Printing, pause and stop from SpoolBook always ask you first.</span>
               </label>
               {liveKind && (
                 <label className="field">
@@ -470,6 +471,16 @@ export default function PrinterForm(props: {
                 {bambuPin && <> Trusted certificate <code>{bambuPin.slice(0, 12)}…</code>{" "}<button className="btn" style={{ padding: "0 6px" }} onClick={() => { setBambuPin(""); setLiveTest(null); }}>Trust again</button></>}
               </div>
             )}
+            {liveKind === "anycubic" && (
+              <div className="muted small" style={{ marginBottom: 8 }}>
+                Turn on LAN Mode at the printer (Settings › Network › LAN Mode). It disconnects the printer from Anycubic's cloud and app until you turn it off. SpoolBook needs no Anycubic account: the printer hands out a login that's only kept in memory. Prints, pause and stop work from SpoolBook; the camera's video stream can't be shown yet.
+              </div>
+            )}
+            {liveKind === "moonraker" && (
+              <div className="muted small" style={{ marginBottom: 8 }}>
+                An Anycubic printer with Rinkhals and LAN Mode both on: status and the camera come from Rinkhals, and printing goes through LAN Mode.
+              </div>
+            )}
             {liveKind && (
               <div className="live-test">
                 <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp) || (liveKind === "bambu" && (inHub || (!bambuSerial.trim() && !linkedSerial)))} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
@@ -477,7 +488,7 @@ export default function PrinterForm(props: {
                 {liveTest?.live && (
                   <span className="small">
                     {liveTest.live.online
-                      ? `Found ${liveTest.live.model ?? (liveKind === "bambu" ? "the printer" : "a Klipper printer")}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.${liveKind === "bambu" && bambuCode.trim() ? " Save to keep the access code in the keychain." : ""}`
+                      ? `Found ${liveTest.live.model ?? (liveKind === "moonraker" ? "a Klipper printer" : "the printer")}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.${liveKind === "bambu" && bambuCode.trim() ? " Save to keep the access code in the keychain." : ""}`
                       : liveTest.live.problem}
                   </span>
                 )}
