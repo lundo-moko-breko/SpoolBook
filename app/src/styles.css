@@ -1800,3 +1800,8 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .zoom-view .cam-ov { z-index: 5; font-size: 15px; }
 .zoom-view .cam-ov.ov-small { font-size: 12px; }
 .zoom-view .cam-ov.ov-large { font-size: 20px; }
+.wall-link { display: flex; flex-direction: column; gap: 8px; }
+.wall-link .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wall-link-body { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.wall-link-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 240px; }
+.wall-link-text code { word-break: break-all; }

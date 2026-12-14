@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, hubToken, inHub } from "../api";
+import { api, hubToken, inHub, wallLink } from "../api";
+import { qrSvgPath } from "../labels";
 import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
@@ -695,7 +696,8 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
   const ws = useWorkshop();
   const [order, setOrder] = useState<string[]>(() => readPref(WALL_ORDER_KEY, []));
   const [snaps, setSnaps] = useState<boolean>(() => readPref(WALL_SNAP_KEY, false));
-  const [kiosk, setKiosk] = useState(false);
+  const [kiosk, setKiosk] = useState(wallLink);
+  const [share, setShare] = useState(false);
   const [big, setBig] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const cams = (props.list ?? []).filter((e) => e.live.camera);
@@ -738,6 +740,22 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
 
   const live = inHub && !snaps;
   const prefs = useOverlayPrefs();
+  // A wall screen stays awake while it shows the cameras.
+  useEffect(() => {
+    if (!kiosk) return;
+    type Lock = { release: () => Promise<void> };
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<Lock> } };
+    let lock: Lock | undefined;
+    const get = () => {
+      if (document.visibilityState === "visible") nav.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => {});
+    };
+    get();
+    document.addEventListener("visibilitychange", get);
+    return () => {
+      document.removeEventListener("visibilitychange", get);
+      lock?.release().catch(() => {});
+    };
+  }, [kiosk]);
   // More tiles = a slower picture each, so a weak computer or link keeps up.
   const every = shown.length > 4 ? 3000 : shown.length > 1 ? 1500 : 800;
 
@@ -754,9 +772,11 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
               <input type="checkbox" checked={snaps} onChange={(e) => { setSnaps(e.target.checked); writePref(WALL_SNAP_KEY, e.target.checked); }} /> Snapshots
             </label>
           )}
+          {!inHub && <button className="btn" onClick={() => setShare(true)} title="A link that opens this wall on a TV, a Raspberry Pi or any browser">Link for another screen</button>}
           <button className="btn" onClick={() => goKiosk(true)} title="Fill the screen, for a spare monitor. Esc to leave.">Full screen</button>
         </div>
       )}
+      {share && <WallLink onClose={() => setShare(false)} />}
       {kiosk && <button className="btn small-btn wall-exit" onClick={() => goKiosk(false)} aria-label="Leave full screen">✕</button>}
       {props.error && <div className="notice error">{props.error}</div>}
       {props.list === null && !props.error && <div className="muted">Asking your printers…</div>}
@@ -942,6 +962,68 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
         </div>
       )}
       {bar}
+    </div>
+  );
+}
+
+/**
+ * Makes a link that opens All cameras full screen on another screen. Each link
+ * is its own view-only device on the Hub: it can watch printers and cameras and
+ * change nothing, and Settings › Devices removes it.
+ */
+function WallLink(props: { onClose: () => void }) {
+  const [name, setName] = useState("Wall screen");
+  const [link, setLink] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const make = async () => {
+    setError(null);
+    try {
+      setLink(await api.hubWallLink(name));
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    }
+  };
+  const qr = link ? qrSvgPath(link) : null;
+  return (
+    <div className="notice wall-link">
+      <b>Link for another screen</b>
+      {!link ? (
+        <>
+          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Settings › Devices.</span>
+          <label className="field">
+            Name this screen
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <div className="row">
+            <button className="btn primary" onClick={make}>Make link</button>
+            <button className="btn" onClick={props.onClose}>Cancel</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="wall-link-body">
+            {qr && (
+              <svg viewBox={`-2 -2 ${qr.n + 4} ${qr.n + 4}`} width={150} height={150} role="img" aria-label="QR code of the link" shapeRendering="crispEdges">
+                <rect x={-2} y={-2} width={qr.n + 4} height={qr.n + 4} fill="#fff" />
+                <path d={qr.d} fill="#000" />
+              </svg>
+            )}
+            <div className="wall-link-text">
+              <code className="path">{link}</code>
+              <div className="row">
+                <button className="btn" onClick={() => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? "Copied" : "Copy link"}</button>
+                <a className="btn" href={link} target="_blank" rel="noreferrer">Open in browser</a>
+                <button className="btn" onClick={props.onClose}>Done</button>
+              </div>
+              <span className="small muted">
+                The link holds this screen's key, so share it only with screens you own. Once opened, bookmarking the page keeps working on that browser. The first time, the browser may warn that the Hub's certificate isn't trusted: choose to continue, or trust the Hub as the pairing page explains.
+              </span>
+            </div>
+          </div>
+        </>
+      )}
+      {error && <div className="small" style={{ color: "var(--bad)" }}>{error}</div>}
     </div>
   );
 }

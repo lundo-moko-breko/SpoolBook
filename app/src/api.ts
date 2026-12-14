@@ -11,6 +11,25 @@ const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window
 export const inHub = !inTauri && (import.meta.env.PROD || (typeof document !== "undefined" && !!document.querySelector('meta[name="spoolbook-hub"]')));
 
 const TOKEN_KEY = "spoolbook.hub.token";
+
+/**
+ * Opened from a wall link (Hub address + "#wall&t=<key>", made on the computer):
+ * keeps the view-only key, takes it out of the address bar, and the app opens
+ * All cameras full screen. A bookmark of the plain "#wall" address works after.
+ */
+export const wallLink: boolean = (() => {
+  if (!inHub || typeof location === "undefined" || !location.hash.startsWith("#wall")) return false;
+  const t = new URLSearchParams(location.hash.slice(1)).get("t");
+  if (t) {
+    try {
+      localStorage.setItem(TOKEN_KEY, t);
+    } catch {
+      /* private window: works for this visit only */
+    }
+    history.replaceState(null, "", `${location.pathname}#wall`);
+  }
+  return true;
+})();
 export function hubToken(): string | null {
   try {
     const t = localStorage.getItem(TOKEN_KEY);
@@ -532,6 +551,8 @@ export const api = {
   hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
+  /** A view-only link that opens All cameras on another screen (adds it as a device). */
+  hubWallLink: (name: string): Promise<string> => call("hub_wall_link", { name }),
 
   // ---- the Hub: on a phone ----
   /** Pairs this phone with the code from the computer's QR, and remembers its token. */

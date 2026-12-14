@@ -1,12 +1,12 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, hubToken, inHub, isPreview, NotPaired } from "./api";
+import { api, hubToken, inHub, isPreview, NotPaired, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
-import MonitorPage from "./pages/Monitor";
+import MonitorPage, { WALL } from "./pages/Monitor";
 import PrintsPage from "./pages/Prints";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
@@ -34,8 +34,8 @@ const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[
 const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
 
 export default function App() {
-  const [page, setPage] = useState<Page>(labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
-  const [focus, setFocus] = useState<string | undefined>(() => (!labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
+  const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   // On a phone: show the pairing page until this device is paired.
   const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
   const [menuOpen, setMenuOpen] = useState(false);

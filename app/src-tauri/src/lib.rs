@@ -617,6 +617,18 @@ fn hub_pair(state: State<'_, AppState>) -> CmdResult<spoolbook_hub::Pairing> {
     Ok(hub.as_ref().ok_or("Turn the Hub on first.")?.new_pairing())
 }
 
+/// A link that opens All cameras on another screen, as a view-only device.
+#[tauri::command]
+fn hub_wall_link(state: State<'_, AppState>, name: String) -> CmdResult<String> {
+    let link = {
+        let hub = state.hub.lock().unwrap();
+        let name = name.trim();
+        hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices).")?.add_viewer(if name.is_empty() { "Wall screen" } else { name })?
+    };
+    publish_hub_record(&state);
+    Ok(link)
+}
+
 #[tauri::command]
 fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
     state.hub.lock().unwrap().as_ref().ok_or("The Hub isn't running.")?.revoke(&id)?;
@@ -695,6 +707,7 @@ pub fn run() {
             hub_status,
             hub_set_enabled,
             hub_pair,
+            hub_wall_link,
             hub_revoke,
             read_label,
             sensors::homebridge_status,
