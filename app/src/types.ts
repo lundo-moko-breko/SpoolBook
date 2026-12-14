@@ -1096,6 +1096,41 @@ export interface Live {
   last_job?: PrinterJob;
   /** How SpoolBook can control this printer: "anycubic" (LAN Mode: start, pause, stop) or "moonraker" (pause, stop). */
   control?: "anycubic" | "moonraker";
+  /** What the printer is doing within the print, in plain words ("Bed leveling", "Flow calibration"). */
+  stage?: string;
+  /** The print options the printer says the job runs with. */
+  options?: { name: string; on: boolean }[];
+  /** Fans the printer reports. */
+  fans?: LiveFan[];
+  /** Filament units with their own sensors or dryer (ACE, AMS). */
+  feeders?: LiveFeeder[];
+}
+
+export interface LiveFan {
+  /** What printerFan takes: "part", "aux", "box" or a Klipper fan name. */
+  id: string;
+  name: string;
+  /** 0 to 100. */
+  pct: number;
+  settable?: boolean;
+}
+
+export interface LiveFeeder {
+  /** The same name the slots carry in `unit`. */
+  unit: string;
+  /** The printer's number for the unit, from 0. */
+  id: number;
+  temp?: number;
+  humidity?: number;
+  drying?: { target?: number; remain_min?: number };
+  can_dry?: boolean;
+}
+
+/** One look at a printer for the history lines: temps name → [actual, target or 0]. */
+export interface TrendSample {
+  t: number;
+  temps: Record<string, [number, number]>;
+  progress?: number;
 }
 
 /** What a sliced file needs (Start print). */

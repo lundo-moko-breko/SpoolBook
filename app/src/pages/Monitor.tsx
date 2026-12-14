@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { api, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
 import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
@@ -6,18 +6,57 @@ import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
-import { feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
+import { enclosureOf, feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
+import { enclosureTips } from "../drying";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
+import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
+import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
+
+/** The state in a few words: the printer's own stage while it prints ("Bed leveling"), else the state. */
+export function stateText(l: Live): string {
+  const busy = l.state === "printing" || l.state === "paused";
+  return busy && l.stage ? l.stage : STATE_LABEL[l.state] ?? l.state;
+}
+
+/** Stages before the print proper, shown as getting ready. */
+const PREP = /level|heat|calibrat|compensat|purg|clean|load|hom|scan|check|fetch|cool/i;
+
+/**
+ * The Status panel's headline and detail: the stage while it gets ready ("Bed leveling",
+ * with the heaters it's waiting on), the percentage while it prints, and how it ended.
+ */
+export function statusOf(l: Live): { head: string; sub: string; kind: string } {
+  const text = stateText(l);
+  const prep = l.state === "printing" && !!l.stage && PREP.test(l.stage);
+  const kind = prep ? "prep" : /paused/i.test(text) ? "paused" : l.state;
+  const layer = l.layer !== undefined && l.layers ? `layer ${l.layer} of ${l.layers}` : "";
+  const left = l.remaining_s !== undefined ? `${duration(l.remaining_s)} left` : "";
+  if (prep) {
+    const warming = l.temps.filter((t) => t.target && t.actual < t.target - 3).map((t) => `${short(t.name)} ${Math.round(t.actual)} → ${Math.round(t.target!)}°`);
+    return { head: text, sub: warming.join(" · ") || l.message || "Getting ready", kind };
+  }
+  if (l.state === "printing") {
+    return { head: l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : text, sub: [l.stage && l.stage !== "Printing" ? l.stage : "Printing", layer, left].filter(Boolean).join(" · "), kind };
+  }
+  if (l.state === "paused") return { head: text, sub: [l.message, layer].filter(Boolean).join(" · ") || "Waiting to resume", kind };
+  if (l.state === "error") return { head: "Error", sub: l.message ?? l.problem ?? "", kind };
+  if (l.state === "complete" || l.state === "cancelled") {
+    const j = l.last_job;
+    return { head: text, sub: [fileName(l.ended?.file ?? l.file), j?.print_s ? duration(j.print_s) : "", l.used_g ? `${l.used_g.toFixed(1)} g` : ""].filter(Boolean).join(" · "), kind };
+  }
+  if (l.state === "offline") return { head: "Offline", sub: l.problem ?? "", kind };
+  return { head: text, sub: l.ended ? `Last: ${fileName(l.ended.file)}` : "No print", kind };
+}
 
 export const STATE_LABEL: Record<string, string> = {
   idle: "Idle",
@@ -327,7 +366,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
     <button className={`live-mini state-${l.state}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
-        <span className={`live-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
+        <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
       {busy && (
         <>
@@ -516,6 +555,182 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     return r ? `${r.brand} ${r.name}` : id;
   };
 
+  const [layout, setLayout] = useLayout();
+  const [arranging, setArranging] = useState(false);
+  const [isOpen, setOpen] = useFold(entry.id);
+  const trend = useTrend(entry.id, l);
+  const wide = useWide();
+  // Slots by the unit that feeds them (ACE 1, ACE 2, AMS, spool holder), in the printer's order.
+  const groups: [string, LiveSlot[]][] = [];
+  for (const s of l.slots) {
+    const u = s.unit ?? "";
+    const g = groups.find(([k]) => k === u);
+    if (g) g[1].push(s);
+    else groups.push([u, [s]]);
+  }
+  const slotTile = (s: LiveSlot) => {
+    const sp = spoolIn(s);
+    const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
+    const pct = sp ? amountLeft(sp.record).pct : s.remain_pct;
+    const feeding = l.state === "printing" && l.active_slot === s.index;
+    const btn = (
+      <button key={s.index} className={`live-slot ${sp ? "tappable" : ""} ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} disabled={!sp} onClick={() => sp && setSpoolOpen(sp.record.id)} title={sp ? "Open this spool" : [s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
+        <span className="live-slot-n">{s.unit === "External spool" ? "Ext" : s.index + 1}</span>
+        {s.status === "empty" ? (
+          <span className="slot-spool-empty" aria-label="Empty" />
+        ) : (
+          <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
+        )}
+        <span className="live-slot-text">
+          <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}{feeding && <span className="mon-tag">feeding</span>}</span>
+          {sp ? (
+            <>
+              <span className="muted small">{nameOf(sp.record.reagent_id)} {sp.record.color}</span>
+              <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
+            </>
+          ) : s.status === "loaded" ? (
+            <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}{s.unit === "External spool" && extFeeds.length > 1 && !extFeed ? "which feed is it on?" : "not linked to a spool in SpoolBook"}</span>
+          ) : null}
+          {sp && s.status === "loaded" && s.unit === "External spool" && !looksLikeSpool(s, sp) && (
+            <span className="small warn-text">The printer's External spool setting doesn't match this spool. Update it on the printer so it prints with the right settings.</span>
+          )}
+        </span>
+      </button>
+    );
+    if (s.unit !== "External spool" || extFeeds.length < 2) return btn;
+    return (
+      <div key={s.index} className="live-ext">
+        {btn}
+        <div className="seg live-ext-pick" role="group" aria-label="Feeding the external spool input">
+          <span className="muted small">Feeding from</span>
+          {extFeeds.map((f) => {
+            const fsp = loadedIn(f);
+            const fc = fsp ? spoolColor(ws.stash, fsp.record) : undefined;
+            return (
+              <button key={f.id} className={extFeed?.id === f.id ? "on" : ""} aria-pressed={extFeed?.id === f.id} disabled={extBusy} onClick={() => pickExt(f)} title={fsp ? `${nameOf(fsp.record.reagent_id)} ${fsp.record.color}` : "Nothing loaded here in SpoolBook"}>
+                {fc && <Spool color={fc} size={10} />} {f.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  // What a dryer needs to know about each loaded slot: its material and the maker's drying figures.
+  const loadedForDry = (slots: LiveSlot[]): LoadedForDry[] =>
+    slots.filter((s) => s.status === "loaded").map((s) => {
+      const sp = spoolIn(s);
+      const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined;
+      return { slot: s.index, material: rg?.material ?? s.material, ...(rg?.drying?.temp ? { maker: { name: `${rg.brand} ${rg.name}`, temp: rg.drying.temp, hours: rg.drying.hours } } : {}) };
+    });
+  // Enclosed printers: tips for what's printing (the feeding slot), else for what's loaded.
+  const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
+  const feedingSlot = busy && l.active_slot !== undefined ? l.slots.find((s) => s.index === l.active_slot) : undefined;
+  const tips = enclosed && l.online
+    ? enclosureTips(feedingSlot ? [feedingSlot.material] : l.slots.filter((s) => s.status === "loaded").map((s) => s.material), busy ? l.temps.find((t) => t.name === "chamber")?.actual : undefined)
+    : [];
+  const section = (id: SectionId): ReactNode => {
+    const box = (title: ReactNode, body: ReactNode, summary?: ReactNode) => (
+      <Box key={id} title={title} open={isOpen(id)} onToggle={(o) => setOpen(id, o)} summary={summary}>{body}</Box>
+    );
+    switch (id) {
+      case "enclosure":
+        if (!tips.length) return null;
+        return box("Enclosure tips", <EnclosureTips tips={tips} />, <span className="muted">{tips[0].kind === "closed" ? "Keep it closed" : tips[0].kind === "vent" ? "Let it breathe" : "Chamber warm"}</span>);
+      case "job":
+        if (!l.file) return null;
+        return box(
+          "Print",
+          <div className="live-job">
+            <div className="live-file" title={fileName(l.file)}><b>{fileName(l.file)}</b></div>
+            {l.options && l.options.length > 0 && (
+              <div className="live-options small" title="What the printer says this print runs with">
+                <span className="muted">Printer confirmed:</span>
+                {l.options.map((o) => <span key={o.name} className={o.on ? "on" : "off"}>{o.on ? "✓" : "✕"} {o.name}</span>)}
+              </div>
+            )}
+            <div className="live-stats">
+              {busy && l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
+              {l.layer !== undefined && l.layers ? <div><b>{l.layer} / {l.layers}</b><span>layer</span></div> : null}
+              {busy && l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
+              {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
+            </div>
+          </div>,
+          <span className="muted">{fileName(l.file)}</span>,
+        );
+      case "panels":
+        if (!l.online) return null;
+        return box(
+          "Temperatures and progress",
+          <Panels l={l} trend={trend} lines={layout.lines} status={statusOf(l)} />,
+          <span className="mon-mini">
+            {l.temps.map((t) => <span key={t.name}>{tempLabel(t.name)} {Math.round(t.actual)}°</span>)}
+            {busy && l.progress !== undefined && <span>{Math.round(l.progress * 100)}%</span>}
+          </span>,
+        );
+      case "chart":
+        if (!l.online || !l.temps.length) return null;
+        return box("Temperature chart", <TempChart trend={trend} />);
+      case "fans":
+        if (!l.fans?.length) return null;
+        return box(
+          "Fans",
+          <Fans fans={l.fans} printerId={entry.id} canSet={!!l.control} />,
+          <span className="mon-mini">{l.fans.map((f) => <span key={f.id}>{f.name} {Math.round(f.pct)}%</span>)}</span>,
+        );
+      case "feeders":
+        if (!l.slots.length) return null;
+        return box(
+          "Filament",
+          <div className="mon-feeders">
+            {groups.map(([unit, slots]) => {
+              const feeder = l.feeders?.find((f) => f.unit === unit);
+              const name = unit === "External spool" ? "Spool holder" : unit || "Slots";
+              const bid = `feeder:${name}`;
+              return (
+                <Box
+                  key={bid}
+                  className="mon-feeder"
+                  title={name}
+                  open={isOpen(bid)}
+                  onToggle={(o) => setOpen(bid, o)}
+                  summary={<span className="live-dots">{slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>}
+                >
+                  <div className="live-slots">{slots.map(slotTile)}</div>
+                  {feeder && <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} loaded={loadedForDry(slots)} />}
+                </Box>
+              );
+            })}
+          </div>,
+          <span className="live-dots">{l.slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>,
+        );
+      case "recent":
+        if (!l.online) return null;
+        return box(
+          "Recent prints",
+          <div className="live-jobs small">
+            {jobs === null && <span className="muted">Loading…</span>}
+            {jobs?.length === 0 && <span className="muted">No prints in the printer's history yet.</span>}
+            {jobs?.map((j) => (
+              <div key={j.id} className="live-jobrow">
+                <span className={`live-jobstatus ${j.status}`}>{j.status === "completed" ? "✓" : j.status === "in_progress" ? "…" : "✕"}</span>
+                <span className="live-file" title={j.file}>{fileName(j.file)}</span>
+                <span className="muted">{j.end ? new Date(j.end * 1000).toLocaleDateString([], { month: "short", day: "numeric" }) : ""}</span>
+                <span className="muted">{duration(j.print_s)}</span>
+                <span className="muted">{j.used_g !== undefined ? `${j.used_g.toFixed(1)} g` : j.used_mm !== undefined ? `${(j.used_mm / 1000).toFixed(1)} m` : ""}</span>
+              </div>
+            ))}
+          </div>,
+        );
+    }
+    return null;
+  };
+  // Wide screens: the filament and fans sit under the camera, the rest beside it.
+  const visible = layout.order.filter((id) => !layout.hidden.includes(id));
+  const underCamera: SectionId[] = wide ? visible.filter((id) => id === "feeders" || id === "fans") : [];
+  const rightIds = visible.filter((id) => !underCamera.includes(id));
+
   return (
     <div className="live-detail">
       <div className="live-screen">
@@ -564,6 +779,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </button>
         )}
         </div>
+        {underCamera.length > 0 && <div className="mon-under">{underCamera.map(section)}</div>}
       </div>
 
       <div className="live-info">
@@ -580,12 +796,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
 
-        {l.online && l.control && (
+        {l.online && (
           <div className="live-controls">
             {l.control === "anycubic" && !inHub && !busy && (
               <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
             )}
-            {busy && !ask && (
+            {busy && !ask && l.control && (
               <>
                 {l.state === "paused" ? (
                   <button className="btn" disabled={jobBusy} onClick={() => setAsk("resume")}>Resume</button>
@@ -607,104 +823,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {starting && <StartPrint entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
 
-        {l.file && (
-          <div className="live-job">
-            <div className="live-file" title={l.file}><b>{fileName(l.file)}</b></div>
-            {l.progress !== undefined && (
-              <div className="live-bar big" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(l.progress * 100)}>
-                <span style={{ width: `${l.progress * 100}%` }} />
-              </div>
-            )}
-            <div className="live-stats">
-              {l.progress !== undefined && <div><b>{Math.round(l.progress * 100)}%</b><span>done</span></div>}
-              {busy && l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
-              {l.layer !== undefined && l.layers ? <div><b>{l.layer} / {l.layers}</b><span>layer</span></div> : null}
-              {busy && l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
-              {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
-            </div>
-          </div>
-        )}
-
-        {l.temps.length > 0 && (
-          <div className="live-stats">
-            {l.temps.map((t) => (
-              <div key={t.name}>
-                <b>{Math.round(t.actual)}°</b>
-                <span>{short(t.name)}{t.target ? ` → ${Math.round(t.target)}°` : ""}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
+        {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
         {spoolOpen && <SpoolDetail id={spoolOpen} onClose={() => setSpoolOpen(null)} />}
-        {l.slots.length > 0 && (
-          <div>
-            <div className="section-title">Slots</div>
-            <div className="live-slots">
-              {l.slots.map((s) => {
-                const sp = spoolIn(s);
-                const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
-                const btn = (
-                  <button key={s.index} className={`live-slot ${sp ? "tappable" : ""} ${l.active_slot === s.index ? "on" : ""} slot-${s.status}`} disabled={!sp} onClick={() => sp && setSpoolOpen(sp.record.id)} title={sp ? "Open this spool" : [s.vendor, s.name, s.material].filter(Boolean).join(" ") || undefined}>
-                    <span className="live-slot-n">{s.unit === "External spool" ? "Ext" : s.index + 1}</span>
-                    <span className="live-swatch" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />
-                    <span className="live-slot-text">
-                      <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}</span>
-                      {sp ? (
-                        <>
-                          <span className="muted small">{c && <Spool color={c} size={12} />} {nameOf(sp.record.reagent_id)} {sp.record.color}</span>
-                          <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
-                        </>
-                      ) : s.status === "loaded" ? (
-                        <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}{s.unit === "External spool" && extFeeds.length > 1 && !extFeed ? "which feed is it on?" : "not linked to a spool in SpoolBook"}</span>
-                      ) : null}
-                      {sp && s.status === "loaded" && s.unit === "External spool" && !looksLikeSpool(s, sp) && (
-                        <span className="small warn-text">The printer's External spool setting doesn't match this spool. Update it on the printer so it prints with the right settings.</span>
-                      )}
-                    </span>
-                  </button>
-                );
-                if (s.unit !== "External spool" || extFeeds.length < 2) return btn;
-                return (
-                  <div key={s.index} className="live-ext">
-                    {btn}
-                    <div className="seg live-ext-pick" role="group" aria-label="Feeding the external spool input">
-                      <span className="muted small">Feeding from</span>
-                      {extFeeds.map((f) => {
-                        const sp = loadedIn(f);
-                        const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
-                        return (
-                          <button key={f.id} className={extFeed?.id === f.id ? "on" : ""} aria-pressed={extFeed?.id === f.id} disabled={extBusy} onClick={() => pickExt(f)} title={sp ? `${nameOf(sp.record.reagent_id)} ${sp.record.color}` : "Nothing loaded here in SpoolBook"}>
-                            {c && <Spool color={c} size={10} />} {f.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {l.online && (
-          <div>
-            <div className="section-title">Recent prints</div>
-            <div className="live-jobs small">
-              {jobs === null && <span className="muted">Loading…</span>}
-              {jobs?.length === 0 && <span className="muted">No prints in the printer's history yet.</span>}
-              {jobs?.map((j) => (
-                <div key={j.id} className="live-jobrow">
-                  <span className={`live-jobstatus ${j.status}`}>{j.status === "completed" ? "✓" : j.status === "in_progress" ? "…" : "✕"}</span>
-                  <span className="live-file" title={j.file}>{fileName(j.file)}</span>
-                  <span className="muted">{j.end ? new Date(j.end * 1000).toLocaleDateString([], { month: "short", day: "numeric" }) : ""}</span>
-                  <span className="muted">{duration(j.print_s)}</span>
-                  <span className="muted">{j.used_g !== undefined ? `${j.used_g.toFixed(1)} g` : j.used_mm !== undefined ? `${(j.used_mm / 1000).toFixed(1)} m` : ""}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {rightIds.map(section)}
+        {!arranging && <button className="btn small-btn mon-arrange-btn" onClick={() => setArranging(true)}>Arrange…</button>}
       </div>
     </div>
   );
@@ -1066,7 +1188,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
   const top = (
     <div className="ov-row ov-top">
       <b className="ov-name">{e.nickname}</b>
-      {it.status && <span className={`live-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>}
+      {it.status && <span className={`live-state ${l.state}`}>{stateText(l)}</span>}
       {it.status && route && style === "full" && <span className="ov-route">{ROUTE_LABEL[route] ?? route}</span>}
       {busy && it.progress && l.progress !== undefined && <span className="ov-pct">{Math.round(l.progress * 100)}%</span>}
     </div>

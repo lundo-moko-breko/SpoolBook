@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
+import { EnclosureTips } from "./MonitorParts";
+import { enclosureOf } from "../spools";
 import type { Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
@@ -46,14 +49,9 @@ function writeOpts(id: string, o: PrintOpts) {
   }
 }
 
-/** A drying temperature for a material in an ACE (it tops out at 70 °C). */
+/** A drying temperature for a material, within what SpoolBook sets an ACE to. */
 function dryTempFor(material?: string): number {
-  const m = (material ?? "").toUpperCase();
-  if (/PA|NYLON|PC/.test(m)) return 70;
-  if (/ABS|ASA/.test(m)) return 60;
-  if (/PETG|PCTG/.test(m)) return 55;
-  if (/TPU|TPE/.test(m)) return 50;
-  return 45;
+  return Math.max(DRYER_MIN, Math.min(DRYER_MAX, careFor(material)?.temp ?? 45));
 }
 
 export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void }) {
@@ -93,6 +91,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     setDryHours(o.dryHours ?? 4);
   }, [targetId]);
   const { spoolIn } = slotSpools(ws, printer, l);
+  const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
   const usable = l.slots.filter((s) => s.unit !== "External spool");
 
   const pick = async () => {
@@ -307,6 +306,21 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             )}
           </div>
         )}
+        {file && dry && (() => {
+          // Everything loaded in the boxes that will run their dryers, not only what this print uses.
+          const boxes = new Set(rows.filter((r) => r.slot).map((r) => Math.floor(r.slot!.index / 4)));
+          const loaded = usable.filter((s) => s.status === "loaded" && boxes.has(Math.floor(s.index / 4))).map((s) => ({ slot: s.index, material: s.material }));
+          const t = dryTemp ?? dryTempFor(file.filaments[0]?.material);
+          const harmed = harmedBy(t, loaded);
+          const safe = safeForAll(loaded);
+          return harmed.length ? (
+            <div className="notice small warn-text" role="alert">
+              {harmed.map((h) => `Slot ${h.slot + 1} (${h.label}) softens above about ${h.max}°`).join("; ")}. At {t}° it can deform or stick to itself.{" "}
+              {safe !== undefined && safe < t && <button className="btn small-btn" onClick={() => setDryTemp(safe)}>Use {safe}°</button>}
+            </div>
+          ) : null;
+        })()}
+        {file && enclosed && <EnclosureTips tips={enclosureTips(file.filaments.map((f) => f.material))} />}
         {file && <p className="small muted">When the print ends, SpoolBook takes the grams off the spools in these slots: all of them for a finished print, the share it got through if it stops.</p>}
         {error && <div className="notice error">{error}</div>}
         <div className="modal-foot">

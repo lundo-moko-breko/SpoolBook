@@ -9,8 +9,14 @@ export default function Spool(props: {
   /** Reagent traits such as silk, matte, translucent, glow. */
   traits?: string[];
   title?: string;
+  /** How much filament is left, 0 to 1: the wound part shrinks toward the hub. Unset: full. */
+  fill?: number;
+  /** Turning, as while it feeds the printer. */
+  spinning?: boolean;
 }) {
   const { color, size = 40, traits = [] } = props;
+  // Outer edge of the wound filament: 44 full, down to just over the hub (15) when nearly empty.
+  const R = props.fill === undefined ? 44 : props.fill <= 0 ? 15 : 17 + (44 - 17) * Math.min(1, props.fill);
   const id = useId().replace(/:/g, "");
   const hex = colorHex(color);
   const own = multiHexes(color);
@@ -24,7 +30,7 @@ export default function Spool(props: {
 
   return (
     <svg
-      className="spool"
+      className={`spool ${props.spinning ? "spinning" : ""}`}
       width={size}
       height={size}
       viewBox="0 0 100 100"
@@ -54,21 +60,24 @@ export default function Spool(props: {
             const n = own!.length * 3;
             const a0 = (i / n) * 2 * Math.PI - Math.PI / 2;
             const a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
-            const d = `M50 50 L${50 + 44 * Math.cos(a0)} ${50 + 44 * Math.sin(a0)} A44 44 0 0 1 ${50 + 44 * Math.cos(a1)} ${50 + 44 * Math.sin(a1)} Z`;
+            const d = `M50 50 L${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A${R} ${R} 0 0 1 ${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)} Z`;
             return <path key={i} d={d} fill={own![i % own!.length]} />;
           })}
         </g>
       ) : (
-        <circle cx="50" cy="50" r="44" fill={fill} opacity={clear ? 0.72 : 1} />
+        <circle cx="50" cy="50" r={R} fill={fill} opacity={clear ? 0.72 : 1} />
       )}
-      {rings.map((r) => (
+      {R < 44 && <circle cx="50" cy="50" r="44" fill="none" stroke="#000" strokeOpacity="0.12" strokeDasharray="2 3" />}
+      {rings.filter((r) => r < R).map((r) => (
         <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="#000" strokeOpacity="0.1" strokeWidth="1" />
       ))}
-      <circle cx="50" cy="50" r="44" fill={`url(#s${id})`} />
+      <circle cx="50" cy="50" r={R} fill={`url(#s${id})`} />
       {!hex && !multi && (
         <text x="50" y="34" textAnchor="middle" fontSize="18" fill="#fff" opacity="0.85">?</text>
       )}
       {/* hub */}
+      <g className="spool-turn">
+      {props.spinning && R > 22 && <path d={`M50 ${50 - R + 2.5} v5`} stroke="#fff" strokeOpacity="0.6" strokeWidth="2.5" strokeLinecap="round" />}
       <circle cx="50" cy="50" r="15" fill="#5d6068" />
       <circle cx="50" cy="50" r="13.5" fill="#d9dce0" />
       {[0, 120, 240].map((a) => (
@@ -81,6 +90,7 @@ export default function Spool(props: {
         />
       ))}
       <circle cx="50" cy="50" r="3.5" fill="#3a3c42" />
+      </g>
     </svg>
   );
 }

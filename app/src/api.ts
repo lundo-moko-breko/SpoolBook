@@ -1,4 +1,4 @@
-import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap } from "./types";
+import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -284,14 +284,36 @@ function previewLiveOne(host = "", idle = false): Live {
     elapsed_s: t, remaining_s: 3600 - t, used_g: 41 * p, total_g: 41,
     temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 60.1, target: 60 }, { name: "chamber", actual: 38.2 }],
     slots: [
-      { index: 0, status: "loaded", material: "TPU", color: "#000000" },
-      { index: 1, status: "loaded", material: "PETG", color: "#ffffff", name: "PETG White" },
-      { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic" },
-      { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic" },
+      { index: 0, status: "loaded", material: "TPU", color: "#000000", remain_pct: 86, unit: "ACE" },
+      { index: 1, status: "loaded", material: "PETG", color: "#ffffff", name: "PETG White", unit: "ACE" },
+      { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic", remain_pct: 50, unit: "ACE" },
+      { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic", remain_pct: 23, unit: "ACE" },
     ],
     active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
+    options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
+    fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
+    feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
     ...(idle ? { state: "idle" as const, file: undefined, progress: undefined, layer: undefined, layers: undefined, elapsed_s: undefined, remaining_s: undefined, used_g: undefined, total_g: undefined, temps: [{ name: "nozzle", actual: 24, target: 0 }, { name: "bed", actual: 23 }] } : {}),
   };
+}
+function previewTrend(): TrendSample[] {
+  const now = Date.now();
+  const out: TrendSample[] = [];
+  for (let i = 0; i < 300; i++) {
+    const t = now - (300 - i) * 10000;
+    const k = i / 300;
+    const heat = Math.min(1, i / 25);
+    out.push({
+      t,
+      temps: {
+        nozzle: [24 + (219.5 - 24) * heat + Math.sin(i / 3) * 0.5, 220],
+        bed: [23 + (59.5 - 23) * Math.min(1, i / 40) + Math.sin(i / 7) * 0.4, 60],
+        chamber: [24 + 14 * Math.min(1, i / 120) + Math.sin(i / 11) * 0.6, 0],
+      },
+      progress: i < 30 ? 0 : Math.min(1, (k - 0.1) * 0.6),
+    });
+  }
+  return out;
 }
 async function previewLive(): Promise<LiveEntry[]> {
   await loadMem();
@@ -461,6 +483,22 @@ export const api = {
   async printerLight(id: string, on: boolean): Promise<boolean> {
     if (remote) return call("printer_light", { id, on });
     return on;
+  },
+  /** A printer's temperatures and progress over the last hour (every 10 s while watched). */
+  async printerTrend(id: string): Promise<TrendSample[]> {
+    if (remote) return call("printer_trend", { id });
+    return previewTrend();
+  },
+  /** Sets a fan, 0 to 100 % (the app asks first). */
+  async printerFan(id: string, fan: string, pct: number): Promise<boolean> {
+    if (remote) return call("printer_fan", { args: { id, fan, pct } });
+    return true;
+  },
+  /** Starts or stops a filament unit's dryer (Anycubic ACE). */
+  async printerDry(id: string, unit: number, on: boolean, temp?: number, minutes?: number): Promise<boolean> {
+    const args = { id, unit, on, temp, minutes };
+    if (remote) return call("printer_dry", { args });
+    return true;
   },
   /** Pause, resume or stop a printer's current print (the app asks first). */
   async printerJob(id: string, action: "pause" | "resume" | "stop"): Promise<boolean> {

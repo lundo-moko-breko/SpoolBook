@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::bambu::{client_id, connect_packet, parse_publish, publish_packet, subscribe_packet, Tls};
-use crate::{split_host, Job, Live, Slot, Temp};
+use crate::{split_host, Drying, Fan, Feeder, Job, JobOption, Live, Slot, Temp};
 
 pub const INFO_PORT: u16 = 18910;
 pub const BROKER_PORT: u16 = 9883;
@@ -277,7 +277,7 @@ impl Packets {
 }
 
 /// The report kinds asked for, with the action each one answers to.
-const QUERIES: [(&str, &str); 6] = [("info", "query"), ("tempature", "query"), ("multiColorBox", "getInfo"), ("print", "query"), ("light", "query"), ("peripherie", "query")];
+const QUERIES: [(&str, &str); 7] = [("info", "query"), ("tempature", "query"), ("multiColorBox", "getInfo"), ("print", "query"), ("light", "query"), ("peripherie", "query"), ("fan", "query")];
 
 fn command_topic(s: &Session, kind: &str) -> String {
     format!("{TOPIC}/web/printer/{}/{}/{kind}", s.model_id, s.device_id)
@@ -309,6 +309,8 @@ fn ask_all(t: &mut Tls, s: &Session) -> std::io::Result<()> {
     for (kind, action) in QUERIES {
         t.write_all(&publish_packet(&command_topic(s, kind), json!({"type": kind, "action": action, "data": {}}).to_string().as_bytes()))?;
     }
+    // What the current job runs with (Anycubic's slicer asks the same, about once a minute).
+    t.write_all(&publish_packet(&command_topic(s, "print"), json!({"type": "print", "action": "getTaskSettings", "msgid": random(8, b"0123456789abcdef"), "data": {"taskid": "-1"}}).to_string().as_bytes()))?;
     t.flush()
 }
 
@@ -538,7 +540,22 @@ fn take_report(g: &mut Shared, v: Value) {
             g.events.remove(0);
         }
     }
+    // The job's stage comes as the `state` of print reports ("auto_leveling", "printing").
+    if kind == "print" && matches!(action, "start" | "update" | "report") {
+        if let Some(st) = v.get("state").and_then(Value::as_str).filter(|s| !matches!(*s, "done" | "success" | "failed" | "")) {
+            g.reports.insert("stage".into(), json!(st));
+        }
+    }
     let Some(data) = v.get("data").filter(|d| d.is_object()) else { return };
+    // What the printer took for the job it just started: bed leveling, flow, timelapse, AI.
+    if kind == "print" && action == "getTaskSettings" {
+        g.reports.insert("task_settings".into(), data.clone());
+        return;
+    }
+    if kind == "buried" && action == "PrintStart" {
+        g.reports.insert("print_start".into(), data.clone());
+        return;
+    }
     match kind.as_str() {
         "info" => {
             g.reports.insert("info".into(), data.clone());
@@ -553,7 +570,7 @@ fn take_report(g: &mut Shared, v: Value) {
             // Keeps the job's settings and last answer; the job itself comes in `info`.
             g.reports.insert("print".into(), data.clone());
         }
-        "tempature" | "multiColorBox" | "peripherie" | "extfilbox" => {
+        "tempature" | "multiColorBox" | "peripherie" | "extfilbox" | "fan" => {
             g.reports.insert(kind, data.clone());
         }
         _ => {}
@@ -607,6 +624,10 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
             _ => "printing",
         }
     };
+    // The stage: the job's own state, else the last print report's.
+    let raw_stage = Some(pstate).filter(|s| !s.is_empty()).or_else(|| r.get("stage").and_then(Value::as_str).filter(|_| project.is_some()));
+    let stage = if project.is_none() { None } else { raw_stage.map(stage_label) };
+    let options = if project.is_some() { print_options(r.get("task_settings"), r.get("print_start")) } else { Vec::new() };
     let message = match (status, pstate) {
         (Some(4), _) | (_, "downloading") => Some("Fetching the file…".to_string()),
         (Some(5), _) | (_, "checking") => Some("Checking the file…".to_string()),
@@ -626,9 +647,18 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         temps.push(Temp { name: "chamber".into(), actual: a, target: num(t("target_chamber_temp")).filter(|x| *x > 0.0) });
     }
     let (slots, active_slot) = ace_slots(r.get("multiColorBox"));
+    let feeders = ace_feeders(r.get("multiColorBox"));
+    // Fans: the fan report, else the figures in `info`.
+    let f = |k: &str| num(r.get("fan").and_then(|x| x.get(k))).or_else(|| num(info.get(k)));
+    let mut fans = Vec::new();
+    for (k, id, name, settable) in [("fan_speed_pct", "part", "Part cooling", true), ("aux_fan_speed_pct", "aux", "Aux", true), ("box_fan_level", "box", "Chamber", false)] {
+        if let Some(v) = f(k) {
+            fans.push(Fan { id: id.into(), name: name.into(), pct: v.clamp(0.0, 100.0), settable });
+        }
+    }
     let last = info.get("last_project").filter(|l| l.is_object()).map(|l| Job {
         id: l.get("task_id").map(|t| t.to_string().trim_matches('"').to_string()).unwrap_or_default(),
-        file: base_name(l.get("filename").and_then(Value::as_str).unwrap_or("")),
+        file: base_name(l.get("display_filename").or(l.get("filename")).and_then(Value::as_str).unwrap_or("")),
         status: match (num(l.get("print_status")).map(|x| x as i64), l.get("state").and_then(Value::as_str).unwrap_or("")) {
             (Some(2), _) | (_, "finished") => "completed".into(),
             (Some(3), _) => "cancelled".into(),
@@ -645,7 +675,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         online: true,
         state: state.into(),
         message,
-        file: p("filename").and_then(Value::as_str).map(base_name),
+        file: p("display_filename").or(p("filename")).and_then(Value::as_str).filter(|f| !f.is_empty()).map(base_name),
         progress: num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
         layer: num(p("curr_layer")).map(|x| x as u32),
         layers: num(p("total_layers")).map(|x| x as u32).filter(|x| *x > 0),
@@ -666,13 +696,112 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         job_id: p("task_id").map(|t| t.to_string().trim_matches('"').to_string()),
         last_job: last,
         control: Some("anycubic".into()),
+        fans,
+        feeders,
+        stage,
+        options,
     }
+}
+
+/// The printer's word for a stage, in plain words. Unknown ones are tidied up as they are.
+pub fn stage_label(raw: &str) -> String {
+    match raw {
+        "downloading" => "Fetching the file".into(),
+        "checking" => "Checking the file".into(),
+        "preheating" | "heating" => "Heating up".into(),
+        "auto_leveling" | "leveling" => "Bed leveling".into(),
+        "flow_calibration" | "flow_calibrating" => "Flow calibration".into(),
+        "vibration_compensation" | "resonance" => "Resonance compensation".into(),
+        "printing" => "Printing".into(),
+        "paused" | "pausing" => "Paused".into(),
+        "resuming" => "Resuming".into(),
+        "stoping" | "stopping" => "Stopping".into(),
+        "stoped" | "stopped" => "Stopped".into(),
+        "finished" => "Finished".into(),
+        other => {
+            let t = other.replace('_', " ");
+            let mut c = t.chars();
+            c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+        }
+    }
+}
+
+/// The options the printer says the job runs with: its answer to getTaskSettings where it
+/// gives one (the same names Anycubic's slicer sends), else what it reported when the job started.
+fn print_options(settings: Option<&Value>, started: Option<&Value>) -> Vec<JobOption> {
+    let on = |v: &Value| match v {
+        Value::Bool(b) => Some(*b),
+        Value::Number(n) => n.as_f64().map(|x| x > 0.0),
+        Value::Object(o) => o.get("status").and_then(Value::as_f64).map(|x| x > 0.0),
+        _ => None,
+    };
+    let mut out = Vec::new();
+    if let Some(t) = settings.map(|s| s.get("task_settings").unwrap_or(s)) {
+        for (keys, name) in [
+            (&["auto_leveling"][..], "Bed leveling"),
+            (&["vibration_compensation"][..], "Resonance compensation"),
+            (&["flow_calibration"][..], "Flow calibration"),
+            (&["timelapse", "camera_timelapse"][..], "Timelapse"),
+            (&["ai_settings", "ai_detect"][..], "AI failure detection"),
+        ] {
+            if let Some(v) = keys.iter().find_map(|k| t.get(*k)).and_then(on) {
+                out.push(JobOption { name: name.into(), on: v });
+            }
+        }
+    }
+    if out.is_empty() {
+        if let Some(v) = started {
+            for (k, name) in [("bed_leveling", "Bed leveling"), ("flow_calibration", "Flow calibration"), ("time_lapse", "Timelapse"), ("spaghetti_detection", "AI failure detection")] {
+                if let Some(b) = v.get(k).and_then(on) {
+                    out.push(JobOption { name: name.into(), on: b });
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The ACE units' own readings: box temperature, humidity (some units read 0: no sensor),
+/// and the dryer.
+pub fn ace_feeders(m: Option<&Value>) -> Vec<Feeder> {
+    let boxes = m.and_then(|m| m.get("multi_color_box")).and_then(Value::as_array).cloned().unwrap_or_default();
+    boxes
+        .iter()
+        .map(|b| {
+            let id = num(b.get("id")).unwrap_or(0.0).max(0.0) as u32;
+            let d = b.get("drying_status");
+            let on = num(d.and_then(|d| d.get("status"))).unwrap_or(0.0) > 0.0;
+            Feeder {
+                unit: if boxes.len() > 1 { format!("ACE {}", id + 1) } else { "ACE".into() },
+                id,
+                temp: num(b.get("temp")).filter(|t| *t > 0.0),
+                humidity: num(b.get("humidity")).filter(|h| *h > 0.0),
+                drying: on.then(|| Drying {
+                    target: num(d.and_then(|d| d.get("target_temp"))).filter(|t| *t > 0.0),
+                    remain_min: num(d.and_then(|d| d.get("remain_time"))).filter(|t| *t > 0.0),
+                }),
+                can_dry: true,
+            }
+        })
+        .collect()
+}
+
+/// Sets one fan: `part` or `aux`, 0 to 100 %.
+pub fn set_fan(w: &Watch, fan: &str, pct: u32) -> Result<(), String> {
+    let key = match fan {
+        "part" => "fan_speed_pct",
+        "aux" => "aux_fan_speed_pct",
+        _ => return Err("SpoolBook can't set that fan on this printer.".into()),
+    };
+    w.command("fan", "setSpeed", json!({ key: pct.min(100) }), Duration::from_secs(10)).map(|_| ())
 }
 
 /// ACE slots: 4 per box, numbered across boxes from 0.
 pub fn ace_slots(m: Option<&Value>) -> (Vec<Slot>, Option<u32>) {
     let mut slots = Vec::new();
     let mut active = None;
+    // Slots in state 5. Every loaded slot can read 5 while idle, so only a lone one says which feeds.
+    let mut ready = Vec::new();
     let boxes = m.and_then(|m| m.get("multi_color_box")).and_then(Value::as_array).cloned().unwrap_or_default();
     for b in &boxes {
         let id = num(b.get("id")).unwrap_or(0.0).max(0.0) as u32;
@@ -683,9 +812,8 @@ pub fn ace_slots(m: Option<&Value>) -> (Vec<Slot>, Option<u32>) {
         for s in b.get("slots").and_then(Value::as_array).into_iter().flatten() {
             let i = num(s.get("index")).unwrap_or(0.0).max(0.0) as u32;
             let empty = num(s.get("edit_status")) == Some(2.0);
-            let feeding = num(s.get("status")) == Some(5.0);
-            if feeding && active.is_none() {
-                active = Some(id * 4 + i);
+            if num(s.get("status")) == Some(5.0) {
+                ready.push(id * 4 + i);
             }
             let material = s.get("type").and_then(Value::as_str).map(str::to_string).filter(|t| !t.is_empty() && !empty);
             slots.push(Slot {
@@ -695,11 +823,16 @@ pub fn ace_slots(m: Option<&Value>) -> (Vec<Slot>, Option<u32>) {
                 color: if empty { None } else { rgb(s.get("color")) },
                 unit: Some(unit.clone()),
                 tag: s.get("sku").and_then(Value::as_str).filter(|x| !x.is_empty()).map(str::to_string),
+                // The ACE's estimate of what's left, only for spools it read the tag of (hand-entered say 0).
+                remain_pct: num(s.get("consumables_percent")).filter(|p| !empty && *p > 0.0 && num(s.get("edit_status")) == Some(0.0)),
                 ..Default::default()
             });
         }
     }
     slots.sort_by_key(|s| s.index);
+    if active.is_none() && ready.len() == 1 {
+        active = Some(ready[0]);
+    }
     (slots, active)
 }
 
@@ -970,6 +1103,44 @@ mod tests {
         assert_eq!(parse_publish(k, &body).unwrap().0, "a/b");
         assert!(p.take().is_some());
         assert!(p.take().is_none());
+    }
+
+    #[test]
+    fn reads_ace_boxes_and_fans() {
+        // Shape from a LAN capture of an S1 Max with one ACE, idle (every loaded slot reads status 5).
+        let mcb = json!({"multi_color_box": [{"id": 0, "loaded_slot": -1, "temp": 28, "humidity": 29,
+            "drying_status": {"status": 1, "target_temp": 55, "duration": 240, "remain_time": 130},
+            "slots": [
+                {"index": 0, "sku": "HTABK-101", "type": "TPU", "color": [16, 24, 32], "edit_status": 0, "status": 5, "consumables_percent": 86},
+                {"index": 1, "sku": "", "type": "PETG", "color": [239, 240, 241], "edit_status": 1, "status": 5, "consumables_percent": 0},
+                {"index": 2, "type": "", "color": [0, 0, 0], "edit_status": 2, "status": 0}]}]});
+        let (slots, active) = ace_slots(Some(&mcb));
+        assert_eq!(active, None);
+        assert_eq!(slots[0].remain_pct, Some(86.0));
+        assert_eq!(slots[1].remain_pct, None);
+        assert_eq!(slots[2].status, "empty");
+        let f = ace_feeders(Some(&mcb));
+        assert_eq!((f[0].unit.as_str(), f[0].temp, f[0].humidity), ("ACE", Some(28.0), Some(29.0)));
+        assert_eq!(f[0].drying, Some(Drying { target: Some(55.0), remain_min: Some(130.0) }));
+        let mut r = Map::new();
+        r.insert("fan".into(), json!({"fan_speed_pct": 100, "aux_fan_speed_pct": 0, "box_fan_level": 0}));
+        let l = live_from(&r);
+        assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, false)]);
+    }
+
+    #[test]
+    fn reads_stage_and_options() {
+        let mut r = Map::new();
+        r.insert("info".into(), json!({"project": {"print_status": 1, "filename": "a.gcode"}}));
+        r.insert("stage".into(), json!("auto_leveling"));
+        r.insert("task_settings".into(), json!({"taskid": "-1", "task_settings": {"auto_leveling": 1, "vibration_compensation": 0, "timelapse": {"status": 1}}}));
+        r.insert("print_start".into(), json!({"bed_leveling": true, "flow_calibration": true}));
+        let l = live_from(&r);
+        assert_eq!(l.stage.as_deref(), Some("Bed leveling"));
+        assert_eq!(l.options.iter().map(|o| (o.name.as_str(), o.on)).collect::<Vec<_>>(), [("Bed leveling", true), ("Resonance compensation", false), ("Timelapse", true)]);
+        r.remove("task_settings");
+        assert_eq!(live_from(&r).options.len(), 2);
+        assert_eq!(stage_label("purging_nozzle"), "Purging nozzle");
     }
 
     #[test]

@@ -23,7 +23,7 @@ use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, SignatureScheme, StreamOwned};
 use serde_json::{json, Map, Value};
 
-use crate::{color_hex, split_host, Live, Slot, Temp};
+use crate::{color_hex, split_host, Fan, Feeder, Live, Slot, Temp};
 
 pub const MQTT_PORT: u16 = 8883;
 pub const CAMERA_PORT: u16 = 6000;
@@ -357,6 +357,43 @@ fn tray_slot(index: u32, tray: &Value, unit: String) -> Slot {
     }
 }
 
+/// Bambu's stage numbers (`stg_cur`), in plain words.
+fn bambu_stage(n: i64) -> Option<&'static str> {
+    Some(match n {
+        0 => "Printing",
+        1 => "Bed leveling",
+        2 => "Heating the bed",
+        3 => "Resonance compensation",
+        4 => "Changing filament",
+        5 | 16 | 30 => "Paused",
+        6 => "Paused: filament ran out",
+        7 => "Heating the nozzle",
+        8 | 19 => "Flow calibration",
+        9 => "Scanning the bed",
+        10 => "Checking the first layer",
+        11 => "Checking the build plate",
+        12 | 18 => "Calibrating the lidar",
+        13 => "Homing",
+        14 => "Cleaning the nozzle",
+        15 => "Checking the nozzle temperature",
+        17 => "Paused: front cover fell",
+        20 => "Paused: nozzle temperature problem",
+        21 => "Paused: bed temperature problem",
+        22 => "Unloading filament",
+        24 => "Loading filament",
+        25 | 31 => "Motor noise calibration",
+        26 => "Paused: AMS lost",
+        27 => "Paused: hotend fan too slow",
+        28 => "Paused: chamber temperature problem",
+        29 => "Cooling the chamber",
+        32 => "Paused: filament on the nozzle",
+        33 => "Paused: cutter problem",
+        34 => "Paused: first layer problem",
+        35 => "Paused: nozzle clog",
+        _ => return None,
+    })
+}
+
 /// What a printer's merged report says, in SpoolBook's shape.
 pub fn live_from(report: &Value) -> Live {
     let p = report.get("print").cloned().unwrap_or(Value::Null);
@@ -381,11 +418,17 @@ pub fn live_from(report: &Value) -> Live {
         temps.push(Temp { name: "chamber".into(), actual: a, target: None });
     }
     let mut slots = Vec::new();
+    let mut feeders = Vec::new();
     let ams = g("ams");
     if let Some(units) = ams.and_then(|a| a.get("ams")).and_then(Value::as_array) {
         for u in units {
             let uid = num(u.get("id")).unwrap_or(0.0) as u32;
             let label = if units.len() > 1 { format!("AMS {}", uid + 1) } else { "AMS".into() };
+            // Only newer firmware sends humidity in % (humidity_raw); "humidity" alone is a 1-5 level.
+            let (temp, humidity) = (num(u.get("temp")).filter(|t| *t > 0.0), num(u.get("humidity_raw")).filter(|h| *h > 0.0));
+            if temp.is_some() || humidity.is_some() {
+                feeders.push(Feeder { unit: label.clone(), id: uid, temp, humidity, drying: None, can_dry: false });
+            }
             for t in u.get("tray").and_then(Value::as_array).into_iter().flatten() {
                 let tid = num(t.get("id")).unwrap_or(0.0) as u32;
                 slots.push(tray_slot(uid * 4 + tid, t, label.clone()));
@@ -422,6 +465,14 @@ pub fn live_from(report: &Value) -> Live {
     } else {
         None
     };
+    // Fan speeds come as 0-15 steps.
+    let mut fans = Vec::new();
+    for (k, id, name) in [("cooling_fan_speed", "part", "Part cooling"), ("big_fan1_speed", "aux", "Aux"), ("big_fan2_speed", "box", "Chamber"), ("heatbreak_fan_speed", "heatbreak", "Hotend")] {
+        // Printers without an aux or chamber fan (A1) still send 0 for it.
+        if let Some(v) = num(g(k)).filter(|v| *v > 0.0 || matches!(id, "part" | "heatbreak")) {
+            fans.push(Fan { id: id.into(), name: name.into(), pct: (v / 15.0 * 100.0).clamp(0.0, 100.0).round(), settable: false });
+        }
+    }
     let light = g("lights_report").and_then(Value::as_array).and_then(|a| a.iter().find(|l| l.get("node").and_then(Value::as_str) == Some("chamber_light"))).and_then(|l| l.get("mode")).and_then(Value::as_str).map(|m| m == "on");
     Live {
         online: true,
@@ -448,6 +499,10 @@ pub fn live_from(report: &Value) -> Live {
         job_id: None,
         last_job: None,
         control: None,
+        fans,
+        feeders,
+        stage: num(g("stg_cur")).and_then(|n| bambu_stage(n as i64)).filter(|_| state == "printing" || state == "paused").map(str::to_string),
+        options: Vec::new(),
     }
 }
 
