@@ -75,16 +75,15 @@ export default function QuickCast(props: { printer: Companion }) {
   };
 
   return (
-    <div className="field wide quick-cast">
-      <span>Filament presets for what's loaded</span>
+    <div className="quick-cast">
       <div className="quick-cast-row">
-        <button className="btn" disabled={busy || !reagents.length || !slicers.length} onClick={run}>
+        <button className="btn small-btn" disabled={busy || !reagents.length || !slicers.length} onClick={run} title="Your default preset for each loaded filament (with its Attunement), built on the maker's, into each slicer set up for this printer. Printer presets aren't touched.">
           {busy ? "Casting…" : "Cast for loaded filaments"}
         </button>
         <span className="small muted">
           {reagents.length
-            ? `${reagents.length} filament${reagents.length === 1 ? "" : "s"} loaded, into ${slicers.map((s) => s.name).join(", ") || "no slicer"}. Your default preset for each (with its Attunement), built on the maker's. Printer presets aren't touched.`
-            : "Nothing is loaded in this printer in SpoolBook."}
+            ? `Puts your preset for the ${reagents.length === 1 ? "filament" : `${reagents.length} filaments`} loaded here into ${slicers.map((s) => s.name).join(", ") || "no slicer yet"}.`
+            : "Nothing is loaded here yet."}
         </span>
       </div>
       {lines.map((l) => <div key={l} className="small">{l}</div>)}

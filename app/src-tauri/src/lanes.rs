@@ -9,6 +9,8 @@
 //! `filament_id` is the one OrcaSlicer's own preset for that filament carries,
 //! so Sync picks the right brand's preset; without one, Orca matches by type.
 
+use std::collections::HashMap;
+
 use serde_json::{json, Map, Value};
 use spoolbook_core::library::RecordKind;
 use spoolbook_scrying::Slot;
@@ -45,6 +47,13 @@ fn feeds_of(c: &Value) -> Vec<FeedInfo> {
     vec![FeedInfo { id: "main".into(), kind: if unit.is_some() { "unit" } else { "holder" }.into(), slots }]
 }
 
+/// The slicer preset a lane names, by its filament_id, and why it was chosen.
+pub(crate) struct Pick {
+    pub id: String,
+    pub preset: String,
+    pub why: String,
+}
+
 /// What the library knows about a filament: brand, name, material, colors.
 pub(crate) struct Filament {
     pub brand: String,
@@ -67,7 +76,7 @@ pub(crate) fn lanes_of(
     live: &[Slot],
     spools: &[Value],
     filament: &dyn Fn(&str) -> Option<Filament>,
-    filament_id: &dyn Fn(&Filament) -> Option<String>,
+    pick: &dyn Fn(Option<&str>, Option<&Filament>, Option<&Slot>) -> Option<Pick>,
 ) -> Map<String, Value> {
     let pid = printer.get("id").and_then(Value::as_str).unwrap_or("");
     let feeds = feeds_of(printer);
@@ -111,10 +120,13 @@ pub(crate) fn lanes_of(
                 if let Some(h) = hex {
                     lane.insert("color".into(), json!(h));
                 }
+                let rid = spool.and_then(|s| s.get("reagent_id")).and_then(Value::as_str);
+                if let Some(p) = pick(rid, f.as_ref(), slot) {
+                    lane.insert("filament_id".into(), json!(p.id));
+                    lane.insert("preset".into(), json!(p.preset));
+                    lane.insert("why".into(), json!(p.why));
+                }
                 if let Some(f) = &f {
-                    if let Some(id) = filament_id(f) {
-                        lane.insert("filament_id".into(), json!(id));
-                    }
                     lane.insert("vendor".into(), json!(f.brand));
                     lane.insert("filament_name".into(), json!(format!("{} {}", f.brand, f.name).trim()));
                 } else if let Some(n) = slot.and_then(|s| s.name.clone()) {
@@ -160,19 +172,58 @@ pub(crate) fn lanes_now(state: &AppState, id: &str) -> CmdResult<Value> {
         colors.extend(colors_in(r.reagent.get("colors")));
         Some(Filament { brand: s("brand"), name: s("name"), material: s("material"), colors })
     };
-    // OrcaSlicer's own preset for each filament, for its filament_id. Without
-    // Orca's presets on this computer the lanes go without; Orca then matches by type.
-    let ix = crate::presets::index(state, "orca", None).ok();
-    let filament_id = |f: &Filament| -> Option<String> {
-        let ix = ix.as_ref()?;
-        let (name, how) = ix.match_filament(&f.brand, &f.name, &f.material, "")?;
-        if !matches!(how, "brand" | "generic") {
-            return None;
-        }
-        let id = ix.resolve("filament", &name)?.get("filament_id")?.as_str()?.to_string();
+    // OrcaSlicer's own presets, for each filament's filament_id. Without
+    // them on this computer the lanes go without; Orca then matches by type.
+    let ix = crate::presets::index(state, "orcaslicer", None).ok();
+    // The base you picked for a filament in SpoolBook (Presets), OrcaSlicer's first.
+    let tuned: Vec<Value> = crate::list_now(state, RecordKind::Preset)?.records.into_iter().map(|r| r.record).collect();
+    let picked_base = |rid: &str| -> Option<String> {
+        let mine: Vec<&Value> = tuned.iter().filter(|t| t.get("reagent_id").and_then(Value::as_str) == Some(rid) && t.get("base").and_then(Value::as_str).is_some_and(|b| !b.is_empty())).collect();
+        let score = |t: &&Value| {
+            (t.get("slicer").and_then(Value::as_str) == Some("orcaslicer")) as u8 * 4
+                + (t.get("default").and_then(Value::as_bool) == Some(true)) as u8 * 2
+                + t.get("variant").and_then(Value::as_str).map_or(1, |v| v.is_empty() as u8)
+        };
+        mine.into_iter().max_by_key(score).and_then(|t| t.get("base").and_then(Value::as_str)).map(String::from)
+    };
+    // Bambu printers report Bambu's own catalog ids; OrcaSlicer ships the map to its ids.
+    let bambu: HashMap<String, (String, String)> = crate::slicers::bundle_profiles(state, "orcaslicer")
+        .and_then(|p| std::fs::read(p.parent()?.join("printers/bambu_filament_ids.json")).ok())
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .and_then(|v| v.get("filaments").and_then(Value::as_object).cloned())
+        .map(|m| {
+            m.into_iter()
+                .filter_map(|(of, r)| Some((r.get("bambu_id")?.as_str()?.to_string(), (of, format!("{} {}", r.get("vendor").and_then(Value::as_str).unwrap_or(""), r.get("name").and_then(Value::as_str).unwrap_or("")).trim().to_string()))))
+                .collect()
+        })
+        .unwrap_or_default();
+    let id_of = |name: &str| -> Option<String> {
+        let id = ix.as_ref()?.resolve("filament", name)?.get("filament_id")?.as_str()?.to_string();
         (!id.is_empty()).then_some(id)
     };
-    Ok(json!({ "namespace": "lane_data", "value": Value::Object(lanes_of(&printer, &live, &spools, &filament, &filament_id)) }))
+    let pick = |rid: Option<&str>, f: Option<&Filament>, slot: Option<&Slot>| -> Option<Pick> {
+        if let Some(base) = rid.and_then(picked_base) {
+            if let Some(id) = id_of(&base) {
+                return Some(Pick { id, why: "the base of your preset for this filament".into(), preset: base });
+            }
+        }
+        let matched = f.and_then(|f| ix.as_ref()?.match_filament(&f.brand, &f.name, &f.material, ""));
+        if let Some((name, "brand")) = &matched {
+            if let Some(id) = id_of(name) {
+                return Some(Pick { id, preset: name.clone(), why: "the maker's preset".into() });
+            }
+        }
+        if let Some((of, name)) = slot.and_then(|s| s.preset_id.as_deref()).and_then(|b| bambu.get(b)) {
+            return Some(Pick { id: of.clone(), preset: name.clone(), why: "what the printer has set for this slot".into() });
+        }
+        if let Some((name, "generic")) = &matched {
+            if let Some(id) = id_of(name) {
+                return Some(Pick { id, preset: name.clone(), why: "OrcaSlicer has no preset for this brand: the generic one for its type".into() });
+            }
+        }
+        None
+    };
+    Ok(json!({ "namespace": "lane_data", "value": Value::Object(lanes_of(&printer, &live, &spools, &filament, &pick)) }))
 }
 
 #[cfg(test)]
@@ -195,10 +246,10 @@ mod tests {
         // The printer reads slot 3 as empty (pulled), slot 4 as loaded with something SpoolBook doesn't know.
         let live = vec![slot(0, "loaded", Some("PLA"), Some("#111111")), slot(1, "loaded", None, None), slot(2, "empty", None, None), slot(3, "loaded", Some("PETG"), Some("#00ff00"))];
         let filament = |rid: &str| (rid == "inland-pla").then(|| Filament { brand: "Inland".into(), name: "PLA".into(), material: "PLA".into(), colors: vec![("Black".into(), "#000000".into())] });
-        let fid = |_: &Filament| Some("OFtest01".to_string());
+        let fid = |_: Option<&str>, f: Option<&Filament>, _: Option<&Slot>| f.map(|_| Pick { id: "OFtest01".into(), preset: "Inland PLA".into(), why: "test".into() });
         let lanes = lanes_of(&printer, &live, &spools, &filament, &fid);
         assert_eq!(lanes.len(), 4);
-        assert_eq!(lanes["lane1"], json!({ "lane": "0", "material": "PLA", "color": "#000000", "filament_id": "OFtest01", "vendor": "Inland", "filament_name": "Inland PLA", "spool_id": "sp-1" }));
+        assert_eq!(lanes["lane1"], json!({ "lane": "0", "material": "PLA", "color": "#000000", "filament_id": "OFtest01", "preset": "Inland PLA", "why": "test", "vendor": "Inland", "filament_name": "Inland PLA", "spool_id": "sp-1" }));
         assert_eq!(lanes["lane2"]["color"], "#ff0000");
         assert_eq!(lanes["lane3"], json!({ "lane": "2", "material": "" }));
         assert_eq!(lanes["lane4"]["material"], "PETG");
@@ -217,7 +268,7 @@ mod tests {
             json!({ "id": "sp-10", "reagent_id": "x", "color": "Green", "location": { "companion": "lil-panda", "feed": "holder", "slot": 1 } }),
         ];
         let filament = |_: &str| None;
-        let fid = |_: &Filament| None;
+        let fid = |_: Option<&str>, _: Option<&Filament>, _: Option<&Slot>| None;
         let lanes = lanes_of(&printer, &[], &spools, &filament, &fid);
         assert_eq!(lanes.len(), 4);
         assert_eq!(lanes["lane1"]["material"], "");

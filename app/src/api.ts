@@ -1,4 +1,4 @@
-import type { QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -682,6 +682,15 @@ export const api = {
     if (remote && !inHub) return call("printer_queue_add", { id, path });
     if (inHub) throw new Error("Add files to the queue from the computer running the Hub, or send them from the slicer.");
     return "preview-job";
+  },
+  /** What OrcaSlicer's filament Sync gets for a printer: lane_data from its slots. */
+  async printerLanes(id: string): Promise<Record<string, SyncLane>> {
+    if (remote && !inHub) return ((await call("printer_lanes", { id })) as { value: Record<string, SyncLane> }).value;
+    return {
+      lane1: { lane: "0", material: "PLA", color: "#1a1a1a", filament_id: "OFmjN2bc", preset: "Anycubic PLA @Anycubic Kobra S1 Max 0.4 nozzle", why: "the maker's preset", vendor: "Anycubic", filament_name: "Anycubic PLA" },
+      lane2: { lane: "1", material: "PLA", color: "#2e7d32", filament_id: "OF5CgdDq", preset: "Polymaker PolyLite PLA", why: "what the printer has set for this slot", vendor: "Inland", filament_name: "Inland PLA" },
+      lane3: { lane: "2", material: "" },
+    };
   },
   /** This printer's watch folder on this computer, if one is set. */
   async watchFolder(id: string): Promise<string | null> {

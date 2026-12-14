@@ -986,6 +986,13 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
     });
 }
 
+/// What OrcaSlicer's filament Sync gets for a printer: each slot and the preset it names.
+#[tauri::command]
+pub async fn printer_lanes(app: tauri::AppHandle, id: String) -> CmdResult<Value> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || crate::lanes::lanes_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub fn printer_watch_folder(app: tauri::AppHandle, id: String) -> Option<String> {
     use tauri::Manager;

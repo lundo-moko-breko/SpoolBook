@@ -801,6 +801,7 @@ pub fn run() {
             scrying::printer_queue_remove,
             scrying::printer_queue_add,
             scrying::printer_watch_folder,
+            scrying::printer_lanes,
             scrying::printer_set_watch_folder,
             scrying::printer_test,
             scrying::printer_bambu_test,

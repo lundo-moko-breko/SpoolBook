@@ -29,7 +29,82 @@ function lsSet(k: string, v: string) { try { localStorage.setItem(k, v); } catch
 
 const FRAMES: Record<string, string> = { i3: "Bed slinger", corexy: "CoreXY", hbot: "H-bot", delta: "Delta" };
 
+// ---- the printer page's sections: order and which show, per device ----------
+
+type PageSection = "loaded" | "gear" | "slicers" | "attunements" | "journal";
+const PAGE_SECTIONS: { id: PageSection; label: string }[] = [
+  { id: "loaded", label: "Filaments (what's loaded)" },
+  { id: "gear", label: "Nozzles and plates" },
+  { id: "slicers", label: "Slicers" },
+  { id: "attunements", label: "Attunements" },
+  { id: "journal", label: "Journal" },
+];
+type PageLayout = { order: PageSection[]; hidden: PageSection[] };
+const LAYOUT_KEY = "spoolbook.printerPage.layout";
+const DEFAULT_LAYOUT: PageLayout = { order: PAGE_SECTIONS.map((x) => x.id), hidden: [] };
+
+function readLayout(): PageLayout {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? "null") as Partial<PageLayout> | null;
+    if (!v?.order) return DEFAULT_LAYOUT;
+    const known = PAGE_SECTIONS.map((x) => x.id);
+    const order = v.order.filter((x) => known.includes(x));
+    // Sections added later go at the end.
+    return { order: [...order, ...known.filter((x) => !order.includes(x))], hidden: (v.hidden ?? []).filter((x) => known.includes(x)) };
+  } catch {
+    return DEFAULT_LAYOUT;
+  }
+}
+
+/** Show, hide and reorder the printer page's sections (this device). */
+function PageArrange(props: { layout: PageLayout; onChange: (l: PageLayout) => void; onClose: () => void }) {
+  const { layout } = props;
+  const move = (id: PageSection, by: number) => {
+    const order = [...layout.order];
+    const i = order.indexOf(id);
+    const j = i + by;
+    if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    props.onChange({ ...layout, order });
+  };
+  return (
+    <div className="mon-arrange">
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <b>Printer page on this device</b>
+        <span>
+          <button className="btn small-btn" onClick={() => props.onChange(DEFAULT_LAYOUT)}>Reset</button>{" "}
+          <button className="btn small-btn" onClick={props.onClose}>Done</button>
+        </span>
+      </div>
+      {layout.order.map((id, i) => {
+        const s = PAGE_SECTIONS.find((x) => x.id === id)!;
+        return (
+          <div key={id} className="mon-arrange-row">
+            <label className="check">
+              <input type="checkbox" checked={!layout.hidden.includes(id)} onChange={(e) => props.onChange({ ...layout, hidden: e.target.checked ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id] })} /> {s.label}
+            </label>
+            <span className="mon-arrange-move">
+              <button className="btn small-btn" disabled={i === 0} aria-label={`Move ${s.label} up`} onClick={() => move(id, -1)}>↑</button>
+              <button className="btn small-btn" disabled={i === layout.order.length - 1} aria-label={`Move ${s.label} down`} onClick={() => move(id, 1)}>↓</button>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function MyPrintersPage(props: { focus?: string }) {
+  const [layout, setLayoutState] = useState<PageLayout>(readLayout);
+  const [arranging, setArranging] = useState(false);
+  const setLayout = (l: PageLayout) => {
+    setLayoutState(l);
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(l));
+    } catch {
+      /* kept for this visit only */
+    }
+  };
   const ws = useWorkshop();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<StoredRecord<Companion> | null>(null);
@@ -265,13 +340,31 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   {!cat?.control?.length && <div className="muted small">Not researched yet</div>}
                 </div>
               </div>
-              <GearCard rec={open} cat={cat} onSaved={() => ws.reload()} />
-              <PrinterSlicersCard rec={open} onSaved={() => ws.reload()} />
-              <AttunementCard companion={c.id} />
-              {!ws.colorsOnly && <LoadedSpools companion={c} />}
-              <div className="card">
-                <JournalPanel title="Journal for this printer" filter={{ companion: c.id }} links={{ companion: c.id }} askPrinter={false} />
+              <div className="printer-arrange-bar">
+                {arranging ? (
+                  <PageArrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />
+                ) : (
+                  <button className="btn small-btn" onClick={() => setArranging(true)}>Arrange…</button>
+                )}
               </div>
+              {layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => {
+                switch (id) {
+                  case "loaded":
+                    return ws.colorsOnly ? null : <LoadedSpools key={id} companion={c} />;
+                  case "gear":
+                    return <GearCard key={id} rec={open} cat={cat} onSaved={() => ws.reload()} />;
+                  case "slicers":
+                    return <PrinterSlicersCard key={id} rec={open} onSaved={() => ws.reload()} />;
+                  case "attunements":
+                    return <AttunementCard key={id} companion={c.id} />;
+                  case "journal":
+                    return (
+                      <div key={id} className="card">
+                        <JournalPanel title="Journal for this printer" filter={{ companion: c.id }} links={{ companion: c.id }} askPrinter={false} />
+                      </div>
+                    );
+                }
+              })}
               {c.notes && <div className="notice">{c.notes}</div>}
               <div className="muted small">Coming next for each printer: status and service log, and its character sheet.</div>
             </div>

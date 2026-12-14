@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import type { SyncLane } from "../types";
 
 /**
  * "Send from your slicer": the values to paste into a slicer's printer
@@ -108,6 +109,7 @@ export default function SlicerSend(props: { id: string; nickname: string }) {
             <span className="muted">
               With this agent, Print sends the file the way Klipper printers take it; SpoolBook still holds it for the Start print card. SpoolBook never changes the printer preset: you set the agent yourself, and can set it back.
             </span>
+            <SyncPreview id={props.id} />
           </details>
         </>
       )}
@@ -120,6 +122,41 @@ export default function SlicerSend(props: { id: string; nickname: string }) {
  * A folder on this computer for this printer: a sliced file saved or exported
  * into it joins the printer's queue (then moves into its "Added" folder).
  */
+/** What Sync will send: each slot, the preset it names and why. */
+function SyncPreview(props: { id: string }) {
+  const [lanes, setLanes] = useState<SyncLane[] | null>(null);
+  const [error, setError] = useState("");
+  const load = () => {
+    setError("");
+    api
+      .printerLanes(props.id)
+      .then((v) => setLanes(Object.values(v).sort((a, b) => Number(a.lane) - Number(b.lane))))
+      .catch((e) => setError(String(e)));
+  };
+  return (
+    <div className="sync-preview-box">
+      <button className="btn small-btn" onClick={load}>{lanes ? "Check again" : "What Sync will send"}</button>
+      {error && <div className="notice error small">{error}</div>}
+      {lanes && (
+        <table className="sync-preview small">
+          <thead>
+            <tr><th>Slot</th><th>Filament</th><th>OrcaSlicer preset</th></tr>
+          </thead>
+          <tbody>
+            {lanes.map((l) => (
+              <tr key={l.lane}>
+                <td>{Number(l.lane) + 1}</td>
+                <td>{l.material ? <><span className="swatch" style={{ background: l.color ?? "transparent" }} />{l.filament_name ?? l.material}</> : <span className="muted">Empty</span>}</td>
+                <td>{l.material ? (l.preset ? <>{l.preset}<div className="muted">{l.why}</div></> : <span className="muted">None found: OrcaSlicer picks by type ({l.material})</span>) : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 export function WatchFolder(props: { id: string }) {
   const [folder, setFolder] = useState<string | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);

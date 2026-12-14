@@ -1253,3 +1253,18 @@ export interface ProjectInfo {
   /** Per filament slot: whether any object, painted face, support or the wipe tower uses it. */
   used?: boolean[];
 }
+
+/** One slot as OrcaSlicer's filament Sync reads it (Moonraker lane_data). */
+export interface SyncLane {
+  lane: string;
+  /** Empty when the slot is empty. */
+  material: string;
+  color?: string;
+  filament_id?: string;
+  /** The slicer preset that id belongs to, and why it was chosen. */
+  preset?: string;
+  why?: string;
+  vendor?: string;
+  filament_name?: string;
+  spool_id?: string;
+}

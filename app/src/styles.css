@@ -2011,3 +2011,9 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 /* Quick sync: cast presets for what's loaded (Printers › Edit). */
 .quick-cast .quick-cast-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .quick-cast .quick-cast-row .small { flex: 1 1 220px; min-width: 0; }
+.quick-cast { margin: 0 0 10px; }
+.printer-arrange-bar { display: flex; justify-content: flex-end; margin: 4px 0 8px; }
+.printer-arrange-bar .mon-arrange { flex: 1; }
+.sync-preview { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.sync-preview td, .sync-preview th { text-align: left; padding: 3px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.sync-preview .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; margin-right: 4px; }

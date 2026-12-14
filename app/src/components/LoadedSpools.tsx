@@ -7,6 +7,8 @@ import WeighDialog from "./Weigh";
 import type { Companion, Feed } from "../types";
 import { useWorkshop } from "../workshop";
 import Spool from "./Spool";
+import QuickCast from "./QuickCast";
+import { inHub } from "../api";
 import { labelOf, showCode } from "../labels";
 import { enclosureNote, exposure, feedActive, feedHeads, feedsOf, feedStorage, headOf, headOfSlot, headsOf, isAt, sharedFeed, slotActive, wiringLabel, pausedBy, switchManual, slotLabel, storageLabel, loadSpool, spoolColor, spoolNo, trackUntracked, unloadSpool, whereIs, type SpoolRec } from "../spools";
 
@@ -155,6 +157,7 @@ export default function LoadedSpools(props: { companion: Companion }) {
   return (
     <div className="card loaded-card">
       <h3>Loaded</h3>
+      {!inHub && <QuickCast printer={c} />}
       {detail && <SpoolDetail id={detail} onClose={() => setDetail(null)} />}
       {usingUp && <UsedUpDialog spool={usingUp} onClose={() => setUsingUp(null)} />}
       {weighId && ws.spools.some((x) => x.record.id === weighId) && (
