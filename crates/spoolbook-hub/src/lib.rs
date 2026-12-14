@@ -46,7 +46,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.

@@ -4,6 +4,7 @@
 mod sensors;
 mod network;
 mod scrying;
+mod handoff;
 mod presets;
 mod slicers;
 
@@ -746,6 +747,9 @@ pub fn run() {
             scrying::printer_thumbnail,
             scrying::printer_history,
             scrying::printer_light,
+            scrying::printer_job,
+            scrying::printer_print_info,
+            scrying::printer_print_start,
             scrying::printer_test,
             scrying::printer_bambu_test,
             scrying::printer_bambu_code,

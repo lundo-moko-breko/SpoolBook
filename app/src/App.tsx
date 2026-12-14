@@ -2,6 +2,7 @@ import { setCustomLayouts, type Layout } from "./labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
+import RunWatcher from "./components/RunWatcher";
 import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
@@ -228,6 +229,7 @@ export default function App() {
   const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
+      <RunWatcher />
       <div className={`app ${menuOpen ? "menu-open" : ""}`}>
         <div className="phone-bar">
           <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>

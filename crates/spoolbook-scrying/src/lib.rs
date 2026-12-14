@@ -5,6 +5,7 @@
 //! open Klipper) is the first route. Each printer kind turns what it reports
 //! into the same [`Live`] shape, so the app shows every printer the same way.
 
+pub mod anycubic;
 pub mod bambu;
 pub mod moonraker;
 
@@ -13,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// How to reach a printer, from the printer record's `scrying` field.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Route {
-    /// `moonraker` or `bambu`; `octoprint`, `prusalink` later.
+    /// `moonraker`, `bambu` or `anycubic` (LAN Mode); `octoprint`, `prusalink` later.
     pub kind: String,
     /// Address, with an optional port ("192.168.1.50" or "printer.home.lan:7125").
     /// Unset: the printer's linked network address.
@@ -83,6 +84,16 @@ pub struct Live {
     /// Why it couldn't be read (offline, refused, not that kind of printer).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub problem: Option<String>,
+    /// The printer's own id for the current job, where it gives one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub job_id: Option<String>,
+    /// How the last job ended, where the printer still says (Anycubic LAN Mode).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_job: Option<Job>,
+    /// How SpoolBook can start, pause and stop prints on this printer, if it can:
+    /// `anycubic` (LAN Mode) or `moonraker`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -128,7 +139,7 @@ pub struct Slot {
 }
 
 /// One finished (or stopped) print from the printer's own history.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct Job {
     pub id: String,
     pub file: String,

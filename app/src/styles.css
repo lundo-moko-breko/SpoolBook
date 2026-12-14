@@ -1850,3 +1850,22 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .pull-refresh { min-height: 100%; }
 .pull-refresh-note { height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; font-size: 13px; color: var(--ink-2); transition: height 0.15s; }
 .pull-refresh-note.on { height: 28px; padding-bottom: 6px; }
+/* Printing from SpoolBook: the monitor's job buttons and the Start print card. */
+.live-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.live-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.live-ask > span { flex: 1 1 200px; font-size: 14px; }
+.start-print { max-width: 620px; }
+.start-file { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; min-width: 0; }
+.start-file img { width: 84px; height: 84px; object-fit: contain; border-radius: 8px; background: var(--panel-2); flex: none; }
+.start-file > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.start-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-map { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.start-fil { min-width: 110px; }
+.start-arrow { color: var(--ink-3); }
+.start-row select { flex: 1 1 180px; min-width: 0; max-width: 100%; }
+.start-warn { flex-basis: 100%; }
+.start-options { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 6px; }
+.start-options .check { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.prints-plan { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 4px 0 8px; }
+.prints-plan-slot { display: inline-flex; gap: 4px; align-items: center; }

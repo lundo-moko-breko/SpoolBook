@@ -24,6 +24,7 @@ import {
   type Verdict,
 } from "../prints";
 import type { StoredRecord } from "../types";
+import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useWorkshop } from "../workshop";
 
@@ -117,7 +118,17 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const change = async (p: PrintRec, patch: Parameters<typeof updatePrint>[1]) => {
     try {
       await updatePrint(p, patch);
-      setPrints(await loadPrints());
+      let list = await loadPrints();
+      // A print started from SpoolBook already took its grams off the spools: they follow the new number.
+      if ("used_g_you" in patch) {
+        const fresh = list.find((x) => x.record.id === p.record.id);
+        if (fresh && isRun(fresh.record) && fresh.record.settled) {
+          await regram(fresh, patch.used_g_you, ws.spools);
+          ws.reload();
+          list = await loadPrints();
+        }
+      }
+      setPrints(list);
     } catch (e) {
       setError(String(e));
     }
@@ -347,6 +358,16 @@ function PrintDetail(props: {
         {r.used_g_you !== 0 && <button className="btn small-btn" onClick={() => props.change({ used_g_you: 0 })} title="It stopped before any filament came out">Failed before printing: no filament</button>}
         {r.used_g_you !== undefined && <button className="linkish small" onClick={() => props.change({ used_g_you: undefined })}>Use the printer's number</button>}
       </div>
+      {isRun(r) && (
+        <div className="small muted prints-plan">
+          {r.settled ? "Taken off the spools: " : "Will come off the spools when it ends: "}
+          {r.plan.map((s, i) => (
+            <span key={i} className="prints-plan-slot">
+              <span className="live-swatch" style={{ background: s.color || "var(--line)" }} /> slot {s.slot + 1} · {(r.settled ? s.used_g : s.planned_g)?.toFixed(1) ?? "?"} g{s.spool ? "" : " (no spool linked)"}
+            </span>
+          ))}
+        </div>
+      )}
       <label className="field">
         Note
         <textarea rows={2} value={note} placeholder="What happened, what to change next time" onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (r.note ?? "") && props.change({ note: note.trim() || undefined })} />

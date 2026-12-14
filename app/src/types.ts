@@ -1026,8 +1026,8 @@ export interface NetworkSettings {
 
 /** How SpoolBook reads a printer's live status (Scrying), on the printer record as `scrying`. */
 export interface ScryingRoute {
-  /** "moonraker" (Klipper, incl. Rinkhals) or "bambu" (Bambu Lab, local network). */
-  kind: "moonraker" | "bambu";
+  /** "moonraker" (Klipper, incl. Rinkhals) "bambu" (Bambu Lab, local network) or "anycubic" (Anycubic LAN Mode). */
+  kind: "moonraker" | "bambu" | "anycubic";
   /** Address with optional port. Unset: the printer's linked network address. */
   host?: string;
   /** Bambu: the serial number. Unset: the one Find on my network linked. */
@@ -1090,6 +1090,43 @@ export interface Live {
    * device's "finished" time, `state` reads idle and this keeps the news.
    */
   ended?: { state: "complete" | "cancelled"; at: string; file?: string };
+  /** The printer's own id for the current job. */
+  job_id?: string;
+  /** How the last job ended, where the printer still says (Anycubic LAN Mode). */
+  last_job?: PrinterJob;
+  /** How SpoolBook can control this printer: "anycubic" (LAN Mode: start, pause, stop) or "moonraker" (pause, stop). */
+  control?: "anycubic" | "moonraker";
+}
+
+/** What a sliced file needs (Start print). */
+export interface SlicedFilament {
+  /** The file's filament, from 0. */
+  index: number;
+  material?: string;
+  color?: string;
+  grams?: number;
+  meters?: number;
+  preset_id?: string;
+}
+export interface SlicedFile {
+  name: string;
+  size: number;
+  kind: "gcode.3mf" | "gcode";
+  filaments: SlicedFilament[];
+  plate?: number;
+  time_s?: number;
+  total_g?: number;
+  printer?: string;
+  nozzle?: number;
+  thumbnail?: string;
+}
+/** Which printer slot feeds one of the file's filaments. */
+export interface SlotMap {
+  paint_index: number;
+  slot: number;
+  paint_color: string;
+  slot_color: string;
+  material: string;
 }
 
 export interface LiveEntry {

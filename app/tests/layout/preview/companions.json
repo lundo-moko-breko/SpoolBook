@@ -25,6 +25,7 @@
  {
   "id": "h2d",
   "nickname": "H2D",
+  "scrying": { "kind": "moonraker", "host": "idle" },
   "brand": "Bambu Lab",
   "model": "Bambu Lab H2D",
   "unit": "Bambu AMS 2 Pro",

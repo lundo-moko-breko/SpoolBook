@@ -25,6 +25,7 @@ pub const KINDS: [&str; 3] = ["filament", "process", "machine"];
 /// Pull and written fresh on Cast.
 pub mod opc;
 pub mod project;
+pub mod sliced;
 
 const META: &[&str] = &[
     "name",

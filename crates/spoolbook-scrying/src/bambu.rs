@@ -152,7 +152,7 @@ fn cert_public_key(cert: &[u8]) -> Option<&[u8]> {
     Some(key)
 }
 
-type Tls = StreamOwned<ClientConnection, TcpStream>;
+pub(crate) type Tls = StreamOwned<ClientConnection, TcpStream>;
 
 /// Opens a TLS connection to the printer. Returns the stream and the certificate fingerprint it showed.
 fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Result<(Tls, String), String> {
@@ -279,7 +279,7 @@ pub fn parse_publish(first: u8, body: &[u8]) -> Option<(String, &[u8])> {
     Some((topic, body.get(at..)?))
 }
 
-fn client_id() -> String {
+pub(crate) fn client_id() -> String {
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     format!("spoolbook-{:x}", t & 0xFFFF_FFFF)
 }
@@ -445,6 +445,9 @@ pub fn live_from(report: &Value) -> Live {
         firmware: None,
         light,
         problem: None,
+        job_id: None,
+        last_job: None,
+        control: None,
     }
 }
 

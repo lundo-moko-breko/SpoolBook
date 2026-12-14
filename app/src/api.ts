@@ -1,4 +1,4 @@
-import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute } from "./types";
+import type { SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -275,7 +275,7 @@ export type SaveItem = { kind: RecordKind; record: { id: string; brand?: unknown
 export type SaveOutcome = { path: string; version: string } | { error: string };
 
 // Preview: a made-up print, so the monitor can be seen without a printer.
-function previewLiveOne(host = ""): Live {
+function previewLiveOne(host = "", idle = false): Live {
   if (host === "offline") return { online: false, state: "offline", temps: [], slots: [], camera: false, thumbnail: false, problem: "The printer isn't answering. Is it on, and is this the right address?" };
   const t = (Date.now() / 1000) % 3600;
   const p = Math.min(1, t / 3600);
@@ -289,7 +289,8 @@ function previewLiveOne(host = ""): Live {
       { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic" },
       { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic" },
     ],
-    active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0",
+    active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
+    ...(idle ? { state: "idle" as const, file: undefined, progress: undefined, layer: undefined, layers: undefined, elapsed_s: undefined, remaining_s: undefined, used_g: undefined, total_g: undefined, temps: [{ name: "nozzle", actual: 24, target: 0 }, { name: "bed", actual: 23 }] } : {}),
   };
 }
 async function previewLive(): Promise<LiveEntry[]> {
@@ -300,7 +301,7 @@ async function previewLive(): Promise<LiveEntry[]> {
     const c = r.record as Companion;
     const route = c.scrying as ScryingRoute | undefined;
     if (!route) continue;
-    out.push({ id: c.id, nickname: c.nickname, kind: route.kind, host: route.host ?? c.network?.ip, live: previewLiveOne(route.host), at: new Date().toISOString() });
+    out.push({ id: c.id, nickname: c.nickname, kind: route.kind, host: route.host ?? c.network?.ip, live: previewLiveOne(route.host, route.host === "idle"), at: new Date().toISOString() });
   }
   return out;
 }
@@ -460,6 +461,40 @@ export const api = {
   async printerLight(id: string, on: boolean): Promise<boolean> {
     if (remote) return call("printer_light", { id, on });
     return on;
+  },
+  /** Pause, resume or stop a printer's current print (the app asks first). */
+  async printerJob(id: string, action: "pause" | "resume" | "stop"): Promise<boolean> {
+    if (remote) return call("printer_job", { id, action });
+    return true;
+  },
+  /** Picks a sliced file to print (desktop). */
+  async pickSliced(): Promise<string | null> {
+    if (!inTauri) return "~/Prints/Benchy_plate_1.gcode.3mf";
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: false, multiple: false, title: "Choose a sliced file to print", filters: [{ name: "Sliced file", extensions: ["3mf", "gcode", "gco", "g"] }] });
+    return typeof picked === "string" ? picked : null;
+  },
+  /** What a sliced file needs: its filaments, grams, time. */
+  async printerPrintInfo(path: string): Promise<SlicedFile> {
+    if (remote && !inHub) return call("printer_print_info", { path });
+    return {
+      name: path.split("/").pop() || path,
+      size: 2_400_000,
+      kind: "gcode.3mf",
+      plate: 1,
+      time_s: 5400,
+      total_g: 41.3,
+      filaments: [
+        { index: 0, material: "PLA", color: "#f2f2f2", grams: 30.1 },
+        { index: 1, material: "PLA", color: "#1a1a1a", grams: 11.2 },
+      ],
+    };
+  },
+  /** Hands the file to the printer and starts it with the chosen slots (desktop). */
+  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean }): Promise<boolean> {
+    if (remote && !inHub) return call("printer_print_start", { args });
+    if (inHub) throw new Error("Start prints from the computer running the Hub for now.");
+    return true;
   },
   async printerCamera(id: string): Promise<string> {
     if (remote) return call("printer_camera", { id });

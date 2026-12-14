@@ -11,6 +11,7 @@ import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
+import StartPrint from "../components/StartPrint";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
@@ -363,7 +364,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
 
 /** One printer's screen: the camera area on top, then the job, temperatures, slots and recent prints. */
 /** Whether a spool looks like what the printer says is loaded: same material and a close color. */
-function looksLike(slot: LiveSlot, material: string | undefined, hex: string | undefined): boolean {
+export function looksLike(slot: LiveSlot, material: string | undefined, hex: string | undefined): boolean {
   const norm = (m?: string) => (m ?? "").toUpperCase().replace(/[^A-Z]/g, "");
   const a = norm(slot.material), b = norm(material);
   if (a && b && !(a.startsWith(b) || b.startsWith(a))) return false;
@@ -462,6 +463,25 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
+  // Printing and job control: each command asks first.
+  const [starting, setStarting] = useState(false);
+  const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
+  const [jobBusy, setJobBusy] = useState(false);
+  const [jobNote, setJobNote] = useState<string | null>(null);
+  useEffect(() => setAsk(null), [l.state]);
+  const runJob = async (action: "pause" | "resume" | "stop") => {
+    setJobBusy(true);
+    setJobNote(null);
+    try {
+      await api.printerJob(entry.id, action);
+      setJobNote(action === "pause" ? "Pausing…" : action === "resume" ? "Resuming…" : "Stopping…");
+      setAsk(null);
+    } catch (e) {
+      setJobNote(String(e).replace(/^Error: /, ""));
+    } finally {
+      setJobBusy(false);
+    }
+  };
   // The light as switched here, until the next poll says otherwise.
   const [lightNow, setLightNow] = useState<boolean | undefined>(undefined);
   const [lightBusy, setLightBusy] = useState(false);
@@ -559,6 +579,33 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </div>
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
+
+        {l.online && l.control && (
+          <div className="live-controls">
+            {l.control === "anycubic" && !inHub && !busy && (
+              <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
+            )}
+            {busy && !ask && (
+              <>
+                {l.state === "paused" ? (
+                  <button className="btn" disabled={jobBusy} onClick={() => setAsk("resume")}>Resume</button>
+                ) : (
+                  <button className="btn" disabled={jobBusy} onClick={() => setAsk("pause")}>Pause</button>
+                )}
+                <button className="btn danger" disabled={jobBusy} onClick={() => setAsk("stop")}>Stop</button>
+              </>
+            )}
+            {ask && (
+              <div className="live-ask" role="alertdialog" aria-label="Confirm">
+                <span>{ask === "stop" ? `Stop the print on ${entry.nickname}? It can't be picked up again.` : ask === "pause" ? `Pause ${entry.nickname}?` : `Resume ${entry.nickname}?`}</span>
+                <button className={`btn ${ask === "stop" ? "danger" : "primary"}`} disabled={jobBusy} onClick={() => runJob(ask)}>{jobBusy ? "Sending…" : ask === "stop" ? "Yes, stop" : ask === "pause" ? "Pause" : "Resume"}</button>
+                <button className="btn" disabled={jobBusy} onClick={() => setAsk(null)}>{ask === "stop" ? "Keep printing" : "Cancel"}</button>
+              </div>
+            )}
+            {jobNote && <span className="small muted">{jobNote}</span>}
+          </div>
+        )}
+        {starting && <StartPrint entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
 
         {l.file && (
           <div className="live-job">

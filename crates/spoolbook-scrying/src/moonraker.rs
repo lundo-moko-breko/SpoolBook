@@ -249,6 +249,18 @@ impl Client {
         })
     }
 
+    /// Pause, resume or cancel the current print (confirmed by the user first).
+    pub fn job(&self, action: &str) -> Result<(), String> {
+        let path = match action {
+            "pause" => "/printer/print/pause",
+            "resume" => "/printer/print/resume",
+            "stop" => "/printer/print/cancel",
+            _ => return Err("Unknown job command.".into()),
+        };
+        self.agent.post(&format!("{}{path}", self.base)).call().map_err(friendly)?;
+        Ok(())
+    }
+
     /// Switches the light on or off.
     pub fn set_light(&self, on: bool) -> Result<bool, String> {
         let (name, _) = self.light().ok_or("This printer has no light SpoolBook can switch.")?;

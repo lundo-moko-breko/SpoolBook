@@ -54,6 +54,11 @@ const PAGES = [
     await p.click(".wall-exit");
     if (!top) throw new Error("something covers the full-screen wall's close button");
   } },
+  { name: "start-print", nav: "Printer monitor", then: async (p) => {
+    await p.click(".live-mini:has-text('H2D')");
+    await p.click("button:has-text('Print a file')");
+    await p.waitForSelector(".start-row");
+  } },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
   { name: "filaments", nav: "My filaments" },
@@ -87,6 +92,9 @@ try {
       await page.waitForTimeout(500);
       for (const o of await overflow(page)) problems.push(`${size.name}/${pg.name}: ${o}`);
       if (shots) await page.screenshot({ path: join(shots, `${size.name}-${pg.name}.png`) });
+      // Close a dialog the step opened, so the next page can be reached.
+      const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
+      if (await cancel.count()) await cancel.first().click();
     }
     await page.close();
   }
