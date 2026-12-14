@@ -808,8 +808,48 @@ fn rgb_of(hex: &str) -> Value {
     json!([p(0), p(2), p(4)])
 }
 
+/// Print options from the slicer's Start print dialog. The three calibration choices are
+/// left out of the message when `None`, so the printer keeps its own default.
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub struct StartOptions {
+    #[serde(default)]
+    pub timelapse: bool,
+    #[serde(default)]
+    pub ai_detect: bool,
+    /// Bed leveling before the print.
+    #[serde(default)]
+    pub auto_leveling: Option<bool>,
+    /// Resonance (vibration) compensation.
+    #[serde(default)]
+    pub vibration_compensation: Option<bool>,
+    #[serde(default)]
+    pub flow_calibration: Option<bool>,
+}
+
+impl StartOptions {
+    fn task_settings(&self) -> Value {
+        let b = |v: bool| if v { 1 } else { 0 };
+        let mut t = json!({"ai_detect": b(self.ai_detect), "camera_timelapse": b(self.timelapse)});
+        for (k, v) in [("auto_leveling", self.auto_leveling), ("vibration_compensation", self.vibration_compensation), ("flow_calibration", self.flow_calibration)] {
+            if let Some(v) = v {
+                t[k] = json!(b(v));
+            }
+        }
+        t
+    }
+
+    fn has_calibration(&self) -> bool {
+        self.auto_leveling.is_some() || self.vibration_compensation.is_some() || self.flow_calibration.is_some()
+    }
+
+    fn without_calibration(self) -> Self {
+        StartOptions { auto_leveling: None, vibration_compensation: None, flow_calibration: None, ..self }
+    }
+}
+
 /// The `print` / `start` message that has the printer fetch the file from `url` and print it.
-pub fn start_message(url: &str, md5: &str, size: u64, filename: &str, map: &[SlotMap], timelapse: bool, ai_detect: bool) -> Value {
+/// Key names follow what Anycubic Slicer Next sends (seen in a LAN capture).
+pub fn start_message(url: &str, md5: &str, size: u64, filename: &str, map: &[SlotMap], opts: &StartOptions) -> Value {
     json!({
         "taskid": "-1",
         "url": url,
@@ -821,7 +861,7 @@ pub fn start_message(url: &str, md5: &str, size: u64, filename: &str, map: &[Slo
         "project_type": 1,
         "file_key": "",
         "file_name": "",
-        "task_settings": {"ai_detect": if ai_detect { 1 } else { 0 }, "camera_timelapse": if timelapse { 1 } else { 0 }},
+        "task_settings": opts.task_settings(),
         "ams_settings": {
             "use_ams": true,
             "ams_box_mapping": map.iter().map(|m| json!({
@@ -836,13 +876,21 @@ pub fn start_message(url: &str, md5: &str, size: u64, filename: &str, map: &[Slo
 }
 
 /// Has the printer fetch and print a file. Returns once the printer has taken the job
-/// (or refused it).
-pub fn start(w: &Watch, url: &str, md5: &str, size: u64, filename: &str, map: &[SlotMap], timelapse: bool, ai_detect: bool) -> Result<(), String> {
+/// (or refused it). If the printer refuses the calibration choices as unknown settings
+/// (code 10110), it tries once more without them; the second value says so.
+pub fn start(w: &Watch, url: &str, md5: &str, size: u64, filename: &str, map: &[SlotMap], opts: &StartOptions) -> Result<bool, String> {
     let live = w.live(Duration::from_secs(5));
     if live.state == "printing" || live.state == "paused" {
         return Err("The printer is busy with another print.".into());
     }
-    w.command("print", "start", start_message(url, md5, size, filename, map, timelapse, ai_detect), Duration::from_secs(30)).map(|_| ())
+    match w.command("print", "start", start_message(url, md5, size, filename, map, opts), Duration::from_secs(30)) {
+        Ok(_) => Ok(true),
+        Err(e) if opts.has_calibration() && e.contains("10110") => {
+            let plain = opts.without_calibration();
+            w.command("print", "start", start_message(url, md5, size, filename, map, &plain), Duration::from_secs(30)).map(|_| false)
+        }
+        Err(e) => Err(e),
+    }
 }
 
 /// MD5 of a file's bytes, lower-case hex (the printer checks the download with it).
@@ -926,8 +974,11 @@ mod tests {
 
     #[test]
     fn start_message_maps_slots() {
-        let m = start_message("http://10.0.0.2:5000/x/a.gcode.3mf", "abc", 10, "a.gcode.3mf", &[SlotMap { paint_index: 0, slot: 3, paint_color: "#efF0f1".into(), slot_color: "#000000".into(), material: "PETG".into() }], false, false);
+        let m = start_message("http://10.0.0.2:5000/x/a.gcode.3mf", "abc", 10, "a.gcode.3mf", &[SlotMap { paint_index: 0, slot: 3, paint_color: "#efF0f1".into(), slot_color: "#000000".into(), material: "PETG".into() }], &StartOptions { auto_leveling: Some(true), flow_calibration: Some(false), ..Default::default() });
         assert_eq!(m.pointer("/ams_settings/ams_box_mapping/0/ams_index"), Some(&json!(3)));
+        assert_eq!(m.pointer("/task_settings/auto_leveling"), Some(&json!(1)));
+        assert_eq!(m.pointer("/task_settings/flow_calibration"), Some(&json!(0)));
+        assert_eq!(m.pointer("/task_settings/vibration_compensation"), None);
         assert_eq!(m.pointer("/ams_settings/ams_box_mapping/0/paint_color"), Some(&json!([239, 240, 241])));
         assert_eq!(m["filetype"], json!(0));
     }

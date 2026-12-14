@@ -454,10 +454,9 @@ pub struct StartArgs {
     pub id: String,
     pub path: String,
     pub map: Vec<anycubic::SlotMap>,
-    #[serde(default)]
-    pub timelapse: bool,
-    #[serde(default)]
-    pub ai_detect: bool,
+    /// Timelapse, AI detection and the calibration choices (bed leveling, resonance, flow).
+    #[serde(flatten)]
+    pub opts: anycubic::StartOptions,
     /// The name the job gets on the printer (keeps the file's ending).
     #[serde(default)]
     pub name: Option<String>,
@@ -495,7 +494,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
     let mut c = c.lock().unwrap();
     let w = lan_watch(&mut c, &host);
-    anycubic::start(w, &url, &md5, size, &name, &a.map, a.timelapse, a.ai_detect)?;
+    let calibration_taken = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts)?;
     let mut dry_problem = None;
     if let Some(d) = &a.dry {
         let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
@@ -511,7 +510,8 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     if let Some(e) = dry_problem {
         return Err(format!("The print started, but the dryer didn't: {e}"));
     }
-    Ok(true)
+    // false = started, but without the calibration choices (the printer refused them).
+    Ok(calibration_taken)
 }
 
 #[tauri::command]

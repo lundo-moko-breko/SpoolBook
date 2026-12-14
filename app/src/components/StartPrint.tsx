@@ -23,6 +23,9 @@ const sameMaterial = (a?: string, b?: string) => {
 interface PrintOpts {
   timelapse?: boolean;
   ai?: boolean;
+  level?: boolean;
+  resonance?: boolean;
+  flow?: boolean;
   dry?: boolean;
   dryTemp?: number;
   dryHours?: number;
@@ -72,6 +75,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [map, setMap] = useState<Record<number, number>>({});
   const [timelapse, setTimelapse] = useState(!!saved.timelapse);
   const [aiDetect, setAiDetect] = useState(!!saved.ai);
+  const [level, setLevel] = useState(saved.level ?? true);
+  const [resonance, setResonance] = useState(!!saved.resonance);
+  const [flow, setFlow] = useState(!!saved.flow);
   const [dry, setDry] = useState(!!saved.dry);
   const [dryTemp, setDryTemp] = useState<number | undefined>(saved.dryTemp);
   const [dryHours, setDryHours] = useState(saved.dryHours ?? 4);
@@ -79,6 +85,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     const o = readOpts(targetId);
     setTimelapse(!!o.timelapse);
     setAiDetect(!!o.ai);
+    setLevel(o.level ?? true);
+    setResonance(!!o.resonance);
+    setFlow(!!o.flow);
     setDry(!!o.dry);
     setDryTemp(o.dryTemp);
     setDryHours(o.dryHours ?? 4);
@@ -162,10 +171,22 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         material: r.f.material || r.slot!.material || "PLA",
       }));
       const temp = dryTemp ?? dryTempFor(file.filaments[0]?.material);
-      writeOpts(entry.id, { timelapse, ai: aiDetect, dry, dryTemp, dryHours });
+      writeOpts(entry.id, { timelapse, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
       let note = "";
       try {
-        await api.printerPrintStart({ id: entry.id, path, map: sm, timelapse, ai_detect: aiDetect, name: jobName, ...(dry ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}) });
+        const tookAll = await api.printerPrintStart({
+          id: entry.id,
+          path,
+          map: sm,
+          timelapse,
+          ai_detect: aiDetect,
+          auto_leveling: level,
+          vibration_compensation: resonance,
+          flow_calibration: flow,
+          name: jobName,
+          ...(dry ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
+        });
+        if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
       } catch (e) {
         const m = String(e).replace(/^Error: /, "");
         if (!m.startsWith("The print started")) throw e;
@@ -256,6 +277,13 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             })}
             {doubled.length > 0 && <div className="small muted">Slot {doubled.map((d) => d + 1).join(", ")} feeds more than one of the file's filaments. That's fine if they really are the same filament.</div>}
             {usable.length === 0 && <div className="notice small">The printer reports no filament slots.</div>}
+          </div>
+        )}
+        {file && (
+          <div className="start-options">
+            <label className="check" title="Probes the bed before printing"><input type="checkbox" checked={level} onChange={(e) => setLevel(e.target.checked)} /> Bed leveling</label>
+            <label className="check" title="Measures the printer's vibrations before printing"><input type="checkbox" checked={resonance} onChange={(e) => setResonance(e.target.checked)} /> Resonance compensation</label>
+            <label className="check" title="Checks the flow of each filament before printing"><input type="checkbox" checked={flow} onChange={(e) => setFlow(e.target.checked)} /> Flow calibration</label>
           </div>
         )}
         {file && (
