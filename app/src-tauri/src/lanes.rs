@@ -47,6 +47,47 @@ fn feeds_of(c: &Value) -> Vec<FeedInfo> {
     vec![FeedInfo { id: "main".into(), kind: if unit.is_some() { "unit" } else { "holder" }.into(), slots }]
 }
 
+/// The slicer's printer preset for a printer, as the app's guessPrinter does:
+/// every model word in the name and as few extra ones as possible ("S1" must
+/// not match "S1 Max"), the 0.4 nozzle first.
+pub(crate) fn guess_printer(names: &[String], brand: &str, model: &str) -> Option<String> {
+    let words = |s: &str| -> Vec<String> {
+        s.to_lowercase()
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '+'))
+            .filter(|w| !w.is_empty() && !matches!(*w, "combo" | "kit" | "bundle" | "edition"))
+            .map(String::from)
+            .collect()
+    };
+    let b = words(brand);
+    let m: Vec<String> = words(model).into_iter().filter(|w| !b.contains(w)).collect();
+    if m.is_empty() {
+        return None;
+    }
+    let head = |n: &str| -> Vec<String> {
+        let cut = n.to_lowercase().find(" nozzle").and_then(|i| n[..i].rfind(' ')).map(|i| &n[..i]).unwrap_or(n).to_string();
+        words(&cut).into_iter().filter(|w| !b.contains(w)).collect()
+    };
+    let mut scored: Vec<(usize, &String)> = names
+        .iter()
+        .filter_map(|n| {
+            let h = head(n);
+            m.iter().all(|w| h.contains(w)).then(|| (h.iter().filter(|w| !m.contains(w)).count(), n))
+        })
+        .collect();
+    scored.sort_by_key(|(x, _)| *x);
+    let least = scored.first()?.0;
+    let best: Vec<&String> = scored.into_iter().filter(|(x, _)| *x == least).map(|(_, n)| n).collect();
+    best.iter().find(|n| n.contains("0.4 nozzle")).or_else(|| best.first()).map(|n| n.to_string())
+}
+
+/// The filament type a product name gives away: "PLA Basic" is PLA, "High Speed Matte PETG" is PETG.
+pub(crate) fn material_in_name(name: &str) -> Option<String> {
+    const TYPES: &[&str] = &["PETG", "PLA", "ABS", "ASA", "TPU", "PCTG", "PET", "PA", "PC", "PVA", "HIPS", "PEBA"];
+    name.split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .find_map(|w| TYPES.iter().find(|t| t.eq_ignore_ascii_case(w)).map(|t| t.to_string()))
+}
+
 /// The slicer preset a lane names, by its filament_id, and why it was chosen.
 pub(crate) struct Pick {
     pub id: String,
@@ -197,6 +238,11 @@ pub(crate) fn lanes_now(state: &AppState, id: &str) -> CmdResult<Value> {
                 .collect()
         })
         .unwrap_or_default();
+    // OrcaSlicer's printer preset for this printer, so filament presets are this printer's.
+    let printer_preset = ix.as_ref().and_then(|ix| {
+        let names: Vec<String> = ix.standards("machine").into_iter().map(|s| s.name).collect();
+        guess_printer(&names, printer.get("brand").and_then(Value::as_str).unwrap_or(""), printer.get("model").and_then(Value::as_str).unwrap_or(""))
+    });
     let id_of = |name: &str| -> Option<String> {
         let id = ix.as_ref()?.resolve("filament", name)?.get("filament_id")?.as_str()?.to_string();
         (!id.is_empty()).then_some(id)
@@ -207,10 +253,26 @@ pub(crate) fn lanes_now(state: &AppState, id: &str) -> CmdResult<Value> {
                 return Some(Pick { id, why: "the base of your preset for this filament".into(), preset: base });
             }
         }
-        let matched = f.and_then(|f| ix.as_ref()?.match_filament(&f.brand, &f.name, &f.material, ""));
+        // A catalog entry without a material (Anycubic PLA Basic): the printer's
+        // reading, else the type in its name.
+        let material = f.map(|f| f.material.clone()).filter(|m| !m.trim().is_empty()).or_else(|| slot.and_then(|s| s.material.clone()).filter(|m| !m.trim().is_empty())).or_else(|| f.and_then(|f| material_in_name(&f.name)));
+        // This printer's presets first: a maker's preset made for another printer
+        // may have no twin on this one, and then Orca picks by type anyway.
+        let matched = f.and_then(|f| {
+            let ix = ix.as_ref()?;
+            let m = material.as_deref()?;
+            let hit = ix.match_filament(&f.brand, &f.name, m, printer_preset.as_deref().unwrap_or(""));
+            // A brand's preset found only through the material's family still counts as the brand's.
+            hit.map(|(n, how)| {
+                let brandish = !f.brand.is_empty() && n.to_lowercase().starts_with(&f.brand.to_lowercase());
+                let how = if brandish { "brand" } else if n.to_lowercase().starts_with("generic") { "generic" } else { how };
+                (n, how)
+            })
+        });
+        let for_this = printer_preset.as_deref().map(|p| format!(" for {p}")).unwrap_or_default();
         if let Some((name, "brand")) = &matched {
             if let Some(id) = id_of(name) {
-                return Some(Pick { id, preset: name.clone(), why: "the maker's preset".into() });
+                return Some(Pick { id, preset: name.clone(), why: format!("the maker's preset{for_this}") });
             }
         }
         if let Some((of, name)) = slot.and_then(|s| s.preset_id.as_deref()).and_then(|b| bambu.get(b)) {
@@ -218,7 +280,7 @@ pub(crate) fn lanes_now(state: &AppState, id: &str) -> CmdResult<Value> {
         }
         if let Some((name, "generic")) = &matched {
             if let Some(id) = id_of(name) {
-                return Some(Pick { id, preset: name.clone(), why: "OrcaSlicer has no preset for this brand: the generic one for its type".into() });
+                return Some(Pick { id, preset: name.clone(), why: format!("OrcaSlicer has no preset of this brand{for_this}: the generic one for its type. Cast one from SpoolBook to use your own.") });
             }
         }
         None
@@ -255,6 +317,21 @@ mod tests {
         assert_eq!(lanes["lane4"]["material"], "PETG");
         assert_eq!(lanes["lane4"]["color"], "#00ff00");
         assert!(lanes["lane4"].get("filament_id").is_none());
+    }
+
+    #[test]
+    fn finds_the_printers_own_preset() {
+        let names: Vec<String> = ["Anycubic Kobra S1 0.4 nozzle", "Anycubic Kobra S1 Max 0.4 nozzle", "Anycubic Kobra S1 Max 0.6 nozzle", "Bambu Lab A1 0.4 nozzle", "Bambu Lab A1 mini 0.4 nozzle"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(guess_printer(&names, "Anycubic", "Kobra S1 Max Combo").as_deref(), Some("Anycubic Kobra S1 Max 0.4 nozzle"));
+        assert_eq!(guess_printer(&names, "Anycubic", "Kobra S1").as_deref(), Some("Anycubic Kobra S1 0.4 nozzle"));
+        assert_eq!(guess_printer(&names, "Bambu Lab", "A1").as_deref(), Some("Bambu Lab A1 0.4 nozzle"));
+    }
+
+    #[test]
+    fn names_give_away_their_material() {
+        assert_eq!(material_in_name("PLA Basic").as_deref(), Some("PLA"));
+        assert_eq!(material_in_name("High Speed Matte PETG").as_deref(), Some("PETG"));
+        assert_eq!(material_in_name("Silk+").as_deref(), None);
     }
 
     #[test]
