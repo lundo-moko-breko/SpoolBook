@@ -1094,8 +1094,8 @@ export interface Live {
   job_id?: string;
   /** How the last job ended, where the printer still says (Anycubic LAN Mode). */
   last_job?: PrinterJob;
-  /** How SpoolBook can control this printer: "anycubic" (LAN Mode: start, pause, stop) or "moonraker" (pause, stop). */
-  control?: "anycubic" | "moonraker";
+  /** How SpoolBook can control this printer: "anycubic" (LAN Mode: start, pause, stop), "bambu" (LAN + Developer Mode: start, pause, stop) or "moonraker" (pause, stop). */
+  control?: "anycubic" | "bambu" | "moonraker";
   /** What the printer is doing within the print, in plain words ("Bed leveling", "Flow calibration"). */
   stage?: string;
   /** The print options the printer says the job runs with. */

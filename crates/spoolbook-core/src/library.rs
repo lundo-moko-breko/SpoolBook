@@ -559,6 +559,28 @@ mod tests {
     }
 
     #[test]
+    fn corrects_a_loaded_spools_weighing() {
+        // A spool loaded in a printer whose reading was typed in kilograms (1.13 for 1130 g).
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        let mut sp = json!({"id": "inland-pla-basic-black-1", "reagent_id": "inland-pla-basic", "color": "Black", "weight_g": 1000, "spool_weight_g": 144,
+            "location": {"companion": "bambu-lab-a1", "feed": "main", "slot": 1}, "opened": "2026-12-08",
+            "weighings": [{"at": "2026-12-08T20:53:10.012Z", "step": "opened", "gross_g": 1.13, "tare_g": 144, "net_g": 0, "source": "manual"}], "remaining_g": 0, "schema": 1});
+        let (path, _) = lib.save_record(RecordKind::Spool, sp.clone(), None, None, "d").unwrap();
+        let (all, _) = lib.list_records(RecordKind::Spool).unwrap();
+        let mut rec = all[0].record.clone();
+        rec["weighings"][0]["gross_g"] = json!(1130);
+        rec["weighings"][0]["net_g"] = json!(986);
+        rec["weighings"][0]["was_gross_g"] = json!(1.13);
+        rec["remaining_g"] = json!(986);
+        lib.save_record(RecordKind::Spool, rec, Some(&path), Some(all[0].version.clone()), "d").unwrap();
+        let (all, _) = lib.list_records(RecordKind::Spool).unwrap();
+        assert_eq!(all[0].record["remaining_g"], json!(986));
+        sp["remaining_g"] = json!(5);
+        assert!(lib.save_record(RecordKind::Spool, sp, Some(&path), Some(all[0].version.clone()), "d").is_ok());
+    }
+
+    #[test]
     fn prints() {
         let dir = tempfile::tempdir().unwrap();
         let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();

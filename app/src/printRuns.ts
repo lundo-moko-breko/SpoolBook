@@ -78,6 +78,10 @@ export function endOf(r: PrintRecord & RunFields, e: LiveEntry, now = Date.now()
   const plannedM = r.plan.reduce((s, p) => s + (p.planned_m ?? 0), 0);
   const byLength = (mm?: number) => (mm && plannedM ? Math.min(1, mm / 1000 / plannedM) : undefined);
   if (l.state === "printing" || l.state === "paused") return undefined;
+  // Until this print has been seen running, an ended state belongs to the job before it
+  // (Bambu printers keep showing FINISH or FAILED until the next print begins).
+  const ended = l.state === "complete" || l.state === "cancelled" || l.state === "error";
+  if (ended && !r.seen_printing) return now - Date.parse(r.start) > 30 * 60_000 ? { status: "error", share: 0 } : undefined;
   if (l.state === "complete") return { status: "completed", share: 1 };
   if (l.state === "cancelled" || l.state === "error") {
     return { status: l.state === "error" ? "error" : "cancelled", share: byLength(l.used_mm) ?? progress };

@@ -7,10 +7,14 @@
 //! and merges the pieces. The camera on the A1 and P1 series is a stream of
 //! JPEG pictures on port 6000, behind the same access code.
 //!
-//! Nothing here starts, stops or changes a print, and no Bambu account or
-//! cloud service is involved: only what the printer offers on the local
-//! network to anyone who has its access code. Bambu's firmware may require
-//! LAN mode or "LAN Only Liveview" for some of this; the errors say so.
+//! Printing (with LAN Only Mode and Developer Mode on): the sliced file goes to
+//! the printer's storage over FTPS (implicit TLS on port 990, the same login),
+//! then a `project_file` command starts it with the AMS slot mapping. Pause,
+//! resume, stop and the light are plain MQTT commands. Message shapes follow
+//! the community-written OpenBambuAPI notes (facts only, no code taken).
+//!
+//! No Bambu account or cloud service is involved: only what the printer offers
+//! on the local network to anyone who has its access code.
 
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -154,13 +158,9 @@ fn cert_public_key(cert: &[u8]) -> Option<&[u8]> {
 
 pub(crate) type Tls = StreamOwned<ClientConnection, TcpStream>;
 
-/// Opens a TLS connection to the printer. Returns the stream and the certificate fingerprint it showed.
-fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Result<(Tls, String), String> {
-    let (h, p) = split_host(host, port);
-    let addr = (h.as_str(), p).to_socket_addrs().map_err(|_| "That address can't be found on the network.".to_string())?.next().ok_or("That address can't be found on the network.")?;
-    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500)).map_err(|_| "The printer isn't answering. Is it on, and is this the right address?".to_string())?;
-    tcp.set_read_timeout(Some(timeout)).ok();
-    tcp.set_write_timeout(Some(Duration::from_secs(5))).ok();
+/// TLS settings for one printer: its pinned certificate. Connections made with the
+/// same settings can resume the session (the printer's file transfer insists on it).
+fn tls_config(pin: Option<&str>) -> Result<(Arc<ClientConfig>, Arc<Mutex<Option<String>>>), String> {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let seen = Arc::new(Mutex::new(None));
     let verifier = Pinned { want: pin.map(str::to_string), seen: seen.clone(), schemes: SCHEMES.to_vec() };
@@ -170,8 +170,31 @@ fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Resul
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(verifier))
         .with_no_client_auth();
-    let name = ServerName::try_from(h.clone()).map_err(|_| "That isn't a printer address.".to_string())?;
-    let conn = ClientConnection::new(Arc::new(cfg), name).map_err(|e| e.to_string())?;
+    Ok((Arc::new(cfg), seen))
+}
+
+fn tcp_to(host: &str, port: u16, timeout: Duration) -> Result<TcpStream, String> {
+    let addr = (host, port).to_socket_addrs().map_err(|_| "That address can't be found on the network.".to_string())?.next().ok_or("That address can't be found on the network.")?;
+    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500)).map_err(|_| "The printer isn't answering. Is it on, and is this the right address?".to_string())?;
+    tcp.set_read_timeout(Some(timeout)).ok();
+    tcp.set_write_timeout(Some(Duration::from_secs(10))).ok();
+    Ok(tcp)
+}
+
+/// Opens a TLS connection to the printer. Returns the stream and the certificate fingerprint it showed.
+fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Result<(Tls, String), String> {
+    let (h, p) = split_host(host, port);
+    let tcp = tcp_to(&h, p, timeout)?;
+    let (cfg, seen) = tls_config(pin)?;
+    let tls = handshake(&cfg, &h, tcp)?;
+    let fp = seen.lock().unwrap().clone().unwrap_or_default();
+    Ok((tls, fp))
+}
+
+/// TLS over an open connection, finished now so a refused certificate shows up here.
+fn handshake(cfg: &Arc<ClientConfig>, host: &str, tcp: TcpStream) -> Result<Tls, String> {
+    let name = ServerName::try_from(host.to_string()).map_err(|_| "That isn't a printer address.".to_string())?;
+    let conn = ClientConnection::new(cfg.clone(), name).map_err(|e| e.to_string())?;
     let mut tls = StreamOwned::new(conn, tcp);
     // Finish the handshake now, so a refused certificate shows up here.
     while tls.conn.is_handshaking() {
@@ -185,8 +208,7 @@ fn connect(host: &str, port: u16, pin: Option<&str>, timeout: Duration) -> Resul
             });
         }
     }
-    let fp = seen.lock().unwrap().clone().unwrap_or_default();
-    Ok((tls, fp))
+    Ok(tls)
 }
 
 // ---- MQTT 3.1.1, just what's needed: connect, subscribe, publish, read -------
@@ -498,7 +520,8 @@ pub fn live_from(report: &Value) -> Live {
         problem: None,
         job_id: None,
         last_job: None,
-        control: None,
+        // Starting and controlling prints also needs Developer Mode; commands say so if it's off.
+        control: Some("bambu".into()),
         fans,
         feeders,
         stage: num(g("stg_cur")).and_then(|n| bambu_stage(n as i64)).filter(|_| state == "printing" || state == "paused").map(str::to_string),
@@ -510,6 +533,10 @@ pub fn live_from(report: &Value) -> Live {
 
 #[derive(Default)]
 struct Shared {
+    /// Commands waiting to go out, as MQTT payloads.
+    outbox: Vec<Vec<u8>>,
+    /// The printer's answers to commands, by sequence id.
+    answers: Vec<(String, Value)>,
     report: Value,
     got: bool,
     problem: Option<String>,
@@ -566,6 +593,44 @@ impl Watch {
         }
     }
 
+    /// Sends a command (`{"print": {...}}` or `{"system": {...}}`) and waits up to `wait`
+    /// for the printer's answer. Ok(None): sent, no answer in time (some commands get none).
+    pub fn command(&self, mut msg: Value, wait: Duration) -> Result<Option<Value>, String> {
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(20000);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed).to_string();
+        let Some(body) = msg.as_object_mut().and_then(|m| m.values_mut().next()).and_then(Value::as_object_mut) else {
+            return Err("Not a printer command.".into());
+        };
+        body.insert("sequence_id".into(), json!(seq));
+        {
+            let mut g = self.shared.lock().unwrap();
+            if !g.got {
+                if let Some(p) = &g.problem {
+                    return Err(p.clone());
+                }
+            }
+            g.touched = Some(Instant::now());
+            g.outbox.push(msg.to_string().into_bytes());
+        }
+        let until = Instant::now() + wait;
+        while Instant::now() < until {
+            {
+                let mut g = self.shared.lock().unwrap();
+                if let Some(i) = g.answers.iter().position(|(s, _)| *s == seq) {
+                    let (_, v) = g.answers.remove(i);
+                    let result = v.get("result").and_then(Value::as_str).unwrap_or("success");
+                    if !result.eq_ignore_ascii_case("success") {
+                        let why = v.get("reason").and_then(Value::as_str).filter(|r| !r.is_empty() && !r.eq_ignore_ascii_case("fail")).unwrap_or("no reason given");
+                        return Err(format!("The printer said no ({why}). Printing and controls from SpoolBook need LAN Only Mode and Developer Mode on the printer."));
+                    }
+                    return Ok(Some(v));
+                }
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        Ok(None)
+    }
+
     /// The printer's certificate fingerprint, once connected.
     pub fn fingerprint(&self) -> Option<String> {
         self.shared.lock().unwrap().fingerprint.clone()
@@ -593,14 +658,21 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
                 }
                 backoff = Duration::from_secs(2);
                 let mut last_ping = Instant::now();
+                // Short reads, so commands go out promptly.
+                s.sock.set_read_timeout(Some(Duration::from_millis(700))).ok();
+                let request = format!("device/{}/request", t.serial.trim());
                 loop {
-                    {
+                    let out = {
                         let mut g = sh.lock().unwrap();
                         if g.stop || g.touched.is_some_and(|x| x.elapsed() > IDLE) {
                             g.stop = true;
                             let _ = s.write_all(&[0xE0, 0]); // DISCONNECT
                             return;
                         }
+                        std::mem::take(&mut g.outbox)
+                    };
+                    if out.iter().any(|m| s.write_all(&publish_packet(&request, m)).is_err()) {
+                        break;
                     }
                     if last_ping.elapsed() > Duration::from_secs(30) {
                         if s.write_all(&[0xC0, 0]).is_err() {
@@ -612,8 +684,20 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
                         Ok((k, body)) => {
                             if let Some((_, payload)) = parse_publish(k, &body) {
                                 if let Ok(v) = serde_json::from_slice::<Value>(payload) {
+                                    let mut g = sh.lock().unwrap();
+                                    // An answer to a command carries its sequence id back.
+                                    for part in ["print", "system"] {
+                                        let p = v.get(part);
+                                        if let (Some(seq), Some(_)) = (p.and_then(|p| p.get("sequence_id")).and_then(Value::as_str), p.and_then(|p| p.get("command"))) {
+                                            if seq.parse::<u64>().is_ok_and(|n| n >= 20000) {
+                                                g.answers.push((seq.to_string(), p.unwrap().clone()));
+                                                if g.answers.len() > 30 {
+                                                    g.answers.remove(0);
+                                                }
+                                            }
+                                        }
+                                    }
                                     if v.get("print").is_some() {
-                                        let mut g = sh.lock().unwrap();
                                         merge(&mut g.report, &v);
                                         g.got = true;
                                     }
@@ -669,6 +753,192 @@ pub fn test(t: &Target) -> Result<(Live, String), String> {
     }
     let _ = s.write_all(&[0xE0, 0]);
     Err("The printer accepted the access code but sent no status. Check the serial number (Settings › Device on the printer).".into())
+}
+
+// ---- Printing -------------------------------------------------------------------
+
+pub const FTP_PORT: u16 = 990;
+
+fn ftp_reply(c: &mut Tls) -> Result<(u16, String), String> {
+    let mut all = String::new();
+    loop {
+        let mut line = Vec::new();
+        let mut b = [0u8; 1];
+        loop {
+            match c.read(&mut b) {
+                Ok(0) => return Err("The printer closed the file transfer.".into()),
+                Ok(_) => {
+                    if b[0] == b'\n' {
+                        break;
+                    }
+                    line.push(b[0]);
+                }
+                Err(_) => return Err("The printer didn't answer the file transfer in time.".into()),
+            }
+        }
+        let l = String::from_utf8_lossy(&line).trim_end().to_string();
+        all.push_str(&l);
+        all.push('\n');
+        // The last line of a reply is "123 text"; others are "123-text" or free text.
+        if l.len() >= 4 && l.as_bytes()[..3].iter().all(u8::is_ascii_digit) && l.as_bytes()[3] == b' ' {
+            return Ok((l[..3].parse().unwrap_or(0), all));
+        }
+        if l.len() == 3 && l.bytes().all(|x| x.is_ascii_digit()) {
+            return Ok((l.parse().unwrap_or(0), all));
+        }
+    }
+}
+
+fn ftp_expect(c: &mut Tls, ok: &[u16]) -> Result<String, String> {
+    let (code, text) = ftp_reply(c)?;
+    if ok.contains(&code) {
+        Ok(text)
+    } else {
+        Err(format!("The printer's file transfer said: {}", text.trim()))
+    }
+}
+
+fn ftp_cmd(c: &mut Tls, cmd: &str, ok: &[u16]) -> Result<String, String> {
+    c.write_all(format!("{cmd}\r\n").as_bytes()).map_err(|_| "The printer closed the file transfer.".to_string())?;
+    c.flush().ok();
+    ftp_expect(c, ok)
+}
+
+/// The data port from a PASV answer: "227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)".
+pub fn pasv_port(reply: &str) -> Option<u16> {
+    let inside = reply.split('(').nth(1)?.split(')').next()?;
+    let n: Vec<u16> = inside.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+    (n.len() == 6).then(|| n[4] * 256 + n[5])
+}
+
+/// A name the printer's storage takes: no folders, no odd characters, kept short.
+pub fn storage_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let clean: String = base.chars().map(|c| if c.is_ascii_alphanumeric() || "._-()".contains(c) { c } else { '_' }).collect();
+    let (stem, ending) = match clean.to_ascii_lowercase().rfind(".gcode.3mf") {
+        Some(i) => (clean[..i].to_string(), ".gcode.3mf"),
+        None => (clean.trim_end_matches(".3mf").to_string(), ".gcode.3mf"),
+    };
+    let stem: String = stem.chars().take(80).collect();
+    format!("{}{ending}", if stem.is_empty() { "spoolbook".into() } else { stem })
+}
+
+/// Puts a sliced file on the printer's storage (its root folder), over FTPS.
+pub fn upload(t: &Target, name: &str, bytes: &[u8]) -> Result<(), String> {
+    let (h, _) = split_host(&t.host, FTP_PORT);
+    let (cfg, _) = tls_config(t.pin.as_deref())?;
+    let mut c = handshake(&cfg, &h, tcp_to(&h, FTP_PORT, Duration::from_secs(15))?)?;
+    ftp_expect(&mut c, &[220])?;
+    ftp_cmd(&mut c, "USER bblp", &[331, 230])?;
+    ftp_cmd(&mut c, &format!("PASS {}", t.code.trim()), &[230]).map_err(|_| "The printer refused the access code for file transfer. It changes when LAN mode is switched: check it on the printer's screen.".to_string())?;
+    ftp_cmd(&mut c, "TYPE I", &[200])?;
+    ftp_cmd(&mut c, "PBSZ 0", &[200])?;
+    ftp_cmd(&mut c, "PROT P", &[200])?;
+    let pasv = ftp_cmd(&mut c, "PASV", &[227])?;
+    let port = pasv_port(&pasv).ok_or("The printer's file transfer gave no data port.")?;
+    // The data connection goes to the printer's own address, whatever PASV says.
+    let tcp = tcp_to(&h, port, Duration::from_secs(30))?;
+    c.write_all(format!("STOR {name}\r\n").as_bytes()).map_err(|_| "The printer closed the file transfer.".to_string())?;
+    c.flush().ok();
+    // The printer answers 150, then expects TLS on the data connection, resuming this session.
+    let mut d = handshake(&cfg, &h, tcp)?;
+    ftp_expect(&mut c, &[150, 125])?;
+    d.write_all(bytes).map_err(|e| format!("Sending the file to the printer failed ({e}). Is its storage (SD card) in and not full?"))?;
+    d.flush().ok();
+    d.conn.send_close_notify();
+    let _ = d.conn.complete_io(&mut d.sock);
+    let _ = d.sock.shutdown(std::net::Shutdown::Write);
+    ftp_expect(&mut c, &[226, 250])?;
+    let _ = ftp_cmd(&mut c, "QUIT", &[221]);
+    Ok(())
+}
+
+/// What the print should do before it starts.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct PrintOptions {
+    pub bed_leveling: bool,
+    pub flow_calibration: bool,
+    pub vibration_calibration: bool,
+    pub timelapse: bool,
+}
+
+/// The `project_file` command for a file already on the printer's storage. `map` gives,
+/// for each of the file's filaments (0-based) in use, the tray: AMS unit × 4 + slot, or 254
+/// for the external spool. Filaments not in `map` are unused (-1).
+pub fn start_message(name: &str, plate: u32, map: &[(u32, i32)], o: &PrintOptions) -> Value {
+    let len = map.iter().map(|(i, _)| *i as usize + 1).max().unwrap_or(0);
+    let mut ams = vec![-1i32; len];
+    for (i, tray) in map {
+        ams[*i as usize] = *tray;
+    }
+    let use_ams = map.iter().any(|(_, t)| *t != 254);
+    let subtask = name.trim_end_matches(".gcode.3mf").trim_end_matches(".3mf");
+    json!({"print": {
+        "command": "project_file",
+        "param": format!("Metadata/plate_{}.gcode", plate.max(1)),
+        "project_id": "0",
+        "profile_id": "0",
+        "task_id": "0",
+        "subtask_id": "0",
+        "subtask_name": subtask,
+        "file": name,
+        "url": format!("file:///sdcard/{name}"),
+        "md5": "",
+        "timelapse": o.timelapse,
+        "bed_type": "auto",
+        "bed_levelling": o.bed_leveling,
+        "bed_leveling": o.bed_leveling,
+        "flow_cali": o.flow_calibration,
+        "vibration_cali": o.vibration_calibration,
+        "layer_inspect": false,
+        "use_ams": use_ams,
+        "ams_mapping": if use_ams { json!(ams) } else { json!([]) },
+    }})
+}
+
+/// Sends the file and starts it. Refuses while the printer is busy.
+pub fn print(w: &Watch, name: &str, bytes: &[u8], plate: u32, map: &[(u32, i32)], o: &PrintOptions) -> Result<(), String> {
+    let live = w.live(Duration::from_secs(6));
+    if !live.online {
+        return Err(live.problem.unwrap_or_else(|| "The printer isn't answering.".into()));
+    }
+    if live.state == "printing" || live.state == "paused" {
+        return Err("The printer is busy with another print.".into());
+    }
+    upload(w.target(), name, bytes)?;
+    match w.command(start_message(name, plate, map, o), Duration::from_secs(15))? {
+        Some(_) => Ok(()),
+        None => {
+            // No answer: see whether it started anyway.
+            let until = Instant::now() + Duration::from_secs(15);
+            while Instant::now() < until {
+                let l = w.live(Duration::from_secs(2));
+                if l.state == "printing" {
+                    return Ok(());
+                }
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            Err("The file is on the printer, but it didn't start the print. Starting prints from SpoolBook needs LAN Only Mode and Developer Mode on (Settings › Network on the printer).".into())
+        }
+    }
+}
+
+/// Pause, resume or stop the current print.
+pub fn job(w: &Watch, action: &str) -> Result<(), String> {
+    let cmd = match action {
+        "pause" | "resume" | "stop" => action,
+        _ => return Err("Unknown action.".into()),
+    };
+    w.command(json!({"print": {"command": cmd, "param": ""}}), Duration::from_secs(8)).map(|_| ())
+}
+
+/// The chamber light on or off.
+pub fn set_light(w: &Watch, on: bool) -> Result<bool, String> {
+    w.command(
+        json!({"system": {"command": "ledctrl", "led_node": "chamber_light", "led_mode": if on { "on" } else { "off" }, "led_on_time": 500, "led_off_time": 500, "loop_times": 0, "interval_time": 0}}),
+        Duration::from_secs(6),
+    )?;
+    Ok(on)
 }
 
 // ---- Camera (A1 and P1 series: JPEG pictures on port 6000) ---------------------
@@ -755,6 +1025,20 @@ pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn print_message_maps_trays() {
+        let m = start_message("cube.gcode.3mf", 2, &[(0, 2), (2, 254)], &PrintOptions { bed_leveling: true, ..Default::default() });
+        assert_eq!(m.pointer("/print/param"), Some(&json!("Metadata/plate_2.gcode")));
+        assert_eq!(m.pointer("/print/ams_mapping"), Some(&json!([2, -1, 254])));
+        assert_eq!(m.pointer("/print/use_ams"), Some(&json!(true)));
+        assert_eq!(m.pointer("/print/url"), Some(&json!("file:///sdcard/cube.gcode.3mf")));
+        let ext = start_message("a.gcode.3mf", 1, &[(0, 254)], &PrintOptions::default());
+        assert_eq!(ext.pointer("/print/use_ams"), Some(&json!(false)));
+        assert_eq!(pasv_port("227 Entering Passive Mode (192,168,1,5,195,80)."), Some(195 * 256 + 80));
+        assert_eq!(storage_name("My Cube (v2)!.gcode.3mf"), "My_Cube_(v2)_.gcode.3mf");
+        assert_eq!(storage_name("a/b/plate.3mf"), "plate.gcode.3mf");
+    }
 
     // A throwaway self-signed key made for these tests (X.509 v1, like Bambu's,
     // and the same key as v3), plus an RSA PKCS#1 SHA-256 signature of MSG.
