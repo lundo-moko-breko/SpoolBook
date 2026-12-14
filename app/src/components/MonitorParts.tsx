@@ -86,7 +86,7 @@ export function Sparkline(props: { points: { t: number; v: number; target?: numb
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** Nozzle, bed, chamber (where there is one) and progress: big numbers with history lines. */
-export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean; progress?: ReactNode }) {
+export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean; status: { head: string; sub: string; kind: string } }) {
   const { l, trend } = props;
   const busy = l.state === "printing" || l.state === "paused";
   const cells = l.temps.length + 1;
@@ -103,10 +103,10 @@ export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean; p
           </div>
         );
       })}
-      <div className="mon-panel mon-progress">
-        <span className="mon-panel-label">Progress</span>
-        <b>{busy && l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : l.state === "complete" ? "Done" : "—"}</b>
-        <span className="mon-panel-sub">{props.progress ?? (busy ? "printing" : "no print")}</span>
+      <div className={`mon-panel mon-progress status-${props.status.kind}`} role="status" aria-live="polite">
+        <span className="mon-panel-label"><span className="status-dot" aria-hidden />Status</span>
+        <b className={props.status.head.length > 6 ? "words" : ""}>{props.status.head}</b>
+        <span className="mon-panel-sub mon-status-sub">{props.status.sub}</span>
         {props.lines && busy && (
           <Sparkline points={trend.filter((s) => s.progress !== undefined).map((s) => ({ t: s.t, v: s.progress! }))} fixed={[0, 1]} color="var(--accent)" minutes={60} label="Progress over the last hour" />
         )}

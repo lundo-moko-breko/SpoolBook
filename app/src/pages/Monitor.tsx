@@ -31,18 +31,31 @@ export function stateText(l: Live): string {
 /** Stages before the print proper, shown as getting ready. */
 const PREP = /level|heat|calibrat|compensat|purg|clean|load|hom|scan|check|fetch|cool/i;
 
-/** A clear status beside Pause and Stop: a colored dot and the stage in words. Not a button. */
-function StatusChip(props: { l: Live }) {
-  const { l } = props;
+/**
+ * The Status panel's headline and detail: the stage while it gets ready ("Bed leveling",
+ * with the heaters it's waiting on), the percentage while it prints, and how it ended.
+ */
+export function statusOf(l: Live): { head: string; sub: string; kind: string } {
   const text = stateText(l);
-  const kind = l.state === "printing" && l.stage && PREP.test(l.stage) ? "prep" : /paused/i.test(text) ? "paused" : l.state;
-  const layer = l.state === "printing" && kind !== "prep" && l.layer !== undefined && l.layers ? ` · layer ${l.layer} of ${l.layers}` : "";
-  return (
-    <span className={`status-chip ${kind}`} role="status" aria-live="polite">
-      <span className="status-dot" aria-hidden />
-      <span>{text}{layer}</span>
-    </span>
-  );
+  const prep = l.state === "printing" && !!l.stage && PREP.test(l.stage);
+  const kind = prep ? "prep" : /paused/i.test(text) ? "paused" : l.state;
+  const layer = l.layer !== undefined && l.layers ? `layer ${l.layer} of ${l.layers}` : "";
+  const left = l.remaining_s !== undefined ? `${duration(l.remaining_s)} left` : "";
+  if (prep) {
+    const warming = l.temps.filter((t) => t.target && t.actual < t.target - 3).map((t) => `${short(t.name)} ${Math.round(t.actual)} → ${Math.round(t.target!)}°`);
+    return { head: text, sub: warming.join(" · ") || l.message || "Getting ready", kind };
+  }
+  if (l.state === "printing") {
+    return { head: l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : text, sub: [l.stage && l.stage !== "Printing" ? l.stage : "Printing", layer, left].filter(Boolean).join(" · "), kind };
+  }
+  if (l.state === "paused") return { head: text, sub: [l.message, layer].filter(Boolean).join(" · ") || "Waiting to resume", kind };
+  if (l.state === "error") return { head: "Error", sub: l.message ?? l.problem ?? "", kind };
+  if (l.state === "complete" || l.state === "cancelled") {
+    const j = l.last_job;
+    return { head: text, sub: [fileName(l.ended?.file ?? l.file), j?.print_s ? duration(j.print_s) : "", l.used_g ? `${l.used_g.toFixed(1)} g` : ""].filter(Boolean).join(" · "), kind };
+  }
+  if (l.state === "offline") return { head: "Offline", sub: l.problem ?? "", kind };
+  return { head: text, sub: l.ended ? `Last: ${fileName(l.ended.file)}` : "No print", kind };
 }
 
 export const STATE_LABEL: Record<string, string> = {
@@ -630,7 +643,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         return box(
           "Print",
           <div className="live-job">
-            <div className="live-file" title={l.file}><b>{fileName(l.file)}</b></div>
+            <div className="live-file" title={fileName(l.file)}><b>{fileName(l.file)}</b></div>
             {l.options && l.options.length > 0 && (
               <div className="live-options small" title="What the printer says this print runs with">
                 <span className="muted">Printer confirmed:</span>
@@ -650,7 +663,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         if (!l.online) return null;
         return box(
           "Temperatures and progress",
-          <Panels l={l} trend={trend} lines={layout.lines} progress={busy && l.remaining_s !== undefined ? `${duration(l.remaining_s)} left` : undefined} />,
+          <Panels l={l} trend={trend} lines={layout.lines} status={statusOf(l)} />,
           <span className="mon-mini">
             {l.temps.map((t) => <span key={t.name}>{tempLabel(t.name)} {Math.round(t.actual)}°</span>)}
             {busy && l.progress !== undefined && <span>{Math.round(l.progress * 100)}%</span>}
@@ -785,7 +798,6 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
         {l.online && (
           <div className="live-controls">
-            <StatusChip l={l} />
             {l.control === "anycubic" && !inHub && !busy && (
               <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
             )}

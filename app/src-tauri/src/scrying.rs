@@ -158,6 +158,11 @@ fn add_lan(live: &mut Live, lan: Live) {
         live.fans = lan.fans;
     }
     live.feeders = lan.feeders;
+    // Moonraker on Rinkhals only knows jobs it saw by their temporary path; LAN Mode
+    // names the job as it was sent (and the last one once it's done).
+    if let Some(f) = lan.file.clone().or_else(|| lan.last_job.as_ref().map(|j| j.file.clone()).filter(|f| !f.is_empty())) {
+        live.file = Some(f);
+    }
     if lan.stage.is_some() {
         live.stage = lan.stage;
     }

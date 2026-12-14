@@ -658,7 +658,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
     }
     let last = info.get("last_project").filter(|l| l.is_object()).map(|l| Job {
         id: l.get("task_id").map(|t| t.to_string().trim_matches('"').to_string()).unwrap_or_default(),
-        file: base_name(l.get("filename").and_then(Value::as_str).unwrap_or("")),
+        file: base_name(l.get("display_filename").or(l.get("filename")).and_then(Value::as_str).unwrap_or("")),
         status: match (num(l.get("print_status")).map(|x| x as i64), l.get("state").and_then(Value::as_str).unwrap_or("")) {
             (Some(2), _) | (_, "finished") => "completed".into(),
             (Some(3), _) => "cancelled".into(),
@@ -675,7 +675,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         online: true,
         state: state.into(),
         message,
-        file: p("filename").and_then(Value::as_str).map(base_name),
+        file: p("display_filename").or(p("filename")).and_then(Value::as_str).filter(|f| !f.is_empty()).map(base_name),
         progress: num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
         layer: num(p("curr_layer")).map(|x| x as u32),
         layers: num(p("total_layers")).map(|x| x as u32).filter(|x| *x > 0),
