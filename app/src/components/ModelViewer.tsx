@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { VaultMesh } from "../types";
+import CloseX from "./CloseX";
 
 /**
  * A 3D look at one model file (STL, OBJ or .3mf) from the Vault. Drag to turn,
@@ -130,16 +131,13 @@ export default function ModelViewer(props: { id: string; path: string; work?: bo
     setWireRef.current(wire);
   }, [wire, mesh]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [props.onClose]);
+  // Esc closes it like every dialog (main.tsx).
 
   const name = props.path.split("/").pop() ?? props.path;
   return (
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal model-viewer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D view of ${name}`}>
+        <CloseX />
         <div className="model-viewer-head">
           <h2>{props.title}</h2>
           <span className="muted small vault-path">{name}</span>

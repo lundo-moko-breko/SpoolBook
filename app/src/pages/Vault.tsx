@@ -6,6 +6,7 @@ import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
 import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
+import CloseX from "../components/CloseX";
 
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
@@ -355,6 +356,7 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add a model to the Vault</h2>
         {!look && (
           <>
@@ -710,7 +712,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); props.onSaved(r); setNote(msg); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>
@@ -745,6 +747,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Edit {a.title}</h2>
         {error && <div className="notice error">{error}</div>}
         <div className="form-grid">
@@ -787,6 +790,7 @@ function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: Sto
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add a revision</h2>
         <p className="muted">A .3mf you saved from the slicer after changing the model. It becomes the newest on its branch, and the one before stays, renamed with its revision number.</p>
         {error && <div className="notice error">{error}</div>}

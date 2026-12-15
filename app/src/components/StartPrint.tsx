@@ -13,6 +13,7 @@ import { recordStart, type RunSlot } from "../printRuns";
 import type { Artifact, QueueChoices, StoredRecord } from "../types";
 import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
+import CloseX from "./CloseX";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -326,6 +327,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Start print</h2>
         {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits in the queue until you start it.</p>}
         {queueing && file && <p className="small muted">{entry.nickname} is printing. Choose the slots and options now; the file waits in its queue, and starts when you press "Plate cleared, start next".</p>}

@@ -4,6 +4,7 @@ import type { CatalogPrinter } from "../types";
 import { controlTier, fmt } from "../util";
 import { useWorkshop } from "../workshop";
 import PrinterForm from "../components/PrinterForm";
+import CloseX from "../components/CloseX";
 
 const PAGE = 120;
 
@@ -114,6 +115,7 @@ function PrinterDrawer(props: { p: CatalogPrinter; onClose: () => void; onAdd: (
   return portal(
     <div className="overlay" onClick={onClose}>
       <div className="drawer" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <div className="brandline muted">{p.brand}</div>
         <h2 style={{ margin: "0 0 10px" }}>{p.model}</h2>
         <div className="actions">

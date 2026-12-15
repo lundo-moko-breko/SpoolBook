@@ -8,6 +8,7 @@ import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
+import CloseX from "./CloseX";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -159,6 +160,7 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{title}</h2>
         {mode === "keep" && <p className="muted">It becomes the newest on its branch. The one before stays, renamed with its revision number.</p>}
         {mode === "overwrite" && (
@@ -197,7 +199,7 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: () => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
@@ -213,7 +215,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
       const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
       const bv = cat?.build_volume;
       const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
-      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from);
+      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id);
       setMade({ ...r, printer: p.id });
     } catch (e) {
       setError(errText(e));
@@ -225,6 +227,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className={`modal ${made ? "vault-fit-wide" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{props.from ? "Fit to a printer" : "New project for a printer"}</h2>
         {error && <div className="notice error">{error}</div>}
         {!made ? (
@@ -255,7 +258,17 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
           </>
         ) : (
           <>
-            <PrintLauncher initialSource={made.source} printerId={made.printer} output={made.output} onOpened={props.onOpened} />
+            <PrintLauncher
+              initialSource={made.source}
+              printerId={made.printer}
+              output={made.output}
+              onOpened={(file, attention, slicer) => {
+                // Nothing to read: close, and say where it went. Warnings keep it open.
+                if (attention.length) return props.onOpened();
+                props.onOpened(`Opened ${file.split(/[\\/]/).pop()} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
+                props.onClose();
+              }}
+            />
             <div className="modal-foot">
               <button className="btn" onClick={props.onClose}>Close</button>
             </div>
@@ -334,6 +347,7 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Print {props.path.split("/").pop()}</h2>
         {error && <div className="notice error">{error}</div>}
         {list.length === 0 ? (
@@ -536,6 +550,7 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Edit {f.label || name}</h2>
         <p className="muted small vault-path">{f.path}{rev ? ` · revision ${rev.id} on ${rev.branch}` : ""}</p>
         {error && <div className="notice error">{error}</div>}

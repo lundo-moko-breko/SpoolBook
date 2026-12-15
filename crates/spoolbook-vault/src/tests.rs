@@ -447,17 +447,28 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
     let models = vec![b.clone(), a.clone()];
     // A kept project of the same name.
     assert_eq!(
-        sliced::find_model(&root, &models, "swing-bin_plate_1.gcode.3mf"),
+        sliced::find_model(&root, &models, "swing-bin_plate_1.gcode.3mf", None),
         Some((1, "swing-bin.3mf".into()))
     );
     // A working copy made for a printer wins.
-    let out = work::new_output(&root, &a, "swing-bin_BL-A1.3mf", "New project").unwrap();
+    let out = work::new_output(&root, &a, "swing-bin_BL-A1.3mf", "New project", Some("lil-panda")).unwrap();
     fs::write(&out, project("Swing Bin", " a1")).unwrap();
     assert_eq!(
-        sliced::find_model(&root, &models, "swing-bin_BL-A1.gcode.3mf"),
+        sliced::find_model(&root, &models, "swing-bin_BL-A1.gcode.3mf", None),
         Some((1, ".spoolbook/work/swing-bin_BL-A1.3mf".into()))
     );
-    assert_eq!(sliced::find_model(&root, &models, "benchy.gcode.3mf"), None);
+    // Orca adds material and time to the name.
+    assert_eq!(
+        sliced::find_model(&root, &models, "swing-bin_BL-A1_PLA_16m2s.gcode.3mf", None),
+        Some((1, ".spoolbook/work/swing-bin_BL-A1.3mf".into()))
+    );
+    assert_eq!(sliced::find_model(&root, &models, "benchy.gcode.3mf", None), None);
+    // Any name, from the printer a project was just set up for.
+    assert_eq!(
+        sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("lil-panda")),
+        Some((1, ".spoolbook/work/swing-bin_BL-A1.3mf".into()))
+    );
+    assert_eq!(sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("big-max")), None);
 
     let g = q.join("swing-bin_BL-A1.gcode.3mf");
     fs::write(&g, b"PK fake").unwrap();

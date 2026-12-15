@@ -216,6 +216,11 @@ a { color: var(--accent); }
 }
 .field.wide { grid-column: 1 / -1; }
 .field .from { font-size: 11px; color: var(--ink-3); }
+/* The window-style close: top right, top left on a Mac; stays put while the dialog scrolls. */
+.modal-x { position: sticky; top: 0; float: right; z-index: 2; width: 28px; height: 28px; margin: -10px -12px 4px 8px; border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 50%; background: var(--panel); color: var(--muted, inherit); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.modal-x:hover { background: var(--hover, rgba(0,0,0,.06)); color: inherit; }
+html.mac .modal-x { float: left; margin: -10px 10px 4px -12px; }
+@media (max-width: 599px) { html.mac .modal-x, .modal-x { float: right; margin: -6px -6px 4px 8px; width: 34px; height: 34px; } }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 .lib-page { padding: 24px; overflow-y: auto; flex: 1; min-width: 0; }

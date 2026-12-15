@@ -11,6 +11,7 @@ import QuickCast from "./QuickCast";
 import { inHub } from "../api";
 import { labelOf, showCode } from "../labels";
 import { enclosureNote, exposure, feedActive, feedHeads, feedsOf, feedStorage, headOf, headOfSlot, headsOf, isAt, sharedFeed, slotActive, wiringLabel, pausedBy, switchManual, slotLabel, storageLabel, loadSpool, spoolColor, spoolNo, trackUntracked, unloadSpool, whereIs, type SpoolRec } from "../spools";
+import CloseX from "./CloseX";
 
 /** Touch screens open with a tap; mice with a double-click. */
 const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
@@ -231,6 +232,7 @@ function SpoolPicker(props: { title: string; exclude?: string; onClose: () => vo
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{props.title}</h2>
         <input className="search wide-input" autoFocus placeholder="e.g. PETG black" value={query} onChange={(e) => setQuery(e.target.value)} />
         {untracked > 0 && (

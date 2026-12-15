@@ -10,6 +10,7 @@ import { useWorkshop } from "../workshop";
 import { kindLabel, PLACE_KINDS, placeName, placesWithin, placeStorage, placeUse, STORAGE, storageLabel, storeSpool, updateSpool } from "../spools";
 import type { Storage } from "../types";
 import { AREA_KINDS, areaOf, defaultShelf } from "../sites";
+import CloseX from "./CloseX";
 
 /** Your storage places: shelves, dry boxes, dryers, humidity-controlled bins. */
 export default function PlacesEditor(props: { onClose: () => void }) {
@@ -42,6 +43,7 @@ export default function PlacesEditor(props: { onClose: () => void }) {
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Locations</h2>
         <div className="muted small">
           Where you keep spools besides the shelf: racks, dry boxes, a filament dryer, humidity-controlled bins. Spools taken out of a dryer get today's

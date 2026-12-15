@@ -526,6 +526,9 @@ struct PartsArgs {
     code: Option<String>,
     #[serde(default)]
     printer: Option<String>,
+    /// Which of your printers it's for: its sliced file is expected back.
+    #[serde(default)]
+    printer_id: Option<String>,
 }
 
 fn work_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::work::Work>> {
@@ -633,7 +636,7 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
         }
         None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]))?, slug, format!("New project for {printer}")),
     };
-    let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note)?;
+    let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note, a.printer_id.as_deref())?;
     Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
 }
 
@@ -657,7 +660,7 @@ fn sliced_match(state: &AppState, a: SlicedArgs) -> CmdResult<Value> {
     let (_, name) = crate::scrying::queue_file(state, &a.id, &a.job)?;
     let Ok((_, root)) = store_root(state) else { return Ok(Value::Null) };
     let models: Vec<Artifact> = artifacts(state)?.into_iter().filter_map(|r| serde_json::from_value(r.record).ok()).collect();
-    Ok(match vault::sliced::find_model(&root, &models, &name) {
+    Ok(match vault::sliced::find_model(&root, &models, &name, Some(&a.id)) {
         Some((i, from)) => json!({ "artifact": models[i].id, "title": models[i].title, "from": from }),
         None => Value::Null,
     })

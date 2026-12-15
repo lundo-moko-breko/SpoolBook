@@ -104,21 +104,28 @@ pub fn stem(name: &str) -> String {
 /// and the file it was made from. A working copy of the same name wins over
 /// a kept project; a name that only starts with the model's folder name
 /// comes last. None when nothing fits.
-pub fn find_model(root: &Path, models: &[Artifact], name: &str) -> Option<(usize, String)> {
+pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<&str>) -> Option<(usize, String)> {
     let want = stem(name);
     if want.is_empty() {
         return None;
     }
-    let mut best: Option<(u8, usize, String)> = None;
-    let mut offer = |score: u8, i: usize, from: String| {
-        if best.as_ref().is_none_or(|(s, _, _)| score > *s) {
-            best = Some((score, i, from));
+    // Slicers add to the name ("<name>_PLA_16m", "<name>_plate_1"), so a
+    // name that starts with a project's name and "_" counts too.
+    let named = |s: &str| !s.is_empty() && (want == s || want.starts_with(&format!("{s}_")));
+    let since = {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+        spoolbook_core::library::rfc3339(now - 2 * 86_400)
+    };
+    let mut best: Option<(u8, String, usize, String)> = None;
+    let mut offer = |score: u8, when: String, i: usize, from: String| {
+        if best.as_ref().is_none_or(|(s, w, _, _)| score > *s || (score == *s && when > *w)) {
+            best = Some((score, when, i, from));
         }
     };
     for (i, a) in models.iter().enumerate() {
         for w in work::list(root, a) {
-            if w.kind == "project" && stem(&w.file) == want {
-                offer(3, i, format!("{}/{}", work::WORK, w.file));
+            if w.kind == "project" && named(&stem(&w.file)) {
+                offer(if stem(&w.file) == want { 5 } else { 4 }, String::new(), i, format!("{}/{}", work::WORK, w.file));
             }
         }
         for f in a
@@ -126,9 +133,13 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str) -> Option<(usize
             .iter()
             .filter(|f| matches!(f.role.as_str(), "base" | "variant" | "revision"))
         {
-            if stem(&f.path) == want {
-                offer(2, i, f.path.clone());
+            if named(&stem(&f.path)) {
+                offer(if stem(&f.path) == want { 3 } else { 2 }, String::new(), i, f.path.clone());
             }
+        }
+        // A project set up for this printer lately: its file is on the way back.
+        if let Some((file, at)) = printer.and_then(|p| work::expected_for(root, a, p, &since)) {
+            offer(2, at, i, format!("{}/{}", work::WORK, file));
         }
         let slug = a
             .folder
@@ -136,11 +147,11 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str) -> Option<(usize
             .next()
             .unwrap_or(&a.id)
             .to_ascii_lowercase();
-        if !slug.is_empty() && (want == slug || want.starts_with(&format!("{slug}_"))) {
-            offer(1, i, String::new());
+        if named(&slug) {
+            offer(1, String::new(), i, String::new());
         }
     }
-    best.map(|(_, i, f)| (i, f))
+    best.map(|(_, _, i, f)| (i, f))
 }
 
 /// Copies a sliced file into the model's `sliced/` folder (never over another

@@ -733,8 +733,8 @@ export const api = {
     return previewPicture(path);
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string): Promise<{ source: string; output: string }> {
-    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null });
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string): Promise<{ source: string; output: string }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null });
     return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
   },
   /** Projects SpoolBook made for the slicer lately (desktop). */
