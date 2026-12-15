@@ -17,6 +17,7 @@ import { journalStep, restoreSpools, snap, spoolLinks, spoolShort, TrailSlot, us
 import MoveTool from "./MoveTool";
 import { destOf, resolveScan, type Found } from "./resolve";
 import { chainMs, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
+import CloseX from "../components/CloseX";
 
 type View =
   | { kind: "scan" }
@@ -338,6 +339,7 @@ function BulkSheet(props: { onClose: () => void }) {
   return portal(
     <div className="overlay smart-sheet-wrap" onClick={props.onClose}>
       <div className="smart-sheet" role="dialog" aria-label="Bulk jobs" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <div className="smart-why">Bulk jobs</div>
         {jobs.map((j) => (
           <button key={j.label} className="btn big wide bulk-job" onClick={j.go}>
@@ -370,6 +372,7 @@ function SmartCard(props: { smart: Smart; busy: boolean; onRun: (a: Act) => void
         portal(
           <div className="overlay smart-sheet-wrap" onClick={() => props.setMore(false)}>
             <div className="smart-sheet" role="dialog" aria-label="More options" onClick={(e) => e.stopPropagation()}>
+              <CloseX />
               <div className="smart-why">{smart.why}</div>
               {rest.map((x) => (
                 <button key={x.id} className="btn big wide" onClick={() => props.onRun(x)}>{x.label}</button>

@@ -92,6 +92,57 @@ pub struct FileEntry {
     /// `base`, `variant`, `revision`, `model`, `design`, `image`, `doc`,
     /// `sliced` or `other`.
     pub role: String,
+    /// A sliced file: what it was sliced for and from, read when it was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sliced: Option<SlicedFor>,
+    /// Your own name for it, shown instead of the file name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    /// `tested`, `good`, `failed` or `archived`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// The one to use first (for its printer, when it's sliced).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub favorite: bool,
+}
+
+impl FileEntry {
+    /// Copies what you set on a file (label, notes, status, favorite, sliced facts).
+    pub fn keep_meta(&mut self, old: &FileEntry) {
+        self.label = old.label.clone();
+        self.notes = old.notes.clone();
+        self.status = old.status.clone();
+        self.favorite = old.favorite;
+        if self.sliced.is_none() {
+            self.sliced = old.sliced.clone();
+        }
+    }
+}
+
+/// What a sliced file was made for: the printer model or preset the slicer
+/// wrote into it, and the revision it was sliced from, where known.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct SlicedFor {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nozzle: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plate: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_g: Option<f64>,
+    /// Which of your printers sent it back, when a slicer did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub received_by: Option<String>,
+    /// The revision it was sliced from (`r3`), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_rev: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kept_at: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -138,6 +189,9 @@ pub struct Revision {
     /// Times its file was overwritten in place, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub amended: Vec<Amend>,
+    /// Its file was deleted (it's in the trash for a while); the history stays.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub removed: bool,
 }
 
 /// One overwrite of a revision's file. The file before it went to

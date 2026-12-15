@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { api } from "../api";
 import type { Reagent, ResolvedReagent } from "../types";
 import { slugify } from "../util";
+import CloseX from "./CloseX";
 
 // Each form field maps to a top-level record field, optionally inside an object.
 type FieldDef = { key: string; label: string; group?: string; kind?: "text" | "number" | "bool" | "area" };
@@ -152,6 +153,7 @@ export default function ReagentEditor(props: {
   return portal(
     <div className="overlay center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{editor.mode === "new" ? "New filament" : editor.mode === "variant" ? "Make a variant" : `Edit ${base?.reagent.name}`}</h2>
         <div className="muted small">
           {variantOf

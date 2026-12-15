@@ -6,6 +6,7 @@ import { guessHex, patternOf } from "../colors";
 import Spool from "./Spool";
 import { COMMON_COLORS, useWorkshop } from "../workshop";
 import { colorCount, isActive, renameColor, setColorCount } from "../spools";
+import CloseX from "./CloseX";
 
 /** A color row while editing: `orig` is its saved name, to follow renames. */
 type Row = OwnedColor & { orig?: string };
@@ -94,6 +95,7 @@ export default function OwnColors(props: {
   return portal(
     <div className="overlay center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <div className="muted">{r.brand}</div>
         <h2>{r.name}</h2>
         <div className="muted small">{ws.colorsOnly ? "Which colors do you have?" : "Which colors do you have, and how many spools of each?"}</div>

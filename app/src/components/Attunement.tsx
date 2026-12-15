@@ -24,6 +24,7 @@ import {
   type AttunementRecord,
   type TestId,
 } from "../attune";
+import CloseX from "./CloseX";
 
 /** The calibrated values in a line: "245 °C · flow 0.965 · PA 0.042". */
 function Values(props: { a: Attuned }) {
@@ -265,6 +266,7 @@ export function CalibrateDialog(props: { companion?: string; reagent?: string; n
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal attune-modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Attune</h2>
         <div className="muted small" style={{ marginBottom: 8 }}>
           SpoolBook doesn't print the test itself. You print it from your slicer, look at the result, and come back here to say what you see. SpoolBook works

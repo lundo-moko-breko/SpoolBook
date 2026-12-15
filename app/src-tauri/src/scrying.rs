@@ -658,6 +658,46 @@ pub struct StartArgs {
     /// Run the ACE dryer during the print: °C and minutes, on each box in use.
     #[serde(default)]
     pub dry: Option<DryArgs>,
+    /// You confirmed printing a file sliced for another nozzle size.
+    #[serde(default)]
+    pub allow_nozzle: bool,
+    /// You confirmed printing a file that doesn't say which printer it's for.
+    #[serde(default)]
+    pub allow_unknown: bool,
+}
+
+/// Refuses a file sliced for another printer model, and (unless you said so)
+/// another nozzle size or no printer at all. Every way of starting a print
+/// comes through here.
+pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::SlicedInfo, allow_nozzle: bool, allow_unknown: bool) -> CmdResult<()> {
+    let rec = {
+        let lib = state.library.lock().unwrap();
+        let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+        let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
+        records.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).map(|r| r.record).ok_or("That printer isn't in the library.")?
+    };
+    let s = |k: &str| rec.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+    let (nick, brand, model) = (s("nickname"), s("brand"), s("model"));
+    let kind = format!("{brand} {}", spoolbook_slicers::sliced::model_without_brand(&brand, &model)).trim().to_string();
+    match info.printer.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
+        None if !allow_unknown => return Err(format!("UNKNOWN_PRINTER: This file doesn't say which printer it was sliced for. Check it was sliced for {nick} ({kind}) before printing.")),
+        None => {}
+        Some(p) if !spoolbook_slicers::sliced::fits_printer(p, &brand, &model) => {
+            let p = spoolbook_slicers::sliced::printer_from_code(p).unwrap_or(p);
+            return Err(format!("WRONG_PRINTER: This file was sliced for {p}, and {nick} is a {kind}. Slice it for {nick} first."));
+        }
+        Some(_) => {}
+    }
+    // The nozzle the printer has on now, from its installed gear.
+    let installed = rec.pointer("/installed/nozzles/0").and_then(Value::as_str).and_then(|nid| {
+        rec.get("gear")?.as_array()?.iter().find(|g| g.get("id").and_then(Value::as_str) == Some(nid))?.get("size")?.as_f64()
+    });
+    if let (Some(want), Some(have)) = (info.nozzle, installed) {
+        if (want - have).abs() > 0.01 && !allow_nozzle {
+            return Err(format!("WRONG_NOZZLE: This file was sliced for a {want} mm nozzle, and {nick} has a {have} mm nozzle on. Slice it for {have} mm, or change the nozzle (and its setting in My printers) first."));
+        }
+    }
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -673,6 +713,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     }
     let (name, bytes) = read_print_file(&a.path)?;
     let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    check_fits(state, &a.id, &info, a.allow_nozzle, a.allow_unknown)?;
     let c = match control(state, &a.id)? {
         Control::Lan(c, host) => (c, host),
         Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1)),
@@ -806,10 +847,15 @@ fn jobs(state: &AppState, id: &str) -> CmdResult<Vec<(JobMeta, std::path::PathBu
     Ok(out)
 }
 
+/// A queued job's file and its name.
+pub fn queue_file(state: &AppState, id: &str, job: &str) -> CmdResult<(std::path::PathBuf, String)> {
+    jobs(state, id)?.into_iter().find(|(m, _)| m.job == job).map(|(m, p)| (p, m.name)).ok_or_else(|| "That file has left the queue.".to_string())
+}
+
 /// Reading a sliced file takes a moment; the queue is asked every few seconds.
 static INFO_CACHE: std::sync::LazyLock<Mutex<HashMap<std::path::PathBuf, PrintFile>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
 
-fn print_file_at(path: &std::path::Path) -> CmdResult<PrintFile> {
+pub fn print_file_at(path: &std::path::Path) -> CmdResult<PrintFile> {
     if let Some(f) = INFO_CACHE.lock().unwrap().get(path) {
         return Ok(f.clone());
     }

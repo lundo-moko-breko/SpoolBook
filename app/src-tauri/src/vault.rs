@@ -526,6 +526,9 @@ struct PartsArgs {
     code: Option<String>,
     #[serde(default)]
     printer: Option<String>,
+    /// Which of your printers it's for: its sliced file is expected back.
+    #[serde(default)]
+    printer_id: Option<String>,
 }
 
 fn work_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::work::Work>> {
@@ -633,8 +636,120 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
         }
         None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]))?, slug, format!("New project for {printer}")),
     };
-    let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note)?;
+    let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note, a.printer_id.as_deref())?;
     Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
+}
+
+/// A queued sliced file: `id` is the PRINTER (so a slicer key only reaches its own queue).
+#[derive(Deserialize)]
+struct SlicedArgs {
+    id: String,
+    job: String,
+    #[serde(default)]
+    artifact: Option<String>,
+    /// The receiving printer's model code, added to the kept file's name.
+    #[serde(default)]
+    code: Option<String>,
+    /// The file it was sliced from (a working copy or a kept project), from the match.
+    #[serde(default)]
+    from: Option<String>,
+}
+
+/// The model a queued sliced file came from, if its name says so.
+fn sliced_match(state: &AppState, a: SlicedArgs) -> CmdResult<Value> {
+    let (_, name) = crate::scrying::queue_file(state, &a.id, &a.job)?;
+    let Ok((_, root)) = store_root(state) else { return Ok(Value::Null) };
+    let models: Vec<Artifact> = artifacts(state)?.into_iter().filter_map(|r| serde_json::from_value(r.record).ok()).collect();
+    Ok(match vault::sliced::find_model(&root, &models, &name, Some(&a.id)) {
+        Some((i, from)) => json!({ "artifact": models[i].id, "title": models[i].title, "from": from }),
+        None => Value::Null,
+    })
+}
+
+/// Keeps a queued sliced file in a model's sliced/ folder.
+fn sliced_keep(state: &AppState, a: SlicedArgs) -> CmdResult<StoredRecord> {
+    let (path, name) = crate::scrying::queue_file(state, &a.id, &a.job)?;
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, a.artifact.as_deref().ok_or("Which model?")?)?;
+    let name = vault::sliced::with_code(&name, a.code.as_deref().unwrap_or(""));
+    // The revision it was sliced from: the working copy's, or the kept file's.
+    let from_rev = a.from.as_deref().and_then(|f| match f.strip_prefix(&format!("{}/", vault::work::WORK)) {
+        Some(w) => vault::work::list(&root, &art).into_iter().find(|x| x.file == w).and_then(|x| x.rev),
+        None => art.revisions.iter().find(|r| r.file == f).map(|r| r.id.clone()),
+    });
+    let made = vault::SlicedFor { received_by: Some(a.id.clone()), from_rev, ..Default::default() };
+    let next = vault::sliced::keep(&root, &art, &device(state), &path, &name, made)?;
+    keep(state, &next, Some(&rec))
+}
+
+#[derive(Deserialize)]
+struct SlicedFileArgs {
+    /// The model.
+    artifact: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+    /// The printer, when queueing it.
+    #[serde(default)]
+    id: Option<String>,
+}
+
+fn sliced_path(state: &AppState, a: &SlicedFileArgs) -> CmdResult<PathBuf> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.artifact)?;
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    if vault::naming::role_of(&a.path) != "sliced" {
+        return Err("That isn't a sliced file.".into());
+    }
+    Ok(p)
+}
+
+/// Time, grams, filaments and the picture of a sliced file in a model.
+fn sliced_info(state: &AppState, a: SlicedFileArgs) -> CmdResult<Value> {
+    serde_json::to_value(crate::scrying::print_file_at(&sliced_path(state, &a)?)?).map_err(err)
+}
+
+/// Puts a sliced file from a model in a printer's queue (works from a phone too:
+/// the computer with the model store reads it), and returns the job.
+fn sliced_queue(state: &AppState, a: SlicedFileArgs) -> CmdResult<String> {
+    let printer = a.id.clone().ok_or("Which printer?")?;
+    let p = sliced_path(state, &a)?;
+    crate::scrying::queue_add_file(state, &printer, &p, "Vault")
+}
+
+#[derive(Deserialize)]
+struct FileEditArgs {
+    id: String,
+    path: String,
+    #[serde(flatten)]
+    edit: vault::files::FileEdit,
+}
+
+fn file_edit(state: &AppState, a: FileEditArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::edit(&root, &art, &a.path, &a.edit)?;
+    keep(state, &next, Some(&rec))
+}
+
+fn file_delete(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::delete(&root, &art, &device(state), a.path.as_deref().ok_or("Which file?")?)?;
+    keep(state, &next, Some(&rec))
+}
+
+fn trash_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::files::Trashed>> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, id)?;
+    Ok(vault::files::trash(&root, &art))
+}
+
+fn trash_restore(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::restore(&root, &art, &device(state), a.path.as_deref().ok_or("Which file?")?)?;
+    keep(state, &next, Some(&rec))
 }
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
@@ -661,6 +776,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_work_keep" => to(serde_json::to_value(work_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_overwrite" => to(serde_json::to_value(work_overwrite(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_add_files" => to(serde_json::to_value(add_files_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_sliced_match" => sliced_match(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_sliced_keep" => to(serde_json::to_value(sliced_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_sliced_info" => sliced_info(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_sliced_queue" => sliced_queue(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
+        "vault_file_edit" => to(serde_json::to_value(file_edit(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_file_delete" => to(serde_json::to_value(file_delete(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_trash" => to(serde_json::to_value(trash_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
+        "vault_trash_restore" => to(serde_json::to_value(trash_restore(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
