@@ -1,4 +1,5 @@
 import WorkflowSettings from "../components/WorkflowSettings";
+import VaultSettings from "../components/VaultSettings";
 import { useWorkshop } from "../workshop";
 import Icon from "../components/Icon";
 import { NAV } from "../nav";
@@ -20,13 +21,14 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "devices" | "connections" | "sensors";
+export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "sensors";
 
 const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
   { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
   { id: "workflow", label: "Workflow", scope: "both", blurb: "What this library keeps track of (weighing, labels, drying), and how this device behaves." },
   { id: "slicers", label: "Slicers", scope: "computer", blurb: "Where the slicers are on this computer." },
   { id: "library", label: "Library", scope: "library", blurb: "The library's name and folder, how you keep track, and where its filament data comes from." },
+  { id: "models", label: "Models", scope: "both", blurb: "Where the Vault keeps your models on this computer, and the categories their folders follow." },
   { id: "devices", label: "Devices", scope: "library", blurb: "Sharing the library on your network, and the phones, tablets and Familiars paired with it." },
   { id: "connections", label: "Connections", scope: "library", blurb: "Other systems SpoolBook reads from: smart-home bridges now, and later Spoolman, printers and other servers." },
   { id: "sensors", label: "Sensors", scope: "library", blurb: "Every temperature and humidity sensor from every connection and Familiar, each linked to a location." },
@@ -83,6 +85,7 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
         {tab === "workflow" && <WorkflowSettings />}
         {tab === "slicers" && <SlicerSettings />}
         {tab === "library" && <LibraryTab onChanged={props.onChanged} />}
+        {tab === "models" && <VaultSettings />}
         {tab === "devices" && (
           <>
             <h2>Sharing</h2>

@@ -286,6 +286,21 @@ impl Library {
                 let p = format!("prints/{year}/{id}.json");
                 (id, p)
             }
+            RecordKind::Artifact => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a model needs a name (title)".into()));
+                }
+                let folder = v.get("folder").and_then(Value::as_str).unwrap_or("");
+                if crate::store::check_path(folder).is_err() {
+                    return Err(Error::Invalid(format!("a model's folder {folder:?} must be a path inside its model store")));
+                }
+                if v.get("store").and_then(Value::as_str).unwrap_or("").is_empty() {
+                    return Err(Error::Invalid("a model needs its model store (store)".into()));
+                }
+                let p = format!("artifacts/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -368,7 +383,7 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print]
+        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact]
             .iter()
             .any(|k| path.starts_with(k.dir()))
         {
@@ -411,6 +426,9 @@ pub enum RecordKind {
     Pack,
     /// One print attempt from a printer's history (spec §6f): `prints/<yyyy>/<id>.json`.
     Print,
+    /// A model in the Vault (spec §4.8, §6f): the index of its folder in the
+    /// model store. `artifacts/<id>.json`.
+    Artifact,
 }
 
 impl RecordKind {
@@ -428,6 +446,7 @@ impl RecordKind {
             RecordKind::Attunement => "attunements/",
             RecordKind::Pack => "stash/packs/",
             RecordKind::Print => "prints/",
+            RecordKind::Artifact => "artifacts/",
         }
     }
     fn noun(self) -> &'static str {
@@ -444,6 +463,7 @@ impl RecordKind {
             RecordKind::Attunement => "calibration",
             RecordKind::Pack => "pack",
             RecordKind::Print => "print",
+            RecordKind::Artifact => "model",
         }
     }
 }

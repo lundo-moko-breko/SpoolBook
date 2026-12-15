@@ -74,12 +74,16 @@ const slotKey = (f: Feed, slot: number) => `${f.id}#${slot}`;
  * in each slot, then open a ready project in a slicer. Nothing is cast for
  * good unless you ask.
  */
-export default function PrintLauncher() {
+/**
+ * The Print setup. From the Vault it starts with a project already chosen
+ * (`initialSource`), a printer, and where the fitted copy goes (`output`).
+ */
+export default function PrintLauncher(props: { initialSource?: string; printerId?: string; output?: string; onOpened?: (file: string) => void } = {}) {
   const ws = useWorkshop();
   const attunements = useAttunements();
   const allSlicers = useSlicers();
   const printers = ws.companions;
-  const [cid, setCidRaw] = useState(() => lsGet<string>(PRINTER_KEY, ""));
+  const [cid, setCidRaw] = useState(() => props.printerId || lsGet<string>(PRINTER_KEY, ""));
   const rec = printers.find((p) => p.record.id === cid) ?? printers[0];
   const c = rec?.record;
   const setCid = (id: string) => {
@@ -211,6 +215,17 @@ export default function PrintLauncher() {
   // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
   const [source, setSource] = useState<Source | null>(null);
   const [tmap, setTmap] = useState<string[]>([]);
+  useEffect(() => {
+    if (!props.initialSource) return;
+    let gone = false;
+    api
+      .projectRead(props.initialSource)
+      .then((info) => !gone && setSource({ path: props.initialSource!, info }))
+      .catch((e) => !gone && setLoadError(errText(e)));
+    return () => {
+      gone = true;
+    };
+  }, [props.initialSource]);
 
   // Slots: what's loaded, what you plan, and whether each is feeding.
   const planned = useMemo<Companion | undefined>(() => (c ? { ...c, manual_in_use: [...new Set([...(c.manual_in_use ?? []), ...(plan.manual ?? [])])] } : undefined), [c, plan.manual]);
@@ -390,9 +405,12 @@ export default function PrintLauncher() {
           castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output);
+      props.onOpened?.(res.file);
       const bits = [
-        source
+        props.output
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${proc}. When you save it there, the Vault offers to keep it as a revision.`
+          : source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
           : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
       ];

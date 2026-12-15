@@ -1,4 +1,4 @@
-import type { SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -176,6 +176,45 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 
 const remote = inTauri || inHub;
 
+/** Vault commands: one Tauri command on the desktop, the command's own name on the Hub. */
+async function vcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (inHub) return call<T>(cmd, args);
+  if (!inTauri) throw new Error("This needs the desktop app.");
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<T>("vault", { cmd, args: args ?? {} });
+}
+
+// Browser preview: a store and a few models, so the Vault page can be worked on.
+let previewStore: VaultStore = {
+  id: "preview",
+  location: "library",
+  path: "~/SpoolBook/models",
+  default_path: "~/SpoolBook/models",
+  ready: true,
+  problem: null,
+  device: "preview",
+  categories: [
+    { name: "Tools", folder: "tools", subs: [{ name: "3D printer tools", folder: "3d-printer-tools" }, { name: "Jigs", folder: "jigs" }] },
+    { name: "Home and decor", folder: "home-and-decor", subs: [{ name: "Organization", folder: "organization" }, { name: "Kitchen", folder: "kitchen" }] },
+    { name: "Art", folder: "art", subs: [{ name: "Figures", folder: "figures" }] },
+    { name: "Toys and games", folder: "toys-and-games", subs: [] },
+    { name: "Other", folder: "other", subs: [] },
+  ],
+};
+const previewFile = (path: string, role: string, size = 900_000): VaultFile => ({ path, role, size, sha256: "0".repeat(64) });
+let previewArtifacts: Artifact[] = [
+  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front.\nPrints without supports.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z" },
+  { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
+  { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Volumes/Old NAS/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
+];
+/** A placeholder picture for the browser preview. */
+function previewPicture(seed: string): string {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"><rect width="480" height="480" fill="hsl(${h} 35% 88%)"/><path d="M140 330 240 140 340 330z" fill="hsl(${h} 45% 55%)"/><circle cx="240" cy="300" r="60" fill="hsl(${(h + 40) % 360} 45% 45%)"/></svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
 async function preview<T>(file: string, fallback?: T): Promise<T> {
   const res = await fetch(`/__preview/${file}`);
   if (!res.ok) {
@@ -192,7 +231,7 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
@@ -527,6 +566,166 @@ export const api = {
   async printerJob(id: string, action: "pause" | "resume" | "stop"): Promise<boolean> {
     if (remote) return call("printer_job", { id, action });
     return true;
+  },
+  // ---- Vault (spec §4.8, §6f) ----
+  /** Where the model store is, and the categories. */
+  async vaultStore(): Promise<VaultStore> {
+    if (remote) return vcall("vault_store");
+    return { ...previewStore };
+  },
+  async vaultStoreSet(location: "library" | "elsewhere", path?: string | null, categories?: VaultCategory[]): Promise<VaultStore> {
+    if (remote) return vcall("vault_store_set", { location, path: path ?? null, categories: categories ?? null });
+    previewStore = { ...previewStore, location, path: location === "library" ? previewStore.default_path : path ?? "", categories: categories ?? previewStore.categories };
+    return { ...previewStore };
+  },
+  async vaultList(): Promise<StoredRecord<Artifact>[]> {
+    if (remote) return (await call<{ records: StoredRecord<Artifact>[] }>("list_records", { kind: "artifact" })).records;
+    return previewArtifacts.map((a) => ({ path: `artifacts/${a.id}.json`, version: "v", record: a }));
+  },
+  /** Looks at a file, folder or zip before it comes in (desktop). */
+  async vaultInspect(path: string): Promise<VaultInspect> {
+    if (remote) return vcall("vault_inspect", { path });
+    const folder = !/\.[a-z0-9]+$/i.test(path);
+    const name = path.split(/[\\/]/).pop() || path;
+    return { kind: folder ? "folder" : "3mf", name, title: name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "), designer: folder ? null : "Lundo", license: folder ? null : "CC-BY-4.0", description: null, url: null, files: [{ path: name, size: 1_250_000, role: "model" }], total: 1_250_000, models: folder ? 12 : 1, images: folder ? 3 : 1, docs: folder ? 1 : 0, plates: folder ? null : 2, objects: [], can_link: folder, cover: previewPicture(name) };
+  },
+  async vaultAdd(path: string, plan: VaultPlan): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_add", { path, plan });
+    const id = plan.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+    const a: Artifact = { id, title: plan.title, tags: plan.tags, ownership: "personal", category: plan.category, subcategory: plan.subcategory ?? undefined, store: "preview", folder: `personal/${plan.category}/${id}`, source: { kind: "3mf", original_name: path }, files: [], created_at: new Date().toISOString() };
+    previewArtifacts.push(a);
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  async vaultRevision(id: string, path: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_revision", { id, path, branch, notes });
+    throw new Error("Revisions need the desktop app.");
+  },
+  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; category: string; subcategory: string; cover: string; parts: VaultPart[] }>): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_update", { id, ...changes });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    Object.assign(a, changes);
+    if (changes.url !== undefined || changes.designer !== undefined || changes.license !== undefined) a.source = { ...a.source, url: changes.url ?? a.source.url, designer: changes.designer ?? a.source.designer, license: changes.license ?? a.source.license };
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  /** A picture of the model (its grid picture when no path), as a data URL. */
+  async vaultImage(id: string, path?: string): Promise<string | null> {
+    if (remote) return vcall("vault_image", { id, path: path ?? null });
+    const a = previewArtifacts.find((x) => x.id === id);
+    return a ? previewPicture(path ?? a.title) : null;
+  },
+  /** Opens a model's file (or its folder) in its own app, in Finder/Explorer, or in a slicer (desktop). */
+  async vaultOpen(id: string, how: "open" | "reveal" | "slicer", path?: string, slicer?: string): Promise<void> {
+    if (remote) return vcall("vault_open", { id, how, path: path ?? null, slicer: slicer ?? null });
+  },
+  async vaultRefresh(id: string): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_refresh", { id });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  async vaultLocate(id: string, path: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_locate", { id, path });
+  },
+  async vaultRemove(id: string): Promise<void> {
+    if (remote) return vcall("vault_remove", { id });
+    previewArtifacts = previewArtifacts.filter((a) => a.id !== id);
+  },
+  /** Models in the store that the Vault doesn't list. */
+  async vaultFound(): Promise<{ id: string; title: string; folder: string; files: number; linked: boolean }[]> {
+    if (remote) return vcall("vault_found");
+    return [];
+  },
+  async vaultRestore(folders: string[]): Promise<number> {
+    return vcall("vault_restore", { folders });
+  },
+  /** Working copies in the model's work folder: opened in a slicer, or new projects. */
+  async vaultWork(id: string): Promise<VaultWork[]> {
+    if (remote) return vcall("vault_work", { id });
+    return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
+  },
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_work_keep", { id, file, branch, notes });
+  },
+  /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
+  async vaultWorkOverwrite(id: string, file: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_work_overwrite", { id, file, notes });
+  },
+  /** Copies more files into a model: parts into a group, documents, pictures. */
+  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = ""): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_add_files", { id, paths, kind, group });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    for (const p of paths) {
+      const name = p.split(/[\\/]/).pop()!;
+      const path = kind === "part" ? `source/${group ? `${group}/` : ""}${name}` : `${kind === "doc" ? "guides" : "images"}/${name}`;
+      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind });
+      if (kind === "part") a.parts = [...(a.parts ?? []), { path, name: name.replace(/\.[^.]+$/, ""), group, qty: 1 }];
+    }
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+    if (remote) return vcall("vault_work_discard", { id, file });
+  },
+  /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
+  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+    if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
+  },
+  /** A file's full path on this computer (kept, or a working copy). */
+  async vaultPath(id: string, path: string, work = false): Promise<string> {
+    if (remote) return vcall("vault_path", { id, path, work });
+    return `/Models/${id}/${path}`;
+  },
+  /** A model's triangles for the 3D viewer. */
+  async vaultMesh(id: string, path: string, work = false): Promise<VaultMesh> {
+    if (remote) return vcall("vault_mesh", { id, path, work });
+    // A small box, so the viewer can be tried in the browser preview.
+    const v = (x: number, y: number, z: number) => [x * 40, y * 25, z * 18];
+    const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
+    const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
+    const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
+    const bytes = new Uint8Array(new Float32Array(f).buffer);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return { data: btoa(bin), triangles: 12, thinned: false, size: [40, 25, 18] };
+  },
+  /** A small drawn picture of one part. */
+  async vaultPartThumb(id: string, path: string): Promise<string | null> {
+    if (remote) return vcall("vault_part_thumb", { id, path });
+    return previewPicture(path);
+  },
+  /** The chosen parts as a project, and where the copy fitted to the printer goes. */
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string): Promise<{ source: string; output: string }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null });
+    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
+  },
+  /** Projects SpoolBook made for the slicer lately (desktop). */
+  async vaultRecentProjects(): Promise<{ path: string; name: string; at: string }[]> {
+    if (remote) return vcall("vault_recent_projects");
+    return [{ path: "/tmp/projects/1/Kobra S1 Max.3mf", name: "Kobra S1 Max", at: new Date().toISOString() }];
+  },
+  /** Picks a model file or a folder to bring into the Vault (desktop). */
+  async pickModel(folder: boolean): Promise<string | null> {
+    if (!inTauri) return folder ? "~/Downloads/Dragon Kit" : "~/Downloads/Swing_Bin.3mf";
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open(folder ? { directory: true, multiple: false, title: "Choose the model's folder" } : { directory: false, multiple: false, title: "Choose a model", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
+    return typeof picked === "string" ? picked : null;
+  },
+  /** Picks files to add to a model (desktop). */
+  async pickFiles(kind: "part" | "doc" | "image"): Promise<string[]> {
+    if (!inTauri) return kind === "part" ? ["~/Downloads/tail.stl"] : kind === "doc" ? ["~/Downloads/Assembly.pdf"] : ["~/Downloads/painted.jpg"];
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const filters = {
+      part: [{ name: "Model files", extensions: ["stl", "3mf", "obj", "step", "stp", "amf", "ply"] }],
+      doc: [{ name: "Documents", extensions: ["pdf", "txt", "md", "html", "htm", "rtf", "doc", "docx", "odt"] }],
+      image: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }],
+    }[kind];
+    const picked = await open({ directory: false, multiple: true, title: kind === "part" ? "Choose parts to add" : kind === "doc" ? "Choose documents to add" : "Choose pictures to add", filters });
+    return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
+  },
+  /** Picks a folder (desktop). */
+  async pickAnyFolder(title: string): Promise<string | null> {
+    if (!inTauri) return "/Volumes/Models";
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: true, multiple: false, title });
+    return typeof picked === "string" ? picked : null;
   },
   /** Picks a sliced file to print (desktop). */
   async pickSliced(): Promise<string | null> {
@@ -887,8 +1086,9 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null });
+    if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },

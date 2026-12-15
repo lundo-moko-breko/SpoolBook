@@ -558,6 +558,8 @@ An **artifact** is a printable thing you keep: the model parts plus its history.
 #### What an artifact stores
 
 > **Planned change (2026-12-06):** model files move to a readable folder layout in a model store that can live apart from the library. See §6f. The records below stay; only where files sit changes.
+>
+> **Built, step 1 (2026-12-14):** the model store and the Vault page. Each model is a folder in the store (§6f layout), indexed by an `artifacts/<id>.json` record in the library and mirrored to `.spoolbook/model.json` with a small `.spoolbook/thumb.png`, so the store describes itself and a lost index can be rebuilt from it. Models come in as a `.3mf`, an STL/STEP/OBJ, a folder or a `.zip`, copied in (the original stays as it is) or linked where they are. Revisions are `.3mf` projects: the newest on a branch keeps the plain name and older ones are kept as `_r<n>`. Revision and branch lists live in the record for now (one file per revision is not needed while revisions are append-only). Next steps: imbuements, then bringing an edited file back as a revision with what changed.
 
 ```
 vault/

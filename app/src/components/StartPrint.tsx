@@ -60,7 +60,7 @@ function dryTempFor(material?: string): number {
  * card starts it from where it waits instead of asking for a file, and
  * offers to discard it.
  */
-export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void }) {
+export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void; file?: string }) {
   const pending = props.pending;
   const ws = useWorkshop();
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
@@ -126,9 +126,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     setMap(m);
   };
 
-  const pick = async () => {
+  const pick = async (given?: string) => {
     setError(null);
-    const p = await api.pickSliced();
+    const p = given ?? (await api.pickSliced());
     if (!p) return;
     setBusy(true);
     try {
@@ -162,7 +162,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       }
       return;
     }
-    pick();
+    pick(props.file);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -290,7 +290,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
               <div className="muted small">
                 {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ?? ""].filter(Boolean).join(" · ")}
               </div>
-              {!pending && <button className="linkish small" onClick={pick} disabled={busy}>Choose another file</button>}
+              {!pending && <button className="linkish small" onClick={() => pick()} disabled={busy}>Choose another file</button>}
             </div>
           </div>
         )}

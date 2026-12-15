@@ -1066,7 +1066,7 @@ pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1168,7 +1168,11 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         (Some(src), Some(orig)) => {
             // Always a new file next to the original; the original is only read.
             let bytes = sl::project::transmogrify_3mf(orig, &target, &config, remap.as_deref().unwrap_or(&[]))?;
-            let next = transmogrified_path(std::path::Path::new(src), &title);
+            // The Vault names its own output (a working copy in the model's folder).
+            let next = match output.as_deref().map(std::path::PathBuf::from) {
+                Some(o) if o.extension().is_some_and(|e| e == "3mf") && !o.exists() => o,
+                _ => transmogrified_path(std::path::Path::new(src), &title),
+            };
             match std::fs::write(&next, &bytes) {
                 Ok(()) => next,
                 // A folder we can't write to (a download, a read-only share): SpoolBook's own.
