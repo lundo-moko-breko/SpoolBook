@@ -103,6 +103,17 @@ pub struct Part {
     pub group: String,
     #[serde(default = "one")]
     pub qty: u32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub material: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// `todo`, `printed`, `failed` or `done` (painted, assembled…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supports: Option<bool>,
 }
 
 fn one() -> u32 {
@@ -137,6 +148,11 @@ impl Artifact {
     }
 
     pub fn next_revision(&self) -> u32 {
-        self.revisions.iter().map(|r| Self::rev_number(&r.id)).max().unwrap_or(0) + 1
+        self.revisions
+            .iter()
+            .map(|r| Self::rev_number(&r.id))
+            .max()
+            .unwrap_or(0)
+            + 1
     }
 }

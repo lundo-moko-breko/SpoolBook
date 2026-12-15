@@ -70,6 +70,18 @@ const PAGES = [
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Dragon Kit')");
   } },
+  { name: "vault-parts-edit", nav: "Vault", then: async (p) => {
+    await p.click(".vault-part-check >> nth=0");
+    await p.click(".vault-part-check >> nth=1");
+    await p.click("button:has-text('Edit 2 parts')");
+    await p.waitForSelector(".modal h2:has-text('Edit 2 parts')");
+  } },
+  { name: "vault-viewer", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.click(".vault-table button:has-text('3D') >> nth=0");
+    await p.waitForSelector(".model-viewer-foot");
+  } },
   { name: "vault-add", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click("button:has-text('+ Add model')");
@@ -108,6 +120,8 @@ try {
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
       if (await cancel.count()) await cancel.first().click();
+      const close = page.locator(".model-viewer-head button", { hasText: "Close" });
+      if (await close.count()) await close.first().click();
     }
     await page.close();
   }

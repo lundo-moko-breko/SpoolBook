@@ -385,7 +385,12 @@ fn open_now(state: &AppState, a: OpenArgs) -> CmdResult<()> {
         return Err(format!("{} isn't there any more. Use Check files to update the list.", p.display()));
     }
     match a.how.as_str() {
-        "slicer" => crate::slicers::launch(state, a.slicer.as_deref().ok_or("Pick a slicer.")?, Some(&p)),
+        // Kept files are never opened in place: the slicer gets a working copy.
+        "slicer" => {
+            let rel = a.path.as_deref().ok_or("Pick a file to open.")?;
+            let copy = vault::work::open_copy(&root, &art, &device(state), rel)?;
+            crate::slicers::launch(state, a.slicer.as_deref().ok_or("Pick a slicer.")?, Some(&copy))
+        }
         "reveal" => reveal(&p),
         _ => open_with_system(&p),
     }
@@ -485,6 +490,128 @@ fn recent_projects(state: &AppState) -> Vec<Value> {
     out.into_iter().map(|x| x.1).collect()
 }
 
+#[derive(Deserialize)]
+struct WorkArgs {
+    id: String,
+    file: String,
+    #[serde(default)]
+    branch: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+    #[serde(default)]
+    slicer: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct MeshArgs {
+    id: String,
+    path: String,
+    /// A file in the work folder rather than a kept one.
+    #[serde(default)]
+    work: bool,
+}
+
+#[derive(Deserialize)]
+struct PartsArgs {
+    id: String,
+    #[serde(default)]
+    parts: Vec<String>,
+    /// A kept .3mf to fit to the printer instead of loose parts.
+    #[serde(default)]
+    from: Option<String>,
+    #[serde(default)]
+    center: Option<[f64; 2]>,
+    /// The printer model's code (`AC-KobraS1M`), for the new project's name.
+    #[serde(default)]
+    code: Option<String>,
+    #[serde(default)]
+    printer: Option<String>,
+}
+
+fn work_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::work::Work>> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, id)?;
+    Ok(vault::work::list(&root, &art))
+}
+
+fn work_keep(state: &AppState, a: WorkArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::work::keep(&root, &art, &a.file, a.branch.as_deref().unwrap_or("main"), a.notes.as_deref().unwrap_or(""), &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+fn work_discard(state: &AppState, a: WorkArgs) -> CmdResult<()> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::work::discard(&root, &art, &a.file)
+}
+
+fn work_open(state: &AppState, a: WorkArgs) -> CmdResult<()> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let p = vault::work::path(&root, &art, &a.file)?;
+    match a.slicer.as_deref() {
+        Some(s) => crate::slicers::launch(state, s, Some(&p)),
+        None => reveal(&p),
+    }
+}
+
+/// A file's full path on this computer (kept, or in the work folder), for
+/// the Start print card.
+fn path_now(state: &AppState, a: MeshArgs) -> CmdResult<String> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    Ok(p.display().to_string())
+}
+
+/// Triangles for the 3D viewer: nine little-endian floats each, base64.
+fn mesh_now(state: &AppState, a: MeshArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    let (tris, thinned) = vault::mesh::read_any(&p, 1_200_000)?;
+    let size = vault::mesh::size_of(&tris);
+    Ok(json!({
+        "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
+        "triangles": tris.len(),
+        "thinned": thinned,
+        "size": size,
+    }))
+}
+
+fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let rel = a.path.ok_or("Which part?")?;
+    Ok(vault::part_thumb(&root, &art, &device(state), &rel)?.map(|b| data_url(&b, "x.png")))
+}
+
+/// The chosen parts as a project to fit to a printer: where it is, and
+/// where the fitted copy goes (a working copy named for the printer model).
+fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let slug = art.folder.rsplit('/').next().unwrap_or(&art.id).to_string();
+    let code: String = a.code.as_deref().unwrap_or("printer").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
+    let printer = a.printer.as_deref().unwrap_or(&code).to_string();
+    let (source, stem, note) = match a.from.as_deref() {
+        Some(rel) => {
+            if !rel.to_ascii_lowercase().ends_with(".3mf") || vault::naming::role_of(rel) == "sliced" {
+                return Err("Only a .3mf project can be fitted to a printer.".into());
+            }
+            let p = vault::file_path(&art, &root, &device(state), rel)?;
+            let name = rel.rsplit('/').next().unwrap_or(rel);
+            let stem = name[..name.len() - 4].to_string();
+            (p, stem, format!("{name} fitted to {printer}"))
+        }
+        None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]))?, slug, format!("New project for {printer}")),
+    };
+    let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note)?;
+    Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
@@ -505,6 +632,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_remove" => remove_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id).map(|_| Value::Null),
         "vault_found" => to(serde_json::to_value(found_now(state)?)),
         "vault_restore" => to(serde_json::to_value(restore_now(state, serde_json::from_value::<RestoreArgs>(args).map_err(parse)?.folders)?)),
+        "vault_work" => to(serde_json::to_value(work_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
+        "vault_work_keep" => to(serde_json::to_value(work_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
+        "vault_mesh" => mesh_now(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_part_thumb" => to(serde_json::to_value(part_thumb_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_parts_project" => parts_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
         _ => Err(format!("Unknown command: {cmd}")),
     }

@@ -1283,6 +1283,28 @@ export interface VaultPart {
   name: string;
   group?: string;
   qty: number;
+  notes?: string;
+  material?: string;
+  color?: string;
+  /** todo, printed, failed or done. */
+  status?: string;
+  supports?: boolean;
+}
+/** A working copy in the model's work folder. */
+export interface VaultWork {
+  file: string;
+  from: string;
+  rev: string | null;
+  changed: boolean;
+  size: number;
+  note: string;
+  kind: "project" | "sliced" | "model";
+}
+export interface VaultMesh {
+  data: string;
+  triangles: number;
+  thinned: boolean;
+  size: [number, number, number];
 }
 export interface VaultRevision {
   id: string;

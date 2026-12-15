@@ -35,7 +35,8 @@ fn read_entry(z: &mut zip::ZipArchive<File>, name: &str, cap: u64) -> Option<Vec
 /// Reads a `.3mf`'s metadata and pictures without loading its meshes.
 pub fn read_3mf(path: &Path) -> Result<MfInfo, String> {
     let file = File::open(path).map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
-    let mut z = zip::ZipArchive::new(file).map_err(|_| format!("{} isn't a readable .3mf (not a zip).", path.display()))?;
+    let mut z = zip::ZipArchive::new(file)
+        .map_err(|_| format!("{} isn't a readable .3mf (not a zip).", path.display()))?;
     let names: Vec<String> = z.file_names().map(str::to_string).collect();
     let mut info = MfInfo::default();
 
@@ -44,9 +45,13 @@ pub fn read_3mf(path: &Path) -> Result<MfInfo, String> {
         let text = String::from_utf8_lossy(&model);
         let meta = |key: &str| metadata(&text, key);
         info.title = meta("Title");
-        info.designer = meta("Designer").or_else(|| meta("Author")).or_else(|| meta("ProfileUserName"));
+        info.designer = meta("Designer")
+            .or_else(|| meta("Author"))
+            .or_else(|| meta("ProfileUserName"));
         info.license = meta("License");
-        info.description = meta("Description").map(|d| plain_text(&d, 2000)).filter(|d| !d.is_empty());
+        info.description = meta("Description")
+            .map(|d| plain_text(&d, 2000))
+            .filter(|d| !d.is_empty());
         info.url = meta("DesignModelId")
             .filter(|id| id.chars().all(|c| c.is_ascii_digit()) && !id.is_empty())
             .map(|id| format!("https://makerworld.com/en/models/{id}"))
@@ -69,7 +74,13 @@ pub fn read_3mf(path: &Path) -> Result<MfInfo, String> {
         }
     }
 
-    for n in names.iter().filter(|n| n.starts_with("Auxiliaries/Model Pictures/") && crate::naming::role_of(n) == "image").take(30) {
+    for n in names
+        .iter()
+        .filter(|n| {
+            n.starts_with("Auxiliaries/Model Pictures/") && crate::naming::role_of(n) == "image"
+        })
+        .take(30)
+    {
         if let Some(b) = read_entry(&mut z, n, MAX_PICTURE) {
             let file = n.rsplit('/').next().unwrap_or(n).to_string();
             info.pictures.push((file, b));
@@ -82,7 +93,9 @@ pub fn read_3mf(path: &Path) -> Result<MfInfo, String> {
         .filter_map(|n| {
             let rest = n.strip_prefix("Metadata/plate_")?;
             let (num, ext) = rest.split_once('.')?;
-            (ext == "png" || ext == "json").then(|| num.parse::<u32>().ok()).flatten()
+            (ext == "png" || ext == "json")
+                .then(|| num.parse::<u32>().ok())
+                .flatten()
         })
         .max();
     info.plates = plate;
@@ -120,7 +133,12 @@ fn metadata(text: &str, key: &str) -> Option<String> {
 }
 
 fn unescape(s: &str) -> String {
-    s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&#10;", "\n").replace("&amp;", "&")
+    s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#10;", "\n")
+        .replace("&amp;", "&")
 }
 
 /// HTML (MakerWorld descriptions) as plain text, at most `max` characters.
@@ -137,7 +155,11 @@ pub fn plain_text(html: &str, max: usize) -> String {
             '>' if in_tag => {
                 in_tag = false;
                 let t = tag.trim_start_matches('/').to_ascii_lowercase();
-                if ["p", "br", "br/", "li", "div", "h1", "h2", "h3", "h4"].iter().any(|b| t == *b || t.starts_with(&format!("{b} "))) && !out.ends_with('\n') {
+                if ["p", "br", "br/", "li", "div", "h1", "h2", "h3", "h4"]
+                    .iter()
+                    .any(|b| t == *b || t.starts_with(&format!("{b} ")))
+                    && !out.ends_with('\n')
+                {
                     out.push('\n');
                 }
             }
@@ -146,7 +168,11 @@ pub fn plain_text(html: &str, max: usize) -> String {
         }
     }
     let out = out.replace("&nbsp;", " ");
-    let lines: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let lines: Vec<&str> = out
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
     let joined = lines.join("\n");
     if joined.chars().count() > max {
         let cut: String = joined.chars().take(max).collect();
@@ -161,7 +187,11 @@ pub fn plain_text(html: &str, max: usize) -> String {
 /// A picture scaled to fit `max` pixels, as PNG.
 pub fn thumbnail(bytes: &[u8], max: u32) -> Option<Vec<u8>> {
     let img = image::load_from_memory(bytes).ok()?;
-    let img = if img.width() > max || img.height() > max { img.thumbnail(max, max) } else { img };
+    let img = if img.width() > max || img.height() > max {
+        img.thumbnail(max, max)
+    } else {
+        img
+    };
     let mut out = std::io::Cursor::new(Vec::new());
     img.write_to(&mut out, image::ImageFormat::Png).ok()?;
     Some(out.into_inner())
@@ -176,7 +206,9 @@ pub fn read_stl(bytes: &[u8]) -> Vec<[[f32; 3]; 3]> {
             tris.reserve(n);
             for i in 0..n {
                 let b = &bytes[84 + i * 50 + 12..84 + i * 50 + 48];
-                let f = |k: usize| f32::from_le_bytes([b[k * 4], b[k * 4 + 1], b[k * 4 + 2], b[k * 4 + 3]]);
+                let f = |k: usize| {
+                    f32::from_le_bytes([b[k * 4], b[k * 4 + 1], b[k * 4 + 2], b[k * 4 + 3]])
+                };
                 tris.push([[f(0), f(1), f(2)], [f(3), f(4), f(5)], [f(6), f(7), f(8)]]);
             }
             return tris;
@@ -215,7 +247,10 @@ pub fn render(tris: &[[[f32; 3]; 3]], size: u32) -> Option<Vec<u8>> {
         let b = sy * p[0] + cy * p[1];
         [a, p[2] * cp + b * sp, b * cp - p[2] * sp]
     };
-    let vt: Vec<[[f32; 3]; 3]> = tris.iter().map(|t| [view(t[0]), view(t[1]), view(t[2])]).collect();
+    let vt: Vec<[[f32; 3]; 3]> = tris
+        .iter()
+        .map(|t| [view(t[0]), view(t[1]), view(t[2])])
+        .collect();
     let (mut lo, mut hi) = ([f32::MAX; 2], [f32::MIN; 2]);
     for t in &vt {
         for v in t {
@@ -232,8 +267,17 @@ pub fn render(tris: &[[[f32; 3]; 3]], size: u32) -> Option<Vec<u8>> {
     }
     let s = size as f32;
     let scale = s * 0.88 / span;
-    let off = [(s - (hi[0] - lo[0]) * scale) / 2.0, (s - (hi[1] - lo[1]) * scale) / 2.0];
-    let to_px = |v: [f32; 3]| [(v[0] - lo[0]) * scale + off[0], s - ((v[1] - lo[1]) * scale + off[1]), v[2]];
+    let off = [
+        (s - (hi[0] - lo[0]) * scale) / 2.0,
+        (s - (hi[1] - lo[1]) * scale) / 2.0,
+    ];
+    let to_px = |v: [f32; 3]| {
+        [
+            (v[0] - lo[0]) * scale + off[0],
+            s - ((v[1] - lo[1]) * scale + off[1]),
+            v[2],
+        ]
+    };
     let n = (size * size) as usize;
     let mut depth = vec![f32::MAX; n];
     let mut shade = vec![0f32; n];
@@ -246,7 +290,11 @@ pub fn render(tris: &[[[f32; 3]; 3]], size: u32) -> Option<Vec<u8>> {
         let [a, b, c] = *t;
         let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
         let w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        let mut nrm = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        let mut nrm = [
+            u[1] * w[2] - u[2] * w[1],
+            u[2] * w[0] - u[0] * w[2],
+            u[0] * w[1] - u[1] * w[0],
+        ];
         let m = (nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]).sqrt();
         if !(m > 0.0) {
             continue;
@@ -256,7 +304,8 @@ pub fn render(tris: &[[[f32; 3]; 3]], size: u32) -> Option<Vec<u8>> {
         if nrm[2] > 0.0 {
             nrm = [-nrm[0], -nrm[1], -nrm[2]];
         }
-        let lit = 0.32 + 0.68 * (nrm[0] * light[0] + nrm[1] * light[1] + nrm[2] * light[2]).max(0.0);
+        let lit =
+            0.32 + 0.68 * (nrm[0] * light[0] + nrm[1] * light[1] + nrm[2] * light[2]).max(0.0);
         let (p0, p1, p2) = (to_px(a), to_px(b), to_px(c));
         let area = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
         if area.abs() < 1e-9 {
@@ -289,42 +338,28 @@ pub fn render(tris: &[[[f32; 3]; 3]], size: u32) -> Option<Vec<u8>> {
     for (i, px) in img.pixels_mut().enumerate() {
         if depth[i] < f32::MAX {
             let l = shade[i];
-            *px = image::Rgba([(base[0] * l) as u8, (base[1] * l) as u8, (base[2] * l) as u8, 255]);
+            *px = image::Rgba([
+                (base[0] * l) as u8,
+                (base[1] * l) as u8,
+                (base[2] * l) as u8,
+                255,
+            ]);
         }
     }
     let mut out = std::io::Cursor::new(Vec::new());
-    image::DynamicImage::ImageRgba8(img).write_to(&mut out, image::ImageFormat::Png).ok()?;
+    image::DynamicImage::ImageRgba8(img)
+        .write_to(&mut out, image::ImageFormat::Png)
+        .ok()?;
     Some(out.into_inner())
 }
 
-/// A rendered cover for a model file SpoolBook can read (STL, or a `.3mf`
-/// with its meshes inline), when it's under `max_bytes`.
+/// A rendered cover for a model file SpoolBook can read (STL, OBJ, 3MF),
+/// when it's under `max_bytes`.
 pub fn render_file(path: &Path, size: u32, max_bytes: u64) -> Option<Vec<u8>> {
-    let len = std::fs::metadata(path).ok()?.len();
-    if len > max_bytes {
+    if std::fs::metadata(path).ok()?.len() > max_bytes {
         return None;
     }
-    let bytes = std::fs::read(path).ok()?;
-    let lower = path.to_string_lossy().to_ascii_lowercase();
-    let tris: Vec<[[f32; 3]; 3]> = if lower.ends_with(".stl") {
-        read_stl(&bytes)
-    } else if lower.ends_with(".3mf") {
-        let meshes = spoolbook_slicers::project::read_meshes(&bytes).ok()?;
-        meshes
-            .iter()
-            .flat_map(|m| {
-                m.triangles.iter().map(move |t| {
-                    let v = |i: u32| {
-                        let p = m.vertices[i as usize];
-                        [p[0] as f32, p[1] as f32, p[2] as f32]
-                    };
-                    [v(t[0]), v(t[1]), v(t[2])]
-                })
-            })
-            .collect()
-    } else {
-        return None;
-    };
+    let (tris, _) = crate::mesh::read_any(path, 400_000).ok()?;
     render(&tris, size)
 }
 
@@ -340,12 +375,18 @@ mod tests {
         let png = render(&tris, 64).unwrap();
         let img = image::load_from_memory(&png).unwrap().to_rgba8();
         assert!(img.pixels().any(|p| p[3] == 255), "something is drawn");
-        assert!(img.pixels().any(|p| p[3] == 0), "the background stays clear");
+        assert!(
+            img.pixels().any(|p| p[3] == 0),
+            "the background stays clear"
+        );
     }
 
     #[test]
     fn descriptions_become_plain_text() {
-        assert_eq!(plain_text("<p>Hello &nbsp;<b>there</b></p><p>Line 2</p>", 100), "Hello  there\nLine 2");
+        assert_eq!(
+            plain_text("<p>Hello &nbsp;<b>there</b></p><p>Line 2</p>", 100),
+            "Hello  there\nLine 2"
+        );
         assert_eq!(plain_text("abcdef", 3), "abc…");
         let t = r#"<model><metadata name="Title">Swing &amp; Bin</metadata><metadata name="Designer">Lundo</metadata><metadata name="License"/></model>"#;
         assert_eq!(metadata(t, "Title").as_deref(), Some("Swing & Bin"));

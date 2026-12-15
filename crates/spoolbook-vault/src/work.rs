@@ -1,0 +1,344 @@
+//! Working copies (spec §4.8: kept files are never opened in place). A file
+//! opened in a slicer is copied into the model's `.spoolbook/work/` first;
+//! when the slicer saves it there, the Vault offers to keep it as a new
+//! revision or throw it away. New projects built from parts land there too.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::{naming, sha_file, Artifact, Result};
+
+pub const WORK: &str = ".spoolbook/work";
+const BOOK: &str = "work.json";
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+struct Entry {
+    /// The kept file it was copied from (empty for a new project).
+    #[serde(default)]
+    from: String,
+    /// Its revision, when it was one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rev: Option<String>,
+    /// The copy's hash when it was made: a different one means it was saved.
+    #[serde(default)]
+    sha256: String,
+    #[serde(default)]
+    note: String,
+}
+
+/// A working copy, as the Vault page shows it.
+#[derive(Debug, Clone, Serialize)]
+pub struct Work {
+    pub file: String,
+    pub from: String,
+    pub rev: Option<String>,
+    /// Saved in the slicer since it was opened (always true for new projects).
+    pub changed: bool,
+    pub size: u64,
+    pub note: String,
+    /// `project` (.3mf), `sliced` or `model`.
+    pub kind: String,
+}
+
+pub fn dir(root: &Path, a: &Artifact) -> PathBuf {
+    root.join(&a.folder).join(WORK)
+}
+
+fn book(d: &Path) -> BTreeMap<String, Entry> {
+    fs::read(d.join(BOOK))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+fn save_book(d: &Path, b: &BTreeMap<String, Entry>) -> Result<()> {
+    fs::create_dir_all(d).map_err(|e| e.to_string())?;
+    fs::write(
+        d.join(BOOK),
+        serde_json::to_vec_pretty(b).unwrap_or_default(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// Copies a kept file into the work folder (or finds the copy already
+/// there) and returns the copy's path, the one the slicer opens.
+pub fn open_copy(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<PathBuf> {
+    let src = crate::file_path(a, root, device, rel)?;
+    if !src.is_file() {
+        return Err(format!(
+            "{rel} isn't there any more. Use Check files to update the list."
+        ));
+    }
+    let d = dir(root, a);
+    fs::create_dir_all(&d).map_err(|e| format!("Couldn't make the work folder: {e}"))?;
+    let name = rel.rsplit('/').next().unwrap_or(rel).to_string();
+    let mut b = book(&d);
+    let dest = d.join(&name);
+    if dest.is_file() && b.get(&name).is_some_and(|e| e.from == rel) {
+        // Still open from before: keep working on it, saved changes and all.
+        return Ok(dest);
+    }
+    let name = free_name(&d, &name);
+    let dest = d.join(&name);
+    fs::copy(&src, &dest).map_err(|e| format!("Couldn't make a working copy: {e}"))?;
+    let (_, sha) = sha_file(&dest)?;
+    let rev = a
+        .revisions
+        .iter()
+        .find(|r| r.file == rel)
+        .map(|r| r.id.clone());
+    b.insert(
+        name,
+        Entry {
+            from: rel.into(),
+            rev,
+            sha256: sha,
+            note: String::new(),
+        },
+    );
+    save_book(&d, &b)?;
+    Ok(dest)
+}
+
+/// `name.3mf`, else `name (2).3mf`…
+fn free_name(d: &Path, name: &str) -> String {
+    if !d.join(name).exists() {
+        return name.to_string();
+    }
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    (2..1000)
+        .map(|n| format!("{stem} ({n}).{ext}"))
+        .find(|n| !d.join(n).exists())
+        .unwrap_or_else(|| name.to_string())
+}
+
+/// Notes a new file in the work folder (a project built from parts).
+pub fn note_new(root: &Path, a: &Artifact, file: &str, note: &str) -> Result<()> {
+    let d = dir(root, a);
+    let mut b = book(&d);
+    b.insert(
+        file.to_string(),
+        Entry {
+            from: String::new(),
+            rev: None,
+            sha256: String::new(),
+            note: note.into(),
+        },
+    );
+    save_book(&d, &b)
+}
+
+/// A free path in the work folder for a new project, noted as new.
+pub fn new_output(root: &Path, a: &Artifact, name: &str, note: &str) -> Result<PathBuf> {
+    let d = dir(root, a);
+    fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    let name = free_name(&d, name);
+    note_new(root, a, &name, note)?;
+    Ok(d.join(name))
+}
+
+/// The working copies, newest first.
+pub fn list(root: &Path, a: &Artifact) -> Vec<Work> {
+    let d = dir(root, a);
+    let b = book(&d);
+    let mut out: Vec<(std::time::SystemTime, Work)> = Vec::new();
+    for e in fs::read_dir(&d).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let Ok(m) = e.metadata() else { continue };
+        if !m.is_file() || name == BOOK || naming::is_junk(&name) {
+            continue;
+        }
+        let kind = match naming::role_of(&name) {
+            "sliced" => "sliced",
+            "model" if name.to_ascii_lowercase().ends_with(".3mf") => "project",
+            "model" => "model",
+            _ => continue,
+        };
+        let entry = b.get(&name).cloned().unwrap_or_default();
+        let changed = entry.sha256.is_empty()
+            || sha_file(&e.path())
+                .map(|(_, h)| h != entry.sha256)
+                .unwrap_or(true);
+        out.push((
+            m.modified().unwrap_or(std::time::UNIX_EPOCH),
+            Work {
+                file: name,
+                from: entry.from,
+                rev: entry.rev,
+                changed,
+                size: m.len(),
+                note: entry.note,
+                kind: kind.into(),
+            },
+        ));
+    }
+    out.sort_by(|x, y| y.0.cmp(&x.0));
+    out.into_iter().map(|x| x.1).collect()
+}
+
+/// The path of a file in the work folder, only if it's really there.
+pub fn path(root: &Path, a: &Artifact, file: &str) -> Result<PathBuf> {
+    if file.contains('/') || file.contains('\\') || file.starts_with('.') || file == BOOK {
+        return Err("Not a working copy.".into());
+    }
+    let p = dir(root, a).join(file);
+    if !p.is_file() {
+        return Err(format!("{file} isn't in the work folder any more."));
+    }
+    Ok(p)
+}
+
+/// Keeps a working copy as the newest revision on `branch`, then removes it.
+pub fn keep(
+    root: &Path,
+    a: &Artifact,
+    file: &str,
+    branch: &str,
+    notes: &str,
+    device: &str,
+) -> Result<Artifact> {
+    let p = path(root, a, file)?;
+    let b = book(&dir(root, a));
+    let from = b.get(file).and_then(|e| e.rev.clone());
+    let next = crate::add_revision(root, a, &p, branch, from.as_deref(), notes, device)?;
+    discard(root, a, file)?;
+    Ok(next)
+}
+
+/// Throws a working copy away.
+pub fn discard(root: &Path, a: &Artifact, file: &str) -> Result<()> {
+    let p = path(root, a, file)?;
+    fs::remove_file(&p).map_err(|e| format!("Couldn't remove {file}: {e}"))?;
+    let d = dir(root, a);
+    let mut b = book(&d);
+    b.remove(file);
+    save_book(&d, &b)
+}
+
+/// A project of the chosen parts, laid out side by side around `center`,
+/// for the Print setup to fit to a printer: `.spoolbook/work/parts/<name>.3mf`.
+pub fn parts_project(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+) -> Result<PathBuf> {
+    use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
+    if parts.is_empty() {
+        return Err("Pick at least one part.".into());
+    }
+    let mut objects: Vec<TestObject> = Vec::new();
+    for rel in parts {
+        let part = a
+            .parts
+            .iter()
+            .find(|p| &p.path == rel)
+            .ok_or_else(|| format!("{rel} isn't one of this model's parts."))?;
+        let p = crate::file_path(a, root, device, rel)?;
+        let lower = rel.to_ascii_lowercase();
+        if !(lower.ends_with(".stl") || lower.ends_with(".obj") || lower.ends_with(".3mf")) {
+            return Err(format!(
+                "{} is a {} file: only STL, OBJ and 3MF parts can go in a project for now.",
+                part.name,
+                lower.rsplit('.').next().unwrap_or("")
+            ));
+        }
+        let (tris, _) = crate::mesh::read_any(&p, usize::MAX)?;
+        // Shared corners once each, so the project stays small.
+        let mut index: std::collections::HashMap<[u32; 3], u32> = std::collections::HashMap::new();
+        let mut vertices: Vec<[f64; 3]> = Vec::new();
+        let mut triangles = Vec::with_capacity(tris.len());
+        for t in &tris {
+            let mut ids = [0u32; 3];
+            for (k, v) in t.iter().enumerate() {
+                let key = [v[0].to_bits(), v[1].to_bits(), v[2].to_bits()];
+                ids[k] = *index.entry(key).or_insert_with(|| {
+                    vertices.push([v[0] as f64, v[1] as f64, v[2] as f64]);
+                    (vertices.len() - 1) as u32
+                });
+            }
+            triangles.push(ids);
+        }
+        for _ in 0..part.qty.clamp(1, 50) {
+            objects.push(TestObject {
+                mesh: Mesh {
+                    name: part.name.clone(),
+                    vertices: vertices.clone(),
+                    triangles: triangles.clone(),
+                },
+                settings: vec![],
+            });
+        }
+    }
+    lay_out(&mut objects, center);
+    let mut config = serde_json::Map::new();
+    config.insert("filament_colour".into(), serde_json::json!(["#FFFFFF"]));
+    config.insert("filament_type".into(), serde_json::json!(["PLA"]));
+    let bytes = test_3mf(
+        &Target {
+            app: "OrcaSlicer-2.3.0".into(),
+            client: None,
+        },
+        &a.title,
+        &config,
+        &objects,
+    );
+    let d = dir(root, a).join("parts");
+    fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    let name = format!("{}.3mf", a.folder.rsplit('/').next().unwrap_or("parts"));
+    let p = d.join(name);
+    fs::write(&p, bytes).map_err(|e| format!("Couldn't write the project: {e}"))?;
+    Ok(p)
+}
+
+/// Each object on the bed (z from 0), in rows with 8 mm between them, the
+/// whole group centered on `center`.
+fn lay_out(objects: &mut [crate::work::TestObjectAlias], center: [f64; 2]) {
+    let gap = 8.0;
+    let mut boxes = Vec::new();
+    for o in objects.iter() {
+        let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+        for v in &o.mesh.vertices {
+            for k in 0..3 {
+                lo[k] = lo[k].min(v[k]);
+                hi[k] = hi[k].max(v[k]);
+            }
+        }
+        boxes.push((lo, hi));
+    }
+    let total: f64 = boxes
+        .iter()
+        .map(|(l, h)| (h[0] - l[0] + gap) * (h[1] - l[1] + gap))
+        .sum();
+    let row_w = total.sqrt().max(1.0);
+    let (mut x, mut y, mut row_h, mut width) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    let mut at = Vec::new();
+    for (l, h) in &boxes {
+        let (w, d) = (h[0] - l[0], h[1] - l[1]);
+        if x > 0.0 && x + w > row_w {
+            x = 0.0;
+            y += row_h + gap;
+            row_h = 0.0;
+        }
+        at.push((x, y));
+        x += w + gap;
+        width = width.max(x - gap);
+        row_h = row_h.max(d);
+    }
+    let height = y + row_h;
+    for ((o, (l, _)), (ax, ay)) in objects.iter_mut().zip(&boxes).zip(at) {
+        let dx = center[0] - width / 2.0 + ax - l[0];
+        let dy = center[1] - height / 2.0 + ay - l[1];
+        for v in &mut o.mesh.vertices {
+            v[0] += dx;
+            v[1] += dy;
+            v[2] -= l[2];
+        }
+    }
+}
+
+type TestObjectAlias = spoolbook_slicers::project::TestObject;

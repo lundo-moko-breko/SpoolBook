@@ -1,0 +1,324 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../api";
+import type { Artifact, StoredRecord, VaultPart } from "../types";
+
+/** Files the 3D viewer and the parts project can read. */
+export const viewable = (path: string) => /\.(stl|obj|3mf)$/i.test(path) && !/\.gcode\.3mf$/i.test(path);
+
+const STATUS: { value: string; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "todo", label: "To print" },
+  { value: "printed", label: "Printed" },
+  { value: "failed", label: "Failed" },
+  { value: "done", label: "Done" },
+];
+const statusLabel = (s?: string) => STATUS.find((x) => x.value === (s ?? ""))?.label ?? s ?? "";
+
+function lsGet<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function lsSet(key: string, v: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* private window */
+  }
+}
+
+/** A small drawn picture of a part, made when it scrolls into view. */
+export function PartThumb(props: { id: string; path: string }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const node = el.current;
+    if (!node || seen) return;
+    if (!("IntersectionObserver" in window)) {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        setSeen(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "200px" });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [seen]);
+  useEffect(() => {
+    if (!seen || !viewable(props.path)) {
+      if (seen) setSrc(null);
+      return;
+    }
+    let gone = false;
+    api.vaultPartThumb(props.id, props.path).then((s) => !gone && setSrc(s)).catch(() => !gone && setSrc(null));
+    return () => {
+      gone = true;
+    };
+  }, [seen, props.id, props.path]);
+  return (
+    <span ref={el} className="vault-part-thumb" aria-hidden="true">
+      {src ? <img src={src} alt="" /> : <span className="vault-noimg">{src === null ? "▱" : ""}</span>}
+    </span>
+  );
+}
+
+/**
+ * The parts of a kit: groups that fold, search, pictures or a list, and a
+ * selection to edit together or make a project from.
+ */
+export function PartsBrowser(props: {
+  a: Artifact;
+  canOpen: boolean;
+  canEdit: boolean;
+  onView: (p: VaultPart) => void;
+  onEdit: (parts: VaultPart[]) => void;
+  onProject: (parts: VaultPart[]) => void;
+  onShow: (p: VaultPart) => void;
+}) {
+  const a = props.a;
+  const parts = a.parts ?? [];
+  const foldKey = `spoolbook.vault.folds.${a.id}`;
+  const viewKey = "spoolbook.vault.partsView";
+  const [q, setQ] = useState("");
+  const [view, setViewRaw] = useState<"grid" | "list">(() => lsGet(viewKey, "grid"));
+  const setView = (v: "grid" | "list") => {
+    setViewRaw(v);
+    lsSet(viewKey, v);
+  };
+  const groups = useMemo(() => {
+    const m = new Map<string, VaultPart[]>();
+    for (const p of parts) m.set(p.group ?? "", [...(m.get(p.group ?? "") ?? []), p]);
+    return [...m.entries()].sort(([x], [y]) => x.localeCompare(y));
+  }, [parts]);
+  // Folded groups. A big kit starts folded so the page stays short.
+  const [folded, setFoldedRaw] = useState<string[]>(() => lsGet(foldKey, parts.length > 24 && groups.length > 1 ? groups.map(([g]) => g) : []));
+  const setFolded = (f: string[]) => {
+    setFoldedRaw(f);
+    lsSet(foldKey, f);
+  };
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [whole, setWhole] = useState(false);
+
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const match = (p: VaultPart) => {
+    if (!words.length) return true;
+    const hay = [p.name, p.path, p.group, p.notes, p.material, p.color, statusLabel(p.status)].join(" ").toLowerCase();
+    return words.every((w) => hay.includes(w));
+  };
+  const shownGroups = groups.map(([g, ps]) => [g, ps.filter(match)] as const).filter(([, ps]) => ps.length > 0);
+  const total = parts.reduce((n, p) => n + p.qty, 0);
+  const picked = parts.filter((p) => sel.has(p.path));
+  const toggle = (path: string) => {
+    const n = new Set(sel);
+    if (n.has(path)) n.delete(path);
+    else n.add(path);
+    setSel(n);
+  };
+  const toggleGroup = (ps: readonly VaultPart[]) => {
+    const all = ps.every((p) => sel.has(p.path));
+    const n = new Set(sel);
+    for (const p of ps) {
+      if (all) n.delete(p.path);
+      else n.add(p.path);
+    }
+    setSel(n);
+  };
+  const isOpen = (g: string) => words.length > 0 || !folded.includes(g);
+  const printable = (picked.length ? picked : parts).filter((p) => viewable(p.path));
+
+  return (
+    <div className={`card vault-parts-card ${whole ? "whole" : ""}`}>
+      <div className="vault-parts-head">
+        <h3>Parts ({total})</h3>
+        <input className="search" type="search" placeholder="Find a part" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Find a part" />
+        <span className="seg" role="group" aria-label="Show parts as">
+          <button className={view === "grid" ? "on" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")}>Pictures</button>
+          <button className={view === "list" ? "on" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+        </span>
+        {groups.length > 1 && (
+          <>
+            <button className="linkish small" onClick={() => setFolded([])}>Expand all</button>
+            <button className="linkish small" onClick={() => setFolded(groups.map(([g]) => g))}>Collapse all</button>
+          </>
+        )}
+        <button className="linkish small" onClick={() => setWhole(!whole)}>{whole ? "Shorter" : "Taller"}</button>
+      </div>
+      <div className="vault-parts-bar small">
+        {picked.length > 0 ? (
+          <>
+            <b>{picked.length} picked</b>
+            <button className="linkish" onClick={() => setSel(new Set())}>Clear</button>
+          </>
+        ) : (
+          <span className="muted">Tick parts to edit them together or make a project from them.</span>
+        )}
+        <span style={{ flex: 1 }} />
+        {props.canEdit && <button className="btn small-btn" disabled={!picked.length} onClick={() => props.onEdit(picked)}>Edit {picked.length > 1 ? `${picked.length} parts` : "part"}…</button>}
+        {props.canOpen && (
+          <button className="btn small-btn primary" disabled={!printable.length} onClick={() => props.onProject(printable)} title="Makes a .3mf with these parts and fits it to a printer">
+            New project for a printer{picked.length ? ` (${printable.length})` : ""}…
+          </button>
+        )}
+      </div>
+      <div className="vault-parts-scroll">
+        {shownGroups.length === 0 && <div className="muted small">No part matches.</div>}
+        {shownGroups.map(([g, ps]) => {
+          const open = isOpen(g);
+          const count = ps.reduce((n, p) => n + p.qty, 0);
+          const all = ps.every((p) => sel.has(p.path));
+          return (
+            <div key={g} className="vault-group">
+              <div className="vault-group-row">
+                <button className="vault-fold" aria-expanded={open} onClick={() => setFolded(open ? [...folded, g] : folded.filter((x) => x !== g))}>
+                  <span className="vault-caret" aria-hidden="true">{open ? "▾" : "▸"}</span>
+                  <span className="vault-group-name">{g || "Loose parts"}</span>
+                  <span className="muted small">{count}</span>
+                </button>
+                <label className="small muted vault-group-pick">
+                  <input type="checkbox" checked={all} onChange={() => toggleGroup(ps)} /> all
+                </label>
+              </div>
+              {open && view === "grid" && (
+                <div className="vault-part-grid">
+                  {ps.map((p) => (
+                    <div key={p.path} className={`vault-part-tile ${sel.has(p.path) ? "on" : ""}`}>
+                      <button className="vault-part-look" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))} title={viewable(p.path) ? `Look at ${p.name} in 3D` : p.path}>
+                        <PartThumb id={a.id} path={p.path} />
+                        <span className="vault-part-name">{p.name}{p.qty > 1 ? ` ×${p.qty}` : ""}</span>
+                      </button>
+                      <input className="vault-part-check" type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} />
+                      {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {open && view === "list" && (
+                <table className="vault-table vault-part-list">
+                  <tbody>
+                    {ps.map((p) => (
+                      <tr key={p.path} className={sel.has(p.path) ? "on" : ""}>
+                        <td style={{ width: 24 }}><input type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} /></td>
+                        <td>
+                          <button className="linkish" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))}>{p.name}</button>
+                          {p.qty > 1 && <span className="muted"> ×{p.qty}</span>}
+                          {p.notes && <div className="muted small">{p.notes}</div>}
+                        </td>
+                        <td className="small">{[p.material, p.color, p.supports ? "supports" : ""].filter(Boolean).join(" · ")}</td>
+                        <td className="small">{p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Edits one part, or the same details on many at once (blank = leave as is). */
+export function EditParts(props: { a: Artifact; parts: VaultPart[]; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+  const one = props.parts.length === 1 ? props.parts[0] : null;
+  const same = <K extends keyof VaultPart>(k: K): string => {
+    const vals = new Set(props.parts.map((p) => String(p[k] ?? "")));
+    return vals.size === 1 ? [...vals][0] : "";
+  };
+  const [name, setName] = useState(one?.name ?? "");
+  const [qty, setQty] = useState(one ? String(one.qty) : "");
+  const [group, setGroup] = useState(same("group"));
+  const [notes, setNotes] = useState(same("notes"));
+  const [material, setMaterial] = useState(same("material"));
+  const [color, setColor] = useState(same("color"));
+  const [status, setStatus] = useState(one ? one.status ?? "" : "keep");
+  const [supports, setSupports] = useState(one ? (one.supports ? "yes" : one.supports === false ? "no" : "") : "keep");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const groups = [...new Set((props.a.parts ?? []).map((p) => p.group ?? "").filter(Boolean))].sort();
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    const pick = new Set(props.parts.map((p) => p.path));
+    const next = (props.a.parts ?? []).map((p) => {
+      if (!pick.has(p.path)) return p;
+      const n: VaultPart = { ...p };
+      if (one) {
+        n.name = name.trim() || p.name;
+        n.qty = Math.max(1, Math.min(999, parseInt(qty, 10) || 1));
+        n.group = group.trim();
+        n.notes = notes.trim();
+        n.material = material.trim() || undefined;
+        n.color = color.trim() || undefined;
+      } else {
+        if (group.trim()) n.group = group.trim();
+        if (notes.trim()) n.notes = notes.trim();
+        if (material.trim()) n.material = material.trim();
+        if (color.trim()) n.color = color.trim();
+        if (qty.trim()) n.qty = Math.max(1, Math.min(999, parseInt(qty, 10) || p.qty));
+      }
+      if (status !== "keep") n.status = status || undefined;
+      if (supports !== "keep") n.supports = supports === "yes" ? true : supports === "no" ? false : undefined;
+      return n;
+    });
+    try {
+      props.onSaved(await api.vaultUpdate(props.a.id, { parts: next }));
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h2>{one ? `Edit ${one.name}` : `Edit ${props.parts.length} parts`}</h2>
+        {one ? <p className="muted small vault-path">{one.path}</p> : <p className="muted small">Fields you leave blank stay as they are on each part.</p>}
+        {error && <div className="notice error">{error}</div>}
+        <div className="form-grid">
+          {one && <label className="field wide"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>}
+          <label className="field">
+            <span>How many to print</span>
+            <input type="number" min={1} max={999} value={qty} placeholder={one ? "" : "Leave as is"} onChange={(e) => setQty(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Group</span>
+            <input list="vault-part-groups" value={group} placeholder={one ? "None" : "Leave as is"} onChange={(e) => setGroup(e.target.value)} />
+            <datalist id="vault-part-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
+          </label>
+          <label className="field"><span>Material</span><input value={material} placeholder={one ? "PLA, resin…" : "Leave as is"} onChange={(e) => setMaterial(e.target.value)} /></label>
+          <label className="field"><span>Color</span><input value={color} placeholder={one ? "Bone white" : "Leave as is"} onChange={(e) => setColor(e.target.value)} /></label>
+          <label className="field">
+            <span>Status</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              {!one && <option value="keep">Leave as is</option>}
+              {STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Supports</span>
+            <select value={supports} onChange={(e) => setSupports(e.target.value)}>
+              {!one && <option value="keep">Leave as is</option>}
+              <option value="">Not set</option>
+              <option value="yes">Needs supports</option>
+              <option value="no">No supports</option>
+            </select>
+          </label>
+          <label className="field wide"><span>Notes</span><textarea rows={3} value={notes} placeholder={one ? "Print on its back, 0.12 mm layers" : "Leave as is"} onChange={(e) => setNotes(e.target.value)} /></label>
+        </div>
+        <div className="modal-foot">
+          <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy || (!!one && !name.trim())} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

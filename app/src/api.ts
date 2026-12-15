@@ -1,4 +1,4 @@
-import type { Artifact, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -637,6 +637,49 @@ export const api = {
   async vaultRestore(folders: string[]): Promise<number> {
     return vcall("vault_restore", { folders });
   },
+  /** Working copies in the model's work folder: opened in a slicer, or new projects. */
+  async vaultWork(id: string): Promise<VaultWork[]> {
+    if (remote) return vcall("vault_work", { id });
+    return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
+  },
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_work_keep", { id, file, branch, notes });
+  },
+  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+    if (remote) return vcall("vault_work_discard", { id, file });
+  },
+  /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
+  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+    if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
+  },
+  /** A file's full path on this computer (kept, or a working copy). */
+  async vaultPath(id: string, path: string, work = false): Promise<string> {
+    if (remote) return vcall("vault_path", { id, path, work });
+    return `/Models/${id}/${path}`;
+  },
+  /** A model's triangles for the 3D viewer. */
+  async vaultMesh(id: string, path: string, work = false): Promise<VaultMesh> {
+    if (remote) return vcall("vault_mesh", { id, path, work });
+    // A small box, so the viewer can be tried in the browser preview.
+    const v = (x: number, y: number, z: number) => [x * 40, y * 25, z * 18];
+    const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
+    const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
+    const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
+    const bytes = new Uint8Array(new Float32Array(f).buffer);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return { data: btoa(bin), triangles: 12, thinned: false, size: [40, 25, 18] };
+  },
+  /** A small drawn picture of one part. */
+  async vaultPartThumb(id: string, path: string): Promise<string | null> {
+    if (remote) return vcall("vault_part_thumb", { id, path });
+    return previewPicture(path);
+  },
+  /** The chosen parts as a project, and where the copy fitted to the printer goes. */
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string): Promise<{ source: string; output: string }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null });
+    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
+  },
   /** Projects SpoolBook made for the slicer lately (desktop). */
   async vaultRecentProjects(): Promise<{ path: string; name: string; at: string }[]> {
     if (remote) return vcall("vault_recent_projects");
@@ -1015,8 +1058,9 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null });
+    if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
   },

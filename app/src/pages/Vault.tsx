@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
-import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultStore } from "../types";
+import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import ModelViewer from "../components/ModelViewer";
+import { EditParts, PartsBrowser } from "../components/VaultParts";
+import { FitToPrinter, PrintSliced, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 
@@ -446,6 +449,11 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [revising, setRevising] = useState(false);
   const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
+  const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
+  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string } | null>(null);
+  const [printing, setPrinting] = useState<string | null>(null);
+  const [workStamp, setWorkStamp] = useState(0);
   const [slicer, setSlicerState] = useState<string>(() => {
     try {
       return localStorage.getItem("spoolbook.vault.slicer") ?? "";
@@ -470,11 +478,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const images = a.files.filter((f) => f.role === "image");
   const projects = a.files.filter((f) => ROLE_ORDER.includes(f.role)).sort((x, y) => ROLE_ORDER.indexOf(x.role) - ROLE_ORDER.indexOf(y.role) || x.path.localeCompare(y.path));
   const docs = a.files.filter((f) => f.role === "doc");
-  const groups = useMemo(() => {
-    const m = new Map<string, NonNullable<Artifact["parts"]>>();
-    for (const p of a.parts ?? []) m.set(p.group ?? "", [...(m.get(p.group ?? "") ?? []), p]);
-    return [...m.entries()].sort(([x], [y]) => x.localeCompare(y));
-  }, [a.parts]);
+  const sliced = a.files.filter((f) => f.role === "sliced");
   const revOf = (file: string) => a.revisions?.find((r) => r.file === file);
   const cats = props.store.categories;
 
@@ -577,8 +581,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                         <td className="muted small">{size(f.size)}</td>
                         <td className="vault-actions">
                           {desktop && here && useSlicer && (
-                            <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "slicer", f.path, useSlicer.id))}>Open in {useSlicer.name}</button>
+                            <button className="btn small-btn" onClick={() => run(async () => { await api.vaultOpen(a.id, "slicer", f.path, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f.path} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f.path} stays as it is.`)}>Open in {useSlicer.name}</button>
                           )}
+                          {here && <button className="btn small-btn" onClick={() => setViewing({ path: f.path, title: a.title })}>3D</button>}
+                          {desktop && here && <button className="btn small-btn" onClick={() => setFitting({ from: f.path })}>Fit to a printer…</button>}
                           {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
                         </td>
                       </tr>
@@ -591,22 +597,48 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         )}
 
-        {groups.length > 0 && (
+        {desktop && here && (
+          <WorkCopies
+            a={a}
+            slicer={useSlicer}
+            stamp={workStamp}
+            onSaved={(r, msg) => { props.onSaved(r); setNote(msg); }}
+            onPrint={setPrinting}
+            onView={(file) => setViewing({ path: file, work: true, title: a.title })}
+            onError={setError}
+          />
+        )}
+
+        {sliced.length > 0 && (
           <div className="card">
-            <h3>Parts ({(a.parts ?? []).reduce((n, p) => n + p.qty, 0)})</h3>
-            {groups.map(([g, parts]) => (
-              <div key={g} className="vault-group">
-                {g && <div className="vault-group-name">{g}</div>}
-                <div className="vault-parts">
-                  {parts.map((p) => (
-                    <button key={p.path} className="vault-part" disabled={!desktop || !here} onClick={() => run(() => api.vaultOpen(a.id, "reveal", p.path))} title={p.path}>
-                      {p.name}{p.qty > 1 ? ` ×${p.qty}` : ""}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+            <h3>Sliced files</h3>
+            <table className="vault-table">
+              <tbody>
+                {sliced.map((f) => (
+                  <tr key={f.path}>
+                    <td><b>{f.path}</b></td>
+                    <td className="muted small">{size(f.size)}</td>
+                    <td className="vault-actions">
+                      {desktop && here && <button className="btn small-btn primary" onClick={() => run(async () => setPrinting(await api.vaultPath(a.id, f.path)))}>Print…</button>}
+                      {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        )}
+
+        {(a.parts?.length ?? 0) > 0 && (
+          <PartsBrowser
+            a={a}
+            canOpen={desktop && here}
+            canEdit={true}
+            onView={(p) => here && setViewing({ path: p.path, title: p.name })}
+            onShow={(p) => desktop && here && run(() => api.vaultOpen(a.id, "reveal", p.path))}
+            onEdit={setEditParts}
+            onProject={(ps) => setFitting({ parts: ps.map((p) => p.path) })}
+          />
         )}
 
         {docs.length > 0 && (
@@ -649,6 +681,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
         )}
       </div>
       {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
+      {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
+      {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
+      {printing && <PrintSliced path={printing} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>
   );
