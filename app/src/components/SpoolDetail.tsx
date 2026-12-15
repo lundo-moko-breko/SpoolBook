@@ -18,6 +18,7 @@ import RuneDialog from "./RuneDialog";
 import { FORMAT_LABEL, type RuneFormat } from "../runes";
 import { linkChip, retireRune } from "../runeSpool";
 import { native } from "../native";
+import CloseX from "./CloseX";
 
 type Draft = Record<string, string>;
 const NUMS = ["weight_g", "spool_weight_g", "remaining_g", "price"] as const;
@@ -132,6 +133,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal spool-detail" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <div className="spool-detail-head">
           <Spool color={spoolColor(ws.stash, r)} size={64} traits={reagent?.traits} />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -380,6 +382,7 @@ export function UsedUpDialog(props: { spool: SpoolRec; onClose: (done: boolean) 
   return portal(
     <div className="overlay center" onClick={(e) => { e.stopPropagation(); props.onClose(false); }}>
       <div className="modal used-up" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Used up</h2>
         <div>
           {reagent ? `${reagent.brand} ${reagent.name}` : s.record.reagent_id} {s.record.color} <span className="muted">#{spoolNo(s.record)}</span>

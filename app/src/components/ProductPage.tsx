@@ -8,6 +8,7 @@ import { useWorkshop } from "../workshop";
 import FilamentPicker from "./FilamentPicker";
 import { portal } from "./portal";
 import Spool from "./Spool";
+import CloseX from "./CloseX";
 
 const STORE_NAME: Record<string, string> = { microcenter: "Micro Center", amazon: "Amazon" };
 
@@ -117,6 +118,7 @@ export default function ProductPageDialog(props: { onClose: () => void; onDone?:
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal product-page" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add from a product page</h2>
         <div className="muted small">
           Open the product page in your browser, select all (⌘A or Ctrl+A), copy, and paste it below. SpoolBook keeps the facts (codes,

@@ -16,10 +16,12 @@
 //! indexing it where it is (Link), revisions, moving a model when its
 //! classification changes, and finding models in a store again.
 
+pub mod files;
 pub mod mesh;
 pub mod naming;
 pub mod pictures;
 pub mod record;
+pub mod sliced;
 pub mod work;
 
 use std::fs;
@@ -29,7 +31,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, Source};
+pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, SlicedFor, Source};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";
@@ -580,6 +582,7 @@ pub fn ingest(
                     path: rel,
                     size,
                     sha256: sha,
+                    ..Default::default()
                 });
             }
             write_location(&dest, &a, &abs)?;
@@ -596,6 +599,7 @@ pub fn ingest(
                         size,
                         sha256: sha.clone(),
                         role: "base".into(),
+                        ..Default::default()
                     });
                     a.revisions.push(Revision {
                         id: "r1".into(),
@@ -607,6 +611,7 @@ pub fn ingest(
                         created_at: a.created_at.clone(),
                         created_by: device.into(),
                         amended: Vec::new(),
+                        removed: false,
                     });
                     a.branches.insert("main".into(), "r1".into());
                     let info = pictures::read_3mf(src)?;
@@ -618,6 +623,7 @@ pub fn ingest(
                                 size: f.size,
                                 sha256: f.sha,
                                 role: "image".into(),
+                                ..Default::default()
                             });
                         }
                     }
@@ -633,6 +639,7 @@ pub fn ingest(
                         size,
                         sha256: sha,
                         role: "model".into(),
+                        ..Default::default()
                     });
                 }
                 "folder" => {
@@ -647,6 +654,7 @@ pub fn ingest(
                             path: to,
                             size,
                             sha256: sha,
+                            ..Default::default()
                         });
                     }
                 }
@@ -665,6 +673,7 @@ pub fn ingest(
                             path: rel,
                             size,
                             sha256: sha,
+                            ..Default::default()
                         });
                     }
                 }
@@ -694,6 +703,7 @@ pub fn ingest(
                             size: f.size,
                             sha256: f.sha,
                             role: "image".into(),
+                            ..Default::default()
                         });
                         a.cover = Some(rel);
                     }
@@ -927,6 +937,7 @@ pub fn add_revision(
         } else {
             "variant".into()
         },
+        ..Default::default()
     });
     let id = format!("r{n}");
     a.revisions.push(Revision {
@@ -939,6 +950,7 @@ pub fn add_revision(
         created_at: spoolbook_core::library::now_rfc3339(),
         created_by: device.into(),
         amended: Vec::new(),
+        removed: false,
     });
     a.branches.insert(branch.clone(), id);
     if branch == "main" {
@@ -1093,11 +1105,21 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
             continue;
         }
         let old = a.files.iter().find(|f| f.path == rel && f.size == size);
-        let (size, sha, role) = match old {
-            Some(f) => (f.size, f.sha256.clone(), f.role.clone()),
+        let same_path = a.files.iter().find(|f| f.path == rel).cloned();
+        let (size, sha, role, sliced) = match old {
+            Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone().map(|mut s| {
+                // Files kept before model codes were read as names ("N2S").
+                if let Some(n) = s.printer.as_deref().and_then(spoolbook_slicers::sliced::printer_from_code) {
+                    s.printer = Some(n.to_string());
+                }
+                s
+            })),
             None => {
                 let (s, h) = sha_file(&p)?;
-                (s, h, naming::role_of(&rel).into())
+                let role: String = naming::role_of(&rel).into();
+                // A sliced file found in the folder: read what it was sliced for.
+                let sliced = (role == "sliced").then(|| sliced::read_for(&p)).flatten();
+                (s, h, role, sliced)
             }
         };
         // Files at the top named like the model are its base, variants and revisions.
@@ -1121,12 +1143,18 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         } else {
             role
         };
-        files.push(FileEntry {
+        let mut entry = FileEntry {
             path: rel,
             size,
             sha256: sha,
             role,
-        });
+            sliced,
+            ..Default::default()
+        };
+        if let Some(o) = &same_path {
+            entry.keep_meta(o);
+        }
+        files.push(entry);
     }
     a.files = files;
     // Parts keep what you set on them; new files join, gone ones leave.

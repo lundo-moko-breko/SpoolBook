@@ -3,9 +3,10 @@ import { api, inHub } from "../api";
 import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { FitToPrinter, PrintSliced, WorkCopies } from "../components/VaultWork";
+import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
+import CloseX from "../components/CloseX";
 
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
@@ -33,6 +34,13 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
   useEffect(() => {
     load();
+    // A slicer can keep a file in a model at any time: look again on coming back, and now and then.
+    const t = window.setInterval(() => document.visibilityState === "visible" && load(), 15000);
+    window.addEventListener("focus", load);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", load);
+    };
   }, [load]);
   useEffect(() => {
     if (desktop && store?.ready) api.vaultFound().then(setFound).catch(() => setFound([]));
@@ -220,6 +228,7 @@ function kindTags(a: Artifact): string[] {
   if (a.plates && a.plates > 1) out.push(`${a.plates} plates`);
   const revs = a.revisions?.length ?? 0;
   if (revs > 1) out.push(`${revs} revisions`);
+  if (a.files.some((f) => f.role === "sliced")) out.push("Sliced");
   if (a.link) out.push("Linked");
   return out;
 }
@@ -347,6 +356,7 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add a model to the Vault</h2>
         {!look && (
           <>
@@ -451,8 +461,9 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
-  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string } | null>(null);
-  const [printing, setPrinting] = useState<string | null>(null);
+  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string } | null>(null);
+  const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
+  const [editingFile, setEditingFile] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
   const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
   const [slicer, setSlicerState] = useState<string>(() => {
@@ -479,7 +490,6 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const images = a.files.filter((f) => f.role === "image");
   const projects = a.files.filter((f) => ROLE_ORDER.includes(f.role)).sort((x, y) => ROLE_ORDER.indexOf(x.role) - ROLE_ORDER.indexOf(y.role) || x.path.localeCompare(y.path));
   const docs = a.files.filter((f) => f.role === "doc");
-  const sliced = a.files.filter((f) => f.role === "sliced");
   const revOf = (file: string) => a.revisions?.find((r) => r.file === file);
   const cats = props.store.categories;
 
@@ -558,6 +568,19 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         </div>
 
+        <ReadyToPrint
+          a={a}
+          canPrint={here}
+          stamp={workStamp}
+          onPrint={(path, work) => setPrinting({ path, work })}
+          onEdit={here ? setEditingFile : undefined}
+          onFit={desktop && here ? (printer) => {
+            const base = a.files.find((f) => f.role === "base");
+            if (base) setFitting({ from: base.path, printer });
+            else setFitting({ parts: (a.parts ?? []).map((p) => p.path).filter((p) => /\.(stl|obj|3mf)$/i.test(p)), printer });
+          } : undefined}
+        />
+
         {(projects.length > 0 || (desktop && !a.link)) && (
           <div className="card">
             <h3>Projects and revisions</h3>
@@ -577,7 +600,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                     const r = revOf(f.path);
                     return (
                       <tr key={f.path}>
-                        <td><b>{f.path}</b><div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
+                        <td><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
                         <td className="muted small vault-meta">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
                         <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
@@ -587,6 +610,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                           {here && <button className="btn small-btn" onClick={() => setViewing({ path: f.path, title: a.title })}>3D</button>}
                           {desktop && here && <button className="btn small-btn" onClick={() => setFitting({ from: f.path })}>Fit to a printer…</button>}
                           {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
+                          {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
                         </td>
                       </tr>
                     );
@@ -604,30 +628,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             slicer={useSlicer}
             stamp={workStamp}
             onSaved={(r, msg) => { props.onSaved(r); setNote(msg); }}
-            onPrint={setPrinting}
+            onPrint={(path, work) => setPrinting({ path, work })}
             onView={(file) => setViewing({ path: file, work: true, title: a.title })}
             onError={setError}
           />
-        )}
-
-        {sliced.length > 0 && (
-          <div className="card">
-            <h3>Sliced files</h3>
-            <table className="vault-table">
-              <tbody>
-                {sliced.map((f) => (
-                  <tr key={f.path}>
-                    <td><b>{f.path}</b></td>
-                    <td className="muted small vault-meta">{size(f.size)}</td>
-                    <td className="vault-actions">
-                      {desktop && here && <button className="btn small-btn primary" onClick={() => run(async () => setPrinting(await api.vaultPath(a.id, f.path)))}>Print…</button>}
-                      {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         )}
 
         {(a.parts?.length ?? 0) > 0 && (
@@ -656,9 +660,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             {docs.length === 0 && <p className="muted small">Instructions, assembly guides, a license or notes that belong with the model.</p>}
             {docs.map((f) => (
               <div key={f.path} className="vault-doc">
-                <span>{f.path.split("/").pop()}</span>
+                <span>{f.label || f.path.split("/").pop()}{f.notes ? <span className="muted small"> · {f.notes}</span> : null}</span>
                 <span className="muted small">{size(f.size)}</span>
                 {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
+                {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
               </div>
             ))}
             {desktop && !a.link && (
@@ -675,10 +680,16 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           <table className="vault-table">
             <tbody>
               {a.files.map((f) => (
-                <tr key={f.path}><td className="vault-path">{f.path}</td><td className="muted small">{f.role}</td><td className="muted small">{size(f.size)}</td></tr>
+                <tr key={f.path}>
+                  <td className="vault-path">{f.path}{f.label ? <span className="muted"> · {f.label}</span> : null}</td>
+                  <td className="muted small">{f.role}</td>
+                  <td className="muted small vault-meta">{size(f.size)}</td>
+                  <td className="vault-actions">{here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}</td>
+                </tr>
               ))}
             </tbody>
           </table>
+          <RecentlyDeleted a={a} stamp={a.updated_at ?? ""} onRestored={(r) => { props.onSaved(r); setNote("Restored."); }} onError={setError} />
           {desktop && here && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
         </details>
 
@@ -698,10 +709,11 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       </div>
       {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
+      {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); props.onSaved(r); setNote(msg); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
-      {printing && <PrintSliced path={printing} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} />}
+      {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>
   );
@@ -735,6 +747,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Edit {a.title}</h2>
         {error && <div className="notice error">{error}</div>}
         <div className="form-grid">
@@ -777,6 +790,7 @@ function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: Sto
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add a revision</h2>
         <p className="muted">A .3mf you saved from the slicer after changing the model. It becomes the newest on its branch, and the one before stays, renamed with its revision number.</p>
         {error && <div className="notice error">{error}</div>}

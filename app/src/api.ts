@@ -661,6 +661,47 @@ export const api = {
     }
     return { path: `artifacts/${id}.json`, version: "v", record: a };
   },
+  /** The Vault model a queued sliced file came from (by its name), if any. */
+  async vaultSlicedMatch(printer: string, job: string): Promise<{ artifact: string; title: string; from: string } | null> {
+    if (remote) return vcall("vault_sliced_match", { id: printer, job });
+    return { artifact: "swing-bin", title: "Swing Bin", from: ".spoolbook/work/swing-bin_AC-KobraS1M.3mf" };
+  },
+  /** Keeps a queued sliced file in a model's sliced/ folder. */
+  async vaultSlicedKeep(printer: string, job: string, artifact: string, code?: string, from?: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_sliced_keep", { id: printer, job, artifact, code: code ?? null, from: from ?? null });
+  },
+  /** Time, grams, filaments and the picture of a sliced file kept with a model. */
+  async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {
+    if (remote) return vcall("vault_sliced_info", { artifact, path, work });
+    return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
+  },
+  /** Puts a sliced file kept with a model into a printer's queue; returns the job. */
+  async vaultSlicedQueue(printer: string, artifact: string, path: string, work = false): Promise<string> {
+    return vcall("vault_sliced_queue", { id: printer, artifact, path, work });
+  },
+  /** Your label, notes, status and favorite on a file; `rename` gives it a new file name. */
+  async vaultFileEdit(id: string, path: string, edit: { label?: string; notes?: string; status?: string; favorite?: boolean; rename?: string }): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_file_edit", { id, path, ...edit });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    const f = a.files.find((x) => x.path === path)!;
+    Object.assign(f, { label: edit.label ?? f.label, notes: edit.notes ?? f.notes, status: edit.status ?? f.status, favorite: edit.favorite ?? f.favorite });
+    if (edit.rename) f.path = `${path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : ""}${edit.rename}`;
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  /** Moves a file to the model's trash (30 days). */
+  async vaultFileDelete(id: string, path: string): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_file_delete", { id, path });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    a.files = a.files.filter((x) => x.path !== path);
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  async vaultTrash(id: string): Promise<{ file: string; from: string; at: string; size: number }[]> {
+    if (remote) return vcall("vault_trash", { id });
+    return id === "swing-bin" ? [{ file: "20261214T2310_swing-bin_old.gcode.3mf", from: "sliced/swing-bin_old.gcode.3mf", at: "2026-12-14T23:10:00Z", size: 1_800_000 }] : [];
+  },
+  async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_trash_restore", { id, path: file });
+  },
   async vaultWorkDiscard(id: string, file: string): Promise<void> {
     if (remote) return vcall("vault_work_discard", { id, file });
   },
@@ -692,8 +733,8 @@ export const api = {
     return previewPicture(path);
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string): Promise<{ source: string; output: string }> {
-    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null });
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string): Promise<{ source: string; output: string }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null });
     return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
   },
   /** Projects SpoolBook made for the slicer lately (desktop). */

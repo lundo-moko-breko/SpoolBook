@@ -78,7 +78,7 @@ const slotKey = (f: Feed, slot: number) => `${f.id}#${slot}`;
  * The Print setup. From the Vault it starts with a project already chosen
  * (`initialSource`), a printer, and where the fitted copy goes (`output`).
  */
-export default function PrintLauncher(props: { initialSource?: string; printerId?: string; output?: string; onOpened?: (file: string) => void } = {}) {
+export default function PrintLauncher(props: { initialSource?: string; printerId?: string; output?: string; onOpened?: (file: string, attention: string[], slicer: string) => void } = {}) {
   const ws = useWorkshop();
   const attunements = useAttunements();
   const allSlicers = useSlicers();
@@ -406,7 +406,6 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
         }
       }
       const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output);
-      props.onOpened?.(res.file);
       const bits = [
         props.output
           ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${proc}. When you save it there, the Vault offers to keep it as a revision.`
@@ -425,6 +424,9 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       const empties = active.slice(0, order.length).filter((a) => !contents(a.f, a.slot)).map((a) => labelOf(a.f, a.slot));
       if (empties.length) bits.push(`${empties.join(", ")} ${empties.length === 1 ? "is" : "are"} empty, so the project has a generic placeholder there to keep the numbers matching the printer.`);
       setDone(bits.join(" "));
+      // What still needs reading: warnings, things not added, placeholders.
+      const attention = [...(res.warnings ?? []), ...castNotes.filter((n) => /wasn't|weren't|left alone/.test(n)), ...(res.skipped.length ? [bits.find((b) => b.startsWith("A generic filament"))!] : []), ...(empties.length ? [bits[bits.length - 1]] : [])];
+      props.onOpened?.(res.file, attention, s.name);
     } catch (e) {
       setError(errText(e));
     } finally {

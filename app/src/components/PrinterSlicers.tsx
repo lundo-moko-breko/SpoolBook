@@ -9,6 +9,7 @@ import { guessPrinter } from "../printerPreset";
 import { pickConnection } from "../slicerConnection";
 import { portal } from "./portal";
 import Spool from "./Spool";
+import CloseX from "./CloseX";
 
 /** The slicers found on this computer, loaded once and shared. */
 let cache: SlicerInfo[] | null = null;
@@ -254,6 +255,7 @@ export function StarterDialog(props: { companion: Companion; onClose: () => void
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 640 }}>
+        <CloseX />
         <h2>New project for {c.nickname}</h2>
         <div className="muted small" style={{ marginBottom: 8 }}>
           Opens the slicer with an empty plate, set to this printer, a quality, and the filaments loaded in it, each with your tuned settings and calibration.

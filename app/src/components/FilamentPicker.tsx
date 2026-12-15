@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import type { ResolvedReagent } from "../types";
 import { familyColor } from "../util";
 import { useWorkshop } from "../workshop";
+import CloseX from "./CloseX";
 
 /** Search the filament catalog and pick one. */
 export default function FilamentPicker(props: {
@@ -35,6 +36,7 @@ export default function FilamentPicker(props: {
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{props.title}</h2>
         <input
           className="search wide-input"
