@@ -3,9 +3,16 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 import { applyAppearance, loadAppearance } from "./theme";
+import { closeTopDialog, macStyle } from "./components/CloseX";
 
 // Before the first paint, so the chosen theme doesn't flash.
 applyAppearance(loadAppearance());
+
+// Dialogs: Esc closes the one on top, and the × sits where this computer's windows keep it.
+if (typeof window !== "undefined") {
+  document.documentElement.classList.toggle("mac", macStyle);
+  window.addEventListener("keydown", closeTopDialog);
+}
 
 // On a phone, keep the page fitted to the screen: when the screen size changes
 // (rotation, a foldable's inner/outer screen), set the viewport again so a

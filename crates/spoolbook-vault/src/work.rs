@@ -27,6 +27,12 @@ struct Entry {
     sha256: String,
     #[serde(default)]
     note: String,
+    /// The printer a new project was set up for: its sliced file coming
+    /// back from that printer's slicer is expected (whatever it's named).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    printer: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    at: String,
 }
 
 /// A working copy, as the Vault page shows it.
@@ -97,6 +103,7 @@ pub fn open_copy(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<P
             rev,
             sha256: sha,
             note: String::new(),
+            ..Default::default()
         },
     );
     save_book(&d, &b)?;
@@ -116,27 +123,38 @@ fn free_name(d: &Path, name: &str) -> String {
 }
 
 /// Notes a new file in the work folder (a project built from parts).
-pub fn note_new(root: &Path, a: &Artifact, file: &str, note: &str) -> Result<()> {
+pub fn note_new(root: &Path, a: &Artifact, file: &str, note: &str, printer: Option<&str>) -> Result<()> {
     let d = dir(root, a);
     let mut b = book(&d);
     b.insert(
         file.to_string(),
         Entry {
-            from: String::new(),
-            rev: None,
-            sha256: String::new(),
             note: note.into(),
+            printer: printer.map(String::from),
+            at: spoolbook_core::library::now_rfc3339(),
+            ..Default::default()
         },
     );
     save_book(&d, &b)
 }
 
+/// The newest project set up for this printer since `since` (an RFC 3339
+/// time) that's still in the work folder: (file, when).
+pub fn expected_for(root: &Path, a: &Artifact, printer: &str, since: &str) -> Option<(String, String)> {
+    let d = dir(root, a);
+    book(&d)
+        .into_iter()
+        .filter(|(f, e)| e.printer.as_deref() == Some(printer) && e.at.as_str() >= since && d.join(f).is_file())
+        .map(|(f, e)| (f, e.at))
+        .max_by(|x, y| x.1.cmp(&y.1))
+}
+
 /// A free path in the work folder for a new project, noted as new.
-pub fn new_output(root: &Path, a: &Artifact, name: &str, note: &str) -> Result<PathBuf> {
+pub fn new_output(root: &Path, a: &Artifact, name: &str, note: &str, printer: Option<&str>) -> Result<PathBuf> {
     let d = dir(root, a);
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     let name = free_name(&d, name);
-    note_new(root, a, &name, note)?;
+    note_new(root, a, &name, note, printer)?;
     Ok(d.join(name))
 }
 

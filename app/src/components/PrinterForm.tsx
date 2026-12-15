@@ -9,6 +9,7 @@ import { useWorkshop } from "../workshop";
 import { STANDS } from "../sites";
 import { canDry, placeName, ENCLOSURES, enclosureLabel, stockEnclosure, FEED_KINDS, feedsOf, feedStorage, STORAGE, storageLabel, unloadSpool } from "../spools";
 import type { Enclosure, Feed, Storage } from "../types";
+import CloseX from "./CloseX";
 
 const UNITS = ["None", "Bambu AMS", "Bambu AMS Lite", "Bambu AMS 2 Pro", "Anycubic ACE Pro", "Creality CFS", "Creality QuarTeks", "Other"];
 
@@ -198,6 +199,7 @@ export default function PrinterForm(props: {
   return portal(
     <div className="overlay center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{existing ? `Edit ${c?.nickname}` : "Add a printer"}</h2>
         {!model && !existing && props.network && (
           <div className="seg add-tabs" role="tablist">

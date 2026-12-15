@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import type { Artifact, StoredRecord, VaultPart } from "../types";
+import CloseX from "./CloseX";
 
 /** Files the 3D viewer and the parts project can read. */
 export const viewable = (path: string) => /\.(stl|obj|3mf)$/i.test(path) && !/\.gcode\.3mf$/i.test(path);
@@ -282,6 +283,7 @@ export function EditParts(props: { a: Artifact; parts: VaultPart[]; onClose: () 
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>{one ? `Edit ${one.name}` : `Edit ${props.parts.length} parts`}</h2>
         {one ? <p className="muted small vault-path">{one.path}</p> : <p className="muted small">Fields you leave blank stay as they are on each part.</p>}
         {error && <div className="notice error">{error}</div>}
@@ -354,6 +356,7 @@ export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; o
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Add {what}</h2>
         <p className="muted small">
           They're copied into the model's {props.kind === "part" ? "source" : props.kind === "doc" ? "guides" : "images"} folder. The files you pick stay where they are.

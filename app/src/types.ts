@@ -1146,7 +1146,7 @@ export interface SlicedFilament {
 /** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
 export interface QueueChoices {
   /** The start command's arguments, without the file (it's the queued one). */
-  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } };
+  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
   /** The job name and the print record's plan, for taking filament off the spools afterwards. */
   name: string;
   plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
@@ -1277,6 +1277,14 @@ export interface VaultFile {
   sha256: string;
   /** base, variant, revision, model, design, image, doc, sliced or other. */
   role: string;
+  /** A sliced file: what it was sliced for, read when it was kept. */
+  sliced?: { printer?: string; nozzle?: number; plate?: number; time_s?: number; total_g?: number; received_by?: string; from_rev?: string; kept_at?: string };
+  /** Your own name for it. */
+  label?: string;
+  notes?: string;
+  /** tested, good, failed or archived. */
+  status?: string;
+  favorite?: boolean;
 }
 export interface VaultPart {
   path: string;
@@ -1317,6 +1325,8 @@ export interface VaultRevision {
   created_by?: string;
   /** Times its file was overwritten in place. */
   amended?: { at: string; by?: string; previous: string; notes?: string }[];
+  /** Its file was deleted; the history stays. */
+  removed?: boolean;
 }
 /** A model in the Vault: the index of its folder in the model store. */
 export interface Artifact {

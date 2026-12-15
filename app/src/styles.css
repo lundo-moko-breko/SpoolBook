@@ -216,6 +216,11 @@ a { color: var(--accent); }
 }
 .field.wide { grid-column: 1 / -1; }
 .field .from { font-size: 11px; color: var(--ink-3); }
+/* The window-style close: top right, top left on a Mac; stays put while the dialog scrolls. */
+.modal-x { position: sticky; top: 0; float: right; z-index: 2; width: 28px; height: 28px; margin: -10px -12px 4px 8px; border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 50%; background: var(--panel); color: var(--muted, inherit); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.modal-x:hover { background: var(--hover, rgba(0,0,0,.06)); color: inherit; }
+html.mac .modal-x { float: left; margin: -10px 10px 4px -12px; }
+@media (max-width: 599px) { html.mac .modal-x, .modal-x { float: right; margin: -6px -6px 4px 8px; width: 34px; height: 34px; } }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 .lib-page { padding: 24px; overflow-y: auto; flex: 1; min-width: 0; }
@@ -2123,3 +2128,27 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-do select { max-width: 200px; }
 .vault-add-list { list-style: none; padding: 0; margin: 0 0 10px; max-height: 180px; overflow: auto; }
 .vault-add-list li { display: flex; gap: 8px; justify-content: space-between; padding: 3px 0; border-top: 1px solid var(--line); }
+.start-vault { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.start-vault .check { display: flex; align-items: center; gap: 6px; }
+.start-vault select { max-width: 240px; }
+.vault-ready-list { display: flex; flex-direction: column; gap: 8px; }
+.vault-ready-row { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.vault-ready-row > img, .vault-ready-row > .vault-noimg { width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: var(--panel-2); flex: none; display: flex; align-items: center; justify-content: center; }
+.vault-ready-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vault-ready-text .tag { margin-left: 6px; }
+.vault-ready-fils { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.vault-ready-fils .live-swatch { display: inline-block; vertical-align: middle; }
+.vault-ready-group { margin-bottom: 10px; }
+.vault-ready-missing { display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; }
+.vault-ready-missing .linkish { margin-left: 6px; }
+.vault-stale { color: var(--warn); border-color: var(--warn); }
+.vault-stale-text { color: var(--warn); }
+.vault-ready-btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.vault-fstatus { margin-left: 6px; }
+.vault-fstatus.fs-good { color: var(--good); border-color: var(--good); }
+.vault-fstatus.fs-failed { color: var(--bad); border-color: var(--bad); }
+.vault-fstatus.fs-tested { color: var(--accent); border-color: var(--accent); }
+.vault-fstatus.fs-archived { color: var(--ink-3); }
+.vault-trash { margin-top: 12px; }
+.vault-trash h4 { margin: 0 0 2px; }
+.check-field .check { display: flex; align-items: center; gap: 6px; min-height: 34px; }

@@ -4,6 +4,7 @@ import type { LabelTarget } from "../types";
 import { useWorkshop } from "../workshop";
 import { assignLabel, describeTarget, isSpent, labelOf, parseScan, sameTarget, showCode } from "../labels";
 import CameraScanner, { beep } from "./CameraScanner";
+import CloseX from "./CloseX";
 
 /**
  * A thing's QR label: its code when it has one, or a button to link one.
@@ -102,6 +103,7 @@ export function LinkLabelDialog(props: { target: LabelTarget; onClose: () => voi
   return portal(
     <div className="overlay center" onClick={(e) => { e.stopPropagation(); props.onClose(); }}>
       <div className="modal link-label" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Link a label</h2>
         <div>
           To <b>{name}</b>

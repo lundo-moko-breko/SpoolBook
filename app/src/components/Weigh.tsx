@@ -4,6 +4,7 @@ import type { WeighStep } from "../types";
 import { useWorkshop } from "../workshop";
 import { addWeighing, editWeighing, looksLikeKg, parseGrams, removeWeighing, STEP_LABEL } from "../ledger";
 import { spoolNo, type SpoolRec } from "../spools";
+import CloseX from "./CloseX";
 
 /**
  * Weigh a spool: type what the scale reads. The empty spool's weight turns it
@@ -51,6 +52,7 @@ export default function WeighDialog(props: { spool: SpoolRec; step: WeighStep; o
           if (ok) save();
         }}
       >
+        <CloseX />
         <h2>{empty ? "Weigh the empty spool" : "Weigh the spool"}</h2>
         <div>
           {reagent ? `${reagent.brand} ${reagent.name}` : r.reagent_id} {r.color} <span className="muted">#{spoolNo(r)}</span>

@@ -56,6 +56,9 @@ pub const SLICER_ALLOWED: &[&str] = &[
     "printer_queue_start",
     "printer_queue_save",
     "printer_queue_remove",
+    // Keeping a file it sent in the Vault model it came from.
+    "vault_sliced_match",
+    "vault_sliced_keep",
 ];
 
 /// Commands that name no printer.

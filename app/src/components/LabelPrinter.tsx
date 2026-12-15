@@ -40,6 +40,7 @@ import {
   lastPaperPrinter,
   paperPrinters,
 } from "../labels";
+import CloseX from "./CloseX";
 
 export type LabelJob =
   | { kind: "blank" }
@@ -183,6 +184,7 @@ export default function LabelPrinter(props: { job?: LabelJob; onClose: () => voi
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal label-modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Print labels</h2>
         <div className="muted small">
           A QR code plus a short code you can type. Your phone's camera opens the link; SpoolBook's scanner reads the code. Labels are optional.

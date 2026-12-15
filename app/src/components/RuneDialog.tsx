@@ -5,6 +5,7 @@ import { chipLabel, describeTag, factsFor, formatFor, linkChip, noteRune, runeLi
 import type { SpoolRec } from "../spools";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
+import CloseX from "./CloseX";
 
 const FORMAT_HELP: Record<RuneFormat, string> = {
   openspool: "Read by OpenSpool readers, SimplyPrint and most community tools. Needs an NTAG215 or NTAG216 sticker. A phone tap also opens this spool.",
@@ -80,6 +81,7 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
   return portal(
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal rune-dialog" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
         <h2>Write this spool's NFC tag</h2>
         {!nat ? (
           <div className="notice small">Writing tags needs SpoolBook for iPhone (open this spool there). USB readers on Mac and Windows come later.</div>
