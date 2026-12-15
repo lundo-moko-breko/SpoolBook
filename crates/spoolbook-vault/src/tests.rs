@@ -477,6 +477,11 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
         .files
         .iter()
         .any(|f| f.path == "sliced/swing-bin_BL-A1.gcode.3mf" && f.role == "sliced"));
+    // The same file again is already kept: no second copy.
+    let same = sliced::keep(&root, &a2, "d", &g, "swing-bin_BL-A1.gcode.3mf", SlicedFor::default()).unwrap();
+    assert_eq!(same.files.iter().filter(|f| f.role == "sliced").count(), 1);
+    // A different file with the same name gets a free name.
+    fs::write(&g, b"PK other").unwrap();
     let a3 = sliced::keep(
         &root,
         &a2,

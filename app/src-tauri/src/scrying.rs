@@ -678,11 +678,13 @@ pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::
     };
     let s = |k: &str| rec.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let (nick, brand, model) = (s("nickname"), s("brand"), s("model"));
+    let kind = format!("{brand} {}", spoolbook_slicers::sliced::model_without_brand(&brand, &model)).trim().to_string();
     match info.printer.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
-        None if !allow_unknown => return Err(format!("UNKNOWN_PRINTER: This file doesn't say which printer it was sliced for. Check it was sliced for {nick} ({brand} {model}) before printing.")),
+        None if !allow_unknown => return Err(format!("UNKNOWN_PRINTER: This file doesn't say which printer it was sliced for. Check it was sliced for {nick} ({kind}) before printing.")),
         None => {}
         Some(p) if !spoolbook_slicers::sliced::fits_printer(p, &brand, &model) => {
-            return Err(format!("WRONG_PRINTER: This file was sliced for {p}, and {nick} is a {brand} {model}. Slice it for {nick} first."));
+            let p = spoolbook_slicers::sliced::printer_from_code(p).unwrap_or(p);
+            return Err(format!("WRONG_PRINTER: This file was sliced for {p}, and {nick} is a {kind}. Slice it for {nick} first."));
         }
         Some(_) => {}
     }

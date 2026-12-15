@@ -4,7 +4,7 @@ import { printerCode } from "../printerCode";
 import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicerInfo, StoredRecord, VaultWork } from "../types";
 import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
-import { fitsPrinter } from "../printFit";
+import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
@@ -413,7 +413,8 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
   const rows: Ready[] = files.map((f) => ({ ...f, info: infos[keyOf(f)], stale: f.work ? "" : staleOf(f.path) }));
   const printers = ws.companions.map((c) => c.record);
   const groupOf = (r: Ready): string => {
-    const p = r.info?.printer ?? a.files.find((f) => f.path === r.path)?.sliced?.printer;
+    const raw = r.info?.printer ?? a.files.find((f) => f.path === r.path)?.sliced?.printer;
+    const p = raw ? printerName(raw) : raw;
     if (!p) return r.info === undefined ? "…" : "Printer unknown";
     const mine = printers.filter((c) => fitsPrinter(p, c.brand, c.model)).map((c) => c.nickname);
     return mine.length ? `${mine.join(", ")} (${p.replace(/\s+\d+(\.\d+)?\s*mm?\s*nozzle$/i, "")})` : `${p} (none of your printers)`;
@@ -540,7 +541,7 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
         {error && <div className="notice error">{error}</div>}
         {f.sliced && (
           <p className="small muted">
-            Sliced for {f.sliced.printer ?? "an unknown printer"}
+            Sliced for {f.sliced.printer ? printerName(f.sliced.printer) : "an unknown printer"}
             {f.sliced.nozzle ? `, ${f.sliced.nozzle} mm nozzle` : ""}
             {f.sliced.time_s ? `, ${duration(f.sliced.time_s)}` : ""}
             {f.sliced.total_g ? `, ${f.sliced.total_g.toFixed(1)} g` : ""}

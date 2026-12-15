@@ -163,6 +163,11 @@ pub fn keep(
     if a.is_linked() {
         return Err("This model is linked where it is, so SpoolBook doesn't add files to your folder. Copy it into the model store first.".into());
     }
+    // The same file sent again: it's already kept, so don't keep a copy.
+    let (_, sha) = crate::sha_file(src)?;
+    if a.files.iter().any(|f| f.role == "sliced" && f.sha256 == sha && root.join(&a.folder).join(&f.path).is_file()) {
+        return crate::refresh_files(root, a, device);
+    }
     let dir = root.join(&a.folder).join(SLICED);
     fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make the sliced folder: {e}"))?;
     let (base, ext) = match name.to_ascii_lowercase().rfind(".gcode") {

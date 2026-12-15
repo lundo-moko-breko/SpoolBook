@@ -11,7 +11,7 @@ import { looksLike, slotSpools, duration } from "../pages/Monitor";
 import { spoolColor } from "../spools";
 import { recordStart, type RunSlot } from "../printRuns";
 import type { Artifact, QueueChoices, StoredRecord } from "../types";
-import { fitOf } from "../printFit";
+import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
@@ -351,7 +351,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             <div>
               <input className="start-name" value={jobName} onChange={(e) => setJobName(e.target.value)} aria-label="Job name" title={`File: ${file.name}`} />
               <div className="muted small">
-                {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ?? ""].filter(Boolean).join(" · ")}
+                {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ? printerName(file.printer) : ""].filter(Boolean).join(" · ")}
               </div>
               {!pending && <button className="linkish small" onClick={() => pick()} disabled={busy}>Choose another file</button>}
             </div>

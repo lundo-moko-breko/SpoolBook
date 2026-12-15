@@ -130,6 +130,15 @@ fn read_3mf(bytes: &[u8]) -> Result<SlicedInfo, String> {
             }
         }
     }
+    // The readable printer name ("Bambu Lab A1") beats Bambu's model code ("N2S").
+    if let Some(ps) = unzip(bytes, "Metadata/project_settings.config").and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok()) {
+        let named = ["printer_model", "printer_settings_id"]
+            .iter()
+            .find_map(|k| ps.get(*k).and_then(|v| v.as_str()).map(str::trim).filter(|v| !v.is_empty()).map(String::from));
+        if named.is_some() {
+            info.printer = named;
+        }
+    }
     let plate_no = info.plate.unwrap_or(1);
     let gname = format!("Metadata/plate_{plate_no}.gcode");
     let g = if names.contains(&gname) { gname } else { gcodes[0].clone() };
@@ -142,7 +151,9 @@ fn read_3mf(bytes: &[u8]) -> Result<SlicedInfo, String> {
         }
         info.time_s = info.time_s.or(from.time_s);
         info.total_g = info.total_g.or(from.total_g);
-        info.printer = info.printer.or(from.printer);
+        if info.printer.as_deref().is_none_or(|p| printer_from_code(p).is_some()) {
+            info.printer = from.printer.or(info.printer);
+        }
         info.nozzle = info.nozzle.or(from.nozzle);
     }
     if info.total_g.is_none() {
@@ -158,6 +169,7 @@ fn read_3mf(bytes: &[u8]) -> Result<SlicedInfo, String> {
             info.thumbnail = Some(format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(p)));
         }
     }
+    info.printer = info.printer.map(|p| printer_from_code(&p).map(String::from).unwrap_or(p));
     Ok(info)
 }
 
@@ -206,7 +218,7 @@ fn from_gcode(text: &str) -> SlicedInfo {
         plate: None,
         time_s,
         total_g,
-        printer: values.get("printer_settings_id").map(|x| x.trim_matches('"').to_string()).filter(|x| !x.is_empty()),
+        printer: values.get("printer_model").or(values.get("printer_settings_id")).map(|x| x.trim_matches('"').to_string()).filter(|x| !x.is_empty()),
         nozzle: values.get("nozzle_diameter").and_then(|x| x.split(',').next()?.trim().parse().ok()),
         thumbnail: None,
     }
@@ -269,6 +281,21 @@ mod tests {
         let unsliced = zip_store(&[("3D/3dmodel.model", b"x")]);
         assert!(read_sliced("a.3mf", &unsliced).unwrap_err().contains("hasn't been sliced"));
     }
+
+    #[test]
+    fn bambu_model_codes_become_printer_names() {
+        let cfg = r#"<config><plate><metadata key="index" value="1"/><metadata key="printer_model_id" value="N2S"/></plate></config>"#;
+        // Only the code: it reads as the printer it stands for.
+        let z = zip_store(&[("Metadata/slice_info.config", cfg.as_bytes()), ("Metadata/plate_1.gcode", b"G1 X0\n")]);
+        assert_eq!(read_sliced("a.gcode.3mf", &z).unwrap().printer.as_deref(), Some("Bambu Lab A1"));
+        // The project's own printer name wins.
+        let ps = br#"{"printer_model": "Bambu Lab A1", "printer_settings_id": "My A1 via Moonraker"}"#;
+        let z = zip_store(&[("Metadata/slice_info.config", cfg.as_bytes()), ("Metadata/project_settings.config", ps), ("Metadata/plate_1.gcode", b"G1 X0\n")]);
+        let i = read_sliced("a.gcode.3mf", &z).unwrap();
+        assert_eq!(i.printer.as_deref(), Some("Bambu Lab A1"));
+        assert!(super::fits_printer(i.printer.as_deref().unwrap(), "Bambu Lab", "Bambu Lab A1"));
+        assert!(!super::fits_printer(i.printer.as_deref().unwrap(), "Bambu Lab", "Bambu Lab A1 mini"));
+    }
 }
 
 /// Words that make a different printer when they follow a model name
@@ -281,6 +308,40 @@ fn words(s: &str) -> Vec<String> {
         .map(|w| w.trim_matches('.').to_string())
         .filter(|w| !w.is_empty())
         .collect()
+}
+
+/// Bambu Lab's model codes, as files and printers report them, and the
+/// printer each one is (the `model_id` of Orca's Bambu Lab machine profiles).
+const BAMBU_CODES: &[(&str, &str)] = &[
+    ("N2S", "Bambu Lab A1"),
+    ("N1", "Bambu Lab A1 mini"),
+    ("N9", "Bambu Lab A2L"),
+    ("C11", "Bambu Lab P1P"),
+    ("C12", "Bambu Lab P1S"),
+    ("N7", "Bambu Lab P2S"),
+    ("BL-P001", "Bambu Lab X1 Carbon"),
+    ("BL-P002", "Bambu Lab X1"),
+    ("C13", "Bambu Lab X1E"),
+    ("N6", "Bambu Lab X2D"),
+    ("O1D", "Bambu Lab H2D"),
+    ("O1E", "Bambu Lab H2D Pro"),
+    ("O1S", "Bambu Lab H2S"),
+    ("O1C2", "Bambu Lab H2C"),
+];
+
+/// The printer a maker's model code stands for ("N2S" → "Bambu Lab A1").
+pub fn printer_from_code(code: &str) -> Option<&'static str> {
+    let c = code.trim();
+    BAMBU_CODES.iter().find(|(k, _)| k.eq_ignore_ascii_case(c)).map(|(_, v)| *v)
+}
+
+/// A printer model without its brand in front ("Bambu Lab A1" → "A1").
+pub fn model_without_brand<'a>(brand: &str, model: &'a str) -> &'a str {
+    let b = brand.trim();
+    match model.get(..b.len()) {
+        Some(head) if !b.is_empty() && head.eq_ignore_ascii_case(b) => model[b.len()..].trim_start(),
+        _ => model,
+    }
 }
 
 /// Whether the printer a sliced file names (`"Anycubic Kobra S1 Max 0.4 nozzle"`,
@@ -296,7 +357,7 @@ pub fn fits_printer(file_printer: &str, brand: &str, model: &str) -> bool {
     if model_w.is_empty() {
         return false;
     }
-    let file_w = words(file_printer);
+    let file_w = words(printer_from_code(file_printer).unwrap_or(file_printer));
     (0..file_w.len()).any(|i| {
         file_w.len() >= i + model_w.len()
             && file_w[i..i + model_w.len()] == model_w[..]
@@ -333,5 +394,13 @@ mod fit_tests {
         assert!(!fits_printer("Anycubic Kobra S1 Max", "Bambu Lab", "A1"));
         assert!(!fits_printer("Bambu Lab P1S", "Bambu Lab", "A1"));
         assert!(fits_printer("0.20mm Standard @BBL A1", "Bambu Lab", "A1"));
+        // Bambu's model codes stand for their printers.
+        assert!(fits_printer("N2S", "Bambu Lab", "Bambu Lab A1"));
+        assert!(fits_printer("N2S", "Bambu Lab", "A1"));
+        assert!(!fits_printer("N2S", "Bambu Lab", "A1 mini"));
+        assert!(!fits_printer("N1", "Bambu Lab", "A1"));
+        assert!(fits_printer("N1", "Bambu Lab", "Bambu Lab A1 mini"));
+        assert_eq!(super::model_without_brand("Bambu Lab", "Bambu Lab A1"), "A1");
+        assert_eq!(super::model_without_brand("Anycubic", "Kobra S1 Max"), "Kobra S1 Max");
     }
 }

@@ -1107,7 +1107,13 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         let old = a.files.iter().find(|f| f.path == rel && f.size == size);
         let same_path = a.files.iter().find(|f| f.path == rel).cloned();
         let (size, sha, role, sliced) = match old {
-            Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone()),
+            Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone().map(|mut s| {
+                // Files kept before model codes were read as names ("N2S").
+                if let Some(n) = s.printer.as_deref().and_then(spoolbook_slicers::sliced::printer_from_code) {
+                    s.printer = Some(n.to_string());
+                }
+                s
+            })),
             None => {
                 let (s, h) = sha_file(&p)?;
                 let role: String = naming::role_of(&rel).into();
