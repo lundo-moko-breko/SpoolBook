@@ -495,7 +495,7 @@ export default function PrinterForm(props: {
                 )}
               </div>
             )}
-            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu") && (
+            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
               <>
                 <SlicerSend id={c.id} nickname={c.nickname} />
                 <WatchFolder id={c.id} />

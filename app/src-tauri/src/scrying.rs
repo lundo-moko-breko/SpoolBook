@@ -31,6 +31,8 @@ struct Conn {
     /// Whether the printer answers as an Anycubic in LAN Mode, and when that was last checked.
     lan_seen: Option<(Instant, bool)>,
     objects: Option<moonraker::Objects>,
+    /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera (None until it answers).
+    lan_camera: Option<bool>,
     meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
     thumb: Option<(String, Option<String>)>,
@@ -123,7 +125,16 @@ fn read_one(w: &Watched) -> LiveEntry {
             }
         }
     } else if w.route.kind == "anycubic" {
-        lan_watch(&mut c, &host).live(Duration::from_secs(8))
+        let mut live = lan_watch(&mut c, &host).live(Duration::from_secs(8));
+        // LAN Mode's own camera is a video stream SpoolBook can't show yet; with
+        // Rinkhals on the printer, its Moonraker serves the camera instead.
+        if live.online && !live.camera {
+            if c.lan_camera.is_none() {
+                c.lan_camera = moonraker::Client::new(&host).has_camera();
+            }
+            live.camera = c.lan_camera == Some(true);
+        }
+        live
     } else {
         let client = moonraker::Client::new(&host);
         let Conn { objects, meta, .. } = &mut *c;
@@ -298,7 +309,7 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
 pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
     let (w, host) = find(state, id)?;
     if w.route.kind == "anycubic" {
-        return Err(NO_LAN_CAMERA.into());
+        return moonraker::Client::new(&host).snapshot().map_err(|_| NO_LAN_CAMERA.to_string());
     }
     if w.route.kind == "bambu" {
         return bambu::snapshot(&bambu_target(&w, &host)?);
@@ -310,7 +321,7 @@ pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
 pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
     let (w, host) = find(state, id)?;
     if w.route.kind == "anycubic" {
-        return Err(NO_LAN_CAMERA.into());
+        return moonraker::Client::new(&host).open_stream().map_err(|_| NO_LAN_CAMERA.to_string());
     }
     if w.route.kind == "bambu" {
         return bambu::open_stream(&bambu_target(&w, &host)?);

@@ -811,7 +811,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       <div className="live-screen">
         <div className="live-picture">
           {view === "off" ? (
-            <span className="live-picture-note">{l.camera ? "Camera off" : l.online ? "No camera found on this printer" : "Not connected"}</span>
+            <span className="live-picture-note">{l.camera ? "Camera off" : !l.online ? "Not connected" : entry.kind === "anycubic" ? "LAN Mode's camera isn't supported yet. With Rinkhals on the printer, SpoolBook shows its camera instead." : "No camera found on this printer"}</span>
           ) : shown ? (
             <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
           ) : (

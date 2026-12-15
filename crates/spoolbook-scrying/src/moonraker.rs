@@ -98,7 +98,7 @@ impl Client {
     }
 
     /// Whether Moonraker lists a webcam; None when it didn't answer.
-    fn has_camera(&self) -> Option<bool> {
+    pub fn has_camera(&self) -> Option<bool> {
         let v = self.get("/server/webcams/list").ok()?;
         Some(v.get("webcams").and_then(Value::as_array).is_some_and(|a| !a.is_empty()))
     }
