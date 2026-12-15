@@ -1,0 +1,521 @@
+//! The Vault (spec §4.8, §6f) in the app: where the model store is on this
+//! computer, and the commands the Vault page uses. The file work itself is in
+//! `spoolbook-vault`; the Library keeps one `artifacts/<id>.json` per model.
+//!
+//! Every command goes through `dispatch`, so phones reach the same ones
+//! through the Hub (reading only, apart from editing a model's details).
+
+use std::path::{Path, PathBuf};
+
+use base64::Engine;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use spoolbook_core::library::{RecordKind, StoredRecord};
+use spoolbook_vault::{self as vault, naming, Artifact, Plan};
+
+use crate::{err, AppState, CmdResult};
+
+/// The library's model store settings: `settings/models.json`.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+struct StoreSettings {
+    /// The store's own id (records name it); the setting's id is `models`.
+    #[serde(default)]
+    store_id: String,
+    /// `library` (a `models/` folder inside the library) or `elsewhere`
+    /// (each computer says where it is mounted).
+    #[serde(default)]
+    location: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+    /// Your own categories, in place of the starter list once changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    categories: Option<Vec<naming::Category>>,
+}
+
+const SETTING_ID: &str = "models";
+
+fn library_path(state: &AppState) -> Option<PathBuf> {
+    state.settings.lock().unwrap().library_path.clone().map(PathBuf::from)
+}
+
+fn device(state: &AppState) -> String {
+    state.settings.lock().unwrap().device_id.clone()
+}
+
+fn store_settings(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRecord>)> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+    let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
+    let rec = recs.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTING_ID));
+    let s = rec.as_ref().and_then(|r| serde_json::from_value::<StoreSettings>(r.record.clone()).ok()).unwrap_or_default();
+    Ok((s, rec))
+}
+
+/// Where the model store is on this computer, or why it can't be used.
+fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
+    let (s, _) = store_settings(state)?;
+    let here = (!s.store_id.is_empty()).then(|| state.settings.lock().unwrap().model_stores.get(&s.store_id).cloned()).flatten();
+    let root = match (s.location.as_str(), here) {
+        (_, Some(p)) => PathBuf::from(p),
+        ("elsewhere", None) => return Err("Say where the model store is on this computer in Settings, Models.".into()),
+        _ => library_path(state).ok_or("Pick a library folder first.")?.join("models"),
+    };
+    Ok((s, root))
+}
+
+fn new_id() -> String {
+    let mut b = [0u8; 6];
+    let _ = getrandom_bytes(&mut b);
+    hex_lower(&b)
+}
+
+fn getrandom_bytes(b: &mut [u8]) -> Result<(), ()> {
+    // ring's SystemRandom is already a dependency of the app.
+    use ring::rand::SecureRandom;
+    ring::rand::SystemRandom::new().fill(b).map_err(|_| ())
+}
+
+fn hex_lower(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+#[derive(Serialize)]
+struct StoreInfo {
+    id: String,
+    location: String,
+    /// The folder on this computer (empty when it isn't set here yet).
+    path: String,
+    /// The default inside the library.
+    default_path: String,
+    ready: bool,
+    problem: Option<String>,
+    categories: Vec<naming::Category>,
+    device: String,
+}
+
+fn store_info(state: &AppState) -> CmdResult<StoreInfo> {
+    let (s, _) = store_settings(state)?;
+    let default_path = library_path(state).map(|p| p.join("models").display().to_string()).unwrap_or_default();
+    let (path, problem) = match store_root(state) {
+        Ok((_, p)) => {
+            // The default folder inside the library is made the first time it's used.
+            let problem = (!p.is_dir() && s.location == "elsewhere").then(|| format!("The model store isn't reachable at {}. Is the drive or share connected?", p.display()));
+            (p.display().to_string(), problem)
+        }
+        Err(e) => (String::new(), Some(e)),
+    };
+    Ok(StoreInfo {
+        ready: problem.is_none(),
+        id: s.store_id,
+        location: if s.location.is_empty() { "library".into() } else { s.location },
+        path,
+        default_path,
+        problem,
+        categories: s.categories.unwrap_or_else(naming::starter_categories),
+        device: device(state),
+    })
+}
+
+#[derive(Deserialize)]
+struct StoreSet {
+    location: String,
+    #[serde(default)]
+    path: Option<String>,
+    #[serde(default)]
+    categories: Option<Vec<naming::Category>>,
+}
+
+fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
+    let (mut s, rec) = store_settings(state)?;
+    if s.store_id.is_empty() {
+        s.store_id = new_id();
+    }
+    match a.location.as_str() {
+        "library" | "elsewhere" => s.location = a.location.clone(),
+        _ => return Err("The model store is in the library or elsewhere.".into()),
+    }
+    if let Some(c) = a.categories {
+        if !c.iter().any(|c| c.folder == "other") {
+            return Err("Keep the Other category: models without one go there.".into());
+        }
+        s.categories = Some(c);
+    }
+    {
+        let mut st = state.settings.lock().unwrap();
+        match a.path.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
+            Some(p) if a.location == "elsewhere" => {
+                if !Path::new(p).is_dir() {
+                    return Err(format!("Folder not found: {p}"));
+                }
+                st.model_stores.insert(s.store_id.clone(), p.to_string());
+            }
+            _ => {
+                st.model_stores.remove(&s.store_id);
+            }
+        }
+        let copy = st.clone();
+        drop(st);
+        crate::save_settings(state, &copy)?;
+    }
+    let mut v = serde_json::to_value(&s).map_err(err)?;
+    v["id"] = json!(SETTING_ID);
+    save(state, RecordKind::Setting, v, rec.as_ref())?;
+    store_info(state)
+}
+
+fn save(state: &AppState, kind: RecordKind, v: Value, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+    let (path, version) = lib.save_record(kind, v.clone(), old.map(|r| r.path.as_str()), old.map(|r| r.version.clone()), &device(state)).map_err(err)?;
+    Ok(StoredRecord { path, version, record: v })
+}
+
+fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
+    let lib = state.library.lock().unwrap();
+    let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+    Ok(lib.list_records(RecordKind::Artifact).map_err(err)?.0)
+}
+
+fn find(state: &AppState, id: &str) -> CmdResult<(Artifact, StoredRecord)> {
+    let rec = artifacts(state)?.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).ok_or_else(|| format!("No model {id} in the Vault."))?;
+    let a: Artifact = serde_json::from_value(rec.record.clone()).map_err(|e| format!("{}: {e}", rec.path))?;
+    Ok((a, rec))
+}
+
+fn keep(state: &AppState, a: &Artifact, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
+    let mut v = serde_json::to_value(a).map_err(err)?;
+    // Book-keeping the Library adds on its own.
+    if let Some(o) = v.as_object_mut() {
+        o.remove("updated_at");
+        o.remove("updated_by");
+    }
+    save(state, RecordKind::Artifact, v, old)
+}
+
+fn data_url(bytes: &[u8], path: &str) -> String {
+    let l = path.to_ascii_lowercase();
+    let mime = if l.ends_with(".png") { "image/png" } else if l.ends_with(".jpg") || l.ends_with(".jpeg") { "image/jpeg" } else if l.ends_with(".webp") { "image/webp" } else if l.ends_with(".gif") { "image/gif" } else if l.ends_with(".pdf") { "application/pdf" } else { "text/plain" };
+    format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes))
+}
+
+// ---- commands -----------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct PathArgs {
+    path: String,
+}
+
+#[derive(Deserialize)]
+struct AddArgs {
+    path: String,
+    plan: Plan,
+}
+
+#[derive(Deserialize)]
+struct IdArgs {
+    id: String,
+    #[serde(default)]
+    path: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RevisionArgs {
+    id: String,
+    path: String,
+    #[serde(default)]
+    branch: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct UpdateArgs {
+    id: String,
+    title: Option<String>,
+    description: Option<String>,
+    tags: Option<Vec<String>>,
+    url: Option<String>,
+    designer: Option<String>,
+    license: Option<String>,
+    ownership: Option<String>,
+    owner: Option<String>,
+    category: Option<String>,
+    subcategory: Option<String>,
+    cover: Option<String>,
+    parts: Option<Vec<vault::Part>>,
+}
+
+#[derive(Deserialize)]
+struct OpenArgs {
+    id: String,
+    #[serde(default)]
+    path: Option<String>,
+    /// `open` (its own app), `reveal` (in Finder / Explorer) or `slicer`.
+    how: String,
+    #[serde(default)]
+    slicer: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RestoreArgs {
+    folders: Vec<String>,
+}
+
+fn inspect_now(path: &str) -> CmdResult<Value> {
+    let look = vault::inspect(Path::new(path))?;
+    let mut v = serde_json::to_value(&look).map_err(err)?;
+    v["cover"] = look.cover_png.as_deref().map(|b| json!(data_url(b, "x.png"))).unwrap_or(Value::Null);
+    Ok(v)
+}
+
+fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
+    let (s, root) = store_root(state)?;
+    let s = if s.store_id.is_empty() {
+        // The first model: the store gets its id now.
+        store_set(state, StoreSet { location: "library".into(), path: None, categories: None })?;
+        store_root(state)?.0
+    } else {
+        s
+    };
+    std::fs::create_dir_all(&root).map_err(|e| format!("Couldn't make the model store at {}: {e}", root.display()))?;
+    let ids: std::collections::HashSet<String> = artifacts(state)?.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
+    let art = vault::ingest(Path::new(&a.path), &root, &s.store_id, &a.plan, &|id| ids.contains(id), &device(state))?;
+    keep(state, &art, None)
+}
+
+fn revision_now(state: &AppState, a: RevisionArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::add_revision(&root, &art, Path::new(&a.path), a.branch.as_deref().unwrap_or("main"), None, a.notes.as_deref().unwrap_or(""), &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (mut a, rec) = find(state, &u.id)?;
+    if let Some(t) = u.title.map(|t| t.trim().to_string()) {
+        if t.is_empty() {
+            return Err("A model needs a name.".into());
+        }
+        a.title = t;
+    }
+    if let Some(d) = u.description {
+        a.description = d.trim().into();
+    }
+    if let Some(t) = u.tags {
+        let mut tags: Vec<String> = t.iter().map(|x| x.trim().to_lowercase()).filter(|x| !x.is_empty()).collect();
+        tags.sort();
+        tags.dedup();
+        a.tags = tags;
+    }
+    let opt = |s: String| Some(s.trim().to_string()).filter(|s| !s.is_empty());
+    if let Some(x) = u.url {
+        a.source.url = opt(x);
+    }
+    if let Some(x) = u.designer {
+        a.source.designer = opt(x);
+    }
+    if let Some(x) = u.license {
+        a.source.license = opt(x);
+    }
+    if let Some(c) = u.cover {
+        if !a.files.iter().any(|f| f.path == c && f.role == "image") {
+            return Err("Pick one of the model's pictures as its cover.".into());
+        }
+        if let Some(png) = vault::file_path(&a, &root, &device(state), &c).ok().and_then(|p| std::fs::read(p).ok()).and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE)) {
+            let p = root.join(&a.folder).join(vault::THUMB);
+            std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+        }
+        a.cover = Some(c);
+    }
+    if let Some(parts) = u.parts {
+        a.parts = parts.into_iter().filter(|p| a.files.iter().any(|f| f.path == p.path)).map(|mut p| {
+            p.qty = p.qty.clamp(1, 999);
+            p
+        }).collect();
+    }
+    let moved = u.ownership.is_some() || u.category.is_some() || u.subcategory.is_some() || u.owner.is_some();
+    if moved {
+        let ownership = u.ownership.unwrap_or_else(|| a.ownership.clone());
+        let owner = u.owner.or_else(|| a.owner.clone());
+        let category = u.category.unwrap_or_else(|| a.category.clone());
+        let sub = match u.subcategory {
+            Some(s) if s.is_empty() => None,
+            Some(s) => Some(s),
+            None => a.subcategory.clone(),
+        };
+        a = vault::move_to(&root, &a, &ownership, owner.as_deref(), &category, sub.as_deref())?;
+    } else {
+        vault::write_mirror(&root, &a)?;
+    }
+    keep(state, &a, Some(&rec))
+}
+
+fn image_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let rel = a.path.unwrap_or_else(|| vault::THUMB.to_string());
+    let p = match vault::file_path(&art, &root, &device(state), &rel) {
+        Ok(p) => p,
+        // Linked on another computer: its grid picture is still in the store.
+        Err(_) if rel != vault::THUMB => vault::file_path(&art, &root, &device(state), vault::THUMB)?,
+        Err(e) => return Err(e),
+    };
+    let Ok(bytes) = std::fs::read(&p) else { return Ok(None) };
+    if crate::vault::naming::role_of(&rel) == "image" && bytes.len() > 1_500_000 {
+        // Big photos are sent smaller.
+        if let Some(png) = vault::pictures::thumbnail(&bytes, 1600) {
+            return Ok(Some(data_url(&png, "x.png")));
+        }
+    }
+    if bytes.len() > 25 << 20 {
+        return Err("That file is too big to show here.".into());
+    }
+    Ok(Some(data_url(&bytes, &rel)))
+}
+
+fn open_now(state: &AppState, a: OpenArgs) -> CmdResult<()> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let p = match a.path.as_deref() {
+        Some(rel) => vault::file_path(&art, &root, &device(state), rel)?,
+        None => vault::files_root(&art, &root, &device(state)).ok_or("This model is linked to a folder on another computer. Use Locate to say where it is on this one.")?,
+    };
+    if !p.exists() {
+        return Err(format!("{} isn't there any more. Use Check files to update the list.", p.display()));
+    }
+    match a.how.as_str() {
+        "slicer" => crate::slicers::launch(state, a.slicer.as_deref().ok_or("Pick a slicer.")?, Some(&p)),
+        "reveal" => reveal(&p),
+        _ => open_with_system(&p),
+    }
+}
+
+fn open_with_system(p: &Path) -> CmdResult<()> {
+    let mut c = if cfg!(target_os = "macos") {
+        std::process::Command::new("open")
+    } else if cfg!(target_os = "windows") {
+        let mut c = std::process::Command::new("cmd");
+        c.args(["/C", "start", ""]);
+        c
+    } else {
+        std::process::Command::new("xdg-open")
+    };
+    c.arg(p).spawn().map(|_| ()).map_err(|e| format!("Couldn't open {}: {e}", p.display()))
+}
+
+fn reveal(p: &Path) -> CmdResult<()> {
+    let r = if cfg!(target_os = "macos") {
+        std::process::Command::new("open").arg("-R").arg(p).spawn()
+    } else if cfg!(target_os = "windows") {
+        std::process::Command::new("explorer").arg(format!("/select,{}", p.display())).spawn()
+    } else {
+        std::process::Command::new("xdg-open").arg(if p.is_dir() { p } else { p.parent().unwrap_or(p) }).spawn()
+    };
+    r.map(|_| ()).map_err(|e| format!("Couldn't show {}: {e}", p.display()))
+}
+
+fn refresh_now(state: &AppState, id: &str) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, id)?;
+    let next = vault::refresh_files(&root, &art, &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+fn locate_now(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (mut art, rec) = find(state, &a.id)?;
+    let path = a.path.ok_or("Pick the folder.")?;
+    if !Path::new(&path).is_dir() {
+        return Err(format!("Folder not found: {path}"));
+    }
+    let link = art.link.as_mut().ok_or("This model is in the model store already.")?;
+    link.paths.insert(device(state), path);
+    vault::write_mirror(&root, &art)?;
+    keep(state, &art, Some(&rec))
+}
+
+fn remove_now(state: &AppState, id: &str) -> CmdResult<()> {
+    let (_, rec) = find(state, id)?;
+    let lib = state.library.lock().unwrap();
+    lib.as_ref().ok_or("Pick a library folder first.")?.delete_record(&rec.path, rec.version.clone()).map_err(err)
+}
+
+/// Models in the store that the Library doesn't list (brought back after a
+/// library was rebuilt, or removed from the Vault earlier).
+fn found_now(state: &AppState) -> CmdResult<Vec<Value>> {
+    let (_, root) = store_root(state)?;
+    let known: std::collections::HashSet<String> = artifacts(state)?.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
+    Ok(vault::find_models(&root)
+        .into_iter()
+        .filter(|a| !known.contains(&a.id))
+        .map(|a| json!({ "id": a.id, "title": a.title, "folder": a.folder, "files": a.files.len(), "linked": a.is_linked() }))
+        .collect())
+}
+
+fn restore_now(state: &AppState, folders: Vec<String>) -> CmdResult<usize> {
+    let (s, root) = store_root(state)?;
+    let known: std::collections::HashSet<String> = artifacts(state)?.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
+    let mut n = 0;
+    for mut a in vault::find_models(&root).into_iter().filter(|a| folders.contains(&a.folder) && !known.contains(&a.id)) {
+        a.store = s.store_id.clone();
+        vault::write_mirror(&root, &a)?;
+        keep(state, &a, None)?;
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// Projects SpoolBook made for the slicer lately (calibration tests,
+/// starters, transmogrified copies): kept for a while in the app's folder,
+/// worth keeping in the Vault.
+fn recent_projects(state: &AppState) -> Vec<Value> {
+    let Some(dir) = state.settings_path.parent().map(|p| p.join("projects")) else { return vec![] };
+    let mut out: Vec<(u64, Value)> = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        for f in std::fs::read_dir(e.path()).into_iter().flatten().flatten() {
+            let p = f.path();
+            if p.extension().map(|x| x == "3mf").unwrap_or(false) {
+                let when = f.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+                out.push((when, json!({ "path": p.display().to_string(), "name": p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default(), "at": spoolbook_core::library::rfc3339(when as i64) })));
+            }
+        }
+    }
+    out.sort_by(|a, b| b.0.cmp(&a.0));
+    out.into_iter().map(|x| x.1).collect()
+}
+
+pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
+    let parse = |e: serde_json::Error| format!("Bad request: {e}");
+    let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
+    match cmd {
+        "vault_store" => to(serde_json::to_value(store_info(state)?)),
+        "vault_store_set" => {
+            let a: StoreSet = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(store_set(state, a)?))
+        }
+        "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
+        "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_revision" => to(serde_json::to_value(revision_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_update" => to(serde_json::to_value(update_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_image" => to(serde_json::to_value(image_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_open" => open_now(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_refresh" => to(serde_json::to_value(refresh_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
+        "vault_locate" => to(serde_json::to_value(locate_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_remove" => remove_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id).map(|_| Value::Null),
+        "vault_found" => to(serde_json::to_value(found_now(state)?)),
+        "vault_restore" => to(serde_json::to_value(restore_now(state, serde_json::from_value::<RestoreArgs>(args).map_err(parse)?.folders)?)),
+        "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
+        _ => Err(format!("Unknown command: {cmd}")),
+    }
+}
+
+/// One Tauri command for the whole Vault: `cmd` names it, as on the Hub.
+#[tauri::command]
+pub async fn vault(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> CmdResult<Value> {
+    use tauri::Manager;
+    if !cmd.starts_with("vault_") {
+        return Err(format!("Unknown command: {cmd}"));
+    }
+    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+}

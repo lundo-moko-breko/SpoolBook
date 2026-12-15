@@ -8,6 +8,7 @@ mod lanes;
 mod handoff;
 mod presets;
 mod slicers;
+mod vault;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -23,8 +24,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 /// synced library.
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub(crate) struct Settings {
-    library_path: Option<String>,
-    device_id: String,
+    pub(crate) library_path: Option<String>,
+    pub(crate) device_id: String,
     /// Hub mode: serve this library to phones and tablets on the network.
     #[serde(default)]
     hub_enabled: bool,
@@ -42,6 +43,9 @@ pub(crate) struct Settings {
     /// Per slicer: watch its presets, cast into it. Off unless turned on.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub(crate) slicer_presets: std::collections::BTreeMap<String, PresetSwitches>,
+    /// Where each model store is on this computer, by store id (spec §6f).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) model_stores: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -54,9 +58,9 @@ pub(crate) struct PresetSwitches {
 
 pub(crate) struct AppState {
     pub(crate) settings: Mutex<Settings>,
-    library: Mutex<Option<Library>>,
+    pub(crate) library: Mutex<Option<Library>>,
     lore_dir: PathBuf,
-    settings_path: PathBuf,
+    pub(crate) settings_path: PathBuf,
     hub: Mutex<Option<spoolbook_hub::Hub>>,
     hub_error: Mutex<Option<String>>,
     /// What a starting Hub is waiting on, shown while it starts.
@@ -409,6 +413,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
             serde_json::to_value(sensors::readings_now(state, a.days.unwrap_or(7))?)
         }
         "familiar_report" => return sensors::familiar_report(state, args),
+        c if c.starts_with("vault_") => return vault::dispatch(state, c, args),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
             let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
@@ -784,6 +789,7 @@ pub fn run() {
             presets::preset_cast,
             sensors::familiar_list,
             network::network_settings,
+            vault::vault,
             scrying::printers_live,
             scrying::printer_camera,
             scrying::printer_thumbnail,

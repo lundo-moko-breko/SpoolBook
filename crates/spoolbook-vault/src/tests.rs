@@ -1,0 +1,166 @@
+use super::*;
+use std::collections::HashSet;
+
+fn png(w: u32) -> Vec<u8> {
+    let img = image::RgbaImage::from_pixel(w, w, image::Rgba([200, 40, 40, 255]));
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(img).write_to(&mut out, image::ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+fn project(title: &str, extra: &str) -> Vec<u8> {
+    let model = format!(
+        r#"<?xml version="1.0"?><model unit="millimeter"><metadata name="Title">{title}</metadata><metadata name="Designer">Lundo</metadata><metadata name="License">CC-BY-4.0</metadata><metadata name="DesignModelId">12345</metadata><metadata name="Description">&lt;p&gt;A bin{extra}&lt;/p&gt;</metadata><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/><vertex x="0" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/><triangle v1="0" v2="1" v3="3"/><triangle v1="1" v2="2" v3="3"/><triangle v1="0" v2="2" v3="3"/></triangles></mesh></object></resources><build><item objectid="1"/></build></model>"#
+    );
+    let cfg = r#"<config><object id="1"><metadata key="name" value="Bin body"/></object></config>"#;
+    let thumb = png(64);
+    let photo = png(32);
+    spoolbook_slicers::project::zip_deflated(&[
+        ("3D/3dmodel.model", model.as_bytes()),
+        ("Metadata/plate_1.png", &thumb),
+        ("Metadata/plate_2.json", b"{}"),
+        ("Metadata/model_settings.config", cfg.as_bytes()),
+        ("Auxiliaries/Model Pictures/photo one.png", &photo),
+    ])
+}
+
+fn plan(title: &str) -> Plan {
+    Plan { title: title.into(), category: "Home and decor".into(), subcategory: Some("Organization".into()), tags: vec!["Gift".into(), " ".into()], ..Default::default() }
+}
+
+#[test]
+fn a_3mf_comes_in_with_its_pictures_and_revisions() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("in"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let file = src.join("Swing_Bin.3mf");
+    fs::write(&file, project("Swing Bin", "")).unwrap();
+
+    let look = inspect(&file).unwrap();
+    assert_eq!((look.kind.as_str(), look.title.as_str()), ("3mf", "Swing Bin"));
+    assert_eq!(look.url.as_deref(), Some("https://makerworld.com/en/models/12345"));
+    assert_eq!(look.description.as_deref(), Some("A bin"));
+    assert_eq!(look.plates, Some(2));
+    assert_eq!(look.objects, vec!["Bin body"]);
+    assert!(look.cover_png.is_some());
+    assert!(!look.can_link);
+
+    let mut p = plan("Swing Bin");
+    p.designer = look.designer.clone();
+    let a = ingest(&file, &root, "store1", &p, &|_| false, "dev1").unwrap();
+    assert_eq!(a.id, "swing-bin");
+    assert_eq!(a.folder, "personal/home-and-decor/organization/swing-bin");
+    assert_eq!(a.tags, vec!["gift"]);
+    assert_eq!(a.description, "A bin");
+    let dir = root.join(&a.folder);
+    assert!(dir.join("swing-bin.3mf").is_file());
+    assert!(dir.join("images/photo one.png").is_file());
+    assert_eq!(a.cover.as_deref(), Some("images/cover.png"));
+    assert!(dir.join(THUMB).is_file() && dir.join(MIRROR).is_file());
+    assert_eq!(a.branches.get("main").map(String::as_str), Some("r1"));
+    assert!(file.is_file(), "the original is left alone");
+
+    // Taken ids and folders get a number.
+    let b = ingest(&file, &root, "store1", &p, &|id| id == "swing-bin", "dev1").unwrap();
+    assert_eq!(b.id, "swing-bin-2");
+
+    // A new revision keeps the old file as _r1.
+    let v2 = src.join("edited.3mf");
+    fs::write(&v2, project("Swing Bin", " with a label")).unwrap();
+    let a2 = add_revision(&root, &a, &v2, "main", None, "Added a label", "dev1").unwrap();
+    assert!(dir.join("swing-bin_r1.3mf").is_file() && dir.join("swing-bin.3mf").is_file());
+    assert_eq!(a2.revisions.len(), 2);
+    assert_eq!(a2.revisions[0].file, "swing-bin_r1.3mf");
+    assert_eq!(a2.revisions[1].parents, vec!["r1"]);
+    assert_eq!(a2.branches["main"], "r2");
+    assert!(add_revision(&root, &a2, &v2, "main", None, "", "dev1").unwrap_err().contains("same as revision r2"));
+    // A variant on its own branch.
+    let v3 = src.join("imperial.3mf");
+    fs::write(&v3, project("Swing Bin", " imperial")).unwrap();
+    let a3 = add_revision(&root, &a2, &v3, "Imperial", None, "", "dev1").unwrap();
+    assert!(dir.join("swing-bin_imperial.3mf").is_file());
+    assert_eq!(a3.revisions[2].parents, vec!["r2"]);
+    let roles: Vec<(&str, &str)> = a3.files.iter().filter(|f| f.path.ends_with(".3mf")).map(|f| (f.path.as_str(), f.role.as_str())).collect();
+    assert!(roles.contains(&("swing-bin_r1.3mf", "revision")) && roles.contains(&("swing-bin.3mf", "base")) && roles.contains(&("swing-bin_imperial.3mf", "variant")));
+
+    // Moving its classification moves the folder and tidies empty ones.
+    let moved = move_to(&root, &a3, "personal", None, "Tools", None).unwrap();
+    assert_eq!(moved.folder, "personal/tools/swing-bin");
+    assert!(root.join("personal/tools/swing-bin/swing-bin.3mf").is_file());
+    assert!(root.join("personal/home-and-decor/organization/swing-bin-2").is_dir(), "the other copy stays");
+
+    // The store describes itself.
+    let found = find_models(&root);
+    let ids: HashSet<&str> = found.iter().map(|a| a.id.as_str()).collect();
+    assert_eq!(ids, HashSet::from(["swing-bin", "swing-bin-2"]));
+    assert_eq!(found.iter().find(|a| a.id == "swing-bin").unwrap().revisions.len(), 3);
+}
+
+#[test]
+fn a_kit_folder_comes_in_whole_or_linked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("Dragon Kit"), tmp.path().join("store"));
+    fs::create_dir_all(src.join("Head")).unwrap();
+    fs::create_dir_all(src.join("Body/Left arm")).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let stl = "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid t\n";
+    fs::write(src.join("Head/head_01.stl"), stl).unwrap();
+    fs::write(src.join("Body/Left arm/arm.stl"), stl).unwrap();
+    fs::write(src.join("Assembly guide.pdf"), b"%PDF-1.4").unwrap();
+    fs::write(src.join("render.png"), png(40)).unwrap();
+    fs::write(src.join(".DS_Store"), b"junk").unwrap();
+
+    let look = inspect(&src).unwrap();
+    assert_eq!((look.kind.as_str(), look.title.as_str()), ("folder", "Dragon Kit"));
+    assert_eq!((look.models, look.images, look.docs), (2, 1, 1));
+    assert_eq!(look.files.len(), 4, "leftovers aren't counted");
+    assert!(look.can_link && look.cover_png.is_some());
+
+    let a = ingest(&src, &root, "s", &plan("Dragon Kit"), &|_| false, "dev1").unwrap();
+    assert_eq!(a.parts.len(), 2);
+    assert!(a.parts.iter().any(|p| p.group == "Body/Left arm" && p.name == "arm"));
+    assert_eq!(a.cover.as_deref(), Some("source/render.png"));
+    assert!(root.join(&a.folder).join("source/Head/head_01.stl").is_file());
+    assert!(!root.join(&a.folder).join("source/.DS_Store").exists());
+
+    // Linked: nothing is copied; the store gets a placeholder that says where it is.
+    let mut p = plan("Dragon Kit linked");
+    p.link = true;
+    let l = ingest(&src, &root, "s", &p, &|_| false, "dev1").unwrap();
+    let place = root.join(&l.folder);
+    assert!(place.join("LOCATION.txt").is_file());
+    assert!(fs::read_to_string(place.join("LOCATION.txt")).unwrap().contains("Dragon Kit"));
+    assert!(!place.join("source").exists());
+    assert_eq!(l.files.len(), 4);
+    assert_eq!(files_root(&l, &root, "dev1").unwrap(), fs::canonicalize(&src).unwrap());
+    assert!(files_root(&l, &root, "other-computer").is_none());
+    assert!(add_revision(&root, &l, &src.join("Head/head_01.stl"), "main", None, "", "dev1").is_err());
+
+    // A file dropped in later is picked up.
+    fs::write(src.join("Head/horn.stl"), stl).unwrap();
+    let r = refresh_files(&root, &l, "dev1").unwrap();
+    assert_eq!(r.parts.len(), 3);
+    assert!(file_path(&l, &root, "dev1", "../etc/passwd").is_err());
+    assert!(file_path(&l, &root, "dev1", ".spoolbook/model.json").is_err());
+}
+
+#[test]
+fn a_zip_loses_its_wrapper_folder() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("store");
+    fs::create_dir_all(&root).unwrap();
+    let z = tmp.path().join("bracket.zip");
+    let stl = b"solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid t\n";
+    fs::write(&z, spoolbook_slicers::project::zip_deflated(&[("bracket/files/bracket.stl", stl), ("bracket/README.txt", b"hi"), ("__MACOSX/bracket/._x", b"junk")])).unwrap();
+    let look = inspect(&z).unwrap();
+    assert_eq!(look.kind, "zip");
+    let paths: Vec<&str> = look.files.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!(paths, vec!["files/bracket.stl", "README.txt"]);
+    assert!(look.cover_png.is_some(), "drawn from the STL");
+    let a = ingest(&z, &root, "s", &plan("Bracket"), &|_| false, "d").unwrap();
+    assert!(root.join(&a.folder).join("source/files/bracket.stl").is_file());
+    assert_eq!(a.cover.as_deref(), Some("images/cover.png"));
+    assert_eq!(a.parts[0].group, "files");
+    assert!(inspect(&tmp.path().join("nope.txt")).is_err());
+}

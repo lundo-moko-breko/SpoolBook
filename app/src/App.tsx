@@ -28,6 +28,7 @@ import ToolPage from "./tools/ToolPage";
 import LabelsPage from "./pages/Labels";
 import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
+import VaultPage from "./pages/Vault";
 
 // A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
 const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
@@ -323,6 +324,7 @@ export default function App() {
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "prints" && <PrintsPage focus={focus} />}
+          {page === "vault" && <VaultPage key={focus ?? ""} focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}

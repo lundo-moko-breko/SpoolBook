@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1267,4 +1267,98 @@ export interface SyncLane {
   vendor?: string;
   filament_name?: string;
   spool_id?: string;
+}
+
+// ---- Vault (spec §4.8, §6f) ----------------------------------------------------
+
+export interface VaultFile {
+  path: string;
+  size: number;
+  sha256: string;
+  /** base, variant, revision, model, design, image, doc, sliced or other. */
+  role: string;
+}
+export interface VaultPart {
+  path: string;
+  name: string;
+  group?: string;
+  qty: number;
+}
+export interface VaultRevision {
+  id: string;
+  branch: string;
+  parents: string[];
+  file: string;
+  sha256: string;
+  notes?: string;
+  created_at: string;
+  created_by?: string;
+}
+/** A model in the Vault: the index of its folder in the model store. */
+export interface Artifact {
+  id: string;
+  title: string;
+  description?: string;
+  tags: string[];
+  ownership: string;
+  owner?: string;
+  category: string;
+  subcategory?: string;
+  store: string;
+  folder: string;
+  link?: { paths: Record<string, string> };
+  source: { kind: string; original_name: string; url?: string; designer?: string; license?: string };
+  cover?: string;
+  files: VaultFile[];
+  parts?: VaultPart[];
+  branches?: Record<string, string>;
+  revisions?: VaultRevision[];
+  plates?: number;
+  objects?: string[];
+  created_at: string;
+  updated_at?: string;
+}
+export interface VaultCategory {
+  name: string;
+  folder: string;
+  subs: { name: string; folder: string }[];
+}
+export interface VaultStore {
+  id: string;
+  location: "library" | "elsewhere";
+  path: string;
+  default_path: string;
+  ready: boolean;
+  problem: string | null;
+  categories: VaultCategory[];
+  device: string;
+}
+export interface VaultInspect {
+  kind: "3mf" | "model" | "folder" | "zip";
+  name: string;
+  title: string;
+  designer: string | null;
+  license: string | null;
+  description: string | null;
+  url: string | null;
+  files: { path: string; size: number; role: string }[];
+  total: number;
+  models: number;
+  images: number;
+  docs: number;
+  plates: number | null;
+  objects: string[];
+  can_link: boolean;
+  cover: string | null;
+}
+export interface VaultPlan {
+  title: string;
+  category: string;
+  subcategory?: string | null;
+  tags: string[];
+  description?: string | null;
+  url?: string | null;
+  designer?: string | null;
+  license?: string | null;
+  link: boolean;
 }

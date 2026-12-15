@@ -1,0 +1,753 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api, inHub } from "../api";
+import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultStore } from "../types";
+import { useWorkshop } from "../workshop";
+import { showWhen } from "../time";
+
+/** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
+export default function VaultPage(props: { focus?: string | null }) {
+  const ws = useWorkshop();
+  const [store, setStore] = useState<VaultStore | null>(null);
+  const [list, setList] = useState<StoredRecord<Artifact>[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("");
+  const [tag, setTag] = useState("");
+  const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
+  const [adding, setAdding] = useState<string | true | null>(null);
+  const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
+  const desktop = !inHub;
+
+  const load = useCallback(async () => {
+    try {
+      const [s, l] = await Promise.all([api.vaultStore(), api.vaultList()]);
+      setStore(s);
+      setList(l.sort((a, b) => a.record.title.localeCompare(b.record.title)));
+      setError(null);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (desktop && store?.ready) api.vaultFound().then(setFound).catch(() => setFound([]));
+  }, [desktop, store?.ready, list.length]);
+
+  // Drop a file or folder on the window to bring it in (desktop).
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let un: (() => void) | undefined;
+    let gone = false;
+    import("@tauri-apps/api/webview")
+      .then(({ getCurrentWebview }) =>
+        getCurrentWebview().onDragDropEvent((e) => {
+          if (e.payload.type === "drop" && e.payload.paths.length) setAdding(e.payload.paths[0]);
+        }),
+      )
+      .then((f) => (gone ? f() : (un = f)))
+      .catch(() => {});
+    return () => {
+      gone = true;
+      un?.();
+    };
+  }, []);
+
+  const cats = store?.categories ?? [];
+  const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].sort(), [list]);
+  const shown = useMemo(() => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return list.filter(({ record: a }) => {
+      if (cat && a.category !== cat) return false;
+      if (tag && !(a.tags ?? []).includes(tag)) return false;
+      const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }, [list, q, cat, tag]);
+  const open = list.find((r) => r.record.id === openId);
+
+  const onSaved = (r: StoredRecord<Artifact>) => {
+    setList((l) => [...l.filter((x) => x.record.id !== r.record.id), r].sort((a, b) => a.record.title.localeCompare(b.record.title)));
+  };
+
+  if (open && store) {
+    return (
+      <ArtifactView
+        key={open.record.id}
+        rec={open}
+        store={store}
+        onBack={() => setOpenId(null)}
+        onSaved={onSaved}
+        onRemoved={() => {
+          setOpenId(null);
+          load();
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      <div className="page-head">
+        <h1>Vault</h1>
+        <input className="search" type="search" placeholder="Search models, parts, tags" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Vault" />
+        {cats.length > 0 && (
+          <select className="area-filter" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="">All categories</option>
+            {cats.map((c) => (
+              <option key={c.folder} value={c.folder}>{c.name}</option>
+            ))}
+          </select>
+        )}
+        {desktop && (
+          <button className="btn primary" disabled={!ws.status?.library || !store?.ready} onClick={() => setAdding(true)}>
+            + Add model
+          </button>
+        )}
+      </div>
+      <div className="grid-wrap vault-wrap">
+        {error && <div className="notice error">{error}</div>}
+        {store && !store.ready && (
+          <div className="notice">
+            {store.problem}{" "}
+            {desktop && <button className="linkish" onClick={() => ws.go("settings", "models")}>Open Settings, Models</button>}
+          </div>
+        )}
+        {found.length > 0 && (
+          <div className="notice">
+            {found.length === 1 ? "1 model is" : `${found.length} models are`} in the model store but not in the Vault.{" "}
+            <button
+              className="linkish"
+              onClick={async () => {
+                try {
+                  await api.vaultRestore(found.map((f) => f.folder));
+                  await load();
+                } catch (e) {
+                  setError(String(e).replace(/^Error: /, ""));
+                }
+              }}
+            >
+              Add {found.length === 1 ? "it" : "them"} back
+            </button>
+          </div>
+        )}
+        {store?.ready && list.length === 0 && (
+          <div className="hero">
+            <div className="hero-title">Keep your models here</div>
+            <div className="muted">
+              Bring in a .3mf project, an STL, a whole folder or a .zip. Each model gets its own folder in the model store, with its pictures, parts and every revision, and you can browse it in {navigator.platform.startsWith("Win") ? "Explorer" : "Finder"} too.
+            </div>
+            {desktop && <button className="btn primary" onClick={() => setAdding(true)}>+ Add model</button>}
+            {desktop && <div className="muted small">Or drop a file or folder on this window.</div>}
+          </div>
+        )}
+        {tags.length > 0 && (
+          <div className="chips vault-tags" role="group" aria-label="Tags">
+            {tags.map((t) => (
+              <button key={t} className={`chip ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? "" : t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+        {list.length > 0 && shown.length === 0 && (
+          <div className="muted small">
+            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); }}>Show all</button>
+          </div>
+        )}
+        <div className="vault-grid">
+          {shown.map(({ record: a }) => (
+            <button key={a.id} className="vault-card" onClick={() => setOpenId(a.id)}>
+              <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
+              <span className="vault-card-text">
+                <span className="vault-title">{a.title}</span>
+                <span className="small muted">{placeOf(a, cats)}</span>
+                <span className="chips">
+                  {kindTags(a).map((t) => (
+                    <span key={t} className="tag">{t}</span>
+                  ))}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {adding && store && (
+        <AddModel
+          store={store}
+          start={typeof adding === "string" ? adding : null}
+          onClose={() => setAdding(null)}
+          onAdded={(r) => {
+            setAdding(null);
+            onSaved(r);
+            setOpenId(r.record.id);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// ---- helpers ------------------------------------------------------------------------
+
+function errText(e: unknown) {
+  return String(e).replace(/^Error: /, "");
+}
+
+export function size(n: number): string {
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)} MB`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+  return `${n} B`;
+}
+
+/** "Home and decor › Organization" from folder names. */
+function placeOf(a: Artifact, cats: VaultCategory[]): string {
+  const c = cats.find((x) => x.folder === a.category);
+  const s = c?.subs.find((x) => x.folder === a.subcategory);
+  return [c?.name ?? a.category, s?.name ?? a.subcategory].filter(Boolean).join(" › ");
+}
+
+/** Short facts for a card: kit size, plates, revisions, linked. */
+function kindTags(a: Artifact): string[] {
+  const out: string[] = [];
+  const parts = a.parts?.length ?? 0;
+  if (parts > 1) out.push(`${parts} parts`);
+  if (a.plates && a.plates > 1) out.push(`${a.plates} plates`);
+  const revs = a.revisions?.length ?? 0;
+  if (revs > 1) out.push(`${revs} revisions`);
+  if (a.link) out.push("Linked");
+  return out;
+}
+
+/** The same folder names the store uses (spec §6f): lowercase, dashes. */
+function slug(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\+/g, " plus ")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+}
+
+/** A model picture, loaded when it's needed. */
+function VaultImage(props: { id: string; path?: string; alt: string; className?: string; stamp?: string }) {
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let gone = false;
+    setSrc(undefined);
+    api.vaultImage(props.id, props.path).then((s) => !gone && setSrc(s)).catch(() => !gone && setSrc(null));
+    return () => {
+      gone = true;
+    };
+  }, [props.id, props.path, props.stamp]);
+  if (!src) return <span className={`${props.className ?? ""} vault-noimg`} aria-hidden="true">{src === undefined ? "" : "▱"}</span>;
+  return <img src={src} alt={props.alt} className={props.className} loading="lazy" />;
+}
+
+function CategoryPick(props: { cats: VaultCategory[]; category: string; sub: string; onChange: (category: string, sub: string) => void }) {
+  const c = props.cats.find((x) => x.folder === props.category);
+  return (
+    <>
+      <label className="field">
+        <span>Category</span>
+        <select value={props.category} onChange={(e) => props.onChange(e.target.value, "")}>
+          {props.cats.map((x) => (
+            <option key={x.folder} value={x.folder}>{x.name}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Subcategory</span>
+        <select value={props.sub} onChange={(e) => props.onChange(props.category, e.target.value)} disabled={!c?.subs.length}>
+          <option value="">{c?.subs.length ? "None" : "None for this category"}</option>
+          {c?.subs.map((x) => (
+            <option key={x.folder} value={x.folder}>{x.name}</option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
+const tagList = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
+
+// ---- bringing a model in --------------------------------------------------------------
+
+function AddModel(props: { store: VaultStore; start: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+  const [path, setPath] = useState<string | null>(props.start);
+  const [look, setLook] = useState<VaultInspect | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [recent, setRecent] = useState<{ path: string; name: string; at: string }[]>([]);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("other");
+  const [sub, setSub] = useState("");
+  const [tags, setTags] = useState("");
+  const [designer, setDesigner] = useState("");
+  const [license, setLicense] = useState("");
+  const [url, setUrl] = useState("");
+  const [description, setDescription] = useState("");
+  const [link, setLink] = useState(false);
+
+  useEffect(() => {
+    api.vaultRecentProjects().then(setRecent).catch(() => setRecent([]));
+  }, []);
+  useEffect(() => {
+    if (!path) return;
+    let gone = false;
+    setBusy("Looking at it…");
+    setError(null);
+    setLook(null);
+    api
+      .vaultInspect(path)
+      .then((l) => {
+        if (gone) return;
+        setLook(l);
+        setTitle(l.title);
+        setDesigner(l.designer ?? "");
+        setLicense(l.license ?? "");
+        setUrl(l.url ?? "");
+        setDescription(l.description ?? "");
+        setLink(false);
+      })
+      .catch((e) => !gone && setError(errText(e)))
+      .finally(() => !gone && setBusy(null));
+    return () => {
+      gone = true;
+    };
+  }, [path]);
+
+  const pick = async (folder: boolean) => {
+    const p = await api.pickModel(folder);
+    if (p) setPath(p);
+  };
+  const where = ["personal", category, sub, slug(title) || "model"].filter(Boolean).join("/");
+  const add = async () => {
+    if (!path || !look) return;
+    setBusy(link ? "Linking…" : "Copying into the model store…");
+    setError(null);
+    try {
+      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, url, description, link });
+      props.onAdded(r);
+    } catch (e) {
+      setError(errText(e));
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+      <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
+        <h2>Add a model to the Vault</h2>
+        {!look && (
+          <>
+            <p className="muted">A .3mf project, an STL, STEP or OBJ, a whole folder (a kit with many parts, pictures and guides) or a .zip. The original stays where it is.</p>
+            <div className="vault-pick">
+              <button className="btn primary" disabled={!!busy} onClick={() => pick(false)}>Choose a file…</button>
+              <button className="btn" disabled={!!busy} onClick={() => pick(true)}>Choose a folder…</button>
+            </div>
+            <p className="muted small">Or drop a file or folder on the SpoolBook window.</p>
+            {recent.length > 0 && (
+              <details className="vault-recent">
+                <summary>Projects SpoolBook made for your slicers ({recent.length})</summary>
+                <p className="muted small">SpoolBook keeps only its newest 20. Bring in the ones worth keeping.</p>
+                {recent.map((r) => (
+                  <button key={r.path} className="vault-recent-row" onClick={() => setPath(r.path)}>
+                    <b>{r.name}</b> <span className="muted small">{showWhen(r.at)}</span>
+                  </button>
+                ))}
+              </details>
+            )}
+          </>
+        )}
+        {busy && <div className="muted">{busy}</div>}
+        {error && <div className="notice error">{error}</div>}
+        {look && (
+          <div className="vault-add-body">
+            <div className="vault-add-pic">
+              {look.cover ? <img src={look.cover} alt="" /> : <span className="vault-noimg">▱</span>}
+              <div className="small muted">
+                {look.name}
+                <br />
+                {[look.models === 1 ? "1 model file" : `${look.models} model files`, look.images ? `${look.images} picture${look.images === 1 ? "" : "s"}` : "", look.docs ? `${look.docs} document${look.docs === 1 ? "" : "s"}` : "", look.plates && look.plates > 1 ? `${look.plates} plates` : "", size(look.total)].filter(Boolean).join(" · ")}
+              </div>
+            </div>
+            <div className="form-grid">
+              <label className="field wide">
+                <span>Name</span>
+                <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+              </label>
+              <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
+              <label className="field wide">
+                <span>Tags (commas between)</span>
+                <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="gift, multicolor, tested" />
+              </label>
+              <label className="field">
+                <span>Designer</span>
+                <input value={designer} onChange={(e) => setDesigner(e.target.value)} />
+              </label>
+              <label className="field">
+                <span>License</span>
+                <input value={license} onChange={(e) => setLicense(e.target.value)} placeholder="CC-BY-4.0" />
+              </label>
+              <label className="field wide">
+                <span>Where it came from (a link)</span>
+                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
+              </label>
+              <label className="field wide">
+                <span>Notes</span>
+                <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+              </label>
+              {look.can_link && (
+                <div className="field wide">
+                  <span>Keep the files</span>
+                  <div className="seg">
+                    <button className={!link ? "on" : ""} onClick={() => setLink(false)}>Copy into the model store</button>
+                    <button className={link ? "on" : ""} onClick={() => setLink(true)}>Leave them where they are</button>
+                  </div>
+                  <span className="from">
+                    {link
+                      ? "Linked: SpoolBook lists the folder where it is and puts a LOCATION.txt with a shortcut in the model store, so anyone browsing there finds it. Copy it in later to keep revisions."
+                      : `Copied as it is into source/, in ${props.store.path.replace(/\/$/, "")}/${where}/`}
+                  </span>
+                </div>
+              )}
+              {!look.can_link && <div className="field wide"><span className="from">Goes to {props.store.path.replace(/\/$/, "")}/{where}/</span></div>}
+            </div>
+          </div>
+        )}
+        <div className="modal-foot">
+          {look && <button className="btn" disabled={!!busy} onClick={() => { setLook(null); setPath(null); }}>Pick another</button>}
+          <button className="btn" disabled={!!busy} onClick={props.onClose}>Cancel</button>
+          {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{link ? "Link it" : "Add to the Vault"}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- one model ------------------------------------------------------------------------
+
+const ROLE_ORDER = ["base", "variant", "revision"];
+
+function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
+  const a = props.rec.record;
+  const desktop = !inHub;
+  const [pic, setPic] = useState<string | undefined>(a.cover);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [revising, setRevising] = useState(false);
+  const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [slicer, setSlicerState] = useState<string>(() => {
+    try {
+      return localStorage.getItem("spoolbook.vault.slicer") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const setSlicer = (id: string) => {
+    setSlicerState(id);
+    try {
+      localStorage.setItem("spoolbook.vault.slicer", id);
+    } catch {
+      /* private window */
+    }
+  };
+  useEffect(() => {
+    if (desktop) api.slicerList().then((l) => setSlicers(l.filter((s) => s.path && !s.missing && s.family === "orca"))).catch(() => {});
+  }, [desktop]);
+  const useSlicer = slicers.find((s) => s.id === slicer) ?? slicers.find((s) => s.id === "orcaslicer") ?? slicers[0];
+
+  const here = !a.link || !!a.link.paths[props.store.device];
+  const images = a.files.filter((f) => f.role === "image");
+  const projects = a.files.filter((f) => ROLE_ORDER.includes(f.role)).sort((x, y) => ROLE_ORDER.indexOf(x.role) - ROLE_ORDER.indexOf(y.role) || x.path.localeCompare(y.path));
+  const docs = a.files.filter((f) => f.role === "doc");
+  const groups = useMemo(() => {
+    const m = new Map<string, NonNullable<Artifact["parts"]>>();
+    for (const p of a.parts ?? []) m.set(p.group ?? "", [...(m.get(p.group ?? "") ?? []), p]);
+    return [...m.entries()].sort(([x], [y]) => x.localeCompare(y));
+  }, [a.parts]);
+  const revOf = (file: string) => a.revisions?.find((r) => r.file === file);
+  const cats = props.store.categories;
+
+  const run = async (f: () => Promise<unknown>, done?: string) => {
+    setError(null);
+    setNote(null);
+    try {
+      await f();
+      if (done) setNote(done);
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  const save = (f: () => Promise<StoredRecord<Artifact>>, done?: string) =>
+    run(async () => {
+      props.onSaved(await f());
+    }, done);
+
+  return (
+    <>
+      <div className="page-head">
+        <button className="btn" onClick={props.onBack}>‹ Vault</button>
+        <h1>{a.title}</h1>
+        <span className="muted small">{placeOf(a, cats)}</span>
+        <span style={{ flex: 1 }} />
+        {desktop && here && <button className="btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
+        {desktop && <button className="btn" onClick={() => setEditing(true)}>Edit details</button>}
+        {!desktop && <button className="btn" onClick={() => setEditing(true)}>Edit</button>}
+      </div>
+      <div className="grid-wrap vault-view">
+        {error && <div className="notice error">{error}</div>}
+        {note && <div className="notice">{note}</div>}
+        {!here && (
+          <div className="notice">
+            This model is linked to a folder on another computer{a.link ? ` (${Object.values(a.link.paths)[0]})` : ""}.{" "}
+            {desktop && (
+              <button className="linkish" onClick={async () => { const p = await api.pickAnyFolder(`Where is ${a.title} on this computer?`); if (p) save(() => api.vaultLocate(a.id, p), "Found it."); }}>
+                Locate it on this computer
+              </button>
+            )}
+          </div>
+        )}
+        <div className="vault-top">
+          <div className="vault-gallery">
+            <VaultImage id={a.id} path={pic ?? undefined} alt={a.title} className="vault-hero" stamp={a.updated_at} />
+            {images.length > 1 && (
+              <div className="vault-strip">
+                {images.slice(0, 24).map((f) => (
+                  <button key={f.path} className={pic === f.path ? "on" : ""} onClick={() => setPic(f.path)} title={f.path}>
+                    <VaultImage id={a.id} path={f.path} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+            {desktop && pic && pic !== a.cover && <button className="btn small-btn" onClick={() => save(() => api.vaultUpdate(a.id, { cover: pic }), "That picture is the cover now.")}>Use as the cover</button>}
+          </div>
+          <div className="card vault-facts">
+            <h3>About</h3>
+            {a.description ? <p className="vault-desc">{a.description}</p> : <p className="muted small">No notes yet.</p>}
+            <dl>
+              {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
+              {a.source.license && (<><dt>License</dt><dd>{a.source.license}</dd></>)}
+              {a.source.url && (<><dt>From</dt><dd><a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a></dd></>)}
+              <dt>Came in as</dt>
+              <dd>{a.source.original_name} <span className="muted small">({{ "3mf": "a project", model: "a model file", folder: "a folder", zip: "a zip" }[a.source.kind] ?? a.source.kind}, {showWhen(a.created_at)})</span></dd>
+              <dt>Folder</dt>
+              <dd className="vault-path">{a.link ? `Linked · ${a.folder}` : a.folder}</dd>
+              {a.plates ? (<><dt>Plates</dt><dd>{a.plates}</dd></>) : null}
+              {a.objects?.length ? (<><dt>Objects</dt><dd>{a.objects.slice(0, 12).join(", ")}{a.objects.length > 12 ? "…" : ""}</dd></>) : null}
+            </dl>
+            {a.tags.length > 0 && (
+              <div className="chips">
+                {a.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {(projects.length > 0 || (desktop && !a.link)) && (
+          <div className="card">
+            <h3>Projects and revisions</h3>
+            {desktop && here && slicers.length > 1 && projects.length > 0 && (
+              <label className="vault-open-with small">
+                Open with{" "}
+                <select className="area-filter" value={useSlicer?.id ?? ""} onChange={(e) => setSlicer(e.target.value)}>
+                  {slicers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>
+            )}
+            {projects.length === 0 && <p className="muted small">No .3mf project yet. Add one as the first revision once you've set the model up in a slicer.</p>}
+            {projects.length > 0 && (
+              <table className="vault-table">
+                <tbody>
+                  {projects.map((f) => {
+                    const r = revOf(f.path);
+                    return (
+                      <tr key={f.path}>
+                        <td><b>{f.path}</b><div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
+                        <td className="muted small">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
+                        <td className="muted small">{size(f.size)}</td>
+                        <td className="vault-actions">
+                          {desktop && here && useSlicer && (
+                            <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "slicer", f.path, useSlicer.id))}>Open in {useSlicer.name}</button>
+                          )}
+                          {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+            {desktop && !a.link && <button className="btn small-btn" onClick={() => setRevising(true)}>+ Add a revision…</button>}
+          </div>
+        )}
+
+        {groups.length > 0 && (
+          <div className="card">
+            <h3>Parts ({(a.parts ?? []).reduce((n, p) => n + p.qty, 0)})</h3>
+            {groups.map(([g, parts]) => (
+              <div key={g} className="vault-group">
+                {g && <div className="vault-group-name">{g}</div>}
+                <div className="vault-parts">
+                  {parts.map((p) => (
+                    <button key={p.path} className="vault-part" disabled={!desktop || !here} onClick={() => run(() => api.vaultOpen(a.id, "reveal", p.path))} title={p.path}>
+                      {p.name}{p.qty > 1 ? ` ×${p.qty}` : ""}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {docs.length > 0 && (
+          <div className="card">
+            <h3>Guides and documents</h3>
+            {docs.map((f) => (
+              <div key={f.path} className="vault-doc">
+                <span>{f.path.split("/").pop()}</span>
+                <span className="muted small">{size(f.size)}</span>
+                {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <details className="card vault-files">
+          <summary><h3>All files ({a.files.length}, {size(a.files.reduce((n, f) => n + f.size, 0))})</h3></summary>
+          <table className="vault-table">
+            <tbody>
+              {a.files.map((f) => (
+                <tr key={f.path}><td className="vault-path">{f.path}</td><td className="muted small">{f.role}</td><td className="muted small">{size(f.size)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {desktop && here && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
+        </details>
+
+        {desktop && (
+          <div className="vault-danger">
+            {!confirmRemove ? (
+              <button className="btn danger small-btn" onClick={() => setConfirmRemove(true)}>Remove from the Vault…</button>
+            ) : (
+              <div className="notice">
+                The Vault stops listing it. Its folder and files stay in the model store, and it can be added back from there.{" "}
+                <button className="btn danger small-btn" onClick={() => run(async () => { await api.vaultRemove(a.id); props.onRemoved(); })}>Remove</button>{" "}
+                <button className="btn small-btn" onClick={() => setConfirmRemove(false)}>Keep it</button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
+      {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
+    </>
+  );
+}
+
+function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+  const a = props.a;
+  const [title, setTitle] = useState(a.title);
+  const [category, setCategory] = useState(a.category);
+  const [sub, setSub] = useState(a.subcategory ?? "");
+  const [tags, setTags] = useState(a.tags.join(", "));
+  const [designer, setDesigner] = useState(a.source.designer ?? "");
+  const [license, setLicense] = useState(a.source.license ?? "");
+  const [url, setUrl] = useState(a.source.url ?? "");
+  const [description, setDescription] = useState(a.description ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const moves = category !== a.category || sub !== (a.subcategory ?? "");
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const changes: Parameters<typeof api.vaultUpdate>[1] = { title, tags: tagList(tags), designer, license, url, description };
+      if (moves) Object.assign(changes, { category, subcategory: sub });
+      props.onSaved(await api.vaultUpdate(a.id, changes));
+    } catch (e) {
+      setError(errText(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h2>Edit {a.title}</h2>
+        {error && <div className="notice error">{error}</div>}
+        <div className="form-grid">
+          <label className="field wide"><span>Name</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+          {!inHub && <CategoryPick cats={props.cats} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />}
+          {moves && <div className="field wide"><span className="from">Its folder moves to {["personal", category, sub].filter(Boolean).join("/")}/ in the model store.</span></div>}
+          <label className="field wide"><span>Tags (commas between)</span><input value={tags} onChange={(e) => setTags(e.target.value)} /></label>
+          <label className="field"><span>Designer</span><input value={designer} onChange={(e) => setDesigner(e.target.value)} /></label>
+          <label className="field"><span>License</span><input value={license} onChange={(e) => setLicense(e.target.value)} /></label>
+          <label className="field wide"><span>Where it came from (a link)</span><input value={url} onChange={(e) => setUrl(e.target.value)} /></label>
+          <label className="field wide"><span>Notes</span><textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+        </div>
+        <div className="modal-foot">
+          <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy || !title.trim()} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+  const branches = Object.keys(props.a.branches ?? {});
+  const [path, setPath] = useState<string | null>(null);
+  const [branch, setBranch] = useState("main");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!path) return;
+    setBusy(true);
+    setError(null);
+    try {
+      props.onSaved(await api.vaultRevision(props.a.id, path, branch, notes));
+    } catch (e) {
+      setError(errText(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h2>Add a revision</h2>
+        <p className="muted">A .3mf you saved from the slicer after changing the model. It becomes the newest on its branch, and the one before stays, renamed with its revision number.</p>
+        {error && <div className="notice error">{error}</div>}
+        <div className="form-grid">
+          <div className="field wide">
+            <span>Project file</span>
+            <div className="vault-pick">
+              <button className="btn" onClick={async () => { const p = await api.pickModel(false); if (p) setPath(p); }}>Choose a .3mf…</button>
+              <span className="small">{path ? path.split(/[\\/]/).pop() : "None chosen"}</span>
+            </div>
+          </div>
+          <label className="field">
+            <span>Branch</span>
+            <input list="vault-branches" value={branch} onChange={(e) => setBranch(e.target.value)} />
+            <datalist id="vault-branches">{branches.map((b) => <option key={b} value={b} />)}</datalist>
+            <span className="from">main, or a name for a variant ("imperial", "tall")</span>
+          </label>
+          <label className="field"><span>What changed</span><input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Thicker walls" /></label>
+        </div>
+        <div className="modal-foot">
+          <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy || !path || !branch.trim()} onClick={save}>{busy ? "Adding…" : "Add revision"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

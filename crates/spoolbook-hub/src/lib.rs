@@ -48,7 +48,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -57,7 +57,7 @@ pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 /// Commands a view-only screen (a wall display from "Link for another screen")
 /// may run: it reads printers, cameras and the records the overlay needs, and
 /// changes nothing.
-pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend"];
+pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image"];
 
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);

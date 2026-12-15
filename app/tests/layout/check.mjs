@@ -64,7 +64,20 @@ const PAGES = [
   { name: "filaments", nav: "My filaments" },
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
+  { name: "vault", nav: "Vault" },
+  { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
+  { name: "vault-kit", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Dragon Kit')");
+  } },
+  { name: "vault-add", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click("button:has-text('+ Add model')");
+    await p.click("button:has-text('Choose a folder')");
+    await p.waitForSelector(".vault-add-body");
+  } },
   { name: "settings", nav: "Settings" },
+  { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
 ];
 

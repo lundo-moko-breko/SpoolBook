@@ -1,0 +1,142 @@
+//! An artifact as the Library keeps it (`artifacts/<id>.json`), mirrored to
+//! `.spoolbook/model.json` in the model's folder so the store describes
+//! itself and the Library index can be rebuilt from it.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Artifact {
+    pub id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// `personal`, `for-sale` or `client-owned`.
+    #[serde(default = "personal")]
+    pub ownership: String,
+    /// The shop (for sale) or client (client owned).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    /// Category and subcategory folder names.
+    pub category: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subcategory: Option<String>,
+    /// The model store it lives in, and its folder there.
+    pub store: String,
+    pub folder: String,
+    /// Linked: the files stay in a folder outside the store, by computer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<Link>,
+    #[serde(default)]
+    pub source: Source,
+    /// The cover picture, relative to the model's folder (in the store).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<String>,
+    /// Every file, relative to the model's files (the store folder, or the
+    /// linked folder).
+    #[serde(default)]
+    pub files: Vec<FileEntry>,
+    /// The printable parts (one per model file), grouped by folder.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<Part>,
+    /// Branch name → its newest revision.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub branches: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub revisions: Vec<Revision>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plates: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub objects: Vec<String>,
+    #[serde(default)]
+    pub created_at: String,
+    /// Fields a newer SpoolBook (or the Library) added: kept as they are.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+fn personal() -> String {
+    "personal".into()
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Link {
+    /// Device id → the folder's path on that computer.
+    pub paths: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Source {
+    /// `3mf`, `model` (one STL/STEP/OBJ), `folder` or `zip`.
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub original_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub designer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct FileEntry {
+    pub path: String,
+    pub size: u64,
+    pub sha256: String,
+    /// `base`, `variant`, `revision`, `model`, `design`, `image`, `doc`,
+    /// `sliced` or `other`.
+    pub role: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct Part {
+    pub path: String,
+    pub name: String,
+    /// The folder it came in ("Head", "Left arm"…), empty at the top.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub group: String,
+    #[serde(default = "one")]
+    pub qty: u32,
+}
+
+fn one() -> u32 {
+    1
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct Revision {
+    /// `r1`, `r2`… counted across the whole artifact.
+    pub id: String,
+    pub branch: String,
+    #[serde(default)]
+    pub parents: Vec<String>,
+    /// Where its file is now (kept revisions are renamed `_r<n>`).
+    pub file: String,
+    pub sha256: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
+    pub created_at: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub created_by: String,
+}
+
+impl Artifact {
+    pub fn is_linked(&self) -> bool {
+        self.link.is_some()
+    }
+
+    /// The number in `r<n>`.
+    pub fn rev_number(id: &str) -> u32 {
+        id.trim_start_matches('r').parse().unwrap_or(0)
+    }
+
+    pub fn next_revision(&self) -> u32 {
+        self.revisions.iter().map(|r| Self::rev_number(&r.id)).max().unwrap_or(0) + 1
+    }
+}
