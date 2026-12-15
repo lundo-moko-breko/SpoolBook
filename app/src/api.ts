@@ -661,6 +661,15 @@ export const api = {
     }
     return { path: `artifacts/${id}.json`, version: "v", record: a };
   },
+  /** The Vault model a queued sliced file came from (by its name), if any. */
+  async vaultSlicedMatch(printer: string, job: string): Promise<{ artifact: string; title: string; from: string } | null> {
+    if (remote) return vcall("vault_sliced_match", { id: printer, job });
+    return { artifact: "swing-bin", title: "Swing Bin", from: ".spoolbook/work/swing-bin_AC-KobraS1M.3mf" };
+  },
+  /** Keeps a queued sliced file in a model's sliced/ folder. */
+  async vaultSlicedKeep(printer: string, job: string, artifact: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_sliced_keep", { id: printer, job, artifact });
+  },
   async vaultWorkDiscard(id: string, file: string): Promise<void> {
     if (remote) return vcall("vault_work_discard", { id, file });
   },

@@ -20,6 +20,7 @@ pub mod mesh;
 pub mod naming;
 pub mod pictures;
 pub mod record;
+pub mod sliced;
 pub mod work;
 
 use std::fs;

@@ -412,3 +412,65 @@ fn added_parts_and_documents_land_in_their_folders() {
     // The originals stay where they were.
     assert!(more.join("tail.stl").is_file());
 }
+
+#[test]
+fn a_sliced_file_finds_its_model_and_is_kept_there() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root, q) = (
+        tmp.path().join("in"),
+        tmp.path().join("store"),
+        tmp.path().join("queue"),
+    );
+    for d in [&src, &root, &q] {
+        fs::create_dir_all(d).unwrap();
+    }
+    fs::write(src.join("Swing_Bin.3mf"), project("Swing Bin", "")).unwrap();
+    fs::write(src.join("Other.3mf"), project("Other", "")).unwrap();
+    let a = ingest(
+        &src.join("Swing_Bin.3mf"),
+        &root,
+        "s",
+        &plan("Swing Bin"),
+        &|_| false,
+        "d",
+    )
+    .unwrap();
+    let b = ingest(
+        &src.join("Other.3mf"),
+        &root,
+        "s",
+        &plan("Other"),
+        &|_| false,
+        "d",
+    )
+    .unwrap();
+    let models = vec![b.clone(), a.clone()];
+    // A kept project of the same name.
+    assert_eq!(
+        sliced::find_model(&root, &models, "swing-bin_plate_1.gcode.3mf"),
+        Some((1, "swing-bin.3mf".into()))
+    );
+    // A working copy made for a printer wins.
+    let out = work::new_output(&root, &a, "swing-bin_BL-A1.3mf", "New project").unwrap();
+    fs::write(&out, project("Swing Bin", " a1")).unwrap();
+    assert_eq!(
+        sliced::find_model(&root, &models, "swing-bin_BL-A1.gcode.3mf"),
+        Some((1, ".spoolbook/work/swing-bin_BL-A1.3mf".into()))
+    );
+    assert_eq!(sliced::find_model(&root, &models, "benchy.gcode.3mf"), None);
+
+    let g = q.join("swing-bin_BL-A1.gcode.3mf");
+    fs::write(&g, b"PK fake").unwrap();
+    let a2 = sliced::keep(&root, &a, "d", &g, "swing-bin_BL-A1.gcode.3mf").unwrap();
+    assert!(a2
+        .files
+        .iter()
+        .any(|f| f.path == "sliced/swing-bin_BL-A1.gcode.3mf" && f.role == "sliced"));
+    let a3 = sliced::keep(&root, &a2, "d", &g, "swing-bin_BL-A1.gcode.3mf").unwrap();
+    assert!(a3
+        .files
+        .iter()
+        .any(|f| f.path == "sliced/swing-bin_BL-A1 (2).gcode.3mf"));
+    assert!(sliced::keep(&root, &a3, "d", &g, "notes.txt").is_err());
+    assert!(g.is_file());
+}

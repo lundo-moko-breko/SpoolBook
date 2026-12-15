@@ -2123,3 +2123,6 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-do select { max-width: 200px; }
 .vault-add-list { list-style: none; padding: 0; margin: 0 0 10px; max-height: 180px; overflow: auto; }
 .vault-add-list li { display: flex; gap: 8px; justify-content: space-between; padding: 3px 0; border-top: 1px solid var(--line); }
+.start-vault { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.start-vault .check { display: flex; align-items: center; gap: 6px; }
+.start-vault select { max-width: 240px; }

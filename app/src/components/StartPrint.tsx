@@ -10,7 +10,7 @@ import Spool from "./Spool";
 import { looksLike, slotSpools, duration } from "../pages/Monitor";
 import { spoolColor } from "../spools";
 import { recordStart, type RunSlot } from "../printRuns";
-import type { QueueChoices } from "../types";
+import type { Artifact, QueueChoices, StoredRecord } from "../types";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -140,6 +140,47 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     }
   };
 
+  // A file a slicer sent: keep it in the Vault model it came from (spec §4.8 round trip).
+  const [vaultModels, setVaultModels] = useState<StoredRecord<Artifact>[]>([]);
+  const [vaultTo, setVaultTo] = useState("");
+  const [vaultSave, setVaultSave] = useState(false);
+  const [vaultFrom, setVaultFrom] = useState("");
+  useEffect(() => {
+    if (!pending) return;
+    let gone = false;
+    api.vaultSlicedMatch(entry.id, pending.job).then((m) => {
+      if (gone || !m) return;
+      setVaultTo(m.artifact);
+      setVaultSave(true);
+      setVaultFrom(m.from.replace(/^\.spoolbook\/work\//, ""));
+    }).catch(() => {});
+    api.vaultList().then((l) => !gone && setVaultModels(l.sort((a, b) => a.record.title.localeCompare(b.record.title)))).catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, [pending?.job]);
+  const vaultTitle = vaultModels.find((m) => m.record.id === vaultTo)?.record.title ?? "";
+  const keepInVault = async (): Promise<string> => {
+    if (!pending || !vaultSave || !vaultTo) return "";
+    await api.vaultSlicedKeep(entry.id, pending.job, vaultTo);
+    return ` A copy is kept with ${vaultTitle || "the model"} in the Vault.`;
+  };
+  const saveOnly = async () => {
+    if (!pending || !vaultTo) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.vaultSlicedKeep(entry.id, pending.job, vaultTo);
+      await api.queueRemove(entry.id, pending.job);
+      props.onDiscarded?.();
+      props.onStarted(`Saved ${file?.name ?? "the sliced file"} with ${vaultTitle || "the model"} in the Vault. Print it from there whenever you like.`);
+      props.onClose();
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+      setBusy(false);
+    }
+  };
+
   const discard = async () => {
     setBusy(true);
     try {
@@ -228,10 +269,16 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         name: jobName,
         ...(dry && !bambu ? { dry: { temp, minutes: Math.round(dryHours * 60) } } : {}),
       };
+      let kept = "";
+      try {
+        kept = await keepInVault();
+      } catch (e) {
+        kept = ` It wasn't kept in the Vault: ${String(e).replace(/^Error: /, "")}`;
+      }
       if (queueing) {
         const job = pending ? pending.job : await api.queueAdd(entry.id, path!);
         await api.queueSave(entry.id, job, { args, name: jobName.trim() || file.name, plan, ...(file.total_g !== undefined ? { total_g: file.total_g } : {}) });
-        props.onStarted(`Queued for ${entry.nickname}. When this print is done and the plate is clear, press "Plate cleared, start next".`);
+        props.onStarted(`Queued for ${entry.nickname}. When this print is done and the plate is clear, press "Plate cleared, start next".${kept}`);
         props.onClose();
         return;
       }
@@ -246,7 +293,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         note = ` ${m}`;
       }
       await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
-      props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}`);
+      props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}${kept}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}${kept}`);
       props.onClose();
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -370,7 +417,23 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         {file && enclosed && <EnclosureTips tips={enclosureTips(file.filaments.map((f) => f.material))} />}
         {file && <p className="small muted">When the print ends, SpoolBook takes the grams off the spools in these slots: all of them for a finished print, the share it got through if it stops.</p>}
         {error && <div className="notice error">{error}</div>}
+        {pending && file && vaultModels.length > 0 && (
+          <div className="start-vault small">
+            <label className="check">
+              <input type="checkbox" checked={vaultSave} onChange={(e) => setVaultSave(e.target.checked)} disabled={!vaultTo} />
+              Keep this sliced file in the Vault with
+            </label>
+            <select className="area-filter" value={vaultTo} onChange={(e) => { setVaultTo(e.target.value); setVaultSave(!!e.target.value); setVaultFrom(""); }} aria-label="Vault model">
+              <option value="">Choose a model…</option>
+              {vaultModels.map((m) => <option key={m.record.id} value={m.record.id}>{m.record.title}</option>)}
+            </select>
+            {vaultFrom && <span className="muted">Made from {vaultFrom}</span>}
+          </div>
+        )}
         <div className="modal-foot">
+          {pending && vaultTo && (
+            <button className="btn" disabled={busy || !file} onClick={saveOnly} title="Keep the sliced file in the Vault and take it out of the queue, without printing">Save only, don't print</button>
+          )}
           {pending ? (
             <>
               <button className="btn" disabled={busy} onClick={discard} title="Take this file out of the queue">Remove</button>

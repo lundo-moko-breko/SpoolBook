@@ -806,6 +806,11 @@ fn jobs(state: &AppState, id: &str) -> CmdResult<Vec<(JobMeta, std::path::PathBu
     Ok(out)
 }
 
+/// A queued job's file and its name.
+pub fn queue_file(state: &AppState, id: &str, job: &str) -> CmdResult<(std::path::PathBuf, String)> {
+    jobs(state, id)?.into_iter().find(|(m, _)| m.job == job).map(|(m, p)| (p, m.name)).ok_or_else(|| "That file has left the queue.".to_string())
+}
+
 /// Reading a sliced file takes a moment; the queue is asked every few seconds.
 static INFO_CACHE: std::sync::LazyLock<Mutex<HashMap<std::path::PathBuf, PrintFile>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
 
