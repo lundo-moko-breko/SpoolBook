@@ -146,7 +146,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [vaultSave, setVaultSave] = useState(false);
   const [vaultFrom, setVaultFrom] = useState("");
   useEffect(() => {
-    if (!pending) return;
+    // Not for a file that came from the Vault in the first place.
+    if (!pending || pending.from === "Vault") return;
     let gone = false;
     api.vaultSlicedMatch(entry.id, pending.job).then((m) => {
       if (gone || !m) return;

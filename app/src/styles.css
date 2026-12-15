@@ -2126,3 +2126,10 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .start-vault { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
 .start-vault .check { display: flex; align-items: center; gap: 6px; }
 .start-vault select { max-width: 240px; }
+.vault-ready-list { display: flex; flex-direction: column; gap: 8px; }
+.vault-ready-row { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.vault-ready-row > img, .vault-ready-row > .vault-noimg { width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: var(--panel-2); flex: none; display: flex; align-items: center; justify-content: center; }
+.vault-ready-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vault-ready-text .tag { margin-left: 6px; }
+.vault-ready-fils { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.vault-ready-fils .live-swatch { display: inline-block; vertical-align: middle; }

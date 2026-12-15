@@ -814,7 +814,7 @@ pub fn queue_file(state: &AppState, id: &str, job: &str) -> CmdResult<(std::path
 /// Reading a sliced file takes a moment; the queue is asked every few seconds.
 static INFO_CACHE: std::sync::LazyLock<Mutex<HashMap<std::path::PathBuf, PrintFile>>> = std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
 
-fn print_file_at(path: &std::path::Path) -> CmdResult<PrintFile> {
+pub fn print_file_at(path: &std::path::Path) -> CmdResult<PrintFile> {
     if let Some(f) = INFO_CACHE.lock().unwrap().get(path) {
         return Ok(f.clone());
     }

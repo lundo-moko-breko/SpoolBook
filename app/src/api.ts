@@ -670,6 +670,15 @@ export const api = {
   async vaultSlicedKeep(printer: string, job: string, artifact: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_sliced_keep", { id: printer, job, artifact });
   },
+  /** Time, grams, filaments and the picture of a sliced file kept with a model. */
+  async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {
+    if (remote) return vcall("vault_sliced_info", { artifact, path, work });
+    return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
+  },
+  /** Puts a sliced file kept with a model into a printer's queue; returns the job. */
+  async vaultSlicedQueue(printer: string, artifact: string, path: string, work = false): Promise<string> {
+    return vcall("vault_sliced_queue", { id: printer, artifact, path, work });
+  },
   async vaultWorkDiscard(id: string, file: string): Promise<void> {
     if (remote) return vcall("vault_work_discard", { id, file });
   },

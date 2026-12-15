@@ -3,7 +3,7 @@ import { api, inHub } from "../api";
 import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { FitToPrinter, PrintSliced, WorkCopies } from "../components/VaultWork";
+import { FitToPrinter, PrintSliced, ReadyToPrint, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 
@@ -33,6 +33,13 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
   useEffect(() => {
     load();
+    // A slicer can keep a file in a model at any time: look again on coming back, and now and then.
+    const t = window.setInterval(() => document.visibilityState === "visible" && load(), 15000);
+    window.addEventListener("focus", load);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", load);
+    };
   }, [load]);
   useEffect(() => {
     if (desktop && store?.ready) api.vaultFound().then(setFound).catch(() => setFound([]));
@@ -220,6 +227,7 @@ function kindTags(a: Artifact): string[] {
   if (a.plates && a.plates > 1) out.push(`${a.plates} plates`);
   const revs = a.revisions?.length ?? 0;
   if (revs > 1) out.push(`${revs} revisions`);
+  if (a.files.some((f) => f.role === "sliced")) out.push("Sliced");
   if (a.link) out.push("Linked");
   return out;
 }
@@ -452,7 +460,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
   const [fitting, setFitting] = useState<{ parts?: string[]; from?: string } | null>(null);
-  const [printing, setPrinting] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
   const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
   const [slicer, setSlicerState] = useState<string>(() => {
@@ -479,7 +487,6 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const images = a.files.filter((f) => f.role === "image");
   const projects = a.files.filter((f) => ROLE_ORDER.includes(f.role)).sort((x, y) => ROLE_ORDER.indexOf(x.role) - ROLE_ORDER.indexOf(y.role) || x.path.localeCompare(y.path));
   const docs = a.files.filter((f) => f.role === "doc");
-  const sliced = a.files.filter((f) => f.role === "sliced");
   const revOf = (file: string) => a.revisions?.find((r) => r.file === file);
   const cats = props.store.categories;
 
@@ -558,6 +565,8 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         </div>
 
+        <ReadyToPrint a={a} canPrint={here} stamp={workStamp} onPrint={(path, work) => setPrinting({ path, work })} />
+
         {(projects.length > 0 || (desktop && !a.link)) && (
           <div className="card">
             <h3>Projects and revisions</h3>
@@ -604,30 +613,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             slicer={useSlicer}
             stamp={workStamp}
             onSaved={(r, msg) => { props.onSaved(r); setNote(msg); }}
-            onPrint={setPrinting}
+            onPrint={(path, work) => setPrinting({ path, work })}
             onView={(file) => setViewing({ path: file, work: true, title: a.title })}
             onError={setError}
           />
-        )}
-
-        {sliced.length > 0 && (
-          <div className="card">
-            <h3>Sliced files</h3>
-            <table className="vault-table">
-              <tbody>
-                {sliced.map((f) => (
-                  <tr key={f.path}>
-                    <td><b>{f.path}</b></td>
-                    <td className="muted small vault-meta">{size(f.size)}</td>
-                    <td className="vault-actions">
-                      {desktop && here && <button className="btn small-btn primary" onClick={() => run(async () => setPrinting(await api.vaultPath(a.id, f.path)))}>Print…</button>}
-                      {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         )}
 
         {(a.parts?.length ?? 0) > 0 && (
@@ -701,7 +690,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
-      {printing && <PrintSliced path={printing} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
+      {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>
   );

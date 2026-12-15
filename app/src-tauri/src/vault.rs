@@ -666,6 +666,41 @@ fn sliced_keep(state: &AppState, a: SlicedArgs) -> CmdResult<StoredRecord> {
     keep(state, &next, Some(&rec))
 }
 
+#[derive(Deserialize)]
+struct SlicedFileArgs {
+    /// The model.
+    artifact: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+    /// The printer, when queueing it.
+    #[serde(default)]
+    id: Option<String>,
+}
+
+fn sliced_path(state: &AppState, a: &SlicedFileArgs) -> CmdResult<PathBuf> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.artifact)?;
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    if vault::naming::role_of(&a.path) != "sliced" {
+        return Err("That isn't a sliced file.".into());
+    }
+    Ok(p)
+}
+
+/// Time, grams, filaments and the picture of a sliced file in a model.
+fn sliced_info(state: &AppState, a: SlicedFileArgs) -> CmdResult<Value> {
+    serde_json::to_value(crate::scrying::print_file_at(&sliced_path(state, &a)?)?).map_err(err)
+}
+
+/// Puts a sliced file from a model in a printer's queue (works from a phone too:
+/// the computer with the model store reads it), and returns the job.
+fn sliced_queue(state: &AppState, a: SlicedFileArgs) -> CmdResult<String> {
+    let printer = a.id.clone().ok_or("Which printer?")?;
+    let p = sliced_path(state, &a)?;
+    crate::scrying::queue_add_file(state, &printer, &p, "Vault")
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
@@ -692,6 +727,8 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_add_files" => to(serde_json::to_value(add_files_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_sliced_match" => sliced_match(state, serde_json::from_value(args).map_err(parse)?),
         "vault_sliced_keep" => to(serde_json::to_value(sliced_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_sliced_info" => sliced_info(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_sliced_queue" => sliced_queue(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
