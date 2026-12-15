@@ -1,4 +1,4 @@
-import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SlotMap, TrendSample } from "./types";
+import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -183,6 +183,8 @@ async function vcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T>
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke<T>("vault", { cmd, args: args ?? {} });
 }
+
+let previewSlice: (SliceStatus & { at: number }) | null = null;
 
 // Browser preview: a store and a few models, so the Vault page can be worked on.
 let previewStore: VaultStore = {
@@ -674,6 +676,36 @@ export const api = {
   async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {
     if (remote) return vcall("vault_sliced_info", { artifact, path, work });
     return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
+  },
+  /** Slicers on the computer with the model store that can slice from their command line. */
+  async vaultSliceSlicers(): Promise<{ id: string; name: string }[]> {
+    if (remote) return vcall("vault_slice_slicers");
+    return [{ id: "orcaslicer", name: "OrcaSlicer" }];
+  },
+  /** Slices a .3mf of a model in the background with the project's own settings; returns the job. */
+  async vaultSliceStart(id: string, path: string, opts: { work?: boolean; plate?: number; strict?: boolean; slicer?: string } = {}): Promise<string> {
+    if (remote) return vcall("vault_slice_start", { id, path, work: !!opts.work, plate: opts.plate ?? 0, strict: !!opts.strict, slicer: opts.slicer ?? null });
+    previewSlice = { job: "preview", state: "running", artifact: id, source: path, slicer: "OrcaSlicer", seconds: 0, stage: "Slicing", warnings: [], error: "", file: "", at: Date.now() };
+    return "preview";
+  },
+  /** Where a slice is; a finished one is kept in its model. */
+  async vaultSliceStatus(job: string): Promise<SliceStatus> {
+    if (remote) return vcall("vault_slice_status", { job });
+    if (!previewSlice) throw new Error("That slice isn't known here any more.");
+    const s = previewSlice;
+    s.seconds = Math.round((Date.now() - s.at) / 1000);
+    if (s.state === "running" && s.seconds >= 2) Object.assign(s, { state: "done", stage: "", file: `sliced/${s.source.split("/").pop()!.replace(/\.3mf$/i, "")}.gcode.3mf` });
+    return { ...s };
+  },
+  async vaultSliceCancel(job: string): Promise<SliceStatus> {
+    if (remote) return vcall("vault_slice_cancel", { job });
+    if (previewSlice) previewSlice.state = "cancelled";
+    return { ...previewSlice! };
+  },
+  /** The slice running now on the computer with the model store, if any. */
+  async vaultSliceCurrent(): Promise<SliceStatus | null> {
+    if (remote) return vcall("vault_slice_current");
+    return previewSlice?.state === "running" ? { ...previewSlice } : null;
   },
   /** Puts a sliced file kept with a model into a printer's queue; returns the job. */
   async vaultSlicedQueue(printer: string, artifact: string, path: string, work = false): Promise<string> {

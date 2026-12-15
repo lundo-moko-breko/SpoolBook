@@ -2152,3 +2152,11 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-trash { margin-top: 12px; }
 .vault-trash h4 { margin: 0 0 2px; }
 .check-field .check { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.vault-slice-plates { display: flex; gap: 8px; align-items: center; }
+.vault-slice-plates input { width: 80px; }
+.vault-slice-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0; }
+.vault-slice-bar span { display: block; height: 100%; width: 35%; background: var(--accent, #6b4fd8); border-radius: 3px; animation: vault-slice 1.4s ease-in-out infinite; }
+@keyframes vault-slice { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .vault-slice-bar span { animation: none; width: 100%; opacity: .5; } }
+.vault-slice-warn { margin: 4px 0 8px 18px; padding: 0; }
+.vault-slicing { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

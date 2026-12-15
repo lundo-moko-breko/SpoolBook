@@ -1396,3 +1396,19 @@ export interface VaultPlan {
   license?: string | null;
   link: boolean;
 }
+
+/** A slice running in the background on the computer with the model store. */
+export interface SliceStatus {
+  job: string;
+  /** running, done, failed, cancelled */
+  state: string;
+  artifact: string;
+  source: string;
+  slicer: string;
+  seconds: number;
+  stage: string;
+  warnings: string[];
+  error: string;
+  /** The kept file in the model (sliced/…), once done. */
+  file: string;
+}
