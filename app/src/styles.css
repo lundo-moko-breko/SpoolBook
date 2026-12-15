@@ -2138,3 +2138,12 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-ready-missing .linkish { margin-left: 6px; }
 .vault-stale { color: var(--warn); border-color: var(--warn); }
 .vault-stale-text { color: var(--warn); }
+.vault-ready-btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.vault-fstatus { margin-left: 6px; }
+.vault-fstatus.fs-good { color: var(--good); border-color: var(--good); }
+.vault-fstatus.fs-failed { color: var(--bad); border-color: var(--bad); }
+.vault-fstatus.fs-tested { color: var(--accent); border-color: var(--accent); }
+.vault-fstatus.fs-archived { color: var(--ink-3); }
+.vault-trash { margin-top: 12px; }
+.vault-trash h4 { margin: 0 0 2px; }
+.check-field .check { display: flex; align-items: center; gap: 6px; min-height: 34px; }

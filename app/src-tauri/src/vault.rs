@@ -714,6 +714,41 @@ fn sliced_queue(state: &AppState, a: SlicedFileArgs) -> CmdResult<String> {
     crate::scrying::queue_add_file(state, &printer, &p, "Vault")
 }
 
+#[derive(Deserialize)]
+struct FileEditArgs {
+    id: String,
+    path: String,
+    #[serde(flatten)]
+    edit: vault::files::FileEdit,
+}
+
+fn file_edit(state: &AppState, a: FileEditArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::edit(&root, &art, &a.path, &a.edit)?;
+    keep(state, &next, Some(&rec))
+}
+
+fn file_delete(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::delete(&root, &art, &device(state), a.path.as_deref().ok_or("Which file?")?)?;
+    keep(state, &next, Some(&rec))
+}
+
+fn trash_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::files::Trashed>> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, id)?;
+    Ok(vault::files::trash(&root, &art))
+}
+
+fn trash_restore(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::files::restore(&root, &art, &device(state), a.path.as_deref().ok_or("Which file?")?)?;
+    keep(state, &next, Some(&rec))
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
@@ -742,6 +777,10 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_sliced_keep" => to(serde_json::to_value(sliced_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_sliced_info" => sliced_info(state, serde_json::from_value(args).map_err(parse)?),
         "vault_sliced_queue" => sliced_queue(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
+        "vault_file_edit" => to(serde_json::to_value(file_edit(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_file_delete" => to(serde_json::to_value(file_delete(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_trash" => to(serde_json::to_value(trash_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
+        "vault_trash_restore" => to(serde_json::to_value(trash_restore(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),

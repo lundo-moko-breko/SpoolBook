@@ -493,3 +493,122 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
     assert!(sliced::keep(&root, &a3, "d", &g, "notes.txt", SlicedFor::default()).is_err());
     assert!(g.is_file());
 }
+
+#[test]
+fn files_get_labels_renames_and_a_trash_with_a_way_back() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root, q) = (
+        tmp.path().join("in"),
+        tmp.path().join("store"),
+        tmp.path().join("q"),
+    );
+    for d in [&src, &root, &q] {
+        fs::create_dir_all(d).unwrap();
+    }
+    fs::write(src.join("Swing_Bin.3mf"), project("Swing Bin", "")).unwrap();
+    let a = ingest(
+        &src.join("Swing_Bin.3mf"),
+        &root,
+        "s",
+        &plan("Swing Bin"),
+        &|_| false,
+        "d",
+    )
+    .unwrap();
+    let g = q.join("bin.gcode.3mf");
+    fs::write(&g, b"PK fake").unwrap();
+    let a = sliced::keep(&root, &a, "d", &g, "bin.gcode.3mf", SlicedFor::default()).unwrap();
+
+    // Label, notes, status, favorite; then a rename keeps them.
+    let e = files::FileEdit {
+        label: Some("Tall one".into()),
+        notes: Some("Good on Big Max".into()),
+        status: Some("good".into()),
+        favorite: Some(true),
+        rename: Some("bin tall".into()),
+    };
+    let a = files::edit(&root, &a, "sliced/bin.gcode.3mf", &e).unwrap();
+    let f = a
+        .files
+        .iter()
+        .find(|f| f.path == "sliced/bin tall.gcode.3mf")
+        .unwrap();
+    assert_eq!(
+        (f.label.as_deref(), f.status.as_deref(), f.favorite),
+        (Some("Tall one"), Some("good"), true)
+    );
+    assert!(root
+        .join(&a.folder)
+        .join("sliced/bin tall.gcode.3mf")
+        .is_file());
+    // Metadata survives a file check.
+    let a = refresh_files(&root, &a, "d").unwrap();
+    assert_eq!(
+        a.files
+            .iter()
+            .find(|f| f.path == "sliced/bin tall.gcode.3mf")
+            .unwrap()
+            .notes,
+        "Good on Big Max"
+    );
+    // Bad names and revision files can't be renamed.
+    assert!(files::edit(
+        &root,
+        &a,
+        "sliced/bin tall.gcode.3mf",
+        &files::FileEdit {
+            rename: Some("../x".into()),
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(files::edit(
+        &root,
+        &a,
+        "swing-bin.3mf",
+        &files::FileEdit {
+            rename: Some("other".into()),
+            ..Default::default()
+        }
+    )
+    .is_err());
+    assert!(files::edit(
+        &root,
+        &a,
+        "sliced/bin tall.gcode.3mf",
+        &files::FileEdit {
+            status: Some("great".into()),
+            ..Default::default()
+        }
+    )
+    .is_err());
+
+    // Delete to the trash, and back.
+    let a = files::delete(&root, &a, "d", "sliced/bin tall.gcode.3mf").unwrap();
+    assert!(!a.files.iter().any(|f| f.path.starts_with("sliced/")));
+    let t = files::trash(&root, &a);
+    assert_eq!(t.len(), 1);
+    assert_eq!(t[0].from, "sliced/bin tall.gcode.3mf");
+    let a = files::restore(&root, &a, "d", &t[0].file).unwrap();
+    assert!(a
+        .files
+        .iter()
+        .any(|f| f.path == "sliced/bin tall.gcode.3mf"));
+    assert!(files::trash(&root, &a).is_empty());
+
+    // The newest on main stays; an older revision can go and come back.
+    assert!(files::delete(&root, &a, "d", "swing-bin.3mf").is_err());
+    let copy = work::open_copy(&root, &a, "d", "swing-bin.3mf").unwrap();
+    fs::write(&copy, project("Swing Bin", " v2")).unwrap();
+    let a = work::keep(&root, &a, "swing-bin.3mf", "main", "v2", "d").unwrap();
+    let old = a.revisions[0].file.clone();
+    let a = files::delete(&root, &a, "d", &old).unwrap();
+    assert!(a.revisions[0].removed);
+    let t = files::trash(&root, &a);
+    let a = files::restore(&root, &a, "d", &t[0].file).unwrap();
+    assert!(!a.revisions[0].removed);
+    assert!(a
+        .files
+        .iter()
+        .any(|f| f.path == old && f.role == "revision"));
+}

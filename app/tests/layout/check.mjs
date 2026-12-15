@@ -90,6 +90,12 @@ const PAGES = [
     await p.click(".vault-do button >> nth=0");
     await p.waitForSelector(".modal-foot");
   } },
+  { name: "vault-edit-file", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.click(".vault-table button:has-text('Edit…') >> nth=0");
+    await p.waitForSelector(".modal h2:has-text('Edit')");
+  } },
   { name: "vault-add-parts", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Dragon Kit')");

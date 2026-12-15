@@ -16,6 +16,7 @@
 //! indexing it where it is (Link), revisions, moving a model when its
 //! classification changes, and finding models in a store again.
 
+pub mod files;
 pub mod mesh;
 pub mod naming;
 pub mod pictures;
@@ -610,6 +611,7 @@ pub fn ingest(
                         created_at: a.created_at.clone(),
                         created_by: device.into(),
                         amended: Vec::new(),
+                        removed: false,
                     });
                     a.branches.insert("main".into(), "r1".into());
                     let info = pictures::read_3mf(src)?;
@@ -948,6 +950,7 @@ pub fn add_revision(
         created_at: spoolbook_core::library::now_rfc3339(),
         created_by: device.into(),
         amended: Vec::new(),
+        removed: false,
     });
     a.branches.insert(branch.clone(), id);
     if branch == "main" {
@@ -1102,6 +1105,7 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
             continue;
         }
         let old = a.files.iter().find(|f| f.path == rel && f.size == size);
+        let same_path = a.files.iter().find(|f| f.path == rel).cloned();
         let (size, sha, role, sliced) = match old {
             Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone()),
             None => {
@@ -1133,13 +1137,18 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         } else {
             role
         };
-        files.push(FileEntry {
+        let mut entry = FileEntry {
             path: rel,
             size,
             sha256: sha,
             role,
             sliced,
-        });
+            ..Default::default()
+        };
+        if let Some(o) = &same_path {
+            entry.keep_meta(o);
+        }
+        files.push(entry);
     }
     a.files = files;
     // Parts keep what you set on them; new files join, gone ones leave.

@@ -1279,6 +1279,12 @@ export interface VaultFile {
   role: string;
   /** A sliced file: what it was sliced for, read when it was kept. */
   sliced?: { printer?: string; nozzle?: number; plate?: number; time_s?: number; total_g?: number; received_by?: string; from_rev?: string; kept_at?: string };
+  /** Your own name for it. */
+  label?: string;
+  notes?: string;
+  /** tested, good, failed or archived. */
+  status?: string;
+  favorite?: boolean;
 }
 export interface VaultPart {
   path: string;
@@ -1319,6 +1325,8 @@ export interface VaultRevision {
   created_by?: string;
   /** Times its file was overwritten in place. */
   amended?: { at: string; by?: string; previous: string; notes?: string }[];
+  /** Its file was deleted; the history stays. */
+  removed?: boolean;
 }
 /** A model in the Vault: the index of its folder in the model store. */
 export interface Artifact {

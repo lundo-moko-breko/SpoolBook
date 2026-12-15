@@ -679,6 +679,29 @@ export const api = {
   async vaultSlicedQueue(printer: string, artifact: string, path: string, work = false): Promise<string> {
     return vcall("vault_sliced_queue", { id: printer, artifact, path, work });
   },
+  /** Your label, notes, status and favorite on a file; `rename` gives it a new file name. */
+  async vaultFileEdit(id: string, path: string, edit: { label?: string; notes?: string; status?: string; favorite?: boolean; rename?: string }): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_file_edit", { id, path, ...edit });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    const f = a.files.find((x) => x.path === path)!;
+    Object.assign(f, { label: edit.label ?? f.label, notes: edit.notes ?? f.notes, status: edit.status ?? f.status, favorite: edit.favorite ?? f.favorite });
+    if (edit.rename) f.path = `${path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : ""}${edit.rename}`;
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  /** Moves a file to the model's trash (30 days). */
+  async vaultFileDelete(id: string, path: string): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_file_delete", { id, path });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    a.files = a.files.filter((x) => x.path !== path);
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  async vaultTrash(id: string): Promise<{ file: string; from: string; at: string; size: number }[]> {
+    if (remote) return vcall("vault_trash", { id });
+    return id === "swing-bin" ? [{ file: "20261214T2310_swing-bin_old.gcode.3mf", from: "sliced/swing-bin_old.gcode.3mf", at: "2026-12-14T23:10:00Z", size: 1_800_000 }] : [];
+  },
+  async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_trash_restore", { id, path: file });
+  },
   async vaultWorkDiscard(id: string, file: string): Promise<void> {
     if (remote) return vcall("vault_work_discard", { id, file });
   },

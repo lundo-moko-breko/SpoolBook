@@ -3,7 +3,7 @@ import { api, inHub } from "../api";
 import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { FitToPrinter, PrintSliced, ReadyToPrint, WorkCopies } from "../components/VaultWork";
+import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 
@@ -461,6 +461,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
   const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string } | null>(null);
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
+  const [editingFile, setEditingFile] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
   const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
   const [slicer, setSlicerState] = useState<string>(() => {
@@ -570,6 +571,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           canPrint={here}
           stamp={workStamp}
           onPrint={(path, work) => setPrinting({ path, work })}
+          onEdit={here ? setEditingFile : undefined}
           onFit={desktop && here ? (printer) => {
             const base = a.files.find((f) => f.role === "base");
             if (base) setFitting({ from: base.path, printer });
@@ -596,7 +598,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                     const r = revOf(f.path);
                     return (
                       <tr key={f.path}>
-                        <td><b>{f.path}</b><div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
+                        <td><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
                         <td className="muted small vault-meta">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
                         <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
@@ -606,6 +608,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                           {here && <button className="btn small-btn" onClick={() => setViewing({ path: f.path, title: a.title })}>3D</button>}
                           {desktop && here && <button className="btn small-btn" onClick={() => setFitting({ from: f.path })}>Fit to a printer…</button>}
                           {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
+                          {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
                         </td>
                       </tr>
                     );
@@ -655,9 +658,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             {docs.length === 0 && <p className="muted small">Instructions, assembly guides, a license or notes that belong with the model.</p>}
             {docs.map((f) => (
               <div key={f.path} className="vault-doc">
-                <span>{f.path.split("/").pop()}</span>
+                <span>{f.label || f.path.split("/").pop()}{f.notes ? <span className="muted small"> · {f.notes}</span> : null}</span>
                 <span className="muted small">{size(f.size)}</span>
                 {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
+                {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
               </div>
             ))}
             {desktop && !a.link && (
@@ -674,10 +678,16 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           <table className="vault-table">
             <tbody>
               {a.files.map((f) => (
-                <tr key={f.path}><td className="vault-path">{f.path}</td><td className="muted small">{f.role}</td><td className="muted small">{size(f.size)}</td></tr>
+                <tr key={f.path}>
+                  <td className="vault-path">{f.path}{f.label ? <span className="muted"> · {f.label}</span> : null}</td>
+                  <td className="muted small">{f.role}</td>
+                  <td className="muted small vault-meta">{size(f.size)}</td>
+                  <td className="vault-actions">{here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}</td>
+                </tr>
               ))}
             </tbody>
           </table>
+          <RecentlyDeleted a={a} stamp={a.updated_at ?? ""} onRestored={(r) => { props.onSaved(r); setNote("Restored."); }} onError={setError} />
           {desktop && here && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
         </details>
 
@@ -697,6 +707,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       </div>
       {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
+      {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); props.onSaved(r); setNote(msg); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
