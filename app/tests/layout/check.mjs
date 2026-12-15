@@ -93,16 +93,25 @@ const PAGES = [
   { name: "vault-edit-file", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Swing Bin')");
-    await p.click(".vault-table button:has-text('Edit…') >> nth=0");
+    await p.click(".vault-table .vault-name >> nth=0");
+    await p.click(".project-sheet button:has-text('Edit…')");
     await p.waitForSelector(".modal h2:has-text('Edit')");
   } },
   { name: "vault-slice", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Swing Bin')");
-    await p.click(".vault-table button:has-text('Slice…') >> nth=0");
+    await p.click(".vault-table button:has-text('Details…') >> nth=0");
+    await p.waitForSelector(".project-sheet .sheet-plate");
+    await p.click(".project-sheet button:has-text('Slice…')");
     await p.waitForSelector(".modal h2:has-text('Slice')");
-    await p.click(".modal button.primary:has-text('Slice')");
+    await p.click(".modal:has(h2:has-text('Slice ')) .modal-foot button.primary");
     await p.waitForSelector(".vault-slice-bar");
+  } },
+  { name: "vault-project-sheet", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.click(".vault-table .vault-name >> nth=0");
+    await p.waitForSelector(".project-sheet .sheet-plate");
   } },
   { name: "vault-add-parts", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
@@ -148,8 +157,9 @@ try {
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
       if (await cancel.count()) await cancel.first().click();
+      // Every dialog still open (one may sit on another).
       const x = page.locator(".overlay .modal-x");
-      if (await x.count()) await x.last().click();
+      for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
     }

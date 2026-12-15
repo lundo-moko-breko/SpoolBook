@@ -17,6 +17,7 @@
 //! classification changes, and finding models in a store again.
 
 pub mod files;
+pub mod sheet;
 pub mod mesh;
 pub mod naming;
 pub mod pictures;

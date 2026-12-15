@@ -1066,7 +1066,7 @@ pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1181,7 +1181,10 @@ pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: 
         }
         _ => write_project(&state, &title, sl::project::starter_3mf(&target, &title, &config))?,
     };
-    slicers::launch(&state, &slicer, Some(&file))?;
+    // Saved only (to the Vault): no slicer is opened.
+    if open.unwrap_or(true) {
+        slicers::launch(&state, &slicer, Some(&file))?;
+    }
     Ok(StarterDone { file: file.display().to_string(), skipped, warnings })
 }
 

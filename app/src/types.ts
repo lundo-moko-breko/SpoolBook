@@ -1412,3 +1412,13 @@ export interface SliceStatus {
   /** The kept file in the model (sliced/…), once done. */
   file: string;
 }
+
+/** A project's details for the Vault's project sheet. */
+export interface ProjectSheet {
+  info: ProjectInfo | null;
+  /** Why there are no slicer settings (a plain .3mf model). */
+  problem: string | null;
+  /** The printer model ("Bambu Lab A1"), beside the preset name in info.printer. */
+  printer_model: string;
+  plates: { index: number; name: string; objects: { name: string; count: number; filament?: number }[]; picture?: string }[];
+}

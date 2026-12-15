@@ -1,4 +1,4 @@
-import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -677,6 +677,19 @@ export const api = {
     if (remote) return vcall("vault_sliced_info", { artifact, path, work });
     return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
   },
+  /** A .3mf's details: settings, filaments, plates with their objects and pictures. */
+  async vaultProjectSheet(id: string, path: string, work = false): Promise<ProjectSheet> {
+    if (remote) return vcall("vault_project_sheet", { id, path, work });
+    return {
+      info: { app: "OrcaSlicer-2.5.4", printer: "Bambu Lab A1 0.4 nozzle", process: "0.20mm Standard @BBL A1", nozzle: 0.4, filaments: ["Generic PLA", "Inland PLA+"], colors: ["#1a1a1a", "#3aa655"], types: ["PLA", "PLA"], objects: [{ name: "Bin", size: [120, 80, 60] }, { name: "Hinge pin", size: [4, 4, 70] }], plates: 2, painted: false, object_settings: [], used: [true, true] },
+      problem: null,
+      printer_model: "Bambu Lab A1",
+      plates: [
+        { index: 1, name: "Bin", objects: [{ name: "Bin", count: 1, filament: 1 }] },
+        { index: 2, name: "", objects: [{ name: "Hinge pin", count: 4, filament: 2 }] },
+      ],
+    };
+  },
   /** Slicers on the computer with the model store that can slice from their command line. */
   async vaultSliceSlicers(): Promise<{ id: string; name: string }[]> {
     if (remote) return vcall("vault_slice_slicers");
@@ -1159,8 +1172,8 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open });
     if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };

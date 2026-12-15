@@ -827,6 +827,35 @@ fn slice_status(state: &AppState, job: &str) -> CmdResult<crate::slicing::SliceS
     })
 }
 
+#[derive(Deserialize)]
+struct SheetArgs {
+    id: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+}
+
+/// A project's sheet: its settings, plates, objects and plate pictures.
+fn project_sheet(state: &AppState, a: SheetArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    if !a.path.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("That isn't a .3mf project.".into());
+    }
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    let bytes = std::fs::read(&p).map_err(|e| format!("Couldn't read {}: {e}", a.path))?;
+    let sheet = vault::sheet::read(&bytes)?;
+    let mut v = serde_json::to_value(&sheet).map_err(err)?;
+    if let Some(plates) = v.get_mut("plates").and_then(Value::as_array_mut) {
+        for (pv, plate) in plates.iter_mut().zip(&sheet.plates) {
+            if let Some(png) = &plate.picture {
+                pv["picture"] = Value::String(data_url(png, "plate.png"));
+            }
+        }
+    }
+    Ok(v)
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
@@ -866,6 +895,7 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_part_thumb" => to(serde_json::to_value(part_thumb_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_parts_project" => parts_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
+        "vault_project_sheet" => project_sheet(state, serde_json::from_value(args).map_err(parse)?),
         "vault_slice_slicers" => Ok(Value::Array(slice_slicers(state))),
         "vault_slice_start" => slice_start(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_slice_status" => to(serde_json::to_value(slice_status(state, &serde_json::from_value::<JobArgs>(args).map_err(parse)?.job)?)),

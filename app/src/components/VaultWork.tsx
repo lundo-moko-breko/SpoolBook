@@ -201,7 +201,7 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
@@ -264,10 +264,25 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
               initialSource={made.source}
               printerId={made.printer}
               output={made.output}
-              onOpened={(file, attention, slicer) => {
+              onOpened={async (file, attention, slicer, opened) => {
+                const fileName = file.split(/[\\/]/).pop() ?? file;
+                if (!opened && p) {
+                  // Saved to the Vault only: keep it as that printer's project (its own branch).
+                  const branch = printerCode(p.brand, p.model).toLowerCase();
+                  try {
+                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`);
+                    props.onKept?.(r);
+                    props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). Use Slice… or Open in the slicer from there.${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
+                    props.onClose();
+                  } catch (e) {
+                    setError(`It was written, but not kept in Projects and revisions: ${errText(e)}. It's under Working copies.`);
+                    props.onOpened();
+                  }
+                  return;
+                }
                 // Nothing to read: close, and say where it went. Warnings keep it open.
                 if (attention.length) return props.onOpened();
-                props.onOpened(`Opened ${file.split(/[\\/]/).pop()} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
+                props.onOpened(`Opened ${fileName} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
                 props.onClose();
               }}
             />
