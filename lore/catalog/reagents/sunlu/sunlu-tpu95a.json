@@ -20,11 +20,11 @@
   {"name": "Transparent", "hex": "#f7fbfc", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent"}},
   {"name": "Transparent Purple", "hex": "#772583", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent_purple"}},
   {"name": "Transparent Red", "hex": "#cd001a", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/transparent_red"}},
-  {"name": "White", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/white"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/white"}},
   {"name": "Yellow", "hex": "#ffc347", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu95a/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu95a", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu95a", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu95a", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

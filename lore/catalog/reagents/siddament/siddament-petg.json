@@ -52,7 +52,7 @@
   {"name": "Orange (Bright", "hex": "#ff4d06", "hex_source": "community", "catalog": {"openprinttag": "siddament-orange-petg-bright"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-aquatic-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-aquatic-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},

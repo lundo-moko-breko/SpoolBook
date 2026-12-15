@@ -1,0 +1,20 @@
+{
+ "id": "filacraft-pla",
+ "schema": 1,
+ "brand": "Filacraft",
+ "name": "PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 230, "recommended": 225},
+ "bed_temp": {"default": 55, "range": [50, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 213, "source": "ofd"}], "catalog": {"ofd": "filacraft/PLA/pla/black"}},
+  {"name": "Burgundy", "hex": "#800020", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 213, "source": "ofd"}], "catalog": {"ofd": "filacraft/PLA/pla/burgundy"}}
+ ],
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filacraft/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filacraft/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

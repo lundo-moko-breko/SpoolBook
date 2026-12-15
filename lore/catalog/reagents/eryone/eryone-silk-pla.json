@@ -112,7 +112,7 @@
   {"name": "Triple-Color Twisted Rainbow Tracing Red Blue Green", "hex": "#dc4669", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#dc4669", "#0456bb", "#1b6444"], "pattern": "split", "catalog": {"openprinttag": "eryone-pla-silk-triple-color-twisted-rainbow-tracing-red-blue-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "eryone.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/eryone.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-silk-azalea-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-silk-azalea-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/eryone/eryone-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/eryone/eryone-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},

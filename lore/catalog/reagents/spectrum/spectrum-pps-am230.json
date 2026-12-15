@@ -6,7 +6,7 @@
  "family": "PPS",
  "diameter": 1.75,
  "nozzle_temp": {"min": 300, "max": 330, "recommended": 315},
- "bed_temp": {"default": 110, "range": [100, 120]},
+ "bed_temp": {"default": 105, "range": [90, 120]},
  "density": 1.33,
  "fan": {"min": 0, "max": 10},
  "drying": {"temp": 90, "hours": 3},
@@ -15,7 +15,7 @@
   {"name": "Natural", "hex": "#38312b", "hex_source": "community", "packages": [{"weight_g": 750, "diameter": 1.75, "gtin": "5903175653703", "source": "ofd"}], "catalog": {"ofd": "spectrum/PPS/pps_am230/natural", "openprinttag": "spectrum-pps-am230-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PPS/pps_am230", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PPS/pps_am230", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PPS/pps_am230", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PPS/pps_am230", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pps-am230-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pps-am230-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/10/en_tds_spectrum_pps_am230.pdf"},
   {"kind": "safety_sheet", "name": "Spectrum safety data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/10/en_msds_spectrum_pps_am230.pdf"}

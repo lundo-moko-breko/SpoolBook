@@ -1,8 +1,8 @@
 {
- "id": "voxelab-asa-cf",
+ "id": "flashforge-voxelab-asa-cf",
  "schema": 1,
- "brand": "Voxelab",
- "name": "ASA-CF",
+ "brand": "Flashforge",
+ "name": "Voxelab ASA-CF",
  "family": "ASA",
  "traits": ["cf"],
  "diameter": 1.75,
@@ -14,7 +14,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses ASA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxelab/ASA/asa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxelab/ASA/asa_cf", "license": "MIT", "retrieved": "2026-12-06"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxelab/ASA/asa_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxelab/ASA/asa_cf", "license": "MIT", "retrieved": "2026-12-14"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

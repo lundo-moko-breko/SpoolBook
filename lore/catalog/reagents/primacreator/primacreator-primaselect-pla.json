@@ -65,8 +65,8 @@
   {"name": "PLA", "hex": "#ebff57", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/primaselect_pla", "license": "MIT", "retrieved": "2026-12-06"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primacreator/PLA/primaselect_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primacreator/PLA/primaselect_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-blood-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-blood-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},

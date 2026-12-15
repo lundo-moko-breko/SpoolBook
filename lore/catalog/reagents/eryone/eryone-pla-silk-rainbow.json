@@ -24,7 +24,7 @@
   {"name": "Waterfall rainbow", "hex": "#ffb4fc", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_rainbow/waterfall_rainbow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-Silk_Raibow_PLA-TDS.pdf?v=1747277017"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

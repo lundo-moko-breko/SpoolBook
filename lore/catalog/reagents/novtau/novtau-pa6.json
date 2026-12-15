@@ -28,7 +28,7 @@
   {"name": "PA6", "hex_source": "community", "catalog": {"openprinttag": "novtau-pa6"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PA6/pa6", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PA6/pa6", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PA6/pa6", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pa6-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pa6-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pa6.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pa6.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],

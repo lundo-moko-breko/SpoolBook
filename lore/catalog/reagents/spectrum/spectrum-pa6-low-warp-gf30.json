@@ -8,7 +8,7 @@
  "traits": ["gf"],
  "diameter": 1.75,
  "nozzle_temp": {"min": 250, "max": 280, "recommended": 265},
- "bed_temp": {"default": 80, "range": [80, 80]},
+ "bed_temp": {"default": 85, "range": [70, 100]},
  "density": 1.34,
  "fan": {"min": 0, "max": 30},
  "drying": {"temp": 80, "hours": 12},
@@ -19,7 +19,7 @@
   {"name": "Natural", "hex": "#d2d3cd", "hex_source": "community", "traits": ["abrasive", "gf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903175655028", "source": "ofd"}, {"weight_g": 500, "diameter": 1.75, "gtin": "5903175655011", "source": "ofd"}], "catalog": {"ofd": "spectrum/PA6/pa6_low_warp_gf30/natural", "openprinttag": "spectrum-pa6-low-warp-gf30-natural"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_low_warp_gf30", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_low_warp_gf30", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PA6/pa6_low_warp_gf30", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PA6/pa6_low_warp_gf30", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-gf30-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-gf30-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pa6-low-warp-gf30-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pa6-low-warp-gf30-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "Spectrum data sheet", "url": "https://spectrumfilaments.com/wp-content/uploads/2022/10/en_tds_spectrum_pa6_low_warp_gf30.pdf"},

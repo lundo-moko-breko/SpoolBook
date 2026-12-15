@@ -17,7 +17,7 @@
   {"name": "PC", "hex_source": "community", "catalog": {"openprinttag": "novtau-pc"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PC/pc", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PC/pc", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PC/pc", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pc.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pc.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],

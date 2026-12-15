@@ -19,7 +19,7 @@
   {"name": "Obsidian Black AF", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "american-filament-obsidian-black-af-pctg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PCTG/pctg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PCTG/pctg", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-army-green-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-army-green-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-blizzard-white-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-blizzard-white-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-gunmetal-gray-af-pctg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-gunmetal-gray-af-pctg.yaml", "license": "MIT", "retrieved": "2026-12-07"},

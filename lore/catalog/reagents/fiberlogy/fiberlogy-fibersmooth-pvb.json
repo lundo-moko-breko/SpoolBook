@@ -17,7 +17,7 @@
   {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"ofd": "fiberlogy/PVB/fibersmooth_pvb/red", "openprinttag": "fiberlogy-fibersmooth-red"}, "packages": [{"weight_g": 500, "diameter": 1.75, "gtin": "5902560998290", "source": "openprinttag"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PVB/fibersmooth_pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PVB/fibersmooth_pvb", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fiberlogy/PVB/fibersmooth_pvb", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fiberlogy/PVB/fibersmooth_pvb", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fiberlogy/fiberlogy-fibersmooth-graphite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fiberlogy/fiberlogy-fibersmooth-graphite.yaml", "license": "MIT", "retrieved": "2026-12-07"},

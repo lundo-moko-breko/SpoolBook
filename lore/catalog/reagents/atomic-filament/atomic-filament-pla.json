@@ -16,7 +16,7 @@
   {"name": "Black Hi-Flow", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PLA/pla/black_hi_flow"}},
   {"name": "Black Marble", "hex": "#000000", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "atomic_filament/PLA/pla/black_marble", "openprinttag": "atomic-filament-black-marble-pla"}},
   {"name": "Bright White", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PLA/pla/bright_white", "openprinttag": "atomic-filament-bright-white-pla"}},
-  {"name": "Bronze Metallic", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PLA/pla/bronze_metallic", "openprinttag": "atomic-filament-bronze-metallic-pla"}},
+  {"name": "Bronze Metallic", "hex": "#675652", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PLA/pla/bronze_metallic", "openprinttag": "atomic-filament-bronze-metallic-pla"}},
   {"name": "Bug Eyes Shade-Shifting", "hex": "#144f3b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/pla/bug_eyes_shade_shifting"}},
   {"name": "Candy Apple Golden Pearl", "hex": "#98282f", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PLA/pla/candy_apple_golden_pearl", "openprinttag": "atomic-filament-candy-apple-golden-pearl-pla"}},
   {"name": "Chameleon Coastline Shade-Shifting", "hex": "#488d94", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PLA/pla/chameleon_coastline_shade_shifting"}},
@@ -92,7 +92,7 @@
   {"name": "Light Gray Hi-Flow Pro", "hex": "#afaeab", "hex_source": "community", "catalog": {"openprinttag": "atomic-filament-light-gray-hi-flow-pro-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-amethyst-violet-gemstone-translucent-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-amethyst-violet-gemstone-translucent-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-aqua-gemstone-translucent-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-aqua-gemstone-translucent-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-baby-blue-v2-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-baby-blue-v2-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}

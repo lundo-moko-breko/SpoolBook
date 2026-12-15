@@ -14,7 +14,7 @@
   {"name": "Baby Blue v2", "hex": "#5fbcdd", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PETG/petg/baby_blue_v2"}},
   {"name": "Black Marble", "hex": "#000000", "hex_source": "community", "traits": ["speckle"], "catalog": {"ofd": "atomic_filament/PETG/petg/black_marble"}},
   {"name": "Bright White Opaque", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PETG/petg/bright_white_opaque"}},
-  {"name": "Bronze Metallic", "hex": "#000000", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "atomic_filament/PETG/petg/bronze_metallic"}},
+  {"name": "Bronze Metallic", "hex": "#64524c", "hex_source": "community", "traits": ["metal"], "catalog": {"ofd": "atomic_filament/PETG/petg/bronze_metallic"}},
   {"name": "Bug Eyes Shade-Shifting", "hex": "#214327", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PETG/petg/bug_eyes_shade_shifting"}},
   {"name": "Candy Apple Golden Pearl", "hex": "#98282f", "hex_source": "community", "catalog": {"ofd": "atomic_filament/PETG/petg/candy_apple_golden_pearl"}},
   {"name": "Chameleon Coastline Shade-Shifting", "hex": "#488d94", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "atomic_filament/PETG/petg/chameleon_coastline_shade_shifting"}},
@@ -74,7 +74,7 @@
   {"name": "Pearlescent Translucent Neon Green PRO v2 - UV Reactive", "hex": "#58c91b", "hex_source": "community", "traits": ["silk", "translucent"], "catalog": {"openprinttag": "atomic-filament-pearlescent-translucent-neon-green-petg-pro-v2-uv-reactive"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "atomic_filament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/atomic_filament/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-extreme-translucent-fluorescent-neon-green-petg-uv-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-extreme-translucent-fluorescent-neon-green-petg-uv-reactive.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-pearlescent-translucent-neon-green-petg-pro-v2-uv-reactive.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-pearlescent-translucent-neon-green-petg-pro-v2-uv-reactive.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/atomic-filament/atomic-filament-too-good-to-be-blue-petg-shade-shifting.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/atomic-filament/atomic-filament-too-good-to-be-blue-petg-shade-shifting.yaml", "license": "MIT", "retrieved": "2026-12-07"}

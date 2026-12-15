@@ -20,7 +20,7 @@
   {"name": "Tool Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "aurapol-abs-tool-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ABS/abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ABS/abs", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-construction-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-construction-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-abs-garden-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-abs-garden-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},

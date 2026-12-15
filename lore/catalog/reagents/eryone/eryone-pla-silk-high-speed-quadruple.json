@@ -23,7 +23,7 @@
   {"name": "Twilight Glow (Black & Red & Dark Purple & Gold)", "hex": "#9e3e33", "hex_source": "community", "traits": ["high_speed", "silk"], "catalog": {"ofd": "eryone/PLA/pla_silk_high_speed_quadruple/twilight_glow_black_red_dark_purple_gold"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_quadruple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_quadruple", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "eryone/PLA/pla_silk_high_speed_quadruple", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/eryone/PLA/pla_silk_high_speed_quadruple", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "Eryone data sheet", "url": "https://cdn.shopify.com/s/files/1/0252/0412/9841/files/ERYONE-HP_Silk_PLA-TDS.pdf?v=1747277768"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

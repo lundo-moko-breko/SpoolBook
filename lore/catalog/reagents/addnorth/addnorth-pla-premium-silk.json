@@ -13,7 +13,7 @@
   {"name": "PLA", "hex": "#ffcb47", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "addnorth-pla-premium-silk"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/pla_premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/pla_premium_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/PLA/pla_premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/PLA/pla_premium_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Premium Silk - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-pla-premium-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-pla-premium-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/addnorth/addnorth-pla-premium-silk-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/addnorth/addnorth-pla-premium-silk-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},

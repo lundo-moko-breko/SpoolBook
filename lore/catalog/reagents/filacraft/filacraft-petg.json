@@ -1,0 +1,19 @@
+{
+ "id": "filacraft-petg",
+ "schema": 1,
+ "brand": "Filacraft",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 260, "recommended": 260},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 213, "source": "ofd"}], "catalog": {"ofd": "filacraft/PETG/petg/black"}}
+ ],
+ "notes": "Maker lists up to 250 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filacraft/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filacraft/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

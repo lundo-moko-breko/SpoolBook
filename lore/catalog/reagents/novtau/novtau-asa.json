@@ -25,7 +25,7 @@
   {"name": "ASA", "hex_source": "community", "catalog": {"openprinttag": "novtau-asa"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ASA/asa", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/ASA/asa", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-asa-cf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-asa-cf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-asa-gf.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-asa-gf.yaml", "license": "MIT", "retrieved": "2026-12-07"},
