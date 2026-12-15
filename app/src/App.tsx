@@ -1,6 +1,6 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
+import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import RunWatcher from "./components/RunWatcher";
 import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
@@ -214,6 +214,21 @@ export default function App() {
       {count !== undefined && <span className="nav-count">{count}</span>}
     </button>
   );
+
+  // A slicer's Device tab: this printer's page only, no menus, and no pairing (a slicer can't scan a code).
+  if (bridgePrinter) {
+    if (pairing)
+      return (
+        <div className="bridge-page">
+          <div className="notice error">{pairing.message ?? "This page needs the printer's slicer key."} In SpoolBook, open Printers, this printer, Send from your slicer, and copy the Device UI address again.</div>
+        </div>
+      );
+    return (
+      <WorkshopContext.Provider value={ws}>
+        <MonitorPage focus={bridgePrinter} />
+      </WorkshopContext.Provider>
+    );
+  }
 
   if (pairing)
     return (

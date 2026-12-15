@@ -10,6 +10,7 @@
 //! function that runs the same commands the desktop window uses, and an
 //! `Assets` function that returns the built web app's files.
 
+mod bridge;
 mod certs;
 mod devices;
 
@@ -29,6 +30,7 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
 use devices::Devices;
@@ -46,7 +48,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -71,6 +73,8 @@ pub struct Options {
     /// resolves, e.g. "spoolbook.home.lan"). Added to the certificate
     /// and used for pairing.
     pub address: Option<String>,
+    /// Port for the slicer bridge (plain HTTP); None turns the bridge off.
+    pub bridge_port: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -84,6 +88,9 @@ pub struct HubInfo {
     /// The address the pairing QR uses: the chosen label address, else the
     /// library's `.local` name.
     pub pair_url: String,
+    /// The slicer bridge's port, when it's listening.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bridge_port: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -105,6 +112,8 @@ struct Shared {
     /// Every address the Hub answers on, the preferred one first. The iPhone
     /// app keeps them and tries the next when one doesn't resolve.
     urls: Mutex<Vec<String>>,
+    /// Where sliced files wait for their printer (`<printer-id>/`).
+    bridge_dir: PathBuf,
 }
 
 pub struct Hub {
@@ -296,6 +305,7 @@ impl Hub {
             library_name: opts.library_name.clone(),
             library_id: opts.library_id.clone(),
             urls: Mutex::new(Vec::new()),
+            bridge_dir: opts.data_dir.join("bridge"),
         });
         let app = router(shared.clone());
         let handle = axum_server::Handle::new();
@@ -303,6 +313,24 @@ impl Hub {
         tokio::spawn(async move {
             let _ = server.await;
         });
+        // The slicer bridge, on plain HTTP (slicers can't be told to trust our certificate).
+        // If its ports are all taken, the Hub runs without it.
+        let mut bridge_port = None;
+        if let Some(first) = opts.bridge_port {
+            for p in first..first.saturating_add(4) {
+                if let Ok(l) = TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], p))) {
+                    let Ok(bound) = l.local_addr() else { continue };
+                    if l.set_nonblocking(true).is_ok() {
+                        let plain = axum_server::from_tcp(l).handle(handle.clone()).serve(bridge::router(shared.clone()).into_make_service());
+                        tokio::spawn(async move {
+                            let _ = plain.await;
+                        });
+                        bridge_port = Some(bound.port());
+                        break;
+                    }
+                }
+            }
+        }
 
         let suffix = if port == 443 { String::new() } else { format!(":{port}") };
         let mut urls = vec![format!("https://{host}{suffix}")];
@@ -330,7 +358,7 @@ impl Hub {
         let props: HashMap<String, String> = [("id".to_string(), opts.library_id.clone()), ("name".to_string(), opts.library_name.clone())].into();
         let announce = Announcer::start(&opts.library_name, &host, &ips, port, props);
 
-        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls } })
+        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port } })
     }
 
     pub fn stop(self) {
@@ -375,6 +403,31 @@ impl Hub {
         self.shared.devices.lock().unwrap().revoke(id)
     }
 
+    /// A slicer key for one printer, and the addresses a slicer uses for it:
+    /// this computer first, then the Hub's names and IPs on the network.
+    /// Replaces that printer's earlier key.
+    pub fn add_slicer(&self, printer: &str, name: &str) -> Result<(String, Vec<String>), String> {
+        let id = bridge::safe_id(printer).ok_or("That isn't a printer id.")?;
+        self.info.bridge_port.ok_or(format!("The slicer bridge isn't listening: ports {} to {} are in use.", BRIDGE_PORT, BRIDGE_PORT + 3))?;
+        let (_, token) = self.shared.devices.lock().unwrap().add_slicer(name, &id)?;
+        Ok((token, self.bridge_urls(&id)))
+    }
+
+    /// The slicer addresses for a printer, without a key.
+    pub fn bridge_urls(&self, printer: &str) -> Vec<String> {
+        let Some(port) = self.info.bridge_port else { return Vec::new() };
+        let mut out = vec![format!("http://127.0.0.1:{port}/p/{printer}")];
+        for u in self.shared.urls.lock().unwrap().iter() {
+            let host = u.trim_start_matches("https://").split('/').next().unwrap_or("");
+            let host = host.rsplit_once(':').map(|(h, p)| if p.chars().all(|c| c.is_ascii_digit()) { h } else { host }).unwrap_or(host);
+            let url = format!("http://{host}:{port}/p/{printer}");
+            if !host.is_empty() && !out.contains(&url) {
+                out.push(url);
+            }
+        }
+        out
+    }
+
     /// A view-only screen for the camera wall: adds it as a device and returns the
     /// link that opens All cameras on it, key included (after the #, so it never
     /// reaches a server log). Remove it in Settings like any device.
@@ -397,15 +450,15 @@ fn router(shared: Arc<Shared>) -> Router {
         .with_state(shared)
 }
 
-fn bearer(headers: &HeaderMap) -> Option<&str> {
+pub(crate) fn bearer(headers: &HeaderMap) -> Option<&str> {
     headers.get(header::AUTHORIZATION)?.to_str().ok()?.strip_prefix("Bearer ")
 }
 
-fn fail(status: StatusCode, msg: &str) -> Response {
+pub(crate) fn fail(status: StatusCode, msg: &str) -> Response {
     (status, Json(json!({ "error": msg }))).into_response()
 }
 
-async fn hub_info(State(s): State<Arc<Shared>>, headers: HeaderMap) -> Response {
+pub(crate) async fn hub_info(State(s): State<Arc<Shared>>, headers: HeaderMap) -> Response {
     let paired = bearer(&headers).and_then(|t| s.devices.lock().unwrap().check(t)).is_some();
     let urls = s.urls.lock().unwrap().clone();
     Json(json!({ "name": s.library_name, "id": s.library_id, "paired": paired, "urls": urls })).into_response()
@@ -448,7 +501,7 @@ fn constant_eq(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
-async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: HeaderMap, body: Option<Json<Value>>) -> Response {
+pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: HeaderMap, body: Option<Json<Value>>) -> Response {
     let Some(token) = bearer(&headers) else {
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
@@ -457,7 +510,14 @@ async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: He
     };
     let familiar = device.kind.as_deref() == Some("familiar");
     let viewer = device.kind.as_deref() == Some("viewer");
-    let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else { ALLOWED };
+    if device.kind.as_deref() == Some("slicer") {
+        let args = body.as_ref().map(|Json(v)| v.clone()).unwrap_or(Value::Null);
+        if let Err(e) = bridge::slicer_may(&device, &cmd, &args) {
+            return fail(StatusCode::FORBIDDEN, e);
+        }
+    }
+    let slicer = device.kind.as_deref() == Some("slicer");
+    let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else if slicer { SLICER_ALLOWED } else { ALLOWED };
     if !allowed.contains(&cmd.as_str()) {
         return fail(
             StatusCode::FORBIDDEN,
@@ -487,10 +547,10 @@ async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: He
 }
 
 #[derive(Deserialize)]
-struct StreamQuery {
+pub(crate) struct StreamQuery {
     /// An <img> can't send headers, so the pairing token comes in the address.
     #[serde(default)]
-    t: String,
+    pub(crate) t: String,
 }
 
 /// Counts a viewer of one printer's camera, and takes it off again when the stream ends.
@@ -512,13 +572,16 @@ impl Drop for Viewer {
 
 /// A printer's live camera, passed straight through (no re-encoding) to a paired phone.
 /// Only printers the app knows can be asked for, and only by paired devices.
-async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
+pub(crate) async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
     let token = if q.t.is_empty() { None } else { Some(q.t.as_str()) };
     let Some(device) = token.and_then(|t| s.devices.lock().unwrap().check(t)) else {
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
     if device.kind.as_deref() == Some("familiar") {
         return fail(StatusCode::FORBIDDEN, "A Familiar can only report readings.");
+    }
+    if device.kind.as_deref() == Some("slicer") && device.printer.as_deref() != Some(id.as_str()) {
+        return fail(StatusCode::FORBIDDEN, "This slicer key belongs to another printer.");
     }
     let Some(open) = s.camera.lock().unwrap().clone() else {
         return fail(StatusCode::NOT_FOUND, "This Hub has no camera streaming.");
@@ -589,7 +652,7 @@ async fn ca_profile(State(s): State<Arc<Shared>>) -> Response {
 
 /// The web app. Unknown paths (like a label link `/L/K7Q2MX`) get the page,
 /// which reads the path itself.
-async fn asset(State(s): State<Arc<Shared>>, uri: axum::http::Uri) -> Response {
+pub(crate) async fn asset(State(s): State<Arc<Shared>>, uri: axum::http::Uri) -> Response {
     let path = uri.path().trim_start_matches('/');
     let found = if path.is_empty() || path.ends_with(".html") { None } else { (s.assets)(path) };
     // The desktop app's file lookup answers unknown paths (like /pair) with
@@ -666,7 +729,7 @@ mod tests {
         });
         // Like the desktop app's resolver: unknown paths get index.html.
         let assets: Assets = Arc::new(|p| Some(if p == "app.js" { (b"x".to_vec(), "text/javascript".into()) } else { (b"<html><head></head></html>".to_vec(), "text/html".into()) }));
-        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("SpoolBook.Example.lan".into()) }, &ca, dispatch, assets)
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("SpoolBook.Example.lan".into()), bridge_port: None }, &ca, dispatch, assets)
             .await
             .unwrap();
         assert!(hub.info.pair_url.starts_with("https://spoolbook.example.lan"), "{}", hub.info.pair_url);
@@ -726,6 +789,140 @@ mod tests {
         }
         let js = asset(State(s), "/app.js".parse().unwrap()).await;
         assert_eq!(axum::body::to_bytes(js.into_body(), 1 << 16).await.unwrap().as_ref(), b"x");
+        hub.stop();
+    }
+
+    /// Sends one HTTP/1.1 request to 127.0.0.1:port and returns the status and body.
+    fn http(port: u16, req: Vec<u8>) -> (u16, String) {
+        use std::io::Write;
+        let mut c = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+        c.write_all(&req).unwrap();
+        let mut out = String::new();
+        c.read_to_string(&mut out).unwrap();
+        let status = out.split(' ').nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        (status, out.split("\r\n\r\n").nth(1).unwrap_or("").to_string())
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_slicer_sends_a_file_to_one_printer() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let seen = Arc::new(Mutex::new(Vec::<(String, Value)>::new()));
+        let log = seen.clone();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| {
+            log.lock().unwrap().push((cmd.to_string(), args));
+            Ok(json!([]))
+        });
+        let assets: Assets = Arc::new(|_| Some((b"<html><head></head></html>".to_vec(), "text/html".into())));
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, bridge_port: Some(0) }, &ca, dispatch, assets)
+            .await
+            .unwrap();
+        let port = hub.info.bridge_port.unwrap();
+        let (key, urls) = hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
+        assert_eq!(urls[0], format!("http://127.0.0.1:{port}/p/lil-panda"));
+        let get = |path: &str, key: &str| format!("GET {path} HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nConnection: close\r\n\r\n").into_bytes();
+        let k = key.clone();
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", &k))).await.unwrap();
+        assert_eq!(status, 200);
+        assert!(body.contains("\"text\":\"OctoPrint"), "{body}");
+        // The key is for Lil Panda only, and a wrong key gets nothing.
+        let k = key.clone();
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/big-max/api/version", &k))).await.unwrap().0, 403);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", "nope"))).await.unwrap().0, 403);
+
+        // An upload like a slicer's: print, path, plateindex, then the file.
+        let b = "XyZboundary";
+        let mut form = String::new();
+        for (n, v) in [("print", "true"), ("path", ""), ("plateindex", "2")] {
+            form += &format!("--{b}\r\nContent-Disposition: form-data; name=\"{n}\"\r\n\r\n{v}\r\n");
+        }
+        form += &format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"../Cube.gcode.3mf\"\r\nContent-Type: application/octet-stream\r\n\r\nPK-data\r\n--{b}--\r\n");
+        let req = format!("POST /p/lil-panda/api/files/local HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
+        assert_eq!(status, 201, "{body}");
+        let queue = dir.path().join("bridge/lil-panda");
+        let waiting = std::fs::read_dir(&queue).unwrap().next().unwrap().unwrap().path();
+        assert_eq!(std::fs::read(waiting.join("Cube.gcode.3mf")).unwrap(), b"PK-data");
+        let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
+        assert_eq!((meta["print"].clone(), meta["plate"].clone(), meta["from"].clone()), (json!(true), json!(2), json!("OrcaSlicer")));
+        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_bridge_received" && a["id"] == "lil-panda"));
+
+        // The printer's page can run its own printer's commands only, over plain HTTP.
+        let call = |cmd: &str, body: &str, key: &str| format!("POST /api/call/{cmd} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).into_bytes();
+        let k = key.clone();
+        let ok = call("printer_queue", r#"{"id":"lil-panda"}"#, &k);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, ok)).await.unwrap().0, 200);
+        let other = call("printer_job", r#"{"id":"big-max","action":"stop"}"#, &k);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, other)).await.unwrap().0, 403);
+        let spool = call("save_record", r#"{"kind":"spool","record":{}}"#, &k);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, spool)).await.unwrap().0, 403);
+        // A phone's key isn't taken on plain HTTP.
+        let p = hub.new_pairing();
+        let secret = p.url.split('#').nth(1).unwrap().split('&').next().unwrap().to_string();
+        let r = pair(State(hub.shared.clone()), Json(PairBody { secret, name: "iPhone".into(), kind: None })).await;
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        let phone = serde_json::from_slice::<Value>(&body).unwrap()["token"].as_str().unwrap().to_string();
+        let req = call("printers_live", "{}", &phone);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 403);
+        // A new key replaces the old one.
+        hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", &key))).await.unwrap().0, 403);
+        hub.stop();
+    }
+
+    #[tokio::test]
+    async fn a_slicer_reads_slots_and_sends_like_moonraker() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let seen = Arc::new(Mutex::new(Vec::<(String, Value)>::new()));
+        let log = seen.clone();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| {
+            log.lock().unwrap().push((cmd.to_string(), args.clone()));
+            Ok(match cmd {
+                "printer_lanes" => json!({ "namespace": "lane_data", "value": { "lane1": { "lane": "0", "material": "PLA", "color": "#000000" } } }),
+                _ => json!([]),
+            })
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, bridge_port: Some(0) }, &ca, dispatch, assets)
+            .await
+            .unwrap();
+        let port = hub.info.bridge_port.unwrap();
+        let (key, _) = hub.add_slicer("big-max", "OrcaSlicer").unwrap();
+        let get = |path: &str, key: &str| format!("GET {path} HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nConnection: close\r\n\r\n").into_bytes();
+        // At the root (the key names the printer) and under the printer's path.
+        for path in ["/server/info", "/p/big-max/server/info"] {
+            let req = get(path, &key);
+            let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
+            assert_eq!(status, 200, "{path}");
+            assert!(body.contains("\"klippy_state\":\"ready\""), "{body}");
+        }
+        let req = get("/p/lil-panda/server/info", &key);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 403);
+        let req = get("/server/database/item?namespace=lane_data", &key);
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
+        assert_eq!(status, 200);
+        assert!(body.contains("\"lane1\""), "{body}");
+        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_lanes" && a["id"] == "big-max"));
+        let req = get("/server/database/item?namespace=other", &key);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 404);
+
+        // Moonraker's upload, then print/start: the job waits, marked to print.
+        let b = "XyZboundary";
+        let form = format!("--{b}\r\nContent-Disposition: form-data; name=\"root\"\r\n\r\ngcodes\r\n--{b}\r\nContent-Disposition: form-data; name=\"print\"\r\n\r\nfalse\r\n--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"Cube.gcode\"\r\nContent-Type: application/octet-stream\r\n\r\nG28\r\n--{b}--\r\n");
+        let req = format!("POST /server/files/upload HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
+        assert_eq!(status, 201, "{body}");
+        let start = r#"{"jsonrpc":"2.0","method":"printer.print.start","params":{"filename":"Cube.gcode"},"id":7}"#;
+        let req = format!("POST /printer/print/start HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{start}", start.len());
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
+        assert_eq!(status, 200, "{body}");
+        let waiting = std::fs::read_dir(dir.path().join("bridge/big-max")).unwrap().next().unwrap().unwrap().path();
+        let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
+        assert_eq!(meta["print"], json!(true));
+        // G-code commands aren't run.
+        let req = format!("POST /printer/gcode/script HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap().0, 403);
         hub.stop();
     }
 }

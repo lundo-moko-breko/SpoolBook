@@ -4,6 +4,7 @@
 mod sensors;
 mod network;
 mod scrying;
+mod lanes;
 mod handoff;
 mod presets;
 mod slicers;
@@ -29,6 +30,12 @@ pub(crate) struct Settings {
     hub_enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hub_port: Option<u16>,
+    /// The slicer bridge's port (plain HTTP); 0 turns it off. Default 7130.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    bridge_port: Option<u16>,
+    /// Watch folders on this computer, by printer id: a sliced file dropped in joins that printer's queue.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) watch_folders: std::collections::BTreeMap<String, String>,
     /// Slicer locations set by hand on this computer, by slicer id.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub(crate) slicer_paths: std::collections::BTreeMap<String, String>,
@@ -542,13 +549,18 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
         *state.hub_stage.lock().unwrap() = None;
         let ca = ca?;
         let port = state.settings.lock().unwrap().hub_port.unwrap_or(443);
+        let bridge_port = match state.settings.lock().unwrap().bridge_port {
+            Some(0) => None,
+            Some(p) => Some(p),
+            None => Some(spoolbook_hub::BRIDGE_PORT),
+        };
         // The address on labels (Library and sync, Sharing), if one was chosen.
         let address = lib
             .list_records(RecordKind::Setting)
             .ok()
             .and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/labels.json"))
             .and_then(|r| r.record.get("address").and_then(Value::as_str).map(String::from));
-        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address }, ca)
+        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, bridge_port }, ca)
     };
     let h = app.clone();
     let dispatch: spoolbook_hub::Dispatch = std::sync::Arc::new(move |cmd: &str, args: Value| {
@@ -630,6 +642,33 @@ fn hub_wall_link(state: State<'_, AppState>, name: String) -> CmdResult<String> 
     Ok(link)
 }
 
+/// A slicer key for one printer, and the addresses to paste into the
+/// slicer. Replaces that printer's earlier key. Shown once.
+#[derive(Serialize)]
+struct SlicerKey {
+    key: String,
+    urls: Vec<String>,
+}
+
+#[tauri::command]
+fn hub_slicer_key(state: State<'_, AppState>, id: String, name: Option<String>) -> CmdResult<SlicerKey> {
+    let out = {
+        let hub = state.hub.lock().unwrap();
+        let hub = hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices). Slicers send through it.")?;
+        let label = name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(String::from).unwrap_or_else(|| format!("Slicer → {id}"));
+        let (key, urls) = hub.add_slicer(&id, &label)?;
+        SlicerKey { key, urls }
+    };
+    publish_hub_record(&state);
+    Ok(out)
+}
+
+/// The slicer addresses for a printer (no key), while the Hub runs.
+#[tauri::command]
+fn hub_slicer_urls(state: State<'_, AppState>, id: String) -> Vec<String> {
+    state.hub.lock().unwrap().as_ref().map(|h| h.bridge_urls(&id)).unwrap_or_default()
+}
+
 #[tauri::command]
 fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
     state.hub.lock().unwrap().as_ref().ok_or("The Hub isn't running.")?.revoke(&id)?;
@@ -681,6 +720,7 @@ pub fn run() {
             let hub_on = settings.hub_enabled;
             *state.settings.lock().unwrap() = settings;
             app.manage(state);
+            scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
             if hub_on {
                 // Start the Hub once the library is open, without holding up the window.
@@ -709,6 +749,8 @@ pub fn run() {
             hub_set_enabled,
             hub_pair,
             hub_wall_link,
+            hub_slicer_key,
+            hub_slicer_urls,
             hub_revoke,
             read_label,
             sensors::homebridge_status,
@@ -753,6 +795,14 @@ pub fn run() {
             scrying::printer_dry,
             scrying::printer_print_info,
             scrying::printer_print_start,
+            scrying::printer_queue,
+            scrying::printer_queue_start,
+            scrying::printer_queue_save,
+            scrying::printer_queue_remove,
+            scrying::printer_queue_add,
+            scrying::printer_watch_folder,
+            scrying::printer_lanes,
+            scrying::printer_set_watch_folder,
             scrying::printer_test,
             scrying::printer_bambu_test,
             scrying::printer_bambu_code,

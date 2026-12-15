@@ -18,7 +18,7 @@ async fn pairs_and_reports() {
         Ok(json!({ "ok": true, "every_min": 3 }))
     });
     let assets: Assets = Arc::new(|_| None);
-    let hub = Hub::start(Options { port: 0, data_dir: data.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("localhost".into()) }, &ca, dispatch, assets).await.unwrap();
+    let hub = Hub::start(Options { port: 0, data_dir: data.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("localhost".into()), bridge_port: None }, &ca, dispatch, assets).await.unwrap();
     let link = hub.new_pairing().url;
     assert!(parse_link(&link).unwrap().ca.is_some(), "{link}");
 

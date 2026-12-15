@@ -70,7 +70,7 @@ async fn main() -> Result<(), String> {
         Some((bytes, mime.to_string()))
     });
     let ca = Ca::generate(&name)?;
-    let hub = Hub::start(Options { port, data_dir: lib_dir.join(".hub-example"), library_name: name, library_id: id, address: None }, &ca, dispatch, assets).await?;
+    let hub = Hub::start(Options { port, data_dir: lib_dir.join(".hub-example"), library_name: name, library_id: id, address: None, bridge_port: None }, &ca, dispatch, assets).await?;
     println!("Hub running: {}", hub.info.urls.join(", "));
     println!("PAIR {}", hub.new_pairing().url);
     // Runs until stopped.

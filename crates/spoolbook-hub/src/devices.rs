@@ -11,20 +11,24 @@ pub struct Device {
     pub id: String,
     pub name: String,
     pub paired_at: String,
-    /// "familiar" for a helper computer or board; none for a phone or tablet.
+    /// "familiar" for a helper computer or board, "viewer" for a wall screen,
+    /// "slicer" for a slicer sending to one printer; none for a phone or tablet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+    /// For a slicer key: the one printer it may send to and watch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printer: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_seen: Option<String>,
     #[serde(skip)]
-    token_sha256: String,
+    pub(crate) token_sha256: String,
 }
 
 #[derive(Serialize, Deserialize)]
 struct Stored {
     #[serde(flatten)]
     device: Device,
-    token_sha256: String,
+    pub(crate) token_sha256: String,
 }
 
 pub(crate) struct Devices {
@@ -68,7 +72,18 @@ impl Devices {
     /// Adds a device and returns it with its token, which is shown only once.
     pub fn add(&mut self, name: &str, kind: Option<&str>) -> Result<(Device, String), String> {
         let token = crate::random_token(32);
-        let device = Device { id: crate::random_token(8), name: name.to_string(), paired_at: now(), kind: kind.map(String::from), last_seen: None, token_sha256: hash(&token) };
+        let device = Device { id: crate::random_token(8), name: name.to_string(), paired_at: now(), kind: kind.map(String::from), printer: None, last_seen: None, token_sha256: hash(&token) };
+        self.list.push(device.clone());
+        self.save()?;
+        Ok((device, token))
+    }
+
+    /// A key for a slicer that sends to one printer. Replaces that printer's
+    /// earlier slicer key, so a lost key stops working when a new one is made.
+    pub fn add_slicer(&mut self, name: &str, printer: &str) -> Result<(Device, String), String> {
+        self.list.retain(|d| !(d.kind.as_deref() == Some("slicer") && d.printer.as_deref() == Some(printer)));
+        let token = crate::random_token(32);
+        let device = Device { id: crate::random_token(8), name: name.to_string(), paired_at: now(), kind: Some("slicer".into()), printer: Some(printer.to_string()), last_seen: None, token_sha256: hash(&token) };
         self.list.push(device.clone());
         self.save()?;
         Ok((device, token))

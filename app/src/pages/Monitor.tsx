@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { api, hubToken, inHub, wallLink } from "../api";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
@@ -13,6 +13,7 @@ import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
+import { recordStart } from "../printRuns";
 import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
@@ -260,6 +261,37 @@ const FILTERS: { id: string; label: string; keep: (l: Live) => boolean }[] = [
  * tap one for its own screen. Read-only.
  */
 export default function MonitorPage(props: { focus?: string }) {
+  if (bridgePrinter) return <BridgeMonitor id={bridgePrinter} />;
+  return <MonitorPages focus={props.focus} />;
+}
+
+/**
+ * One printer's page for a slicer's Device tab: no menus, the monitor, and the
+ * Start print card for a file the slicer just sent.
+ */
+function BridgeMonitor(props: { id: string }) {
+  const ws = useWorkshop();
+  const { list, error, at } = useLive();
+  const entry = list?.find((e) => e.id === props.id);
+  const printer = ws.companions.find((c) => c.record.id === props.id)?.record;
+  return (
+    <div className="bridge-page">
+      <div className="page-head monitor-head">
+        <h1>{printer?.nickname ?? "Printer"}</h1>
+        <span style={{ flex: 1 }} />
+        <Updated at={at} />
+      </div>
+      <div className="monitor">
+        {error && <div className="notice error">{error}</div>}
+        {!printer ? <div className="muted">{ws.companions.length ? "SpoolBook doesn't know this printer. Check the address in the slicer's printer settings." : "Loading…"}</div>
+          : entry ? <Detail entry={entry} printer={printer} onSaved={ws.reload} openSent />
+          : <div className="muted">Asking {printer.nickname}…</div>}
+      </div>
+    </div>
+  );
+}
+
+function MonitorPages(props: { focus?: string }) {
   const ws = useWorkshop();
   const { list, error, at } = useLive();
   const [filter, setFilter] = useState("all");
@@ -447,7 +479,7 @@ export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
   return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn };
 }
 
-function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void }) {
+function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void; openSent?: boolean }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
   const l = entry.live;
@@ -504,6 +536,49 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
   // Printing and job control: each command asks first.
   const [starting, setStarting] = useState(false);
+  // The printer's queue: files from a slicer, a watch folder or SpoolBook. In the
+  // slicer's Device tab (openSent) the Start print card opens for a newly sent file.
+  const [queue, setQueue] = useState<QueuedJob[]>([]);
+  const [queueOpen, setQueueOpen] = useState<QueuedJob | null>(null);
+  const [queueBusy, setQueueBusy] = useState(false);
+  const queueSeen = useRef<Set<string> | null>(null);
+  const canPrint = l.control === "anycubic" || l.control === "bambu";
+  const loadQueue = async () => {
+    const q = await api.printerQueue(entry.id).catch(() => null);
+    if (!q) return;
+    setQueue(q);
+    const before = queueSeen.current;
+    queueSeen.current = new Set(q.map((j) => j.job));
+    const fresh = before ? q.find((j) => !before.has(j.job) && !j.choices) : undefined;
+    if (fresh && props.openSent) setQueueOpen(fresh);
+  };
+  usePoll(loadQueue, 4000, canPrint, [entry.id]);
+  /** "Plate cleared, start next": starts the first queued file with its saved choices, if its slots are still loaded. */
+  const startNext = async () => {
+    const next = queue[0];
+    if (!next) return;
+    const c = next.choices;
+    const missing = c?.args.map.filter((m) => !l.slots.some((s) => s.index === m.slot && s.status === "loaded")) ?? [];
+    acknowledgeEnded(entry.id);
+    setCleared(true);
+    if (!c || missing.length) {
+      // Nothing chosen yet, or a slot it needs is empty now: check it on the card.
+      setQueueOpen(next);
+      return;
+    }
+    setQueueBusy(true);
+    setJobNote(null);
+    try {
+      await api.queueStart({ id: entry.id, job: next.job, ...c.args });
+      await recordStart(printer.id, c.name, c.plan, c.total_g).catch(() => {});
+      setJobNote(`Started ${c.name}.`);
+    } catch (e) {
+      setJobNote(String(e).replace(/^Error: /, ""));
+    } finally {
+      setQueueBusy(false);
+      loadQueue();
+    }
+  };
   const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
   const [jobNote, setJobNote] = useState<string | null>(null);
@@ -736,7 +811,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       <div className="live-screen">
         <div className="live-picture">
           {view === "off" ? (
-            <span className="live-picture-note">{l.camera ? "Camera off" : l.online ? "No camera found on this printer" : "Not connected"}</span>
+            <span className="live-picture-note">{l.camera ? "Camera off" : !l.online ? "Not connected" : entry.kind === "anycubic" ? "LAN Mode's camera isn't supported yet. With Rinkhals on the printer, SpoolBook shows its camera instead." : "No camera found on this printer"}</span>
           ) : shown ? (
             <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
           ) : (
@@ -796,10 +871,32 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
 
+        {queue.length > 0 && (
+          <div className="mon-queue" role="status">
+            <div className="mon-queue-head">
+              <b>Queue</b> <span className="muted small">{queue.length} waiting</span>
+              <span style={{ flex: 1 }} />
+              {!busy && l.online && (
+                <button className="btn small-btn primary" disabled={queueBusy} onClick={startNext} title="Starts the first file with the slots and options chosen for it. Only press it once the plate is clear.">
+                  {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
+                </button>
+              )}
+            </div>
+            {queue.map((j, i) => (
+              <div key={j.job} className="mon-queue-row">
+                <span className="mon-queue-n">{i + 1}</span>
+                <span className="mon-queue-name" title={j.file.name}>{(j.choices?.name || j.file.name).replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, "")}</span>
+                <span className="small muted">{[j.from?.replace(/ → .*$/, ""), j.choices ? "ready" : "needs slots"].filter(Boolean).join(" · ")}</span>
+                <button className="btn small-btn" onClick={() => setQueueOpen(j)}>{j.choices ? "Edit" : "Set up"}…</button>
+                <button className="btn small-btn" disabled={queueBusy} onClick={async () => { await api.queueRemove(entry.id, j.job).catch(() => {}); loadQueue(); }} title="Take it out of the queue">Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
         {l.online && (
           <div className="live-controls">
-            {(l.control === "anycubic" || l.control === "bambu") && !inHub && !busy && (
-              <button className="btn primary" onClick={() => setStarting(true)}>Print a file…</button>
+            {(l.control === "anycubic" || l.control === "bambu") && !inHub && (
+              <button className={`btn ${busy ? "" : "primary"}`} onClick={() => setStarting(true)} title={busy ? "Choose a file and its slots now; it waits in the queue" : undefined}>{busy ? "Queue a file…" : "Print a file…"}</button>
             )}
             {busy && !ask && l.control && (
               <>
@@ -822,6 +919,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </div>
         )}
         {starting && <StartPrint entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
+        {queueOpen && (
+          <StartPrint key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} onClose={() => { setQueueOpen(null); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
+        )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
         {spoolOpen && <SpoolDetail id={spoolOpen} onClose={() => setSpoolOpen(null)} />}

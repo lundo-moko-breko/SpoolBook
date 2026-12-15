@@ -1982,3 +1982,38 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .live-options { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
 .live-options .on { color: var(--good); }
 .live-options .off { color: var(--ink-3); }
+
+/* A printer's page in a slicer's Device tab: no menus, edge to edge. */
+.bridge-page { padding: 12px 16px; min-height: 100vh; background: var(--bg); box-sizing: border-box; }
+.bridge-page .page-head h1 { margin: 0; font-size: 20px; }
+.mon-sent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Printers › Send from your slicer */
+.slicer-send { margin: 4px 0 12px; display: grid; gap: 6px; }
+.slicer-send-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.slicer-send-row .from { grid-column: 2 / -1; font-size: 12px; color: var(--ink-3); }
+.slicer-send-label { font-size: 13px; color: var(--ink-2); }
+.slicer-send-value { font-size: 12px; overflow-wrap: anywhere; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.slicer-send-steps { margin: 6px 0; padding-left: 20px; }
+.slicer-send-steps li { margin: 3px 0; }
+
+/* Monitor › Queue */
+.mon-queue { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; background: var(--panel); }
+.mon-queue-head { display: flex; align-items: center; gap: 8px; }
+.mon-queue-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; }
+.mon-queue-n { width: 22px; height: 22px; border-radius: 50%; background: var(--panel-2); display: grid; place-items: center; font-size: 12px; }
+.mon-queue-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .mon-queue-row { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+  .mon-queue-row > .small { grid-column: 2 / -1; grid-row: 2; }
+}
+
+/* Quick sync: cast presets for what's loaded (Printers › Edit). */
+.quick-cast .quick-cast-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quick-cast .quick-cast-row .small { flex: 1 1 220px; min-width: 0; }
+.quick-cast { margin: 0 0 10px; }
+.printer-arrange-bar { display: flex; justify-content: flex-end; margin: 4px 0 8px; }
+.printer-arrange-bar .mon-arrange { flex: 1; }
+.sync-preview { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.sync-preview td, .sync-preview th { text-align: left; padding: 3px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.sync-preview .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; margin-right: 4px; }

@@ -1143,6 +1143,30 @@ export interface SlicedFilament {
   meters?: number;
   preset_id?: string;
 }
+/** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
+export interface QueueChoices {
+  /** The start command's arguments, without the file (it's the queued one). */
+  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } };
+  /** The job name and the print record's plan, for taking filament off the spools afterwards. */
+  name: string;
+  plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
+  total_g?: number;
+}
+
+/** A file waiting in a printer's queue: from a slicer, a watch folder, or SpoolBook. */
+export interface QueuedJob {
+  job: string;
+  name: string;
+  /** The slicer asked to print right away ("Upload and print"). */
+  print: boolean;
+  plate?: number;
+  /** "Slicer → Lil Panda", "Watch folder", "SpoolBook". */
+  from?: string;
+  at?: string;
+  choices?: QueueChoices;
+  file: SlicedFile;
+}
+
 export interface SlicedFile {
   name: string;
   size: number;
@@ -1228,4 +1252,19 @@ export interface ProjectInfo {
   object_settings: string[];
   /** Per filament slot: whether any object, painted face, support or the wipe tower uses it. */
   used?: boolean[];
+}
+
+/** One slot as OrcaSlicer's filament Sync reads it (Moonraker lane_data). */
+export interface SyncLane {
+  lane: string;
+  /** Empty when the slot is empty. */
+  material: string;
+  color?: string;
+  filament_id?: string;
+  /** The slicer preset that id belongs to, and why it was chosen. */
+  preset?: string;
+  why?: string;
+  vendor?: string;
+  filament_name?: string;
+  spool_id?: string;
 }
