@@ -3,8 +3,8 @@
   "source": {
     "name": "OrcaSlicer bundled profiles",
     "url": "https://github.com/SoftFever/OrcaSlicer",
-    "ref": "v2.5.3",
-    "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365"
+    "ref": "v2.5.4",
+    "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c"
   },
   "printers": [
     {
@@ -4488,7 +4488,7 @@
       "default_plate": "Textured PEI Plate",
       "firmware": "klipper",
       "host_type": "crealityprint",
-      "chamber_control": false,
+      "chamber_control": true,
       "air_filtration": true,
       "max_speed": 800,
       "max_accel": 20000,
@@ -4580,7 +4580,7 @@
       "default_plate": "Textured PEI Plate",
       "firmware": "klipper",
       "host_type": "crealityprint",
-      "chamber_control": false,
+      "chamber_control": true,
       "air_filtration": true,
       "max_speed": 800,
       "max_accel": 20000,

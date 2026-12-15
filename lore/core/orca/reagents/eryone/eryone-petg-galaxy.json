@@ -36,11 +36,11 @@
       "kind": "orca",
       "name": "OrcaSlicer bundled profiles",
       "url": "https://github.com/SoftFever/OrcaSlicer",
-      "ref": "v2.5.3",
+      "ref": "v2.5.4",
       "vendor_dir": "Eryone",
       "preset": "Eryone petg-Galaxy @Thinker X400 0.4 nozzle",
       "variants": 1,
-      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c",
       "filament_id": "OFWDDu8u",
       "tuned_for": [
         "Thinker X400"

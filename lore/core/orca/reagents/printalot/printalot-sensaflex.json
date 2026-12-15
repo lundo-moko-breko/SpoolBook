@@ -1,0 +1,49 @@
+{
+  "id": "printalot-sensaflex",
+  "schema": 1,
+  "brand": "PrintaLot",
+  "name": "Sensaflex",
+  "family": "TPS",
+  "material": "TPS",
+  "diameter": 1.75,
+  "density": 0.9,
+  "nozzle_temp": {
+    "min": 265,
+    "max": 290,
+    "recommended": 285,
+    "first_layer": 280
+  },
+  "bed_temp": {
+    "textured_pei": 95,
+    "smooth_pei": 85,
+    "engineering": 95
+  },
+  "max_volumetric_speed": 2.8,
+  "flow_ratio": 1,
+  "fan": {
+    "min": 20,
+    "max": 40,
+    "overhang": 70
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.4",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "PrintaLot Sensaflex @BBL A1",
+      "variants": 4,
+      "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c",
+      "filament_id": "OFLUYr3L",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Qidi Q2"
+      ]
+    }
+  ]
+}

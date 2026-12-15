@@ -14,6 +14,7 @@
     "first_layer": 250
   },
   "bed_temp": {
+    "textured_pei": 85,
     "smooth_pei": 85,
     "cool_plate": 60
   },
@@ -32,11 +33,11 @@
       "kind": "orca",
       "name": "OrcaSlicer bundled profiles",
       "url": "https://github.com/SoftFever/OrcaSlicer",
-      "ref": "v2.5.3",
+      "ref": "v2.5.4",
       "vendor_dir": "Prusa",
       "preset": "Prusament PETG @CORE One",
       "variants": 19,
-      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c",
       "filament_id": "OFkR8E2c",
       "tuned_for": [
         "Prusa CORE One",

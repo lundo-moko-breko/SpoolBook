@@ -1,7 +1,7 @@
 # Core Lore: OrcaSlicer snapshot
 
 Generated from OrcaSlicer's bundled profiles (`resources/profiles`), pinned to
-**v2.5.3** (commit `40c05129f566f3aef354ef4f9a6b3761fc678365`).
+**v2.5.4** (commit `40c05129f566f3aef354ef4f9a6b3761fc678365`).
 OrcaSlicer is AGPL-3.0, like SpoolBook. See [CREDITS.md](../../../CREDITS.md).
 
 - `reagents/<brand>/<id>.json`: one reagent per filament product. Orca often has
@@ -15,10 +15,10 @@ OrcaSlicer is AGPL-3.0, like SpoolBook. See [CREDITS.md](../../../CREDITS.md).
 **Don't edit these files by hand.** They're regenerated on each OrcaSlicer update:
 
 ```sh
-git clone --depth 1 --branch v2.5.3 --filter=blob:none --sparse https://github.com/SoftFever/OrcaSlicer.git orca
+git clone --depth 1 --branch v2.5.4 --filter=blob:none --sparse https://github.com/SoftFever/OrcaSlicer.git orca
 git -C orca sparse-checkout set resources/profiles
 cargo run -p spoolbook-cli --release -- import-orca orca/resources/profiles lore/core/orca \
-  --ref v2.5.3 --commit "$(git -C orca rev-parse HEAD)" \
+  --ref v2.5.4 --commit "$(git -C orca rev-parse HEAD)" \
   --control docs/research/data/printer-control.csv
 ```
 

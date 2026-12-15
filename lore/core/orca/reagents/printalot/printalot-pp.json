@@ -1,0 +1,63 @@
+{
+  "id": "printalot-pp",
+  "schema": 1,
+  "brand": "PrintaLot",
+  "name": "PP",
+  "family": "PP",
+  "material": "PP",
+  "diameter": 1.75,
+  "density": 0.93,
+  "nozzle_temp": {
+    "min": 220,
+    "max": 240,
+    "recommended": 230,
+    "first_layer": 240
+  },
+  "bed_temp": {
+    "textured_pei": 80,
+    "smooth_pei": 55,
+    "cool_plate": 35
+  },
+  "max_volumetric_speed": 12,
+  "flow_ratio": 0.94,
+  "fan": {
+    "min": 20,
+    "max": 20,
+    "overhang": 20
+  },
+  "drying": {
+    "temp": 60,
+    "hours": 12
+  },
+  "abrasive": false,
+  "soluble": false,
+  "sources": [
+    {
+      "kind": "orca",
+      "name": "OrcaSlicer bundled profiles",
+      "url": "https://github.com/SoftFever/OrcaSlicer",
+      "ref": "v2.5.4",
+      "vendor_dir": "OrcaFilamentLibrary",
+      "preset": "PrintaLot PP @BBL A1 0.4 nozzle",
+      "variants": 11,
+      "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c",
+      "filament_id": "OFz3Hw6X",
+      "tuned_for": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini",
+        "Bambu Lab A2L",
+        "Bambu Lab H2C",
+        "Bambu Lab H2D",
+        "Bambu Lab H2D Pro",
+        "Bambu Lab H2S",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S",
+        "Bambu Lab P2S",
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab X2D"
+      ]
+    }
+  ]
+}
