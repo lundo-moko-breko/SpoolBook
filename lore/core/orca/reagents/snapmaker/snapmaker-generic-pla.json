@@ -16,7 +16,7 @@
   "bed_temp": {
     "smooth_pei": 60
   },
-  "max_volumetric_speed": 12,
+  "max_volumetric_speed": 1.6,
   "flow_ratio": 0.98,
   "fan": {
     "min": 100,
@@ -30,11 +30,11 @@
       "kind": "orca",
       "name": "OrcaSlicer bundled profiles",
       "url": "https://github.com/SoftFever/OrcaSlicer",
-      "ref": "v2.5.3",
+      "ref": "v2.5.4",
       "vendor_dir": "Snapmaker",
       "preset": "Generic PLA @U1 0.2 nozzle",
       "variants": 4,
-      "commit": "40c05129f566f3aef354ef4f9a6b3761fc678365",
+      "commit": "74449c731fb5ebcbb13dd950aa2016feef83a76c",
       "filament_id": "OFDSrzZ8",
       "tuned_for": [
         "Snapmaker U1"
