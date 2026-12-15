@@ -645,6 +645,22 @@ export const api = {
   async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_work_keep", { id, file, branch, notes });
   },
+  /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
+  async vaultWorkOverwrite(id: string, file: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_work_overwrite", { id, file, notes });
+  },
+  /** Copies more files into a model: parts into a group, documents, pictures. */
+  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = ""): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_add_files", { id, paths, kind, group });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    for (const p of paths) {
+      const name = p.split(/[\\/]/).pop()!;
+      const path = kind === "part" ? `source/${group ? `${group}/` : ""}${name}` : `${kind === "doc" ? "guides" : "images"}/${name}`;
+      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind });
+      if (kind === "part") a.parts = [...(a.parts ?? []), { path, name: name.replace(/\.[^.]+$/, ""), group, qty: 1 }];
+    }
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
   async vaultWorkDiscard(id: string, file: string): Promise<void> {
     if (remote) return vcall("vault_work_discard", { id, file });
   },
@@ -691,6 +707,18 @@ export const api = {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open(folder ? { directory: true, multiple: false, title: "Choose the model's folder" } : { directory: false, multiple: false, title: "Choose a model", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
     return typeof picked === "string" ? picked : null;
+  },
+  /** Picks files to add to a model (desktop). */
+  async pickFiles(kind: "part" | "doc" | "image"): Promise<string[]> {
+    if (!inTauri) return kind === "part" ? ["~/Downloads/tail.stl"] : kind === "doc" ? ["~/Downloads/Assembly.pdf"] : ["~/Downloads/painted.jpg"];
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const filters = {
+      part: [{ name: "Model files", extensions: ["stl", "3mf", "obj", "step", "stp", "amf", "ply"] }],
+      doc: [{ name: "Documents", extensions: ["pdf", "txt", "md", "html", "htm", "rtf", "doc", "docx", "odt"] }],
+      image: [{ name: "Pictures", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }],
+    }[kind];
+    const picked = await open({ directory: false, multiple: true, title: kind === "part" ? "Choose parts to add" : kind === "doc" ? "Choose documents to add" : "Choose pictures to add", filters });
+    return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
   },
   /** Picks a folder (desktop). */
   async pickAnyFolder(title: string): Promise<string | null> {

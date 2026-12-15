@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
 import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
-import { EditParts, PartsBrowser } from "../components/VaultParts";
+import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
 import { FitToPrinter, PrintSliced, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
@@ -454,6 +454,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [fitting, setFitting] = useState<{ parts?: string[]; from?: string } | null>(null);
   const [printing, setPrinting] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
+  const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
   const [slicer, setSlicerState] = useState<string>(() => {
     try {
       return localStorage.getItem("spoolbook.vault.slicer") ?? "";
@@ -577,8 +578,8 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                     return (
                       <tr key={f.path}>
                         <td><b>{f.path}</b><div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
-                        <td className="muted small">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
-                        <td className="muted small">{size(f.size)}</td>
+                        <td className="muted small vault-meta">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
+                        <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
                           {desktop && here && useSlicer && (
                             <button className="btn small-btn" onClick={() => run(async () => { await api.vaultOpen(a.id, "slicer", f.path, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f.path} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f.path} stays as it is.`)}>Open in {useSlicer.name}</button>
@@ -617,7 +618,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                 {sliced.map((f) => (
                   <tr key={f.path}>
                     <td><b>{f.path}</b></td>
-                    <td className="muted small">{size(f.size)}</td>
+                    <td className="muted small vault-meta">{size(f.size)}</td>
                     <td className="vault-actions">
                       {desktop && here && <button className="btn small-btn primary" onClick={() => run(async () => setPrinting(await api.vaultPath(a.id, f.path)))}>Print…</button>}
                       {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
@@ -638,12 +639,21 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             onShow={(p) => desktop && here && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}
             onProject={(ps) => setFitting({ parts: ps.map((p) => p.path) })}
+            onAdd={desktop && !a.link ? () => setAddingFiles("part") : undefined}
           />
         )}
+        {(a.parts?.length ?? 0) === 0 && desktop && !a.link && (
+          <div className="card">
+            <h3>Parts</h3>
+            <p className="muted small">No separate part files. Add STLs or other model files here, in groups, to build a kit.</p>
+            <button className="btn small-btn" onClick={() => setAddingFiles("part")}>+ Add parts…</button>
+          </div>
+        )}
 
-        {docs.length > 0 && (
+        {(docs.length > 0 || (desktop && !a.link)) && (
           <div className="card">
             <h3>Guides and documents</h3>
+            {docs.length === 0 && <p className="muted small">Instructions, assembly guides, a license or notes that belong with the model.</p>}
             {docs.map((f) => (
               <div key={f.path} className="vault-doc">
                 <span>{f.path.split("/").pop()}</span>
@@ -651,6 +661,12 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                 {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
               </div>
             ))}
+            {desktop && !a.link && (
+              <div className="vault-actions" style={{ justifyContent: "flex-start", marginTop: 8 }}>
+                <button className="btn small-btn" onClick={() => setAddingFiles("doc")}>+ Add documents…</button>
+                <button className="btn small-btn" onClick={() => setAddingFiles("image")}>+ Add pictures…</button>
+              </div>
+            )}
           </div>
         )}
 
@@ -681,6 +697,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
         )}
       </div>
       {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
+      {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}

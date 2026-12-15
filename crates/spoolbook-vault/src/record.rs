@@ -135,6 +135,22 @@ pub struct Revision {
     pub created_at: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub created_by: String,
+    /// Times its file was overwritten in place, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub amended: Vec<Amend>,
+}
+
+/// One overwrite of a revision's file. The file before it went to
+/// `.spoolbook/trash/` for a while.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct Amend {
+    pub at: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub by: String,
+    /// The hash of the file it replaced.
+    pub previous: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
 }
 
 impl Artifact {

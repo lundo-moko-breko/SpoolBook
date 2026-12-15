@@ -39,8 +39,8 @@ export function WorkCopies(props: {
 }) {
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
-  const [keeping, setKeeping] = useState<VaultWork | null>(null);
-  const [dropping, setDropping] = useState<string | null>(null);
+  const [acting, setActing] = useState<{ w: VaultWork; mode: Mode } | null>(null);
+  const [choice, setChoice] = useState<Record<string, Mode>>({});
   const load = useCallback(() => {
     api.vaultWork(a.id).then(setWork).catch(() => {});
   }, [a.id]);
@@ -64,48 +64,62 @@ export function WorkCopies(props: {
       props.onError(errText(e));
     }
   };
+  /** What can be done with a copy, the likely one first. */
+  const modes = (w: VaultWork): Mode[] => {
+    const fromRev = !a.link && !!w.from && !!a.revisions?.some((r) => r.file === w.from);
+    if (w.kind !== "project" || a.link) return ["discard"];
+    if (!w.changed) return fromRev ? ["discard"] : ["keep", "discard"];
+    return fromRev ? ["keep", "overwrite", "discard"] : ["keep", "discard"];
+  };
+  const modeLabel = (m: Mode, w: VaultWork) => (m === "keep" ? "Keep as new revision" : m === "overwrite" ? `Overwrite ${w.from}` : "Throw away");
   return (
     <div className="card vault-work">
       <h3>Working copies</h3>
-      <p className="muted small">The Vault opens a copy, so the kept files never change. Keep a copy as a new revision when you like it, or throw it away.</p>
+      <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision or overwrite the one it came from.</p>
       <table className="vault-table">
         <tbody>
-          {work.map((w) => (
-            <tr key={w.file}>
-              <td>
-                <b>{w.file}</b>{" "}
-                {w.kind === "sliced" ? <span className="tag">Sliced</span> : w.changed ? <span className="tag vault-changed">Changed</span> : <span className="tag">Not saved yet</span>}
-                <div className="muted small">{w.note || (w.from ? `From ${w.from}${w.rev ? ` (${w.rev})` : ""}` : "")}</div>
-              </td>
-              <td className="muted small">{size(w.size)}</td>
-              <td className="vault-actions">
-                {w.kind === "sliced" && <button className="btn small-btn primary" onClick={() => run(async () => props.onPrint(await api.vaultPath(a.id, w.file, true)))}>Print…</button>}
-                {w.kind === "project" && w.changed && <button className="btn small-btn primary" onClick={() => setKeeping(w)}>Keep as revision…</button>}
-                {w.kind !== "sliced" && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
-                {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id))}>Open again</button>}
-                <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file))}>Show</button>
-                {dropping === w.file ? (
-                  <>
-                    <button className="btn small-btn danger" onClick={() => { setDropping(null); run(() => api.vaultWorkDiscard(a.id, w.file)); }}>Throw away</button>
-                    <button className="btn small-btn" onClick={() => setDropping(null)}>Keep it</button>
-                  </>
-                ) : (
-                  <button className="btn small-btn" onClick={() => setDropping(w.file)}>Throw away…</button>
-                )}
-              </td>
-            </tr>
-          ))}
+          {work.map((w) => {
+            const ms = modes(w);
+            const m = ms.includes(choice[w.file]) ? choice[w.file] : ms[0];
+            return (
+              <tr key={w.file}>
+                <td>
+                  <b>{w.file}</b>{" "}
+                  {w.kind === "sliced" ? <span className="tag">Sliced</span> : w.changed ? <span className="tag vault-changed">Changed</span> : <span className="tag">Not saved yet</span>}
+                  <div className="muted small">{w.note || (w.from ? `From ${w.from}${w.rev ? ` (${w.rev})` : ""}` : "")}</div>
+                </td>
+                <td className="muted small vault-meta">{size(w.size)}</td>
+                <td className="vault-actions">
+                  {w.kind === "sliced" && <button className="btn small-btn primary" onClick={() => run(async () => props.onPrint(await api.vaultPath(a.id, w.file, true)))}>Print…</button>}
+                  {w.kind !== "sliced" && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
+                  {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id))}>Open again</button>}
+                  <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file))}>Show</button>
+                  <span className="vault-do">
+                    {ms.length > 1 ? (
+                      <select className="area-filter" aria-label={`What to do with ${w.file}`} value={m} onChange={(e) => setChoice({ ...choice, [w.file]: e.target.value as Mode })}>
+                        {ms.map((x) => <option key={x} value={x}>{modeLabel(x, w)}</option>)}
+                      </select>
+                    ) : null}
+                    <button className={`btn small-btn ${m === "discard" ? "" : "primary"}`} onClick={() => setActing({ w, mode: m })}>
+                      {ms.length > 1 ? "Go…" : `${modeLabel(m, w)}…`}
+                    </button>
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-      {keeping && (
-        <KeepWork
+      {acting && (
+        <WorkAction
           a={a}
-          w={keeping}
-          onClose={() => setKeeping(null)}
-          onSaved={(r) => {
-            setKeeping(null);
+          w={acting.w}
+          mode={acting.mode}
+          onClose={() => setActing(null)}
+          onDone={(r, msg) => {
+            setActing(null);
             load();
-            props.onSaved(r, "Kept as the newest revision. The one before it stays, and the working copy is gone.");
+            if (r) props.onSaved(r, msg);
           }}
         />
       )}
@@ -113,40 +127,62 @@ export function WorkCopies(props: {
   );
 }
 
-function KeepWork(props: { a: Artifact; w: VaultWork; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
-  const branches = [...new Set(["main", ...Object.keys(props.a.branches ?? {})])];
-  const [branch, setBranch] = useState(() => branchFor(props.a, props.w));
+type Mode = "keep" | "overwrite" | "discard";
+
+function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () => void; onDone: (r: StoredRecord<Artifact> | null, msg: string) => void }) {
+  const { a, w, mode } = props;
+  const branches = [...new Set(["main", ...Object.keys(a.branches ?? {})])];
+  const [branch, setBranch] = useState(() => branchFor(a, w));
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async () => {
+  const rev = a.revisions?.find((r) => r.file === w.from);
+  const go = async () => {
     setBusy(true);
     setError(null);
     try {
-      props.onSaved(await api.vaultWorkKeep(props.a.id, props.w.file, branch.trim(), notes.trim()));
+      if (mode === "keep") props.onDone(await api.vaultWorkKeep(a.id, w.file, branch.trim(), notes.trim()), "Kept as the newest revision. The one before it stays, and the working copy is gone.");
+      else if (mode === "overwrite") props.onDone(await api.vaultWorkOverwrite(a.id, w.file, notes.trim()), `${w.from} now holds your changes. The file it replaced is in the model's .spoolbook/trash folder for 30 days.`);
+      else {
+        await api.vaultWorkDiscard(a.id, w.file);
+        props.onDone(null, "");
+      }
     } catch (e) {
       setError(errText(e));
       setBusy(false);
     }
   };
+  const title = mode === "keep" ? `Keep ${w.file}` : mode === "overwrite" ? `Overwrite ${w.from}` : `Throw away ${w.file}`;
   return (
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Keep {props.w.file}</h2>
-        <p className="muted">It becomes the newest on its branch. The one before stays, renamed with its revision number.</p>
+        <h2>{title}</h2>
+        {mode === "keep" && <p className="muted">It becomes the newest on its branch. The one before stays, renamed with its revision number.</p>}
+        {mode === "overwrite" && (
+          <div className="notice">
+            Your changes replace {w.from}{rev ? ` (revision ${rev.id})` : ""} in place, for every computer that uses this model store. No new revision is made; the revision notes that it was changed. The old file goes to the model's .spoolbook/trash folder and stays there for 30 days.
+          </div>
+        )}
+        {mode === "discard" && <p>The working copy is deleted{w.changed && w.kind === "project" ? ", with the changes you saved in it" : ""}. Kept files aren't touched.</p>}
         {error && <div className="notice error">{error}</div>}
-        <div className="form-grid">
-          <label className="field">
-            <span>Branch</span>
-            <input list="vault-keep-branches" value={branch} onChange={(e) => setBranch(e.target.value)} />
-            <datalist id="vault-keep-branches">{branches.map((b) => <option key={b} value={b} />)}</datalist>
-            <span className="from">main, a printer code, or a name for a variant</span>
-          </label>
-          <label className="field"><span>What changed</span><input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Rotated for fewer supports" /></label>
-        </div>
+        {mode !== "discard" && (
+          <div className="form-grid">
+            {mode === "keep" && (
+              <label className="field">
+                <span>Branch</span>
+                <input list="vault-keep-branches" value={branch} onChange={(e) => setBranch(e.target.value)} />
+                <datalist id="vault-keep-branches">{branches.map((b) => <option key={b} value={b} />)}</datalist>
+                <span className="from">main, a printer code, or a name for a variant</span>
+              </label>
+            )}
+            <label className="field"><span>What changed</span><input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Rotated for fewer supports" /></label>
+          </div>
+        )}
         <div className="modal-foot">
           <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
-          <button className="btn primary" disabled={busy || !branch.trim()} onClick={save}>{busy ? "Keeping…" : "Keep as revision"}</button>
+          <button className={`btn ${mode === "keep" ? "primary" : "danger"}`} disabled={busy || (mode === "keep" && !branch.trim())} onClick={go}>
+            {busy ? "Working…" : mode === "keep" ? "Keep as revision" : mode === "overwrite" ? "Overwrite" : "Throw away"}
+          </button>
         </div>
       </div>
     </div>

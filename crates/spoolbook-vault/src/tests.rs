@@ -320,3 +320,95 @@ fn chosen_parts_become_a_project() {
         .unwrap()
         .is_some());
 }
+
+#[test]
+fn overwriting_a_revision_keeps_the_old_file_in_the_trash() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("in"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let file = src.join("Swing_Bin.3mf");
+    fs::write(&file, project("Swing Bin", "")).unwrap();
+    let a = ingest(&file, &root, "s", &plan("Swing Bin"), &|_| false, "d").unwrap();
+    let kept = root.join(&a.folder).join("swing-bin.3mf");
+    let before = fs::read(&kept).unwrap();
+    let copy = work::open_copy(&root, &a, "d", "swing-bin.3mf").unwrap();
+    // Unchanged: nothing to overwrite.
+    assert!(work::overwrite(&root, &a, "swing-bin.3mf", "", "d").is_err());
+    fs::write(&copy, project("Swing Bin", " fixed")).unwrap();
+    let a2 = work::overwrite(&root, &a, "swing-bin.3mf", "Fixed a typo", "d").unwrap();
+    assert_eq!(a2.revisions.len(), 1);
+    assert_eq!(a2.revisions[0].amended.len(), 1);
+    assert_eq!(a2.revisions[0].amended[0].previous, a.revisions[0].sha256);
+    assert_eq!(fs::read(&kept).unwrap(), fs::read(&kept).unwrap());
+    assert_ne!(fs::read(&kept).unwrap(), before);
+    let trash: Vec<_> = fs::read_dir(root.join(&a.folder).join(work::TRASH))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert_eq!(trash.len(), 1);
+    assert_eq!(fs::read(trash[0].path()).unwrap(), before);
+    assert!(work::list(&root, &a2).is_empty());
+    // The file list follows the new file.
+    let f = a2.files.iter().find(|f| f.path == "swing-bin.3mf").unwrap();
+    assert_eq!(f.sha256, a2.revisions[0].sha256);
+}
+
+#[test]
+fn added_parts_and_documents_land_in_their_folders() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root, more) = (
+        tmp.path().join("Kit"),
+        tmp.path().join("store"),
+        tmp.path().join("more"),
+    );
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    fs::create_dir_all(&more).unwrap();
+    let stl = "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t\n";
+    fs::write(src.join("body.stl"), stl).unwrap();
+    let a = ingest(&src, &root, "s", &plan("Kit"), &|_| false, "d").unwrap();
+    fs::write(more.join("tail.stl"), stl).unwrap();
+    fs::write(more.join("steps.pdf"), b"%PDF-1.4").unwrap();
+    let a = add_files(
+        &root,
+        &a,
+        "d",
+        &[more.join("tail.stl")],
+        "part",
+        "Back/Tail",
+    )
+    .unwrap();
+    let p = a.parts.iter().find(|p| p.name == "tail").unwrap();
+    assert_eq!(
+        (p.path.as_str(), p.group.as_str()),
+        ("source/Back/Tail/tail.stl", "Back/Tail")
+    );
+    // A second one with the same name doesn't replace the first.
+    let a = add_files(
+        &root,
+        &a,
+        "d",
+        &[more.join("tail.stl")],
+        "part",
+        "Back/Tail",
+    )
+    .unwrap();
+    assert!(a
+        .files
+        .iter()
+        .any(|f| f.path == "source/Back/Tail/tail (2).stl"));
+    assert!(add_files(&root, &a, "d", &[more.join("steps.pdf")], "part", "").is_err());
+    let a = add_files(&root, &a, "d", &[more.join("steps.pdf")], "doc", "").unwrap();
+    assert!(a
+        .files
+        .iter()
+        .any(|f| f.path == "guides/steps.pdf" && f.role == "doc"));
+    assert!(
+        add_files(&root, &a, "d", &[more.join("tail.stl")], "part", "../../x")
+            .map(|a| a.files.iter().all(|f| !f.path.contains("..")))
+            .unwrap_or(true)
+    );
+    // The originals stay where they were.
+    assert!(more.join("tail.stl").is_file());
+}

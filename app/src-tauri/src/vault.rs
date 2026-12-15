@@ -541,6 +541,31 @@ fn work_keep(state: &AppState, a: WorkArgs) -> CmdResult<StoredRecord> {
     keep(state, &next, Some(&rec))
 }
 
+fn work_overwrite(state: &AppState, a: WorkArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::work::overwrite(&root, &art, &a.file, a.notes.as_deref().unwrap_or(""), &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+#[derive(Deserialize)]
+struct AddFilesArgs {
+    id: String,
+    paths: Vec<String>,
+    /// `part`, `doc` or `image`.
+    kind: String,
+    #[serde(default)]
+    group: String,
+}
+
+fn add_files_now(state: &AppState, a: AddFilesArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let paths: Vec<std::path::PathBuf> = a.paths.iter().map(std::path::PathBuf::from).collect();
+    let next = vault::add_files(&root, &art, &device(state), &paths, &a.kind, &a.group)?;
+    keep(state, &next, Some(&rec))
+}
+
 fn work_discard(state: &AppState, a: WorkArgs) -> CmdResult<()> {
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;
@@ -634,6 +659,8 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_restore" => to(serde_json::to_value(restore_now(state, serde_json::from_value::<RestoreArgs>(args).map_err(parse)?.folders)?)),
         "vault_work" => to(serde_json::to_value(work_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
         "vault_work_keep" => to(serde_json::to_value(work_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_work_overwrite" => to(serde_json::to_value(work_overwrite(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_add_files" => to(serde_json::to_value(add_files_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),

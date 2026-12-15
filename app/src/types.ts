@@ -1315,6 +1315,8 @@ export interface VaultRevision {
   notes?: string;
   created_at: string;
   created_by?: string;
+  /** Times its file was overwritten in place. */
+  amended?: { at: string; by?: string; previous: string; notes?: string }[];
 }
 /** A model in the Vault: the index of its folder in the model store. */
 export interface Artifact {

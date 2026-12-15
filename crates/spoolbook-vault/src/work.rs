@@ -208,6 +208,100 @@ pub fn keep(
     Ok(next)
 }
 
+/// How long overwritten files stay in `.spoolbook/trash/`.
+pub const TRASH_DAYS: u64 = 30;
+pub const TRASH: &str = ".spoolbook/trash";
+
+/// Puts a working copy over the kept revision it came from. The file it
+/// replaces goes to `.spoolbook/trash/` first, and the revision notes the
+/// change. Only a kept .3mf revision can be overwritten, never a linked
+/// model or a file as it came in.
+pub fn overwrite(
+    root: &Path,
+    a: &Artifact,
+    file: &str,
+    notes: &str,
+    device: &str,
+) -> Result<Artifact> {
+    if a.is_linked() {
+        return Err("This model is linked where it is, so SpoolBook won't overwrite files in your folder. Keep it as a new revision after copying it in, or save it from the slicer yourself.".into());
+    }
+    let p = path(root, a, file)?;
+    if naming::role_of(file) != "model" || !file.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("Only a .3mf project can overwrite a revision.".into());
+    }
+    let b = book(&dir(root, a));
+    let from = b.get(file).map(|e| e.from.clone()).unwrap_or_default();
+    let mut a = a.clone();
+    let Some(ri) = a
+        .revisions
+        .iter()
+        .position(|r| !from.is_empty() && r.file == from)
+    else {
+        return Err("This copy didn't come from a kept revision, so there's nothing to overwrite. Keep it as a new revision instead.".into());
+    };
+    let folder = root.join(&a.folder);
+    let target = folder.join(&from);
+    let (size, sha) = sha_file(&p)?;
+    if sha == a.revisions[ri].sha256 {
+        return Err("It's the same as the kept file. Nothing to overwrite.".into());
+    }
+    // The file being replaced goes to the trash first.
+    let trash = folder.join(TRASH);
+    fs::create_dir_all(&trash).map_err(|e| e.to_string())?;
+    prune_trash(&trash);
+    let stamp = spoolbook_core::library::now_rfc3339()
+        .replace([':', '-'], "")
+        .chars()
+        .take(15)
+        .collect::<String>();
+    let name = from.rsplit('/').next().unwrap_or(&from);
+    if target.is_file() {
+        fs::copy(&target, trash.join(format!("{stamp}_{name}")))
+            .map_err(|e| format!("Couldn't keep the old file in the trash: {e}"))?;
+    }
+    // Written beside it first, then swapped in, so a failed copy leaves the old file whole.
+    let part = folder.join(format!(".{name}.part"));
+    let _ = fs::remove_file(&part);
+    let (size2, sha2) = crate::copy_hashed(fs::File::open(&p).map_err(|e| e.to_string())?, &part)?;
+    fs::rename(&part, &target).map_err(|e| {
+        let _ = fs::remove_file(&part);
+        format!("Couldn't replace {from}: {e}")
+    })?;
+    debug_assert_eq!((size, &sha), (size2, &sha2));
+    let r = &mut a.revisions[ri];
+    let previous = std::mem::replace(&mut r.sha256, sha2.clone());
+    r.amended.push(crate::Amend {
+        at: spoolbook_core::library::now_rfc3339(),
+        by: device.into(),
+        previous,
+        notes: notes.trim().into(),
+    });
+    for f in a.files.iter_mut().filter(|f| f.path == from) {
+        f.size = size2;
+        f.sha256 = sha2.clone();
+    }
+    crate::write_mirror(root, &a)?;
+    discard(root, &a, file)?;
+    Ok(a)
+}
+
+/// Removes trash older than [`TRASH_DAYS`].
+fn prune_trash(trash: &Path) {
+    let limit = std::time::Duration::from_secs(TRASH_DAYS * 86_400);
+    for e in fs::read_dir(trash).into_iter().flatten().flatten() {
+        let old = e
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.elapsed().ok())
+            .is_some_and(|d| d > limit);
+        if old {
+            let _ = fs::remove_file(e.path());
+        }
+    }
+}
+
 /// Throws a working copy away.
 pub fn discard(root: &Path, a: &Artifact, file: &str) -> Result<()> {
     let p = path(root, a, file)?;

@@ -2075,7 +2075,8 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .vault-top { grid-template-columns: 1fr; }
   .vault-add-body { grid-template-columns: 1fr; }
   .vault-add-pic { max-width: 160px; }
-  .vault-table td:nth-child(2), .vault-table td:nth-child(3) { display: none; }
+  .vault-table td.vault-meta { display: none; }
+  .vault-actions { justify-content: flex-start; }
 }
 .vault-open-with { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--ink-2); }
 .vault-actions .btn { white-space: nowrap; }
@@ -2118,3 +2119,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .vault-part-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .model-viewer-stage { height: 56vh; }
 }
+.vault-do { display: inline-flex; gap: 4px; align-items: center; }
+.vault-do select { max-width: 200px; }
+.vault-add-list { list-style: none; padding: 0; margin: 0 0 10px; max-height: 180px; overflow: auto; }
+.vault-add-list li { display: flex; gap: 8px; justify-content: space-between; padding: 3px 0; border-top: 1px solid var(--line); }

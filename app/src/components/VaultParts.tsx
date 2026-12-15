@@ -81,6 +81,7 @@ export function PartsBrowser(props: {
   onEdit: (parts: VaultPart[]) => void;
   onProject: (parts: VaultPart[]) => void;
   onShow: (p: VaultPart) => void;
+  onAdd?: () => void;
 }) {
   const a = props.a;
   const parts = a.parts ?? [];
@@ -160,6 +161,7 @@ export function PartsBrowser(props: {
           <span className="muted">Tick parts to edit them together or make a project from them.</span>
         )}
         <span style={{ flex: 1 }} />
+        {props.onAdd && <button className="btn small-btn" onClick={props.onAdd}>+ Add parts…</button>}
         {props.canEdit && <button className="btn small-btn" disabled={!picked.length} onClick={() => props.onEdit(picked)}>Edit {picked.length > 1 ? `${picked.length} parts` : "part"}…</button>}
         {props.canOpen && (
           <button className="btn small-btn primary" disabled={!printable.length} onClick={() => props.onProject(printable)} title="Makes a .3mf with these parts and fits it to a printer">
@@ -317,6 +319,71 @@ export function EditParts(props: { a: Artifact; parts: VaultPart[]; onClose: () 
         <div className="modal-foot">
           <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
           <button className="btn primary" disabled={busy || (!!one && !name.trim())} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Copies more files into a model: parts into a group, documents or pictures. */
+export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+  const [paths, setPaths] = useState<string[]>([]);
+  const [group, setGroup] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const groups = [...new Set((props.a.parts ?? []).map((p) => p.group ?? "").filter(Boolean))].sort();
+  const what = props.kind === "part" ? "parts" : props.kind === "doc" ? "documents" : "pictures";
+  const choose = async () => {
+    const more = await api.pickFiles(props.kind);
+    if (more.length) setPaths([...new Set([...paths, ...more])]);
+  };
+  useEffect(() => {
+    choose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      props.onSaved(await api.vaultAddFiles(props.a.id, paths, props.kind, group));
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h2>Add {what}</h2>
+        <p className="muted small">
+          They're copied into the model's {props.kind === "part" ? "source" : props.kind === "doc" ? "guides" : "images"} folder. The files you pick stay where they are.
+        </p>
+        {error && <div className="notice error">{error}</div>}
+        <div className="vault-pick">
+          <button className="btn" onClick={choose}>Choose {what}…</button>
+          <span className="small muted">{paths.length ? `${paths.length} chosen` : "None chosen"}</span>
+        </div>
+        {paths.length > 0 && (
+          <ul className="vault-add-list small">
+            {paths.map((p) => (
+              <li key={p}>
+                <span>{p.split(/[\\/]/).pop()}</span>
+                <button className="linkish" onClick={() => setPaths(paths.filter((x) => x !== p))}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {props.kind === "part" && (
+          <label className="field">
+            <span>Group</span>
+            <input list="vault-add-groups" value={group} placeholder="None (loose parts)" onChange={(e) => setGroup(e.target.value)} />
+            <datalist id="vault-add-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
+            <span className="from">An existing group, or a new name ("Left arm"). Use / for a group inside a group.</span>
+          </label>
+        )}
+        <div className="modal-foot">
+          <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn primary" disabled={busy || !paths.length} onClick={save}>{busy ? "Adding…" : `Add ${paths.length || ""} ${what}`}</button>
         </div>
       </div>
     </div>

@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Artifact, FileEntry, Link, Part, Revision, Source};
+pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, Source};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";
@@ -606,6 +606,7 @@ pub fn ingest(
                         notes: String::new(),
                         created_at: a.created_at.clone(),
                         created_by: device.into(),
+                        amended: Vec::new(),
                     });
                     a.branches.insert("main".into(), "r1".into());
                     let info = pictures::read_3mf(src)?;
@@ -937,6 +938,7 @@ pub fn add_revision(
         notes: notes.trim().into(),
         created_at: spoolbook_core::library::now_rfc3339(),
         created_by: device.into(),
+        amended: Vec::new(),
     });
     a.branches.insert(branch.clone(), id);
     if branch == "main" {
@@ -968,6 +970,68 @@ pub fn add_revision(
     }
     write_mirror(root, &a)?;
     Ok(a)
+}
+
+// ---- adding files later ---------------------------------------------------------------
+
+/// Adds files to a model: `part` goes in `source/<group>/`, `doc` in
+/// `guides/`, `image` in `images/`. The files you pick are copied; they
+/// stay where they were. Linked models take nothing, since their folder
+/// is yours.
+pub fn add_files(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    paths: &[PathBuf],
+    kind: &str,
+    group: &str,
+) -> Result<Artifact> {
+    if a.is_linked() {
+        return Err("This model is linked where it is, so SpoolBook doesn't add files to your folder. Put them in that folder yourself, then use Check files.".into());
+    }
+    let group: String = group
+        .split('/')
+        .map(|g| g.trim().replace(['\\', ':'], "-"))
+        .filter(|g| !g.is_empty() && g != "." && g != "..")
+        .collect::<Vec<_>>()
+        .join("/");
+    let into = match kind {
+        "part" if group.is_empty() => "source".to_string(),
+        "part" => format!("source/{group}"),
+        "doc" => "guides".to_string(),
+        "image" => "images".to_string(),
+        _ => return Err(format!("Unknown kind of file: {kind}")),
+    };
+    spoolbook_core::store::check_path(&into).map_err(|e| e.to_string())?;
+    let dir = root.join(&a.folder).join(&into);
+    fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make {into}: {e}"))?;
+    for p in paths {
+        if !p.is_file() {
+            return Err(format!("{} isn't a file.", p.display()));
+        }
+        let name = p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if name.is_empty() || naming::is_junk(&name) {
+            continue;
+        }
+        if kind == "part" && naming::role_of(&name) != "model" {
+            return Err(format!("{name} isn't a model file (STL, 3MF, OBJ, STEP…)."));
+        }
+        let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, ""));
+        let mut dest = dir.join(&name);
+        let mut n = 2;
+        while dest.exists() {
+            dest = dir.join(format!("{stem} ({n}).{ext}"));
+            n += 1;
+        }
+        copy_hashed(
+            fs::File::open(p).map_err(|e| format!("Couldn't read {name}: {e}"))?,
+            &dest,
+        )?;
+    }
+    refresh_files(root, a, device)
 }
 
 // ---- moving, checking, finding --------------------------------------------------------

@@ -82,6 +82,20 @@ const PAGES = [
     await p.click(".vault-table button:has-text('3D') >> nth=0");
     await p.waitForSelector(".model-viewer-foot");
   } },
+  { name: "vault-work-action", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    const sel = p.locator(".vault-do select").first();
+    if (await sel.count()) await sel.selectOption({ index: 1 });
+    await p.click(".vault-do button >> nth=0");
+    await p.waitForSelector(".modal-foot");
+  } },
+  { name: "vault-add-parts", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Dragon Kit')");
+    await p.click("button:has-text('+ Add parts')");
+    await p.waitForSelector(".vault-add-list");
+  } },
   { name: "vault-add", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click("button:has-text('+ Add model')");
