@@ -667,8 +667,8 @@ export const api = {
     return { artifact: "swing-bin", title: "Swing Bin", from: ".spoolbook/work/swing-bin_AC-KobraS1M.3mf" };
   },
   /** Keeps a queued sliced file in a model's sliced/ folder. */
-  async vaultSlicedKeep(printer: string, job: string, artifact: string): Promise<StoredRecord<Artifact>> {
-    return vcall("vault_sliced_keep", { id: printer, job, artifact });
+  async vaultSlicedKeep(printer: string, job: string, artifact: string, code?: string, from?: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_sliced_keep", { id: printer, job, artifact, code: code ?? null, from: from ?? null });
   },
   /** Time, grams, filaments and the picture of a sliced file kept with a model. */
   async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {

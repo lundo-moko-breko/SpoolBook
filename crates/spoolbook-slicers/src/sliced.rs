@@ -270,3 +270,68 @@ mod tests {
         assert!(read_sliced("a.3mf", &unsliced).unwrap_err().contains("hasn't been sliced"));
     }
 }
+
+/// Words that make a different printer when they follow a model name
+/// ("A1" vs "A1 mini", "Kobra S1" vs "Kobra S1 Max").
+const SIZE_WORDS: &[&str] = &["mini", "max", "plus", "pro", "ultra", "lite", "se", "neo"];
+
+fn words(s: &str) -> Vec<String> {
+    s.to_ascii_lowercase()
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '.')
+        .map(|w| w.trim_matches('.').to_string())
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// Whether the printer a sliced file names (`"Anycubic Kobra S1 Max 0.4 nozzle"`,
+/// `"Bambu Lab A1"`) is this printer model. The model's words must appear in
+/// order, and not be followed by a size word that makes it another printer.
+pub fn fits_printer(file_printer: &str, brand: &str, model: &str) -> bool {
+    let brand_w = words(brand);
+    let mut model_w = words(model);
+    // "Bambu Lab A1" as the model: drop the brand.
+    if model_w.len() > brand_w.len() && model_w[..brand_w.len()] == brand_w[..] {
+        model_w.drain(..brand_w.len());
+    }
+    if model_w.is_empty() {
+        return false;
+    }
+    let file_w = words(file_printer);
+    (0..file_w.len()).any(|i| {
+        file_w.len() >= i + model_w.len()
+            && file_w[i..i + model_w.len()] == model_w[..]
+            && file_w.get(i + model_w.len()).is_none_or(|next| !SIZE_WORDS.contains(&next.as_str()))
+            // Not the tail of a longer model name ("S1" inside "Kobra S1"), unless it's the brand before it.
+            && (i == 0 || !file_w[i - 1].chars().all(|c| c.is_ascii_alphabetic()) || brand_w.contains(&file_w[i - 1]) || ["lab", "bbl", "ac", "anycubic", "bambu"].contains(&file_w[i - 1].as_str()))
+    })
+}
+
+#[cfg(test)]
+mod fit_tests {
+    use super::fits_printer;
+
+    #[test]
+    fn printer_models_must_really_match() {
+        assert!(fits_printer(
+            "Anycubic Kobra S1 Max 0.4 nozzle",
+            "Anycubic",
+            "Kobra S1 Max"
+        ));
+        assert!(!fits_printer(
+            "Anycubic Kobra S1 Max 0.4 nozzle",
+            "Anycubic",
+            "Kobra S1"
+        ));
+        assert!(fits_printer("Bambu Lab A1 0.4 nozzle", "Bambu Lab", "A1"));
+        assert!(fits_printer("Bambu Lab A1", "Bambu Lab", "Bambu Lab A1"));
+        assert!(!fits_printer(
+            "Bambu Lab A1 mini 0.4 nozzle",
+            "Bambu Lab",
+            "A1"
+        ));
+        assert!(!fits_printer("Bambu Lab A1mini", "Bambu Lab", "A1"));
+        assert!(!fits_printer("Anycubic Kobra S1 Max", "Bambu Lab", "A1"));
+        assert!(!fits_printer("Bambu Lab P1S", "Bambu Lab", "A1"));
+        assert!(fits_printer("0.20mm Standard @BBL A1", "Bambu Lab", "A1"));
+    }
+}

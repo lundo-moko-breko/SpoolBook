@@ -644,6 +644,12 @@ struct SlicedArgs {
     job: String,
     #[serde(default)]
     artifact: Option<String>,
+    /// The receiving printer's model code, added to the kept file's name.
+    #[serde(default)]
+    code: Option<String>,
+    /// The file it was sliced from (a working copy or a kept project), from the match.
+    #[serde(default)]
+    from: Option<String>,
 }
 
 /// The model a queued sliced file came from, if its name says so.
@@ -662,7 +668,14 @@ fn sliced_keep(state: &AppState, a: SlicedArgs) -> CmdResult<StoredRecord> {
     let (path, name) = crate::scrying::queue_file(state, &a.id, &a.job)?;
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, a.artifact.as_deref().ok_or("Which model?")?)?;
-    let next = vault::sliced::keep(&root, &art, &device(state), &path, &name)?;
+    let name = vault::sliced::with_code(&name, a.code.as_deref().unwrap_or(""));
+    // The revision it was sliced from: the working copy's, or the kept file's.
+    let from_rev = a.from.as_deref().and_then(|f| match f.strip_prefix(&format!("{}/", vault::work::WORK)) {
+        Some(w) => vault::work::list(&root, &art).into_iter().find(|x| x.file == w).and_then(|x| x.rev),
+        None => art.revisions.iter().find(|r| r.file == f).map(|r| r.id.clone()),
+    });
+    let made = vault::SlicedFor { received_by: Some(a.id.clone()), from_rev, ..Default::default() };
+    let next = vault::sliced::keep(&root, &art, &device(state), &path, &name, made)?;
     keep(state, &next, Some(&rec))
 }
 

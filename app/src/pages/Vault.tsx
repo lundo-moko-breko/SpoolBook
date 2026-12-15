@@ -459,7 +459,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
-  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string } | null>(null);
+  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string } | null>(null);
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
   const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
@@ -565,7 +565,17 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         </div>
 
-        <ReadyToPrint a={a} canPrint={here} stamp={workStamp} onPrint={(path, work) => setPrinting({ path, work })} />
+        <ReadyToPrint
+          a={a}
+          canPrint={here}
+          stamp={workStamp}
+          onPrint={(path, work) => setPrinting({ path, work })}
+          onFit={desktop && here ? (printer) => {
+            const base = a.files.find((f) => f.role === "base");
+            if (base) setFitting({ from: base.path, printer });
+            else setFitting({ parts: (a.parts ?? []).map((p) => p.path).filter((p) => /\.(stl|obj|3mf)$/i.test(p)), printer });
+          } : undefined}
+        />
 
         {(projects.length > 0 || (desktop && !a.link)) && (
           <div className="card">
@@ -689,7 +699,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={() => setWorkStamp(Date.now())} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>

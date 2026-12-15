@@ -461,16 +461,35 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
 
     let g = q.join("swing-bin_BL-A1.gcode.3mf");
     fs::write(&g, b"PK fake").unwrap();
-    let a2 = sliced::keep(&root, &a, "d", &g, "swing-bin_BL-A1.gcode.3mf").unwrap();
+    let a2 = sliced::keep(
+        &root,
+        &a,
+        "d",
+        &g,
+        "swing-bin_BL-A1.gcode.3mf",
+        SlicedFor {
+            received_by: Some("lil-panda".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
     assert!(a2
         .files
         .iter()
         .any(|f| f.path == "sliced/swing-bin_BL-A1.gcode.3mf" && f.role == "sliced"));
-    let a3 = sliced::keep(&root, &a2, "d", &g, "swing-bin_BL-A1.gcode.3mf").unwrap();
+    let a3 = sliced::keep(
+        &root,
+        &a2,
+        "d",
+        &g,
+        "swing-bin_BL-A1.gcode.3mf",
+        SlicedFor::default(),
+    )
+    .unwrap();
     assert!(a3
         .files
         .iter()
         .any(|f| f.path == "sliced/swing-bin_BL-A1 (2).gcode.3mf"));
-    assert!(sliced::keep(&root, &a3, "d", &g, "notes.txt").is_err());
+    assert!(sliced::keep(&root, &a3, "d", &g, "notes.txt", SlicedFor::default()).is_err());
     assert!(g.is_file());
 }

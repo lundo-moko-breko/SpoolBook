@@ -92,6 +92,33 @@ pub struct FileEntry {
     /// `base`, `variant`, `revision`, `model`, `design`, `image`, `doc`,
     /// `sliced` or `other`.
     pub role: String,
+    /// A sliced file: what it was sliced for and from, read when it was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sliced: Option<SlicedFor>,
+}
+
+/// What a sliced file was made for: the printer model or preset the slicer
+/// wrote into it, and the revision it was sliced from, where known.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct SlicedFor {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nozzle: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plate: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_g: Option<f64>,
+    /// Which of your printers sent it back, when a slicer did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub received_by: Option<String>,
+    /// The revision it was sliced from (`r3`), when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_rev: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kept_at: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]

@@ -4,6 +4,7 @@ import { printerCode } from "../printerCode";
 import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicerInfo, StoredRecord, VaultWork } from "../types";
 import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
+import { fitsPrinter } from "../printFit";
 import { useWorkshop } from "../workshop";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
@@ -196,10 +197,10 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; onClose: () => void; onOpened: () => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: () => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
-  const [pid, setPid] = useState(printers[0]?.id ?? "");
+  const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
   const [made, setMade] = useState<{ source: string; output: string; printer: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -291,7 +292,7 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
           }) ??
           ok.find((e) => {
             const c = rec(e);
-            return c && info?.printer && info.printer.toLowerCase().includes(c.model.toLowerCase());
+            return c && info?.printer && fitsPrinter(info.printer, c.brand, c.model);
           });
         setList(ok);
         setPick((named ?? ok[0])?.id ?? "");
@@ -357,55 +358,110 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
   );
 }
 
-/** Time, grams and a picture of each sliced file, with a big Print button. */
-export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; onPrint: (path: string, work: boolean) => void }) {
+/** One sliced file and what it was sliced for. */
+type Ready = { path: string; work: boolean; info: SlicedFile | null | undefined; stale: string };
+
+/**
+ * Sliced files grouped by the printer they were made for, with a big Print
+ * button, and the printers nothing has been sliced for yet.
+ */
+export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; onPrint: (path: string, work: boolean) => void; onFit?: (printer: string) => void }) {
+  const ws = useWorkshop();
+  const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
+  const [infos, setInfos] = useState<Record<string, SlicedFile | null>>({});
   useEffect(() => {
     let gone = false;
-    const load = () => api.vaultWork(props.a.id).then((w) => !gone && setWork(w)).catch(() => {});
+    const load = () => api.vaultWork(a.id).then((w) => !gone && setWork(w)).catch(() => {});
     load();
     const t = window.setInterval(() => document.visibilityState === "visible" && load(), 8000);
     return () => {
       gone = true;
       window.clearInterval(t);
     };
-  }, [props.a.id, props.stamp]);
-  const kept = props.a.files.filter((f) => f.role === "sliced").map((f) => ({ path: f.path, work: false }));
-  const fresh = work.filter((w) => w.kind === "sliced").map((w) => ({ path: w.file, work: true }));
-  const all = [...fresh, ...kept];
-  if (!all.length) return null;
+  }, [a.id, props.stamp]);
+  const files: { path: string; work: boolean }[] = [
+    ...work.filter((w) => w.kind === "sliced").map((w) => ({ path: w.file, work: true })),
+    ...a.files.filter((f) => f.role === "sliced").map((f) => ({ path: f.path, work: false })),
+  ];
+  const keyOf = (f: { path: string; work: boolean }) => `${f.work ? "w" : "k"}:${f.path}`;
+  const want = files.map(keyOf).join("|");
+  useEffect(() => {
+    let gone = false;
+    for (const f of files) {
+      const k = keyOf(f);
+      if (k in infos) continue;
+      api.vaultSlicedInfo(a.id, f.path, f.work).then((i) => !gone && setInfos((m) => ({ ...m, [k]: i }))).catch(() => !gone && setInfos((m) => ({ ...m, [k]: null })));
+    }
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [a.id, want]);
+  if (!files.length) return null;
+
+  /** An older revision than the newest on its branch, or changed since. */
+  const staleOf = (path: string): string => {
+    const s = a.files.find((f) => f.path === path)?.sliced;
+    const r = s?.from_rev ? a.revisions?.find((x) => x.id === s.from_rev) : undefined;
+    if (!r) return "";
+    const head = a.branches?.[r.branch];
+    if (head && head !== r.id) return `Sliced from ${r.id}; ${head} is newer`;
+    if (s?.kept_at && r.amended?.some((m) => m.at > s.kept_at!)) return `${r.id} was changed after this was sliced`;
+    return "";
+  };
+  const rows: Ready[] = files.map((f) => ({ ...f, info: infos[keyOf(f)], stale: f.work ? "" : staleOf(f.path) }));
+  const printers = ws.companions.map((c) => c.record);
+  const groupOf = (r: Ready): string => {
+    const p = r.info?.printer ?? a.files.find((f) => f.path === r.path)?.sliced?.printer;
+    if (!p) return r.info === undefined ? "…" : "Printer unknown";
+    const mine = printers.filter((c) => fitsPrinter(p, c.brand, c.model)).map((c) => c.nickname);
+    return mine.length ? `${mine.join(", ")} (${p.replace(/\s+\d+(\.\d+)?\s*mm?\s*nozzle$/i, "")})` : `${p} (none of your printers)`;
+  };
+  const groups = new Map<string, Ready[]>();
+  for (const r of rows) groups.set(groupOf(r), [...(groups.get(groupOf(r)) ?? []), r]);
+  const missing = printers.filter((c) => !rows.some((r) => r.info?.printer && fitsPrinter(r.info.printer, c.brand, c.model)));
   return (
     <div className="card vault-ready">
       <h3>Ready to print</h3>
-      <div className="vault-ready-list">
-        {all.map((f) => (
-          <SlicedRow key={`${f.work}:${f.path}`} id={props.a.id} path={f.path} work={f.work} canPrint={props.canPrint} onPrint={() => props.onPrint(f.path, f.work)} />
-        ))}
-      </div>
+      {[...groups.entries()].map(([g, rs]) => (
+        <div key={g} className="vault-ready-group">
+          <div className="vault-group-name">For {g}</div>
+          <div className="vault-ready-list">
+            {rs.map((r) => (
+              <SlicedRow key={keyOf(r)} r={r} canPrint={props.canPrint} onPrint={() => props.onPrint(r.path, r.work)} />
+            ))}
+          </div>
+        </div>
+      ))}
+      {missing.length > 0 && rows.every((r) => r.info !== undefined) && (
+        <div className="vault-ready-missing small">
+          {missing.map((c) => (
+            <span key={c.id}>
+              Not sliced for {c.nickname} yet.
+              {props.onFit && <button className="linkish" onClick={() => props.onFit!(c.id)}>Set it up for {c.nickname}…</button>}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function SlicedRow(props: { id: string; path: string; work: boolean; canPrint: boolean; onPrint: () => void }) {
-  const [info, setInfo] = useState<SlicedFile | null | undefined>(undefined);
-  useEffect(() => {
-    let gone = false;
-    api.vaultSlicedInfo(props.id, props.path, props.work).then((i) => !gone && setInfo(i)).catch(() => !gone && setInfo(null));
-    return () => {
-      gone = true;
-    };
-  }, [props.id, props.path, props.work]);
-  const name = props.path.split("/").pop() ?? props.path;
-  const facts = info
-    ? [info.printer ?? "", info.plate ? `plate ${info.plate}` : "", info.time_s ? duration(info.time_s) : "", info.total_g ? `${info.total_g.toFixed(1)} g` : ""].filter(Boolean).join(" · ")
-    : "";
+function SlicedRow(props: { r: Ready; canPrint: boolean; onPrint: () => void }) {
+  const { r } = props;
+  const info = r.info;
+  const name = r.path.split("/").pop() ?? r.path;
+  const facts = info ? [info.nozzle ? `${info.nozzle} mm nozzle` : "", info.plate ? `plate ${info.plate}` : "", info.time_s ? duration(info.time_s) : "", info.total_g ? `${info.total_g.toFixed(1)} g` : ""].filter(Boolean).join(" · ") : "";
   return (
     <div className="vault-ready-row">
       {info?.thumbnail ? <img src={info.thumbnail} alt="" /> : <span className="vault-noimg">▱</span>}
       <div className="vault-ready-text">
         <b>{name}</b>
-        {props.work && <span className="tag">Working copy</span>}
+        {r.work && <span className="tag">Working copy</span>}
+        {r.stale && <span className="tag vault-stale" title={r.stale}>Older revision</span>}
         <div className="muted small">{info === undefined ? "Reading…" : info === null ? "Couldn't read the file's details." : facts}</div>
+        {r.stale && <div className="small vault-stale-text">{r.stale}.</div>}
         {info && info.filaments.length > 0 && (
           <div className="vault-ready-fils">
             {info.filaments.map((f) => (

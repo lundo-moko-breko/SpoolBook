@@ -30,7 +30,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, Source};
+pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, SlicedFor, Source};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";
@@ -581,6 +581,7 @@ pub fn ingest(
                     path: rel,
                     size,
                     sha256: sha,
+                    ..Default::default()
                 });
             }
             write_location(&dest, &a, &abs)?;
@@ -597,6 +598,7 @@ pub fn ingest(
                         size,
                         sha256: sha.clone(),
                         role: "base".into(),
+                        ..Default::default()
                     });
                     a.revisions.push(Revision {
                         id: "r1".into(),
@@ -619,6 +621,7 @@ pub fn ingest(
                                 size: f.size,
                                 sha256: f.sha,
                                 role: "image".into(),
+                                ..Default::default()
                             });
                         }
                     }
@@ -634,6 +637,7 @@ pub fn ingest(
                         size,
                         sha256: sha,
                         role: "model".into(),
+                        ..Default::default()
                     });
                 }
                 "folder" => {
@@ -648,6 +652,7 @@ pub fn ingest(
                             path: to,
                             size,
                             sha256: sha,
+                            ..Default::default()
                         });
                     }
                 }
@@ -666,6 +671,7 @@ pub fn ingest(
                             path: rel,
                             size,
                             sha256: sha,
+                            ..Default::default()
                         });
                     }
                 }
@@ -695,6 +701,7 @@ pub fn ingest(
                             size: f.size,
                             sha256: f.sha,
                             role: "image".into(),
+                            ..Default::default()
                         });
                         a.cover = Some(rel);
                     }
@@ -928,6 +935,7 @@ pub fn add_revision(
         } else {
             "variant".into()
         },
+        ..Default::default()
     });
     let id = format!("r{n}");
     a.revisions.push(Revision {
@@ -1094,11 +1102,14 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
             continue;
         }
         let old = a.files.iter().find(|f| f.path == rel && f.size == size);
-        let (size, sha, role) = match old {
-            Some(f) => (f.size, f.sha256.clone(), f.role.clone()),
+        let (size, sha, role, sliced) = match old {
+            Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone()),
             None => {
                 let (s, h) = sha_file(&p)?;
-                (s, h, naming::role_of(&rel).into())
+                let role: String = naming::role_of(&rel).into();
+                // A sliced file found in the folder: read what it was sliced for.
+                let sliced = (role == "sliced").then(|| sliced::read_for(&p)).flatten();
+                (s, h, role, sliced)
             }
         };
         // Files at the top named like the model are its base, variants and revisions.
@@ -1127,6 +1138,7 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
             size,
             sha256: sha,
             role,
+            sliced,
         });
     }
     a.files = files;

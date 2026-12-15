@@ -2133,3 +2133,8 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-ready-text .tag { margin-left: 6px; }
 .vault-ready-fils { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .vault-ready-fils .live-swatch { display: inline-block; vertical-align: middle; }
+.vault-ready-group { margin-bottom: 10px; }
+.vault-ready-missing { display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; }
+.vault-ready-missing .linkish { margin-left: 6px; }
+.vault-stale { color: var(--warn); border-color: var(--warn); }
+.vault-stale-text { color: var(--warn); }

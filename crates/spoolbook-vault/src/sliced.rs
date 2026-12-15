@@ -5,7 +5,56 @@
 use std::fs;
 use std::path::Path;
 
-use crate::{naming, work, Artifact, Result};
+use crate::{naming, work, Artifact, Result, SlicedFor};
+
+/// Sliced files bigger than this aren't opened just to read their header.
+const READ_MAX: u64 = 400 * 1024 * 1024;
+
+/// Reads what a sliced file was made for (printer, nozzle, plate, time, grams).
+pub fn read_for(p: &Path) -> Option<SlicedFor> {
+    if fs::metadata(p).ok()?.len() > READ_MAX {
+        return None;
+    }
+    let name = p.file_name()?.to_string_lossy().into_owned();
+    let info = spoolbook_slicers::sliced::read_sliced(&name, &fs::read(p).ok()?).ok()?;
+    Some(SlicedFor {
+        printer: info.printer,
+        nozzle: info.nozzle,
+        plate: info.plate,
+        time_s: info.time_s,
+        total_g: info.total_g,
+        kept_at: spoolbook_core::library::now_rfc3339(),
+        ..Default::default()
+    })
+}
+
+/// `name.gcode.3mf` → `name_CODE.gcode.3mf`, unless the code is already in it.
+pub fn with_code(name: &str, code: &str) -> String {
+    let code: String = code
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+        .collect();
+    if code.is_empty()
+        || name
+            .to_ascii_lowercase()
+            .contains(&code.to_ascii_lowercase())
+    {
+        return name.to_string();
+    }
+    let lower = name.to_ascii_lowercase();
+    let cut = [".gcode.3mf", ".bgcode", ".gcode", ".gco"]
+        .iter()
+        .find_map(|e| lower.ends_with(e).then(|| name.len() - e.len()))
+        .unwrap_or(name.len());
+    let (base, ext) = name.split_at(cut);
+    // Before a trailing "_plate_N", so the plate stays last.
+    match base.to_ascii_lowercase().rfind("_plate_") {
+        Some(i) if base[i + 7..].chars().all(|c| c.is_ascii_digit()) && i + 7 < base.len() => {
+            format!("{}_{code}{}{ext}", &base[..i], &base[i..])
+        }
+        _ => format!("{base}_{code}{ext}"),
+    }
+}
 
 pub const SLICED: &str = "sliced";
 
@@ -96,7 +145,14 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str) -> Option<(usize
 
 /// Copies a sliced file into the model's `sliced/` folder (never over another
 /// file) and lists it. Linked models keep theirs in the model store's folder.
-pub fn keep(root: &Path, a: &Artifact, device: &str, src: &Path, name: &str) -> Result<Artifact> {
+pub fn keep(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    src: &Path,
+    name: &str,
+    made: SlicedFor,
+) -> Result<Artifact> {
     if naming::role_of(name) != "sliced" {
         return Err("Only a sliced file (.gcode.3mf or .gcode) goes here.".into());
     }
@@ -123,12 +179,44 @@ pub fn keep(root: &Path, a: &Artifact, device: &str, src: &Path, name: &str) -> 
         n += 1;
     }
     fs::copy(src, &dest).map_err(|e| format!("Couldn't copy the sliced file: {e}"))?;
-    crate::refresh_files(root, a, device)
+    let mut next = crate::refresh_files(root, a, device)?;
+    // What the file says it was sliced for, plus who sent it and from which revision.
+    let rel = format!(
+        "{SLICED}/{}",
+        dest.file_name().unwrap_or_default().to_string_lossy()
+    );
+    if let Some(f) = next.files.iter_mut().find(|f| f.path == rel) {
+        let mut s = f.sliced.clone().unwrap_or_default();
+        s.received_by = made.received_by.or(s.received_by);
+        s.from_rev = made.from_rev.or(s.from_rev);
+        if s.kept_at.is_empty() {
+            s.kept_at = spoolbook_core::library::now_rfc3339();
+        }
+        f.sliced = Some(s);
+    }
+    crate::write_mirror(root, &next)?;
+    Ok(next)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn printer_codes_go_before_the_plate() {
+        assert_eq!(
+            with_code("bin_plate_1.gcode.3mf", "BL-A1"),
+            "bin_BL-A1_plate_1.gcode.3mf"
+        );
+        assert_eq!(
+            with_code("bin.gcode", "AC-KobraS1M"),
+            "bin_AC-KobraS1M.gcode"
+        );
+        assert_eq!(
+            with_code("bin_bl-a1.gcode.3mf", "BL-A1"),
+            "bin_bl-a1.gcode.3mf"
+        );
+    }
 
     #[test]
     fn stems_drop_plates_and_copies() {
