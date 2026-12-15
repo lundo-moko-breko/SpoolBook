@@ -33,7 +33,7 @@
   {"name": "Tri Color Red Yellow Green", "hex": "#d22630", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#d22630", "#f3d03e", "#006f44"], "pattern": "split", "catalog": {"openprinttag": "anycubic-pla-silk-tri-color-red-yellow-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-christmas-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-christmas-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-silk-christmas-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-silk-christmas-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},

@@ -24,7 +24,7 @@
   {"name": "Silk Watermelon", "hex": "#f03b2a", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "nebula/PLA/pla_premium_silk/silk_watermelon"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_premium_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_premium_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/07/TDS-PLA-SILK-POL.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://api.nebulafilaments.com/wp-content/uploads/2025/07/Karta-charakterystyki-msds-PLA-SILK-Nebula.pdf"}
  ],

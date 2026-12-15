@@ -12,7 +12,7 @@
   {"name": "Burnt Titanium", "hex": "#002d33", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 172, "source": "ofd"}], "catalog": {"ofd": "hobby_lobby/PLA/sparkling_pla/burnt_titanium"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/sparkling_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/sparkling_pla", "license": "MIT", "retrieved": "2026-12-06"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "hobby_lobby/PLA/sparkling_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/hobby_lobby/PLA/sparkling_pla", "license": "MIT", "retrieved": "2026-12-14"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

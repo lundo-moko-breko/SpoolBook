@@ -16,7 +16,7 @@
   {"name": "Red Yellow Green Black", "hex": "#8a7955", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/red_yellow_green_black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_four_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_four_color", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_four_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_four_color", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/27be2474-b2dd-45b3-8a14-5f742b314e33.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

@@ -30,7 +30,7 @@
   {"name": "Army Brown", "hex": "#1f1813", "hex_source": "community", "catalog": {"openprinttag": "polymaker-petg-army-brown"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PETG/petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-army-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-army-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},

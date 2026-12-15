@@ -37,7 +37,7 @@
   {"name": "\"Vertigo Grey\"", "hex": "#6a6c6e", "hex_source": "community", "catalog": {"openprinttag": "fillamentum-cpe-hg100-vertigo-grey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "fillamentum/CPE/cpe_hg100", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fillamentum/CPE/cpe_hg100", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "fillamentum/CPE/cpe_hg100", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/fillamentum/CPE/cpe_hg100", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-cpe-hg100-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-cpe-hg100-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-cpe-hg100-black-soul.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-cpe-hg100-black-soul.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/fillamentum/fillamentum-cpe-hg100-caramel-brown-metallic.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/fillamentum/fillamentum-cpe-hg100-caramel-brown-metallic.yaml", "license": "MIT", "retrieved": "2026-12-07"},

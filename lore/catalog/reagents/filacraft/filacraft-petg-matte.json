@@ -1,0 +1,20 @@
+{
+ "id": "filacraft-petg-matte",
+ "schema": 1,
+ "brand": "Filacraft",
+ "name": "PETG Matte",
+ "family": "PETG",
+ "traits": ["matte"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 255, "max": 260, "recommended": 260},
+ "bed_temp": {"default": 70, "range": [65, 75]},
+ "density": 1.27,
+ "colors": [
+  {"name": "Matte Black", "hex": "#1a1a1a", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 213, "source": "ofd"}], "catalog": {"ofd": "filacraft/PETG/petg_matte/matte_black"}}
+ ],
+ "notes": "Maker lists up to 250 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "filacraft/PETG/petg_matte", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/filacraft/PETG/petg_matte", "license": "MIT", "retrieved": "2026-12-14"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

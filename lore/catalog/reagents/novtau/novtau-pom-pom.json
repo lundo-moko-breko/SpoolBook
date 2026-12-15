@@ -24,7 +24,7 @@
   {"name": "POM", "hex_source": "community", "catalog": {"openprinttag": "novtau-pom"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/POM/pom", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/POM/pom", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/POM/pom", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/POM/pom", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-pom.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-pom.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

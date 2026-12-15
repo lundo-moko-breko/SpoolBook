@@ -25,11 +25,13 @@
   {"name": "Gray", "hex": "#727272", "hex_source": "community", "td": 2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/grey"}},
   {"name": "Lemon Yellow", "hex": "#e4e15c", "hex_source": "community", "td": 7.2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/lemon_yellow"}},
   {"name": "Red", "hex": "#bc2726", "hex_source": "community", "td": 3, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/red"}},
+  {"name": "Sakura Pink", "hex": "#e8afcf", "hex_source": "community", "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/sakura_pink"}},
   {"name": "Sky Blue", "hex": "#30bae3", "hex_source": "community", "td": 6.2, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/sky_blue"}},
-  {"name": "White", "hex": "#ffffff", "hex_source": "community", "td": 5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/white"}}
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "td": 5, "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/white"}},
+  {"name": "Yellow", "hex": "#f5f127", "hex_source": "community", "packages": [{"weight_g": 1100, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "jayo/PLA/pla_2_0/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla_2_0", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "jayo/PLA/pla_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/jayo/PLA/pla_2_0", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "JAYO data sheet", "url": "https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS](https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS"},
   {"kind": "safety_sheet", "name": "JAYO safety data sheet", "url": "https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf](https://3d.nice-cdn.com/upload/file/PLA_Meta.pdf"}
  ]

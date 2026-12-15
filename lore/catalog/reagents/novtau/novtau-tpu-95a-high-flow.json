@@ -45,7 +45,7 @@
   {"name": "TPU", "hex_source": "community", "catalog": {"openprinttag": "novtau-tpu-95a-high-flow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_95a_high_flow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_95a_high_flow", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_95a_high_flow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_95a_high_flow", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · High-Flow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/novtau/novtau-tpu-95a-high-flow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/novtau/novtau-tpu-95a-high-flow.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],

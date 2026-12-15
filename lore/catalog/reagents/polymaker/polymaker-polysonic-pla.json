@@ -21,8 +21,8 @@
   {"name": "PLA", "hex": "#e72f1d", "hex_source": "community", "catalog": {"openprinttag": "polymaker-polysonic-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/polysonic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/polysonic_pla", "license": "MIT", "retrieved": "2026-12-06"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polysonic/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polysonic/PLA/pla", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/PLA/polysonic_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/PLA/polysonic_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polysonic/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polysonic/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolySonic™ {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polysonic-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polysonic-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polysonic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polysonic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},

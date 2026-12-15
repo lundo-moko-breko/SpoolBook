@@ -15,7 +15,7 @@
   {"name": "Yellow", "hex": "#f9ef41", "hex_source": "community", "packages": [{"weight_g": 1000.0, "diameter": 1.75, "gtin": "6977252426206", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 250, "source": "spoolmandb"}], "catalog": {"ofd": "bambu_lab/TPU/for_ams/yellow", "spoolmandb": "bambulab_tpu_foramsyellow_1000_175_n", "openprinttag": "bambulab-tpu-for-ams-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/for_ams", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/for_ams", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "bambu_lab/TPU/for_ams", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/bambu_lab/TPU/for_ams", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "bambulab.json · For AMS {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/bambulab.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-for-ams-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-for-ams-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/bambulab/bambulab-tpu-for-ams-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/bambulab/bambulab-tpu-for-ams-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},

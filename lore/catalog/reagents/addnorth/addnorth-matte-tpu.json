@@ -14,11 +14,11 @@
   {"name": "85A Brown Leather", "hex": "#50311e", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/85a_brown_leather"}},
   {"name": "85A White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/85a_white"}},
   {"name": "85A Yellow", "hex": "#ffc946", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/85a_yellow"}},
-  {"name": "95A", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/95a"}},
+  {"name": "95A Black", "hex": "#1a1a18", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/95a"}},
   {"name": "95A White", "hex": "#ffffff", "hex_source": "community", "traits": ["matte"], "catalog": {"ofd": "add_north/TPU/matte_tpu/95a_white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/matte_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/matte_tpu", "license": "MIT", "retrieved": "2026-12-06"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "add_north/TPU/matte_tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/add_north/TPU/matte_tpu", "license": "MIT", "retrieved": "2026-12-14"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

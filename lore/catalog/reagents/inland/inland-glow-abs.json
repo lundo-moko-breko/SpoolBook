@@ -12,7 +12,7 @@
   {"name": "Dark", "hex": "#efefef", "hex_source": "community", "traits": ["abrasive"], "catalog": {"openprinttag": "inland-abs-glow-in-the-dark"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/ABS/glow_abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/ABS/glow_abs", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-abs-glow-in-the-dark.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-abs-glow-in-the-dark.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ]
 }

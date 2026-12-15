@@ -15,7 +15,7 @@
   {"name": "Tricolor Gold Green Pinkish", "hex": "#e1e07d", "hex_source": "community", "hexes": ["#e1e07d", "#3a8a3f", "#ff71c7"], "traits": ["multicolor", "silk"], "pattern": "split", "catalog": {"ofd": "3deksperten/PLA/premium_silk/tricolor_gold_green_pinkish"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/PLA/premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/PLA/premium_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3deksperten/PLA/premium_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3deksperten/PLA/premium_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "data_sheet", "name": "3DE data sheet", "url": "https://3deksperten-my.sharepoint.com/personal/ems_3deksperten_dk/_layouts/15/onedrive.aspx?viewid=cb253b60%2D5b6a%2D4ad0%2Dbb55%2D17d9296630f9&id=%2Fpersonal%2Fems%5F3deksperten%5Fdk%2FDocuments%2F3D%20Printer%20Manualer%202025%2FSikkerhedsdatablade%20%2D%20Datablade%2F3DE%20Premium%2FFilament%2F3DE%20Premium%20%2D%20TDS%20%2D%20All%20Filaments%2Epdf&parent=%2Fpersonal%2Fems%5F3deksperten%5Fdk%2FDocuments%2F3D%20Printer%20Manualer%202025%2FSikkerhedsdatablade%20%2D%20Datablade%2F3DE%20Premium%2FFilament"},
   {"kind": "safety_sheet", "name": "3DE safety data sheet", "url": "https://3deksperten-my.sharepoint.com/personal/ems_3deksperten_dk/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fems%5F3deksperten%5Fdk%2FDocuments%2F3D%20Printer%20Manualer%202025%2FSikkerhedsdatablade%20%2D%20Datablade%2F3DE%20Premium%2FFilament&viewid=cb253b60%2D5b6a%2D4ad0%2Dbb55%2D17d9296630f9"}
  ],

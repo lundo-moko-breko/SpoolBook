@@ -14,6 +14,6 @@
   {"name": "Yellow", "hex": "#d8c268", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "creality/PLA/stardust_hyper_pla/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/stardust_hyper_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/stardust_hyper_pla", "license": "MIT", "retrieved": "2026-12-06"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/stardust_hyper_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/stardust_hyper_pla", "license": "MIT", "retrieved": "2026-12-14"}
  ]
 }

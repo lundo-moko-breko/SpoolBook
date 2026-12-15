@@ -26,7 +26,7 @@
   {"name": "Yellow PETG", "hex": "#ffff00", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "siddament-translucent-yellow-petg"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "siddament/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-black-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-black-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-blood-red-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-blood-red-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/siddament/siddament-translucent-dark-blue-petg.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/siddament/siddament-translucent-dark-blue-petg.yaml", "license": "MIT", "retrieved": "2026-12-07"},

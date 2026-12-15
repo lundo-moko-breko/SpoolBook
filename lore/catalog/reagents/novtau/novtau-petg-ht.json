@@ -13,7 +13,7 @@
  ],
  "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_ht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_ht", "license": "MIT", "retrieved": "2026-12-06"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PETG/petg_ht", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PETG/petg_ht", "license": "MIT", "retrieved": "2026-12-14"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

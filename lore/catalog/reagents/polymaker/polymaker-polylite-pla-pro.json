@@ -34,7 +34,7 @@
   {"name": "Teal", "hex": "#00b4bc", "hex_source": "community", "catalog": {"openprinttag": "polymaker-polylite-pla-pro-polymaker-teal"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PLA/pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PLA/pla_pro", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polylite/PLA/pla_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polylite/PLA/pla_pro", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · PolyLite™ Pro {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-11-18"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-pla-pro-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-pla-pro-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-polylite-pla-pro-blue-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-polylite-pla-pro-blue-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},

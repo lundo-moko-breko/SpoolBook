@@ -6,7 +6,7 @@
  "family": "PLA",
  "traits": ["silk"],
  "diameter": 1.75,
- "nozzle_temp": {"min": 210, "max": 240, "recommended": 225},
+ "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
  "bed_temp": {"default": 50, "range": [40, 60]},
  "density": 1.22,
  "colors": [
@@ -28,7 +28,7 @@
   {"name": "Unmellow Yellow", "hex": "#e1cd05", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5905991403906", "refill": true, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "5903175652072", "source": "ofd"}], "catalog": {"ofd": "spectrum/PLA/pla_silk/unmellow_yellow", "openprinttag": "spectrum-pla-silk-unmellow-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-06"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "spectrum/PLA/pla_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/spectrum/PLA/pla_silk", "license": "MIT", "retrieved": "2026-12-14"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-aluminium-silver.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-aluminium-silver.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-amethyst-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-amethyst-violet.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/spectrum/spectrum-pla-silk-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/spectrum/spectrum-pla-silk-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
