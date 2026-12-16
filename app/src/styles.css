@@ -2161,7 +2161,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .feedmap-nozzle-text b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .feedmap-heater { fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.5; transition: fill 1.5s; }
 .feedmap-tip { stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.4s; }
-.feedmap-group { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px 0; align-items: center; }
+.feedmap-group { display: grid; grid-template-columns: minmax(0, 1fr) var(--alley, 44px) minmax(0, 1fr); gap: 6px 0; align-items: center; }
 .feedmap-alley { grid-column: 2; grid-row: 1; align-self: stretch; }
 .feedmap-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
 .feedmap-env { grid-column: 3; grid-row: 1; min-width: 0; }
@@ -2192,7 +2192,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .feedmap-nozzles { justify-content: flex-start; }
   .feedmap-nozzle { flex-direction: row; gap: 8px; }
   .feedmap-nozzle-text { align-items: flex-start; order: 0; }
-  .feedmap-group { grid-template-columns: 30px minmax(0, 1fr); }
+  .feedmap-group { grid-template-columns: calc(var(--alley, 44px) - 12px) minmax(0, 1fr); }
   .feedmap-alley { grid-column: 1; }
   .feedmap-head, .feedmap-env, .feedmap-tile.l, .feedmap-tile.r { grid-column: 2; grid-row: auto; }
   .feedmap-head { grid-row: 1; }
@@ -2223,3 +2223,11 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .feedmap-nozzle-art.ramping { animation: nozzle-heat 1.4s ease-in-out infinite; }
 @keyframes nozzle-heat { 50% { filter: drop-shadow(0 0 7px var(--heat)); } }
 @media (prefers-reduced-motion: reduce) { .feedmap-nozzle-art.ramping { animation: none; } }
+.feedmap-nozzle.idle .feedmap-nozzle-art { opacity: 0.55; }
+.feedmap-nozzle-text b { min-height: 1.2em; }
+@media (max-width: 599px) {
+  .feedmap.multi .feedmap-nozzles { gap: 10px; padding-left: calc(var(--alley, 44px) - 6px); }
+  .feedmap.multi .feedmap-nozzle { flex-direction: column; gap: 2px; }
+  .feedmap.multi .feedmap-nozzle-text { align-items: center; order: -1; }
+}
+@media (max-width: 599px) { .feedmap.multi .feedmap-nozzle-text .small { font-size: 11px; } }

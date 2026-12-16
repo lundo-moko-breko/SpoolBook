@@ -1077,6 +1077,13 @@ export interface Live {
   temps: LiveTemp[];
   slots: LiveSlot[];
   active_slot?: number;
+  /**
+   * Printers with several nozzles (H2D, toolchangers): the slot loaded in each
+   * nozzle, nozzle 1 first (null = none or unknown). Unset: `active_slot` is nozzle 1's.
+   */
+  nozzle_slots?: (number | null)[];
+  /** The nozzle printing now, from 1 (toolchangers, H2D). */
+  active_nozzle?: number;
   camera: boolean;
   thumbnail: boolean;
   model?: string;

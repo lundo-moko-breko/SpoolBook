@@ -1,8 +1,9 @@
 // The monitor's Filament area as a map: the nozzle(s) across the top, the feeders'
 // slots below in two columns around an alley, and lines showing which filament
-// runs up the alley into which nozzle. While it feeds the line flows and the
-// spool turns; when the printer changes filament the old line pulls back to its
-// spool before the new one runs up.
+// runs up the alley into which nozzle. Each nozzle has its own lane in the alley
+// (an H2D's two, a toolchanger's four), so every loaded nozzle stays connected.
+// While it feeds the line flows and the spool turns; when a nozzle changes
+// filament its old line pulls back to the spool before the new one runs up.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface FeedGroup {
@@ -36,7 +37,9 @@ interface Geom {
   w: number;
   h: number;
   ax: number;
+  aw: number;
   nozzles: { x: number; y: number }[];
+  /** Where filament leaves each spool: the bottom of what's wound on it. */
   slots: Record<number, { x: number; y: number }>;
 }
 
@@ -46,16 +49,23 @@ const RETRACT_MS = 700;
 export function FeedMap(props: {
   groups: FeedGroup[];
   nozzles: FeedNozzle[];
-  /** The slot loaded in the nozzle now, if the printer says. */
+  /** The slot loaded in nozzle 1, if the printer says (single-nozzle printers). */
   active?: number;
-  /** Filament is moving (printing from the active slot). */
+  /** The slot loaded in each nozzle (several nozzles); wins over `active`. */
+  loaded?: (number | null)[];
+  /** The nozzle printing now, from 1; the others are drawn dimmer while printing. */
+  activeNozzle?: number;
+  /** Filament is moving (printing from the active nozzle's slot). */
   feeding: boolean;
   /** Loaded slots, with their filament color. */
   colors: Record<number, string>;
+  /** How full each slot's spool is, 0-1 (where the filament leaves it). */
+  fills?: Record<number, number | undefined>;
   tile: (slot: number, side: "l" | "r") => ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [g, setG] = useState<Geom | null>(null);
+  const heads = Math.max(1, props.nozzles.length);
 
   // Where everything sits, measured from the page so the lines follow any layout.
   const measure = () => {
@@ -75,12 +85,14 @@ export function FeedMap(props: {
       const sp = t.querySelector(".slot-spool, .slot-spool-empty");
       if (!sp) continue;
       const b = sp.getBoundingClientRect();
-      const cx = b.left + b.width / 2 - r.left;
-      // The spool's edge on the alley side.
-      slots[Number(t.dataset.slot)] = { x: cx < ax ? b.right - r.left : b.left - r.left, y: b.top + b.height / 2 - r.top };
+      const n = Number(t.dataset.slot);
+      const f = props.fills?.[n];
+      // The strand comes off the bottom of the wound filament, like it unwinds.
+      const wound = b.height * (f === undefined ? 0.44 : 0.17 + 0.27 * Math.min(1, Math.max(0, f)));
+      slots[n] = { x: b.left + b.width / 2 - r.left, y: b.top + b.height / 2 + wound - r.top };
     }
     setG((old) => {
-      const next = { w: r.width, h: r.height, ax, nozzles, slots };
+      const next = { w: r.width, h: r.height, ax, aw: a.width, nozzles, slots };
       return old && JSON.stringify(old) === JSON.stringify(next) ? old : next;
     });
   };
@@ -91,61 +103,54 @@ export function FeedMap(props: {
     const ro = new ResizeObserver(() => measure());
     ro.observe(w);
     return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The drawn line trails the printer: pull the old one back, then run the new one up.
-  const want = props.active !== undefined && props.colors[props.active] !== undefined ? props.active : undefined;
-  const [drawn, setDrawn] = useState<{ slot?: number; out: boolean }>({ slot: want, out: true });
-  useEffect(() => {
-    if (want === drawn.slot) {
-      if (drawn.out || want === undefined) return;
-      let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setDrawn({ slot: want, out: true }))));
-      return () => cancelAnimationFrame(id);
-    }
-    if (drawn.slot !== undefined && drawn.out && !reduced()) {
-      setDrawn({ slot: drawn.slot, out: false });
-      return;
-    }
-    const t = setTimeout(() => setDrawn({ slot: want, out: want === undefined || reduced() }), drawn.slot === undefined || reduced() ? 0 : RETRACT_MS);
-    return () => clearTimeout(t);
-  }, [want, drawn]);
+  // What each nozzle holds: per nozzle when the printer says, else nozzle 1 = the active slot.
+  const want = Array.from({ length: heads }, (_, i) => {
+    const s = props.loaded ? props.loaded[i] ?? undefined : i === 0 ? props.active : undefined;
+    return s !== undefined && props.colors[s] !== undefined ? s : undefined;
+  });
+  const shown = new Set(want.filter((x): x is number => x !== undefined));
 
-  const headOf = (slot: number) => props.groups.find((x) => x.slots.includes(slot))?.head ?? 1;
-  const path = (slot: number): string | null => {
+  // Each nozzle's lane in the alley, left to right like the nozzles.
+  const laneGap = g ? Math.min(10, (g.aw - 8) / heads) : 10;
+  const laneX = (h: number) => (g ? g.ax + (h - (heads + 1) / 2) * laneGap : 0);
+  const path = (slot: number, h: number): string | null => {
     const s = g?.slots[slot];
-    const n = g?.nozzles[Math.min(headOf(slot), g.nozzles.length) - 1];
+    const n = g?.nozzles[Math.min(h, g.nozzles.length) - 1];
     if (!g || !s || !n) return null;
+    const lx = laneX(h);
     const ny = n.y + 4;
-    if (Math.abs(n.x - g.ax) < 2) return `M ${s.x} ${s.y} H ${g.ax} V ${ny}`;
-    const jog = ny + 16;
-    return `M ${s.x} ${s.y} H ${g.ax} V ${jog} H ${n.x} V ${ny}`;
+    if (Math.abs(n.x - lx) < 2) return `M ${s.x} ${s.y} H ${lx} V ${ny}`;
+    // Lines turning the same way stack so no two cross: the farther nozzle turns lower.
+    const jog = ny + 12 + 9 * (n.x > lx ? h - 1 : heads - h);
+    return `M ${s.x} ${s.y} H ${lx} V ${jog} H ${n.x} V ${ny}`;
   };
-  const stubs = g ? Object.entries(props.colors).filter(([k]) => Number(k) !== drawn.slot && g.slots[Number(k)]) : [];
-  const activeD = drawn.slot !== undefined ? path(drawn.slot) : null;
-  const activeColor = drawn.slot !== undefined ? props.colors[drawn.slot] : undefined;
-  const flowing = props.feeding && drawn.out && drawn.slot === want;
-  const tip = want !== undefined && drawn.slot === want && drawn.out ? props.colors[want] : undefined;
+  const stubs = g ? Object.entries(props.colors).filter(([k]) => !shown.has(Number(k)) && g.slots[Number(k)]) : [];
+  const printingNozzle = props.activeNozzle ?? 1;
 
   return (
-    <div className="feedmap" ref={wrap}>
-      <div className="feedmap-nozzles">
+    <div className={`feedmap ${heads > 1 ? "multi" : ""}`} ref={wrap} style={{ ["--alley" as string]: `${Math.max(44, heads * 10 + 16)}px` }}>
+      <div className="feedmap-nozzles" style={heads > 1 ? { paddingBottom: 14 + heads * 9 } : undefined}>
         {props.nozzles.map((n, i) => {
-          const fed = tip && headOf(want!) === i + 1;
+          const slot = want[i];
           const heat = heatOf(n.actual, n.target);
           const fill = heatColor(heat);
           const block = fill ? { fill } : undefined;
           // Still climbing toward a target: glow and pulse.
           const ramping = !!n.target && n.actual !== undefined && n.actual < n.target - 3 && heat > 0;
+          const idle = heads > 1 && props.feeding && printingNozzle !== i + 1;
           return (
-            <div key={i} className="feedmap-nozzle" data-nozzle={i + 1}>
+            <div key={i} className={`feedmap-nozzle ${idle ? "idle" : ""}`} data-nozzle={i + 1}>
               <svg className={`feedmap-nozzle-art ${heat > 0 ? "hot" : ""} ${ramping ? "ramping" : ""}`} style={fill ? { ["--heat" as string]: fill } : undefined} viewBox="0 0 30 34" width="30" height="34" aria-hidden>
                 <rect x="3" y="2" width="24" height="16" rx="3" className="feedmap-heater" style={block} />
                 <rect x="10" y="18" width="10" height="5" className="feedmap-heater" style={block} />
-                <path d="M 9 23 H 21 L 15 32 Z" style={{ fill: fed ? tip : "var(--panel-2)" }} className="feedmap-tip" />
+                <path d="M 9 23 H 21 L 15 32 Z" style={{ fill: slot !== undefined ? props.colors[slot] : "var(--panel-2)" }} className="feedmap-tip" />
               </svg>
               <span className="feedmap-nozzle-text">
                 <span className="small">{n.label}</span>
-                {n.temp && <b className="small">{n.temp}</b>}
+                <b className="small">{n.temp ?? "—"}</b>
               </span>
             </div>
           );
@@ -157,7 +162,7 @@ export function FeedMap(props: {
           <div key={gr.key} className="feedmap-group">
             <div className="feedmap-alley" aria-hidden />
             <div className="feedmap-head">
-              <b>{gr.name}</b> {gr.dots}
+              <b>{gr.name}</b> {heads > 1 && <span className="muted small">to nozzle {gr.head}</span>} {gr.dots}
             </div>
             {gr.env && <div className="feedmap-env">{gr.env}</div>}
             {gr.slots.map((s, i) => {
@@ -175,22 +180,49 @@ export function FeedMap(props: {
         <svg className="feedmap-svg" width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
           {stubs.map(([k, c]) => {
             const s = g.slots[Number(k)];
+            const h = props.groups.find((x) => x.slots.includes(Number(k)))?.head ?? 1;
+            const d = `M ${s.x} ${s.y} H ${laneX(Math.min(h, heads))}`;
             return (
               <g key={k}>
-                <path d={`M ${s.x} ${s.y} H ${g.ax}`} className="feedmap-stub-edge" />
-                <path d={`M ${s.x} ${s.y} H ${g.ax}`} className="feedmap-stub" style={{ stroke: c }} />
+                <path d={d} className="feedmap-stub-edge" />
+                <path d={d} className="feedmap-stub" style={{ stroke: c }} />
               </g>
             );
           })}
-          {activeD && activeColor && (
-            <g key={drawn.slot} className={`feedmap-active ${drawn.out ? "out" : ""}`}>
-              <path d={activeD} pathLength={1} className="feedmap-line-edge" />
-              <path d={activeD} pathLength={1} className="feedmap-line" style={{ stroke: activeColor }} />
-              {flowing && <path d={activeD} className="feedmap-flow" />}
-            </g>
-          )}
+          {want.map((slot, i) => (
+            <FeedLine key={i} want={slot} path={(s) => path(s, i + 1)} colors={props.colors} flowing={props.feeding && printingNozzle === i + 1} />
+          ))}
         </svg>
       )}
     </div>
+  );
+}
+
+/** One nozzle's line: pulls the old filament back, then runs the new one up. */
+function FeedLine(props: { want?: number; path: (slot: number) => string | null; colors: Record<number, string>; flowing: boolean }) {
+  const { want } = props;
+  const [drawn, setDrawn] = useState<{ slot?: number; out: boolean }>({ slot: want, out: true });
+  useEffect(() => {
+    if (want === drawn.slot) {
+      if (drawn.out || want === undefined) return;
+      let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setDrawn({ slot: want, out: true }))));
+      return () => cancelAnimationFrame(id);
+    }
+    if (drawn.slot !== undefined && drawn.out && !reduced()) {
+      setDrawn({ slot: drawn.slot, out: false });
+      return;
+    }
+    const t = setTimeout(() => setDrawn({ slot: want, out: want === undefined || reduced() }), drawn.slot === undefined || reduced() ? 0 : RETRACT_MS);
+    return () => clearTimeout(t);
+  }, [want, drawn]);
+  const d = drawn.slot !== undefined ? props.path(drawn.slot) : null;
+  const color = drawn.slot !== undefined ? props.colors[drawn.slot] : undefined;
+  if (!d || !color) return null;
+  return (
+    <g key={drawn.slot} className={`feedmap-active ${drawn.out ? "out" : ""}`}>
+      <path d={d} pathLength={1} className="feedmap-line-edge" />
+      <path d={d} pathLength={1} className="feedmap-line" style={{ stroke: color }} />
+      {props.flowing && drawn.out && drawn.slot === want && <path d={d} className="feedmap-flow" />}
+    </g>
   );
 }

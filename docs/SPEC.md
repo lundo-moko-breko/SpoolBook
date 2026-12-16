@@ -1030,6 +1030,17 @@ Before starting, SpoolBook checks the job against the companion's current state:
 - **Finished doesn't stick (built Dec 7):** Klipper keeps saying `complete` (or `cancelled`) until the next print starts or the file is reset, so the monitor would say Finished for days. SpoolBook notes when it first saw the print end and, after the device's time (Settings › Workflow, default 30 min, or "until the next print"), shows Idle with "Last print finished 2 h ago". **Bed cleared** on the printer's screen does it right away. Nothing is sent to the printer; resetting the printer's own file (`SDCARD_RESET_FILE`) could be an option later.
 - **Next:** Bambu (local connection with the access code; status, AMS, camera; commands only with Developer Mode, opt-in), then the filament a finished print used as a suggestion on the loaded spools, print records (§6f), notifications, and pause/stop with a confirm.
 
+### Monitor layout and the filament map (Dec 2026)
+
+- **Print box** carries the status (stage, percent, layer, progress bar), the file, confirmed options, time left with the finish time, time printing and grams. On phones it sits right under the camera, and a slim sticky bar (percent, layer, time left) shows once it scrolls away. The Temperatures box is temperatures only; printers with no chamber sensor (Bambu A1, A1 mini, P1P, P1S, any printer marked open-frame) show no chamber reading.
+- **Filament map:** the nozzles across the top (each with its name and a temperature line that is always there, "off" when not heating; the drawing goes grey, orange, red as it heats and pulses while it climbs to target). Feeders below, slots in two columns around a center alley with the spools on the alley side (phones: one column, alley on the left). Slot cards: material and amount left, then filament name and color, then the label code or "not linked".
+- **Lines:** every loaded slot has a short strand leaving the bottom of what's wound on the spool. The slot loaded in a nozzle runs a line in its color up that nozzle's lane in the alley into the nozzle, whose tip takes the color. Printing: the line flows and the spool turns. A filament change pulls the old line back to its spool, then runs the new one up. Reduced motion: no movement, color only.
+- **Several nozzles:** each nozzle has its own lane, so every loaded nozzle stays connected; lines turn toward their nozzle in an order that never crosses. Feeders say which nozzle they go to (the printer's Feeds `head`). Shown with `Live.nozzle_slots` (the slot loaded in each nozzle) and `Live.active_nozzle` (the one printing; the others are drawn dimmer).
+  - Bambu H2D: two nozzles; each AMS (and each external spool) feeds the left or right one. Reading per-nozzle slots from the printer's report is still to do (verify against OpenBambuAPI and a real H2D report).
+  - Snapmaker U1 and other toolchangers (Klipper toolchanger, Prusa XL): one feed per tool, all loaded at once; per-tool slots from Moonraker's toolchanger/extruder objects, still to do.
+  - IDEX and multi-tool Klipper: the same lanes, from the printer's tool list; an unknown slot-to-nozzle mapping draws to nozzle 1 until the printer says.
+  - Preview fixtures: A1 (AMS + spool holder), S1 Max (ACE), H2D (two nozzles), U1 (four tools).
+
 ## 6c. Scrying glass: cameras
 
 The companion's page can show a live camera view:

@@ -52,7 +52,7 @@ export function useTrend(id: string, l: Live): TrendSample[] {
 }
 
 export const seriesColor = (name: string) => (name.startsWith("nozzle") ? "var(--ser-nozzle)" : name === "bed" ? "var(--ser-bed)" : name === "chamber" ? "var(--ser-chamber)" : "var(--ser-other)");
-export const tempLabel = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : n === "chamber" ? "Chamber" : n[0].toUpperCase() + n.slice(1));
+export const tempLabel = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : n === "chamber" ? "Chamber" : /^nozzle\d+$/.test(n) ? `Nozzle ${n.slice(6)}` : n[0].toUpperCase() + n.slice(1));
 
 /** A small history line: actual (solid), target (dashed). The window scrolls with time. */
 export function Sparkline(props: { points: { t: number; v: number; target?: number }[]; color: string; minutes?: number; fixed?: [number, number]; label: string }) {

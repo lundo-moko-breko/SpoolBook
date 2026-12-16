@@ -685,14 +685,21 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} strand={false} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
         )}
         <span className="live-slot-text">
-          <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}{feeding && <span className="mon-tag">feeding</span>}</span>
+          <span>
+            {s.status === "empty" ? "Empty" : s.material ?? "Loaded"}
+            {s.status === "loaded" && (sp ? <span className="muted"> · {left(sp)}</span> : s.remain_pct !== undefined ? <span className="muted"> · {Math.round(s.remain_pct)}% left</span> : null)}
+            {feeding && <span className="mon-tag">feeding</span>}
+          </span>
           {sp ? (
             <>
               <span className="muted small">{nameOf(sp.record.reagent_id)} {sp.record.color}</span>
-              <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()} · {left(sp)}</span>
+              <span className="muted small">{(() => { const lb = labelOf(ws.labels, { kind: "spool", id: sp.record.id }); return lb ? showCode(lb.record.id) : `#${spoolNo(sp.record)}`; })()}</span>
             </>
           ) : s.status === "loaded" ? (
-            <span className="muted small">{s.name ? `${s.name} · ` : ""}{s.remain_pct !== undefined ? `${Math.round(s.remain_pct)}% left · ` : ""}{s.unit === "External spool" && extFeeds.length > 1 && !extFeed ? "which feed is it on?" : "not linked to a spool in SpoolBook"}</span>
+            <>
+              {s.name && <span className="muted small">{s.name}</span>}
+              <span className="muted small">{s.unit === "External spool" && extFeeds.length > 1 && !extFeed ? "Which feed is it on?" : "Not linked to a spool in SpoolBook"}</span>
+            </>
           ) : null}
           {sp && s.status === "loaded" && s.unit === "External spool" && !looksLikeSpool(s, sp) && (
             <span className="small warn-text">The printer's External spool setting doesn't match this spool. Update it on the printer so it prints with the right settings.</span>
@@ -820,10 +827,13 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             groups={feedGroups}
             nozzles={Array.from({ length: heads }, (_, i) => {
               const t = nozzleTemps[i];
-              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, temp: t ? `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : ""}` : undefined };
+              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, temp: !t ? "—" : heads > 1 ? `${Math.round(t.actual)}${t.target ? `→${Math.round(t.target)}` : ""}°${t.target ? "" : " off"}` : `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : " · off"}` };
             })}
             active={l.active_slot}
+            loaded={l.nozzle_slots}
+            activeNozzle={l.active_nozzle}
             feeding={l.state === "printing"}
+            fills={Object.fromEntries(l.slots.map((s) => { const sp = spoolIn(s); const pct = sp ? amountLeft(sp.record).pct : s.remain_pct; return [s.index, pct === undefined ? undefined : pct / 100]; }))}
             colors={colors}
             tile={(i) => { const s = l.slots.find((x) => x.index === i); return s ? slotTile(s) : null; }}
           />,
