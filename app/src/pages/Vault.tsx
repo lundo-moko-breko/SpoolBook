@@ -15,6 +15,35 @@ import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 export const REVIEW_TAG = "incoming-review";
 export const tagLabel = (t: string) => (t === REVIEW_TAG ? "Incoming review" : t);
 
+/** A description that came in as HTML (often escaped twice, from MakerWorld) as readable text. */
+export function readableText(s: string): string {
+  if (!/&lt;|<\/?(p|br|li|ul|ol|h\d|strong|em|a)\b/i.test(s)) return s;
+  const decode = (x: string) => {
+    const t = document.createElement("textarea");
+    t.innerHTML = x;
+    return t.value;
+  };
+  let h = s;
+  for (let i = 0; i < 3 && /&lt;/.test(h); i++) h = decode(h);
+  const doc = new DOMParser().parseFromString(h, "text/html");
+  doc.querySelectorAll("li").forEach((li) => li.prepend("• "));
+  doc.querySelectorAll("a[href]").forEach((a) => {
+    const href = a.getAttribute("href") ?? "";
+    if (/^https?:/.test(href) && a.textContent?.trim() !== href) a.append(` (${href})`);
+  });
+  doc.querySelectorAll("p, br, li, div, ul, ol, h1, h2, h3, h4, h5, h6").forEach((e) => {
+    e.before("\n");
+    e.after("\n");
+  });
+  let text = doc.body.textContent ?? "";
+  if (/&[#a-z0-9]+;/i.test(text)) text = decode(text);
+  return text
+    .split("\n")
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter((l) => l && l !== "•")
+    .join("\n");
+}
+
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
   const ws = useWorkshop();
@@ -668,7 +697,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
           <div className="card vault-facts">
             <h3>About</h3>
-            {a.description ? <p className="vault-desc">{a.description}</p> : <p className="muted small">No notes yet.</p>}
+            {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
             <dl>
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{a.source.license}</dd></>)}
@@ -886,7 +915,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
   const [designer, setDesigner] = useState(a.source.designer ?? "");
   const [license, setLicense] = useState(a.source.license ?? "");
   const [url, setUrl] = useState(a.source.url ?? "");
-  const [description, setDescription] = useState(a.description ?? "");
+  const [description, setDescription] = useState(readableText(a.description ?? ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const moves = category !== a.category || sub !== (a.subcategory ?? "");
