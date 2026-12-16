@@ -278,7 +278,7 @@ export default function PrinterForm(props: {
                 </select>
               </label>
             </div>
-            <div className="field">Nozzles you have for it</div>
+            <div className="field">Nozzles you have for it <span className="muted small">(their type, brass or hardened steel, and which one sits in each head: the printer's Nozzles and plates card)</span></div>
             <div className="chips" style={{ margin: "6px 0 12px" }}>
               {(model?.nozzles ?? [0.2, 0.4, 0.6, 0.8]).map((n) => {
                 const s = String(n);

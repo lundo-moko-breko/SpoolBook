@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 export type SectionId = "job" | "enclosure" | "panels" | "chart" | "feeders" | "fans" | "recent";
 
 export const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
-  { id: "job", label: "Print", hint: "The file, time left, layers and grams" },
+  { id: "job", label: "Print", hint: "Status and progress, the file, time left, layers and grams" },
   { id: "enclosure", label: "Enclosure tips", hint: "On enclosed printers: keep it shut or let it breathe, for what's printing" },
-  { id: "panels", label: "Temperatures and progress", hint: "Nozzle, bed, chamber and progress, with history lines" },
+  { id: "panels", label: "Temperatures", hint: "Nozzle, bed and chamber, with history lines" },
   { id: "chart", label: "Temperature chart", hint: "All temperatures on one chart, up to the last hour" },
-  { id: "feeders", label: "Filament", hint: "Slots by feeder (ACE, AMS, spool holder), with the feeder's temperature, humidity and dryer" },
+  { id: "feeders", label: "Filament", hint: "The nozzle and the feeders (ACE, AMS, spool holder) with lines showing what feeds it, plus temperature, humidity and dryer" },
   { id: "fans", label: "Fans", hint: "Fan speeds, and setting them where the printer allows it" },
   { id: "recent", label: "Recent prints", hint: "The printer's own history" },
 ];

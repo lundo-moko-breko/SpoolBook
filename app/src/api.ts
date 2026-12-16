@@ -357,6 +357,63 @@ function previewLiveOne(host = "", idle = false): Live {
     options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
     fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
+    ...(host === "h2d" ? {
+      model: "Bambu Lab H2D", control: "bambu", options: undefined, feeders: undefined, active_slot: 1, nozzle_slots: [1, 4], active_nozzle: 1,
+      temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "nozzle2", actual: 160, target: 250 }, { name: "bed", actual: 65.1, target: 65 }, { name: "chamber", actual: 34 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#2f6fd6", name: "PLA Basic", remain_pct: 70, unit: "AMS 1" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", name: "PLA Basic", remain_pct: 35, unit: "AMS 1" },
+        { index: 2, status: "empty", unit: "AMS 1" },
+        { index: 3, status: "loaded", material: "PETG", color: "#f2f2f2", name: "PETG HF", unit: "AMS 1" },
+        { index: 4, status: "loaded", material: "PLA-CF", color: "#333333", name: "PLA-CF", remain_pct: 80, unit: "AMS HT" },
+        { index: 5, status: "loaded", material: "TPU", color: "#f5c518", name: "TPU 95A", unit: "External spool" },
+      ],
+    } : {}),
+    ...(host === "u1" ? {
+      model: "Snapmaker U1", control: undefined, options: undefined, feeders: undefined, active_slot: 1, nozzle_slots: [0, 1, 2, 3], active_nozzle: 2,
+      temps: [{ name: "nozzle", actual: 170, target: 170 }, { name: "nozzle2", actual: 220, target: 220 }, { name: "nozzle3", actual: 120, target: 170 }, { name: "nozzle4", actual: 30 }, { name: "bed", actual: 60, target: 60 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#ffffff", unit: "Tool 1" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", unit: "Tool 2" },
+        { index: 2, status: "loaded", material: "PLA", color: "#2f6fd6", unit: "Tool 3" },
+        { index: 3, status: "loaded", material: "PETG", color: "#222222", unit: "Tool 4" },
+      ],
+    } : {}),
+    ...(host === "mx" ? {
+      model: "InfiMech MX Pro", control: undefined, options: undefined, feeders: undefined, active_slot: 0, nozzle_slots: [0, 1, 2, 3, 4, 5, 6, 7], active_nozzle: 5,
+      temps: [...[215, 150, 30, 30, 30, 220, 30, 30].map((a, i) => ({ name: i ? `nozzle${i + 1}` : "nozzle", actual: a, ...(a > 100 ? { target: 220 } : {}) })), { name: "bed", actual: 60, target: 60 }, { name: "chamber", actual: 40, target: 45 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#ffffff", unit: "Holder 1" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", unit: "Holder 2" },
+        { index: 2, status: "loaded", material: "PLA", color: "#2f6fd6", unit: "Holder 3" },
+        { index: 3, status: "loaded", material: "PLA", color: "#222222", unit: "Holder 4" },
+        { index: 4, status: "loaded", material: "PLA", color: "#f5c518", unit: "Holder 5" },
+        { index: 5, status: "loaded", material: "PLA", color: "#3cb371", unit: "Holder 6" },
+        { index: 6, status: "loaded", material: "PLA", color: "#9b59b6", unit: "Holder 7" },
+        { index: 7, status: "loaded", material: "PLA", color: "#ff8c00", unit: "Holder 8" },
+      ],
+    } : {}),
+    ...(host === "i8" ? {
+      model: "Creality SPARKX i8", control: undefined, options: undefined, feeders: undefined, active_slot: 2,
+      temps: [{ name: "nozzle", actual: 215, target: 215 }, { name: "bed", actual: 60, target: 60 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#5aa9e6", unit: "Spool holders" },
+        { index: 1, status: "loaded", material: "PLA", color: "#c06cc0", unit: "Spool holders" },
+        { index: 2, status: "loaded", material: "PLA", color: "#6cc04a", unit: "Spool holders" },
+        { index: 3, status: "loaded", material: "PLA", color: "#e6c98a", unit: "Spool holders" },
+      ],
+    } : {}),
+    ...(host === "a1" ? {
+      model: "Bambu Lab A1", control: "bambu", options: undefined, feeders: undefined, active_slot: 4,
+      temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 65.1, target: 65 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#2f6fd6", name: "PLA Basic", remain_pct: 70, unit: "AMS" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", name: "PLA Basic", remain_pct: 35, unit: "AMS" },
+        { index: 2, status: "empty", unit: "AMS" },
+        { index: 3, status: "loaded", material: "PETG", color: "#f2f2f2", name: "PETG HF", unit: "AMS" },
+        { index: 4, status: "loaded", material: "PLA", color: "#3cb371", name: "Generic PLA", unit: "External spool" },
+      ],
+    } : {}),
     ...(idle ? { state: "idle" as const, file: undefined, progress: undefined, layer: undefined, layers: undefined, elapsed_s: undefined, remaining_s: undefined, used_g: undefined, total_g: undefined, temps: [{ name: "nozzle", actual: 24, target: 0 }, { name: "bed", actual: 23 }] } : {}),
   };
 }

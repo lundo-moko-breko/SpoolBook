@@ -58,6 +58,19 @@ struct Watched {
     host: Option<String>,
     /// Bambu: the serial (from the route, else the network link).
     serial: Option<String>,
+    /// It has no chamber sensor, whatever the printer sends (an A1 reports a fixed 5°).
+    no_chamber: bool,
+}
+
+/// Bambu models with no chamber temperature sensor, and any printer marked open-frame.
+fn no_chamber_sensor(kind: &str, record: &Value) -> bool {
+    let s = |k: &str| record.get(k).and_then(Value::as_str).unwrap_or("");
+    if s("enclosure") == "open" {
+        return true;
+    }
+    let model = s("model").to_ascii_lowercase();
+    let model = model.trim_start_matches("bambu lab").trim();
+    kind == "bambu" && matches!(model, "a1" | "a1 mini" | "p1p" | "p1s")
 }
 
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
@@ -76,6 +89,7 @@ fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
             Some(Watched {
                 id: r.record.get("id")?.as_str()?.to_string(),
                 nickname: r.record.get("nickname").and_then(Value::as_str).unwrap_or("").to_string(),
+                no_chamber: no_chamber_sensor(&route.kind, &r.record),
                 route,
                 host,
                 serial,
@@ -155,6 +169,10 @@ fn read_one(w: &Watched) -> LiveEntry {
         }
         live
     };
+    let mut live = live;
+    if w.no_chamber {
+        live.temps.retain(|t| t.name != "chamber");
+    }
     let at = now_rfc3339();
     remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), at.clone()));
@@ -1124,6 +1142,16 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn open_bambu_printers_have_no_chamber() {
+        use serde_json::json;
+        assert!(super::no_chamber_sensor("bambu", &json!({"model": "A1"})));
+        assert!(super::no_chamber_sensor("bambu", &json!({"model": "Bambu Lab P1S"})));
+        assert!(!super::no_chamber_sensor("bambu", &json!({"model": "X1 Carbon"})));
+        assert!(super::no_chamber_sensor("moonraker", &json!({"model": "Anything", "enclosure": "open"})));
+        assert!(!super::no_chamber_sensor("anycubic", &json!({"model": "Kobra S1 Max"})));
+    }
+
     use super::is_sliced_name;
 
     #[test]

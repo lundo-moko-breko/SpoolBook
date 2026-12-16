@@ -105,7 +105,8 @@ const PAGES = [
     await p.click(".project-sheet button:has-text('Slice…')");
     await p.waitForSelector(".modal h2:has-text('Slice')");
     await p.click(".modal:has(h2:has-text('Slice ')) .modal-foot button.primary");
-    await p.waitForSelector(".vault-slice-bar");
+    // The preview's slice can finish before we look: running or done both count.
+    await p.waitForSelector(".vault-slice-bar, .modal:has-text('Sliced in')");
   } },
   { name: "vault-project-sheet", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");

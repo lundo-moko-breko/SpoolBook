@@ -52,7 +52,7 @@ export function useTrend(id: string, l: Live): TrendSample[] {
 }
 
 export const seriesColor = (name: string) => (name.startsWith("nozzle") ? "var(--ser-nozzle)" : name === "bed" ? "var(--ser-bed)" : name === "chamber" ? "var(--ser-chamber)" : "var(--ser-other)");
-export const tempLabel = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : n === "chamber" ? "Chamber" : n[0].toUpperCase() + n.slice(1));
+export const tempLabel = (n: string) => (n === "nozzle" ? "Nozzle" : n === "bed" ? "Bed" : n === "chamber" ? "Chamber" : /^nozzle\d+$/.test(n) ? `Nozzle ${n.slice(6)}` : n[0].toUpperCase() + n.slice(1));
 
 /** A small history line: actual (solid), target (dashed). The window scrolls with time. */
 export function Sparkline(props: { points: { t: number; v: number; target?: number }[]; color: string; minutes?: number; fixed?: [number, number]; label: string }) {
@@ -86,12 +86,10 @@ export function Sparkline(props: { points: { t: number; v: number; target?: numb
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** Nozzle, bed, chamber (where there is one) and progress: big numbers with history lines. */
-export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean; status: { head: string; sub: string; kind: string } }) {
+export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean }) {
   const { l, trend } = props;
-  const busy = l.state === "printing" || l.state === "paused";
-  const cells = l.temps.length + 1;
   return (
-    <div className={`mon-panels ${cells % 2 ? "odd" : ""}`}>
+    <div className={`mon-panels ${l.temps.length % 2 ? "odd" : ""}`}>
       {l.temps.map((t) => {
         const pts = trend.filter((s) => s.temps[t.name]).map((s) => ({ t: s.t, v: s.temps[t.name][0], target: s.temps[t.name][1] || undefined }));
         return (
@@ -103,19 +101,6 @@ export function Panels(props: { l: Live; trend: TrendSample[]; lines: boolean; s
           </div>
         );
       })}
-      <div className={`mon-panel mon-progress status-${props.status.kind}`} role="status" aria-live="polite">
-        <span className="mon-panel-label"><span className="status-dot" aria-hidden />Status</span>
-        <b className={props.status.head.length > 6 ? "words" : ""}>{props.status.head}</b>
-        <span className="mon-panel-sub mon-status-sub">{props.status.sub}</span>
-        {props.lines && busy && (
-          <Sparkline points={trend.filter((s) => s.progress !== undefined).map((s) => ({ t: s.t, v: s.progress! }))} fixed={[0, 1]} color="var(--accent)" minutes={60} label="Progress over the last hour" />
-        )}
-        {busy && l.progress !== undefined && (
-          <span className="mon-march" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(l.progress * 100)}>
-            <span style={{ width: `${l.progress * 100}%` }} />
-          </span>
-        )}
-      </div>
     </div>
   );
 }
@@ -385,13 +370,13 @@ export function EnclosureTips(props: { tips: EnclosureTip[] }) {
 }
 
 /** A slot's spool: as full as what's left, turning with a strand running out while it feeds. */
-export function SlotSpool(props: { color: { name: string; hex?: string | null; hexes?: string[] }; fill?: number; feeding: boolean; size?: number; title?: string }) {
+export function SlotSpool(props: { color: { name: string; hex?: string | null; hexes?: string[] }; fill?: number; feeding: boolean; size?: number; title?: string; strand?: boolean }) {
   const size = props.size ?? 46;
   const hex = props.color.hex ?? "#9a9a9a";
   return (
     <span className={`slot-spool ${props.feeding ? "feeding" : ""}`} style={{ width: size, height: size }}>
       <Spool color={props.color} size={size} fill={props.fill} spinning={props.feeding} title={props.title} />
-      {props.feeding && <span className="feed-strand" style={{ ["--strand" as string]: hex, top: `${50 - (props.fill === undefined ? 44 : 17 + 27 * Math.min(1, props.fill))}%` }} aria-hidden />}
+      {props.feeding && props.strand !== false && <span className="feed-strand" style={{ ["--strand" as string]: hex, top: `${50 - (props.fill === undefined ? 44 : 17 + 27 * Math.min(1, props.fill))}%` }} aria-hidden />}
     </span>
   );
 }

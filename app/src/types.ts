@@ -413,6 +413,8 @@ export interface Companion {
   feeds?: Feed[];
   /** Nozzles that print independently (an H2D has 2). Unset = 1. */
   heads?: number;
+  /** One nozzle with a channel per filament that meet only in the tip (SPARKX i8 QuarTeks: 4). Unset = known from the model. */
+  nozzle_channels?: number;
   /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
   enclosure?: Enclosure;
   /** Of the feeds sharing the external spool input through a Y, the one feeding now (feed id). */
@@ -1077,6 +1079,13 @@ export interface Live {
   temps: LiveTemp[];
   slots: LiveSlot[];
   active_slot?: number;
+  /**
+   * Printers with several nozzles (H2D, toolchangers): the slot loaded in each
+   * nozzle, nozzle 1 first (null = none or unknown). Unset: `active_slot` is nozzle 1's.
+   */
+  nozzle_slots?: (number | null)[];
+  /** The nozzle printing now, from 1 (toolchangers, H2D). */
+  active_nozzle?: number;
   camera: boolean;
   thumbnail: boolean;
   model?: string;
