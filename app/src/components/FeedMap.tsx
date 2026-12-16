@@ -167,13 +167,17 @@ export function FeedMap(props: {
       ex = n.x + (k - (chans - 1) / 2) * -(w * 0.17);
       jog = n.y + 12 + 7 * (c - 1);
     } else {
-      lx = g.ax + (c - (chans + 1) / 2) * gap;
-      const left = c <= chans / 2;
-      const k = left ? Math.ceil(chans / 2) - c : c - Math.ceil(chans / 2) - 1; // 0 = innermost
+      // Two columns: the first half down the left (1, 2), the rest down the right
+      // (3, 4). Each side nests around its side of the nozzle, top row outermost.
+      const half = Math.ceil(chans / 2);
+      const left = c <= half;
+      const k = left ? half - c : chans - c; // 0 = innermost
+      const pos = left ? c : half + (chans - c + 1); // place across the alley, left to right
+      lx = g.ax + (pos - (chans + 1) / 2) * gap;
       sx = left ? n.left - 7 - k * 6 : n.right + 7 + k * 6;
       top = n.top - 8 - k * 6;
-      ex = n.x + (c - (chans + 1) / 2) * (w * 0.17);
-      jog = n.y + 12 + 7 * (sx > lx ? c - 1 : chans - c);
+      ex = n.x + (pos - (chans + 1) / 2) * (w * 0.17);
+      jog = n.y + 12 + 7 * k;
     }
     return `M ${s.x} ${s.y} H ${lx} V ${jog} H ${sx} V ${top} L ${ex} ${n.top + 3} L ${ex + (n.x - ex) * 0.75} ${n.y - 12} L ${n.x} ${n.y - 3}`;
   };
@@ -228,8 +232,7 @@ export function FeedMap(props: {
               <b>{pk.g.name}</b> {heads > 1 && <span className="muted small">to nozzle {pk.g.head}</span>} {pk.g.dots}
             </div>
             {pk.g.env && <div className="feedmap-env">{pk.g.env}</div>}
-            {pk.g.slots.map((s, i) => {
-              const side = pk.g.slots.length > 1 && i % 2 === 1 ? "r" : "l";
+            {(chans ? halves(pk.g.slots) : pk.g.slots.map((s, i): [number, "l" | "r"] => [s, pk.g.slots.length > 1 && i % 2 === 1 ? "r" : "l"])).map(([s, side]) => {
               return (
                 <div key={s} className={`feedmap-tile ${side}`} data-slot={s}>
                   {props.tile(s, side)}
@@ -310,6 +313,18 @@ function packed(groups: FeedGroup[]): Packed[] {
     else if (single && groups.filter((x) => x.slots.length === 1 && !x.env).length > 1) out.push({ kind: "singles", gs: [g] });
     else out.push({ kind: "group", g });
   }
+  return out;
+}
+
+/** First half down the left, the rest down the right, row by row: [1 | 3], [2 | 4]. */
+function halves(slots: number[]): [number, "l" | "r"][] {
+  const left = slots.slice(0, Math.ceil(slots.length / 2));
+  const right = slots.slice(left.length);
+  const out: [number, "l" | "r"][] = [];
+  left.forEach((s, i) => {
+    out.push([s, "l"]);
+    if (right[i] !== undefined) out.push([right[i], "r"]);
+  });
   return out;
 }
 
