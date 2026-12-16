@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1373,6 +1373,59 @@ export interface Artifact {
   objects?: string[];
   created_at: string;
   updated_at?: string;
+  /** Brought in by a watcher: where from, and anything to check. */
+  incoming?: { watcher: string; watcher_name?: string; file: string; at: string; notes?: string[] };
+}
+/** A folder that feeds the Vault (spec §6f Watchers). */
+export interface VaultWatcher {
+  id: string;
+  name: string;
+  folders: Record<string, string>;
+  runs_on: string;
+  paused: boolean;
+  subfolders: boolean;
+  types: string[];
+  group: "file" | "folder";
+  mode: "move" | "copy";
+  settle_secs: number;
+  poll_secs: number;
+  duplicates: "skip" | "add";
+  ownership: string;
+  owner?: string | null;
+  category: string;
+  subcategory?: string | null;
+  tags: string[];
+  review: boolean;
+  pattern: string;
+  counter?: number;
+  taken?: number;
+  last_taken_at?: string | null;
+  problems?: { path: string; message: string; at: string; moved_to?: string | null }[];
+  created_at?: string;
+  // Added by the list:
+  recent?: { path: string; outcome: string; model?: string | null; at: string }[];
+  runs_here?: boolean;
+  folder_here?: string | null;
+  state?: "watching" | "paused" | "elsewhere" | "no-folder" | "error";
+  status?: { state: string; last_look?: string | null; waiting: number; message?: string | null } | null;
+}
+export interface VaultWatchers {
+  device: string;
+  device_name: string;
+  hub: { device: string; name: string } | null;
+  tokens: string[];
+  types: string[];
+  default_pattern: string;
+  review_tag: string;
+  watchers: VaultWatcher[];
+}
+export interface WatcherPreviewRow {
+  path: string;
+  is_dir: boolean;
+  size: number;
+  action: "take" | "wait" | "seen";
+  title: string;
+  folder: string;
 }
 export interface VaultCategory {
   name: string;

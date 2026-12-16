@@ -38,7 +38,7 @@ fn library_path(state: &AppState) -> Option<PathBuf> {
     state.settings.lock().unwrap().library_path.clone().map(PathBuf::from)
 }
 
-fn device(state: &AppState) -> String {
+pub(crate) fn device(state: &AppState) -> String {
     state.settings.lock().unwrap().device_id.clone()
 }
 
@@ -63,7 +63,7 @@ fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
     Ok((s, root))
 }
 
-fn new_id() -> String {
+pub(crate) fn new_id() -> String {
     let mut b = [0u8; 6];
     let _ = getrandom_bytes(&mut b);
     hex_lower(&b)
@@ -163,14 +163,14 @@ fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
     store_info(state)
 }
 
-fn save(state: &AppState, kind: RecordKind, v: Value, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
+pub(crate) fn save(state: &AppState, kind: RecordKind, v: Value, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
     let lib = state.library.lock().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (path, version) = lib.save_record(kind, v.clone(), old.map(|r| r.path.as_str()), old.map(|r| r.version.clone()), &device(state)).map_err(err)?;
     Ok(StoredRecord { path, version, record: v })
 }
 
-fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
+pub(crate) fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
     let lib = state.library.lock().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     Ok(lib.list_records(RecordKind::Artifact).map_err(err)?.0)
@@ -182,7 +182,7 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Artifact, StoredRecord)> {
     Ok((a, rec))
 }
 
-fn keep(state: &AppState, a: &Artifact, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
+pub(crate) fn keep(state: &AppState, a: &Artifact, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
     let mut v = serde_json::to_value(a).map_err(err)?;
     // Book-keeping the Library adds on its own.
     if let Some(o) = v.as_object_mut() {
@@ -266,6 +266,24 @@ fn inspect_now(path: &str) -> CmdResult<Value> {
     let mut v = serde_json::to_value(&look).map_err(err)?;
     v["cover"] = look.cover_png.as_deref().map(|b| json!(data_url(b, "x.png"))).unwrap_or(Value::Null);
     Ok(v)
+}
+
+/// The model store ready to write to: its id, folder on this computer and categories.
+pub(crate) fn ready_store(state: &AppState) -> CmdResult<(String, PathBuf, Vec<naming::Category>)> {
+    let (s, root) = store_root(state)?;
+    let s = if s.store_id.is_empty() {
+        store_set(state, StoreSet { location: "library".into(), path: None, categories: None })?;
+        store_root(state)?.0
+    } else {
+        s
+    };
+    std::fs::create_dir_all(&root).map_err(|e| format!("Couldn't make the model store at {}: {e}", root.display()))?;
+    Ok((s.store_id, root, s.categories.unwrap_or_else(naming::starter_categories)))
+}
+
+/// The categories, for names and pickers (works without a reachable store).
+pub(crate) fn categories(state: &AppState) -> Vec<naming::Category> {
+    store_settings(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
 }
 
 fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
@@ -865,6 +883,8 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             let a: StoreSet = serde_json::from_value(args).map_err(parse)?;
             to(serde_json::to_value(store_set(state, a)?))
         }
+        c if c.starts_with("vault_watcher") => crate::watchers::dispatch(state, c, args),
+        "vault_review_count" => Ok(json!(artifacts(state)?.iter().filter(|r| r.record.get("tags").and_then(Value::as_array).map(|t| t.iter().any(|x| x.as_str() == Some(vault::watch::REVIEW_TAG))).unwrap_or(false)).count())),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
         "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_revision" => to(serde_json::to_value(revision_now(state, serde_json::from_value(args).map_err(parse)?)?)),

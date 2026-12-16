@@ -8,6 +8,11 @@ import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
+import WatchersSheet from "../components/VaultWatchers";
+
+/** The built-in tag for things to check (spec §6f Incoming review). */
+export const REVIEW_TAG = "incoming-review";
+export const tagLabel = (t: string) => (t === REVIEW_TAG ? "Incoming review" : t);
 
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
@@ -21,6 +26,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
+  const [watching, setWatching] = useState(false);
   const desktop = !inHub;
 
   const load = useCallback(async () => {
@@ -67,7 +73,8 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
 
   const cats = store?.categories ?? [];
-  const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].sort(), [list]);
+  const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].filter((t) => t !== REVIEW_TAG).sort(), [list]);
+  const toReview = useMemo(() => list.filter((r) => (r.record.tags ?? []).includes(REVIEW_TAG)).length, [list]);
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return list.filter(({ record: a }) => {
@@ -117,6 +124,9 @@ export default function VaultPage(props: { focus?: string | null }) {
             + Add model
           </button>
         )}
+        <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
+          Watchers
+        </button>
       </div>
       <div className="grid-wrap vault-wrap">
         {error && <div className="notice error">{error}</div>}
@@ -154,8 +164,13 @@ export default function VaultPage(props: { focus?: string | null }) {
             {desktop && <div className="muted small">Or drop a file or folder on this window.</div>}
           </div>
         )}
-        {tags.length > 0 && (
+        {(tags.length > 0 || toReview > 0) && (
           <div className="chips vault-tags" role="group" aria-label="Tags">
+            {toReview > 0 && (
+              <button className={`chip review ${tag === REVIEW_TAG ? "on" : ""}`} onClick={() => setTag(tag === REVIEW_TAG ? "" : REVIEW_TAG)} title="Models brought in by a watcher, or marked to check">
+                Incoming review ({toReview})
+              </button>
+            )}
             {tags.map((t) => (
               <button key={t} className={`chip ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? "" : t)}>
                 {t}
@@ -176,6 +191,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 <span className="vault-title">{a.title}</span>
                 <span className="small muted">{placeOf(a, cats)}</span>
                 <span className="chips">
+                  {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
                   {kindTags(a).map((t) => (
                     <span key={t} className="tag">{t}</span>
                   ))}
@@ -185,6 +201,7 @@ export default function VaultPage(props: { focus?: string | null }) {
           ))}
         </div>
       </div>
+      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />}
       {adding && store && (
         <AddModel
           store={store}
@@ -263,7 +280,7 @@ function VaultImage(props: { id: string; path?: string; alt: string; className?:
   return <img src={src} alt={props.alt} className={props.className} loading="lazy" />;
 }
 
-function CategoryPick(props: { cats: VaultCategory[]; category: string; sub: string; onChange: (category: string, sub: string) => void }) {
+export function CategoryPick(props: { cats: VaultCategory[]; category: string; sub: string; onChange: (category: string, sub: string) => void }) {
   const c = props.cats.find((x) => x.folder === props.category);
   return (
     <>
@@ -572,6 +589,21 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             {slice.state !== "running" && <button className="btn small-btn" onClick={() => setSlice(null)}>Dismiss</button>}
           </div>
         )}
+        {a.tags.includes(REVIEW_TAG) && (
+          <div className="notice vault-review">
+            <div style={{ flex: 1 }}>
+              <b>Incoming review.</b>{" "}
+              {a.incoming ? <>Brought in by the {a.incoming.watcher_name || "watcher"} watcher from <code>{a.incoming.file}</code>, {showWhen(a.incoming.at)}. Check its name, category and details.</> : "Marked to check."}
+              {(a.incoming?.notes ?? []).length > 0 && (
+                <ul className="small">
+                  {(a.incoming?.notes ?? []).map((n) => <li key={n}>{n}</li>)}
+                </ul>
+              )}
+            </div>
+            <button className="btn small-btn" onClick={() => setEditing(true)}>Edit details</button>
+            <button className="btn small-btn primary" onClick={() => save(() => api.vaultUpdate(a.id, { tags: a.tags.filter((t) => t !== REVIEW_TAG) }), "Marked reviewed.")}>Mark reviewed</button>
+          </div>
+        )}
         {!here && (
           <div className="notice">
             This model is linked to a folder on another computer{a.link ? ` (${Object.values(a.link.paths)[0]})` : ""}.{" "}
@@ -612,7 +644,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             </dl>
             {a.tags.length > 0 && (
               <div className="chips">
-                {a.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+                {a.tags.map((t) => <span key={t} className={`tag ${t === REVIEW_TAG ? "review" : ""}`}>{tagLabel(t)}</span>)}
               </div>
             )}
           </div>

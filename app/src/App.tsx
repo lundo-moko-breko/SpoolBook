@@ -198,6 +198,19 @@ export default function App() {
     [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, reload],
   );
 
+  // Models waiting for a look (Incoming review), shown on the Vault's menu item.
+  const [toReview, setToReview] = useState(0);
+  useEffect(() => {
+    if (!status?.library) return;
+    const look = () => api.vaultReviewCount().then(setToReview).catch(() => {});
+    look();
+    const t = window.setInterval(() => document.visibilityState === "visible" && look(), 60000);
+    window.addEventListener("focus", look);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", look);
+    };
+  }, [status?.library, page]);
   const spools = stash.reduce((n, s) => n + filamentCount(spoolRecs, s.record), 0);
   const nav = useNavPrefs();
   const [bounce, setBounce] = useState<{ id: string; n: number } | null>(null);
@@ -207,12 +220,13 @@ export default function App() {
     scan: labels.length ? `${labels.length}` : undefined,
     filaments: loaded?.reagents.length.toLocaleString(),
     printers: catalog?.printers.length.toLocaleString(),
+    vault: toReview ? `${toReview} new` : undefined,
   };
   const navBtn = (id: Page, label: string, icon: string, count?: string) => (
     <button key={id} className={`nav-btn ${page === id || (id === "settings" && page === "library") ? "active" : ""}`} onClick={() => ws.go(id)}>
       <Icon name={icon} />
       <span className="nav-label">{label}</span>
-      {count !== undefined && <span className="nav-count">{count}</span>}
+      {count !== undefined && <span className={`nav-count ${id === "vault" ? "attention" : ""}`} title={id === "vault" ? "Incoming review" : undefined}>{count}</span>}
     </button>
   );
 

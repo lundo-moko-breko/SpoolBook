@@ -1506,6 +1506,8 @@ Backends for the model store are the same interface as §3b: a folder (local, SM
 
 ### Watchers: folders that feed the Vault (Lundo, 2026-12-16, planned)
 
+> **Built, part 1 (2026-12-16):** watchers (the sheet, folder, move or copy, waiting until a file settles, ledger, `_spoolbook-failed/`, details, name patterns with a live preview, dry run, Run now, Take over, Retry) and Incoming review (tag, Vault filter, count on the Vault menu item, banner with Mark reviewed). Records are `watchers/<id>.json` in the Library. Sidecars and Make a project come next.
+
 A **watcher** keeps an eye on a folder and brings new model files into the Vault on its own: a Downloads folder, a share a designer drops files into, a slicer's export folder. Each watcher knows what to do with what it finds: which category and tags to give, how to name the model, whether to read a sidecar file with details, and whether to make a `.3mf` project from bare STLs. Everything a watcher brings in can be marked **Incoming review**, so you can check and fix the details later.
 
 #### Where it lives in the app
@@ -1517,7 +1519,7 @@ A **watcher** keeps an eye on a folder and brings new model files into the Vault
   3. **Details.** Ownership, category and subcategory (the same pickers as the model page, so tier 2 can be left empty), tags, and a tick box **Mark as Incoming review** (on by default). A tick box **Read sidecar files** (JSON or XML, below) with a **Download a sample** link.
   4. **Name.** A name pattern with a live preview (below).
   5. **Make a project.** For STL, OBJ and STEP files: leave them as source files, **put them on a plate as they are**, or **auto-orient and arrange** (see "Making a .3mf from STLs").
-- When a watcher is made and the folder already has files, it asks once: **take the N files already here**, or **only new files from now on**.
+- When a watcher is made and the folder already has files, it asks once: **take the files already here**, or **only new files from now on**. A watcher made for another computer (the Hub) leaves what's there on that computer's first look.
 - **Dry run** shows what the watcher would do with the files there now (model names, folders, sidecars found) without touching anything.
 - Phones see the list and can pause, resume or run a watcher; adding and editing happen on a computer, since they need a folder picker.
 
@@ -1525,7 +1527,7 @@ A **watcher** keeps an eye on a folder and brings new model files into the Vault
 
 - A watcher runs on **one** machine, named in its record, so two computers looking at the same share never race for a file. With a Hub, the Hub runs it by default (it's always on); the folder is then a path on the Hub's machine, picked through the Hub. Without a Hub, it's the computer that made it. Another computer can **take over** a watcher (for example when a Mac is retired).
 - The folder is a per-computer path, like the model store, so the same watcher can move to a machine that mounts the share somewhere else.
-- File events from the OS are used where they're reliable (local disks); network shares (SMB, NFS) are also checked every 60 seconds (adjustable), because those events are often missed over the network.
+- The folder is looked at every 30 seconds (adjustable). A file is taken once two looks in a row see the same size and time and it hasn't changed for the wait time: Finder and Explorer keep a copied file's old time, so the time alone doesn't say a copy has finished. Looking works the same on local disks and network shares (SMB, NFS), where the OS's file events are often missed. Using those events on local disks, for a quicker pickup, can come later.
 - Each watcher keeps a **ledger** (path, size, modified time, sha256, what it became) in its library record, so a file is never taken twice, even in Copy mode.
 - When a file can't be taken (unreadable, bad zip, store unreachable), the watcher records why and, in Move mode, moves it into `_spoolbook-failed/` inside the watched folder with a short `.txt` saying why, so someone looking at the share natively can see what happened. **Retry** puts it back.
 
@@ -1533,7 +1535,7 @@ A **watcher** keeps an eye on a folder and brings new model files into the Vault
 
 The pattern makes the model's **name** (its title). The folder and file names follow from it with the store's usual rules (lowercase, hyphens, `_` between parts, §6f "Folders, file names and classifications").
 
-Patterns use `[Token]` parts, picked from a list so nobody has to type them, with plain text in between. For example `[Category]-[FilenameNoExt]_watch` turns `Cable Clip.stl` in category Tools into **Tools-Cable Clip_watch**, stored as `tools-cable-clip_watch/tools-cable-clip_watch.3mf`.
+Patterns use `[Token]` parts, picked from a list so nobody has to type them, with plain text in between. For example `[Category]-[FilenameNoExt]_watch` turns `Cable Clip.stl` in category Tools into **Tools-Cable Clip_watch**, stored in a folder `tools-cable-clip-watch/` (folder names use only dashes).
 
 | Token | Gives |
 |---|---|
