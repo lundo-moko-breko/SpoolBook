@@ -78,7 +78,7 @@ const slotKey = (f: Feed, slot: number) => `${f.id}#${slot}`;
  * The Print setup. From the Vault it starts with a project already chosen
  * (`initialSource`), a printer, and where the fitted copy goes (`output`).
  */
-export default function PrintLauncher(props: { initialSource?: string; printerId?: string; output?: string; onOpened?: (file: string, attention: string[], slicer: string) => void } = {}) {
+export default function PrintLauncher(props: { initialSource?: string; printerId?: string; output?: string; onOpened?: (file: string, attention: string[], slicer: string, opened: boolean) => void } = {}) {
   const ws = useWorkshop();
   const attunements = useAttunements();
   const allSlicers = useSlicers();
@@ -337,8 +337,9 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   if (!c || !rec) return null;
 
 
-  const open = async (s: SlicerInfo) => {
-    setBusy(s.id);
+  /** Writes the project, and opens it in the slicer unless it's only saved (to the Vault). */
+  const open = async (s: SlicerInfo, launch = true) => {
+    setBusy(launch ? s.id : "save");
     setError("");
     setDone("");
     try {
@@ -405,9 +406,11 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output, launch);
       const bits = [
-        props.output
+        props.output && !launch
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} for ${c.nickname} with ${proc}, without opening a slicer.`
+          : props.output
           ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${proc}. When you save it there, the Vault offers to keep it as a revision.`
           : source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
@@ -426,7 +429,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       setDone(bits.join(" "));
       // What still needs reading: warnings, things not added, placeholders.
       const attention = [...(res.warnings ?? []), ...castNotes.filter((n) => /wasn't|weren't|left alone/.test(n)), ...(res.skipped.length ? [bits.find((b) => b.startsWith("A generic filament"))!] : []), ...(empties.length ? [bits[bits.length - 1]] : [])];
-      props.onOpened?.(res.file, attention, s.name);
+      props.onOpened?.(res.file, attention, s.name, launch);
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -538,6 +541,11 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
                 {busy === s.id ? "Opening…" : `Open in ${s.name}`}
               </button>
             ))}
+            {props.output && slicers[0] && (
+              <button className="btn" disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false)} title="Writes the project for this printer into the model's Projects and revisions, without opening a slicer">
+                {busy === "save" ? "Saving…" : "Save to the Vault only"}
+              </button>
+            )}
           </div>
           <label className="check small print-open-check">
             <input type="checkbox" checked={alsoCast} onChange={(e) => setAlsoCast(e.target.checked)} />
