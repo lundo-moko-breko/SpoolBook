@@ -820,7 +820,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             groups={feedGroups}
             nozzles={Array.from({ length: heads }, (_, i) => {
               const t = nozzleTemps[i];
-              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", temp: t ? `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : ""}` : undefined };
+              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, temp: t ? `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : ""}` : undefined };
             })}
             active={l.active_slot}
             feeding={l.state === "printing"}

@@ -21,7 +21,16 @@ export interface FeedGroup {
 export interface FeedNozzle {
   label: string;
   temp?: string;
+  /** How hot it is now and where it's heading, °C: the drawing goes grey → orange → red. */
+  actual?: number;
+  target?: number;
 }
+
+/** 0 when cold (under 50°), 1 at the target (or 250° with none). */
+const heatOf = (c?: number, target?: number) => (c === undefined || c < 50 ? 0 : Math.max(0, Math.min(1, (c - 50) / ((target && target > 60 ? target : 250) - 50))));
+/** Cold grey, warm orange, red at printing heat. */
+const heatColor = (h: number) =>
+  h <= 0 ? undefined : h < 0.5 ? `color-mix(in srgb, #f08a24 ${Math.round(h * 200)}%, var(--panel-2))` : `color-mix(in srgb, #e0301e ${Math.round((h - 0.5) * 200)}%, #f08a24)`;
 
 interface Geom {
   w: number;
@@ -122,11 +131,16 @@ export function FeedMap(props: {
       <div className="feedmap-nozzles">
         {props.nozzles.map((n, i) => {
           const fed = tip && headOf(want!) === i + 1;
+          const heat = heatOf(n.actual, n.target);
+          const fill = heatColor(heat);
+          const block = fill ? { fill } : undefined;
+          // Still climbing toward a target: glow and pulse.
+          const ramping = !!n.target && n.actual !== undefined && n.actual < n.target - 3 && heat > 0;
           return (
             <div key={i} className="feedmap-nozzle" data-nozzle={i + 1}>
-              <svg className="feedmap-nozzle-art" viewBox="0 0 30 34" width="30" height="34" aria-hidden>
-                <rect x="3" y="2" width="24" height="16" rx="3" className="feedmap-heater" />
-                <rect x="10" y="18" width="10" height="5" className="feedmap-heater" />
+              <svg className={`feedmap-nozzle-art ${heat > 0 ? "hot" : ""} ${ramping ? "ramping" : ""}`} style={fill ? { ["--heat" as string]: fill } : undefined} viewBox="0 0 30 34" width="30" height="34" aria-hidden>
+                <rect x="3" y="2" width="24" height="16" rx="3" className="feedmap-heater" style={block} />
+                <rect x="10" y="18" width="10" height="5" className="feedmap-heater" style={block} />
                 <path d="M 9 23 H 21 L 15 32 Z" style={{ fill: fed ? tip : "var(--panel-2)" }} className="feedmap-tip" />
               </svg>
               <span className="feedmap-nozzle-text">

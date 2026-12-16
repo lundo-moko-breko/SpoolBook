@@ -2159,7 +2159,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .feedmap-nozzle { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .feedmap-nozzle-text { display: flex; flex-direction: column; align-items: center; line-height: 1.2; color: var(--ink-2); order: -1; }
 .feedmap-nozzle-text b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.feedmap-heater { fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.5; }
+.feedmap-heater { fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.5; transition: fill 1.5s; }
 .feedmap-tip { stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.4s; }
 .feedmap-group { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px 0; align-items: center; }
 .feedmap-alley { grid-column: 2; grid-row: 1; align-self: stretch; }
@@ -2219,3 +2219,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .mon-sticky .mon-march { flex: 1; margin: 0; }
 .feedmap-tile .live-slot-text > span { max-width: 100%; }
 .feedmap-tile .live-slot-n { order: 3; }
+.feedmap-nozzle-art.hot { filter: drop-shadow(0 0 3px var(--heat)); }
+.feedmap-nozzle-art.ramping { animation: nozzle-heat 1.4s ease-in-out infinite; }
+@keyframes nozzle-heat { 50% { filter: drop-shadow(0 0 7px var(--heat)); } }
+@media (prefers-reduced-motion: reduce) { .feedmap-nozzle-art.ramping { animation: none; } }
