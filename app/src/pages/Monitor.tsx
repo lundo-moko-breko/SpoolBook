@@ -19,6 +19,7 @@ import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
+import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
 /** How often printers are read while a monitor view is on screen. */
@@ -477,7 +478,20 @@ export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
     const at = placeOf(slot);
     return at ? ws.spools.find((s) => !s.record.emptied && isAt(s.record, printer, at.feed, at.n)) : undefined;
   };
-  return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn };
+  // The head a slot feeds (from 1): its feed's head, or the slot's own on a box split across heads.
+  const headOf = (slot: LiveSlot): number => {
+    const heads = Math.max(1, printer.heads ?? 1);
+    const at = placeOf(slot);
+    const f = at && feeds.find((x) => x.id === at.feed);
+    return Math.min(heads, Math.max(1, (f && (f.slot_heads?.[at!.n - 1] ?? f.head)) || 1));
+  };
+  /** A warning when the slot's filament would wear the nozzle on its head, if you've said which nozzle it is. */
+  const nozzleWarning = (slot: LiveSlot, material?: string, abrasive?: boolean): string | undefined => {
+    const cat = printer.catalog_id ? ws.catalog?.printers.find((p) => p.id === printer.catalog_id) : undefined;
+    const head = headOf(slot);
+    return wearWarning(material, abrasive, nozzleOnHead(printer, cat, head), (printer.heads ?? 1) > 1 ? head : undefined);
+  };
+  return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn, headOf, nozzleWarning };
 }
 
 function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void; openSent?: boolean }) {
@@ -629,7 +643,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
   // Which SpoolBook spool sits in each slot the printer reports: the printer's first unit (ACE, AMS).
   // Slots past the first unit's go to the next unit (two AMS = 8 slots); a Bambu "External spool" is the spool holder.
-  const { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn } = slotSpools(ws, printer, l);
+  const { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn, nozzleWarning } = slotSpools(ws, printer, l);
   const overlay = useOverlayPrefs();
   const [extBusy, setExtBusy] = useState(false);
   const pickExt = async (f: Feed) => {
@@ -827,15 +841,19 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             groups={feedGroups}
             nozzles={Array.from({ length: heads }, (_, i) => {
               const t = nozzleTemps[i];
-              const gear = printer.gear?.find((x) => x.id === printer.installed?.nozzles?.[i]);
-              const mm = gear?.size ?? (heads === 1 && printer.nozzles?.length === 1 ? Number(printer.nozzles[0]) || undefined : undefined);
-              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, size: mm ? String(mm).replace(/^0\./, ".") : undefined, about: gear ? [gear.name ?? gear.type?.replace(/_/g, " "), mm ? `${mm} mm` : ""].filter(Boolean).join(" ") : undefined, temp: !t ? "—" : heads > 1 ? `${Math.round(t.actual)}${t.target ? `→${Math.round(t.target)}` : ""}°${t.target ? "" : " off"}` : `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : " · off"}` };
+              const gear = nozzleOnHead(printer, printer.catalog_id ? ws.catalog?.printers.find((p) => p.id === printer.catalog_id) : undefined, i + 1);
+              const mm = gear?.size;
+              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, size: mm ? String(mm).replace(/^0\./, ".") : undefined, about: gear ? gearLabel(gear) : undefined, temp: !t ? "—" : heads > 1 ? `${Math.round(t.actual)}${t.target ? `→${Math.round(t.target)}` : ""}°${t.target ? "" : " off"}` : `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : " · off"}` };
             })}
             active={l.active_slot}
             loaded={l.nozzle_slots}
             channels={heads === 1 ? channelsOf(printer) : undefined}
-            warn={heads === 1 && channelsOf(printer) ? sharedHeatWarning(l.slots.filter((s) => s.status === "loaded").map((s) => { const sp = spoolIn(s); const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined; return { material: rg?.material ?? s.material, temp: rg?.nozzle_temp }; })) : undefined}
+            warn={[
+              heads === 1 && channelsOf(printer) ? sharedHeatWarning(l.slots.filter((s) => s.status === "loaded").map((s) => { const sp = spoolIn(s); const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined; return { material: rg?.material ?? s.material, temp: rg?.nozzle_temp }; })) : undefined,
+              ...new Set(l.slots.filter((s) => s.status === "loaded").map((s) => { const sp = spoolIn(s); const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined; return nozzleWarning(s, rg?.material ?? s.material, rg?.abrasive); })),
+            ].filter(Boolean).join(" ") || undefined}
             activeNozzle={l.active_nozzle}
+            oneHead={printer.head_kind === "dual"}
             feeding={l.state === "printing"}
             fills={Object.fromEntries(l.slots.map((s) => { const sp = spoolIn(s); const pct = sp ? amountLeft(sp.record).pct : s.remain_pct; return [s.index, pct === undefined ? undefined : pct / 100]; }))}
             colors={colors}
@@ -1006,15 +1024,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   );
 }
 
-/**
- * Nozzles with a channel per filament that meet only in the tip (Creality's
- * QuarTeks on the SPARKX i8: four channels, one heater). Set on the printer, or
- * known from the maker.
- */
-export function channelsOf(c: Companion): number | undefined {
-  if (c.nozzle_channels) return c.nozzle_channels > 1 ? c.nozzle_channels : undefined;
-  return /spark\s*x\s*i8/i.test(`${c.brand} ${c.model}`) ? 4 : undefined;
-}
+export { channelsOf } from "../gear";
 
 /** Filaments that sit in one heated nozzle together must print at a temperature they share. */
 export function sharedHeatWarning(loaded: { material?: string; temp?: { min?: number; max?: number } }[]): string | undefined {

@@ -60,6 +60,8 @@ export function FeedMap(props: {
   loaded?: (number | null)[];
   /** The nozzle printing now, from 1; the others are drawn dimmer while printing. */
   activeNozzle?: number;
+  /** All nozzles sit in one head (H2D): drawn inside one head outline. */
+  oneHead?: boolean;
   /** Filament is moving (printing from the active nozzle's slot). */
   feeding: boolean;
   /** Loaded slots, with their filament color. */
@@ -187,7 +189,7 @@ export function FeedMap(props: {
 
   return (
     <div className={`feedmap ${heads > 1 ? "multi" : ""} ${chans ? "chanmode" : ""}`} ref={wrap} style={{ ["--alley" as string]: `${Math.max(44, heads * 10 + 16)}px`, ["--chans" as string]: chans }}>
-      <div className={`feedmap-nozzles ${heads > 4 ? "many" : heads > 2 ? "some" : ""}`} style={{ gridTemplateColumns: heads === 1 ? "auto" : `repeat(${heads}, minmax(0, ${heads > 4 ? 64 : 96}px))`, ...(heads > 1 ? { paddingBottom: 14 + heads * 9 } : {}) }}>
+      <div className={`feedmap-nozzles ${heads > 4 ? "many" : heads > 2 ? "some" : ""} ${props.oneHead && heads > 1 ? "onehead" : ""}`} style={{ gridTemplateColumns: heads === 1 ? "auto" : `repeat(${heads}, minmax(0, ${heads > 4 ? 64 : 96}px))`, ...(heads > 1 ? { paddingBottom: 14 + heads * 9 } : {}) }}>
         {props.nozzles.map((n, i) => {
           const slot = chans ? activeChan : want[i];
           const heat = heatOf(n.actual, n.target);

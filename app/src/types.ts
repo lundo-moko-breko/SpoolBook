@@ -415,6 +415,15 @@ export interface Companion {
   heads?: number;
   /** One nozzle with a channel per filament that meet only in the tip (SPARKX i8 QuarTeks: 4). Unset = known from the model. */
   nozzle_channels?: number;
+  /**
+   * How the heads work: one head; one head with two nozzles (H2D, `heads` = 2); independent heads (IDEX, several heads on one rail);
+   * INDX = one smart head that docks thin induction-heated nozzle tools, each with its own
+   * filament (Bondtech, e.g. on a Prusa Core One; `heads` = tool count);
+   * nozzle changer = nozzles without filament swapped onto the heads;
+   * a tool changer (U1, MX Pro); one nozzle with a channel per filament; or heads
+   * with a nozzle changer. Unset = one head, or independent heads when `heads` > 1.
+   */
+  head_kind?: HeadKind;
   /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
   enclosure?: Enclosure;
   /** Of the feeds sharing the external spool input through a Y, the one feeding now (feed id). */
@@ -444,6 +453,8 @@ export interface GearItem {
   size?: number;
   /** Nozzle: brass, hardened_steel, stainless_steel, tungsten_carbide, ruby. Plate: its surface, e.g. Textured PEI. */
   type?: string;
+  /** Nozzle: a high-flow one (longer melt zone). */
+  high_flow?: boolean;
   /** Your own name for it, e.g. "Bambu 0.4 hardened (spare)". */
   name?: string;
   count: number;
@@ -601,6 +612,8 @@ export interface Place {
 }
 
 export type Enclosure = "open" | "enclosed" | "heated";
+
+export type HeadKind = "single" | "dual" | "independent" | "toolchanger" | "indx" | "channels" | "changer";
 
 export type FeedKind = "unit" | "holder" | "port" | "direct" | "other";
 

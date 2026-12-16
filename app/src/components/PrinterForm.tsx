@@ -10,8 +10,20 @@ import { STANDS } from "../sites";
 import { canDry, placeName, ENCLOSURES, enclosureLabel, stockEnclosure, FEED_KINDS, feedsOf, feedStorage, STORAGE, storageLabel, unloadSpool } from "../spools";
 import type { Enclosure, Feed, Storage } from "../types";
 import CloseX from "./CloseX";
+import { channelsOf, gearOf, gearForHeads, installedNozzles, withGear, HEAD_KINDS, NOZZLE_SIZES, NOZZLE_TYPES } from "../gear";
+import type { HeadKind } from "../types";
 
 const UNITS = ["None", "Bambu AMS", "Bambu AMS Lite", "Bambu AMS 2 Pro", "Anycubic ACE Pro", "Creality CFS", "Creality QuarTeks", "Other"];
+
+type HeadPick = { size: number; type: string; high_flow?: boolean };
+
+/** "Left" and "Right" for two side-by-side heads, else "Head 2", "Tool 3"... */
+function headName(i: number, heads: number, kind: HeadKind): string {
+  if (heads <= 1) return kind === "channels" ? "The nozzle" : "Nozzle";
+  if (heads === 2 && kind === "dual") return i === 0 ? "Left nozzle" : "Right nozzle";
+  if (heads === 2 && kind === "independent") return i === 0 ? "Left head" : "Right head";
+  return `${kind === "toolchanger" || kind === "indx" ? "Tool" : "Head"} ${i + 1}`;
+}
 
 /**
  * Add a printer (pick a catalog model, then name it) or edit one you have.
@@ -44,6 +56,33 @@ export default function PrinterForm(props: {
   const [unit, setUnit] = useState(c?.unit ?? "None");
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
+  const [headKind, setHeadKindState] = useState<HeadKind>(
+    c?.head_kind ?? ((c?.heads ?? 1) > 1 ? (/\b[HX]2D\b/i.test(c?.model ?? "") ? "dual" : "independent") : c && channelsOf(c) ? "channels" : "single"),
+  );
+  const [channels, setChannels] = useState(c?.nozzle_channels ?? (c ? channelsOf(c) : undefined) ?? 4);
+  // What sits on each head now: size, type, high flow.
+  const [headNozzles, setHeadNozzles] = useState<HeadPick[]>(() => {
+    const cat = c?.catalog_id ? catalogById.get(c.catalog_id) : props.start;
+    const gear = c ? gearOf(c, cat) : [];
+    const on = c ? installedNozzles(c, gear) : [];
+    return Array.from({ length: Math.max(1, c?.heads ?? 1) }, (_, i) => {
+      const g = gear.find((x) => x.id === on[i]);
+      return g?.size
+        ? { size: g.size, type: g.type ?? cat?.nozzle_type ?? "brass", high_flow: g.high_flow }
+        : { size: Number(c?.nozzles?.[0]) || 0.4, type: cat?.nozzle_type ?? "brass" };
+    });
+  });
+  const setHeadKind = (k: HeadKind) => {
+    setHeadKindState(k);
+    if (k === "single" || k === "channels" || (k === "changer" && headKind !== "changer")) setHeads(1);
+    else if (k === "dual") setHeads(2);
+    else if (k !== "changer" && heads < 2) setHeads(2);
+  };
+  // Keep one nozzle pick per head, copying the last one onto new heads.
+  useEffect(() => {
+    setHeadNozzles((hs) => (hs.length === heads ? hs : Array.from({ length: heads }, (_, i) => hs[i] ?? hs[hs.length - 1] ?? { size: 0.4, type: "brass" })));
+  }, [heads]);
+  const setHeadNozzle = (i: number, patch: Partial<HeadPick>) => setHeadNozzles((hs) => hs.map((h, j) => (j === i ? { ...h, ...patch } : h)));
   const route = c?.scrying as ScryingRoute | undefined;
   const [liveKind, setLiveKind] = useState<"" | "moonraker" | "bambu" | "anycubic">(route?.kind ?? "");
   const [liveHost, setLiveHost] = useState(route?.host ?? "");
@@ -121,6 +160,7 @@ export default function PrinterForm(props: {
     setModel(p);
     setModelName(p.model);
     if (!nozzles.length && p.nozzles?.includes(0.4)) setNozzles(["0.4"]);
+    if (!existing) setHeadNozzles((hs) => hs.map((h) => ({ ...h, type: p.nozzle_type ?? h.type })));
   };
 
   /** "Add as new" from a printer found on the network. */
@@ -163,6 +203,8 @@ export default function PrinterForm(props: {
         ext_port: (liveKind === "bambu" && f.kind !== "unit" && f.ext_port) || undefined,
       })),
       heads: heads > 1 ? heads : undefined,
+      head_kind: headKind,
+      nozzle_channels: headKind === "channels" ? Math.max(2, Math.min(8, Math.round(channels || 2))) : undefined,
       enclosure: enclosure || undefined,
       ext_feed: feeds.some((f) => f.id === c?.ext_feed && f.ext_port) ? c?.ext_feed : undefined,
       manual_in_use: (c?.manual_in_use ?? []).filter((id) => feeds.some((f) => f.id === id && f.manual)),
@@ -177,15 +219,29 @@ export default function PrinterForm(props: {
         : undefined,
       ...(fromFind ? { network: networkOfFind(fromFind) } : {}),
     };
+    // The nozzles you own: the sizes ticked below, plus what sits on each head.
+    const picks = headNozzles.slice(0, Math.max(1, heads));
+    const owned = gearOf(c ?? record, model).filter(
+      (g) => g.kind !== "nozzle" || nozzles.includes(String(g.size)) || picks.some((p) => p.size === g.size),
+    );
+    for (const n of nozzles) {
+      if (!owned.some((g) => g.kind === "nozzle" && String(g.size) === n)) {
+        owned.push({ id: `nozzle-${n}-${owned.length + 1}`, kind: "nozzle", size: Number(n), type: model?.nozzle_type, count: 1 });
+      }
+    }
+    const { gear, ids } = gearForHeads(owned, picks);
+    const geared = withGear(record, gear, { ...(c?.installed ?? {}), nozzles: ids });
+    // Sizes on the heads count as owned too; keep any you ticked that have no gear yet.
+    geared.nozzles = [...new Set([...geared.nozzles!, ...nozzles])].sort((a, b) => Number(a) - Number(b));
     setBusy(true);
     try {
-      await api.saveRecord("companion", record, existing?.path, existing?.version);
+      await api.saveRecord("companion", geared, existing?.path, existing?.version);
       if (liveKind === "bambu" && bambuCode.trim()) await api.printerBambuCode(id, bambuCode.trim());
       // Spools in a feed or slot that no longer exists go back on the shelf.
       for (const sp of ws.spools) {
         const l = sp.record.location;
         if (!l || l.companion !== id || sp.record.emptied) continue;
-        const f = record.feeds!.find((x) => x.id === (l.feed ?? record.feeds![0].id)) ?? (l.feed ? undefined : record.feeds![0]);
+        const f = geared.feeds!.find((x) => x.id === (l.feed ?? geared.feeds![0].id)) ?? (l.feed ? undefined : geared.feeds![0]);
         if (!f || (l.slot ?? 1) > f.slots) await unloadSpool(sp);
       }
       await ws.reload();
@@ -278,17 +334,6 @@ export default function PrinterForm(props: {
                 </select>
               </label>
             </div>
-            <div className="field">Nozzles you have for it <span className="muted small">(their type, brass or hardened steel, and which one sits in each head: the printer's Nozzles and plates card)</span></div>
-            <div className="chips" style={{ margin: "6px 0 12px" }}>
-              {(model?.nozzles ?? [0.2, 0.4, 0.6, 0.8]).map((n) => {
-                const s = String(n);
-                return (
-                  <button key={s} className={`chip ${nozzles.includes(s) ? "on" : ""}`} onClick={() => toggleNozzle(s)}>
-                    {s} mm
-                  </button>
-                );
-              })}
-            </div>
             <div className="form-grid">
             <label className="field">
               Enclosure
@@ -300,11 +345,87 @@ export default function PrinterForm(props: {
               </select>
               <span className="from">Added an enclosure or a chamber heater yourself? Set it here.</span>
             </label>
-            <label className="field">
-              Nozzles that print
-              <input type="number" min={1} max={8} value={heads} onChange={(e) => setHeads(Math.max(1, Math.round(Number(e.target.value) || 1)))} />
-              <span className="from">2 for an H2D, 4 for a tool changer like the Snapmaker U1. Each feed then picks its nozzle.</span>
-            </label>
+            </div>
+            <div className="field">Heads and nozzles</div>
+            <div className="feed-edit heads-edit">
+              <div className="form-grid">
+                <label className="field">
+                  How it prints
+                  <select value={headKind} onChange={(e) => setHeadKind(e.target.value as HeadKind)}>
+                    {HEAD_KINDS.map((k) => (
+                      <option key={k.id} value={k.id}>{k.label}</option>
+                    ))}
+                  </select>
+                  <span className="from">{HEAD_KINDS.find((k) => k.id === headKind)?.hint}</span>
+                </label>
+                {headKind === "channels" ? (
+                  <label className="field">
+                    Channels in the nozzle
+                    <input type="number" min={2} max={8} value={channels} onChange={(e) => setChannels(Math.max(2, Math.min(8, Math.round(Number(e.target.value) || 2))))} />
+                    <span className="from">One per filament. They meet in the tip and share its temperature.</span>
+                  </label>
+                ) : headKind !== "single" && headKind !== "dual" ? (
+                  <label className="field">
+                    {headKind === "indx" ? "Tools" : "Heads"}
+                    <input type="number" min={headKind === "changer" ? 1 : 2} max={9} value={heads} onChange={(e) => setHeads(Math.max(headKind === "changer" ? 1 : 2, Math.min(9, Math.round(Number(e.target.value) || 1))))} />
+                    <span className="from">{headKind === "indx" ? "Tools in the dock. Each tool has its own nozzle and filament; each feed then picks its tool." : headKind === "changer" ? "Heads the nozzles are swapped onto: usually 1." : "2 for an IDEX printer, 4 for a Snapmaker U1, 8 for an InfiMech MX Pro. Each feed then picks its head."}</span>
+                  </label>
+                ) : null}
+              </div>
+              {headNozzles.slice(0, heads).map((h, i) => {
+                const fedBy = feeds.flatMap((f) => {
+                  const w = feedNozzles(f, heads);
+                  if (heads <= 1 || w.head === i + 1) return [f.name];
+                  const mine = (w.slot_heads ?? []).map((x, k) => (x === i + 1 ? k + 1 : 0)).filter(Boolean);
+                  return mine.length ? [`${f.name} (slot${mine.length > 1 ? "s" : ""} ${mine.join(", ")})`] : [];
+                });
+                const sizes = [...new Set([...(model?.nozzles ?? []), ...NOZZLE_SIZES, h.size])].sort((x, y) => x - y);
+                return (
+                  <div key={i} className="feed-card head-card">
+                    <div className="feed-card-top">
+                      <b>{headName(i, heads, headKind)}</b>
+                      <span className="muted small head-fed">{fedBy.length ? `Fed by ${fedBy.join(", ")}` : "Nothing feeds it yet"}</span>
+                    </div>
+                    <div className="feed-fields">
+                      <label>
+                        Nozzle size
+                        <select value={h.size} onChange={(e) => setHeadNozzle(i, { size: Number(e.target.value) })}>
+                          {sizes.map((n) => (
+                            <option key={n} value={n}>{n} mm</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Nozzle type
+                        <select value={h.type} onChange={(e) => setHeadNozzle(i, { type: e.target.value })}>
+                          {NOZZLE_TYPES.map(([id, label]) => (
+                            <option key={id} value={id}>{label}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="check head-flow">
+                        <input type="checkbox" checked={!!h.high_flow} onChange={(e) => setHeadNozzle(i, { high_flow: e.target.checked || undefined })} />
+                        High flow
+                      </label>
+                    </div>
+                  </div>
+                );
+              })}
+              {headKind === "changer" && (
+                <div className="small muted">Spare nozzles for the rack go on the printer's Nozzles and plates card. Pick here the one on each head now.</div>
+              )}
+              <div className="small muted">Other nozzle sizes you own for it</div>
+              <div className="chips">
+                {(model?.nozzles ?? [0.2, 0.4, 0.6, 0.8]).map((n) => {
+                  const s = String(n);
+                  const onHead = headNozzles.slice(0, heads).some((h) => h.size === n);
+                  return (
+                    <button key={s} className={`chip ${nozzles.includes(s) || onHead ? "on" : ""}`} disabled={onHead} title={onHead ? "On a head now" : undefined} onClick={() => toggleNozzle(s)}>
+                      {s} mm
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className="field">Filament feeds</div>
             <div className="muted small">Every way filament reaches the head: the unit, the spool holder, a side port or hub fed from a dry box, a mount that feeds soft TPU straight to the head.</div>
