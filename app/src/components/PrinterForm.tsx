@@ -57,7 +57,7 @@ export default function PrinterForm(props: {
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
   const [headKind, setHeadKindState] = useState<HeadKind>(
-    c?.head_kind ?? ((c?.heads ?? 1) > 1 ? (/\bH2D\b/i.test(c?.model ?? "") ? "dual" : "independent") : c && channelsOf(c) ? "channels" : "single"),
+    c?.head_kind ?? ((c?.heads ?? 1) > 1 ? (/\b[HX]2D\b/i.test(c?.model ?? "") ? "dual" : "independent") : c && channelsOf(c) ? "channels" : "single"),
   );
   const [channels, setChannels] = useState(c?.nozzle_channels ?? (c ? channelsOf(c) : undefined) ?? 4);
   // What sits on each head now: size, type, high flow.
