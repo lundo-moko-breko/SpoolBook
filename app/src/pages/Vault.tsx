@@ -9,6 +9,7 @@ import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
 import WatchersSheet from "../components/VaultWatchers";
+import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -27,6 +28,20 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
+  // The page a downloaded model came from, kept as its source.
+  const [fromPage, setFromPage] = useState<string | null>(null);
+  useEffect(() => {
+    const pick = () => {
+      const d = takeSiteDownload();
+      if (d?.ok) {
+        setOpenId(null);
+        setFromPage(d.page || null);
+        setAdding(d.path);
+      }
+    };
+    pick();
+    return onSiteDownload(pick);
+  }, []);
   const desktop = !inHub;
 
   const load = useCallback(async () => {
@@ -206,9 +221,14 @@ export default function VaultPage(props: { focus?: string | null }) {
         <AddModel
           store={store}
           start={typeof adding === "string" ? adding : null}
-          onClose={() => setAdding(null)}
+          startUrl={fromPage}
+          onClose={() => {
+            setAdding(null);
+            setFromPage(null);
+          }}
           onAdded={(r) => {
             setAdding(null);
+            setFromPage(null);
             onSaved(r);
             setOpenId(r.record.id);
           }}
@@ -309,7 +329,7 @@ const tagList = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).f
 
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; start: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+function AddModel(props: { store: VaultStore; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -329,6 +349,9 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
     api.vaultRecentProjects().then(setRecent).catch(() => setRecent([]));
   }, []);
   useEffect(() => {
+    if (props.start) setPath(props.start);
+  }, [props.start]);
+  useEffect(() => {
     if (!path) return;
     let gone = false;
     setBusy("Looking at it…");
@@ -342,7 +365,7 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
         setTitle(l.title);
         setDesigner(l.designer ?? "");
         setLicense(l.license ?? "");
-        setUrl(l.url ?? "");
+        setUrl(l.url || props.startUrl || "");
         setDescription(l.description ?? "");
         setLink(false);
       })

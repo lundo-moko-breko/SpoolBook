@@ -705,6 +705,34 @@ export const api = {
     const a = previewArtifacts.find((x) => x.id === id)!;
     return { record: { path: `artifacts/${id}.json`, version: "v", record: a }, notes: orient ? ["Orientation was chosen automatically: check it before printing."] : [] };
   },
+  // ---- Model sites (spec "Portals") ----
+  async portalSites(): Promise<{ id: string; name: string; url: string; open: boolean; page?: string | null }[]> {
+    if (inTauri) {
+      const { invoke } = await import("@tauri-apps/api/core");
+      return invoke("portal_sites");
+    }
+    return [
+      { id: "makerworld", name: "MakerWorld", url: "https://makerworld.com/", open: true, page: "https://makerworld.com/en/models/12345" },
+      { id: "printables", name: "Printables", url: "https://www.printables.com/", open: false },
+      { id: "thingiverse", name: "Thingiverse", url: "https://www.thingiverse.com/", open: false },
+      { id: "thangs", name: "Thangs", url: "https://thangs.com/", open: false },
+      { id: "cults3d", name: "Cults3D", url: "https://cults3d.com/", open: false },
+      { id: "myminifactory", name: "MyMiniFactory", url: "https://www.myminifactory.com/", open: false },
+    ];
+  },
+  async portalOpen(site: string, url?: string): Promise<void> {
+    if (!inTauri) {
+      window.open(url ?? "about:blank", "_blank");
+      return;
+    }
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke("portal_open", { args: { site, url: url ?? null } });
+  },
+  async portalGo(site: string, how: "back" | "forward" | "reload" | "home"): Promise<void> {
+    if (!inTauri) return;
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke("portal_go", { args: { site, how } });
+  },
   // ---- Vault watchers (spec §6f Watchers) ----
   async vaultWatchers(): Promise<VaultWatchers> {
     if (remote) return vcall("vault_watchers");

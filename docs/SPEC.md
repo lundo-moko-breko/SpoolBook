@@ -920,6 +920,8 @@ When a user enters something the catalog doesn't have (a new barcode, a missing 
 
 Each model site is a **Portal**. SpoolBook shows the site's **live pages and live data**, never scraped copies. Details to verify per site when built.
 
+> **Built, first step (2026-12-16):** Catalog › **Model sites** (desktop): MakerWorld, Printables, Thingiverse, Thangs, Cults3D and MyMiniFactory, plus any pasted link. Each opens in its own SpoolBook window (the site's own pages; they get no access to SpoolBook's commands). Links that open a new window open in the same one, and Back, Forward, Reload and Home are on the Model sites page. A download is saved to the app's `site-downloads/<site>/` folder and opens Add model with the model page as its source link. Phones open the site in the browser. Not built yet: API portals, per-portal sign-in settings, combined search, source update checks.
+
 **Supported portals (first set)**
 
 | Portal | Route |

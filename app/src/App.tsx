@@ -29,6 +29,8 @@ import LabelsPage from "./pages/Labels";
 import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
 import VaultPage from "./pages/Vault";
+import SitesPage from "./pages/Sites";
+import { setSiteDownload, type SiteDownload } from "./siteDownloads";
 
 // A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
 const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
@@ -198,6 +200,29 @@ export default function App() {
     [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, reload],
   );
 
+  // A model downloaded in a model site's window: to the Vault's Add model.
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    let un: (() => void) | undefined;
+    let gone = false;
+    import("@tauri-apps/api/event")
+      .then(({ listen }) =>
+        listen<SiteDownload>("portal-download", (e) => {
+          setSiteDownload(e.payload);
+          if (e.payload.ok) {
+            setPage("vault");
+            setFocus(undefined);
+          }
+        }),
+      )
+      .then((f) => (gone ? f() : (un = f)))
+      .catch(() => {});
+    return () => {
+      gone = true;
+      un?.();
+    };
+  }, []);
+
   // Models waiting for a look (Incoming review), shown on the Vault's menu item.
   const [toReview, setToReview] = useState(0);
   useEffect(() => {
@@ -360,6 +385,7 @@ export default function App() {
           {page === "filaments" && <ReagentsPage focus={focus} />}
           {page === "printers" && <PrintersPage />}
           {page === "lore" && <LorePage />}
+          {page === "sites" && <SitesPage />}
         </main>
         {/* Phones: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />

@@ -31,6 +31,8 @@ const PATHS: Record<string, string> = {
   spire: "M7 9.5 12 2.8l5 6.7zM6.5 9.5h11M8.2 9.5V21M15.8 9.5V21M10.5 21v-2.6a1.5 1.5 0 0 1 3 0V21M12 12.3v2.2M5 21h14M19 3v2.4M17.8 4.2h2.4",
   // Places: a keep with rooms (towers over a wall).
   keep: "M3.5 21V10h3V7.5h2V10h7V7.5h2V10h3v11zM10 21v-4a2 2 0 0 1 4 0v4M3.5 13.5h17M6.5 7.5V4.5M17.5 7.5V4.5",
+  // Model sites: a portal, an arched gate with a swirl.
+  portal: "M5 21V10a7 7 0 0 1 14 0v11M3.5 21h17M12 9.2a2.6 2.6 0 1 1-2.6 2.6c0-2.4 2-4.3 4.6-4.3a4.6 4.6 0 0 1 4.6 4.6",
   // The Vault: a round vault door with its wheel.
   vault: "M4 4.5h16v14.5H4zM12 7.6a4.15 4.15 0 1 1 0 8.3 4.15 4.15 0 0 1 0-8.3zM12 9.9v3.7M10.15 11.75h3.7M6.5 19v1.6M17.5 19v1.6M17.5 9.5v4.5",
 };
