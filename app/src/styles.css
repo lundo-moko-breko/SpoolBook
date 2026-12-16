@@ -2351,3 +2351,4 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-review { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .vault-review ul { margin: 4px 0 0 18px; padding: 0; }
 .nav-count.attention { background: var(--accent, #c0782a); color: #fff; }
+.vault-make-btns { display: flex; gap: 8px; flex-wrap: wrap; }

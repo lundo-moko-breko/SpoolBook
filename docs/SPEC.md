@@ -1573,6 +1573,8 @@ A **sidecar** is a small file next to a model that tells SpoolBook about it. It'
 
 #### Making a .3mf from STLs
 
+> **Built (2026-12-16):** the **Make a .3mf project** card on a model with STL, OBJ or STEP parts (**On a plate, as they are** or **Auto-orient with OrcaSlicer**), and the watcher option (none, as they are, auto-orient). The result is the base `.3mf` when there's none, else a new revision on main. Auto-orient runs `--orient 1 --arrange 1 --export-3mf` without `--load-settings`, so Orca arranges on its default bed; Print setup fits it to a printer afterwards. STEP parts go to Orca as they are (one of each).
+
 SpoolBook can already build a `.3mf` from STL parts (New project for a printer, `vault_parts_project`), and Orca's command line can orient and arrange. Both are used:
 
 - **Make a project** is a tool on any model that has STL, OBJ or STEP parts, and a watcher option. The result becomes the model's base `.3mf` (r1) when it has none, otherwise a new revision, and the source files stay in `source/`.

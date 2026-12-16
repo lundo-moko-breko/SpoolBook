@@ -169,7 +169,26 @@ fn take_all(state: &AppState, id: &str, dir: &Path, ready: Vec<Candidate>, devic
         let taken_ids = ids.clone();
         let cx = watch::TakeCtx { root: &root, store: &store, device, cats: &cats, taken: &|x| taken_ids.contains(x), known: &known };
         match watch::take(&mut w, dir, &c, &cx) {
-            Taken::Model(a, seen) => {
+            Taken::Model(mut a, seen) => {
+                let has_parts = a.parts.iter().any(|p| { let e = p.path.rsplit('.').next().unwrap_or("").to_ascii_lowercase(); ["stl", "obj", "step", "stp"].contains(&e.as_str()) });
+                if w.project != "none" && has_parts && a.revisions.is_empty() {
+                    match crate::vault::make_project(state, &a, w.project == "orient") {
+                        Ok((next, notes)) => {
+                            let incoming = a.incoming.take();
+                            *a = next;
+                            a.incoming = incoming;
+                            if let Some(i) = a.incoming.as_mut() {
+                                i.notes.extend(notes);
+                            }
+                        }
+                        Err(e) => {
+                            if let Some(i) = a.incoming.as_mut() {
+                                i.notes.push(format!("Couldn't make a project from it: {e}"));
+                            }
+                        }
+                    }
+                    let _ = spoolbook_vault::write_mirror(&root, &a);
+                }
                 if let Err(e) = crate::vault::keep(state, &a, None) {
                     // The files are in the store; "Add them back" finds them.
                     problems.push(watch::Problem { path: c.rel.clone(), message: format!("Brought in, but the Library couldn't save it ({e}). Use Find models in the store to add it back."), at: now_rfc3339(), moved_to: None });
@@ -338,6 +357,7 @@ fn save_now(state: &AppState, a: SaveArgs) -> CmdResult<Value> {
         w.subcategory = given.subcategory;
         w.tags = given.tags;
         w.review = given.review;
+        w.project = given.project;
         w.pattern = given.pattern;
         if !given.runs_on.is_empty() {
             w.runs_on = given.runs_on;

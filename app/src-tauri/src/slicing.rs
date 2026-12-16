@@ -348,3 +348,61 @@ mod tests {
         assert!(current().is_none());
     }
 }
+
+/// The slicer's command line to lay out models without slicing: each one
+/// turned to its best side (`--orient`) and spread on the bed (`--arrange`),
+/// saved as a project (spec §6f, Make a project).
+pub(crate) fn orient_args(inputs: &[PathBuf], out_dir: &Path, out_name: &str) -> Vec<OsString> {
+    let mut a: Vec<OsString> = vec!["--orient".into(), "1".into(), "--arrange".into(), "1".into(), "--outputdir".into(), out_dir.into(), "--export-3mf".into(), out_name.into(), "--allow-newer-file".into(), "--debug".into(), "2".into()];
+    a.extend(inputs.iter().map(|p| p.as_os_str().to_owned()));
+    a
+}
+
+/// Runs the slicer to orient and arrange `inputs` into a project, waiting
+/// for it (at most 5 minutes). Returns the project and its warnings.
+pub(crate) fn orient_now(program: &Path, inputs: &[PathBuf], tmp: &Path) -> Result<(PathBuf, Vec<String>), String> {
+    let out_dir = tmp.join("out");
+    std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    let mut child = Command::new(program)
+        .args(orient_args(inputs, &out_dir, "oriented.3mf"))
+        .current_dir(tmp)
+        .stdin(Stdio::null())
+        .stdout(std::fs::File::create(tmp.join("out.log")).map_err(|e| e.to_string())?)
+        .stderr(std::fs::File::create(tmp.join("err.log")).map_err(|e| e.to_string())?)
+        .spawn()
+        .map_err(|e| format!("Couldn't start the slicer: {e}"))?;
+    let started = Instant::now();
+    let code = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break s.code(),
+            Ok(None) if started.elapsed() > Duration::from_secs(300) => {
+                let _ = child.kill();
+                return Err("Orienting took over 5 minutes, so SpoolBook stopped it.".into());
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(300)),
+            Err(e) => return Err(e.to_string()),
+        }
+    };
+    let text = [std::fs::read_to_string(tmp.join("err.log")).unwrap_or_default(), std::fs::read_to_string(tmp.join("out.log")).unwrap_or_default()].join("\n");
+    let (warnings, errors) = notes_from(&text);
+    let made = out_dir.join("oriented.3mf");
+    if code == Some(0) && made.is_file() {
+        Ok((made, warnings))
+    } else {
+        Err(errors.last().cloned().unwrap_or_else(|| format!("The slicer couldn't orient the parts (code {}).", code.map(|c| c.to_string()).unwrap_or_else(|| "none".into()))))
+    }
+}
+
+#[cfg(test)]
+mod orient_tests {
+    use super::*;
+
+    #[test]
+    fn orient_line() {
+        let a = orient_args(&[PathBuf::from("/t/a.stl"), PathBuf::from("/t/b.step")], Path::new("/t/out"), "o.3mf");
+        let s: Vec<String> = a.iter().map(|x| x.to_string_lossy().into_owned()).collect();
+        assert_eq!(s[..8], ["--orient", "1", "--arrange", "1", "--outputdir", "/t/out", "--export-3mf", "o.3mf"]);
+        assert_eq!(s[s.len() - 2..], ["/t/a.stl", "/t/b.step"]);
+        assert!(!s.contains(&"--slice".to_string()), "orienting never slices");
+    }
+}

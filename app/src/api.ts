@@ -188,8 +188,8 @@ let previewSlice: (SliceStatus & { at: number }) | null = null;
 
 const WATCH_TOKENS = ["FilenameNoExt", "FilenameWithExt", "Ext", "Folder", "Category", "Subcategory", "Ownership", "WatcherName", "IngestDate", "IngestDateTime", "IngestTime", "Counter"];
 let previewWatchers: VaultWatcher[] = [
-  { id: "downloads-1a2b", name: "Downloads", folders: { hub: "/Users/lundo/Downloads" }, runs_on: "hub", paused: false, subfolders: false, types: ["3mf", "stl", "step", "stp"], group: "file", mode: "move", settle_secs: 10, poll_secs: 30, duplicates: "skip", ownership: "personal", category: "", tags: [], review: true, pattern: "[Sidecar:title|FilenameNoExt]", taken: 12, last_taken_at: new Date(Date.now() - 3600e3).toISOString(), problems: [{ path: "broken.3mf", message: "That .3mf couldn't be read.", at: new Date(Date.now() - 7200e3).toISOString(), moved_to: "_spoolbook-failed/broken.3mf" }], recent: [], runs_here: false, folder_here: null, state: "elsewhere", status: null },
-  { id: "kits-9f3e", name: "Gambody kits", folders: { hub: "/Volumes/Models/Incoming/Kits" }, runs_on: "hub", paused: true, subfolders: false, types: ["stl", "zip"], group: "folder", mode: "copy", settle_secs: 30, poll_secs: 60, duplicates: "skip", ownership: "personal", category: "art", subcategory: "figures", tags: ["kit"], review: true, pattern: "[Category]-[FilenameNoExt]_watch", taken: 3, recent: [], runs_here: false, folder_here: null, state: "paused", status: null },
+  { id: "downloads-1a2b", name: "Downloads", folders: { hub: "/Users/lundo/Downloads" }, runs_on: "hub", paused: false, subfolders: false, types: ["3mf", "stl", "step", "stp"], group: "file", mode: "move", settle_secs: 10, poll_secs: 30, duplicates: "skip", ownership: "personal", category: "", tags: [], review: true, pattern: "[Sidecar:title|FilenameNoExt]", project: "plate", taken: 12, last_taken_at: new Date(Date.now() - 3600e3).toISOString(), problems: [{ path: "broken.3mf", message: "That .3mf couldn't be read.", at: new Date(Date.now() - 7200e3).toISOString(), moved_to: "_spoolbook-failed/broken.3mf" }], recent: [], runs_here: false, folder_here: null, state: "elsewhere", status: null },
+  { id: "kits-9f3e", name: "Gambody kits", folders: { hub: "/Volumes/Models/Incoming/Kits" }, runs_on: "hub", paused: true, subfolders: false, types: ["stl", "zip"], group: "folder", mode: "copy", settle_secs: 30, poll_secs: 60, duplicates: "skip", ownership: "personal", category: "art", subcategory: "figures", tags: ["kit"], review: true, pattern: "[Category]-[FilenameNoExt]_watch", project: "none", taken: 3, recent: [], runs_here: false, folder_here: null, state: "paused", status: null },
 ];
 
 // Browser preview: a store and a few models, so the Vault page can be worked on.
@@ -698,6 +698,12 @@ export const api = {
   async vaultFound(): Promise<{ id: string; title: string; folder: string; files: number; linked: boolean }[]> {
     if (remote) return vcall("vault_found");
     return [];
+  },
+  /** Makes a model's .3mf project from its parts: as they are, or oriented by OrcaSlicer. */
+  async vaultMakeProject(id: string, orient: boolean): Promise<{ record: StoredRecord<Artifact>; notes: string[] }> {
+    if (remote) return vcall("vault_make_project", { id, orient });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    return { record: { path: `artifacts/${id}.json`, version: "v", record: a }, notes: orient ? ["Orientation was chosen automatically: check it before printing."] : [] };
   },
   // ---- Vault watchers (spec §6f Watchers) ----
   async vaultWatchers(): Promise<VaultWatchers> {

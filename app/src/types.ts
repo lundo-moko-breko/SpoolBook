@@ -1397,6 +1397,8 @@ export interface VaultWatcher {
   tags: string[];
   review: boolean;
   pattern: string;
+  /** Make a .3mf from STL/OBJ/STEP files: none, plate (as they are) or orient. */
+  project: "none" | "plate" | "orient";
   counter?: number;
   taken?: number;
   last_taken_at?: string | null;

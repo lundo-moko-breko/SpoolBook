@@ -567,6 +567,21 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
     run(async () => {
       props.onSaved(await f());
     }, done);
+  const [making, setMaking] = useState<"plate" | "orient" | null>(null);
+  const makeProject = async (orient: boolean) => {
+    setMaking(orient ? "orient" : "plate");
+    setError(null);
+    setNote(null);
+    try {
+      const r = await api.vaultMakeProject(a.id, orient);
+      props.onSaved(r.record);
+      setNote([`Made ${r.record.record.revisions?.slice(-1)[0]?.file ?? "the project"}.`, ...r.notes].join(" "));
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setMaking(null);
+    }
+  };
 
   return (
     <>
@@ -714,6 +729,19 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           />
         )}
 
+        {desktop && here && !a.link && (a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
+          <div className="card vault-make">
+            <h3>Make a .3mf project</h3>
+            <p className="muted small">
+              {(a.revisions?.length ?? 0) === 0 ? "This model has no .3mf project yet. Make one from its parts, so it can be opened, fitted to a printer and sliced." : "Make a new revision on main from the parts."}{" "}
+              The part files stay in source/ as they are.
+            </p>
+            <div className="vault-make-btns">
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
+            </div>
+          </div>
+        )}
         {(a.parts?.length ?? 0) > 0 && (
           <PartsBrowser
             a={a}
