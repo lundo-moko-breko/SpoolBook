@@ -3,7 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import RunWatcher from "./components/RunWatcher";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
+import NoticeWatcher from "./components/NoticeWatcher";
+import WizardBell from "./components/WizardBell";
+import NoticesPage from "./pages/Notices";
+import { openNotices } from "./notices";
+import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
@@ -54,11 +58,12 @@ export default function App() {
   const [labels, setLabels] = useState<StoredRecord<LabelRecord>[]>([]);
   const [journal, setJournal] = useState<StoredRecord<JournalEntry>[]>([]);
   const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
+  const [notices, setNotices] = useState<StoredRecord<Notice>[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
-      const [r, c, s, sp, pl, st, lb, jn, pk] = await Promise.all([
+      const [r, c, s, sp, pl, st, lb, jn, pk, nt] = await Promise.all([
         api.reagents(),
         api.listRecords<Companion>("companion"),
         api.listRecords<StashFilament>("stash_filament"),
@@ -69,7 +74,10 @@ export default function App() {
         api.listRecords<JournalEntry>("journal"),
         // An older Hub doesn't know packs yet: just none.
         api.listRecords<PackRecord>("pack").catch(() => ({ records: [] as StoredRecord<PackRecord>[], problems: [] })),
+        // Nor notices.
+        api.listRecords<Notice>("notice").catch(() => ({ records: [] as StoredRecord<Notice>[], problems: [] })),
       ]);
+      setNotices(nt.records);
       setPacks(pk.records);
       setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setLabels(lb.records);
@@ -180,6 +188,7 @@ export default function App() {
       hubRecord,
       journal,
       packs,
+      notices,
       currency: stashSettings?.record.currency ?? "USD",
       status,
       loaded,
@@ -197,7 +206,7 @@ export default function App() {
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, reload],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.
@@ -222,6 +231,19 @@ export default function App() {
       un?.();
     };
   }, []);
+
+  // Notices change on their own (a print ends): every device looks again now and then, cheaply.
+  useEffect(() => {
+    if (pairing || !status?.library) return;
+    const look = () => {
+      if (document.visibilityState !== "visible") return;
+      api.listRecords<Notice>("notice").then((r) => setNotices(r.records)).catch(() => {});
+    };
+    const t = window.setInterval(look, 30000);
+    return () => window.clearInterval(t);
+  }, [pairing, status?.library]);
+  const waiting = openNotices(notices).map((n) => n.record);
+  const bell = (size?: number) => <WizardBell open={waiting} active={page === "notices"} size={size} onClick={() => ws.go("notices")} />;
 
   // Models waiting for a look (Incoming review), shown on the Vault's menu item.
   const [toReview, setToReview] = useState(0);
@@ -281,10 +303,11 @@ export default function App() {
       />
     );
 
-  const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
+  const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "notices" ? "Notifications" : page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
       <RunWatcher />
+      <NoticeWatcher />
       <div className={`app ${menuOpen ? "menu-open" : ""}`}>
         <div className="phone-bar">
           <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
@@ -292,6 +315,8 @@ export default function App() {
           </button>
           <img src="/emblem.png" alt="" width={28} height={28} />
           <span className="phone-title">{title}</span>
+          {bell(32)}
+          <span className="phone-bar-gap" />
           {!colorsOnly && <HerePicker compact />}
           <HubLink compact />
         </div>
@@ -303,6 +328,7 @@ export default function App() {
               <div className="brand-name">SpoolBook</div>
               <div className="brand-tag">Your filament spellbook</div>
             </div>
+            {bell()}
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
@@ -386,6 +412,7 @@ export default function App() {
           {page === "printers" && <PrintersPage />}
           {page === "lore" && <LorePage />}
           {page === "sites" && <SitesPage />}
+          {page === "notices" && <NoticesPage />}
         </main>
         {/* Phones: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />

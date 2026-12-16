@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1498,4 +1498,31 @@ export interface ProjectSheet {
   /** The printer model ("Bambu Lab A1"), beside the preset name in info.printer. */
   printer_model: string;
   plates: { index: number; name: string; objects: { name: string; count: number; filament?: number }[]; picture?: string }[];
+}
+
+/** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "other";
+
+/**
+ * Something that wants your attention (spec §6g): `notices/<id>.json` in the
+ * library, so every computer and phone sees the same list. The id is the
+ * notice's key: the same thing seen twice (or by two computers) is one notice.
+ */
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  level?: "info" | "warning" | "critical";
+  title: string;
+  text?: string;
+  /** When it happened (UTC). */
+  at: string;
+  /** Where to fix it: a page and what to open there. */
+  link?: { page: string; focus?: string; label?: string };
+  /** What it's about, for grouping and for clearing itself. */
+  about?: { printer?: string; spool?: string; artifact?: string; file?: string };
+  /** "condition": goes away by itself once fixed (a low spool swapped). "event": stays until cleared. */
+  mode?: "event" | "condition";
+  /** Cleared: kept a while so it isn't raised again, then tidied away. */
+  cleared_at?: string;
+  cleared_by?: string;
 }

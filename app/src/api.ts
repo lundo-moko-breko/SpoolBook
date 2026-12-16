@@ -239,14 +239,14 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
   return memLoading;
 }
 async function seedMem() {
-  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"]] as const) {
+  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"]] as const) {
     const recs = await preview<{ id: string }[]>(file, []);
     for (const r of recs) mem.set(`${dirOf(kind)}${r.id}.json`, { path: `${dirOf(kind)}${r.id}.json`, version: "1", record: r });
   }

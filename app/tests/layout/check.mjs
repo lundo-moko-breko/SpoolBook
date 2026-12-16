@@ -126,6 +126,7 @@ const PAGES = [
     await p.click("button:has-text('Choose a folder')");
     await p.waitForSelector(".vault-add-body");
   } },
+  { name: "notifications", nav: "Printer monitor", then: (p) => p.click(".wizard-bell >> visible=true") },
   { name: "settings", nav: "Settings" },
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
