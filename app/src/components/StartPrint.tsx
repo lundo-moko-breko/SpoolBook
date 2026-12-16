@@ -102,7 +102,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     setDryTemp(o.dryTemp);
     setDryHours(o.dryHours ?? 4);
   }, [targetId]);
-  const { spoolIn } = slotSpools(ws, printer, l);
+  const { spoolIn, nozzleWarning } = slotSpools(ws, printer, l);
   const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
   const bambu = l.control === "bambu";
   // Bambu prints can feed from the external spool holder; Anycubic LAN prints take ACE slots only.
@@ -226,6 +226,9 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         if (!sameMaterial(slot.material, f.material)) warnings.push(`The file wants ${f.material}, the slot has ${slot.material}.`);
         else if (!looksLike(slot, f.material, f.color)) warnings.push("The colors don't match.");
         if (left !== undefined && f.grams && left < f.grams) warnings.push(`The spool has about ${Math.round(left)} g left; this needs ${Math.round(f.grams)} g.`);
+        const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined;
+        const wear = nozzleWarning(slot, rg?.material ?? slot.material ?? f.material, rg?.abrasive);
+        if (wear) warnings.push(wear);
       }
       return { f, slot, sp, warnings };
     });

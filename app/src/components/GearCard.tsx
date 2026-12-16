@@ -36,7 +36,7 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
   const remove = (g: GearItem) => save(gear.filter((x) => x.id !== g.id), { nozzles: onHeads.map((h) => (h === g.id ? null : h)), plate: onPlate === g.id ? null : onPlate });
   const add = async () => {
     if (!adding) return;
-    const item: GearItem = { id: newGearId(adding, gear), kind: adding, count: Math.max(1, draft.count ?? 1), ...(adding === "nozzle" ? { size: Number(draft.size) || 0.4, type: draft.type || "brass" } : { type: draft.type || PLATE_TYPES[0] }), ...(draft.name?.trim() ? { name: draft.name.trim() } : {}) };
+    const item: GearItem = { id: newGearId(adding, gear), kind: adding, count: Math.max(1, draft.count ?? 1), ...(adding === "nozzle" ? { size: Number(draft.size) || 0.4, type: draft.type || "brass", ...(draft.high_flow ? { high_flow: true } : {}) } : { type: draft.type || PLATE_TYPES[0] }), ...(draft.name?.trim() ? { name: draft.name.trim() } : {}) };
     await save([...gear, item]);
     setAdding(null);
     setDraft({});
@@ -54,6 +54,7 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
               {NOZZLE_TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
           )}
+          {g.kind === "nozzle" && g.high_flow && <span className="tag" style={{ marginLeft: 6 }}>High flow</span>}
           {on && <span className="tag here" style={{ marginLeft: 6 }}>{g.kind === "plate" ? "On the printer" : heads > 1 ? `In head ${onHeads.map((h, i) => (h === g.id ? i + 1 : 0)).filter(Boolean).join(", ")}` : "Installed"}</span>}
         </span>
         <span className="gear-count">
@@ -106,6 +107,7 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
                   {NOZZLE_TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
               </label>
+              <label className="check"><input type="checkbox" checked={!!draft.high_flow} onChange={(e) => setDraft({ ...draft, high_flow: e.target.checked || undefined })} /> High flow</label>
             </>
           ) : (
             <label>Surface

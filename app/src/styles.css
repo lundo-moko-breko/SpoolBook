@@ -2267,6 +2267,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .feedmap.chanmode .feedmap-nozzle { flex-direction: column; gap: calc(12px + var(--chans, 4) * 6px); }
   .feedmap.chanmode .feedmap-nozzle-text { align-items: center; order: -1; }
   .feedmap.chanmode .feedmap-nozzles { justify-content: start; padding-left: 40px; }
+}
 .vault-slice-plates { display: flex; gap: 8px; align-items: center; }
 .vault-slice-plates input { width: 80px; }
 .vault-slice-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0; }
@@ -2300,4 +2301,17 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .overlay.center:has(> .project-sheet) { align-items: stretch; }
   .modal.project-sheet { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 16px; }
   .sheet-plates { grid-template-columns: 1fr; }
+}
+
+/* Printers › Edit: heads and nozzles */
+.heads-edit .form-grid { margin: 0; }
+.head-card .feed-card-top { flex-wrap: wrap; gap: 4px 10px; }
+.head-card .head-fed { flex: 1; min-width: 0; }
+.feed-fields label.head-flow { flex-direction: row; align-items: center; gap: 6px; align-self: end; padding-bottom: 8px; font-size: 13px; color: var(--ink); }
+.feed-fields label.head-flow input { width: auto; }
+.gear-add label.check { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+@media (max-width: 440px) {
+  .head-card .feed-fields { grid-template-columns: 1fr 1fr; }
+  .head-card .feed-fields label.head-flow { grid-column: 1 / -1; padding-bottom: 0; }
+  .head-card { padding: 10px; gap: 6px; }
 }
