@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { printerCode } from "../printerCode";
-import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicerInfo, StoredRecord, VaultWork } from "../types";
+import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SliceStatus, SlicerInfo, StoredRecord, VaultWork } from "../types";
 import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
@@ -38,6 +38,7 @@ export function WorkCopies(props: {
   stamp: number;
   onSaved: (r: StoredRecord<Artifact>, note: string) => void;
   onPrint: (path: string, work: boolean) => void;
+  onSlice?: (file: string) => void;
   onView: (file: string) => void;
   onError: (e: string) => void;
 }) {
@@ -97,6 +98,7 @@ export function WorkCopies(props: {
                   {w.kind === "sliced" && <button className="btn small-btn primary" onClick={() => props.onPrint(w.file, true)}>Print…</button>}
                   {w.kind !== "sliced" && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
                   {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id))}>Open again</button>}
+                  {w.kind === "project" && props.onSlice && <button className="btn small-btn" onClick={() => props.onSlice!(w.file)}>Slice…</button>}
                   <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file))}>Show</button>
                   <span className="vault-do">
                     {ms.length > 1 ? (
@@ -199,7 +201,7 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
@@ -262,10 +264,25 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
               initialSource={made.source}
               printerId={made.printer}
               output={made.output}
-              onOpened={(file, attention, slicer) => {
+              onOpened={async (file, attention, slicer, opened) => {
+                const fileName = file.split(/[\\/]/).pop() ?? file;
+                if (!opened && p) {
+                  // Saved to the Vault only: keep it as that printer's project (its own branch).
+                  const branch = printerCode(p.brand, p.model).toLowerCase();
+                  try {
+                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`);
+                    props.onKept?.(r);
+                    props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). Use Slice… or Open in the slicer from there.${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
+                    props.onClose();
+                  } catch (e) {
+                    setError(`It was written, but not kept in Projects and revisions: ${errText(e)}. It's under Working copies.`);
+                    props.onOpened();
+                  }
+                  return;
+                }
                 // Nothing to read: close, and say where it went. Warnings keep it open.
                 if (attention.length) return props.onOpened();
-                props.onOpened(`Opened ${file.split(/[\\/]/).pop()} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
+                props.onOpened(`Opened ${fileName} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
                 props.onClose();
               }}
             />
@@ -631,6 +648,108 @@ export function RecentlyDeleted(props: { a: Artifact; stamp: string; onRestored:
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+/**
+ * Slice a project right here: the slicer's command line slices a copy with
+ * the settings the project holds (no presets are changed), and the result is
+ * kept in the model's sliced files, ready to print. The page follows the
+ * slice (`status`), so this can close while it runs.
+ */
+export function SliceDialog(props: { a: Artifact; path: string; work: boolean; status: SliceStatus | null; onStarted: (job: string, slicer: string) => void; onCancel: () => void; onClose: () => void }) {
+  const [slicers, setSlicers] = useState<{ id: string; name: string }[] | null>(null);
+  const [slicer, setSlicer] = useState("");
+  const [plateMode, setPlateMode] = useState<"all" | "one">("all");
+  const [plate, setPlate] = useState(1);
+  const [strict, setStrict] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.vaultSliceSlicers().then((l) => { setSlicers(l); setSlicer(l[0]?.id ?? ""); }).catch((e) => setError(errText(e)));
+  }, []);
+  const name = props.path.split("/").pop() ?? props.path;
+  const s = props.status;
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      props.onStarted(await api.vaultSliceStart(props.a.id, props.path, { work: props.work, plate: plateMode === "one" ? plate : 0, strict, slicer: slicer || undefined }), slicers?.find((x) => x.id === slicer)?.name ?? "the slicer");
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="overlay center" onClick={props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
+        <h2>Slice {name}</h2>
+        {error && <div className="notice error">{error}</div>}
+        {!s ? (
+          <>
+            <p className="muted">
+              The slicer slices a copy with the settings already in this project: its printer, process and filaments. Nothing in your slicer changes, and the project stays as it is. The sliced file goes in this model's sliced files, under Ready to print.
+            </p>
+            {slicers && slicers.length === 0 && <div className="notice">No slicer here can slice on its own. Install OrcaSlicer, or set where it is in Settings › Slicers.</div>}
+            {slicers && slicers.length > 1 && (
+              <label className="field">
+                <span>Slice with</span>
+                <select value={slicer} onChange={(e) => setSlicer(e.target.value)}>
+                  {slicers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                </select>
+              </label>
+            )}
+            <label className="field">
+              <span>Plates</span>
+              <span className="vault-slice-plates">
+                <select value={plateMode} onChange={(e) => setPlateMode(e.target.value as "all" | "one")}>
+                  <option value="all">Every plate</option>
+                  <option value="one">One plate</option>
+                </select>
+                {plateMode === "one" && <input type="number" min={1} max={99} value={plate} onChange={(e) => setPlate(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} aria-label="Plate number" />}
+              </span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Stop if the slicer warns about anything (like a part that needs supports)
+            </label>
+            <div className="modal-foot">
+              <button className="btn" onClick={props.onClose}>Cancel</button>
+              <button className="btn primary" disabled={busy || !slicers?.length} onClick={start}>{busy ? "Starting…" : "Slice"}</button>
+            </div>
+          </>
+        ) : s.state === "running" ? (
+          <>
+            <p>{s.stage || "Slicing"} with {s.slicer || "the slicer"}… <span className="muted">{clock(s.seconds)}</span></p>
+            <div className="vault-slice-bar" role="progressbar" aria-label="Slicing"><span /></div>
+            <p className="muted small">You can close this: it keeps slicing, and the sliced file shows under Ready to print when it's done.</p>
+            <div className="modal-foot">
+              <button className="btn" onClick={props.onCancel}>Stop slicing</button>
+              <button className="btn primary" onClick={props.onClose}>Close</button>
+            </div>
+          </>
+        ) : (
+          <>
+            {s.state === "done" && <div className="notice">Sliced in {clock(s.seconds)}. It's kept as {s.file.split("/").pop()}, under Ready to print.</div>}
+            {s.state === "failed" && <div className="notice error">{s.error}</div>}
+            {s.state === "cancelled" && <div className="notice">Stopped. Nothing was kept.</div>}
+            {s.warnings.length > 0 && (
+              <>
+                <p><b>{s.slicer} warned:</b></p>
+                <ul className="vault-slice-warn">{s.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+                {s.state === "done" && <p className="muted small">Check these before printing; open the project in the slicer to see where.</p>}
+              </>
+            )}
+            <div className="modal-foot">
+              <button className="btn primary" onClick={props.onClose}>Close</button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
-import type { Artifact, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, WorkCopies } from "../components/VaultWork";
+import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
+import ProjectSheet from "../components/ProjectSheet";
 
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
@@ -465,6 +466,48 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
   const [editingFile, setEditingFile] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
+  // Slicing here: the dialog, and the slice the page follows (it keeps going when the dialog closes).
+  const [slicing, setSlicing] = useState<{ path: string; work: boolean } | null>(null);
+  const [sheetFor, setSheetFor] = useState<string | null>(null);
+  const [sliceJob, setSliceJob] = useState<string | null>(null);
+  const [slice, setSlice] = useState<SliceStatus | null>(null);
+  useEffect(() => {
+    api.vaultSliceCurrent().then((c) => { if (c && c.artifact === props.rec.record.id) { setSliceJob(c.job); setSlice(c); } }).catch(() => {});
+  }, [props.rec.record.id]);
+  useEffect(() => {
+    if (!sliceJob) return;
+    let gone = false;
+    const tick = async () => {
+      try {
+        const s = await api.vaultSliceStatus(sliceJob);
+        if (gone) return;
+        setSlice(s);
+        if (s.state === "running") {
+          timer = window.setTimeout(tick, 1000);
+          return;
+        }
+        setSliceJob(null);
+        if (s.state === "done") {
+          setWorkStamp(Date.now());
+          api.vaultRefresh(props.rec.record.id).then(props.onSaved).catch(() => {});
+        }
+      } catch (e) {
+        if (!gone) setError(String(e).replace(/^\w*Error: /, ""));
+        setSliceJob(null);
+      }
+    };
+    let timer = window.setTimeout(tick, 600);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+    };
+  }, [sliceJob]);
+  const closeSlice = () => {
+    // A clean finish, closed: say so on the page.
+    if (slice?.state === "done" && !slice.warnings.length) setNote(`Sliced ${slice.source.split("/").pop()} in ${Math.floor(slice.seconds / 60)}:${String(slice.seconds % 60).padStart(2, "0")}. It's under Ready to print.`);
+    if (slice && slice.state !== "running") setSlice(null);
+    setSlicing(null);
+  };
   const [addingFiles, setAddingFiles] = useState<"part" | "doc" | "image" | null>(null);
   const [slicer, setSlicerState] = useState<string>(() => {
     try {
@@ -522,6 +565,13 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       <div className="grid-wrap vault-view">
         {error && <div className="notice error">{error}</div>}
         {note && <div className="notice">{note}</div>}
+        {slice && !slicing && (
+          <div className={`notice vault-slicing ${slice.state === "failed" ? "error" : ""}`}>
+            {slice.state === "running" ? <>Slicing {slice.source.split("/").pop()} with {slice.slicer}… {Math.floor(slice.seconds / 60)}:{String(slice.seconds % 60).padStart(2, "0")}</> : slice.state === "done" ? <>Sliced {slice.source.split("/").pop()}: it's under Ready to print{slice.warnings.length ? `, with ${slice.warnings.length} warning${slice.warnings.length === 1 ? "" : "s"}` : ""}.</> : slice.state === "failed" ? <>Slicing {slice.source.split("/").pop()} failed: {slice.error}</> : <>Slicing stopped.</>}
+            <button className="btn small-btn" onClick={() => setSlicing({ path: slice.source, work: false })}>{slice.state === "running" ? "Show" : "Details"}</button>
+            {slice.state !== "running" && <button className="btn small-btn" onClick={() => setSlice(null)}>Dismiss</button>}
+          </div>
+        )}
         {!here && (
           <div className="notice">
             This model is linked to a folder on another computer{a.link ? ` (${Object.values(a.link.paths)[0]})` : ""}.{" "}
@@ -600,17 +650,14 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
                     const r = revOf(f.path);
                     return (
                       <tr key={f.path}>
-                        <td><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
+                        <td><button className="linkish vault-name" onClick={() => setSheetFor(f.path)} title="Details, plates and tools"><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b></button>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
                         <td className="muted small vault-meta">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
                         <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
                           {desktop && here && useSlicer && (
                             <button className="btn small-btn" onClick={() => run(async () => { await api.vaultOpen(a.id, "slicer", f.path, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f.path} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f.path} stays as it is.`)}>Open in {useSlicer.name}</button>
                           )}
-                          {here && <button className="btn small-btn" onClick={() => setViewing({ path: f.path, title: a.title })}>3D</button>}
-                          {desktop && here && <button className="btn small-btn" onClick={() => setFitting({ from: f.path })}>Fit to a printer…</button>}
-                          {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal", f.path))}>Show</button>}
-                          {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
+                          <button className="btn small-btn" onClick={() => setSheetFor(f.path)}>Details…</button>
                         </td>
                       </tr>
                     );
@@ -629,6 +676,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             stamp={workStamp}
             onSaved={(r, msg) => { props.onSaved(r); setNote(msg); }}
             onPrint={(path, work) => setPrinting({ path, work })}
+            onSlice={a.link ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: true }); }}
             onView={(file) => setViewing({ path: file, work: true, title: a.title })}
             onError={setError}
           />
@@ -709,10 +757,37 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       </div>
       {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
-      {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); props.onSaved(r); setNote(msg); }} />}
+      {sheetFor && (
+        <ProjectSheet
+          a={a}
+          path={sheetFor}
+          onClose={() => setSheetFor(null)}
+          tools={{
+            openIn: desktop && here && useSlicer ? { name: useSlicer.name, go: () => { const f = sheetFor; setSheetFor(null); run(async () => { await api.vaultOpen(a.id, "slicer", f, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f} stays as it is.`); } } : undefined,
+            slice: here && !a.link ? () => { setSlice(sliceJob ? slice : null); setSlicing({ path: sheetFor, work: false }); } : undefined,
+            fit: desktop && here ? () => { setFitting({ from: sheetFor }); setSheetFor(null); } : undefined,
+            view: here ? () => setViewing({ path: sheetFor, title: a.title }) : undefined,
+            show: desktop && here ? () => run(() => api.vaultOpen(a.id, "reveal", sheetFor)) : undefined,
+            edit: here ? () => setEditingFile(sheetFor) : undefined,
+            printSliced: here ? (p) => { setSheetFor(null); setPrinting({ path: p, work: false }); } : undefined,
+          }}
+        />
+      )}
+      {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} />}
+      {slicing && (
+        <SliceDialog
+          a={a}
+          path={slicing.path}
+          work={slicing.work}
+          status={slice}
+          onStarted={(job, slicerName) => { setSliceJob(job); setSlice({ job, state: "running", artifact: a.id, source: slicing.work ? `.spoolbook/work/${slicing.path}` : slicing.path, slicer: slicerName, seconds: 0, stage: "Starting", warnings: [], error: "", file: "" }); }}
+          onCancel={() => slice && api.vaultSliceCancel(slice.job).then((s) => { setSlice(s); setSliceJob(null); }).catch((e) => setError(String(e)))}
+          onClose={closeSlice}
+        />
+      )}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>

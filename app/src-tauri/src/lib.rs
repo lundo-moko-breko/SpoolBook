@@ -8,6 +8,7 @@ mod lanes;
 mod handoff;
 mod presets;
 mod slicers;
+mod slicing;
 mod vault;
 
 use std::path::{Path, PathBuf};

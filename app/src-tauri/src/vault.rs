@@ -752,6 +752,110 @@ fn trash_restore(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
     keep(state, &next, Some(&rec))
 }
 
+#[derive(Deserialize)]
+struct SliceArgs {
+    /// The model.
+    id: String,
+    /// A .3mf in the model, or a working copy's file name when `work`.
+    path: String,
+    #[serde(default)]
+    work: bool,
+    /// 0 = every plate.
+    #[serde(default)]
+    plate: u32,
+    /// Refuse a slice the slicer warns about.
+    #[serde(default)]
+    strict: bool,
+    /// Which slicer; the first one on this computer that slices from its command line otherwise.
+    #[serde(default)]
+    slicer: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct JobArgs {
+    job: String,
+}
+
+/// The slicers on this computer that can slice from their command line.
+fn slice_slicers(state: &AppState) -> Vec<Value> {
+    crate::slicing::CLI_SLICERS
+        .iter()
+        .filter(|id| crate::slicers::app_path(state, id).and_then(|a| crate::slicing::cli_program(&a)).is_some())
+        .map(|id| json!({ "id": id, "name": crate::slicers::name_of(id) }))
+        .collect()
+}
+
+/// Slices a project of a model in the background (see `slicing`).
+fn slice_start(state: &AppState, a: SliceArgs) -> CmdResult<String> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    if !a.path.to_ascii_lowercase().ends_with(".3mf") || vault::naming::role_of(&a.path) == "sliced" {
+        return Err("Only a .3mf project can be sliced.".into());
+    }
+    let input = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    let ids: Vec<&str> = match a.slicer.as_deref() {
+        Some(s) => vec![s],
+        None => crate::slicing::CLI_SLICERS.to_vec(),
+    };
+    let (slicer, program) = ids
+        .iter()
+        .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)).map(|p| (id.to_string(), p)))
+        .ok_or("No slicer that can slice on its own is on this computer. Install OrcaSlicer, or set where it is in Settings › Slicers.")?;
+    // The revision it was sliced from, so a newer one marks it out of date.
+    let from_rev = if a.work { vault::work::list(&root, &art).into_iter().find(|w| w.file == a.path).and_then(|w| w.rev) } else { art.revisions.iter().find(|r| r.file == a.path).map(|r| r.id.clone()) };
+    let source = if a.work { format!("{}/{}", vault::work::WORK, a.path) } else { a.path.clone() };
+    crate::slicing::start(program, &slicer, &input, &art.id, &source, a.plate, a.strict, from_rev)
+}
+
+/// Where a slice is; keeps the finished file in its model (replacing an
+/// older slice of the same name, which goes to the trash).
+fn slice_status(state: &AppState, job: &str) -> CmdResult<crate::slicing::SliceStatus> {
+    let artifact = crate::slicing::current().filter(|s| s.job == job).map(|s| s.artifact);
+    crate::slicing::status(job, |out, name, from_rev| {
+        let id = artifact.ok_or("The model isn't known.")?;
+        let (_, root) = store_root(state)?;
+        let (mut art, rec) = find(state, &id)?;
+        let rel = format!("{}/{name}", vault::sliced::SLICED);
+        if art.files.iter().any(|f| f.path == rel) {
+            art = vault::files::delete(&root, &art, &device(state), &rel)?;
+        }
+        let made = vault::SlicedFor { from_rev, ..Default::default() };
+        let next = vault::sliced::keep(&root, &art, &device(state), out, name, made)?;
+        let file = next.files.iter().filter(|f| f.role == "sliced").map(|f| f.path.clone()).find(|p| p == &rel).unwrap_or(rel);
+        keep(state, &next, Some(&rec))?;
+        Ok(file)
+    })
+}
+
+#[derive(Deserialize)]
+struct SheetArgs {
+    id: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+}
+
+/// A project's sheet: its settings, plates, objects and plate pictures.
+fn project_sheet(state: &AppState, a: SheetArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    if !a.path.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("That isn't a .3mf project.".into());
+    }
+    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    let bytes = std::fs::read(&p).map_err(|e| format!("Couldn't read {}: {e}", a.path))?;
+    let sheet = vault::sheet::read(&bytes)?;
+    let mut v = serde_json::to_value(&sheet).map_err(err)?;
+    if let Some(plates) = v.get_mut("plates").and_then(Value::as_array_mut) {
+        for (pv, plate) in plates.iter_mut().zip(&sheet.plates) {
+            if let Some(png) = &plate.picture {
+                pv["picture"] = Value::String(data_url(png, "plate.png"));
+            }
+        }
+    }
+    Ok(v)
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
@@ -791,6 +895,12 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_part_thumb" => to(serde_json::to_value(part_thumb_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_parts_project" => parts_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
+        "vault_project_sheet" => project_sheet(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_slice_slicers" => Ok(Value::Array(slice_slicers(state))),
+        "vault_slice_start" => slice_start(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
+        "vault_slice_status" => to(serde_json::to_value(slice_status(state, &serde_json::from_value::<JobArgs>(args).map_err(parse)?.job)?)),
+        "vault_slice_cancel" => to(serde_json::to_value(crate::slicing::cancel(&serde_json::from_value::<JobArgs>(args).map_err(parse)?.job)?)),
+        "vault_slice_current" => to(serde_json::to_value(crate::slicing::current())),
         _ => Err(format!("Unknown command: {cmd}")),
     }
 }
