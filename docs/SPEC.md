@@ -1039,7 +1039,11 @@ Before starting, SpoolBook checks the job against the companion's current state:
   - Bambu H2D: two nozzles; each AMS (and each external spool) feeds the left or right one. Reading per-nozzle slots from the printer's report is still to do (verify against OpenBambuAPI and a real H2D report).
   - Snapmaker U1 and other toolchangers (Klipper toolchanger, Prusa XL): one feed per tool, all loaded at once; per-tool slots from Moonraker's toolchanger/extruder objects, still to do.
   - IDEX and multi-tool Klipper: the same lanes, from the printer's tool list; an unknown slot-to-nozzle mapping draws to nozzle 1 until the printer says.
-  - Preview fixtures: A1 (AMS + spool holder), S1 Max (ACE), H2D (two nozzles), U1 (four tools).
+  - **One spool per nozzle** (U1, InfiMech MX Pro's 8 holders): the holders sit two to a row around the alley like a loop, the first half down the left and the rest up the right, so with lanes in nozzle order no line crosses. On phones they're listed in nozzle order with the lanes the other way round, again with no crossings.
+  - **Up to 9 nozzles fit across the top:** more than 4 get narrower columns, and on phones they show as numbers, with only the current temperature when there are more than 4. The full name and temperatures are in the tooltip.
+  - **Nozzle size** sits on each heater block (.2, .25, .4, .6, .8), taken from the nozzle installed on that head in SpoolBook (Printers › Edit › gear). Still to do: the size the printer reports (Bambu sends a nozzle diameter), and nozzle changers (H2C-style, two heads plus a rack): the mounted nozzle on its head and a strip showing the nozzles waiting in the rack.
+  - Lay out what the printer reports and how its feeds are set up, never from a model name: one nozzle with a shared unit gets the alley; one spool per nozzle gets the loop; several nozzles sharing units get grouped feeders, each with its "to nozzle N" lane.
+  - Preview fixtures: A1 (AMS + spool holder), S1 Max (ACE), H2D (two nozzles), U1 (four tools), MX Pro (eight tools).
 
 ## 6c. Scrying glass: cameras
 

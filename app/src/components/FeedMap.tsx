@@ -22,6 +22,10 @@ export interface FeedGroup {
 export interface FeedNozzle {
   label: string;
   temp?: string;
+  /** Nozzle diameter shown on the heater block: ".4", ".25". */
+  size?: string;
+  /** Its kind in words, for the tooltip (Hardened steel 0.4 mm). */
+  about?: string;
   /** How hot it is now and where it's heading, °C: the drawing goes grey → orange → red. */
   actual?: number;
   target?: number;
@@ -115,7 +119,11 @@ export function FeedMap(props: {
 
   // Each nozzle's lane in the alley, left to right like the nozzles.
   const laneGap = g ? Math.min(10, (g.aw - 8) / heads) : 10;
-  const laneX = (h: number) => (g ? g.ax + (h - (heads + 1) / 2) * laneGap : 0);
+  // One column (phones) with one spool per nozzle listed in nozzle order: lanes
+  // run the other way, so no strand crosses a lane on its way in.
+  const narrow = !!g && g.ax < g.w / 3;
+  const flip = narrow && packed(props.groups).some((p) => p.kind === "singles");
+  const laneX = (h: number) => (g ? g.ax + ((flip ? heads + 1 - h : h) - (heads + 1) / 2) * laneGap : 0);
   const path = (slot: number, h: number): string | null => {
     const s = g?.slots[slot];
     const n = g?.nozzles[Math.min(h, g.nozzles.length) - 1];
@@ -132,7 +140,7 @@ export function FeedMap(props: {
 
   return (
     <div className={`feedmap ${heads > 1 ? "multi" : ""}`} ref={wrap} style={{ ["--alley" as string]: `${Math.max(44, heads * 10 + 16)}px` }}>
-      <div className="feedmap-nozzles" style={heads > 1 ? { paddingBottom: 14 + heads * 9 } : undefined}>
+      <div className={`feedmap-nozzles ${heads > 4 ? "many" : heads > 2 ? "some" : ""}`} style={{ gridTemplateColumns: heads === 1 ? "auto" : `repeat(${heads}, minmax(0, ${heads > 4 ? 64 : 96}px))`, ...(heads > 1 ? { paddingBottom: 14 + heads * 9 } : {}) }}>
         {props.nozzles.map((n, i) => {
           const slot = want[i];
           const heat = heatOf(n.actual, n.target);
@@ -142,31 +150,33 @@ export function FeedMap(props: {
           const ramping = !!n.target && n.actual !== undefined && n.actual < n.target - 3 && heat > 0;
           const idle = heads > 1 && props.feeding && printingNozzle !== i + 1;
           return (
-            <div key={i} className={`feedmap-nozzle ${idle ? "idle" : ""}`} data-nozzle={i + 1}>
+            <div key={i} className={`feedmap-nozzle ${idle ? "idle" : ""}`} data-nozzle={i + 1} title={[n.label, n.about, n.actual !== undefined ? `${Math.round(n.actual)}°${n.target ? ` → ${Math.round(n.target)}°` : ""}` : ""].filter(Boolean).join(" · ")}>
               <svg className={`feedmap-nozzle-art ${heat > 0 ? "hot" : ""} ${ramping ? "ramping" : ""}`} style={fill ? { ["--heat" as string]: fill } : undefined} viewBox="0 0 30 34" width="30" height="34" aria-hidden>
                 <rect x="3" y="2" width="24" height="16" rx="3" className="feedmap-heater" style={block} />
                 <rect x="10" y="18" width="10" height="5" className="feedmap-heater" style={block} />
+                {n.size && <text x="15" y="13.5" textAnchor="middle" className={`feedmap-size ${heat > 0.5 ? "on-hot" : ""}`}>{n.size}</text>}
                 <path d="M 9 23 H 21 L 15 32 Z" style={{ fill: slot !== undefined ? props.colors[slot] : "var(--panel-2)" }} className="feedmap-tip" />
               </svg>
               <span className="feedmap-nozzle-text">
-                <span className="small">{n.label}</span>
-                <b className="small">{n.temp ?? "—"}</b>
+                <span className="small feedmap-nozzle-name">{n.label}</span>
+                <span className="small feedmap-nozzle-no">{i + 1}</span>
+                <b className="small feedmap-t-full">{n.temp ?? "—"}</b>
+                <b className="small feedmap-t-short">{n.actual !== undefined ? `${Math.round(n.actual)}°` : "—"}</b>
               </span>
             </div>
           );
         })}
       </div>
-      {props.groups.map((gr) => {
-        const half = gr.slots.length > 1;
-        return (
-          <div key={gr.key} className="feedmap-group">
+      {packed(props.groups).map((pk) =>
+        pk.kind === "group" ? (
+          <div key={pk.g.key} className="feedmap-group">
             <div className="feedmap-alley" aria-hidden />
             <div className="feedmap-head">
-              <b>{gr.name}</b> {heads > 1 && <span className="muted small">to nozzle {gr.head}</span>} {gr.dots}
+              <b>{pk.g.name}</b> {heads > 1 && <span className="muted small">to nozzle {pk.g.head}</span>} {pk.g.dots}
             </div>
-            {gr.env && <div className="feedmap-env">{gr.env}</div>}
-            {gr.slots.map((s, i) => {
-              const side = half && i % 2 === 1 ? "r" : "l";
+            {pk.g.env && <div className="feedmap-env">{pk.g.env}</div>}
+            {pk.g.slots.map((s, i) => {
+              const side = pk.g.slots.length > 1 && i % 2 === 1 ? "r" : "l";
               return (
                 <div key={s} className={`feedmap-tile ${side}`} data-slot={s}>
                   {props.tile(s, side)}
@@ -174,8 +184,21 @@ export function FeedMap(props: {
               );
             })}
           </div>
-        );
-      })}
+        ) : (
+          // One spool per feed (a toolchanger's holders): two to a row, each named.
+          <div key={pk.gs[0].key} className="feedmap-group">
+            <div className="feedmap-alley" aria-hidden />
+            {around(pk.gs).map(([x, side]) => {
+              return (
+                <div key={x.key} className={`feedmap-tile single ${side}`} data-slot={x.slots[0]} style={{ ["--ord" as string]: x.head }}>
+                  <div className="feedmap-cap small"><b>{x.name}</b>{heads > 1 && <span className="muted"> · to nozzle {x.head}</span>}</div>
+                  {props.tile(x.slots[0], side)}
+                </div>
+              );
+            })}
+          </div>
+        ),
+      )}
       {g && (
         <svg className="feedmap-svg" width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden>
           {stubs.map(([k, c]) => {
@@ -196,6 +219,37 @@ export function FeedMap(props: {
       )}
     </div>
   );
+}
+
+type Packed = { kind: "group"; g: FeedGroup } | { kind: "singles"; gs: FeedGroup[] };
+/** Feeders with one slot each and nothing else to show sit together, two to a row. */
+function packed(groups: FeedGroup[]): Packed[] {
+  const out: Packed[] = [];
+  for (const g of groups) {
+    const single = g.slots.length === 1 && !g.env;
+    const last = out[out.length - 1];
+    if (single && last?.kind === "singles") last.gs.push(g);
+    else if (single && groups.filter((x) => x.slots.length === 1 && !x.env).length > 1) out.push({ kind: "singles", gs: [g] });
+    else out.push({ kind: "group", g });
+  }
+  return out;
+}
+
+/**
+ * One-spool feeds placed around the alley like a loop: the first half down the
+ * left, the rest up the right. With lanes in nozzle order, no line crosses another.
+ */
+function around(gs: FeedGroup[]): [FeedGroup, "l" | "r"][] {
+  const sorted = [...gs].sort((a, b) => a.head - b.head);
+  if (sorted.length < 2) return sorted.map((g) => [g, "l"]);
+  const left = sorted.slice(0, Math.ceil(sorted.length / 2));
+  const right = sorted.slice(left.length).reverse();
+  const out: [FeedGroup, "l" | "r"][] = [];
+  left.forEach((g, i) => {
+    out.push([g, "l"]);
+    if (right[i]) out.push([right[i], "r"]);
+  });
+  return out;
 }
 
 /** One nozzle's line: pulls the old filament back, then runs the new one up. */

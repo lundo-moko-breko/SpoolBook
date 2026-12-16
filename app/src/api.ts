@@ -377,6 +377,20 @@ function previewLiveOne(host = "", idle = false): Live {
         { index: 3, status: "loaded", material: "PETG", color: "#222222", unit: "Tool 4" },
       ],
     } : {}),
+    ...(host === "mx" ? {
+      model: "InfiMech MX Pro", control: undefined, options: undefined, feeders: undefined, active_slot: 0, nozzle_slots: [0, 1, 2, 3, 4, 5, 6, 7], active_nozzle: 5,
+      temps: [...[215, 150, 30, 30, 30, 220, 30, 30].map((a, i) => ({ name: i ? `nozzle${i + 1}` : "nozzle", actual: a, ...(a > 100 ? { target: 220 } : {}) })), { name: "bed", actual: 60, target: 60 }, { name: "chamber", actual: 40, target: 45 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#ffffff", unit: "Holder 1" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", unit: "Holder 2" },
+        { index: 2, status: "loaded", material: "PLA", color: "#2f6fd6", unit: "Holder 3" },
+        { index: 3, status: "loaded", material: "PLA", color: "#222222", unit: "Holder 4" },
+        { index: 4, status: "loaded", material: "PLA", color: "#f5c518", unit: "Holder 5" },
+        { index: 5, status: "loaded", material: "PLA", color: "#3cb371", unit: "Holder 6" },
+        { index: 6, status: "loaded", material: "PLA", color: "#9b59b6", unit: "Holder 7" },
+        { index: 7, status: "loaded", material: "PLA", color: "#ff8c00", unit: "Holder 8" },
+      ],
+    } : {}),
     ...(host === "a1" ? {
       model: "Bambu Lab A1", control: "bambu", options: undefined, feeders: undefined, active_slot: 4,
       temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 65.1, target: 65 }],

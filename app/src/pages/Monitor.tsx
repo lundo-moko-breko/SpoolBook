@@ -827,7 +827,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             groups={feedGroups}
             nozzles={Array.from({ length: heads }, (_, i) => {
               const t = nozzleTemps[i];
-              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, temp: !t ? "—" : heads > 1 ? `${Math.round(t.actual)}${t.target ? `→${Math.round(t.target)}` : ""}°${t.target ? "" : " off"}` : `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : " · off"}` };
+              const gear = printer.gear?.find((x) => x.id === printer.installed?.nozzles?.[i]);
+              const mm = gear?.size ?? (heads === 1 && printer.nozzles?.length === 1 ? Number(printer.nozzles[0]) || undefined : undefined);
+              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", actual: t?.actual, target: t?.target, size: mm ? String(mm).replace(/^0\./, ".") : undefined, about: gear ? [gear.name ?? gear.type?.replace(/_/g, " "), mm ? `${mm} mm` : ""].filter(Boolean).join(" ") : undefined, temp: !t ? "—" : heads > 1 ? `${Math.round(t.actual)}${t.target ? `→${Math.round(t.target)}` : ""}°${t.target ? "" : " off"}` : `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : " · off"}` };
             })}
             active={l.active_slot}
             loaded={l.nozzle_slots}
