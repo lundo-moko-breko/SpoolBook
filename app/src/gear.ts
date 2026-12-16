@@ -23,10 +23,11 @@ export const NOZZLE_SIZES = [0.2, 0.25, 0.4, 0.5, 0.6, 0.8, 1.0];
 
 export const HEAD_KINDS: { id: import("./types").HeadKind; label: string; hint: string }[] = [
   { id: "single", label: "One head", hint: "One nozzle; a multi-material unit swaps filament in it" },
-  { id: "independent", label: "Independent heads", hint: "Two or more heads that print on their own: IDEX, an H2D's two nozzles, an IDEX add-on" },
+  { id: "independent", label: "Independent heads", hint: "Two or more heads that print on their own: IDEX (copy and mirror modes), an H2D's two nozzles" },
   { id: "toolchanger", label: "Tool changer", hint: "A head per tool, parked and picked up: Snapmaker U1, InfiMech MX Pro, Prusa XL" },
   { id: "channels", label: "One nozzle, a channel per filament", hint: "Filaments meet only in the tip, so they share one temperature: Creality SPARKX i8 QuarTeks" },
-  { id: "changer", label: "Heads with a nozzle changer", hint: "Nozzles swapped from a rack onto the heads" },
+  { id: "indx", label: "INDX (nozzle tools in a dock)", hint: "One smart head that docks thin induction-heated nozzle tools, each with its own filament: Bondtech INDX, e.g. on a Prusa Core One (typically 4 to 8 tools)" },
+  { id: "changer", label: "Nozzle changer", hint: "Spare nozzles, without filament, swapped onto the heads from a rack" },
 ];
 
 export function gearLabel(g: GearItem): string {

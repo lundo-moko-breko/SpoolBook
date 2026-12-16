@@ -417,6 +417,9 @@ export interface Companion {
   nozzle_channels?: number;
   /**
    * How the heads work: one head; independent heads (IDEX, H2D-style two heads);
+   * INDX = one smart head that docks thin induction-heated nozzle tools, each with its own
+   * filament (Bondtech, e.g. on a Prusa Core One; `heads` = tool count);
+   * nozzle changer = nozzles without filament swapped onto the heads;
    * a tool changer (U1, MX Pro); one nozzle with a channel per filament; or heads
    * with a nozzle changer. Unset = one head, or independent heads when `heads` > 1.
    */
@@ -610,7 +613,7 @@ export interface Place {
 
 export type Enclosure = "open" | "enclosed" | "heated";
 
-export type HeadKind = "single" | "independent" | "toolchanger" | "channels" | "changer";
+export type HeadKind = "single" | "independent" | "toolchanger" | "indx" | "channels" | "changer";
 
 export type FeedKind = "unit" | "holder" | "port" | "direct" | "other";
 
