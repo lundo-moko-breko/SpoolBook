@@ -315,7 +315,7 @@ export default function App() {
           </button>
           <img src="/emblem.png" alt="" width={28} height={28} />
           <span className="phone-title">{title}</span>
-          {bell(32)}
+          {bell(34)}
           <span className="phone-bar-gap" />
           {!colorsOnly && <HerePicker compact />}
           <HubLink compact />

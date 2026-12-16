@@ -2368,7 +2368,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .site-other { padding: 14px; display: grid; gap: 6px; }
 /* Notifications: the wizard with the staff (top bar), and the Notifications page (spec §6g). */
 .wizard-bell {
-  position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 40px; margin-left: auto;
+  position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto;
   padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer;
   --orb: var(--accent);
 }
@@ -2376,22 +2376,41 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .wizard-bell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wizard-bell.warning { --orb: var(--warn); }
 .wizard-bell.critical { --orb: var(--bad); }
-.wizard-bell .wb-orb { fill: none; stroke: currentColor; stroke-width: 1.4; transition: fill 0.3s; }
-.wizard-bell .wb-halo { fill: var(--orb); opacity: 0; }
-.wizard-bell.lit { color: var(--ink); }
-.wizard-bell.lit .wb-orb { fill: var(--orb); stroke: var(--orb); animation: wb-orb 2.4s ease-in-out infinite; }
-.wizard-bell.lit .wb-halo { animation: wb-halo 2.4s ease-in-out infinite; transform-origin: 28.4px 5.8px; }
-.wizard-bell.critical .wb-orb, .wizard-bell.critical .wb-halo { animation-duration: 1.1s; }
-@keyframes wb-orb { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
-@keyframes wb-halo { 0%, 100% { opacity: 0.12; transform: scale(0.75); } 50% { opacity: 0.55; transform: scale(1.15); } }
+.wb-art { position: relative; display: block; border-radius: 50%; }
+.wb-art img { position: relative; display: block; width: 100%; height: 100%; user-select: none; }
+/* Shows only through the see-through orb and rays. */
+.wb-light {
+  position: absolute; inset: 1.5%; border-radius: 50%;
+  background: radial-gradient(circle at 72% 34%, #ffffff 0 3%, var(--orb-a) 10%, var(--orb-b) 30%, var(--orb-a) 50%);
+  --orb-a: #b8c6d6; --orb-b: #7d8fa5;
+}
+.wizard-bell.lit .wb-light { animation: wb-cycle-info 3s ease-in-out infinite; }
+.wizard-bell.warning .wb-light { animation-name: wb-cycle-warning; }
+.wizard-bell.critical .wb-light { animation-name: wb-cycle-critical; animation-duration: 1.2s; }
+@keyframes wb-cycle-info {
+  0%, 100% { --orb-a: #b49bff; --orb-b: #6a3fd4; filter: brightness(1); }
+  33% { --orb-a: #8fd0ff; --orb-b: #2f6fd6; filter: brightness(1.35); }
+  66% { --orb-a: #f0a8ff; --orb-b: #9b3fd4; filter: brightness(1.1); }
+}
+@keyframes wb-cycle-warning {
+  0%, 100% { --orb-a: #ffd36b; --orb-b: #d88a1f; filter: brightness(1); }
+  50% { --orb-a: #fff2a8; --orb-b: #f0b429; filter: brightness(1.4); }
+}
+@keyframes wb-cycle-critical {
+  0%, 100% { --orb-a: #ff8a6b; --orb-b: #c0392b; filter: brightness(1); }
+  50% { --orb-a: #ffd0a8; --orb-b: #ff3b1f; filter: brightness(1.5); }
+}
+@property --orb-a { syntax: "<color>"; inherits: false; initial-value: #b8c6d6; }
+@property --orb-b { syntax: "<color>"; inherits: false; initial-value: #7d8fa5; }
 .wb-count {
   position: absolute; right: -1px; bottom: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
   background: var(--orb); color: #fff; font-size: 10px; font-weight: 800; line-height: 16px; text-align: center;
   box-shadow: 0 0 0 2px var(--panel); font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wizard-bell.lit .wb-orb { animation: none; }
-  .wizard-bell.lit .wb-halo { animation: none; opacity: 0.4; }
+  .wizard-bell.lit .wb-light { animation: none; --orb-a: #b49bff; --orb-b: #6a3fd4; }
+  .wizard-bell.warning .wb-light { --orb-a: #ffd36b; --orb-b: #d88a1f; }
+  .wizard-bell.critical .wb-light { --orb-a: #ff8a6b; --orb-b: #c0392b; }
 }
 .brand .wizard-bell { margin-right: -6px; }
 .phone-bar .wizard-bell { margin-left: -4px; }
