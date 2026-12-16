@@ -42,7 +42,8 @@ interface Geom {
   h: number;
   ax: number;
   aw: number;
-  nozzles: { x: number; y: number }[];
+  /** Each nozzle drawing: center x, bottom (y), top, left and right. */
+  nozzles: { x: number; y: number; top: number; left: number; right: number }[];
   /** Where filament leaves each spool: the bottom of what's wound on it. */
   slots: Record<number, { x: number; y: number }>;
 }
@@ -65,6 +66,14 @@ export function FeedMap(props: {
   colors: Record<number, string>;
   /** How full each slot's spool is, 0-1 (where the filament leaves it). */
   fills?: Record<number, number | undefined>;
+  /**
+   * One nozzle with a channel per filament that only meet in the tip (Creality's
+   * QuarTeks on the SPARKX i8): every loaded filament stays in its channel, and a
+   * gear flips which one is pushed out of the tip. Slot N = channel N.
+   */
+  channels?: number;
+  /** A problem to show under the nozzle (filaments that can't share its one temperature). */
+  warn?: string;
   tile: (slot: number, side: "l" | "r") => ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -82,7 +91,7 @@ export function FeedMap(props: {
     const ax = a.left + a.width / 2 - r.left;
     const nozzles = [...w.querySelectorAll("[data-nozzle] .feedmap-nozzle-art")].map((n) => {
       const b = n.getBoundingClientRect();
-      return { x: b.left + b.width / 2 - r.left, y: b.bottom - r.top };
+      return { x: b.left + b.width / 2 - r.left, y: b.bottom - r.top, top: b.top - r.top, left: b.left - r.left, right: b.right - r.left };
     });
     const slots: Geom["slots"] = {};
     for (const t of w.querySelectorAll<HTMLElement>("[data-slot]")) {
@@ -135,14 +144,48 @@ export function FeedMap(props: {
     const jog = ny + 12 + 9 * (n.x > lx ? h - 1 : heads - h);
     return `M ${s.x} ${s.y} H ${lx} V ${jog} H ${n.x} V ${ny}`;
   };
-  const stubs = g ? Object.entries(props.colors).filter(([k]) => !shown.has(Number(k)) && g.slots[Number(k)]) : [];
+  // Channel nozzle: every loaded slot runs up its own lane into the nozzle, fanning into the tip.
+  const chans = heads === 1 && (props.channels ?? 0) > 1 ? props.channels! : 0;
+  const chanSlots = chans ? Object.keys(props.colors).map(Number).sort((a, b) => a - b).filter((k) => k < chans && g?.slots[k]) : [];
+  const chanOf = (slot: number) => slot + 1;
+  // Each channel runs up its alley lane, around its side of the nozzle, in at the
+  // top and down its own channel to the shared tip (like Creality's cutaway).
+  const chanPath = (slot: number): string | null => {
+    const s = g?.slots[slot];
+    const n = g?.nozzles[0];
+    if (!g || !s || !n) return null;
+    const c = chanOf(slot);
+    const gap = Math.min(10, (g.aw - 8) / chans);
+    const w = n.right - n.left;
+    let lx: number, sx: number, top: number, ex: number, jog: number;
+    if (narrow) {
+      // One column: every channel comes round the left of the nozzle, nested, the last outermost.
+      const k = chans - c;
+      lx = g.ax + (k - (chans - 1) / 2) * gap;
+      sx = n.left - 7 - k * 6;
+      top = n.top - 8 - k * 6;
+      ex = n.x + (k - (chans - 1) / 2) * -(w * 0.17);
+      jog = n.y + 12 + 7 * (c - 1);
+    } else {
+      lx = g.ax + (c - (chans + 1) / 2) * gap;
+      const left = c <= chans / 2;
+      const k = left ? Math.ceil(chans / 2) - c : c - Math.ceil(chans / 2) - 1; // 0 = innermost
+      sx = left ? n.left - 7 - k * 6 : n.right + 7 + k * 6;
+      top = n.top - 8 - k * 6;
+      ex = n.x + (c - (chans + 1) / 2) * (w * 0.17);
+      jog = n.y + 12 + 7 * (sx > lx ? c - 1 : chans - c);
+    }
+    return `M ${s.x} ${s.y} H ${lx} V ${jog} H ${sx} V ${top} L ${ex} ${n.top + 3} L ${ex + (n.x - ex) * 0.75} ${n.y - 12} L ${n.x} ${n.y - 3}`;
+  };
+  const activeChan = chans && props.active !== undefined && props.colors[props.active] !== undefined ? props.active : undefined;
+  const stubs = g ? Object.entries(props.colors).filter(([k]) => !shown.has(Number(k)) && !chanSlots.includes(Number(k)) && g.slots[Number(k)]) : [];
   const printingNozzle = props.activeNozzle ?? 1;
 
   return (
-    <div className={`feedmap ${heads > 1 ? "multi" : ""}`} ref={wrap} style={{ ["--alley" as string]: `${Math.max(44, heads * 10 + 16)}px` }}>
+    <div className={`feedmap ${heads > 1 ? "multi" : ""} ${chans ? "chanmode" : ""}`} ref={wrap} style={{ ["--alley" as string]: `${Math.max(44, heads * 10 + 16)}px`, ["--chans" as string]: chans }}>
       <div className={`feedmap-nozzles ${heads > 4 ? "many" : heads > 2 ? "some" : ""}`} style={{ gridTemplateColumns: heads === 1 ? "auto" : `repeat(${heads}, minmax(0, ${heads > 4 ? 64 : 96}px))`, ...(heads > 1 ? { paddingBottom: 14 + heads * 9 } : {}) }}>
         {props.nozzles.map((n, i) => {
-          const slot = want[i];
+          const slot = chans ? activeChan : want[i];
           const heat = heatOf(n.actual, n.target);
           const fill = heatColor(heat);
           const block = fill ? { fill } : undefined;
@@ -151,7 +194,7 @@ export function FeedMap(props: {
           const idle = heads > 1 && props.feeding && printingNozzle !== i + 1;
           return (
             <div key={i} className={`feedmap-nozzle ${idle ? "idle" : ""}`} data-nozzle={i + 1} title={[n.label, n.about, n.actual !== undefined ? `${Math.round(n.actual)}°${n.target ? ` → ${Math.round(n.target)}°` : ""}` : ""].filter(Boolean).join(" · ")}>
-              <svg className={`feedmap-nozzle-art ${heat > 0 ? "hot" : ""} ${ramping ? "ramping" : ""}`} style={fill ? { ["--heat" as string]: fill } : undefined} viewBox="0 0 30 34" width="30" height="34" aria-hidden>
+              <svg className={`feedmap-nozzle-art ${heat > 0 ? "hot" : ""} ${ramping ? "ramping" : ""}`} style={fill ? { ["--heat" as string]: fill } : undefined} viewBox="0 0 30 34" width="30" height="34" aria-hidden preserveAspectRatio="none">
                 <rect x="3" y="2" width="24" height="16" rx="3" className="feedmap-heater" style={block} />
                 <rect x="10" y="18" width="10" height="5" className="feedmap-heater" style={block} />
                 {n.size && <text x="15" y="13.5" textAnchor="middle" className={`feedmap-size ${heat > 0.5 ? "on-hot" : ""}`}>{n.size}</text>}
@@ -162,6 +205,16 @@ export function FeedMap(props: {
                 <span className="small feedmap-nozzle-no">{i + 1}</span>
                 <b className="small feedmap-t-full">{n.temp ?? "—"}</b>
                 <b className="small feedmap-t-short">{n.actual !== undefined ? `${Math.round(n.actual)}°` : "—"}</b>
+                {chans > 0 && (
+                  <span className="small muted feedmap-chan-note">
+                    <svg className="feedmap-gear" viewBox="-10 -10 20 20" width="14" height="14" aria-hidden style={{ transform: `rotate(${(activeChan ?? 0) * 90}deg)` }}>
+                      <path d={GEAR} />
+                      <circle r="2.4" className="feedmap-gear-hub" />
+                    </svg>
+                    {chans} channels, one tip
+                  </span>
+                )}
+                {props.warn && <span className="small warn-text feedmap-warn">⚠ {props.warn}</span>}
               </span>
             </div>
           );
@@ -212,14 +265,39 @@ export function FeedMap(props: {
               </g>
             );
           })}
-          {want.map((slot, i) => (
-            <FeedLine key={i} want={slot} path={(s) => path(s, i + 1)} colors={props.colors} flowing={props.feeding && printingNozzle === i + 1} />
-          ))}
+          {chans > 0
+            ? chanSlots.map((k) => {
+                const d = chanPath(k);
+                if (!d) return null;
+                const on = k === activeChan;
+                return (
+                  <g key={k} className={`feedmap-chan ${on ? "on" : ""}`}>
+                    <path d={d} className="feedmap-line-edge" />
+                    <path d={d} className="feedmap-line" style={{ stroke: props.colors[k] }} />
+                    {on && props.feeding && <path d={d} className="feedmap-flow" />}
+                  </g>
+                );
+              })
+            : want.map((slot, i) => (
+                <FeedLine key={i} want={slot} path={(s) => path(s, i + 1)} colors={props.colors} flowing={props.feeding && printingNozzle === i + 1} />
+              ))}
         </svg>
       )}
     </div>
   );
 }
+
+/** A small gear with 8 teeth, centered on 0,0. */
+const GEAR = (() => {
+  const pts: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? 6.4 : 9;
+    const a1 = ((i - 0.35) * Math.PI) / 8;
+    const a2 = ((i + 0.35) * Math.PI) / 8;
+    pts.push(`${(r * Math.cos(a1)).toFixed(2)},${(r * Math.sin(a1)).toFixed(2)}`, `${(r * Math.cos(a2)).toFixed(2)},${(r * Math.sin(a2)).toFixed(2)}`);
+  }
+  return `M ${pts.join(" L ")} Z`;
+})();
 
 type Packed = { kind: "group"; g: FeedGroup } | { kind: "singles"; gs: FeedGroup[] };
 /** Feeders with one slot each and nothing else to show sit together, two to a row. */

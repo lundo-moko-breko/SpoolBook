@@ -833,6 +833,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             })}
             active={l.active_slot}
             loaded={l.nozzle_slots}
+            channels={heads === 1 ? channelsOf(printer) : undefined}
+            warn={heads === 1 && channelsOf(printer) ? sharedHeatWarning(l.slots.filter((s) => s.status === "loaded").map((s) => { const sp = spoolIn(s); const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined; return { material: rg?.material ?? s.material, temp: rg?.nozzle_temp }; })) : undefined}
             activeNozzle={l.active_nozzle}
             feeding={l.state === "printing"}
             fills={Object.fromEntries(l.slots.map((s) => { const sp = spoolIn(s); const pct = sp ? amountLeft(sp.record).pct : s.remain_pct; return [s.index, pct === undefined ? undefined : pct / 100]; }))}
@@ -1002,6 +1004,27 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       </div>
     </div>
   );
+}
+
+/**
+ * Nozzles with a channel per filament that meet only in the tip (Creality's
+ * QuarTeks on the SPARKX i8: four channels, one heater). Set on the printer, or
+ * known from the maker.
+ */
+export function channelsOf(c: Companion): number | undefined {
+  if (c.nozzle_channels) return c.nozzle_channels > 1 ? c.nozzle_channels : undefined;
+  return /spark\s*x\s*i8/i.test(`${c.brand} ${c.model}`) ? 4 : undefined;
+}
+
+/** Filaments that sit in one heated nozzle together must print at a temperature they share. */
+export function sharedHeatWarning(loaded: { material?: string; temp?: { min?: number; max?: number } }[]): string | undefined {
+  const ranges = loaded.filter((x) => x.temp?.min && x.temp?.max) as { material?: string; temp: { min: number; max: number } }[];
+  if (ranges.length < 2) return undefined;
+  const lo = Math.max(...ranges.map((x) => x.temp.min));
+  const hi = Math.min(...ranges.map((x) => x.temp.max));
+  if (lo <= hi) return undefined;
+  const names = [...new Set(ranges.map((x) => x.material).filter(Boolean))];
+  return `${names.join(", ") || "These filaments"} share one heated nozzle but have no temperature in common (needs ${lo}° and at most ${hi}°).`;
 }
 
 /** The monitor's "All cameras" screen (the multiviewer). */

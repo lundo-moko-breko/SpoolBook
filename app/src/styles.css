@@ -2249,3 +2249,22 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .feedmap-tile.l .feedmap-cap { justify-content: flex-start; }
 }
 @media (max-width: 599px) { .feedmap-tile.single { order: var(--ord); } }
+/* Channel nozzle (QuarTeks): every filament parked in its channel, the gear flips which one runs. */
+.feedmap-chan:not(.on) .feedmap-line { stroke-width: 3; opacity: 0.55; }
+.feedmap-chan:not(.on) .feedmap-line-edge { stroke-width: 5; opacity: 0.35; }
+.feedmap-gear { flex: none; fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.2; transition: transform 0.9s cubic-bezier(0.5, -0.4, 0.3, 1.5); }
+.feedmap-gear-hub { fill: var(--ink-3); stroke: none; }
+.feedmap-warn { white-space: normal; max-width: 220px; }
+@media (prefers-reduced-motion: reduce) { .feedmap-gear { transition: none; } }
+.feedmap-chan-note { display: inline-flex; align-items: center; gap: 4px; }
+/* The channel nozzle is drawn bigger, see-through, so the channels show inside it. */
+.feedmap.chanmode .feedmap-nozzle-art { width: 46px; height: 54px; }
+.feedmap.chanmode .feedmap-heater { fill-opacity: 0.55; }
+.feedmap.chanmode .feedmap-nozzles { padding-bottom: 46px; }
+.feedmap.chanmode .feedmap-nozzle { gap: 24px; }
+.gear-type { margin-left: 8px; font-size: 12px; padding: 1px 4px; }
+@media (max-width: 599px) {
+  .feedmap.chanmode .feedmap-nozzle { flex-direction: column; gap: calc(12px + var(--chans, 4) * 6px); }
+  .feedmap.chanmode .feedmap-nozzle-text { align-items: center; order: -1; }
+  .feedmap.chanmode .feedmap-nozzles { justify-content: start; padding-left: 40px; }
+}

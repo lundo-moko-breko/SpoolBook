@@ -47,7 +47,13 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
     return (
       <div key={g.id} className={`gear-row ${on ? "on" : ""}`}>
         <span className="gear-name">
-          {gearLabel(g)}
+          {g.kind === "nozzle" && !g.name ? `${g.size ?? "?"} mm` : gearLabel(g)}
+          {g.kind === "nozzle" && (
+            <select className="gear-type" value={g.type ?? ""} disabled={busy} aria-label="Nozzle type" onChange={(e) => save(gear.map((x) => (x.id === g.id ? { ...x, type: e.target.value || undefined } : x)))}>
+              {!g.type && <option value="">Type?</option>}
+              {NOZZLE_TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          )}
           {on && <span className="tag here" style={{ marginLeft: 6 }}>{g.kind === "plate" ? "On the printer" : heads > 1 ? `In head ${onHeads.map((h, i) => (h === g.id ? i + 1 : 0)).filter(Boolean).join(", ")}` : "Installed"}</span>}
         </span>
         <span className="gear-count">

@@ -391,6 +391,16 @@ function previewLiveOne(host = "", idle = false): Live {
         { index: 7, status: "loaded", material: "PLA", color: "#ff8c00", unit: "Holder 8" },
       ],
     } : {}),
+    ...(host === "i8" ? {
+      model: "Creality SPARKX i8", control: undefined, options: undefined, feeders: undefined, active_slot: 2,
+      temps: [{ name: "nozzle", actual: 215, target: 215 }, { name: "bed", actual: 60, target: 60 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#5aa9e6", unit: "Spool holders" },
+        { index: 1, status: "loaded", material: "PLA", color: "#c06cc0", unit: "Spool holders" },
+        { index: 2, status: "loaded", material: "PLA", color: "#6cc04a", unit: "Spool holders" },
+        { index: 3, status: "loaded", material: "PLA", color: "#e6c98a", unit: "Spool holders" },
+      ],
+    } : {}),
     ...(host === "a1" ? {
       model: "Bambu Lab A1", control: "bambu", options: undefined, feeders: undefined, active_slot: 4,
       temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 65.1, target: 65 }],

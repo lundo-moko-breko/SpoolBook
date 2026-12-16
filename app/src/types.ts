@@ -413,6 +413,8 @@ export interface Companion {
   feeds?: Feed[];
   /** Nozzles that print independently (an H2D has 2). Unset = 1. */
   heads?: number;
+  /** One nozzle with a channel per filament that meet only in the tip (SPARKX i8 QuarTeks: 4). Unset = known from the model. */
+  nozzle_channels?: number;
   /** open, enclosed (passive heat) or heated (active chamber heater), stock or add-on. */
   enclosure?: Enclosure;
   /** Of the feeds sharing the external spool input through a Y, the one feeding now (feed id). */
