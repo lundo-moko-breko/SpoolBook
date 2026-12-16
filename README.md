@@ -2,7 +2,7 @@
 
 *Your filament spellbook.*
 
-SpoolBook keeps track of your 3D printing filament: every spool you own, where it is, what's loaded in which printer, and the slicer settings that work for it. It's a desktop app for macOS and Windows, with a phone companion for scanning spools at the shelf.
+SpoolBook keeps track of your 3D printing: every spool you own, where it is, what's loaded in which printer, the slicer settings that work for it, and the models you print. It can set up a project for a printer, slice it, send it to the printer over your network, watch the print live and take the grams off the right spools. It's a desktop app for macOS, Windows and Linux, with a phone companion for scanning spools at the shelf and watching prints.
 
 > **Early days.** SpoolBook is under active development and changes fast. It's usable, but expect rough edges, and back up your library folder.
 
@@ -10,13 +10,29 @@ SpoolBook keeps track of your 3D printing filament: every spool you own, where i
 
 ## What it does
 
+**Filament**
 - **Your filaments and spools.** Add filaments from a catalog of thousands (built from OrcaSlicer and the open filament databases), or from a product barcode or product page. Each spool is tracked on its own: opened, weighed, dried, loaded, used up. Costs and notes are optional.
 - **Locations.** Sites, rooms, shelves, dry boxes and printer slots, so you can always find a spool. SpoolBook nudges you when an open spool has been out of dry storage too long for its material.
-- **Printers.** Pick yours from 459 models, with their feed systems (AMS, ACE, CFS and others), nozzles and plates. Optionally find printers on your network.
-- **Slicer presets.** Write tuned filament presets into Orca-family slicers (OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next, Elegoo Slicer and others), and pull back presets you made there. A guided calibration walks you through temperature, flow and pressure advance tests and keeps the results.
-- **Labels.** Print QR labels on common sticker sheets (Avery and A4) or label printers, design your own label templates, and set up any sheet layout. Labels are optional: nothing needs one.
-- **NFC tags.** Write OpenSpool or Anycubic ACE tags for your spools from the phone, and use a maker's own chip (like Anycubic's) to identify a spool without a sticker.
-- **Phone and Hub.** Turn on the Hub on one computer and pair your phone with a QR code. Then scan, add, move and look up spools from the phone. An iPhone app adds NFC.
+- **Slicer presets.** Write tuned filament presets into Orca-family slicers (OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next, Elegoo Slicer and others), and pull back presets you made there. A guided calibration walks you through temperature, flow and pressure advance tests and keeps the results per printer and nozzle.
+- **Labels and NFC tags.** Print QR labels on common sticker sheets (Avery and A4) or label printers, with your own templates. Write OpenSpool or Anycubic ACE tags from the phone, or use a maker's own chip to identify a spool. Labels are optional: nothing needs one.
+
+**Printers and printing**
+- **Printers.** Pick yours from hundreds of models, with their feed systems (AMS, ACE, CFS and others), heads and nozzles (dual nozzles, tool changers, INDX, nozzle changers) and plates. Optionally find printers on your network.
+- **Print setup.** Choose a printer, process, build plate and the filament for each slot, and open a new project in your slicer. **Transmogrify** takes an existing .3mf and sets it up for another printer, mapping only the filaments the model uses.
+- **Print from SpoolBook.** Send prints over your local network to Anycubic printers (LAN Mode) and Bambu Lab printers (LAN Only with Developer Mode), with slot mapping and the printer's own print options. No cloud login.
+- **Slicer bridge.** Print from OrcaSlicer through SpoolBook: a Start print card opens (also in Orca's Device tab), and Orca's Filament Sync reads what's loaded. Per-printer queues and watch folders for sliced files.
+- **Monitor.** Live status, temperatures with history, cameras and a filament map that shows which spool feeds which nozzle. All cameras on one screen, with a link for a wall display.
+- **Spool use.** After a print, the grams each slot used come off the loaded spools. A print log keeps what worked and what didn't.
+
+**Models (the Vault)**
+- **A model store** in a folder you choose (your computer, a NAS), one folder per model with readable file names, so you can browse it without SpoolBook. Add .3mf, STL, STEP, OBJ, folders and zips, or link folders that stay where they are.
+- **Revisions and variants**, working copies when you open a model in a slicer, a parts browser, a 3D viewer, and projects for a printer built from picked parts or auto-oriented by OrcaSlicer.
+- **Slice in SpoolBook** with OrcaSlicer, then print. Sliced files from the slicer come back into the Vault, and a wrong-printer check runs first.
+- **Watchers** keep an eye on folders and add new models on their own, with categories, tags and name patterns, into an Incoming review list.
+- **Model sites.** Browse MakerWorld, Printables, Thingiverse and others inside SpoolBook; downloads go straight into the Vault with the page as the source.
+
+**Phone and home**
+- **Phone and Hub.** Turn on the Hub on one computer and pair your phone with a QR code. Then scan, add, move and look up spools, and watch your printers, from the phone. An iPhone app adds NFC.
 - **Home sensors.** Read humidity and temperature from Homebridge or Apple Home, per location.
 
 | Label templates | On the phone |
@@ -52,8 +68,9 @@ npm run tauri build      # a release .app / .dmg (macOS) or .msi / .exe (Windows
 |---|---|
 | `crates/spoolbook-core` | The logic: library storage, record types, catalog layers, OrcaSlicer profile import. `cargo test` runs without a UI |
 | `crates/spoolbook-cli` | `spoolbook` command line: `import-orca`, `check-lore`, `dump-lore` |
-| `crates/spoolbook-hub` | The Hub: serves the app to phones on your network, with pairing |
-| `crates/spoolbook-*` | Helpers: code and label reading, sensors, slicers, network discovery |
+| `crates/spoolbook-hub` | The Hub: serves the app to phones on your network, with pairing, and the slicer bridge |
+| `crates/spoolbook-vault` | The Vault: model store, revisions, working copies, watchers |
+| `crates/spoolbook-*` | Helpers: code and label reading, sensors, slicers, printer connections (scrying), network discovery |
 | `app/` | React + TypeScript UI (Vite), and the Tauri shell in `app/src-tauri` |
 | `ios/` | The iPhone app (XcodeGen): the Hub's app in a web view, plus camera and NFC |
 | `lore/` | Bundled catalog data: printers and filaments from OrcaSlicer, and community sets |
@@ -72,6 +89,8 @@ SpoolBook uses plain words for everyday things (filament, printer, spool) and a 
 | **Attunement** | Your calibration results for a printer, filament and nozzle |
 | **Rune** | An NFC tag on a spool |
 | **Familiar** | A small helper program or device that reports to SpoolBook (an Apple Home reader, a sensor) |
+| **Vault** | Your model store: models, their files, revisions and projects |
+| **Transmogrify** | Set up an existing project for another printer |
 | **Scroll** | A shareable bundle of filaments, presets or calibrations (planned) |
 
 ## Contributing
