@@ -27,7 +27,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, to_pretty, RecordKind, StoredRecord};
 use spoolbook_core::store::Expect;
-use spoolbook_watch::{download, model, plate, rules, CameraLevel, Detection, Detector, PrintScore, Sensitivity, Verdict, OBICO_MODEL};
+use spoolbook_watch::{download, model, plate, rules, Area, CameraLevel, Detection, Detector, PrintScore, Sensitivity, Verdict, OBICO_MODEL};
 
 use crate::{err, AppState, CmdResult};
 
@@ -38,7 +38,7 @@ const RECENT: usize = 60;
 const KEEP_ALERTS: usize = 50;
 /// A printer's state is written at least this often while it prints, so other
 /// computers can tell watching is alive.
-const BEAT: Duration = Duration::from_secs(60);
+const BEAT: Duration = Duration::from_secs(20);
 
 // ---- settings --------------------------------------------------------------------------
 
@@ -93,6 +93,9 @@ pub struct PrinterWatch {
     /// Pause the print when the watcher is sure (1.75× the warning level). Off unless turned on.
     #[serde(default)]
     pub pause_when_sure: bool,
+    /// The part of the picture to watch (the plate), as fractions. Unset: all of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<Area>,
 }
 
 fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
@@ -249,6 +252,16 @@ pub struct PrinterState {
     pub alerts: Vec<Alert>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
+    /// The last look: when, its own score, and the boxes the model drew.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked_at: Option<String>,
+    #[serde(default)]
+    pub last_score: f64,
+    #[serde(default)]
+    pub last_boxes: Vec<Detection>,
+    /// The camera's normal level this print is measured against.
+    #[serde(default)]
+    pub baseline: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -480,6 +493,8 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
         return;
     };
     let list = cached_printers(state);
+    let ids: Vec<String> = list.iter().filter(|r| r.record.get("scrying").is_some()).filter_map(|r| r.record.get("id").and_then(Value::as_str).map(String::from)).collect();
+    answer_tests(state, &det, &ids);
     let mut watching = 0;
     for rec in &list {
         let Some(id) = rec.record.get("id").and_then(Value::as_str) else { continue };
@@ -639,14 +654,19 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
             st.state = "no_camera".into();
             st.message = Some("This printer has no camera SpoolBook can read.".into());
         } else {
-            match look(state, det, &id) {
+            match look(state, det, &id, pw.area) {
                 Err(e) => {
                     st.state = "error".into();
                     st.message = Some(e);
                 }
                 Ok((jpeg, found)) => {
                     st.message = None;
-                    rules::add(&mut st.camera, print, model::score(&found));
+                    let p = model::score(&found);
+                    rules::add(&mut st.camera, print, p);
+                    st.checked_at = Some(now_rfc3339());
+                    st.last_score = (p * 1000.0).round() / 1000.0;
+                    st.last_boxes = found.iter().take(20).cloned().collect();
+                    st.baseline = print.baseline.unwrap_or(0.0);
                     st.frames = print.frames;
                     let level = rules::level(&st.camera, print, sens);
                     st.level = (level * 100.0).round() / 100.0;
@@ -725,10 +745,10 @@ fn push_history(st: &mut PrinterState, a: Alert) {
 }
 
 /// A camera picture and what the model saw in it.
-fn look(state: &AppState, det: &Detector, id: &str) -> CmdResult<(Vec<u8>, Vec<Detection>)> {
+fn look(state: &AppState, det: &Detector, id: &str, area: Option<Area>) -> CmdResult<(Vec<u8>, Vec<Detection>)> {
     let url = crate::scrying::camera_now(state, id)?;
     let (mime, bytes) = decode_data_url(&url)?;
-    let found = det.detect(&bytes)?;
+    let found = det.detect_in(&bytes, area, model::BOX_THRESH)?;
     Ok((as_jpeg(&mime, bytes), found))
 }
 
@@ -760,6 +780,74 @@ fn apply_feedback(state: &AppState, id: &str, st: &mut PrinterState) {
     }
 }
 
+// ---- Check now: the model on the camera right now --------------------------------------
+
+/// What the model sees in the camera now, with boxes it nearly drew too.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TestResult {
+    pub printer: String,
+    /// `asked` (waiting for the watching computer), `done`, `error`.
+    pub status: String,
+    pub at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
+    /// From 0.02, so near misses show (fainter) too.
+    #[serde(default)]
+    pub boxes: Vec<Detection>,
+    /// This picture's score (boxes from 0.08, as watching counts them).
+    #[serde(default)]
+    pub score: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub area: Option<Area>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ms: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+}
+
+fn test_path(id: &str) -> String {
+    format!("watching/tests/{}.json", safe_key(id))
+}
+
+fn run_test(state: &AppState, det: &Detector, id: &str) -> TestResult {
+    let area = printers(state).into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).and_then(|r| printer_watch(&r.record).area);
+    let t = Instant::now();
+    let res = crate::scrying::camera_now(state, id).and_then(|url| {
+        let (_, bytes) = decode_data_url(&url)?;
+        let boxes = det.detect_in(&bytes, area, 0.02)?;
+        Ok((url, boxes))
+    });
+    let mut r = TestResult { printer: id.to_string(), at: now_rfc3339(), area, by: Some(this_computer()), ..Default::default() };
+    match res {
+        Ok((url, boxes)) => {
+            r.status = "done".into();
+            r.score = boxes.iter().filter(|b| b.conf > model::BOX_THRESH).map(|b| b.conf as f64).sum();
+            r.boxes = boxes;
+            r.picture = Some(url);
+            r.ms = Some(t.elapsed().as_millis() as u32);
+        }
+        Err(e) => {
+            r.status = "error".into();
+            r.message = Some(e);
+        }
+    }
+    r
+}
+
+/// Answers asked-for checks (from any computer) on the watching computer.
+fn answer_tests(state: &AppState, det: &Detector, ids: &[String]) {
+    for id in ids {
+        let Some(t) = read_json::<TestResult>(state, &test_path(id)) else { continue };
+        if t.status != "asked" {
+            continue;
+        }
+        let r = run_test(state, det, id);
+        let _ = write_json(state, &test_path(id), &r);
+    }
+}
+
 // ---- commands ----------------------------------------------------------------------------
 
 #[derive(Deserialize)]
@@ -786,6 +874,9 @@ struct PrinterArgs {
     sensitivity: Option<Option<Sensitivity>>,
     #[serde(default)]
     pause_when_sure: Option<bool>,
+    /// Some(None) watches the whole picture again.
+    #[serde(default)]
+    area: Option<Option<Area>>,
 }
 
 #[derive(Deserialize)]
@@ -923,6 +1014,9 @@ fn printer_save(state: &AppState, a: PrinterArgs) -> CmdResult<Value> {
     if let Some(p) = a.pause_when_sure {
         pw.pause_when_sure = p;
     }
+    if let Some(x) = a.area {
+        pw.area = x.and_then(Area::clean);
+    }
     let mut v = rec.record.clone();
     v["watch"] = serde_json::to_value(&pw).map_err(err)?;
     if let Some(o) = v.as_object_mut() {
@@ -991,6 +1085,33 @@ fn plate_check(state: &AppState, a: IdArgs) -> CmdResult<Value> {
     Ok(json!({ "key": key, "name": name, "has_picture": true, "now": now, "empty": data_url(&empty), "check": c }))
 }
 
+/// Check now: here when this computer has the model loaded, else asks the
+/// watching computer (it answers within a few seconds; see `watch_test_result`).
+fn test_now(state: &AppState, a: IdArgs) -> CmdResult<Value> {
+    let det = mem().lock().unwrap().detector.clone();
+    let r = match det {
+        Some(d) => {
+            let r = run_test(state, &d, &a.id);
+            let _ = write_json(state, &test_path(&a.id), &r);
+            r
+        }
+        None => {
+            let (s, _) = load_settings(state)?;
+            if !s.on {
+                return Err("Turn on Camera watch first (Settings › Camera watch).".into());
+            }
+            let r = TestResult { printer: a.id.clone(), status: "asked".into(), at: now_rfc3339(), by: Some(this_computer()), ..Default::default() };
+            write_json(state, &test_path(&a.id), &r)?;
+            r
+        }
+    };
+    serde_json::to_value(r).map_err(err)
+}
+
+fn test_result(state: &AppState, a: IdArgs) -> CmdResult<Value> {
+    Ok(read_json::<TestResult>(state, &test_path(&a.id)).map(|r| serde_json::to_value(r).unwrap_or(Value::Null)).unwrap_or(Value::Null))
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     let args = args.get("args").cloned().filter(Value::is_object).unwrap_or(args);
@@ -1003,6 +1124,8 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "watch_plate" => plate_get(state, serde_json::from_value(args).map_err(parse)?),
         "watch_plate_save" => plate_save(state, serde_json::from_value(args).map_err(parse)?),
         "watch_plate_check" => plate_check(state, serde_json::from_value(args).map_err(parse)?),
+        "watch_test" => test_now(state, serde_json::from_value(args).map_err(parse)?),
+        "watch_test_result" => test_result(state, serde_json::from_value(args).map_err(parse)?),
         _ => Err(format!("Unknown command: {cmd}")),
     }
 }

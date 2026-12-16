@@ -1,4 +1,4 @@
-import type { PlateCheckResult, WatchSensitivity, WatchStatus, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -666,7 +666,7 @@ export const api = {
         watch: { pause_when_sure: i === 0 },
         plate: { key: "plate", name: "Textured PEI", has_picture: i !== 1 },
         state: {
-          printer: e.id, at, state: i === 0 ? "alert" : "watching", frames: 120, level: i === 0 ? 1.1 : 0.04, recent: Array.from({ length: 40 }, (_, k) => (i === 0 && k > 30 ? (k - 30) * 0.15 : 0.03)), alerts: [],
+          printer: e.id, at, checked_at: new Date(Date.now() - 6e3).toISOString(), last_score: i === 0 ? 1.4 : 0, last_boxes: i === 0 ? [{ conf: 0.8, x: 0.42, y: 0.55, w: 0.18, h: 0.16 }] : [], baseline: 0, state: i === 0 ? "alert" : "watching", frames: 120, level: i === 0 ? 1.1 : 0.04, recent: Array.from({ length: 40 }, (_, k) => (i === 0 && k > 30 ? (k - 30) * 0.15 : 0.03)), alerts: [],
           ...(i === 0 ? { file: e.live.file, alert: { id: "a1", kind: "failure" as const, at, layer: 37, level: 1.1, frame: "watching/frames/preview.jpg", boxes: [{ conf: 0.8, x: 0.42, y: 0.55, w: 0.18, h: 0.16 }, { conf: 0.5, x: 0.3, y: 0.62, w: 0.1, h: 0.1 }], status: "open" as const } } : {}),
         },
       }));
@@ -680,9 +680,19 @@ export const api = {
     return previewWatch;
   },
   /** A printer's own choices: watched or not, sensitivity (null = the default), Pause when sure. */
-  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean }): Promise<WatchStatus> {
+  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null }): Promise<WatchStatus> {
     if (remote) return wcall("watch_printer", a);
+    if (a.area !== undefined) previewWatch = { ...previewWatch, printers: previewWatch.printers.map((p) => (p.id === a.id ? { ...p, watch: { ...p.watch, area: a.area ?? undefined } } : p)) };
     return previewWatch;
+  },
+  /** Check now: the model on the camera right now (on the watching computer; "asked" until it answers). */
+  async watchTest(id: string): Promise<WatchTest> {
+    if (remote) return wcall("watch_test", { id });
+    return { printer: id, status: "done", at: new Date().toISOString(), picture: await api.printerCamera(id), boxes: [{ conf: 0.31, x: 0.45, y: 0.6, w: 0.12, h: 0.1 }, { conf: 0.04, x: 0.2, y: 0.5, w: 0.08, h: 0.08 }], score: 0.31, ms: 420, by: "Preview Mac" };
+  },
+  async watchTestResult(id: string): Promise<WatchTest | null> {
+    if (remote) return wcall("watch_test_result", { id });
+    return null;
   },
   /** What you did about an alert. "pause" pauses the printer first. */
   async watchFeedback(printer: string, alert: string, action: "pause" | "ignore" | "not_a_problem" | "dismiss"): Promise<WatchStatus> {

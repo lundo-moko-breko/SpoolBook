@@ -2,9 +2,9 @@
 // alert on a printer's monitor, the empty-plate picture and the plate check
 // before a print. One computer watches; every screen reads what it found.
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, inHub } from "../api";
-import type { PlateCheckResult, WatchAlert, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus } from "../types";
+import type { PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
 import { portal } from "./portal";
 import CloseX from "./CloseX";
 
@@ -60,13 +60,17 @@ const sureWords = (level: number) => (level >= SURE_PAUSE ? "Very likely" : "Pos
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const errText = (e: unknown) => String(e).replace(/^Error: /, "");
 
-/** A picture with the boxes the model drew, or patches that differ, drawn over it. */
-export function BoxedPicture(props: { src: string; boxes: Pick<WatchBox, "x" | "y" | "w" | "h">[]; alt: string; className?: string }) {
+/** A picture with the boxes the model drew, or patches that differ, drawn over it. Boxes under 0.08 (near misses) are faint; the watch area is outlined. */
+export function BoxedPicture(props: { src: string; boxes: (Pick<WatchBox, "x" | "y" | "w" | "h"> & { conf?: number })[]; alt: string; className?: string; area?: WatchArea }) {
+  const pct = (b: { x: number; y: number; w: number; h: number }) => ({ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` });
   return (
     <span className={`watch-pic ${props.className ?? ""}`}>
       <img src={props.src} alt={props.alt} />
+      {props.area && <span className="watch-area-outline" style={pct(props.area)} />}
       {props.boxes.map((b, i) => (
-        <span key={i} className="watch-box" style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` }} />
+        <span key={i} className={`watch-box ${b.conf !== undefined && b.conf <= 0.08 ? "faint" : ""}`} style={pct(b)} title={b.conf !== undefined ? `Confidence ${b.conf.toFixed(2)}` : undefined}>
+          {b.conf !== undefined && b.conf > 0.08 && <span className="watch-box-conf">{b.conf.toFixed(2)}</span>}
+        </span>
       ))}
     </span>
   );
@@ -428,4 +432,160 @@ export default function CameraWatchSettings() {
       </p>
     </div>
   );
+}
+
+// ---- the Camera watch box on a printer's monitor ----
+
+const ago = (iso?: string) => {
+  if (!iso) return "not yet";
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : timeOf(iso);
+};
+const SENS_FACTOR: Record<WatchSensitivity, number> = { low: 0.8, normal: 1, high: 1.2 };
+
+/** Draw the part of the picture to watch: around the plate, leaving out the room. */
+export function WatchAreaDialog(props: { printer: string; nickname: string; area?: WatchArea; onClose: (changed: boolean) => void }) {
+  const [pic, setPic] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [area, setArea] = useState<WatchArea | undefined>(props.area);
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    api.printerCamera(props.printer).then(setPic).catch((e) => setError(errText(e)));
+  }, [props.printer]);
+  const at = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+  };
+  const save = async (a: WatchArea | null) => {
+    setBusy(true);
+    try {
+      setWatch(await api.watchPrinter({ id: props.printer, area: a }));
+      props.onClose(true);
+    } catch (e) {
+      setError(errText(e));
+      setBusy(false);
+    }
+  };
+  return portal(
+    <div className="overlay center" onClick={() => props.onClose(false)}>
+      <div className="modal watch-plate-dialog" onClick={(e) => e.stopPropagation()}>
+        <CloseX />
+        <h2>Watch area</h2>
+        <p className="small">
+          {props.nickname}: drag a box around the plate and the space a print can grow into. The model shrinks what it looks at to a small square, so leaving out the room and the frame makes a small failure look bigger to it.
+        </p>
+        <div
+          ref={box}
+          className="watch-area-draw"
+          onPointerDown={(e) => { if (!pic) return; (e.target as Element).setPointerCapture?.(e.pointerId); start.current = at(e); setArea({ ...start.current, w: 0, h: 0 }); }}
+          onPointerMove={(e) => { if (!start.current) return; const p = at(e), s0 = start.current; setArea({ x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) }); }}
+          onPointerUp={() => { start.current = null; }}
+        >
+          {pic ? <img src={pic} alt="The camera now" draggable={false} /> : <span className="muted">{error ?? "Starting the camera…"}</span>}
+          {area && <span className="watch-area-outline" style={{ left: `${area.x * 100}%`, top: `${area.y * 100}%`, width: `${area.w * 100}%`, height: `${area.h * 100}%` }} />}
+        </div>
+        {error && pic && <div className="notice error small">{error}</div>}
+        <div className="modal-foot">
+          <button className="btn" disabled={busy} onClick={() => save(null)}>Watch the whole picture</button>
+          <button className="btn" onClick={() => props.onClose(false)}>Cancel</button>
+          <button className="btn primary" disabled={busy || !area || area.w < 0.05 || area.h < 0.05} onClick={() => area && save(area)}>Save this area</button>
+        </div>
+      </div>
+    </div>,
+  );
+}
+
+/** The monitor's Camera watch box: what the watcher saw on its last look, Check now, and the watch area. */
+export function WatchBoxBody(props: { printer: string; nickname: string }) {
+  const s = useWatch();
+  const p = s?.printers.find((x) => x.id === props.printer);
+  const [test, setTest] = useState<WatchTest | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 5000);
+    return () => clearInterval(t);
+  }, []);
+  if (!s) return <div className="small muted">Loading…</div>;
+  if (!s.settings.on) return <div className="small muted">Camera watch is off. Turn it on in Settings › Camera watch.</div>;
+  if (!p) return <div className="small muted">This printer has no live status, so it isn't watched.</div>;
+  if (p.watch.on === false) {
+    return (
+      <div className="small muted">
+        Not watched. <button className="linkish" onClick={async () => setWatch(await api.watchPrinter({ id: p.id, on: true }))}>Watch this printer</button>
+      </div>
+    );
+  }
+  const st = p.state;
+  const sens = p.watch.sensitivity ?? s.settings.sensitivity;
+  const alertAt = 0.78;
+  const checkNow = async () => {
+    setTesting(true);
+    setError(null);
+    setTest(null);
+    try {
+      let r: WatchTest | null = await api.watchTest(p.id);
+      // Asked of the watching computer: it answers within a few seconds.
+      for (let i = 0; r && r.status === "asked" && i < 20; i++) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        r = await api.watchTestResult(p.id);
+      }
+      if (!r || r.status === "asked") throw new Error(`No answer from ${s.runner?.name ?? "the watching computer"}. Is SpoolBook running there?`);
+      if (r.status === "error") throw new Error(r.message ?? "The check didn't work.");
+      setTest(r);
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setTesting(false);
+    }
+  };
+  return (
+    <div className="watch-boxbody small">
+      <div className="watch-boxline">
+        <span className={`watch-state st-${st.state || "none"}`}>{STATE_WORDS[st.state] ?? st.state}</span>
+        {st.state === "starting" && <span className="muted">picture {st.frames} of 30</span>}
+        <span className="muted">Last look {ago(st.checked_at)}</span>
+      </div>
+      {st.checked_at && (
+        <div className="watch-boxline">
+          <span>
+            This picture: <b>{(st.last_score ?? 0).toFixed(2)}</b> from {st.last_boxes?.length ?? 0} box{st.last_boxes?.length === 1 ? "" : "es"} · smoothed <b>{Math.max(0, st.level).toFixed(2)}</b>, alerts at {alertAt}
+            {sens !== "normal" ? ` (${SENS.find((x) => x.id === sens)?.label.toLowerCase()}: ×${SENS_FACTOR[sens]})` : ""}
+            {st.baseline ? ` · this camera's normal level ${st.baseline.toFixed(2)} is taken off` : ""}
+          </span>
+          <Sparkline values={st.recent} />
+        </div>
+      )}
+      {st.message && <div className="warn-text">{st.message}</div>}
+      <div className="watch-boxline">
+        <span className="muted">{p.watch.area ? "Watching an area of the picture." : "Watching the whole picture."}</span>
+        <button className="linkish" onClick={() => setDrawing(true)}>{p.watch.area ? "Change the area" : "Set a watch area"}</button>
+        <button className="btn small-btn" disabled={testing} onClick={checkNow} title="Runs the model on the camera now and shows every box it draws, near misses too">{testing ? "Checking…" : "Check now"}</button>
+      </div>
+      {error && <div className="warn-text">{error}</div>}
+      {test?.picture && (
+        <div className="watch-test">
+          <BoxedPicture src={test.picture} boxes={test.boxes} area={test.area} alt="What the model saw" />
+          <span className="muted">
+            Score {test.score.toFixed(2)} from {test.boxes.filter((b) => b.conf > 0.08).length} box(es); {test.boxes.filter((b) => b.conf <= 0.08).length} near miss(es) shown faint.
+            {test.ms ? ` ${(test.ms / 1000).toFixed(1)} s on ${test.by ?? "the watching computer"}.` : ""} One picture this high doesn't alert by itself: it takes a run of them.
+          </span>
+        </div>
+      )}
+      {drawing && <WatchAreaDialog printer={p.id} nickname={props.nickname} area={p.watch.area} onClose={() => setDrawing(false)} />}
+    </div>
+  );
+}
+
+/** The collapsed box's one line. */
+export function WatchSummary(props: { printer: string }) {
+  const s = useWatch();
+  const p = s?.printers.find((x) => x.id === props.printer);
+  if (!s?.settings.on) return <span className="muted">Off</span>;
+  if (!p || p.watch.on === false) return <span className="muted">Not watched</span>;
+  return <span className="muted">{STATE_WORDS[p.state.state] ?? p.state.state}</span>;
 }

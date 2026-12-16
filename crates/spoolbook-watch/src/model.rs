@@ -32,6 +32,29 @@ pub struct Detection {
     pub h: f32,
 }
 
+/// A part of the picture to look at, as fractions (0–1). A printer camera
+/// often sees the whole room or frame; the model shrinks every picture to
+/// 416×416, so a small failure is only a few pixels unless the picture is
+/// cropped to the plate first.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Area {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+impl Area {
+    /// Clamped into the picture; None when it's too small to use.
+    pub fn clean(self) -> Option<Area> {
+        let x = self.x.clamp(0.0, 1.0);
+        let y = self.y.clamp(0.0, 1.0);
+        let w = self.w.min(1.0 - x);
+        let h = self.h.min(1.0 - y);
+        (w >= 0.05 && h >= 0.05).then_some(Area { x, y, w, h })
+    }
+}
+
 type Plan = std::sync::Arc<TypedSimplePlan>;
 
 /// The loaded model, ready to look at pictures. Loading takes a few seconds
@@ -53,8 +76,24 @@ impl Detector {
 
     /// Looks at one camera picture (JPEG or PNG) and answers the boxes it sees.
     pub fn detect(&self, picture: &[u8]) -> Result<Vec<Detection>, String> {
-        let img = image::load_from_memory(picture).map_err(|e| format!("That camera picture couldn't be read: {e}"))?;
-        self.detect_rgb(&img.to_rgb8())
+        self.detect_in(picture, None, BOX_THRESH)
+    }
+
+    /// Looks at `area` of the picture only (the whole picture when None), and
+    /// answers boxes from `min` confidence, placed on the whole picture.
+    pub fn detect_in(&self, picture: &[u8], area: Option<Area>, min: f32) -> Result<Vec<Detection>, String> {
+        let img = image::load_from_memory(picture).map_err(|e| format!("That camera picture couldn't be read: {e}"))?.to_rgb8();
+        let Some(a) = area.and_then(Area::clean) else {
+            return Ok(post_process_from(&self.raw(&img)?, min));
+        };
+        let (w, h) = (img.width() as f32, img.height() as f32);
+        let (cx, cy) = ((a.x * w) as u32, (a.y * h) as u32);
+        let (cw, ch) = (((a.w * w) as u32).max(1), ((a.h * h) as u32).max(1));
+        let crop = image::imageops::crop_imm(&img, cx, cy, cw, ch).to_image();
+        Ok(post_process_from(&self.raw(&crop)?, min)
+            .into_iter()
+            .map(|d| Detection { conf: d.conf, x: a.x + d.x * a.w, y: a.y + d.y * a.h, w: d.w * a.w, h: d.h * a.h })
+            .collect())
     }
 
     pub fn detect_rgb(&self, img: &image::RgbImage) -> Result<Vec<Detection>, String> {
@@ -109,7 +148,13 @@ fn to_input(img: &image::RgbImage) -> Tensor {
 /// Keeps boxes above [`BOX_THRESH`] and merges overlapping ones, strongest
 /// first. Input boxes are corners (x1, y1, x2, y2) as fractions.
 pub fn post_process(raw: &[(f32, [f32; 4])]) -> Vec<Detection> {
-    let mut cands: Vec<&(f32, [f32; 4])> = raw.iter().filter(|(c, _)| *c > BOX_THRESH).collect();
+    post_process_from(raw, BOX_THRESH)
+}
+
+/// [`post_process`] from another confidence (lower to see what the model
+/// almost found).
+pub fn post_process_from(raw: &[(f32, [f32; 4])], min: f32) -> Vec<Detection> {
+    let mut cands: Vec<&(f32, [f32; 4])> = raw.iter().filter(|(c, _)| *c > min).collect();
     cands.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut kept: Vec<&(f32, [f32; 4])> = Vec::new();
     for c in cands {
@@ -161,6 +206,12 @@ mod tests {
         assert_eq!(d[0].conf, 0.9);
         assert!((d[1].h - 0.3).abs() < 1e-6);
         assert!((score(&d) - 1.3).abs() < 1e-6);
+    }
+
+    #[test]
+    fn areas_are_kept_inside_the_picture() {
+        assert_eq!(Area { x: 0.8, y: -0.1, w: 0.5, h: 0.5 }.clean(), Some(Area { x: 0.8, y: 0.0, w: 0.19999999, h: 0.5 }));
+        assert_eq!(Area { x: 0.5, y: 0.5, w: 0.01, h: 0.5 }.clean(), None);
     }
 
     #[test]

@@ -23,6 +23,11 @@ pub const THRESHOLD_HIGH: f64 = 0.78;
 pub const INIT_SAFE_FRAMES: u64 = 30;
 pub const SHORT_MEAN_MULTIPLE: f64 = 3.8;
 pub const ESCALATING_FACTOR: f64 = 1.75;
+/// A camera's normal level counts once it has seen this many pictures (an
+/// hour at one every 10 s). Before that it is taken as 0: Obico's servers
+/// have years of history per camera, and on a new camera the running average
+/// would otherwise swallow a failure in the very print it happens in.
+pub const LEARNED_FRAMES: u64 = 360;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -59,6 +64,10 @@ pub struct PrintScore {
     pub short_mean: f64,
     /// The latest picture's own score.
     pub last: f64,
+    /// The camera's normal level when this print started, kept for the whole
+    /// print so a failure can't raise its own bar.
+    #[serde(default)]
+    pub baseline: Option<f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -77,18 +86,27 @@ fn rolling(mean: f64, p: f64, count: u64, win: f64) -> f64 {
 /// Adds one picture's score (see [`crate::model::score`]).
 pub fn add(cam: &mut CameraLevel, print: &mut PrintScore, p: f64) {
     let alpha = 2.0 / (EWM_SPAN + 1.0);
+    let base = *print.baseline.get_or_insert(if cam.frames >= LEARNED_FRAMES { cam.mean } else { 0.0 });
     print.last = p;
     print.frames += 1;
-    cam.frames += 1;
     print.ewm = p * alpha + print.ewm * (1.0 - alpha);
     print.short_mean = rolling(print.short_mean, p, print.frames, ROLLING_WIN_SHORT);
-    cam.mean = rolling(cam.mean, p, cam.frames, ROLLING_WIN_LONG);
+    // The camera learns its normal level from pictures that look normal, not
+    // from a print that is going wrong.
+    if print.ewm - base < THRESHOLD_LOW {
+        cam.frames += 1;
+        cam.mean = rolling(cam.mean, p, cam.frames, ROLLING_WIN_LONG);
+    }
+}
+
+fn baseline(cam: &CameraLevel, print: &PrintScore) -> f64 {
+    print.baseline.unwrap_or(if cam.frames >= LEARNED_FRAMES { cam.mean } else { 0.0 })
 }
 
 /// The smoothed score above the camera's normal level, scaled by sensitivity:
 /// the number the thresholds compare with (shown as the "how sure" bar).
 pub fn level(cam: &CameraLevel, print: &PrintScore, s: Sensitivity) -> f64 {
-    (print.ewm - cam.mean) * s.factor()
+    (print.ewm - baseline(cam, print)) * s.factor()
 }
 
 fn failing(cam: &CameraLevel, print: &PrintScore, s: Sensitivity, escalate: f64) -> bool {
@@ -102,7 +120,7 @@ fn failing(cam: &CameraLevel, print: &PrintScore, s: Sensitivity, escalate: f64)
     if adjusted > THRESHOLD_HIGH {
         return true;
     }
-    adjusted > (print.short_mean - cam.mean) * SHORT_MEAN_MULTIPLE
+    adjusted > (print.short_mean - baseline(cam, print)) * SHORT_MEAN_MULTIPLE
 }
 
 pub fn verdict(cam: &CameraLevel, print: &PrintScore, s: Sensitivity) -> Verdict {
@@ -132,7 +150,8 @@ mod tests {
 
     #[test]
     fn nothing_in_the_first_30_pictures() {
-        let v = run(&[8.0; 30], Sensitivity::High);
+        // Picture 30 is the first that may count.
+        let v = run(&[8.0; 29], Sensitivity::High);
         assert!(v.iter().all(|v| *v == Verdict::Fine));
     }
 
@@ -168,14 +187,40 @@ mod tests {
 
     #[test]
     fn sensitivity_moves_the_line() {
-        // Smoothed level ~0.7: between the thresholds, so the print's own
-        // recent level decides; here it was steady, so Normal stays quiet…
-        let s = vec![0.7; 60];
-        assert!(run(&s, Sensitivity::Normal).iter().all(|v| *v == Verdict::Fine));
-        // …and a jump over 0.78 / 1.2 warns only on High.
+        // A learned camera (normal level 0) and a smoothed level of 0.7:
+        // between the thresholds, and steady for the whole print, so the
+        // print's own recent level keeps Normal and Low quiet…
+        let run_on = |scores: &[f64], s| {
+            let (mut cam, mut print) = (CameraLevel { frames: 7200, mean: 0.0 }, PrintScore::default());
+            scores.iter().map(|p| { add(&mut cam, &mut print, *p); verdict(&cam, &print, s) }).last().unwrap()
+        };
+        assert_eq!(run_on(&[0.7; 60], Sensitivity::Normal), Verdict::Fine);
+        // …while a jump to 0.72 after a clean start: 0.86 on High is over 0.78.
         let mut s = vec![0.0; 40];
         s.extend(std::iter::repeat_n(0.72, 40));
-        assert_eq!(*run(&s, Sensitivity::High).last().unwrap(), Verdict::Warn);
-        assert_eq!(*run(&s, Sensitivity::Low).last().unwrap(), Verdict::Fine);
+        assert_eq!(run_on(&s, Sensitivity::High), Verdict::Warn);
+        assert_eq!(run_on(&s, Sensitivity::Low), Verdict::Fine);
+    }
+
+    #[test]
+    fn a_new_camera_still_catches_a_print_that_fails_early() {
+        // Spaghetti from the first minutes, on a camera never seen before:
+        // its running average must not swallow the failure.
+        let s = vec![2.0; 60];
+        assert_ne!(*run(&s, Sensitivity::Normal).last().unwrap(), Verdict::Fine);
+    }
+
+    #[test]
+    fn the_bar_is_set_when_the_print_starts() {
+        let (mut cam, mut print) = (CameraLevel { frames: 7200, mean: 0.1 }, PrintScore::default());
+        for _ in 0..40 {
+            add(&mut cam, &mut print, 0.1);
+        }
+        for _ in 0..30 {
+            add(&mut cam, &mut print, 3.0);
+        }
+        assert_eq!(print.baseline, Some(0.1));
+        assert!(cam.mean < 0.11, "failing pictures don't teach the camera: {}", cam.mean);
+        assert_ne!(verdict(&cam, &print, Sensitivity::Normal), Verdict::Fine);
     }
 }

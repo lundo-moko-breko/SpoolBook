@@ -20,7 +20,7 @@ import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
-import { WatchAlertCard, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
+import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
 /** How often printers are read while a monitor view is on screen. */
@@ -809,6 +809,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       case "chart":
         if (!l.online || !l.temps.length) return null;
         return box("Temperature chart", <TempChart trend={trend} />);
+      case "watch":
+        return box("Camera watch", <WatchBoxBody printer={entry.id} nickname={entry.nickname} />, <WatchSummary printer={entry.id} />);
       case "fans":
         if (!l.fans?.length) return null;
         return box(

@@ -1542,12 +1542,41 @@ export interface WatchPrinterState {
   alert?: WatchAlert;
   alerts: WatchAlert[];
   message?: string;
+  /** The last look: when, its own score, and the boxes the model drew (from 0.08). */
+  checked_at?: string;
+  last_score?: number;
+  last_boxes?: WatchBox[];
+  /** The camera's normal level this print is measured against. */
+  baseline?: number;
+}
+
+/** A part of the picture, as fractions. */
+export interface WatchArea {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Check now: what the model sees in the camera right now. */
+export interface WatchTest {
+  printer: string;
+  status: "asked" | "done" | "error";
+  at: string;
+  picture?: string;
+  /** From 0.02, so near misses show too. */
+  boxes: WatchBox[];
+  score: number;
+  area?: WatchArea;
+  ms?: number;
+  message?: string;
+  by?: string;
 }
 
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea };
   state: WatchPrinterState;
   plate: { key: string; name: string; has_picture: boolean };
 }

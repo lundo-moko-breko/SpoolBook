@@ -23,6 +23,6 @@ pub mod rules;
 pub use image;
 
 pub use download::{ModelInfo, OBICO_MODEL};
-pub use model::{Detection, Detector};
+pub use model::{Area, Detection, Detector};
 pub use plate::{PlateCheck, PlateVerdict};
 pub use rules::{CameraLevel, PrintScore, Sensitivity, Verdict};
