@@ -2319,3 +2319,35 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 /* One head holding two nozzles (H2D): one outline round both. */
 .feedmap-nozzles.onehead { position: relative; padding-top: 8px; }
 .feedmap-nozzles.onehead::before { content: ""; position: absolute; left: 50%; transform: translateX(-50%); top: 0; width: calc(100% - 16px); max-width: 230px; height: 84px; border: 1.5px dashed var(--line); border-radius: 12px; pointer-events: none; }
+
+/* Vault watchers (spec §6f Watchers) */
+.watchers { width: min(820px, 94vw); }
+.watcher-row { padding: 12px 14px; margin: 10px 0; }
+.watcher-head { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.watcher-title { flex: 1 1 260px; min-width: 0; }
+.watcher-path { overflow-wrap: anywhere; font-family: ui-monospace, Menlo, monospace; }
+.watcher-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.watcher-state { margin-left: 6px; }
+.watcher-row.st-watching .watcher-state { background: color-mix(in srgb, var(--good, #2e9d5b) 18%, transparent); }
+.watcher-row.st-error .watcher-state, .watcher-row.st-no-folder .watcher-state { background: color-mix(in srgb, var(--bad) 18%, transparent); }
+.watcher-row.st-paused { opacity: .8; }
+.watcher-more { margin-top: 8px; display: grid; gap: 8px; }
+.watcher-problem { border-left: 3px solid var(--bad); padding: 4px 10px; display: grid; gap: 4px; justify-items: start; }
+.watcher-recent td { padding: 2px 10px 2px 0; }
+.watcher-ask { display: inline-flex; gap: 6px; align-items: center; }
+.error-text { color: var(--bad); }
+.watcher-step { margin: 18px 0 6px; font-size: 15px; }
+.watcher-opts { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+.watcher-opts .check, .watcher-edit > .check { display: inline-flex; gap: 6px; align-items: center; }
+.watcher-folder { display: flex; gap: 8px; }
+.watcher-folder input { flex: 1; min-width: 0; }
+.watcher-tokens { margin: 6px 0; }
+.watcher-preview b { font-size: 15px; color: var(--ink); }
+.watcher-dry { margin-top: 14px; }
+.watcher-dry table { width: 100%; border-collapse: collapse; }
+.watcher-dry td, .watcher-dry th { text-align: left; padding: 4px 8px 4px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+/* Incoming review: the built-in tag stands out. */
+.tag.review, .chip.review { background: color-mix(in srgb, var(--accent, #c0782a) 22%, transparent); border-color: var(--accent, #c0782a); }
+.vault-review { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.vault-review ul { margin: 4px 0 0 18px; padding: 0; }
+.nav-count.attention { background: var(--accent, #c0782a); color: #fff; }

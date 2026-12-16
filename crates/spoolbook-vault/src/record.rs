@@ -54,6 +54,10 @@ pub struct Artifact {
     pub objects: Vec<String>,
     #[serde(default)]
     pub created_at: String,
+    /// Brought in by a watcher (spec §6f Watchers): where it came from and
+    /// anything to check, shown while it's tagged Incoming review.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incoming: Option<Incoming>,
     /// Fields a newer SpoolBook (or the Library) added: kept as they are.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
@@ -61,6 +65,20 @@ pub struct Artifact {
 
 fn personal() -> String {
     "personal".into()
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct Incoming {
+    /// The watcher's id and its name when the model came in.
+    pub watcher: String,
+    #[serde(default)]
+    pub watcher_name: String,
+    /// The file or folder it came from, inside the watched folder.
+    pub file: String,
+    pub at: String,
+    /// Things to check, e.g. "Category Foo isn't in your list".
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

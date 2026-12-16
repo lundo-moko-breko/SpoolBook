@@ -10,6 +10,7 @@ mod presets;
 mod slicers;
 mod slicing;
 mod vault;
+mod watchers;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -491,7 +492,7 @@ fn hub_status_now(state: &AppState) -> HubStatus {
 }
 
 /// This computer's name, as people know it ("Lundos-Mac-mini").
-fn computer_name() -> String {
+pub(crate) fn computer_name() -> String {
     // The first part only: "Studio-Mac.home.lan" → "Studio-Mac".
     gethostname::gethostname().to_string_lossy().split('.').next().unwrap_or("").to_string()
 }
@@ -728,6 +729,7 @@ pub fn run() {
             app.manage(state);
             scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
+            watchers::start(app.handle().clone());
             if hub_on {
                 // Start the Hub once the library is open, without holding up the window.
                 let handle = app.handle().clone();

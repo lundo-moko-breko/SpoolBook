@@ -301,6 +301,15 @@ impl Library {
                 let p = format!("artifacts/{id}.json");
                 (id, p)
             }
+            RecordKind::Watcher => {
+                // A Vault watch folder (spec §6f Watchers): `watchers/<id>.json`.
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("name").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a watcher needs a name".into()));
+                }
+                let p = format!("watchers/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -383,7 +392,7 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact]
+        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact, RecordKind::Watcher]
             .iter()
             .any(|k| path.starts_with(k.dir()))
         {
@@ -429,6 +438,8 @@ pub enum RecordKind {
     /// A model in the Vault (spec §4.8, §6f): the index of its folder in the
     /// model store. `artifacts/<id>.json`.
     Artifact,
+    /// A folder that feeds the Vault (spec §6f Watchers): `watchers/<id>.json`.
+    Watcher,
 }
 
 impl RecordKind {
@@ -447,6 +458,7 @@ impl RecordKind {
             RecordKind::Pack => "stash/packs/",
             RecordKind::Print => "prints/",
             RecordKind::Artifact => "artifacts/",
+            RecordKind::Watcher => "watchers/",
         }
     }
     fn noun(self) -> &'static str {
@@ -464,6 +476,7 @@ impl RecordKind {
             RecordKind::Pack => "pack",
             RecordKind::Print => "print",
             RecordKind::Artifact => "model",
+            RecordKind::Watcher => "watcher",
         }
     }
 }

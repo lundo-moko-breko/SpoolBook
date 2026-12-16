@@ -1,4 +1,4 @@
-import type { Artifact, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -186,6 +186,12 @@ async function vcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T>
 
 let previewSlice: (SliceStatus & { at: number }) | null = null;
 
+const WATCH_TOKENS = ["FilenameNoExt", "FilenameWithExt", "Ext", "Folder", "Category", "Subcategory", "Ownership", "WatcherName", "IngestDate", "IngestDateTime", "IngestTime", "Counter"];
+let previewWatchers: VaultWatcher[] = [
+  { id: "downloads-1a2b", name: "Downloads", folders: { hub: "/Users/lundo/Downloads" }, runs_on: "hub", paused: false, subfolders: false, types: ["3mf", "stl", "step", "stp"], group: "file", mode: "move", settle_secs: 10, poll_secs: 30, duplicates: "skip", ownership: "personal", category: "", tags: [], review: true, pattern: "[Sidecar:title|FilenameNoExt]", taken: 12, last_taken_at: new Date(Date.now() - 3600e3).toISOString(), problems: [{ path: "broken.3mf", message: "That .3mf couldn't be read.", at: new Date(Date.now() - 7200e3).toISOString(), moved_to: "_spoolbook-failed/broken.3mf" }], recent: [], runs_here: false, folder_here: null, state: "elsewhere", status: null },
+  { id: "kits-9f3e", name: "Gambody kits", folders: { hub: "/Volumes/Models/Incoming/Kits" }, runs_on: "hub", paused: true, subfolders: false, types: ["stl", "zip"], group: "folder", mode: "copy", settle_secs: 30, poll_secs: 60, duplicates: "skip", ownership: "personal", category: "art", subcategory: "figures", tags: ["kit"], review: true, pattern: "[Category]-[FilenameNoExt]_watch", taken: 3, recent: [], runs_here: false, folder_here: null, state: "paused", status: null },
+];
+
 // Browser preview: a store and a few models, so the Vault page can be worked on.
 let previewStore: VaultStore = {
   id: "preview",
@@ -233,7 +239,7 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
@@ -692,6 +698,56 @@ export const api = {
   async vaultFound(): Promise<{ id: string; title: string; folder: string; files: number; linked: boolean }[]> {
     if (remote) return vcall("vault_found");
     return [];
+  },
+  // ---- Vault watchers (spec §6f Watchers) ----
+  async vaultWatchers(): Promise<VaultWatchers> {
+    if (remote) return vcall("vault_watchers");
+    return { device: "preview", device_name: "This Mac", hub: { device: "hub", name: "40-Eridani-A" }, tokens: WATCH_TOKENS, types: ["3mf", "stl", "obj", "step", "stp", "zip"], default_pattern: "[Sidecar:title|FilenameNoExt]", review_tag: "incoming-review", watchers: previewWatchers };
+  },
+  async vaultWatcherSave(watcher: Partial<VaultWatcher>, folder: string, takeExisting: boolean): Promise<VaultWatcher> {
+    if (remote) return vcall("vault_watcher_save", { watcher: { id: "", ...watcher }, folder, take_existing: takeExisting });
+    const w = { ...(previewWatchers.find((x) => x.id === watcher.id) ?? {}), ...watcher, id: watcher.id || `w${previewWatchers.length + 1}`, folders: { [watcher.runs_on || "hub"]: folder }, runs_here: false, folder_here: folder, state: "elsewhere" } as VaultWatcher;
+    previewWatchers = [...previewWatchers.filter((x) => x.id !== w.id), w];
+    return w;
+  },
+  async vaultWatcherDelete(id: string): Promise<void> {
+    if (remote) return vcall("vault_watcher_delete", { id });
+    previewWatchers = previewWatchers.filter((x) => x.id !== id);
+  },
+  async vaultWatcherPause(id: string, paused: boolean): Promise<VaultWatcher> {
+    if (remote) return vcall("vault_watcher_pause", { id, paused });
+    const w = previewWatchers.find((x) => x.id === id)!;
+    w.paused = paused;
+    w.state = paused ? "paused" : "elsewhere";
+    return w;
+  },
+  async vaultWatcherRun(id: string): Promise<{ taken: number; duplicates: number; failed: number; waiting: number; models: string[] }> {
+    if (remote) return vcall("vault_watcher_run", { id });
+    return { taken: 0, duplicates: 0, failed: 0, waiting: 0, models: [] };
+  },
+  async vaultWatcherTakeover(id: string, folder: string): Promise<VaultWatcher> {
+    return vcall("vault_watcher_takeover", { id, folder });
+  },
+  async vaultWatcherRetry(id: string, file: string): Promise<VaultWatcher> {
+    return vcall("vault_watcher_retry", { id, file });
+  },
+  async vaultWatcherDry(watcher: Partial<VaultWatcher>, folder: string): Promise<WatcherPreviewRow[]> {
+    if (remote) return vcall("vault_watcher_dry", { watcher: { id: "", name: "", ...watcher }, folder });
+    return [
+      { path: "Cable Clip.stl", is_dir: false, size: 84_000, action: "take", title: "Cable Clip", folder: "personal/other/cable-clip" },
+      { path: "Benchy.3mf", is_dir: false, size: 3_100_000, action: "wait", title: "Benchy", folder: "personal/other/benchy" },
+    ];
+  },
+  async vaultWatcherName(pattern: string, sample: string, name: string, category: string, subcategory: string, ownership: string): Promise<{ title: string; folder: string }> {
+    if (remote) return vcall("vault_watcher_name", { pattern, sample, name, category, subcategory, ownership });
+    const stem = sample.replace(/\.[^.]+$/, "");
+    const title = pattern.replace(/\[([^\]]+)\]/g, (_, t: string) => (t.includes("FilenameNoExt") ? stem : t === "Category" ? category : t === "WatcherName" ? name : t === "FilenameWithExt" ? sample : "")).replace(/^[-_ ]+|[-_ ]+$/g, "") || stem;
+    return { title, folder: `personal/${category || "other"}/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` };
+  },
+  /** How many models are tagged Incoming review (for the sidebar). */
+  async vaultReviewCount(): Promise<number> {
+    if (remote) return vcall("vault_review_count");
+    return previewArtifacts.filter((a) => a.tags.includes("incoming-review")).length;
   },
   async vaultRestore(folders: string[]): Promise<number> {
     return vcall("vault_restore", { folders });

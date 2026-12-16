@@ -23,6 +23,7 @@ pub mod naming;
 pub mod pictures;
 pub mod record;
 pub mod sliced;
+pub mod watch;
 pub mod work;
 
 use std::fs;
@@ -32,7 +33,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Amend, Artifact, FileEntry, Link, Part, Revision, SlicedFor, Source};
+pub use record::{Amend, Artifact, FileEntry, Incoming, Link, Part, Revision, SlicedFor, Source};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";
@@ -80,7 +81,7 @@ pub struct Inspect {
     pub cover_png: Option<Vec<u8>>,
 }
 
-fn stem_of(name: &str) -> String {
+pub(crate) fn stem_of(name: &str) -> String {
     let lower = name.to_ascii_lowercase();
     let cut = if lower.ends_with(".gcode.3mf") {
         name.len() - 10
@@ -724,7 +725,7 @@ pub fn ingest(
 }
 
 /// A file name with nothing any system refuses.
-fn safe_name(name: &str) -> String {
+pub(crate) fn safe_name(name: &str) -> String {
     let s: String = name
         .chars()
         .map(|c| {
