@@ -141,11 +141,69 @@ fn unescape(s: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// HTML (MakerWorld descriptions) as plain text, at most `max` characters.
+/// Decodes HTML character references: named ones that turn up in model
+/// descriptions, and numeric ones (`&#34;`, `&#x27;`).
+pub fn decode_entities(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = rest.find('&') {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i..];
+        let semi = tail[..tail.len().min(12)].find(';');
+        let decoded = semi.and_then(|j| {
+            let name = &tail[1..j];
+            let c = match name {
+                "lt" => Some('<'),
+                "gt" => Some('>'),
+                "amp" => Some('&'),
+                "quot" => Some('"'),
+                "apos" => Some('\''),
+                "nbsp" => Some(' '),
+                "ndash" => Some('–'),
+                "mdash" => Some('—'),
+                "hellip" => Some('…'),
+                "deg" => Some('°'),
+                "times" => Some('×'),
+                _ => name
+                    .strip_prefix("#x")
+                    .or_else(|| name.strip_prefix("#X"))
+                    .and_then(|h| u32::from_str_radix(h, 16).ok())
+                    .or_else(|| name.strip_prefix('#').and_then(|d| d.parse().ok()))
+                    .and_then(char::from_u32),
+            };
+            c.map(|c| (c, j))
+        });
+        match decoded {
+            Some((c, j)) => {
+                out.push(c);
+                rest = &tail[j + 1..];
+            }
+            None => {
+                out.push('&');
+                rest = &tail[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// HTML (MakerWorld descriptions) as plain text, at most `max` characters:
+/// paragraphs and headings on their own lines, list items as "• ", links as
+/// "text (address)". HTML that was escaped more than once is unescaped first.
 pub fn plain_text(html: &str, max: usize) -> String {
+    let mut html = html.to_string();
+    for _ in 0..3 {
+        if !(html.contains("&lt;") || html.contains("&amp;lt;")) {
+            break;
+        }
+        html = decode_entities(&html);
+    }
     let mut out = String::new();
     let mut in_tag = false;
     let mut tag = String::new();
+    let mut href: Option<String> = None;
+    let mut link_start = 0;
     for c in html.chars() {
         match c {
             '<' => {
@@ -154,24 +212,52 @@ pub fn plain_text(html: &str, max: usize) -> String {
             }
             '>' if in_tag => {
                 in_tag = false;
-                let t = tag.trim_start_matches('/').to_ascii_lowercase();
-                if ["p", "br", "br/", "li", "div", "h1", "h2", "h3", "h4"]
-                    .iter()
-                    .any(|b| t == *b || t.starts_with(&format!("{b} ")))
-                    && !out.ends_with('\n')
-                {
-                    out.push('\n');
+                let closing = tag.starts_with('/');
+                let t = tag.trim_start_matches('/').trim().to_ascii_lowercase();
+                let name = t.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or("").to_string();
+                match name.as_str() {
+                    "p" | "br" | "div" | "tr" | "ul" | "ol" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
+                        if !out.ends_with('\n') {
+                            out.push('\n');
+                        }
+                    }
+                    "li" if !closing => {
+                        if !out.ends_with('\n') {
+                            out.push('\n');
+                        }
+                        out.push_str("• ");
+                    }
+                    "a" if !closing => {
+                        href = attr(&tag, "href");
+                        link_start = out.len();
+                    }
+                    "a" => {
+                        if let Some(h) = href.take() {
+                            let h = decode_entities(&h);
+                            let text = out[link_start..].trim().to_string();
+                            if h.starts_with("http") && !text.is_empty() && text != h {
+                                out.push_str(&format!(" ({h})"));
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
             _ if in_tag => tag.push(c),
             _ => out.push(c),
         }
     }
-    let out = out.replace("&nbsp;", " ");
-    let lines: Vec<&str> = out
+    let mut out = out;
+    for _ in 0..2 {
+        if !out.contains('&') {
+            break;
+        }
+        out = decode_entities(&out);
+    }
+    let lines: Vec<String> = out
         .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
+        .map(|l| l.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|l| !l.is_empty() && l != "•")
         .collect();
     let joined = lines.join("\n");
     if joined.chars().count() > max {
@@ -179,6 +265,20 @@ pub fn plain_text(html: &str, max: usize) -> String {
         format!("{}…", cut.trim_end())
     } else {
         joined
+    }
+}
+
+/// An attribute's value from a tag's inside (`a href="…"`).
+fn attr(tag: &str, name: &str) -> Option<String> {
+    let lower = tag.to_ascii_lowercase();
+    let i = lower.find(&format!("{name}="))? + name.len() + 1;
+    let rest = &tag[i..];
+    let q = rest.chars().next()?;
+    if q == '"' || q == '\'' {
+        let body = &rest[1..];
+        body.find(q).map(|j| body[..j].to_string())
+    } else {
+        Some(rest.split_whitespace().next().unwrap_or("").to_string())
     }
 }
 
@@ -385,8 +485,12 @@ mod tests {
     fn descriptions_become_plain_text() {
         assert_eq!(
             plain_text("<p>Hello &nbsp;<b>there</b></p><p>Line 2</p>", 100),
-            "Hello  there\nLine 2"
+            "Hello there\nLine 2"
         );
+        // MakerWorld: HTML escaped twice, with lists, headings and links.
+        let twice = "&amp;lt;p&amp;gt;&amp;lt;strong&amp;gt;A 7&amp;amp;#34; scale.&amp;lt;/strong&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;h3&amp;gt;Parts list&amp;lt;/h3&amp;gt;&amp;lt;ul&amp;gt;&amp;lt;li&amp;gt;&amp;lt;a href=&amp;#34;https://w.com/x&amp;#34;&amp;gt;Board&amp;lt;/a&amp;gt; one&amp;lt;/li&amp;gt;&amp;lt;li&amp;gt;Reader&amp;lt;/li&amp;gt;&amp;lt;/ul&amp;gt;&amp;lt;p&amp;gt;&amp;amp;nbsp;&amp;lt;/p&amp;gt;";
+        assert_eq!(plain_text(&unescape(twice), 1000), "A 7\" scale.\nParts list\n• Board (https://w.com/x) one\n• Reader");
+        assert_eq!(decode_entities("a &#34;b&#x27; &bogus; &"), "a \"b' &bogus; &");
         assert_eq!(plain_text("abcdef", 3), "abc…");
         let t = r#"<model><metadata name="Title">Swing &amp; Bin</metadata><metadata name="Designer">Lundo</metadata><metadata name="License"/></model>"#;
         assert_eq!(metadata(t, "Title").as_deref(), Some("Swing & Bin"));

@@ -219,6 +219,7 @@ function WatcherEditor(props: { data: VaultWatchers; cats: VaultCategory[]; star
   const [sub, setSub] = useState(s?.subcategory ?? "");
   const [tags, setTags] = useState((s?.tags ?? []).join(", "));
   const [review, setReview] = useState(s?.review ?? true);
+  const [project, setProject] = useState<"none" | "plate" | "orient">(s?.project ?? "none");
   const [pattern, setPattern] = useState(s?.pattern ?? data.default_pattern);
   const [sample, setSample] = useState("Cable Clip.stl");
   const [preview, setPreview] = useState<{ title: string; folder: string } | null>(null);
@@ -254,6 +255,7 @@ function WatcherEditor(props: { data: VaultWatchers; cats: VaultCategory[]; star
     subcategory: sub || null,
     tags: tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean),
     review,
+    project,
     pattern: pattern.trim() || data.default_pattern,
   });
 
@@ -418,9 +420,18 @@ function WatcherEditor(props: { data: VaultWatchers; cats: VaultCategory[]; star
           </div>
         </div>
 
+        <h3 className="watcher-step">5. Make a .3mf project</h3>
+        <p className="muted small">For STL, OBJ and STEP files. The files themselves stay in the model's source folder.</p>
+        <div className="watcher-opts">
+          <label className="check small"><input type="radio" checked={project === "none"} onChange={() => setProject("none")} /> No, keep the files only</label>
+          <label className="check small"><input type="radio" checked={project === "plate"} onChange={() => setProject("plate")} /> Put them on a plate as they are</label>
+          <label className="check small"><input type="radio" checked={project === "orient"} onChange={() => setProject("orient")} /> Auto-orient with OrcaSlicer</label>
+        </div>
+        {project === "orient" && <p className="muted small">OrcaSlicer turns each part to the side that needs the least support. That isn't always right for figures or text, so models it touched say so in Incoming review.</p>}
+
         {!s && (
           <>
-            <h3 className="watcher-step">5. Files already in the folder</h3>
+            <h3 className="watcher-step">6. Files already in the folder</h3>
             <div className="watcher-opts">
               <label className="check small"><input type="radio" checked={!takeExisting} onChange={() => setTakeExisting(false)} /> Only new files from now on</label>
               <label className="check small"><input type="radio" checked={takeExisting} onChange={() => setTakeExisting(true)} /> Take the ones already there too</label>

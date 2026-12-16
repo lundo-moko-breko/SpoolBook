@@ -920,6 +920,8 @@ When a user enters something the catalog doesn't have (a new barcode, a missing 
 
 Each model site is a **Portal**. SpoolBook shows the site's **live pages and live data**, never scraped copies. Details to verify per site when built.
 
+> **Built, first step (2026-12-16):** Catalog › **Model sites** (desktop): MakerWorld, Printables, Thingiverse, Thangs, Cults3D and MyMiniFactory, plus any pasted link. Each opens in its own SpoolBook window (the site's own pages; they get no access to SpoolBook's commands). Links that open a new window open in the same one, and Back, Forward, Reload and Home are on the Model sites page. A download is saved to the app's `site-downloads/<site>/` folder and opens Add model with the model page as its source link. Phones open the site in the browser. Not built yet: API portals, per-portal sign-in settings, combined search, source update checks.
+
 **Supported portals (first set)**
 
 | Portal | Route |
@@ -1572,6 +1574,8 @@ A **sidecar** is a small file next to a model that tells SpoolBook about it. It'
 - You can also add the tag by hand to anything you want to come back to.
 
 #### Making a .3mf from STLs
+
+> **Built (2026-12-16):** the **Make a .3mf project** card on a model with STL, OBJ or STEP parts (**On a plate, as they are** or **Auto-orient with OrcaSlicer**), and the watcher option (none, as they are, auto-orient). The result is the base `.3mf` when there's none, else a new revision on main. Auto-orient runs `--orient 1 --arrange 1 --export-3mf` without `--load-settings`, so Orca arranges on its default bed; Print setup fits it to a printer afterwards. STEP parts go to Orca as they are (one of each).
 
 SpoolBook can already build a `.3mf` from STL parts (New project for a printer, `vault_parts_project`), and Orca's command line can orient and arrange. Both are used:
 

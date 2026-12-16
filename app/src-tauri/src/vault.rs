@@ -658,6 +658,87 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
     Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
 }
 
+#[derive(Deserialize)]
+struct MakeArgs {
+    id: String,
+    /// Turn parts to their best side and spread them out with the slicer.
+    #[serde(default)]
+    orient: bool,
+}
+
+/// Makes a model's base `.3mf` project from its STL/OBJ (and, with `orient`,
+/// STEP) parts: as a new base when it has none, else a new revision on main.
+/// "As they are" keeps each part's orientation from its file and lays them
+/// out on a 256 mm bed; `orient` asks the slicer's command line to choose
+/// (spec §6f, Make a project). Returns the model, not yet saved, and notes.
+pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> CmdResult<(Artifact, Vec<String>)> {
+    let (_, root) = store_root(state)?;
+    if art.is_linked() {
+        return Err("This model is linked where it is. Copy it into the model store first to make a project in it.".into());
+    }
+    let ext = |p: &str| p.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    let meshes: Vec<String> = art.parts.iter().map(|p| p.path.clone()).filter(|p| matches!(ext(p).as_str(), "stl" | "obj")).collect();
+    let steps: Vec<String> = art.parts.iter().map(|p| p.path.clone()).filter(|p| matches!(ext(p).as_str(), "step" | "stp")).collect();
+    if meshes.is_empty() && (steps.is_empty() || !orient) {
+        return Err(if steps.is_empty() { "This model has no STL or OBJ parts to make a project from.".into() } else { "STEP parts need Auto-orient, which uses OrcaSlicer to read them.".into() });
+    }
+    let mut notes = Vec::new();
+    let project = if orient {
+        let program = crate::slicing::CLI_SLICERS[..1]
+            .iter()
+            .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)))
+            .ok_or("Auto-orient uses OrcaSlicer, which isn't on this computer (or set where it is in Settings › Slicers).")?;
+        let tmp = std::env::temp_dir().join("spoolbook-orient").join(new_id());
+        std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+        // STL/OBJ go in as SpoolBook's own project (it keeps how many of each);
+        // STEP files go in as they are, one of each.
+        let mut inputs = Vec::new();
+        if !meshes.is_empty() {
+            inputs.push(vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0])?);
+        }
+        for s in &steps {
+            inputs.push(vault::file_path(art, &root, &device(state), s)?);
+        }
+        let made = crate::slicing::orient_now(&program, &inputs, &tmp);
+        let kept = made.map(|(p, w)| {
+            let to = tmp.join(format!("{}.3mf", art.folder.rsplit('/').next().unwrap_or("project")));
+            let _ = std::fs::rename(&p, &to);
+            notes.extend(w.into_iter().take(3));
+            to
+        });
+        match kept {
+            Ok(p) => {
+                notes.push("Orientation was chosen automatically: check it before printing.".into());
+                p
+            }
+            Err(e) => {
+                let _ = std::fs::remove_dir_all(&tmp);
+                return Err(e);
+            }
+        }
+    } else {
+        if !steps.is_empty() {
+            notes.push(format!("{} STEP part{} left out: Auto-orient can read them.", steps.len(), if steps.len() == 1 { " was" } else { "s were" }));
+        }
+        vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0])?
+    };
+    let note = if orient { "Made from the parts, oriented by OrcaSlicer" } else { "Made from the parts, as they are" };
+    let next = vault::add_revision(&root, art, &project, "main", None, note, &device(state));
+    if orient {
+        if let Some(d) = project.parent() {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+    Ok((next?, notes))
+}
+
+fn make_project_now(state: &AppState, a: MakeArgs) -> CmdResult<Value> {
+    let (art, rec) = find(state, &a.id)?;
+    let (next, notes) = make_project(state, &art, a.orient)?;
+    let r = keep(state, &next, Some(&rec))?;
+    Ok(json!({ "record": r, "notes": notes }))
+}
+
 /// A queued sliced file: `id` is the PRINTER (so a slicer key only reaches its own queue).
 #[derive(Deserialize)]
 struct SlicedArgs {
@@ -913,6 +994,7 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_mesh" => mesh_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_part_thumb" => to(serde_json::to_value(part_thumb_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_make_project" => make_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_parts_project" => parts_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
         "vault_project_sheet" => project_sheet(state, serde_json::from_value(args).map_err(parse)?),

@@ -46,6 +46,7 @@ export const NAV: NavSection[] = [
       { id: "filaments", label: "Filaments", icon: "tome" },
       { id: "printers", label: "Printers", icon: "codex" },
       { id: "lore", label: "Lore", icon: "scroll" },
+      { id: "sites", label: "Model sites", icon: "portal" },
     ],
   },
 ];

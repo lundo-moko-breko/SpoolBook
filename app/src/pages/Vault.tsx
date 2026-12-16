@@ -9,10 +9,40 @@ import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
 import WatchersSheet from "../components/VaultWatchers";
+import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
 export const tagLabel = (t: string) => (t === REVIEW_TAG ? "Incoming review" : t);
+
+/** A description that came in as HTML (often escaped twice, from MakerWorld) as readable text. */
+export function readableText(s: string): string {
+  if (!/&lt;|<\/?(p|br|li|ul|ol|h\d|strong|em|a)\b/i.test(s)) return s;
+  const decode = (x: string) => {
+    const t = document.createElement("textarea");
+    t.innerHTML = x;
+    return t.value;
+  };
+  let h = s;
+  for (let i = 0; i < 3 && /&lt;/.test(h); i++) h = decode(h);
+  const doc = new DOMParser().parseFromString(h, "text/html");
+  doc.querySelectorAll("li").forEach((li) => li.prepend("• "));
+  doc.querySelectorAll("a[href]").forEach((a) => {
+    const href = a.getAttribute("href") ?? "";
+    if (/^https?:/.test(href) && a.textContent?.trim() !== href) a.append(` (${href})`);
+  });
+  doc.querySelectorAll("p, br, li, div, ul, ol, h1, h2, h3, h4, h5, h6").forEach((e) => {
+    e.before("\n");
+    e.after("\n");
+  });
+  let text = doc.body.textContent ?? "";
+  if (/&[#a-z0-9]+;/i.test(text)) text = decode(text);
+  return text
+    .split("\n")
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .filter((l) => l && l !== "•")
+    .join("\n");
+}
 
 /** The Vault (spec §4.8, §6f): your models, each a folder in the model store. */
 export default function VaultPage(props: { focus?: string | null }) {
@@ -27,6 +57,20 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
+  // The page a downloaded model came from, kept as its source.
+  const [fromPage, setFromPage] = useState<string | null>(null);
+  useEffect(() => {
+    const pick = () => {
+      const d = takeSiteDownload();
+      if (d?.ok) {
+        setOpenId(null);
+        setFromPage(d.page || null);
+        setAdding(d.path);
+      }
+    };
+    pick();
+    return onSiteDownload(pick);
+  }, []);
   const desktop = !inHub;
 
   const load = useCallback(async () => {
@@ -206,9 +250,14 @@ export default function VaultPage(props: { focus?: string | null }) {
         <AddModel
           store={store}
           start={typeof adding === "string" ? adding : null}
-          onClose={() => setAdding(null)}
+          startUrl={fromPage}
+          onClose={() => {
+            setAdding(null);
+            setFromPage(null);
+          }}
           onAdded={(r) => {
             setAdding(null);
+            setFromPage(null);
             onSaved(r);
             setOpenId(r.record.id);
           }}
@@ -309,7 +358,7 @@ const tagList = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).f
 
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; start: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+function AddModel(props: { store: VaultStore; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -329,6 +378,9 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
     api.vaultRecentProjects().then(setRecent).catch(() => setRecent([]));
   }, []);
   useEffect(() => {
+    if (props.start) setPath(props.start);
+  }, [props.start]);
+  useEffect(() => {
     if (!path) return;
     let gone = false;
     setBusy("Looking at it…");
@@ -342,7 +394,7 @@ function AddModel(props: { store: VaultStore; start: string | null; onClose: () 
         setTitle(l.title);
         setDesigner(l.designer ?? "");
         setLicense(l.license ?? "");
-        setUrl(l.url ?? "");
+        setUrl(l.url || props.startUrl || "");
         setDescription(l.description ?? "");
         setLink(false);
       })
@@ -567,6 +619,21 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
     run(async () => {
       props.onSaved(await f());
     }, done);
+  const [making, setMaking] = useState<"plate" | "orient" | null>(null);
+  const makeProject = async (orient: boolean) => {
+    setMaking(orient ? "orient" : "plate");
+    setError(null);
+    setNote(null);
+    try {
+      const r = await api.vaultMakeProject(a.id, orient);
+      props.onSaved(r.record);
+      setNote([`Made ${r.record.record.revisions?.slice(-1)[0]?.file ?? "the project"}.`, ...r.notes].join(" "));
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setMaking(null);
+    }
+  };
 
   return (
     <>
@@ -630,7 +697,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
           <div className="card vault-facts">
             <h3>About</h3>
-            {a.description ? <p className="vault-desc">{a.description}</p> : <p className="muted small">No notes yet.</p>}
+            {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
             <dl>
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{a.source.license}</dd></>)}
@@ -714,6 +781,19 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           />
         )}
 
+        {desktop && here && !a.link && (a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
+          <div className="card vault-make">
+            <h3>Make a .3mf project</h3>
+            <p className="muted small">
+              {(a.revisions?.length ?? 0) === 0 ? "This model has no .3mf project yet. Make one from its parts, so it can be opened, fitted to a printer and sliced." : "Make a new revision on main from the parts."}{" "}
+              The part files stay in source/ as they are.
+            </p>
+            <div className="vault-make-btns">
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
+            </div>
+          </div>
+        )}
         {(a.parts?.length ?? 0) > 0 && (
           <PartsBrowser
             a={a}
@@ -835,7 +915,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
   const [designer, setDesigner] = useState(a.source.designer ?? "");
   const [license, setLicense] = useState(a.source.license ?? "");
   const [url, setUrl] = useState(a.source.url ?? "");
-  const [description, setDescription] = useState(a.description ?? "");
+  const [description, setDescription] = useState(readableText(a.description ?? ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const moves = category !== a.category || sub !== (a.subcategory ?? "");

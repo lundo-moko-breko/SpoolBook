@@ -87,6 +87,10 @@ pub struct Watcher {
     pub subcategory: Option<String>,
     #[serde(default)]
     pub tags: Vec<String>,
+    /// Make a `.3mf` project from STL/OBJ/STEP files that come in: `none`,
+    /// `plate` (as they are, on a plate) or `orient` (auto-orient with the slicer).
+    #[serde(default = "default_project")]
+    pub project: String,
     /// Tag what comes in as Incoming review.
     #[serde(default = "yes")]
     pub review: bool,
@@ -136,6 +140,9 @@ fn default_duplicates() -> String {
 }
 fn default_ownership() -> String {
     "personal".into()
+}
+fn default_project() -> String {
+    "none".into()
 }
 fn yes() -> bool {
     true
@@ -188,6 +195,9 @@ impl Watcher {
         }
         if self.mode != "copy" {
             self.mode = "move".into();
+        }
+        if !["plate", "orient"].contains(&self.project.as_str()) {
+            self.project = "none".into();
         }
         if self.duplicates != "add" {
             self.duplicates = "skip".into();

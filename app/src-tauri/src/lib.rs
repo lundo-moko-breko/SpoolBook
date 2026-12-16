@@ -11,6 +11,7 @@ mod slicers;
 mod slicing;
 mod vault;
 mod watchers;
+mod portals;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -793,6 +794,9 @@ pub fn run() {
             sensors::familiar_list,
             network::network_settings,
             vault::vault,
+            portals::portal_open,
+            portals::portal_go,
+            portals::portal_sites,
             scrying::printers_live,
             scrying::printer_camera,
             scrying::printer_thumbnail,
