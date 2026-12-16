@@ -2315,3 +2315,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .head-card .feed-fields label.head-flow { grid-column: 1 / -1; padding-bottom: 0; }
   .head-card { padding: 10px; gap: 6px; }
 }
+
+/* One head holding two nozzles (H2D): one outline round both. */
+.feedmap-nozzles.onehead { position: relative; padding-top: 8px; }
+.feedmap-nozzles.onehead::before { content: ""; position: absolute; left: 50%; transform: translateX(-50%); top: 0; width: calc(100% - 16px); max-width: 230px; height: 84px; border: 1.5px dashed var(--line); border-radius: 12px; pointer-events: none; }

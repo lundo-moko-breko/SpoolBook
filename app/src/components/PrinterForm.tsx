@@ -20,6 +20,7 @@ type HeadPick = { size: number; type: string; high_flow?: boolean };
 /** "Left" and "Right" for two side-by-side heads, else "Head 2", "Tool 3"... */
 function headName(i: number, heads: number, kind: HeadKind): string {
   if (heads <= 1) return kind === "channels" ? "The nozzle" : "Nozzle";
+  if (heads === 2 && kind === "dual") return i === 0 ? "Left nozzle" : "Right nozzle";
   if (heads === 2 && kind === "independent") return i === 0 ? "Left head" : "Right head";
   return `${kind === "toolchanger" || kind === "indx" ? "Tool" : "Head"} ${i + 1}`;
 }
@@ -56,7 +57,7 @@ export default function PrinterForm(props: {
   const [feeds, setFeeds] = useState<Feed[]>(() => feedsOf(c));
   const [heads, setHeads] = useState(c?.heads ?? 1);
   const [headKind, setHeadKindState] = useState<HeadKind>(
-    c?.head_kind ?? ((c?.heads ?? 1) > 1 ? "independent" : c && channelsOf(c) ? "channels" : "single"),
+    c?.head_kind ?? ((c?.heads ?? 1) > 1 ? (/\bH2D\b/i.test(c?.model ?? "") ? "dual" : "independent") : c && channelsOf(c) ? "channels" : "single"),
   );
   const [channels, setChannels] = useState(c?.nozzle_channels ?? (c ? channelsOf(c) : undefined) ?? 4);
   // What sits on each head now: size, type, high flow.
@@ -73,7 +74,8 @@ export default function PrinterForm(props: {
   });
   const setHeadKind = (k: HeadKind) => {
     setHeadKindState(k);
-    if (k === "single" || k === "channels") setHeads(1);
+    if (k === "single" || k === "channels" || (k === "changer" && headKind !== "changer")) setHeads(1);
+    else if (k === "dual") setHeads(2);
     else if (k !== "changer" && heads < 2) setHeads(2);
   };
   // Keep one nozzle pick per head, copying the last one onto new heads.
@@ -362,11 +364,11 @@ export default function PrinterForm(props: {
                     <input type="number" min={2} max={8} value={channels} onChange={(e) => setChannels(Math.max(2, Math.min(8, Math.round(Number(e.target.value) || 2))))} />
                     <span className="from">One per filament. They meet in the tip and share its temperature.</span>
                   </label>
-                ) : headKind !== "single" ? (
+                ) : headKind !== "single" && headKind !== "dual" ? (
                   <label className="field">
                     {headKind === "indx" ? "Tools" : "Heads"}
                     <input type="number" min={headKind === "changer" ? 1 : 2} max={9} value={heads} onChange={(e) => setHeads(Math.max(headKind === "changer" ? 1 : 2, Math.min(9, Math.round(Number(e.target.value) || 1))))} />
-                    <span className="from">{headKind === "indx" ? "Tools in the dock. Each tool has its own nozzle and filament; each feed then picks its tool." : headKind === "changer" ? "Heads the nozzles are swapped onto. Each feed then picks its head." : "2 for an H2D or an IDEX printer, 4 for a Snapmaker U1, 8 for an InfiMech MX Pro. Each feed then picks its head."}</span>
+                    <span className="from">{headKind === "indx" ? "Tools in the dock. Each tool has its own nozzle and filament; each feed then picks its tool." : headKind === "changer" ? "Heads the nozzles are swapped onto: usually 1." : "2 for an IDEX printer, 4 for a Snapmaker U1, 8 for an InfiMech MX Pro. Each feed then picks its head."}</span>
                   </label>
                 ) : null}
               </div>

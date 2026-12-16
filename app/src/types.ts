@@ -416,7 +416,7 @@ export interface Companion {
   /** One nozzle with a channel per filament that meet only in the tip (SPARKX i8 QuarTeks: 4). Unset = known from the model. */
   nozzle_channels?: number;
   /**
-   * How the heads work: one head; independent heads (IDEX, H2D-style two heads);
+   * How the heads work: one head; one head with two nozzles (H2D, `heads` = 2); independent heads (IDEX, H2D-style two heads);
    * INDX = one smart head that docks thin induction-heated nozzle tools, each with its own
    * filament (Bondtech, e.g. on a Prusa Core One; `heads` = tool count);
    * nozzle changer = nozzles without filament swapped onto the heads;
@@ -613,7 +613,7 @@ export interface Place {
 
 export type Enclosure = "open" | "enclosed" | "heated";
 
-export type HeadKind = "single" | "independent" | "toolchanger" | "indx" | "channels" | "changer";
+export type HeadKind = "single" | "dual" | "independent" | "toolchanger" | "indx" | "channels" | "changer";
 
 export type FeedKind = "unit" | "holder" | "port" | "direct" | "other";
 

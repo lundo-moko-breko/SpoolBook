@@ -853,6 +853,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
               ...new Set(l.slots.filter((s) => s.status === "loaded").map((s) => { const sp = spoolIn(s); const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined; return nozzleWarning(s, rg?.material ?? s.material, rg?.abrasive); })),
             ].filter(Boolean).join(" ") || undefined}
             activeNozzle={l.active_nozzle}
+            oneHead={printer.head_kind === "dual"}
             feeding={l.state === "printing"}
             fills={Object.fromEntries(l.slots.map((s) => { const sp = spoolIn(s); const pct = sp ? amountLeft(sp.record).pct : s.remain_pct; return [s.index, pct === undefined ? undefined : pct / 100]; }))}
             colors={colors}
