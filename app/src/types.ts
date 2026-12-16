@@ -1499,3 +1499,96 @@ export interface ProjectSheet {
   printer_model: string;
   plates: { index: number; name: string; objects: { name: string; count: number; filament?: number }[]; picture?: string }[];
 }
+
+// ---- Camera watching (spec §6c, Watching for failures) ----
+
+export type WatchSensitivity = "low" | "normal" | "high";
+
+export interface WatchBox {
+  conf: number;
+  /** Left, top, width, height as fractions of the picture. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface WatchAlert {
+  id: string;
+  kind: "failure";
+  at: string;
+  file?: string;
+  layer?: number;
+  progress?: number;
+  level: number;
+  /** Library path of the picture. */
+  frame: string;
+  boxes: WatchBox[];
+  status: "open" | "paused" | "ignored" | "not_a_problem" | "cleared";
+  paused_by_spoolbook?: boolean;
+  pause_error?: string;
+  paused_at?: string;
+  closed_at?: string;
+}
+
+export interface WatchPrinterState {
+  printer: string;
+  at: string;
+  state: "idle" | "starting" | "watching" | "alert" | "paused" | "no_camera" | "offline" | "error" | "";
+  file?: string;
+  frames: number;
+  level: number;
+  recent: number[];
+  alert?: WatchAlert;
+  alerts: WatchAlert[];
+  message?: string;
+}
+
+export interface WatchPrinter {
+  id: string;
+  nickname: string;
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean };
+  state: WatchPrinterState;
+  plate: { key: string; name: string; has_picture: boolean };
+}
+
+export interface WatchRunner {
+  device: string;
+  name: string;
+  at: string;
+  model: "missing" | "downloading" | "loading" | "ready" | "error";
+  done: number;
+  total: number;
+  message?: string;
+  ms_per_picture?: number;
+  capacity?: number;
+  watching: number;
+}
+
+export interface WatchStatus {
+  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean };
+  runner: WatchRunner | null;
+  model: { id: string; size: number; credit: string; license: string };
+  device: string;
+  runs_here: boolean;
+  runs_on?: string | null;
+  hub: { device: string; name: string } | null;
+  printers: WatchPrinter[];
+}
+
+export interface PlateCheck {
+  verdict: "clear" | "objects" | "unsure";
+  changed: number;
+  patches: { x: number; y: number; w: number; h: number; area: number }[];
+  light_changed: boolean;
+}
+
+export interface PlateCheckResult {
+  key: string;
+  name: string;
+  has_picture: boolean;
+  /** The camera now (data URL). */
+  now: string;
+  empty?: string;
+  check?: PlateCheck;
+}

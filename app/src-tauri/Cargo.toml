@@ -22,6 +22,7 @@ spoolbook-slicers = { path = "../../crates/spoolbook-slicers" }
 spoolbook-discovery = { path = "../../crates/spoolbook-discovery" }
 spoolbook-scrying = { path = "../../crates/spoolbook-scrying" }
 spoolbook-vault = { path = "../../crates/spoolbook-vault" }
+spoolbook-watch = { path = "../../crates/spoolbook-watch" }
 base64 = "0.22"
 gethostname = "1"
 ring = "0.17"

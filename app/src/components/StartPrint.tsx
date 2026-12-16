@@ -14,6 +14,7 @@ import type { Artifact, QueueChoices, StoredRecord } from "../types";
 import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
 import CloseX from "./CloseX";
+import { PlateCheckPanel } from "./CameraWatch";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -378,6 +379,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             )}
           </div>
         )}
+        {file && !queueing && !busyPrinter && l.online && l.camera && <PlateCheckPanel printer={entry.id} nickname={entry.nickname} />}
         {busyPrinter && <div className="notice small">{entry.nickname} is busy printing. Wait for it to finish.</div>}
         {!l.online && <div className="notice small">{entry.nickname} isn't answering.</div>}
         {file && (

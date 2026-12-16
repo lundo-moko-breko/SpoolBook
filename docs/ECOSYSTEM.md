@@ -20,7 +20,7 @@ confirmed yet. Where we reuse data or code, the project is also credited in
 | [Moonraker](https://github.com/Arksine/moonraker) / [Klipper](https://github.com/Klipper3d/klipper) | GPL-3.0 | Printer firmware and its web API | Printer API we read (no code reused) | In use |
 | [open-bamboo-networking](https://github.com/ClusterM/open-bamboo-networking) | AGPL-3.0 | Open replacement for Bambu's network plugin | Bambu LAN protocol reference | Reference |
 | Bambu-Research-Group RFID-Tag-Guide | check | Research on Bambu's tags | Background only: SpoolBook never unlocks, clones or writes Bambu tags | Reference |
-| [Obico](https://github.com/TheSpaghettiDetective/obico-server) | AGPL-3.0 | Self-hostable print failure detection (spaghetti) | Candidate local model for camera watching | To research |
+| [Obico](https://github.com/TheSpaghettiDetective/obico-server) | AGPL-3.0 | Self-hostable print failure detection (spaghetti) | Camera watch: its model (downloaded on opt-in) and alert rules, run in SpoolBook with tract | In use |
 | [go2rtc](https://github.com/AlexxIT/go2rtc) | MIT | Camera restreamer | Camera sharing through the Hub | Planned |
 | [ntfy](https://github.com/binwiederhier/ntfy) | Apache-2.0 / GPL-2.0 (dual) | Self-hostable push notifications with iPhone and Android apps | First way to get alerts on phones | Planned |
 | [Apprise](https://github.com/caronc/apprise) | BSD-2-Clause | One library for many notification services | Email, chat and webhook alerts from the Hub | To research |

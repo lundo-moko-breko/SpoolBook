@@ -15,6 +15,8 @@ SpoolBook stands on the shoulders of these open-source projects. Thank you to th
 | [lib3mf](https://github.com/3MFConsortium/lib3mf) | Reading and writing 3MF | BSD-2 |
 | [Manifold](https://github.com/elalish/manifold) | Mesh checks and repair | Apache-2.0 |
 | [three.js](https://threejs.org) | Plate viewer | MIT |
+| [Obico](https://github.com/TheSpaghettiDetective/obico-server) | Camera watch: its failure-detection model (downloaded from Obico's release when you turn watching on, checksum-checked, run on your own computer) and its tuned alert rules | AGPL-3.0 |
+| [tract](https://github.com/sonos/tract) | Running the failure-detection model in pure Rust (Apple Silicon and Intel Macs, Windows, Linux, Raspberry Pi) | MIT / Apache-2.0 |
 | [go2rtc](https://github.com/AlexxIT/go2rtc) | Camera restreaming | MIT |
 | [Tauri](https://tauri.app) | Desktop and mobile app framework | MIT / Apache-2.0 |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | QR codes on labels | MIT |
