@@ -1906,7 +1906,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .mon-arrange-move { display: inline-flex; gap: 4px; flex: none; }
 
 .mon-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.mon-panels.odd .mon-progress { grid-column: 1 / -1; }
+.mon-panels.odd .mon-panel:last-child { grid-column: 1 / -1; }
 .mon-panel { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label label" "value sub" "spark spark"; align-items: baseline; gap: 0 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); min-width: 0; }
 .mon-panel-label { grid-area: label; font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
 .mon-panel > b { grid-area: value; font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
@@ -2152,3 +2152,70 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-trash { margin-top: 12px; }
 .vault-trash h4 { margin: 0 0 2px; }
 .check-field .check { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+
+/* Monitor › Filament map: nozzles on top, slots in two columns around an alley, feed lines. */
+.feedmap { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.feedmap-nozzles { display: flex; justify-content: center; gap: 28px; padding-bottom: 10px; }
+.feedmap-nozzle { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.feedmap-nozzle-text { display: flex; flex-direction: column; align-items: center; line-height: 1.2; color: var(--ink-2); order: -1; }
+.feedmap-nozzle-text b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.feedmap-heater { fill: var(--panel-2); stroke: var(--ink-3); stroke-width: 1.5; }
+.feedmap-tip { stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.4s; }
+.feedmap-group { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 6px 0; align-items: center; }
+.feedmap-alley { grid-column: 2; grid-row: 1; align-self: stretch; }
+.feedmap-head { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
+.feedmap-env { grid-column: 3; grid-row: 1; min-width: 0; }
+.feedmap-env .mon-env { border-top: 0; padding-top: 0; font-size: 12px; }
+.feedmap-tile { min-width: 0; }
+.feedmap-tile.l { grid-column: 1; }
+.feedmap-tile.r { grid-column: 3; }
+.feedmap-tile.l .live-slot { flex-direction: row-reverse; text-align: right; }
+.feedmap-tile.l .live-slot-text { align-items: flex-end; }
+.feedmap-tile.l .live-ext { align-items: flex-end; }
+.feedmap-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.feedmap-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.feedmap-stub { stroke-width: 3; }
+.feedmap-stub-edge { stroke: var(--ink-3); stroke-opacity: 0.5; stroke-width: 5; }
+.feedmap-line { stroke-width: 5; }
+.feedmap-line-edge { stroke: var(--ink-3); stroke-opacity: 0.6; stroke-width: 7.5; }
+.feedmap-active .feedmap-line, .feedmap-active .feedmap-line-edge { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s ease-in-out; }
+.feedmap-active.out .feedmap-line, .feedmap-active.out .feedmap-line-edge { stroke-dashoffset: 0; }
+.feedmap-flow { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2; stroke-dasharray: 3 11; animation: feed-flow 0.7s linear infinite; mix-blend-mode: difference; }
+@keyframes feed-flow { to { stroke-dashoffset: -14; } }
+.feedmap-ext-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.feedmap-ext-pick select { max-width: 180px; }
+@media (prefers-reduced-motion: reduce) {
+  .feedmap-active .feedmap-line, .feedmap-active .feedmap-line-edge, .feedmap-tip { transition: none; }
+  .feedmap-flow { animation: none; }
+}
+@media (max-width: 599px) {
+  .feedmap-nozzles { justify-content: flex-start; }
+  .feedmap-nozzle { flex-direction: row; gap: 8px; }
+  .feedmap-nozzle-text { align-items: flex-start; order: 0; }
+  .feedmap-group { grid-template-columns: 30px minmax(0, 1fr); }
+  .feedmap-alley { grid-column: 1; }
+  .feedmap-head, .feedmap-env, .feedmap-tile.l, .feedmap-tile.r { grid-column: 2; grid-row: auto; }
+  .feedmap-head { grid-row: 1; }
+  .feedmap-tile.l .live-slot { flex-direction: row; text-align: left; }
+  .feedmap-tile.l .live-slot-text, .feedmap-tile.l .live-ext { align-items: stretch; }
+}
+
+/* The Print box's status line (was its own panel). */
+.mon-status { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 8px; }
+.mon-status .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); display: inline-block; align-self: center; }
+.mon-status-head { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-status .mon-status-sub { grid-column: 2; color: var(--ink-2); font-size: 13px; }
+.mon-status.status-printing .status-dot { background: var(--accent); animation: status-pulse 1.6s ease-in-out infinite; }
+.mon-status.status-prep .status-dot { background: var(--ember); animation: status-pulse 1s ease-in-out infinite; }
+.mon-status.status-paused .status-dot { background: var(--warn); }
+.mon-status.status-error .status-dot { background: var(--bad); }
+.mon-status.status-error .mon-status-head { color: var(--bad); }
+.mon-status.status-complete .status-dot { background: var(--good); }
+.live-job .mon-march { display: block; height: 6px; margin: 2px 0 4px; }
+@media (prefers-reduced-motion: reduce) { .mon-status .status-dot { animation: none !important; } }
+/* Phone: a slim status bar that stays on top while the Print box is scrolled away. */
+.mon-sticky { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin: 0 -2px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.15); font-size: 13px; }
+.mon-sticky b { font-variant-numeric: tabular-nums; }
+.mon-sticky .mon-march { flex: 1; margin: 0; }
+.feedmap-tile .live-slot-text > span { max-width: 100%; }
+.feedmap-tile .live-slot-n { order: 3; }

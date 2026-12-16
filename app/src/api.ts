@@ -355,6 +355,17 @@ function previewLiveOne(host = "", idle = false): Live {
     options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
     fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
+    ...(host === "a1" ? {
+      model: "Bambu Lab A1", control: "bambu", options: undefined, feeders: undefined, active_slot: 4,
+      temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "bed", actual: 65.1, target: 65 }],
+      slots: [
+        { index: 0, status: "loaded", material: "PLA", color: "#2f6fd6", name: "PLA Basic", remain_pct: 70, unit: "AMS" },
+        { index: 1, status: "loaded", material: "PLA", color: "#e8442e", name: "PLA Basic", remain_pct: 35, unit: "AMS" },
+        { index: 2, status: "empty", unit: "AMS" },
+        { index: 3, status: "loaded", material: "PETG", color: "#f2f2f2", name: "PETG HF", unit: "AMS" },
+        { index: 4, status: "loaded", material: "PLA", color: "#3cb371", name: "Generic PLA", unit: "External spool" },
+      ],
+    } : {}),
     ...(idle ? { state: "idle" as const, file: undefined, progress: undefined, layer: undefined, layers: undefined, elapsed_s: undefined, remaining_s: undefined, used_g: undefined, total_g: undefined, temps: [{ name: "nozzle", actual: 24, target: 0 }, { name: "bed", actual: 23 }] } : {}),
   };
 }

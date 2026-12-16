@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FeedMap, type FeedGroup } from "../components/FeedMap";
+import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
 import type { QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
-import Spool from "../components/Spool";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
 import { enclosureOf, feedsOf, isAt, spoolColor, spoolNo, type SpoolRec } from "../spools";
@@ -36,7 +37,7 @@ const PREP = /level|heat|calibrat|compensat|purg|clean|load|hom|scan|check|fetch
  * The Status panel's headline and detail: the stage while it gets ready ("Bed leveling",
  * with the heaters it's waiting on), the percentage while it prints, and how it ended.
  */
-export function statusOf(l: Live): { head: string; sub: string; kind: string } {
+export function statusOf(l: Live, opts?: { noLeft?: boolean }): { head: string; sub: string; kind: string } {
   const text = stateText(l);
   const prep = l.state === "printing" && !!l.stage && PREP.test(l.stage);
   const kind = prep ? "prep" : /paused/i.test(text) ? "paused" : l.state;
@@ -47,7 +48,7 @@ export function statusOf(l: Live): { head: string; sub: string; kind: string } {
     return { head: text, sub: warming.join(" · ") || l.message || "Getting ready", kind };
   }
   if (l.state === "printing") {
-    return { head: l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : text, sub: [l.stage && l.stage !== "Printing" ? l.stage : "Printing", layer, left].filter(Boolean).join(" · "), kind };
+    return { head: l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : text, sub: [l.stage && l.stage !== "Printing" ? l.stage : "Printing", layer, opts?.noLeft ? "" : left].filter(Boolean).join(" · "), kind };
   }
   if (l.state === "paused") return { head: text, sub: [l.message, layer].filter(Boolean).join(" · ") || "Waiting to resume", kind };
   if (l.state === "error") return { head: "Error", sub: l.message ?? l.problem ?? "", kind };
@@ -606,8 +607,25 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
   useEffect(() => {
     if (!l.online) return;
-    api.printerHistory(entry.id, 8).then(setJobs).catch(() => setJobs([]));
-  }, [entry.id, l.online, l.state]);
+    let stop = false;
+    // The printer's own history, else what SpoolBook's print log kept for it.
+    const fromLog = () =>
+      loadPrints()
+        .then((all) =>
+          all
+            .map((p) => p.record)
+            .filter((p) => p.companion === printer.id)
+            .sort((a, b) => b.start.localeCompare(a.start))
+            .slice(0, 8)
+            .map((p): PrinterJob => ({ id: p.id, file: p.file, status: p.status === "printing" ? "in_progress" : p.status, end: p.end ? Date.parse(p.end) / 1000 : undefined, print_s: p.print_s, used_g: p.used_g_you ?? p.used_g, used_mm: p.used_mm }) as PrinterJob),
+        )
+        .catch(() => [] as PrinterJob[]);
+    api.printerHistory(entry.id, 8)
+      .catch(() => [] as PrinterJob[])
+      .then((j) => (j.length ? j : fromLog()))
+      .then((j) => !stop && setJobs(j));
+    return () => { stop = true; };
+  }, [entry.id, printer.id, l.online, l.state]);
 
   // Which SpoolBook spool sits in each slot the printer reports: the printer's first unit (ACE, AMS).
   // Slots past the first unit's go to the next unit (two AMS = 8 slots); a Bambu "External spool" is the spool holder.
@@ -635,6 +653,16 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const [isOpen, setOpen] = useFold(entry.id);
   const trend = useTrend(entry.id, l);
   const wide = useWide();
+  // The phone's slim status bar shows once the Print box has scrolled out of sight.
+  const jobRef = useRef<HTMLDivElement>(null);
+  const [jobAway, setJobAway] = useState(false);
+  useEffect(() => {
+    const el = jobRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setJobAway(false); return; }
+    const io = new IntersectionObserver(([e]) => setJobAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  });
   // Slots by the unit that feeds them (ACE 1, ACE 2, AMS, spool holder), in the printer's order.
   const groups: [string, LiveSlot[]][] = [];
   for (const s of l.slots) {
@@ -654,7 +682,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {s.status === "empty" ? (
           <span className="slot-spool-empty" aria-label="Empty" />
         ) : (
-          <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
+          <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} strand={false} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
         )}
         <span className="live-slot-text">
           <span>{s.status === "empty" ? "Empty" : s.material ?? "Loaded"}{feeding && <span className="mon-tag">feeding</span>}</span>
@@ -676,18 +704,16 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     return (
       <div key={s.index} className="live-ext">
         {btn}
-        <div className="seg live-ext-pick" role="group" aria-label="Feeding the external spool input">
-          <span className="muted small">Feeding from</span>
-          {extFeeds.map((f) => {
-            const fsp = loadedIn(f);
-            const fc = fsp ? spoolColor(ws.stash, fsp.record) : undefined;
-            return (
-              <button key={f.id} className={extFeed?.id === f.id ? "on" : ""} aria-pressed={extFeed?.id === f.id} disabled={extBusy} onClick={() => pickExt(f)} title={fsp ? `${nameOf(fsp.record.reagent_id)} ${fsp.record.color}` : "Nothing loaded here in SpoolBook"}>
-                {fc && <Spool color={fc} size={10} />} {f.name}
-              </button>
-            );
-          })}
-        </div>
+        <label className="feedmap-ext-pick">
+          <span className="muted">Feeding from</span>
+          <select value={extFeed?.id ?? ""} disabled={extBusy} onChange={(e) => { const f = extFeeds.find((x) => x.id === e.target.value); if (f) pickExt(f); }} aria-label="Which feed goes into the external spool input">
+            {!extFeed && <option value="">Choose…</option>}
+            {extFeeds.map((f) => {
+              const fsp = loadedIn(f);
+              return <option key={f.id} value={f.id}>{f.name}{fsp ? ` · ${nameOf(fsp.record.reagent_id)} ${fsp.record.color}` : ""}</option>;
+            })}
+          </select>
+        </label>
       </div>
     );
   };
@@ -713,35 +739,47 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       case "enclosure":
         if (!tips.length) return null;
         return box("Enclosure tips", <EnclosureTips tips={tips} />, <span className="muted">{tips[0].kind === "closed" ? "Keep it closed" : tips[0].kind === "vent" ? "Let it breathe" : "Chamber warm"}</span>);
-      case "job":
-        if (!l.file) return null;
+      case "job": {
+        if (!l.online && !l.file) return null;
+        const st = statusOf(l, { noLeft: true });
         return box(
           "Print",
-          <div className="live-job">
-            <div className="live-file" title={fileName(l.file)}><b>{fileName(l.file)}</b></div>
+          <div className="live-job" ref={jobRef}>
+            <div className={`mon-status status-${st.kind}`} role="status" aria-live="polite">
+              <span className="status-dot" aria-hidden />
+              <b className="mon-status-head">{st.head}</b>
+              {st.sub && <span className="mon-status-sub">{st.sub}</span>}
+            </div>
+            {busy && l.progress !== undefined && (
+              <span className="mon-march" role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(l.progress * 100)}>
+                <span style={{ width: `${l.progress * 100}%` }} />
+              </span>
+            )}
+            {l.file && <div className="live-file" title={fileName(l.file)}><b>{fileName(l.file)}</b></div>}
             {l.options && l.options.length > 0 && (
               <div className="live-options small" title="What the printer says this print runs with">
                 <span className="muted">Printer confirmed:</span>
                 {l.options.map((o) => <span key={o.name} className={o.on ? "on" : "off"}>{o.on ? "✓" : "✕"} {o.name}</span>)}
               </div>
             )}
-            <div className="live-stats">
-              {busy && l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
-              {l.layer !== undefined && l.layers ? <div><b>{l.layer} / {l.layers}</b><span>layer</span></div> : null}
-              {busy && l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
-              {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
-            </div>
+            {busy && (
+              <div className="live-stats">
+                {l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
+                {l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
+                {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
+              </div>
+            )}
           </div>,
-          <span className="muted">{fileName(l.file)}</span>,
+          <span className="muted">{[st.head, l.file ? fileName(l.file) : ""].filter(Boolean).join(" · ")}</span>,
         );
+      }
       case "panels":
-        if (!l.online) return null;
+        if (!l.online || !l.temps.length) return null;
         return box(
-          "Temperatures and progress",
-          <Panels l={l} trend={trend} lines={layout.lines} status={statusOf(l)} />,
+          "Temperatures",
+          <Panels l={l} trend={trend} lines={layout.lines} />,
           <span className="mon-mini">
             {l.temps.map((t) => <span key={t.name}>{tempLabel(t.name)} {Math.round(t.actual)}°</span>)}
-            {busy && l.progress !== undefined && <span>{Math.round(l.progress * 100)}%</span>}
           </span>,
         );
       case "chart":
@@ -754,39 +792,51 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           <Fans fans={l.fans} printerId={entry.id} canSet={!!l.control} />,
           <span className="mon-mini">{l.fans.map((f) => <span key={f.id}>{f.name} {Math.round(f.pct)}%</span>)}</span>,
         );
-      case "feeders":
+      case "feeders": {
         if (!l.slots.length) return null;
+        const dots = (slots: LiveSlot[]) => <span className="live-dots">{slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>;
+        const heads = Math.max(1, printer.heads ?? 1);
+        const nozzleTemps = l.temps.filter((t) => t.name.startsWith("nozzle"));
+        const feedGroups: FeedGroup[] = groups.map(([unit, slots], i) => {
+          const feeder = l.feeders?.find((f) => f.unit === unit);
+          const name = unit === "External spool" ? "Spool holder" : unit || "Slots";
+          return {
+            key: name,
+            name,
+            head: Math.min(heads, printer.feeds?.[i]?.head ?? 1),
+            slots: slots.map((s) => s.index),
+            env: feeder ? <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} loaded={loadedForDry(slots)} /> : undefined,
+          };
+        });
+        const colors: Record<number, string> = {};
+        for (const s of l.slots) {
+          if (s.status !== "loaded") continue;
+          const sp = spoolIn(s);
+          colors[s.index] = (sp ? spoolColor(ws.stash, sp.record).hex : undefined) ?? s.color ?? "#9a9a9a";
+        }
         return box(
           "Filament",
-          <div className="mon-feeders">
-            {groups.map(([unit, slots]) => {
-              const feeder = l.feeders?.find((f) => f.unit === unit);
-              const name = unit === "External spool" ? "Spool holder" : unit || "Slots";
-              const bid = `feeder:${name}`;
-              return (
-                <Box
-                  key={bid}
-                  className="mon-feeder"
-                  title={name}
-                  open={isOpen(bid)}
-                  onToggle={(o) => setOpen(bid, o)}
-                  summary={<span className="live-dots">{slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>}
-                >
-                  <div className="live-slots">{slots.map(slotTile)}</div>
-                  {feeder && <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} loaded={loadedForDry(slots)} />}
-                </Box>
-              );
+          <FeedMap
+            groups={feedGroups}
+            nozzles={Array.from({ length: heads }, (_, i) => {
+              const t = nozzleTemps[i];
+              return { label: heads > 1 ? `Nozzle ${i + 1}` : "Nozzle", temp: t ? `${Math.round(t.actual)}°${t.target ? ` → ${Math.round(t.target)}°` : ""}` : undefined };
             })}
-          </div>,
-          <span className="live-dots">{l.slots.map((s) => <span key={s.index} className="live-dot" style={{ background: s.status === "empty" ? "transparent" : s.color ?? "var(--line)" }} />)}</span>,
+            active={l.active_slot}
+            feeding={l.state === "printing"}
+            colors={colors}
+            tile={(i) => { const s = l.slots.find((x) => x.index === i); return s ? slotTile(s) : null; }}
+          />,
+          dots(l.slots),
         );
+      }
       case "recent":
         if (!l.online) return null;
         return box(
           "Recent prints",
           <div className="live-jobs small">
             {jobs === null && <span className="muted">Loading…</span>}
-            {jobs?.length === 0 && <span className="muted">No prints in the printer's history yet.</span>}
+            {jobs?.length === 0 && <span className="muted">No prints yet, in the printer's history or SpoolBook's print log.</span>}
             {jobs?.map((j) => (
               <div key={j.id} className="live-jobrow">
                 <span className={`live-jobstatus ${j.status}`}>{j.status === "completed" ? "✓" : j.status === "in_progress" ? "…" : "✕"}</span>
@@ -804,7 +854,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   // Wide screens: the filament and fans sit under the camera, the rest beside it.
   const visible = layout.order.filter((id) => !layout.hidden.includes(id));
   const underCamera: SectionId[] = wide ? visible.filter((id) => id === "feeders" || id === "fans") : [];
-  const rightIds = visible.filter((id) => !underCamera.includes(id));
+  // Phones: the Print box (status, progress) sits right under the camera.
+  const jobFirst = !wide && visible.includes("job");
+  const rightIds = visible.filter((id) => !underCamera.includes(id) && !(jobFirst && id === "job"));
 
   return (
     <div className="live-detail">
@@ -858,6 +910,14 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       </div>
 
       <div className="live-info">
+        {jobFirst && section("job")}
+        {!wide && busy && jobAway && (
+          <div className="mon-sticky" role="status">
+            <b>{l.progress !== undefined ? `${Math.round(l.progress * 100)}%` : STATE_LABEL[l.state]}</b>
+            {l.progress !== undefined && <span className="mon-march" aria-hidden><span style={{ width: `${l.progress * 100}%` }} /></span>}
+            <span className="muted">{[l.layer !== undefined && l.layers ? `${l.layer}/${l.layers}` : "", l.remaining_s !== undefined ? `${duration(l.remaining_s)} left` : ""].filter(Boolean).join(" · ")}</span>
+          </div>
+        )}
         <div className="muted small">{[l.model, entry.host].filter(Boolean).join(" · ")}</div>
         {l.problem && <div className="notice small">{l.problem}</div>}
         {endedLine(l) && <div className="small muted">{endedLine(l)}{l.ended?.file ? `: ${fileName(l.ended.file)}` : ""}</div>}
