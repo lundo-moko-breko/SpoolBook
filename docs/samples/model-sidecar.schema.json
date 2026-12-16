@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lundo-moko-breko/spoolbook/docs/samples/model-sidecar.schema.json",
+  "title": "SpoolBook model sidecar, version 1",
+  "description": "Details for a model file brought into the SpoolBook Vault by a watcher or the upload API. Every field except spoolbook_sidecar is optional.",
+  "type": "object",
+  "required": ["spoolbook_sidecar"],
+  "properties": {
+    "spoolbook_sidecar": { "const": 1 },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "ownership": { "enum": ["personal", "for-sale", "client-owned"] },
+    "category": { "type": "string" },
+    "subcategory": { "type": "string" },
+    "client": { "type": "string" },
+    "shop": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "designer": { "type": "string" },
+    "license": { "type": "string", "description": "SPDX license id, such as CC-BY-4.0" },
+    "source_url": { "type": "string", "format": "uri" },
+    "notes": { "type": "string" },
+    "variant": { "type": "string" },
+    "external_id": { "type": "string", "description": "The sender's own id for this model" },
+    "print": {
+      "type": "object",
+      "properties": {
+        "printer": { "type": "string", "description": "Printer model code, such as BL-A1" },
+        "material": { "type": "string" },
+        "supports": { "type": "boolean" },
+        "plates": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string", "description": "Relative to the sidecar" },
+          "role": { "enum": ["part", "image", "doc", "readme"] },
+          "qty": { "type": "integer", "minimum": 1 },
+          "group": { "type": "string" },
+          "material": { "type": "string" },
+          "color": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "spoolbook_sidecar": 1,
+  "title": "Cable Clip",
+  "description": "Snap-on clip for 6 mm cables. Prints without supports.",
+  "ownership": "personal",
+  "category": "Gadgets and electronics",
+  "subcategory": "Cable management",
+  "tags": ["desk", "tested"],
+  "designer": "Lundo",
+  "license": "CC-BY-4.0",
+  "source_url": "https://example.com/models/cable-clip",
+  "notes": "Print 10 at a time.",
+  "variant": "6mm",
+  "external_id": "example-site:12345",
+  "print": {
+    "printer": "BL-A1",
+    "material": "PLA",
+    "supports": false
+  },
+  "files": [
+    { "path": "Cable Clip.stl", "role": "part", "qty": 10, "group": "clips", "material": "PLA", "color": "#202020" },
+    { "path": "Cable Clip.png", "role": "image" },
+    { "path": "Cable Clip readme.md", "role": "readme" }
+  ]
+}

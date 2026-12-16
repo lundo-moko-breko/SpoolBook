@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Same fields as model-sidecar.json. Lists use repeated child elements. -->
+<spoolbook_sidecar version="1">
+  <title>Cable Clip</title>
+  <description>Snap-on clip for 6 mm cables. Prints without supports.</description>
+  <ownership>personal</ownership>
+  <category>Gadgets and electronics</category>
+  <subcategory>Cable management</subcategory>
+  <tags>
+    <tag>desk</tag>
+    <tag>tested</tag>
+  </tags>
+  <designer>Lundo</designer>
+  <license>CC-BY-4.0</license>
+  <source_url>https://example.com/models/cable-clip</source_url>
+  <notes>Print 10 at a time.</notes>
+  <variant>6mm</variant>
+  <external_id>example-site:12345</external_id>
+  <print>
+    <printer>BL-A1</printer>
+    <material>PLA</material>
+    <supports>false</supports>
+  </print>
+  <files>
+    <file path="Cable Clip.stl" role="part" qty="10" group="clips" material="PLA" color="#202020"/>
+    <file path="Cable Clip.png" role="image"/>
+    <file path="Cable Clip readme.md" role="readme"/>
+  </files>
+</spoolbook_sidecar>

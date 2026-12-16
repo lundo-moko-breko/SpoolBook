@@ -1504,6 +1504,98 @@ hex-key-holder/
 
 Backends for the model store are the same interface as §3b: a folder (local, SMB/NFS share on a NAS or SAN), S3-compatible object storage (with presigned URLs, so big files skip the Hub), WebDAV or Nextcloud, and later SFTP. Plain FTP only over TLS, never in the clear. Storage credentials live only in each computer's OS keychain, never in the library. Thumbnails and `model.json` are cached locally, and big files can be cached too, so browsing a large remote store stays quick.
 
+### Watchers: folders that feed the Vault (Lundo, 2026-12-16, planned)
+
+A **watcher** keeps an eye on a folder and brings new model files into the Vault on its own: a Downloads folder, a share a designer drops files into, a slicer's export folder. Each watcher knows what to do with what it finds: which category and tags to give, how to name the model, whether to read a sidecar file with details, and whether to make a `.3mf` project from bare STLs. Everything a watcher brings in can be marked **Incoming review**, so you can check and fix the details later.
+
+#### Where it lives in the app
+
+- The Vault toolbar gets a **Watchers** button next to **Add model**. It opens a sheet listing the watchers: name, folder, which computer runs it, state (watching, paused, can't reach the folder), last run, how many files it has taken, and any errors. From there you add, edit, pause, run now or delete a watcher.
+- **Add watcher** is a short guided sheet:
+  1. **Folder.** Pick the folder. Options: include subfolders; which file types to take (`.3mf`, `.stl`, `.obj`, `.step`/`.stp`, `.zip`, ticked by default except `.zip`); and how files group into models: **each file is a model** (default; files with the same base name stay together, see sidecars below) or **each subfolder is a model** (like adding a folder by hand).
+  2. **What to do with the files.** **Move into the Vault** (default: the original is removed only after the copy is checked by size and sha256) or **Copy** (the original stays). **Wait until a file stops changing** for 10 seconds (adjustable), so half-copied files and downloads are left alone; `.part`, `.crdownload`, `.download`, `.tmp`, `~$…` and dot files are always skipped. **If the file is already in the Vault** (same sha256): skip it (default), or add it anyway.
+  3. **Details.** Ownership, category and subcategory (the same pickers as the model page, so tier 2 can be left empty), tags, and a tick box **Mark as Incoming review** (on by default). A tick box **Read sidecar files** (JSON or XML, below) with a **Download a sample** link.
+  4. **Name.** A name pattern with a live preview (below).
+  5. **Make a project.** For STL, OBJ and STEP files: leave them as source files, **put them on a plate as they are**, or **auto-orient and arrange** (see "Making a .3mf from STLs").
+- When a watcher is made and the folder already has files, it asks once: **take the N files already here**, or **only new files from now on**.
+- **Dry run** shows what the watcher would do with the files there now (model names, folders, sidecars found) without touching anything.
+- Phones see the list and can pause, resume or run a watcher; adding and editing happen on a computer, since they need a folder picker.
+
+#### Which computer runs a watcher
+
+- A watcher runs on **one** machine, named in its record, so two computers looking at the same share never race for a file. With a Hub, the Hub runs it by default (it's always on); the folder is then a path on the Hub's machine, picked through the Hub. Without a Hub, it's the computer that made it. Another computer can **take over** a watcher (for example when a Mac is retired).
+- The folder is a per-computer path, like the model store, so the same watcher can move to a machine that mounts the share somewhere else.
+- File events from the OS are used where they're reliable (local disks); network shares (SMB, NFS) are also checked every 60 seconds (adjustable), because those events are often missed over the network.
+- Each watcher keeps a **ledger** (path, size, modified time, sha256, what it became) in its library record, so a file is never taken twice, even in Copy mode.
+- When a file can't be taken (unreadable, bad zip, store unreachable), the watcher records why and, in Move mode, moves it into `_spoolbook-failed/` inside the watched folder with a short `.txt` saying why, so someone looking at the share natively can see what happened. **Retry** puts it back.
+
+#### Name patterns
+
+The pattern makes the model's **name** (its title). The folder and file names follow from it with the store's usual rules (lowercase, hyphens, `_` between parts, §6f "Folders, file names and classifications").
+
+Patterns use `[Token]` parts, picked from a list so nobody has to type them, with plain text in between. For example `[Category]-[FilenameNoExt]_watch` turns `Cable Clip.stl` in category Tools into **Tools-Cable Clip_watch**, stored as `tools-cable-clip_watch/tools-cable-clip_watch.3mf`.
+
+| Token | Gives |
+|---|---|
+| `[FilenameNoExt]` | the file name without extension (`Cable Clip`) |
+| `[FilenameWithExt]` | the file name with it (`Cable Clip.stl`) |
+| `[Ext]` | the extension (`stl`) |
+| `[Folder]` | the subfolder it came from inside the watched folder (empty at the top) |
+| `[Category]`, `[Subcategory]`, `[Ownership]` | from the watcher's details or the sidecar |
+| `[WatcherName]` | the watcher's name |
+| `[IngestDate]`, `[IngestDateTime]`, `[IngestTime]` | `2026-12-16`, `2026-12-16_0715`, `0715`, in the device's time zone (stored times stay UTC) |
+| `[Counter]` | a running number per watcher (`001`) |
+| `[Sidecar:field]` | any sidecar field, such as `[Sidecar:title]` or `[Sidecar:designer]` |
+
+- The default pattern is `[Sidecar:title]` falling back to `[FilenameNoExt]` (a token can have a fallback: `[Sidecar:title|FilenameNoExt]`).
+- An empty token drops out with the separator next to it, so `[Subcategory]-[FilenameNoExt]` with no subcategory is just the file name.
+- Characters that aren't safe in file names are removed. If a model with the same folder already exists, `-2`, `-3`… is added.
+
+#### Sidecar files
+
+A **sidecar** is a small file next to a model that tells SpoolBook about it. It's optional: watchers work without one. The same format will be the body of a future upload API, so scripts, sites and other tools can hand SpoolBook a model with its details.
+
+- **Pairing.** `Model.stl` and `Model.json` (or `Model.xml`) are a pair by base name. A sidecar can also list files by name (`files`), which is how one sidecar covers several parts, pictures and a readme. In "each subfolder is a model" mode, a `model.json` or `model.xml` in the subfolder describes the whole model.
+- **Recognized** only when it has `"spoolbook_sidecar": 1` (JSON) or a `<spoolbook_sidecar version="1">` root (XML). Any other JSON or XML is kept as an ordinary document in `readme/`.
+- **Fields** (all optional): `title`, `description`, `ownership`, `category`, `subcategory`, `client`, `shop`, `tags`, `designer`, `license` (SPDX id), `source_url`, `notes`, `variant`, `external_id` (the sender's own id, kept for round trips), `print` hints (`printer` code, `material`, `supports`, `plates`), and `files` (each with `path` and optionally `role`: part, image, doc, readme; `qty`, `group`, `material`, `color`, `notes`, like Edit parts).
+- **Which wins.** Sidecar values fill in first and the watcher's details fill the rest (a watcher option can flip this). The watcher's tags are always added. A category the Vault doesn't know is kept as written, and the model is marked Incoming review with a note, so nothing is lost.
+- **A broken sidecar** doesn't stop the file: the model is still taken, the sidecar is kept in `readme/`, and the model is marked Incoming review with what was wrong.
+- **Samples.** The Watchers sheet has **Download a sample** (JSON and XML). The same files are in the repo: `docs/samples/model-sidecar.json`, `docs/samples/model-sidecar.xml`, with a JSON Schema in `docs/samples/model-sidecar.schema.json`.
+
+#### Incoming review
+
+- **Incoming review** is a built-in tag (`incoming-review`), shown as a chip with its own icon. It can't be renamed or deleted from the tag list.
+- The Vault gets an **Incoming review** filter and a count badge on the Vault sidebar item, so new arrivals stand out.
+- A model with the tag shows a banner: where it came from (watcher, file, when), any notes (unknown category, broken sidecar, orientation guessed), and **Mark reviewed**, which removes the tag. Several models can be marked reviewed at once.
+- You can also add the tag by hand to anything you want to come back to.
+
+#### Making a .3mf from STLs
+
+SpoolBook can already build a `.3mf` from STL parts (New project for a printer, `vault_parts_project`), and Orca's command line can orient and arrange. Both are used:
+
+- **Make a project** is a tool on any model that has STL, OBJ or STEP parts, and a watcher option. The result becomes the model's base `.3mf` (r1) when it has none, otherwise a new revision, and the source files stay in `source/`.
+- **Put them on a plate as they are** keeps each part's orientation from the file, drops it onto the bed and lays the parts out in a simple grid, using SpoolBook's own builder. No slicer is needed. Works for STL and OBJ.
+- **Auto-orient and arrange** runs OrcaSlicer's command line without slicing, with the chosen printer's machine profile so the bed is right: `--load-settings <machine>.json --orient 1 --arrange 1 --export-3mf <out>.3mf <parts>`. `--allow-rotations` lets arrange turn parts on the plate. This also handles STEP files, which SpoolBook's own builder can't read. The `orient` and `arrange` options exist in Orca's current code (`PrintConfig.cpp`); they still have to be checked on Lundo's OrcaSlicer 2.5.4 on the Mac and on a Linux Hub (which may need `xvfb`) before building, the same way slicing was checked in PR 36. If Orca isn't found or fails, SpoolBook falls back to "as they are" and says so.
+- Auto-orient picks the position with the least overhang, which isn't always what you want (figures, text that should face up), so it's off by default, and models it touched get the Incoming review note "orientation chosen automatically".
+- The printer for the plate is a watcher setting (default: your default printer, or a generic 256 mm bed). The base `.3mf` stays a plain project; Print setup still makes the per-printer copy.
+
+#### Later: automation pipelines
+
+A watcher is a fixed recipe: take a file, fill in details, name it, maybe make a project. Later this grows into **pipelines**: a trigger, then steps, with conditions.
+
+- **Triggers:** a watcher took a file, a tag was added (for example adding `make-3mf` to any model), a model was added by hand or by the upload API, a print finished.
+- **Steps:** set details, make a project, auto-orient, render pictures, slice for a printer, add to the print queue, copy to a printer's SD card (offline printers), notify, call a webhook.
+- **Conditions:** file type, category, tag, sidecar field, size.
+- Watchers' options become the first steps of a pipeline, so an existing watcher turns into a pipeline without being set up again.
+- The upload API (a Hub endpoint that takes a file plus a sidecar) is a watcher with no folder, and goes through the same steps.
+
+#### Build order
+
+1. Watchers: the sheet, folder, move/copy, wait-until-stable, ledger, details, name patterns with preview, Incoming review tag, filter and badge, dry run.
+2. Sidecars: JSON and XML reading, pairing, samples and the download link.
+3. Make a project: the tool on models, then the watcher option; Orca orient/arrange after checking its flags on 2.5.4.
+4. Later: pipelines and the upload API.
+
 ### Standards used
 
 - **3MF Core metadata** (Title, Designer, Description, Copyright, LicenseTerms, CreationDate) in every file SpoolBook writes.
