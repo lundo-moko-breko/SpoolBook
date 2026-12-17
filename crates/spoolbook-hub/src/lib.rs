@@ -443,6 +443,8 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/pair", post(pair))
         // Room for a phone photo of a label (read_label).
         .route("/api/call/{cmd}", post(call).layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)))
+        // A model downloaded in the iPhone app's Model sites sheet, on its way to the Vault.
+        .route("/api/upload", post(upload).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_MAX)))
         .route("/camera/{id}/stream", get(camera_stream))
         .route("/spoolbook-ca.crt", get(ca_cert))
         .route("/spoolbook-ca.mobileconfig", get(ca_profile))
@@ -540,6 +542,86 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     let dispatch = s.dispatch.clone();
     // Commands read and write files; keep them off the async threads.
     match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
+        Ok(Ok(v)) => Json(v).into_response(),
+        Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+/// Big enough for a kit's zip; model files are rarely near it.
+const UPLOAD_MAX: usize = 1024 * 1024 * 1024;
+
+/// `X-SpoolBook-*` headers are percent-encoded UTF-8 (names and titles aren't ASCII-only).
+fn header_text(headers: &HeaderMap, name: &str) -> Option<String> {
+    let raw = headers.get(name)?.to_str().ok()?.as_bytes();
+    let mut out = Vec::with_capacity(raw.len());
+    let mut i = 0;
+    while i < raw.len() {
+        if raw[i] == b'%' && i + 2 < raw.len() {
+            if let Ok(b) = u8::from_str_radix(std::str::from_utf8(&raw[i + 1..i + 3]).unwrap_or(""), 16) {
+                out.push(b);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(raw[i]);
+        i += 1;
+    }
+    let t = String::from_utf8_lossy(&out).trim().to_string();
+    (!t.is_empty()).then_some(t)
+}
+
+/// A file name that's safe to write: no folders, no control characters.
+fn upload_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or("");
+    let clean: String = base.chars().filter(|c| !c.is_control() && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|')).collect();
+    let clean = clean.trim().trim_start_matches('.').to_string();
+    if clean.is_empty() { "download".into() } else { clean.chars().take(160).collect() }
+}
+
+/// Saves the upload in a folder of its own, then hands it to the app
+/// (`site_download_in`), which brings it into the Vault for Incoming review and
+/// removes the folder. Only a phone or tablet paired as a full device may send one.
+async fn upload(State(s): State<Arc<Shared>>, headers: HeaderMap, body: axum::body::Bytes) -> Response {
+    let Some(token) = bearer(&headers) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if device.kind.is_some() {
+        return fail(StatusCode::FORBIDDEN, "Only a paired phone or tablet can send models to the Vault.");
+    }
+    if body.is_empty() {
+        return fail(StatusCode::BAD_REQUEST, "The download was empty.");
+    }
+    let name = upload_name(&header_text(&headers, "x-spoolbook-name").unwrap_or_default());
+    let args_base = json!({
+        "name": name,
+        "page": header_text(&headers, "x-spoolbook-page"),
+        "title": header_text(&headers, "x-spoolbook-title"),
+        "site": header_text(&headers, "x-spoolbook-site"),
+        "_device": { "id": device.id, "name": device.name, "kind": device.kind },
+    });
+    let dispatch = s.dispatch.clone();
+    let job = move || -> Result<Value, String> {
+        let mut id = [0u8; 8];
+        getrandom::getrandom(&mut id).map_err(|e| e.to_string())?;
+        let dir = std::env::temp_dir().join("spoolbook-uploads").join(id.iter().map(|b| format!("{b:02x}")).collect::<String>());
+        std::fs::create_dir_all(&dir).map_err(|e| format!("Couldn't save the upload: {e}"))?;
+        let path = dir.join(&name);
+        if let Err(e) = std::fs::write(&path, &body) {
+            let _ = std::fs::remove_dir_all(&dir);
+            return Err(format!("Couldn't save the upload: {e}"));
+        }
+        let mut args = args_base;
+        args["path"] = json!(path.to_string_lossy());
+        let out = dispatch("site_download_in", args);
+        // The app removes it; make sure, whatever happened.
+        let _ = std::fs::remove_dir_all(&dir);
+        out
+    };
+    match tokio::task::spawn_blocking(job).await {
         Ok(Ok(v)) => Json(v).into_response(),
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
@@ -924,5 +1006,22 @@ mod tests {
         let req = format!("POST /printer/gcode/script HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
         assert_eq!(tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap().0, 403);
         hub.stop();
+    }
+}
+
+#[cfg(test)]
+mod upload_tests {
+    use super::*;
+
+    #[test]
+    fn upload_headers_and_names() {
+        let mut h = HeaderMap::new();
+        h.insert("x-spoolbook-title", "Cable%20clip%20%E2%80%94%20v2".parse().unwrap());
+        assert_eq!(header_text(&h, "x-spoolbook-title").as_deref(), Some("Cable clip — v2"));
+        assert_eq!(header_text(&h, "x-spoolbook-name"), None);
+        assert_eq!(upload_name("../../etc/passwd"), "passwd");
+        assert_eq!(upload_name("..\\a:b.3mf"), "ab.3mf");
+        assert_eq!(upload_name(".hidden.stl"), "hidden.stl");
+        assert_eq!(upload_name(""), "download");
     }
 }

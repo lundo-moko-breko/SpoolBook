@@ -270,6 +270,19 @@ export default function App() {
     printers: catalog?.printers.length.toLocaleString(),
     vault: toReview ? `${toReview} new` : undefined,
   };
+  // The iPhone app asks for a page (Show, after a model site sent a download to the Vault).
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ page?: Page; focus?: string }>).detail;
+      if (d?.page) {
+        setMenuOpen(false);
+        ws.go(d.page, d.focus || undefined);
+      }
+    };
+    window.addEventListener("spoolbook-go", on);
+    return () => window.removeEventListener("spoolbook-go", on);
+  }, [ws]);
+
   const navBtn = (id: Page, label: string, icon: string, count?: string) => (
     <button key={id} className={`nav-btn ${page === id || (id === "settings" && page === "library") ? "active" : ""}`} onClick={() => ws.go(id)}>
       <Icon name={icon} />

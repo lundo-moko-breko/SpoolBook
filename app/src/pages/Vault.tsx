@@ -660,7 +660,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           <div className="notice vault-review">
             <div style={{ flex: 1 }}>
               <b>Incoming review.</b>{" "}
-              {a.incoming ? <>Brought in by the {a.incoming.watcher_name || "watcher"} watcher from <code>{a.incoming.file}</code>, {showWhen(a.incoming.at)}. Check its name, category and details.</> : "Marked to check."}
+              {a.incoming ? (a.incoming.watcher === "phone" ? <>Downloaded on {a.incoming.watcher_name || "a phone"} as <code>{a.incoming.file}</code>, {showWhen(a.incoming.at)}. Check its name, category and details.</> : <>Brought in by the {a.incoming.watcher_name || "watcher"} watcher from <code>{a.incoming.file}</code>, {showWhen(a.incoming.at)}. Check its name, category and details.</>) : "Marked to check."}
               {(a.incoming?.notes ?? []).length > 0 && (
                 <ul className="small">
                   {(a.incoming?.notes ?? []).map((n) => <li key={n}>{n}</li>)}
