@@ -310,6 +310,26 @@ impl Library {
                 let p = format!("watchers/{id}.json");
                 (id, p)
             }
+            RecordKind::Notice => {
+                // Something that wants your attention (spec §6g Notifications):
+                // `notices/<id>.json`. The id is the notice's key, so the same
+                // thing seen by two computers makes one notice, not two.
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                let kind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::NOTICE_KINDS.contains(&kind) {
+                    return Err(Error::Invalid(format!("notice kind {kind:?} must be one of {:?}", crate::model::NOTICE_KINDS)));
+                }
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a notice needs a title".into()));
+                }
+                if let Some(l) = v.get("level") {
+                    if !matches!(l.as_str(), Some("info" | "warning" | "critical")) {
+                        return Err(Error::Invalid("a notice's level is info, warning or critical".into()));
+                    }
+                }
+                let p = format!("notices/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -392,7 +412,7 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact, RecordKind::Watcher]
+        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact, RecordKind::Watcher, RecordKind::Notice]
             .iter()
             .any(|k| path.starts_with(k.dir()))
         {
@@ -440,6 +460,9 @@ pub enum RecordKind {
     Artifact,
     /// A folder that feeds the Vault (spec §6f Watchers): `watchers/<id>.json`.
     Watcher,
+    /// Something that wants your attention, shown on the Notifications page
+    /// (spec §6g): `notices/<id>.json`.
+    Notice,
 }
 
 impl RecordKind {
@@ -459,6 +482,7 @@ impl RecordKind {
             RecordKind::Print => "prints/",
             RecordKind::Artifact => "artifacts/",
             RecordKind::Watcher => "watchers/",
+            RecordKind::Notice => "notices/",
         }
     }
     fn noun(self) -> &'static str {
@@ -477,6 +501,7 @@ impl RecordKind {
             RecordKind::Print => "print",
             RecordKind::Artifact => "model",
             RecordKind::Watcher => "watcher",
+            RecordKind::Notice => "notice",
         }
     }
 }
@@ -611,6 +636,28 @@ mod tests {
         assert_eq!(all[0].record["remaining_g"], json!(986));
         sp["remaining_g"] = json!(5);
         assert!(lib.save_record(RecordKind::Spool, sp, Some(&path), Some(all[0].version.clone()), "d").is_ok());
+    }
+
+    #[test]
+    fn notices() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        let n = json!({"id": "print-end-kobra-benchy", "kind": "print_done", "title": "Kobra finished benchy", "at": "2026-12-16T17:00:00Z", "link": {"page": "prints", "focus": "kobra"}});
+        assert_eq!(lib.save_record(RecordKind::Notice, n.clone(), None, None, "d").unwrap().0, "notices/print-end-kobra-benchy.json");
+        // The same thing seen again (another computer): refused, still one notice.
+        assert!(lib.save_record(RecordKind::Notice, n.clone(), None, None, "d2").is_err());
+        let (all, _) = lib.list_records(RecordKind::Notice).unwrap();
+        assert_eq!(all.len(), 1);
+        let mut bad = n.clone();
+        bad["kind"] = json!("gossip");
+        bad["id"] = json!("x");
+        assert!(lib.save_record(RecordKind::Notice, bad, None, None, "d").is_err());
+        let mut bad = n;
+        bad["id"] = json!("y");
+        bad["level"] = json!("loud");
+        assert!(lib.save_record(RecordKind::Notice, bad, None, None, "d").is_err());
+        lib.delete_record(&all[0].path, all[0].version.clone()).unwrap();
+        assert!(lib.list_records(RecordKind::Notice).unwrap().0.is_empty());
     }
 
     #[test]

@@ -506,3 +506,10 @@ fn manual() -> String {
 pub const JOURNAL_ISSUES: [&str; 12] = [
     "tangle", "brittle", "wet", "clog", "adhesion", "stringing", "warping", "diameter", "color", "spool", "feed", "other",
 ];
+
+/// Kinds of notices (spec §6g). Each kind is one row in Settings ›
+/// Notifications, where you pick how it reaches you.
+pub const NOTICE_KINDS: [&str; 13] = [
+    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "drying_done", "desiccant_due",
+    "humidity", "vault_review", "watcher_problem", "other",
+];
