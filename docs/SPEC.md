@@ -1635,6 +1635,34 @@ A Reports page built from spools, prints and jobs, with filters by date, materia
 
 Reports can be saved, and every table exports to CSV.
 
+## 6g. Notifications (Lundo, 2026-12-16)
+
+Builds on "Alerts" (§6e). One list of things that want your attention, the same on every device, and later sent out the ways you pick.
+
+### Step 1: in the app (built)
+
+- **The wizard:** a wizard's bust holding a staff, right of the SpoolBook banner on the desktop and right of the page title in the phone's top bar. The orb on the staff glows and pulses while anything is waiting, in the color of the most urgent notice (purple news, amber warning, red critical, faster pulse for critical), with a small count. Still with reduced motion turned on.
+- **Notifications page:** newest first; each notice has a button to the page that fixes it (the printer, the Print log, the filament, the Vault) and **Clear**; **Clear all**; cleared ones stay a week under "Show cleared this week" with **Bring back**, then are tidied away.
+- **Where they live:** `notices/<id>.json` in the library (record kind `notice`), so the Hub, every computer on the library and every paired phone read the same list, and clearing on one clears everywhere. The id is the notice's key: the same thing seen twice, or by two computers, is one notice (a create refuses an existing id); a finished print seen by two computers within 3 hours counts once.
+- **Two sorts:** *events* (a print finished, stopped, paused, a printer error) stay until cleared; *conditions* (a loaded spool running low, models waiting in the Vault) go away by themselves once fixed. A cleared pause or error is removed once it's over, so the next one can be raised.
+- **Who raises them:** the computer that keeps the library (the Hub, or a desktop on the folder), every 20 s, like settling filament after a print. Phones and viewers only read. First sources: print finished / stopped (from the monitor's `ended`), print paused, printer error, a spool in a printer at or under the library's low mark (Settings › Workflow), Vault Incoming review.
+- **Kinds** (`NOTICE_KINDS`, one row each in Settings later): print_done, print_failed, print_paused, printer_error, printer_offline, camera_problem, spool_low, drying_done, desiccant_due, humidity, vault_review, watcher_problem, other. Levels: info, warning, critical.
+
+### Step 2: Settings › Notifications
+
+- A row per kind with where it goes: **None**, **In app** (always on), **Push**, **Email**; quiet hours that critical notices skip; per printer or room later.
+- The Hub (or the library computer) does the sending, once per notice, and notes on the notice where it went (`sent: {push: at, email: at}`), so two computers don't both send.
+
+### Step 3: push
+
+- **ntfy** first: a server URL (ntfy.sh or self-hosted) and a topic per library, an access token in the keychain; works on Mac, Windows and Linux desktops (ntfy desktop or browser) and on iPhone/Android through the ntfy app. A notice's link opens SpoolBook on the right page where the device can.
+- **Apple:** macOS notifications from the desktop app (Notification Center, no server needed); then the iPhone/iPad app (needs a push relay through the app's Apple key, see §6e Alerts), and a Live Activity for a running print.
+- Later: Android app push, Pushover, Apprise for everything else.
+
+### Step 4: email
+
+- SMTP settings (server, port, TLS, user; password in the keychain), a test button, and a daily digest option for info-level notices.
+
 ## 7. Sanctum: the optional server
 
 The **Sanctum** is a SpoolBook server you can self-host or use as a hosted service. SpoolBook stays **offline-first**: the desktop and phone apps keep a full local copy and work without it. The Sanctum adds what files alone can't do well.
