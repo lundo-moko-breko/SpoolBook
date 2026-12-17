@@ -607,43 +607,10 @@ details.sticky-bar:not([open]) .sticky-title { margin-bottom: 0; }
 .home-title { font-weight: 800; font-size: 17px; }
 .home-text { font-size: 13px; color: var(--ink-2); }
 @media (max-width: 599px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
-  /* Every page scrolls on a phone, and its last line clears the tab bar. */
-  .main { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .phone-hide { display: none !important; }
-  .phone-bar {
-    display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
-    background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30;
-  }
-  .phone-menu { all: unset; cursor: pointer; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); }
-  .phone-menu:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-  .phone-bar img { border-radius: 6px; }
-  .phone-title { font-weight: 700; font-size: 17px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sidebar {
-    position: fixed; inset: 0 auto 0 0; width: min(300px, 84vw); z-index: 50; transform: translateX(-105%);
-    transition: transform 0.2s ease; box-shadow: var(--shadow); padding-top: max(18px, env(safe-area-inset-top));
-  }
-  .app.menu-open .sidebar { transform: none; }
-  .menu-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 40; }
-  .nav-btn { padding-top: 11px; padding-bottom: 11px; }
   .page-head { flex-wrap: wrap; }
   .scan-page { padding: 0 12px 20px; }
-  .tab-bar {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
-    background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 55;
-  }
-  .tab-bar button {
-    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; min-height: 54px;
-    background: none; border: 0; color: var(--ink-2); font-size: 11px; font-weight: 600;
-  }
-  .tab-bar button.on { color: var(--accent); }
-  .main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  .main:has(> .tool-page) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); overflow: hidden; }
-  .sidebar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .phone-bar .phone-menu { display: none; }
   .scan-page .seg button { min-height: 40px; }
-  /* The bar at the top already names the page. */
-  .page-head h1 { display: none; }
   .seg { flex-wrap: wrap; }
   .scan-input input { min-width: 0; font-size: 17px; }
   .sticky-fields { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
@@ -663,6 +630,51 @@ details.sticky-bar:not([open]) .sticky-title { margin-bottom: 0; }
   .scan-held { position: relative; z-index: 1; }
   .page-head > .muted { display: none; }
   .page-head { padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* Touch screens (phones, iPads, a foldable's inner screen): the bottom dock and a menu
+   that slides out from the left, one navigation for all of them. dock.ts sets the class. */
+html.dock .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+/* Every page scrolls, and its last line clears the dock. */
+html.dock .main { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+html.dock .phone-bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30;
+}
+html.dock .phone-menu { all: unset; cursor: pointer; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); }
+html.dock .phone-menu:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+html.dock .phone-bar img { border-radius: 6px; }
+html.dock .phone-title { font-weight: 700; font-size: 17px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dock .sidebar {
+  position: fixed; inset: 0 auto 0 0; width: min(300px, 84vw); z-index: 50; transform: translateX(-105%);
+  transition: transform 0.2s ease; box-shadow: var(--shadow); padding-top: max(18px, env(safe-area-inset-top));
+}
+html.dock .app.menu-open .sidebar { transform: none; }
+html.dock .menu-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 40; }
+html.dock .nav-btn { padding-top: 11px; padding-bottom: 11px; }
+html.dock .tab-bar {
+  display: grid; position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 55;
+}
+html.dock .tab-bar button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; min-height: 54px;
+  background: none; border: 0; color: var(--ink-2); font-size: 11px; font-weight: 600;
+}
+html.dock .tab-bar button.on { color: var(--accent); }
+html.dock .main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+html.dock .main:has(> .tool-page) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); overflow: hidden; }
+html.dock .sidebar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+html.dock .phone-bar .phone-menu { display: none; }
+/* The bar at the top already names the page. */
+html.dock .page-head h1 { display: none; }
+/* The dock holds as many buttons as it has. Wider screens get Vault and Model sites too,
+   kept to thumb-sized columns in the middle. */
+html.dock .tab-bar { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+html.dock .tab-bar .dock-wide { display: none; }
+@media (min-width: 600px) {
+  html.dock .tab-bar { grid-auto-columns: minmax(0, 120px); justify-content: center; }
+  html.dock .tab-bar .dock-wide { display: flex; }
+  html.dock .tab-bar button { font-size: 12px; }
 }
 
 /* ---- pairing a phone with the Hub ---- */
