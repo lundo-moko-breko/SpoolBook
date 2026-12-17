@@ -2502,3 +2502,11 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .notice-acts { grid-column: 1 / -1; }
   .notice-acts .btn { flex: 1; }
 }
+
+/* New project for a printer: which loaded filament prints each part */
+.vault-fit-slots { margin: 10px 0; }
+.vault-fit-slots h3 { margin: 0 0 4px; font-size: 14px; }
+.vault-fit-slot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; align-items: center; }
+.vault-fit-slot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-fit-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border, #8884); vertical-align: -1px; }
+@media (max-width: 600px) { .vault-fit-slot { grid-template-columns: 1fr; gap: 2px; } }

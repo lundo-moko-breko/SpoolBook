@@ -36,7 +36,9 @@ export function defaultMap(info: ProjectInfo, slots: NewSlot[]): string[] {
     const mat = baseMaterial(info.types[i] ?? "");
     const same = slots.filter((s) => mat && baseMaterial(s.material) === mat);
     const pool = same.length ? same : slots;
-    return [...pool].sort((a, b) => distance(info.colors[i], a.hex) - distance(info.colors[i], b.hex))[0]?.key ?? "";
+    // Same color twice: the slot with the same number wins (project filament N = slot N).
+    const sameNo = (x: NewSlot) => (slots.indexOf(x) === i ? 0 : 1);
+    return [...pool].sort((a, b) => distance(info.colors[i], a.hex) - distance(info.colors[i], b.hex) || sameNo(a) - sameNo(b))[0]?.key ?? "";
   });
   // Unused slots ride along with a filament already in the project, so they add nothing.
   const filler = picks.find(Boolean) ?? slots[0]?.key ?? "";

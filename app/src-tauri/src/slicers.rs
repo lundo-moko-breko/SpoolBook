@@ -232,6 +232,10 @@ fn info(k: &'static Known, custom: Option<&String>, sw: Option<&PresetSwitches>)
 /// Every slicer SpoolBook knows, found or not.
 #[tauri::command]
 pub fn slicer_list(state: State<'_, AppState>) -> Vec<SlicerInfo> {
+    list_now(&state)
+}
+
+pub(crate) fn list_now(state: &AppState) -> Vec<SlicerInfo> {
     let s = state.settings.lock().unwrap().clone();
     KNOWN.iter().map(|k| info(k, s.slicer_paths.get(k.id), s.slicer_presets.get(k.id))).collect()
 }

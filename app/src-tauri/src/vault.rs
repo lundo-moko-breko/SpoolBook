@@ -52,6 +52,15 @@ fn store_settings(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRe
 }
 
 /// Where the model store is on this computer, or why it can't be used.
+/// Refuses a path outside this computer's model store (what a phone may
+/// name for the Print setup to read or write).
+pub(crate) fn in_store(state: &AppState, path: &str) -> CmdResult<()> {
+    let (_, root) = store_root(state)?;
+    let p = std::path::Path::new(path);
+    let ok = p.is_absolute() && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)) && p.starts_with(&root);
+    if ok { Ok(()) } else { Err("That file isn't in the model store.".into()) }
+}
+
 fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
     let (s, _) = store_settings(state)?;
     let here = (!s.store_id.is_empty()).then(|| state.settings.lock().unwrap().model_stores.get(&s.store_id).cloned()).flatten();
@@ -547,6 +556,19 @@ struct PartsArgs {
     /// Which of your printers it's for: its sliced file is expected back.
     #[serde(default)]
     printer_id: Option<String>,
+    /// The printer's loaded slots, in its order: project filament N is slot N.
+    #[serde(default)]
+    slots: Vec<PartSlot>,
+    /// Which project filament (1-based) prints each part, by part path.
+    #[serde(default)]
+    extruders: std::collections::HashMap<String, u32>,
+}
+
+#[derive(Deserialize)]
+struct PartSlot {
+    color: String,
+    material: String,
+    name: String,
 }
 
 fn work_now(state: &AppState, id: &str) -> CmdResult<Vec<vault::work::Work>> {
@@ -652,7 +674,7 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
             let stem = name[..name.len() - 4].to_string();
             (p, stem, format!("{name} fitted to {printer}"))
         }
-        None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]))?, slug, format!("New project for {printer}")),
+        None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &a.slots.iter().map(|s| (s.color.clone(), s.material.clone(), s.name.clone())).collect::<Vec<_>>(), &a.extruders)?, slug, format!("New project for {printer}")),
     };
     let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note, a.printer_id.as_deref())?;
     Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
@@ -694,7 +716,7 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
         // STEP files go in as they are, one of each.
         let mut inputs = Vec::new();
         if !meshes.is_empty() {
-            inputs.push(vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0])?);
+            inputs.push(vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0], &[], &Default::default())?);
         }
         for s in &steps {
             inputs.push(vault::file_path(art, &root, &device(state), s)?);
@@ -720,7 +742,7 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
         if !steps.is_empty() {
             notes.push(format!("{} STEP part{} left out: Auto-orient can read them.", steps.len(), if steps.len() == 1 { " was" } else { "s were" }));
         }
-        vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0])?
+        vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0], &[], &Default::default())?
     };
     let note = if orient { "Made from the parts, oriented by OrcaSlicer" } else { "Made from the parts, as they are" };
     let next = vault::add_revision(&root, art, &project, "main", None, note, &device(state));

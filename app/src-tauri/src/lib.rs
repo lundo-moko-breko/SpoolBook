@@ -419,6 +419,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "familiar_report" => return sensors::familiar_report(state, args),
         c if c.starts_with("vault_") => return vault::dispatch(state, c, args),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
+        c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
             let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
