@@ -1017,6 +1017,12 @@ impl Read for Mjpeg {
     }
 }
 
+/// The raw camera connection: call [`read_frame`] on it for each picture. The camera
+/// serves one connection at a time, so the app shares one of these per printer.
+pub fn open_camera(t: &Target) -> Result<Box<dyn Read + Send>, String> {
+    Ok(Box::new(camera_open(t)?))
+}
+
 pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String> {
     let s = camera_open(t)?;
     Ok((MJPEG_TYPE.to_string(), Box::new(Mjpeg { s, buf: Vec::new(), at: 0 })))

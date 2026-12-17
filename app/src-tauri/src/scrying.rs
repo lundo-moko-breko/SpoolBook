@@ -330,7 +330,8 @@ pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
         return moonraker::Client::new(&host).snapshot().map_err(|_| NO_LAN_CAMERA.to_string());
     }
     if w.route.kind == "bambu" {
-        return bambu::snapshot(&bambu_target(&w, &host)?);
+        let jpg = shared_camera(&w.id, bambu_target(&w, &host)?).picture()?;
+        return Ok(format!("data:image/jpeg;base64,{}", base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &*jpg)));
     }
     moonraker::Client::new(&host).snapshot()
 }
@@ -342,9 +343,219 @@ pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<
         return moonraker::Client::new(&host).open_stream().map_err(|_| NO_LAN_CAMERA.to_string());
     }
     if w.route.kind == "bambu" {
-        return bambu::open_stream(&bambu_target(&w, &host)?);
+        let cam = shared_camera(&w.id, bambu_target(&w, &host)?);
+        return Ok((bambu::MJPEG_TYPE.to_string(), Box::new(SharedStream::new(cam))));
     }
     moonraker::Client::new(&host).open_stream()
+}
+
+// ---- One camera connection per printer -------------------------------------------
+//
+// A Bambu A1/P1 camera serves one connection at a time: a second one (the camera watch
+// taking a picture while a phone shows the live view) knocks the first off, and quick
+// reconnects can leave the camera not answering for a while. So one reader per printer
+// holds the connection and hands the same pictures to the live view, the camera watch
+// and (later) timelapses. It closes once nobody has wanted a picture for a while.
+
+/// How long the reader stays connected after the last picture anyone wanted.
+const CAMERA_LINGER: Duration = Duration::from_secs(30);
+/// A picture this fresh is handed out as it is.
+const CAMERA_FRESH: Duration = Duration::from_secs(2);
+/// How long to wait for a picture before giving up.
+const CAMERA_WAIT: Duration = Duration::from_secs(15);
+
+#[derive(Default)]
+struct CamInner {
+    target: Option<bambu::Target>,
+    latest: Option<(Instant, u64, Arc<Vec<u8>>)>,
+    seq: u64,
+    viewers: usize,
+    wanted: Option<Instant>,
+    running: bool,
+    error: Option<String>,
+}
+
+pub struct SharedCamera {
+    id: String,
+    inner: Mutex<CamInner>,
+    news: std::sync::Condvar,
+}
+
+fn shared_camera(id: &str, target: bambu::Target) -> Arc<SharedCamera> {
+    static CAMS: OnceLock<Mutex<HashMap<String, Arc<SharedCamera>>>> = OnceLock::new();
+    let cam = CAMS
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .entry(id.to_string())
+        .or_insert_with(|| Arc::new(SharedCamera { id: id.to_string(), inner: Mutex::default(), news: Default::default() }))
+        .clone();
+    {
+        let mut i = cam.inner.lock().unwrap();
+        // New address or access code: the reader picks it up on its next connect.
+        if i.target.as_ref().is_none_or(|t| t.host != target.host || t.code != target.code || t.pin != target.pin) {
+            i.target = Some(target);
+        }
+    }
+    cam
+}
+
+impl SharedCamera {
+    fn wanted(&self) -> bool {
+        let i = self.inner.lock().unwrap();
+        i.viewers > 0 || i.wanted.is_some_and(|t| t.elapsed() < CAMERA_LINGER)
+    }
+
+    /// Starts the reader if it isn't running. Call with the lock held.
+    fn ensure_running(self: &Arc<Self>, i: &mut CamInner) {
+        if i.running {
+            return;
+        }
+        i.running = true;
+        let me = self.clone();
+        std::thread::Builder::new()
+            .name(format!("camera {}", self.id))
+            .spawn(move || me.run())
+            .ok();
+    }
+
+    fn run(self: Arc<Self>) {
+        let mut fails = 0u32;
+        while self.wanted() {
+            let target = self.inner.lock().unwrap().target.clone();
+            let Some(target) = target else { break };
+            let err = match bambu::open_camera(&target) {
+                Ok(mut s) => loop {
+                    match bambu::read_frame(&mut s) {
+                        Ok(jpg) => {
+                            fails = 0;
+                            let mut i = self.inner.lock().unwrap();
+                            i.seq += 1;
+                            i.latest = Some((Instant::now(), i.seq, Arc::new(jpg)));
+                            i.error = None;
+                            drop(i);
+                            self.news.notify_all();
+                            if !self.wanted() {
+                                break None;
+                            }
+                        }
+                        Err(_) => break Some("The camera didn't send a picture. Check the access code, and that LAN Only Liveview is on.".to_string()),
+                    }
+                },
+                Err(e) => Some(e),
+            };
+            let Some(err) = err else { break };
+            fails += 1;
+            self.inner.lock().unwrap().error = Some(err);
+            self.news.notify_all();
+            // Back off: hammering a camera that's busy keeps it busy.
+            std::thread::sleep(Duration::from_secs((2 * fails as u64).min(20)));
+        }
+        let mut i = self.inner.lock().unwrap();
+        i.running = false;
+        drop(i);
+        self.news.notify_all();
+    }
+
+    /// A picture: the latest one if it's fresh, else the next one the camera sends.
+    pub fn picture(self: &Arc<Self>) -> Result<Arc<Vec<u8>>, String> {
+        let mut i = self.inner.lock().unwrap();
+        i.wanted = Some(Instant::now());
+        if let Some((at, _, jpg)) = &i.latest {
+            if at.elapsed() < CAMERA_FRESH {
+                return Ok(jpg.clone());
+            }
+        }
+        let since = i.seq;
+        i.error = None;
+        self.ensure_running(&mut i);
+        self.next_after(i, since)
+    }
+
+    fn next_after<'a>(self: &'a Arc<Self>, mut i: std::sync::MutexGuard<'a, CamInner>, since: u64) -> Result<Arc<Vec<u8>>, String> {
+        let until = Instant::now() + CAMERA_WAIT;
+        loop {
+            if let Some((_, seq, jpg)) = &i.latest {
+                if *seq > since {
+                    return Ok(jpg.clone());
+                }
+            }
+            if let Some(e) = &i.error {
+                return Err(e.clone());
+            }
+            if !i.running {
+                self.ensure_running(&mut i);
+            }
+            let left = until.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return Err("The camera didn't send a picture in time.".to_string());
+            }
+            i = self.news.wait_timeout(i, left).unwrap().0;
+        }
+    }
+}
+
+/// The shared camera as an MJPEG stream for one viewer.
+struct SharedStream {
+    cam: Arc<SharedCamera>,
+    seen: u64,
+    buf: Vec<u8>,
+    at: usize,
+}
+
+impl SharedStream {
+    fn new(cam: Arc<SharedCamera>) -> Self {
+        let mut i = cam.inner.lock().unwrap();
+        i.viewers += 1;
+        i.wanted = Some(Instant::now());
+        cam.ensure_running(&mut i);
+        drop(i);
+        SharedStream { cam, seen: 0, buf: Vec::new(), at: 0 }
+    }
+}
+
+impl Drop for SharedStream {
+    fn drop(&mut self) {
+        let mut i = self.cam.inner.lock().unwrap();
+        i.viewers = i.viewers.saturating_sub(1);
+        i.wanted = Some(Instant::now());
+    }
+}
+
+impl std::io::Read for SharedStream {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        if self.at >= self.buf.len() {
+            let i = self.cam.inner.lock().unwrap();
+            // A stream lives through camera hiccups: wait out errors instead of ending.
+            let mut i = i;
+            let jpg = loop {
+                if let Some((_, seq, jpg)) = &i.latest {
+                    if *seq > self.seen {
+                        self.seen = *seq;
+                        break jpg.clone();
+                    }
+                }
+                if !i.running {
+                    self.cam.ensure_running(&mut i);
+                }
+                let (g, t) = self.cam.news.wait_timeout(i, CAMERA_WAIT).unwrap();
+                i = g;
+                if t.timed_out() && i.latest.as_ref().is_none_or(|l| l.1 <= self.seen) {
+                    return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "camera stopped sending"));
+                }
+            };
+            drop(i);
+            self.buf.clear();
+            self.buf.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg.len()).as_bytes());
+            self.buf.extend_from_slice(&jpg);
+            self.buf.extend_from_slice(b"\r\n");
+            self.at = 0;
+        }
+        let n = out.len().min(self.buf.len() - self.at);
+        out[..n].copy_from_slice(&self.buf[self.at..self.at + n]);
+        self.at += n;
+        Ok(n)
+    }
 }
 
 /// The picture the slicer put in the file being printed (data URL), if any.
