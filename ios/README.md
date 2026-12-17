@@ -10,6 +10,10 @@ A small app that shows your library through the SpoolBook Hub on your computer
   "Read the label" sends everything in view.
 - **NFC chips on spools** (Core NFC): the chip's ID can stand in for a label,
   like a box's serial. Read only: never writes, copies or unlocks a maker's tag.
+- **Model sites in a slide-up sheet**, with Close, Back, Open in browser and
+  Share. A model downloaded there (3MF, STL, OBJ, STEP or ZIP) goes to the
+  Hub's `/api/upload`, which puts it in the Vault for Incoming review with the
+  page's address and title kept as its source.
 - **No certificate to install.** The app remembers your Hub's own certificate
   authority the first time it connects (right after you scan the pairing code)
   and only trusts that one from then on.
@@ -40,6 +44,6 @@ adds. To share test builds, archive and upload to TestFlight.
 
 `Bridge.swift` adds `window.spoolbookNative` before the page loads
 (`app/src/native.ts` has the types): `startScanning`, `stopScanning`,
-`scanOnce`, `readTag`, `haptic` and `forget`. Readings from the live scanner
+`scanOnce`, `readTag`, `haptic`, `forget` and `openSite`. Readings from the live scanner
 arrive as `spoolbook-scan` events (`{ kind: "code" | "label", codes, lines }`).
 In a browser `spoolbookNative` is absent and the web camera is used instead.
