@@ -984,31 +984,180 @@ pub fn read_frame(r: &mut impl Read) -> std::io::Result<Vec<u8>> {
     Ok(b)
 }
 
+// ---- One camera connection, shared ----------------------------------------------
+//
+// These printers serve one camera connection at a time: a second one is refused
+// or starves the first. So all of SpoolBook's viewers (phones, the monitor's
+// cards, camera watching, later timelapses) share one connection per printer,
+// held by a relay thread that keeps the latest picture and hands each new one to
+// whoever is waiting. It closes the connection when nobody has wanted a picture
+// for a little while, which leaves the camera free for Bambu's own apps.
+
+/// How long the relay keeps the connection after the last viewer or picture request.
+const RELAY_IDLE: Duration = Duration::from_secs(30);
+/// A picture this recent is good enough for "a picture right now".
+const FRESH: Duration = Duration::from_secs(2);
+/// How long to wait for the next picture before giving up.
+const FRAME_WAIT: Duration = Duration::from_secs(15);
+
+struct Feed {
+    /// The latest picture and when it came.
+    latest: Option<(Instant, Arc<Vec<u8>>)>,
+    /// Counts pictures, so a waiter knows a new one came.
+    seq: u64,
+    /// Counts failed connections; the last reason is in `err`.
+    fails: u64,
+    err: String,
+    running: bool,
+    /// Open streams.
+    viewers: usize,
+    last_want: Instant,
+}
+
+struct Relay {
+    feed: Mutex<Feed>,
+    wake: std::sync::Condvar,
+}
+
+fn relays() -> &'static Mutex<std::collections::HashMap<String, Arc<Relay>>> {
+    static R: std::sync::OnceLock<Mutex<std::collections::HashMap<String, Arc<Relay>>>> = std::sync::OnceLock::new();
+    R.get_or_init(Default::default)
+}
+
+fn relay(t: &Target) -> Arc<Relay> {
+    let key = format!("{}|{}|{}", t.host, t.serial, t.code.trim());
+    relays()
+        .lock()
+        .unwrap()
+        .entry(key)
+        .or_insert_with(|| {
+            Arc::new(Relay {
+                feed: Mutex::new(Feed { latest: None, seq: 0, fails: 0, err: String::new(), running: false, viewers: 0, last_want: Instant::now() }),
+                wake: std::sync::Condvar::new(),
+            })
+        })
+        .clone()
+}
+
+/// Starts the relay thread if it isn't running. Called with the feed locked.
+fn relay_start(r: &Arc<Relay>, f: &mut Feed, t: &Target) {
+    if f.running {
+        return;
+    }
+    f.running = true;
+    let (r, t) = (r.clone(), t.clone());
+    std::thread::spawn(move || relay_run(r, t));
+}
+
+fn relay_run(r: Arc<Relay>, t: Target) {
+    let fail = |e: String| {
+        let mut f = r.feed.lock().unwrap();
+        f.running = false;
+        f.fails += 1;
+        f.err = e;
+        r.wake.notify_all();
+    };
+    let mut s = match camera_open(&t) {
+        Ok(s) => s,
+        Err(e) => return fail(e),
+    };
+    loop {
+        match read_frame(&mut s) {
+            Ok(b) => {
+                let mut f = r.feed.lock().unwrap();
+                f.latest = Some((Instant::now(), Arc::new(b)));
+                f.seq += 1;
+                r.wake.notify_all();
+                if f.viewers == 0 && f.last_want.elapsed() > RELAY_IDLE {
+                    break;
+                }
+            }
+            Err(_) => {
+                return fail("The camera didn't send a picture. Check the access code, and that LAN Only Liveview is on.".to_string());
+            }
+        }
+    }
+    // Say goodbye properly, so the printer frees its one camera slot at once.
+    s.conn.send_close_notify();
+    let _ = s.flush();
+    drop(s);
+    let mut f = r.feed.lock().unwrap();
+    f.running = false;
+    // Someone asked while it was closing: open again.
+    if f.viewers > 0 || f.last_want.elapsed() < RELAY_IDLE {
+        relay_start(&r, &mut f, &t);
+    }
+}
+
+/// Waits for a picture newer than `after`, starting the relay if needed.
+fn next_frame(r: &Arc<Relay>, t: &Target, after: u64) -> Result<(u64, Arc<Vec<u8>>), String> {
+    let mut f = r.feed.lock().unwrap();
+    f.last_want = Instant::now();
+    let fails = f.fails;
+    relay_start(r, &mut f, t);
+    let until = Instant::now() + FRAME_WAIT;
+    loop {
+        if f.seq > after {
+            if let Some((_, b)) = &f.latest {
+                return Ok((f.seq, b.clone()));
+            }
+        }
+        if f.fails > fails {
+            return Err(f.err.clone());
+        }
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err("The camera didn't send a picture in time.".to_string());
+        }
+        f = r.wake.wait_timeout(f, left).unwrap().0;
+    }
+}
+
 /// A camera picture right now, as a data URL.
 pub fn snapshot(t: &Target) -> Result<String, String> {
-    let mut s = camera_open(t)?;
-    let b = read_frame(&mut s).map_err(|_| "The camera didn't send a picture. Check the access code, and that LAN Only Liveview is on.".to_string())?;
-    Ok(format!("data:image/jpeg;base64,{}", base64::engine::general_purpose::STANDARD.encode(&b)))
+    let r = relay(t);
+    let fresh = {
+        let mut f = r.feed.lock().unwrap();
+        f.last_want = Instant::now();
+        match &f.latest {
+            Some((at, b)) if f.running && at.elapsed() < FRESH => Ok(b.clone()),
+            _ => Err(f.seq),
+        }
+    };
+    let b = match fresh {
+        Ok(b) => b,
+        Err(seq) => next_frame(&r, t, seq)?.1,
+    };
+    Ok(format!("data:image/jpeg;base64,{}", base64::engine::general_purpose::STANDARD.encode(&b[..])))
 }
 
 /// The camera as a multipart MJPEG stream (what browsers show in an `<img>`).
 pub struct Mjpeg {
-    s: Tls,
+    relay: Arc<Relay>,
+    target: Target,
+    seq: u64,
     buf: Vec<u8>,
     at: usize,
 }
 
 pub const MJPEG_TYPE: &str = "multipart/x-mixed-replace; boundary=frame";
 
+impl Mjpeg {
+    fn fill(&mut self, jpg: &[u8]) {
+        self.buf.clear();
+        self.buf.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg.len()).as_bytes());
+        self.buf.extend_from_slice(jpg);
+        self.buf.extend_from_slice(b"\r\n");
+        self.at = 0;
+    }
+}
+
 impl Read for Mjpeg {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
         if self.at >= self.buf.len() {
-            let jpg = read_frame(&mut self.s)?;
-            self.buf.clear();
-            self.buf.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg.len()).as_bytes());
-            self.buf.extend_from_slice(&jpg);
-            self.buf.extend_from_slice(b"\r\n");
-            self.at = 0;
+            let (seq, jpg) = next_frame(&self.relay, &self.target, self.seq).map_err(std::io::Error::other)?;
+            self.seq = seq;
+            self.fill(&jpg);
         }
         let n = out.len().min(self.buf.len() - self.at);
         out[..n].copy_from_slice(&self.buf[self.at..self.at + n]);
@@ -1017,9 +1166,26 @@ impl Read for Mjpeg {
     }
 }
 
+impl Drop for Mjpeg {
+    fn drop(&mut self) {
+        let mut f = self.relay.feed.lock().unwrap();
+        f.viewers = f.viewers.saturating_sub(1);
+        f.last_want = Instant::now();
+    }
+}
+
 pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String> {
-    let s = camera_open(t)?;
-    Ok((MJPEG_TYPE.to_string(), Box::new(Mjpeg { s, buf: Vec::new(), at: 0 })))
+    let r = relay(t);
+    let seq = r.feed.lock().unwrap().seq;
+    // The first picture now, so a camera that won't answer says why instead of a blank stream.
+    let (seq, jpg) = match r.feed.lock().unwrap().latest.clone() {
+        Some((at, b)) if at.elapsed() < FRESH => (seq, b),
+        _ => next_frame(&r, t, seq)?,
+    };
+    r.feed.lock().unwrap().viewers += 1;
+    let mut m = Mjpeg { relay: r, target: t.clone(), seq, buf: Vec::new(), at: 0 };
+    m.fill(&jpg);
+    Ok((MJPEG_TYPE.to_string(), Box::new(m)))
 }
 
 #[cfg(test)]
