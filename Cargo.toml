@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hub", "crates/spoolbook-vision", "crates/spoolbook-sensors", "crates/spoolbook-familiar", "crates/spoolbook-slicers", "crates/spoolbook-discovery", "crates/spoolbook-scrying", "crates/spoolbook-vault", "app/src-tauri"]
+members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hub", "crates/spoolbook-vision", "crates/spoolbook-sensors", "crates/spoolbook-familiar", "crates/spoolbook-slicers", "crates/spoolbook-discovery", "crates/spoolbook-scrying", "crates/spoolbook-vault", "crates/spoolbook-watch", "app/src-tauri"]
 
 [workspace.package]
 version = "0.3.0"

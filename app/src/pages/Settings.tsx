@@ -1,5 +1,6 @@
 import WorkflowSettings from "../components/WorkflowSettings";
 import VaultSettings from "../components/VaultSettings";
+import CameraWatchSettings from "../components/CameraWatch";
 import { useWorkshop } from "../workshop";
 import Icon from "../components/Icon";
 import { NAV } from "../nav";
@@ -21,7 +22,7 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "sensors";
+export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "sensors" | "cameras";
 
 const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
   { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
@@ -32,6 +33,7 @@ const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "b
   { id: "devices", label: "Devices", scope: "library", blurb: "Sharing the library on your network, and the phones, tablets and Familiars paired with it." },
   { id: "connections", label: "Connections", scope: "library", blurb: "Other systems SpoolBook reads from: smart-home bridges now, and later Spoolman, printers and other servers." },
   { id: "sensors", label: "Sensors", scope: "library", blurb: "Every temperature and humidity sensor from every connection and Familiar, each linked to a location." },
+  { id: "cameras", label: "Camera watch", scope: "library", blurb: "Watching printer cameras for failed prints, and checking the plate is clear before a print." },
 ];
 
 const TAB_KEY = "spoolbook.settingsTab";
@@ -112,6 +114,7 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
           </>
         )}
         {tab === "sensors" && <AllSensors />}
+        {tab === "cameras" && <CameraWatchSettings />}
       </div>
     </>
   );

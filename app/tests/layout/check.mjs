@@ -129,6 +129,7 @@ const PAGES = [
   { name: "notifications", nav: "Printer monitor", then: (p) => p.click(".wizard-bell >> visible=true") },
   { name: "settings", nav: "Settings" },
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
+  { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
 ];
 

@@ -11,6 +11,7 @@ mod slicers;
 mod slicing;
 mod vault;
 mod watchers;
+mod watching;
 mod portals;
 
 use std::path::{Path, PathBuf};
@@ -417,6 +418,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         }
         "familiar_report" => return sensors::familiar_report(state, args),
         c if c.starts_with("vault_") => return vault::dispatch(state, c, args),
+        c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
             let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
@@ -731,6 +733,7 @@ pub fn run() {
             scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
             watchers::start(app.handle().clone());
+            watching::start(app.handle().clone());
             if hub_on {
                 // Start the Hub once the library is open, without holding up the window.
                 let handle = app.handle().clone();
@@ -794,6 +797,7 @@ pub fn run() {
             sensors::familiar_list,
             network::network_settings,
             vault::vault,
+            watching::watch,
             portals::portal_open,
             portals::portal_go,
             portals::portal_sites,

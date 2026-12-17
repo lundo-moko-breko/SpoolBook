@@ -18,6 +18,7 @@ import {
   STATUS_LABEL,
   updatePrint,
   type PrintRec,
+  type PrintRecord,
   type PrintSettings,
   type PrintStatus,
   type ReasonGroup,
@@ -27,6 +28,8 @@ import type { StoredRecord } from "../types";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useWorkshop } from "../workshop";
+import { useWatch } from "../components/CameraWatch";
+import type { WatchAlert } from "../types";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -48,6 +51,16 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [status, setStatus] = useState<PrintStatus | "">("");
   const [period, setPeriod] = useState("30");
   const [verdict, setVerdictFilter] = useState<Verdict | "none" | "">("");
+  // Camera watch alerts, as a suggested verdict on the print they happened in.
+  const watch = useWatch();
+  const watchSaw = (r: PrintRecord): WatchAlert | undefined => {
+    if (r.verdict) return undefined;
+    const st = watch?.printers.find((x) => x.id === r.companion)?.state;
+    const all = [...(st?.alert ? [st.alert] : []), ...(st?.alerts ?? [])];
+    const from = Date.parse(r.start);
+    const to = r.end ? Date.parse(r.end) + 60_000 : Date.now();
+    return all.find((a) => a.status !== "not_a_problem" && Date.parse(a.at) >= from && Date.parse(a.at) <= to);
+  };
   const [cause, setCause] = useState("");
   const [fixesOnly, setFixesOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -240,6 +253,15 @@ export default function PrintsPage(props: { focus?: string | null }) {
                       <td className="prints-file" title={r.file}>
                         {r.file}
                         {(r.reasons?.length || r.note) && <span className="prints-why small muted">{[...(r.reasons ?? []).map(reasonWords), r.note].filter(Boolean).join(" · ")}</span>}
+                        {(() => {
+                          const a = watchSaw(r);
+                          return a ? (
+                            <span className="prints-why small warn-text" onClick={(e) => e.stopPropagation()}>
+                              The camera watch saw a possible failure at {new Date(a.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}{a.layer ? `, layer ${a.layer}` : ""}.{" "}
+                              <button className="linkish" onClick={() => judge(p, "failed")}>Mark it 👎</button>
+                            </span>
+                          ) : null;
+                        })()}
                         {prev && <span className="prints-why small warn-text">Last time: {(prev.record.reasons ?? []).filter((x) => groups.find((g) => g.id === reasonGroup(x))?.fix).map(reasonWords).join(", ") || "needed a fix"} (not marked fixed)</span>}
                       </td>
                       <td className="nowrap muted">{r.print_s ? hours(r.print_s) : ""}</td>

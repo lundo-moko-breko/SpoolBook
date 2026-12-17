@@ -1,0 +1,19 @@
+[package]
+name = "spoolbook-watch"
+description = "Watches printer cameras for failed prints on your own computer (opt-in): Obico's open failure-detection model run with tract, Obico's alert rules, and an empty-plate check"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tract-onnx = "0.23"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -20,6 +20,7 @@ import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
+import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 
 /** How often printers are read while a monitor view is on screen. */
@@ -396,10 +397,12 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
   const { entry: e } = props;
   const l = e.live;
   const busy = active(l);
+  const watchAlert = openAlert(useWatch(), e.id);
   return (
-    <button className={`live-mini state-${l.state}`} onClick={props.onOpen}>
+    <button className={`live-mini state-${l.state} ${watchAlert ? "watch-alarm" : ""}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
+        {watchAlert && <span className="watch-mini-label">{alertLabel(watchAlert)}</span>}
         <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
       {busy && (
@@ -806,6 +809,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       case "chart":
         if (!l.online || !l.temps.length) return null;
         return box("Temperature chart", <TempChart trend={trend} />);
+      case "watch":
+        return box("Camera watch", <WatchBoxBody printer={entry.id} nickname={entry.nickname} />, <WatchSummary printer={entry.id} />);
       case "fans":
         if (!l.fans?.length) return null;
         return box(
@@ -903,6 +908,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
         </div>
+        <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
         <div className="seg live-picture-pick" role="tablist" aria-label="Picture">
           {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => setView("camera")}>Camera</button>}
@@ -1338,10 +1344,11 @@ function WallTile(props: {
   const pic = url ?? img;
   // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
   const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
-  const alarm = l.state === "error" || l.state === "paused";
+  const watchAlert = openAlert(useWatch(), e.id);
+  const alarm = l.state === "error" || l.state === "paused" || !!watchAlert;
   return (
     <div
-      className={`wall-tile state-${l.state} ${alarm ? "alarm" : ""} ${props.dragging ? "dragging" : ""} ${props.className ?? ""} ${props.onPick ? "pickable" : ""}`}
+      className={`wall-tile state-${l.state} ${alarm ? "alarm" : ""} ${watchAlert ? "watch-alarm" : ""} ${props.dragging ? "dragging" : ""} ${props.className ?? ""} ${props.onPick ? "pickable" : ""}`}
       onClick={props.onPick}
       onContextMenu={props.onPickRight ? (ev) => { ev.preventDefault(); props.onPickRight!(); } : undefined}
       draggable
@@ -1357,6 +1364,7 @@ function WallTile(props: {
         <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
+      {watchAlert && <span className="watch-tile-label" title="Camera watch: open the printer to Pause, Ignore or say Not a problem">{alertLabel(watchAlert)}</span>}
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
         {STYLE_LABEL[style]}
       </button>
