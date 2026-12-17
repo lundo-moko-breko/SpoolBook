@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent as RPointerEvent } from "react";
 import type { OwnedColor, ResolvedReagent, StashFilament, StoredRecord } from "../types";
 import { familyColor } from "../util";
 import { COLOR_GROUPS, colorGroup, colorGroups, GROUP_SWATCH, hueKey, type ColorGroup } from "../colors";
@@ -73,6 +73,18 @@ export default function MyFilamentsPage(props: { focus?: string }) {
   const shelf = shelfValue(ws);
   const [selected, setSelected] = useState<string | undefined>(props.focus);
   const [picking, setPicking] = useState(false);
+  // Width of the shelf panel (colors / where views): drag the divider; remembered on this device.
+  const [shelfW, setShelfW] = useState<number>(() => Number(localStorage.getItem("sb.shelfW")) || 0);
+  const dragShelf = (e: RPointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget.previousElementSibling as HTMLElement | null;
+    if (!el) return;
+    const max = Math.max(240, (el.parentElement?.clientWidth ?? 800) - 240);
+    const x0 = e.clientX, w0 = el.getBoundingClientRect().width;
+    const move = (ev: PointerEvent) => setShelfW(Math.round(Math.min(max, Math.max(200, w0 + ev.clientX - x0))));
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  };
+  useEffect(() => { if (shelfW) localStorage.setItem("sb.shelfW", String(shelfW)); }, [shelfW]);
   const [fromPage, setFromPage] = useState(false);
   const [owning, setOwning] = useState<ResolvedReagent | null>(null);
   const [creating, setCreating] = useState(false);
@@ -393,7 +405,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
       ) : (
         <div className="page-body">
           {view === "where" ? (
-            <div className="list wide">
+            <div className="list wide" style={shelfW ? { width: shelfW } : undefined}>
               {locations.map((g) => (
                 <div key={g.key}>
                   <div className="group-head">
@@ -426,7 +438,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
               ))}
             </div>
           ) : view === "color" ? (
-            <div className="list wide">
+            <div className="list wide" style={shelfW ? { width: shelfW } : undefined}>
               {shelves.length === 0 && <div className="empty">No color matches. Try another word or clear the filter.</div>}
               {shelves.map(([g, tiles]) => (
                 <div key={g}>
@@ -493,6 +505,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
               ))}
             </div>
           )}
+          {(view === "where" || view === "color") && <div className="shelf-resize" role="separator" aria-orientation="vertical" title="Drag to resize" onPointerDown={dragShelf} />}
           <div className="detail">
             {current?.r ? (
               <ReagentDetail item={current.r} />

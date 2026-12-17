@@ -340,7 +340,11 @@ input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid
 .spool-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px; }
 .spool-row-feed { display: inline-flex; gap: 4px; }
 .spool-empty-dot { width: 22px; height: 22px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 50%; }
-.list.wide { width: 540px; }
+.list.wide { width: clamp(240px, 42%, 540px); min-width: 200px; max-width: 80%; }
+.shelf-resize { flex: none; width: 8px; margin-left: -4px; cursor: col-resize; touch-action: none; position: relative; z-index: 2; }
+.shelf-resize:hover, .shelf-resize:active { background: var(--accent-soft); }
+.list.wide .shelf { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.list.wide .shelf-tile svg { width: 100%; max-width: 64px; height: auto; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; padding: 10px 12px 14px; }
 .shelf-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
