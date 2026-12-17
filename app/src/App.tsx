@@ -313,9 +313,8 @@ export default function App() {
           <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
-          <img src="/emblem.png" alt="" width={28} height={28} />
+          {bell(44)}
           <span className="phone-title">{title}</span>
-          {bell(34)}
           <span className="phone-bar-gap" />
           {!colorsOnly && <HerePicker compact />}
           <HubLink compact />
@@ -323,12 +322,11 @@ export default function App() {
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">
           <div className="brand">
-            <img src="/emblem.png" alt="" />
+            {bell()}
             <div>
               <div className="brand-name">SpoolBook</div>
               <div className="brand-tag">Your filament spellbook</div>
             </div>
-            {bell()}
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {

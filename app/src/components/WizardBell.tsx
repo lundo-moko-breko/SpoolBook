@@ -9,13 +9,15 @@ import type { Notice } from "../types";
 export default function WizardBell(props: { open: Notice[]; active: boolean; onClick: () => void; size?: number }) {
   const n = props.open.length;
   const level = props.open.some((x) => x.level === "critical") ? "critical" : props.open.some((x) => x.level === "warning") ? "warning" : "info";
-  const s = props.size ?? 38;
+  const s = props.size ?? 56;
   const label = n ? `Notifications, ${n} waiting` : "Notifications, nothing waiting";
   return (
     <button className={`wizard-bell ${n ? `lit ${level}` : ""} ${props.active ? "on" : ""}`} onClick={props.onClick} aria-label={label} title={label}>
       <span className="wb-art" style={{ width: s, height: s }}>
         <span className="wb-light" aria-hidden="true" />
-        <img src="/wizard-bell.png" alt="" width={s} height={s} draggable={false} />
+        {["", "-fire", "-water", "-necro", "-cleric"].map((v) => (
+          <img key={v} className={`wb-img wb-${v.slice(1) || "base"}`} src={`/wizard-bell${v}.png`} alt="" width={s} height={s} draggable={false} />
+        ))}
       </span>
       {n > 0 && <span className="wb-count">{n > 99 ? "99+" : n}</span>}
     </button>
