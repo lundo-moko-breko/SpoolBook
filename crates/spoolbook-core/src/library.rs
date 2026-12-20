@@ -135,7 +135,11 @@ impl Library {
             Ok(Some(bytes)) => {
                 if let Ok(record @ Value::Object(_)) = serde_json::from_slice::<Value>(&bytes) {
                     let rec = StoredRecord { path: path.to_string(), version: version_of(&bytes), record };
-                    let _ = idx.put(kind, &rec, bytes.len() as u64, 0);
+                    let (size, mtime) = match self.store.stat(path) {
+                        Ok(Some(e)) if e.size == bytes.len() as u64 => (e.size, e.modified.unwrap_or(0)),
+                        _ => (bytes.len() as u64, 0),
+                    };
+                    let _ = idx.put(kind, &rec, size, mtime);
                 }
             }
             Ok(None) => {
@@ -440,7 +444,11 @@ impl Library {
         let stored = StoredRecord { path, version, record: stored_value };
         #[cfg(feature = "index")]
         if let Some(idx) = &self.index {
-            let _ = idx.put(kind, &stored, bytes.len() as u64, 0);
+            let (size, mtime) = match self.store.stat(&stored.path) {
+                Ok(Some(e)) if e.size == bytes.len() as u64 => (e.size, e.modified.unwrap_or(0)),
+                _ => (bytes.len() as u64, 0),
+            };
+            let _ = idx.put(kind, &stored, size, mtime);
         }
         Ok(stored)
     }

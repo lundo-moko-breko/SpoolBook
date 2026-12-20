@@ -47,6 +47,10 @@ impl Store for SlowStore {
         self.inner.read(path)
     }
 
+    fn stat(&self, path: &str) -> Result<Option<Entry>> {
+        self.inner.stat(path)
+    }
+
     fn write(&self, path: &str, data: &[u8], expect: Expect) -> Result<Version> {
         self.inner.write(path, data, expect)
     }

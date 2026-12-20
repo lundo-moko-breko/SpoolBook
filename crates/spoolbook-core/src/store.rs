@@ -45,6 +45,10 @@ pub trait Store: Send + Sync {
     fn list(&self, dir: &str) -> Result<Vec<Entry>>;
     /// The file's bytes, or `None` if it doesn't exist.
     fn read(&self, path: &str) -> Result<Option<Vec<u8>>>;
+    /// Metadata for one file, or `None` if missing or unsupported by this store.
+    fn stat(&self, _path: &str) -> Result<Option<Entry>> {
+        Ok(None)
+    }
     /// Writes the file if it matches `expect`, and returns the new version.
     fn write(&self, path: &str, data: &[u8], expect: Expect) -> Result<Version>;
     /// Removes the file if it matches `expect`. Missing files are fine.
@@ -182,6 +186,23 @@ impl Store for FolderStore {
         let full = self.full(path)?;
         match fs::read(&full) {
             Ok(b) => Ok(Some(b)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(Error::io(full, e)),
+        }
+    }
+
+    fn stat(&self, path: &str) -> Result<Option<Entry>> {
+        let full = self.full(path)?;
+        match fs::metadata(&full) {
+            Ok(meta) => {
+                let size = meta.len();
+                let modified = meta
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_nanos());
+                Ok(Some(Entry { path: path.to_string(), size, modified }))
+            }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(Error::io(full, e)),
         }

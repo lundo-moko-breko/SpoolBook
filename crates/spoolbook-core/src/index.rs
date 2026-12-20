@@ -19,7 +19,7 @@ use crate::error::{Error, Result};
 use crate::library::{RecordKind, StoredRecord};
 use crate::store::{is_sync_conflict_name, version_of, Store};
 
-const INDEX_SCHEMA_VERSION: &str = "1";
+const INDEX_SCHEMA_VERSION: &str = "2";
 
 fn db_err(e: rusqlite::Error) -> Error {
     Error::Index(e.to_string())
@@ -134,6 +134,20 @@ fn configure(conn: &Connection) -> rusqlite::Result<()> {
     )
 }
 
+fn next_gen(conn: &Connection) -> rusqlite::Result<i64> {
+    let cur: i64 = conn
+        .query_row("SELECT CAST(value AS INTEGER) FROM meta WHERE key = 'gen'", [], |r| r.get(0))
+        .optional()?
+        .unwrap_or(0);
+    let next = cur + 1;
+    conn.execute(
+        "INSERT INTO meta (key, value) VALUES ('gen', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![next.to_string()],
+    )?;
+    Ok(next)
+}
+
 fn init_or_rebuild(conn: &Connection, library_id: &str) -> rusqlite::Result<()> {
     let schema_ok = (|| -> rusqlite::Result<bool> {
         let has_meta: Option<String> = conn
@@ -197,7 +211,8 @@ fn init_or_rebuild(conn: &Connection, library_id: &str) -> rusqlite::Result<()> 
              code TEXT,
              reagent TEXT,
              place TEXT,
-             state TEXT
+             state TEXT,
+             gen INTEGER NOT NULL DEFAULT 0
          );
          CREATE INDEX idx_records_kind ON records(kind);
          CREATE INDEX idx_records_code ON records(code);
@@ -209,7 +224,7 @@ fn init_or_rebuild(conn: &Connection, library_id: &str) -> rusqlite::Result<()> 
          );",
     )?;
     conn.execute(
-        "INSERT INTO meta (key, value) VALUES ('schema', ?1), ('library_id', ?2)",
+        "INSERT INTO meta (key, value) VALUES ('schema', ?1), ('library_id', ?2), ('gen', '0')",
         params![INDEX_SCHEMA_VERSION, library_id],
     )?;
     Ok(())
@@ -232,12 +247,27 @@ fn open_and_init(db_path: &Path, library_id: &str) -> rusqlite::Result<Connectio
     Ok(conn)
 }
 
+struct SnapshotRow {
+    size: Option<i64>,
+    mtime: Option<i64>,
+    gen: i64,
+}
+
 struct PendingUpsert {
     path: String,
     kind: RecordKind,
     rec: StoredRecord,
     size: Option<i64>,
     mtime: Option<i64>,
+    /// `Some(g)` if this path existed at snapshot time with generation `g`,
+    /// or `None` if it was absent at snapshot time (a newly discovered path).
+    snapshot_gen: Option<i64>,
+}
+
+struct PendingProblem {
+    path: String,
+    message: String,
+    snapshot_gen: Option<i64>,
 }
 
 impl Index {
@@ -265,8 +295,19 @@ impl Index {
     /// records sync-conflict copies and invalid JSON in `problems`.
     ///
     /// All store I/O happens outside the SQLite lock so concurrent reads and
-    /// writes are never blocked by slow storage.
+    /// writes are never blocked by slow storage. Each row carries a monotonic
+    /// `gen` counter bumped on `put`/`remove`; the apply transaction guards
+    /// updates and deletes with `WHERE gen = <snapshot_gen>` and uses
+    /// `INSERT OR IGNORE` for newly discovered paths, so a concurrent save or
+    /// delete that landed during the read phase is never undone.
     pub fn reconcile(&self, store: &dyn Store, kinds: &[RecordKind]) -> Result<ReconcileStats> {
+        self.reconcile_with_hook(store, kinds, || {})
+    }
+
+    fn reconcile_with_hook<F>(&self, store: &dyn Store, kinds: &[RecordKind], mut before_apply: F) -> Result<ReconcileStats>
+    where
+        F: FnMut(),
+    {
         let start = Instant::now();
         let mut stats = ReconcileStats::default();
 
@@ -275,22 +316,29 @@ impl Index {
             let dir = kind.dir();
             let dir_prefix = format!("{dir}%");
 
-            // 1. Snapshot existing indexed rows & problem paths for this kind.
+            // 1. Snapshot existing indexed rows (with gen) & problem paths for this kind.
             let (existing_records, existing_problems) = {
                 let conn = self.conn.lock().unwrap();
-                let mut rec_map: HashMap<String, (Option<i64>, Option<i64>)> = HashMap::new();
+                let mut rec_map: HashMap<String, SnapshotRow> = HashMap::new();
                 {
                     let mut stmt = conn
-                        .prepare("SELECT path, size, mtime FROM records WHERE kind = ?1")
+                        .prepare("SELECT path, size, mtime, gen FROM records WHERE kind = ?1")
                         .map_err(db_err)?;
                     let rows = stmt
                         .query_map(params![kind_str], |r| {
-                            Ok((r.get::<_, String>(0)?, r.get::<_, Option<i64>>(1)?, r.get::<_, Option<i64>>(2)?))
+                            Ok((
+                                r.get::<_, String>(0)?,
+                                SnapshotRow {
+                                    size: r.get::<_, Option<i64>>(1)?,
+                                    mtime: r.get::<_, Option<i64>>(2)?,
+                                    gen: r.get::<_, i64>(3)?,
+                                },
+                            ))
                         })
                         .map_err(db_err)?;
                     for row in rows {
-                        let (p, s, m) = row.map_err(db_err)?;
-                        rec_map.insert(p, (s, m));
+                        let (p, snap) = row.map_err(db_err)?;
+                        rec_map.insert(p, snap);
                     }
                 }
                 let mut prob_set: HashSet<String> = HashSet::new();
@@ -313,27 +361,30 @@ impl Index {
             let mut seen_records: HashSet<String> = HashSet::new();
             let mut seen_problems: HashSet<String> = HashSet::new();
             let mut upserts: Vec<PendingUpsert> = Vec::new();
-            let mut problem_upserts: Vec<(String, String)> = Vec::new();
+            let mut problem_upserts: Vec<PendingProblem> = Vec::new();
 
             for e in entries {
                 if !e.path.ends_with(".json") {
                     continue;
                 }
                 stats.listed += 1;
+                let snap = existing_records.get(&e.path);
                 let name = e.path.rsplit('/').next().unwrap_or("");
                 if is_sync_conflict_name(name) {
                     let msg = format!("{}: looks like a sync conflict copy made by your cloud drive", e.path);
-                    problem_upserts.push((e.path.clone(), msg));
+                    problem_upserts.push(PendingProblem {
+                        path: e.path.clone(),
+                        message: msg,
+                        snapshot_gen: snap.map(|s| s.gen),
+                    });
                     seen_problems.insert(e.path);
                     stats.problems += 1;
                     continue;
                 }
-                if let Some(m) = e.modified {
-                    if let Some(&(Some(prev_size), Some(prev_mtime))) = existing_records.get(&e.path) {
-                        if prev_size == e.size as i64 && prev_mtime == m as i64 {
-                            seen_records.insert(e.path);
-                            continue;
-                        }
+                if let (Some(m), Some(s)) = (e.modified, snap) {
+                    if s.size == Some(e.size as i64) && s.mtime == Some(m as i64) {
+                        seen_records.insert(e.path);
+                        continue;
                     }
                 }
                 let Some(bytes) = store.read(&e.path)? else {
@@ -358,28 +409,35 @@ impl Index {
                             rec,
                             size,
                             mtime,
+                            snapshot_gen: snap.map(|s| s.gen),
                         });
                     }
                     _ => {
                         let msg = format!("{}: not valid JSON", e.path);
-                        problem_upserts.push((e.path.clone(), msg));
+                        problem_upserts.push(PendingProblem {
+                            path: e.path.clone(),
+                            message: msg,
+                            snapshot_gen: snap.map(|s| s.gen),
+                        });
                         seen_problems.insert(e.path);
                         stats.problems += 1;
                     }
                 }
             }
 
-            let vanished_records: Vec<String> = existing_records
-                .keys()
-                .filter(|p| !seen_records.contains(*p))
-                .cloned()
+            let vanished_records: Vec<(String, i64)> = existing_records
+                .iter()
+                .filter(|(p, _)| !seen_records.contains(*p))
+                .map(|(p, s)| (p.clone(), s.gen))
                 .collect();
             let vanished_problems: Vec<String> = existing_problems
                 .iter()
                 .filter(|p| !seen_problems.contains(*p))
                 .cloned()
                 .collect();
-            stats.removed += vanished_records.len();
+
+            // Test hook runs right between the unlocked read phase and the apply transaction.
+            before_apply();
 
             if upserts.is_empty()
                 && problem_upserts.is_empty()
@@ -389,25 +447,31 @@ impl Index {
                 continue;
             }
 
-            // 3. Apply all changes for this kind in one transaction.
+            // 3. Apply all changes for this kind in one transaction, guarded by `gen`.
             let mut conn = self.conn.lock().unwrap();
             let tx = conn.transaction().map_err(db_err)?;
             {
-                let mut upsert_rec = tx
+                let mut update_rec = tx
                     .prepare(
-                        "INSERT INTO records (path, kind, id, version, size, mtime, json, code, reagent, place, state)
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
-                         ON CONFLICT(path) DO UPDATE SET
-                             kind = excluded.kind,
-                             id = excluded.id,
-                             version = excluded.version,
-                             size = excluded.size,
-                             mtime = excluded.mtime,
-                             json = excluded.json,
-                             code = excluded.code,
-                             reagent = excluded.reagent,
-                             place = excluded.place,
-                             state = excluded.state",
+                        "UPDATE records SET
+                             kind = ?2,
+                             id = ?3,
+                             version = ?4,
+                             size = ?5,
+                             mtime = ?6,
+                             json = ?7,
+                             code = ?8,
+                             reagent = ?9,
+                             place = ?10,
+                             state = ?11
+                         WHERE path = ?1 AND gen = ?12",
+                    )
+                    .map_err(db_err)?;
+                let mut insert_rec = tx
+                    .prepare(
+                        "INSERT OR IGNORE INTO records
+                             (path, kind, id, version, size, mtime, json, code, reagent, place, state, gen)
+                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0)",
                     )
                     .map_err(db_err)?;
                 let mut del_prob = tx.prepare("DELETE FROM problems WHERE path = ?1").map_err(db_err)?;
@@ -416,41 +480,78 @@ impl Index {
                     let h = hot(u.kind, &u.rec.record);
                     let json = serde_json::to_string(&u.rec.record)
                         .map_err(|source| Error::Json { path: u.path.clone(), source })?;
-                    upsert_rec
-                        .execute(params![
-                            u.path,
-                            u.kind.as_str(),
-                            id,
-                            u.rec.version,
-                            u.size,
-                            u.mtime,
-                            json,
-                            h.code,
-                            h.reagent,
-                            h.place,
-                            h.state,
-                        ])
-                        .map_err(db_err)?;
-                    del_prob.execute(params![u.path]).map_err(db_err)?;
+                    let applied = match u.snapshot_gen {
+                        Some(snap_gen) => update_rec
+                            .execute(params![
+                                u.path,
+                                u.kind.as_str(),
+                                id,
+                                u.rec.version,
+                                u.size,
+                                u.mtime,
+                                json,
+                                h.code,
+                                h.reagent,
+                                h.place,
+                                h.state,
+                                snap_gen,
+                            ])
+                            .map_err(db_err)?,
+                        None => insert_rec
+                            .execute(params![
+                                u.path,
+                                u.kind.as_str(),
+                                id,
+                                u.rec.version,
+                                u.size,
+                                u.mtime,
+                                json,
+                                h.code,
+                                h.reagent,
+                                h.place,
+                                h.state,
+                            ])
+                            .map_err(db_err)?,
+                    };
+                    if applied > 0 {
+                        del_prob.execute(params![u.path]).map_err(db_err)?;
+                    }
                 }
             }
             {
+                let mut del_rec_gen = tx
+                    .prepare("DELETE FROM records WHERE path = ?1 AND gen = ?2")
+                    .map_err(db_err)?;
+                let mut has_rec = tx
+                    .prepare("SELECT 1 FROM records WHERE path = ?1")
+                    .map_err(db_err)?;
                 let mut upsert_prob = tx
                     .prepare(
                         "INSERT INTO problems (path, message) VALUES (?1, ?2)
                          ON CONFLICT(path) DO UPDATE SET message = excluded.message",
                     )
                     .map_err(db_err)?;
-                let mut del_rec = tx.prepare("DELETE FROM records WHERE path = ?1").map_err(db_err)?;
-                for (path, msg) in &problem_upserts {
-                    upsert_prob.execute(params![path, msg]).map_err(db_err)?;
-                    del_rec.execute(params![path]).map_err(db_err)?;
+                for prob in &problem_upserts {
+                    if let Some(snap_gen) = prob.snapshot_gen {
+                        del_rec_gen.execute(params![prob.path, snap_gen]).map_err(db_err)?;
+                    }
+                    let still_has_rec = has_rec
+                        .query_row(params![prob.path], |r| r.get::<_, i64>(0))
+                        .optional()
+                        .map_err(db_err)?
+                        .is_some();
+                    if !still_has_rec {
+                        upsert_prob.execute(params![prob.path, prob.message]).map_err(db_err)?;
+                    }
                 }
             }
             {
-                let mut del_rec = tx.prepare("DELETE FROM records WHERE path = ?1").map_err(db_err)?;
-                for p in &vanished_records {
-                    del_rec.execute(params![p]).map_err(db_err)?;
+                let mut del_rec = tx
+                    .prepare("DELETE FROM records WHERE path = ?1 AND gen = ?2")
+                    .map_err(db_err)?;
+                for (p, snap_gen) in &vanished_records {
+                    let deleted = del_rec.execute(params![p, snap_gen]).map_err(db_err)?;
+                    stats.removed += deleted;
                 }
             }
             {
@@ -503,8 +604,8 @@ impl Index {
         Ok((records, problems))
     }
 
-    /// Inserts or updates a single record in the index and clears any problem
-    /// entry for its path.
+    /// Inserts or updates a single record in the index, bumps `gen`, and clears
+    /// any problem entry for its path.
     pub fn put(&self, kind: RecordKind, rec: &StoredRecord, size: u64, mtime: u128) -> Result<()> {
         let id = str_field(&rec.record, "id");
         let h = hot(kind, &rec.record);
@@ -513,9 +614,10 @@ impl Index {
         let size_val = Some(size as i64);
         let mtime_val = if mtime == 0 { None } else { Some(mtime as i64) };
         let conn = self.conn.lock().unwrap();
+        let gen = next_gen(&conn).map_err(db_err)?;
         conn.execute(
-            "INSERT INTO records (path, kind, id, version, size, mtime, json, code, reagent, place, state)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+            "INSERT INTO records (path, kind, id, version, size, mtime, json, code, reagent, place, state, gen)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
              ON CONFLICT(path) DO UPDATE SET
                  kind = excluded.kind,
                  id = excluded.id,
@@ -526,7 +628,8 @@ impl Index {
                  code = excluded.code,
                  reagent = excluded.reagent,
                  place = excluded.place,
-                 state = excluded.state",
+                 state = excluded.state,
+                 gen = excluded.gen",
             params![
                 rec.path,
                 kind.as_str(),
@@ -539,6 +642,7 @@ impl Index {
                 h.reagent,
                 h.place,
                 h.state,
+                gen,
             ],
         )
         .map_err(db_err)?;
@@ -547,9 +651,11 @@ impl Index {
         Ok(())
     }
 
-    /// Removes a record (and any problem entry) at `path` from the index.
+    /// Removes a record (and any problem entry) at `path` from the index and
+    /// bumps `gen`.
     pub fn remove(&self, path: &str) -> Result<()> {
         let conn = self.conn.lock().unwrap();
+        let _ = next_gen(&conn).map_err(db_err)?;
         conn.execute("DELETE FROM records WHERE path = ?1", params![path])
             .map_err(db_err)?;
         conn.execute("DELETE FROM problems WHERE path = ?1", params![path])
@@ -641,8 +747,9 @@ mod tests {
 
         let (p1, _) = lib.save_record(RecordKind::Place, sample_place("bin-1", "Bin One"), None, None, "dev1").unwrap();
         let (p2, _) = lib.save_record(RecordKind::Place, sample_place("bin-2", "Bin Two"), None, None, "dev1").unwrap();
-        // First reconcile captures real mtime/size from disk.
-        lib.reconcile().unwrap();
+        // Save stored real size + mtime via Store::stat, so reconcile does 0 rereads.
+        let clean_stats = lib.reconcile().unwrap().unwrap();
+        assert_eq!(clean_stats.reread, 0);
 
         // 1. Edit bin-1 behind the index (different size so mtime granularity can't hide it).
         let full_p1 = lib_dir.path().join(&p1);
@@ -745,5 +852,103 @@ mod tests {
         assert_eq!(b_spools.len(), 2);
         assert_eq!(a_spools[0].path, b_spools[0].path);
         assert_eq!(a_spools[1].path, b_spools[1].path);
+    }
+
+    #[test]
+    fn reconcile_race_preserves_concurrent_update_and_new_record() {
+        let lib_dir = tempdir().unwrap();
+        let idx_dir = tempdir().unwrap();
+        let db_path = idx_dir.path().join("idx.sqlite");
+        let store = FolderStore::new(lib_dir.path());
+
+        let lib = Library::open_or_create(Box::new(FolderStore::new(lib_dir.path())), "Race").unwrap();
+        let idx = Index::open(&db_path, &lib.info.id).unwrap();
+
+        // Seed one existing record on disk (v1) and index it.
+        let (p_existing, _v1) = lib
+            .save_record(RecordKind::Place, sample_place("shelf-1", "Shelf v1"), None, None, "dev1")
+            .unwrap();
+        idx.reconcile(&store, &[RecordKind::Place]).unwrap();
+
+        // Simulate an external edit on disk so reconcile will re-read `shelf-1` as "Shelf external".
+        let ext_bytes = serde_json::to_vec_pretty(&sample_place("shelf-1", "Shelf external (longer)")).unwrap();
+        fs::write(lib_dir.path().join(&p_existing), &ext_bytes).unwrap();
+
+        // Also seed a record in the index whose file was removed on disk, then recreated in the gap!
+        let ghost_path = "stash/places/ghost.json";
+        let ghost_v0 = StoredRecord {
+            path: ghost_path.to_string(),
+            version: "v0".to_string(),
+            record: sample_place("ghost", "Ghost v0"),
+        };
+        idx.put(RecordKind::Place, &ghost_v0, 10, 1).unwrap();
+
+        let mut saved_v2: Option<StoredRecord> = None;
+        let mut saved_new: Option<StoredRecord> = None;
+        let mut saved_ghost_v2: Option<StoredRecord> = None;
+
+        // Run reconcile with a hook between the unlocked read phase and the apply transaction.
+        idx.reconcile_with_hook(&store, &[RecordKind::Place], || {
+            // 1. Concurrent update to existing `shelf-1` lands after reconcile read older bytes.
+            let v2 = lib
+                .save_record_full(
+                    RecordKind::Place,
+                    sample_place("shelf-1", "Shelf v2 (concurrent save)"),
+                    Some(&p_existing),
+                    None,
+                    "dev1",
+                )
+                .unwrap();
+            idx.put(RecordKind::Place, &v2, 99, 0).unwrap();
+            saved_v2 = Some(v2);
+
+            // 2. Concurrent brand-new record created after `store.list()` ran.
+            let fresh = lib
+                .save_record_full(
+                    RecordKind::Place,
+                    sample_place("brand-new", "Brand New (concurrent save)"),
+                    None,
+                    None,
+                    "dev1",
+                )
+                .unwrap();
+            idx.put(RecordKind::Place, &fresh, 99, 0).unwrap();
+            saved_new = Some(fresh);
+
+            // 3. Concurrent save recreating `ghost.json` (which was absent during `store.list()`).
+            let ghost_new = lib
+                .save_record_full(
+                    RecordKind::Place,
+                    sample_place("ghost", "Ghost v2 (recreated)"),
+                    None,
+                    None,
+                    "dev1",
+                )
+                .unwrap();
+            idx.put(RecordKind::Place, &ghost_new, 99, 0).unwrap();
+            saved_ghost_v2 = Some(ghost_new);
+        })
+        .unwrap();
+
+        let (places, _) = idx.list(RecordKind::Place).unwrap();
+        let by_path: HashMap<String, StoredRecord> =
+            places.into_iter().map(|r| (r.path.clone(), r)).collect();
+
+        // 1. Concurrent update survived (not overwritten by older read bytes).
+        let got_v2 = by_path.get(&p_existing).expect("existing record must remain");
+        assert_eq!(got_v2.version, saved_v2.unwrap().version);
+        assert_eq!(got_v2.record["name"], "Shelf v2 (concurrent save)");
+
+        // 2. Concurrent brand-new record survived (not deleted or lost).
+        let expected_new = saved_new.unwrap();
+        let got_new = by_path.get(&expected_new.path).expect("brand-new record must survive");
+        assert_eq!(got_new.version, expected_new.version);
+        assert_eq!(got_new.record["name"], "Brand New (concurrent save)");
+
+        // 3. Concurrent save on a path absent from `list` survived (not deleted by vanished cleanup).
+        let expected_ghost = saved_ghost_v2.unwrap();
+        let got_ghost = by_path.get(ghost_path).expect("recreated ghost record must survive");
+        assert_eq!(got_ghost.version, expected_ghost.version);
+        assert_eq!(got_ghost.record["name"], "Ghost v2 (recreated)");
     }
 }
