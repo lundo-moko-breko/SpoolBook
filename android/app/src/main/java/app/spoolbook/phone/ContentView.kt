@@ -166,6 +166,7 @@ fun ContentView(bridge: Bridge) {
                             val origin = HubAddresses.origin(link)
                             HubAddresses.add(listOf(origin) + alt, first = true)
                             HubAddresses.hubOrigin = origin
+                            HubTrust.beginPairing()
                             pairLink = link
                             hubOrigin = origin
                             startUrl = null

@@ -1,12 +1,15 @@
 package app.spoolbook.phone
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.util.Log
 import android.view.ViewGroup
-import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
@@ -15,25 +18,60 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+private data class HubError(
+    val failingUrl: String,
+    val summary: String,
+    val detailText: String,
+    val certRefused: Boolean,
+)
 
 /**
  * Mirrors ios/SpoolBook/HubWebView.swift.
  *
  * Hosts the Hub's web app in an Android WebView with `window.spoolbookNative`
- * injected at document start, Hub CA verification via [HubTrust], and automatic
- * fallback across the Hub's known addresses when one doesn't answer.
+ * injected at document start strictly on paired Hub origins, a main-frame-only
+ * WebMessage bridge (`WebViewCompat.addWebMessageListener`), Hub CA verification
+ * via [HubTrust], and automatic fallback across the Hub's known addresses.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -44,8 +82,60 @@ fun HubWebView(
 ) {
     val context = LocalContext.current
     val tried = remember(startUrl) { mutableSetOf<String>() }
+    var errorState by remember(startUrl) { mutableStateOf<HubError?>(null) }
 
     val webView = remember(startUrl) {
+        var scriptHandler: ScriptHandler? = null
+        var registeredOrigins: Set<String> = emptySet()
+
+        fun registerBridgeBindings(view: WebView) {
+            val origins = HubAddresses.allowedOrigins(startUrl)
+            if (origins.isEmpty() || origins == registeredOrigins) return
+            registeredOrigins = origins
+
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                scriptHandler?.remove()
+                scriptHandler = WebViewCompat.addDocumentStartJavaScript(
+                    view,
+                    Bridge.script(TokenStore.read()),
+                    origins,
+                )
+            }
+
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                WebViewCompat.removeWebMessageListener(view, "_spoolbookAndroid")
+                WebViewCompat.addWebMessageListener(
+                    view,
+                    "_spoolbookAndroid",
+                    origins,
+                    object : WebViewCompat.WebMessageListener {
+                        override fun onPostMessage(
+                            webView: WebView,
+                            message: WebMessageCompat,
+                            sourceOrigin: Uri,
+                            isMainFrame: Boolean,
+                            replyProxy: JavaScriptReplyProxy,
+                        ) {
+                            val originStr = sourceOrigin.toString()
+                            val currentAllowed = HubAddresses.allowedOrigins(startUrl)
+                            if (!Bridge.isAllowedBridgeMessage(originStr, isMainFrame, currentAllowed)) {
+                                Log.w(
+                                    "SpoolBook.Bridge",
+                                    "Rejected bridge message from origin=$originStr mainFrame=$isMainFrame",
+                                )
+                                return
+                            }
+                            val raw = message.data ?: return
+                            val body = runCatching { JSONObject(raw) }.getOrNull() ?: return
+                            val id = body.optString("id", "")
+                            if (id.isEmpty()) return
+                            bridge.handle(id, body)
+                        }
+                    },
+                )
+            }
+        }
+
         WebView(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -56,19 +146,8 @@ fun HubWebView(
             settings.mediaPlaybackRequiresUserGesture = false
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
-            val injectScript = Bridge.script(TokenStore.read())
-            addJavascriptInterface(
-                object {
-                    @JavascriptInterface
-                    fun postMessage(id: String, json: String) {
-                        bridge.handle(id, json)
-                    }
-                },
-                "_spoolbookAndroid",
-            )
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                WebViewCompat.addDocumentStartJavaScript(this, injectScript, setOf("*"))
-            }
+            registerBridgeBindings(this)
+            bridge.onAddressesChanged = { registerBridgeBindings(this) }
 
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest) {
@@ -83,14 +162,22 @@ fun HubWebView(
             }
 
             webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                    if (url != null && url.startsWith("https://")) {
+                        errorState = null
+                    }
+                }
+
                 override fun onPageFinished(view: WebView, loadedUrl: String?) {
                     val u = loadedUrl ?: return
                     if (!u.startsWith("https://")) return
+                    errorState = null
                     tried.clear()
                     val origin = HubAddresses.origin(u)
                     if (origin.isNotEmpty()) {
                         bridge.origin = origin
                         HubAddresses.add(listOf(origin), first = true)
+                        registerBridgeBindings(view)
                     }
                     // Learn the Hub's other addresses for next time.
                     view.evaluateJavascript(
@@ -119,8 +206,7 @@ fun HubWebView(
                                 HubTrust.Verdict.TRUSTED, HubTrust.Verdict.SYSTEM -> handler.proceed()
                                 HubTrust.Verdict.REFUSED -> {
                                     handler.cancel()
-                                    showErrorPage(
-                                        view = view,
+                                    errorState = HubError(
                                         failingUrl = error.url ?: startUrl,
                                         summary = "Certificate check failed",
                                         detailText = "TLS $host:$port refused\nCertificate check: ${HubTrust.lastDetail.orEmpty()}",
@@ -160,8 +246,7 @@ fun HubWebView(
                         HubTrust.lastDetail?.let { append("\nCertificate check: $it") }
                     }
                     Log.e("SpoolBook.Net", "load failed: $detail")
-                    showErrorPage(
-                        view = view,
+                    errorState = HubError(
                         failingUrl = failingUrl,
                         summary = error.description?.toString() ?: "Couldn't reach your SpoolBook",
                         detailText = detail,
@@ -199,47 +284,107 @@ fun HubWebView(
             if (bridge.webView === webView) {
                 bridge.webView = null
             }
+            bridge.onAddressesChanged = null
             webView.destroy()
         }
     }
 
-    AndroidView(
-        factory = { webView },
-        modifier = modifier,
-    )
+    Box(modifier = modifier) {
+        AndroidView(
+            factory = { webView },
+            modifier = Modifier.fillMaxSize(),
+        )
+        errorState?.let { err ->
+            HubErrorOverlay(
+                error = err,
+                onCopy = {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    cm?.setPrimaryClip(ClipData.newPlainText("SpoolBook", err.detailText))
+                },
+                onRetry = {
+                    errorState = null
+                    webView.loadUrl(err.failingUrl)
+                },
+                onForget = {
+                    errorState = null
+                    bridge.forget()
+                },
+            )
+        }
+    }
 }
 
-private fun showErrorPage(
-    view: WebView,
-    failingUrl: String,
-    summary: String,
-    detailText: String,
-    certRefused: Boolean,
+@Composable
+private fun HubErrorOverlay(
+    error: HubError,
+    onCopy: () -> Unit,
+    onRetry: () -> Unit,
+    onForget: () -> Unit,
 ) {
-    val escDetail = detailText.replace("&", "&amp;").replace("<", "&lt;")
-    val escSummary = summary.replace("&", "&amp;").replace("<", "&lt;")
-    val escRetry = failingUrl.replace("'", "\\'")
-    val detailBlock = """
-        <pre id="d" style="white-space:pre-wrap;color:#666;font-size:12px;background:#f4f4f4;padding:8px;border-radius:8px">$escDetail</pre>
-        <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.copy(document.getElementById('d').innerText); this.textContent='Copied'; return false">Copy details</a></p>
-    """.trimIndent()
+    var copied by remember(error.detailText) { mutableStateOf(false) }
 
-    val body = if (certRefused) {
-        HubTrust.REFUSED_PAGE + detailBlock
-    } else {
-        """
-        <h2>Can't reach your SpoolBook</h2>
-        <p>$escSummary</p>
-        $detailBlock
-        <p>Check that the computer sharing your library is on, SpoolBook is open there with sharing on, and this phone is on the same network.</p>
-        <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.open('$escRetry'); return false">Try again</a></p>
-        """.trimIndent()
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = if (error.certRefused) {
+                    "This isn't the SpoolBook you paired with"
+                } else {
+                    "Can't reach your SpoolBook"
+                },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = if (error.certRefused) {
+                    "The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address."
+                } else {
+                    error.summary
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!error.certRefused) {
+                Text(
+                    text = "Check that the computer sharing your library is on, SpoolBook is open there with sharing on, and this phone is on the same network.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = error.detailText,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        RoundedCornerShape(8.dp),
+                    )
+                    .padding(12.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!error.certRefused) {
+                    Button(onClick = onRetry) {
+                        Text("Try again")
+                    }
+                }
+                OutlinedButton(onClick = {
+                    onCopy()
+                    copied = true
+                }) {
+                    Text(if (copied) "Copied" else "Copy details")
+                }
+            }
+            TextButton(onClick = onForget) {
+                Text("Pair again")
+            }
+        }
     }
-
-    val html = """
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <body style="font:17px sans-serif;padding:24px;color:#333">$body
-        <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.forget(); return false">Pair again</a></p></body>
-    """.trimIndent()
-    view.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
 }

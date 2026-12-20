@@ -8,6 +8,7 @@ import android.util.Log
 import okhttp3.OkHttpClient
 import java.io.ByteArrayInputStream
 import java.net.InetSocketAddress
+import java.net.Socket
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertPathValidator
@@ -19,18 +20,20 @@ import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509ExtendedTrustManager
 import javax.net.ssl.X509TrustManager
 
 /**
  * Mirrors ios/SpoolBook/HubTrust.swift.
  *
  * The Hub signs its HTTPS certificate with its own certificate authority (CA).
- * The app remembers that CA's SHA-256 fingerprint the first time it connects
- * after pairing, and from then on only trusts certificates signed by that same
- * CA at any of the Hub's addresses. Nothing needs to be installed on the phone.
+ * The app remembers that CA's SHA-256 fingerprint only during an explicit pairing
+ * flow ([beginPairing]), and from then on only trusts certificates signed by that
+ * same CA at any of the Hub's addresses. Nothing needs to be installed on the phone.
  */
 object HubTrust {
     enum class Verdict { TRUSTED, SYSTEM, REFUSED }
@@ -47,22 +50,50 @@ object HubTrust {
     var lastDetail: String? = null
         private set
 
-    private lateinit var prefs: SharedPreferences
+    @Volatile
+    private var allowPairingPin: Boolean = false
+
+    private var prefs: SharedPreferences? = null
+
+    /** In-memory pin fallback used only when [init] hasn't been called (JVM unit tests). */
+    @Volatile
+    private var memoryPin: String? = null
 
     fun init(context: Context) {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
+    /** Enables first-connection CA pinning for a freshly scanned/pasted pairing link. */
+    fun beginPairing() {
+        allowPairingPin = true
+    }
+
     fun forgetAll() {
-        if (::prefs.isInitialized) {
-            prefs.edit().remove(KEY_CA_PIN).apply()
-        }
+        allowPairingPin = false
+        memoryPin = null
+        prefs?.edit()?.remove(KEY_CA_PIN)?.apply()
         lastRefused = null
         lastDetail = null
     }
 
+    internal fun currentPin(): String? =
+        prefs?.getString(KEY_CA_PIN, null) ?: memoryPin
+
+    private fun savePin(fingerprint: String) {
+        val p = prefs
+        if (p != null) {
+            p.edit().putString(KEY_CA_PIN, fingerprint).apply()
+        } else {
+            memoryPin = fingerprint
+        }
+    }
+
     /** Evaluates a server certificate chain against system roots first, then the pinned Hub CA. */
-    fun check(chain: Array<X509Certificate>, host: String): Verdict {
+    fun check(
+        chain: Array<X509Certificate>,
+        host: String,
+        allowPin: Boolean = allowPairingPin,
+    ): Verdict {
         if (chain.isEmpty()) {
             lastDetail = "server sent an empty certificate chain"
             lastRefused = host
@@ -90,7 +121,12 @@ object HubTrust {
 
         val root = chain.last()
         val fingerprint = sha256Hex(root.encoded)
-        val pinned = if (::prefs.isInitialized) prefs.getString(KEY_CA_PIN, null) else null
+        val pinned = currentPin()
+        if (pinned == null && !allowPin) {
+            lastDetail = "no paired Hub CA (pair again to trust this server)"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
         if (pinned != null && !pinned.equals(fingerprint, ignoreCase = true)) {
             lastDetail = "CA ${fingerprint.take(12)} isn't the paired one (${pinned.take(12)})"
             lastRefused = host
@@ -116,8 +152,9 @@ object HubTrust {
             return Verdict.REFUSED
         }
 
-        if (pinned == null && ::prefs.isInitialized) {
-            prefs.edit().putString(KEY_CA_PIN, fingerprint).apply()
+        if (pinned == null) {
+            savePin(fingerprint)
+            allowPairingPin = false
         }
         lastRefused = null
         lastDetail = "trusted with the Hub's CA ${fingerprint.take(12)}"
@@ -170,18 +207,9 @@ object HubTrust {
         return check(chain, host)
     }
 
-    /** Builds an OkHttpClient configured to verify certificates with [HubTrust]. */
+    /** Builds an OkHttpClient configured to enforce [HubTrust] inside the TLS trust manager itself. */
     fun okHttpClient(timeoutSeconds: Long = 15): OkHttpClient {
-        val tm = object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-                // Hostname verification runs immediately after in hostnameVerifier.
-                // Here we still ensure the chain is structurally valid against system or pinned CA.
-                // Actual host-bound verdict is enforced in the HostnameVerifier below.
-                if (chain.isEmpty()) throw CertificateException("Empty certificate chain")
-            }
-            override fun getAcceptedIssuers(): Array<X509Certificate> = systemTrustManager().acceptedIssuers
-        }
+        val tm = hubTrustManager()
         val ctx = SSLContext.getInstance("TLS")
         ctx.init(null, arrayOf<TrustManager>(tm), null)
         val verifier = HostnameVerifier { hostname, session ->
@@ -197,6 +225,54 @@ object HubTrust {
             .readTimeout(timeoutSeconds, TimeUnit.SECONDS)
             .writeTimeout(timeoutSeconds, TimeUnit.SECONDS)
             .build()
+    }
+
+    /**
+     * An [X509ExtendedTrustManager] that enforces [HubTrust.check] directly during the TLS
+     * handshake so callers cannot accidentally trust an arbitrary CA even without a custom
+     * [HostnameVerifier].
+     */
+    internal fun hubTrustManager(): X509ExtendedTrustManager = object : X509ExtendedTrustManager() {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+            // Without a peer host, fall back strictly to system roots (never trust unpinned/unknown CAs).
+            systemTrustManager().checkServerTrusted(chain, authType)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) {
+            val host = (socket as? SSLSocket)?.handshakeSession?.peerHost
+                ?: (socket.remoteSocketAddress as? InetSocketAddress)?.hostString
+                ?: socket.inetAddress?.hostName
+            enforceTrusted(chain, host)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) {
+            val host = engine.handshakeSession?.peerHost ?: engine.peerHost
+            enforceTrusted(chain, host)
+        }
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = systemTrustManager().acceptedIssuers
+
+        private fun enforceTrusted(chain: Array<X509Certificate>, host: String?) {
+            if (host.isNullOrBlank()) {
+                throw CertificateException("Peer host unavailable for Hub CA verification")
+            }
+            val verdict = check(chain, host)
+            if (verdict == Verdict.REFUSED) {
+                throw CertificateException(lastDetail ?: "Certificate refused for $host")
+            }
+        }
     }
 
     private fun systemTrustManager(): X509TrustManager {

@@ -132,7 +132,23 @@ object HubAddresses {
     fun next(afterFailing: String, tried: Set<String>): String? =
         nextAddress(all, afterFailing, tried)
 
+    /** Returns the normalized set of paired Hub HTTPS origins for WebView script/bridge allowlisting. */
+    fun allowedOrigins(extraUrl: String? = null): Set<String> =
+        collectAllowedOrigins(all, hubOrigin, extraUrl)
+
     /** Pure helpers (unit-testable without Android Context). */
+    internal fun collectAllowedOrigins(
+        saved: List<String>,
+        primaryOrigin: String,
+        extraUrl: String? = null,
+    ): Set<String> {
+        val out = LinkedHashSet<String>()
+        for (candidate in saved + listOfNotNull(primaryOrigin.ifBlank { null }, extraUrl)) {
+            normalizeHttpsOrigin(candidate)?.let { out.add(it) }
+        }
+        return out
+    }
+
     internal fun mergeAddresses(existing: List<String>, items: List<String>, first: Boolean): List<String> {
         val normalized = items.mapNotNull { normalizeOrigin(it) }
         val combined = if (first) normalized + existing else existing + normalized
@@ -144,19 +160,23 @@ object HubAddresses {
         val trimmed = item.trim()
         if (trimmed.isEmpty()) return null
         val withScheme = if (trimmed.startsWith("https://")) trimmed else "https://$trimmed"
-        val uri = runCatching { URI(withScheme) }.getOrNull() ?: return null
-        val host = uri.host ?: return null
-        if (host.equals("localhost", ignoreCase = true)) return null
-        val port = if (uri.port > 0) ":${uri.port}" else ""
+        return normalizeHttpsOrigin(withScheme)
+    }
+
+    /** Strictly parses an `https://` URL/origin into canonical `https://host[:port]` (omitting default :443). */
+    internal fun normalizeHttpsOrigin(url: String?): String? {
+        val trimmed = url?.trim() ?: return null
+        if (trimmed.isEmpty() || !trimmed.startsWith("https://", ignoreCase = true)) return null
+        val uri = runCatching { URI(trimmed) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true)) return null
+        val host = uri.host?.lowercase() ?: return null
+        if (host.isEmpty() || host == "localhost") return null
+        val port = if (uri.port > 0 && uri.port != 443) ":${uri.port}" else ""
         return "https://$host$port"
     }
 
-    internal fun origin(ofUrl: String): String {
-        val uri = runCatching { URI(ofUrl) }.getOrNull() ?: return ""
-        val host = uri.host ?: return ""
-        val port = if (uri.port > 0) ":${uri.port}" else ""
-        return "https://$host$port"
-    }
+    internal fun origin(ofUrl: String): String =
+        normalizeHttpsOrigin(ofUrl) ?: ""
 
     internal fun nextAddress(candidates: List<String>, failingUrl: String, tried: Set<String>): String? {
         val failingUri = runCatching { URI(failingUrl) }.getOrNull() ?: return null

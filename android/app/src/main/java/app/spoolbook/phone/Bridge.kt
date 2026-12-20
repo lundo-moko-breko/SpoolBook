@@ -79,11 +79,15 @@ class Bridge(private val context: Context) {
     companion object {
         private const val TAG = "SpoolBook.Bridge"
 
-        /** Injected at document start so `window.spoolbookNative` matches app/src/native.ts. */
+        /**
+         * Injected at document start on paired Hub origins only so `window.spoolbookNative`
+         * matches app/src/native.ts. Communicates via `WebViewCompat.addWebMessageListener`.
+         */
         fun script(token: String?): String {
             val t = if (token != null) JSONObject.quote(token) else "null"
             return """
             (() => {
+              if (window !== window.top) return;
               if (window.spoolbookNative) return;
               const pending = new Map();
               let seq = 0;
@@ -98,8 +102,8 @@ class Bridge(private val context: Context) {
                 const id = String(++seq);
                 pending.set(id, { resolve, reject });
                 try {
-                  const payload = Object.assign({ cmd }, args || {});
-                  window._spoolbookAndroid.postMessage(id, JSON.stringify(payload));
+                  const payload = Object.assign({ id, cmd }, args || {});
+                  window._spoolbookAndroid.postMessage(JSON.stringify(payload));
                 } catch (e) {
                   pending.delete(id);
                   reject(e);
@@ -128,6 +132,22 @@ class Bridge(private val context: Context) {
             })();
             """.trimIndent()
         }
+
+        /**
+         * Validates that an incoming WebMessage originates from the main frame of a paired
+         * Hub HTTPS origin. Rejects iframes, non-HTTPS schemes, `null` origins, and any
+         * host/port not in [allowedOrigins].
+         */
+        fun isAllowedBridgeMessage(
+            sourceOrigin: String?,
+            isMainFrame: Boolean,
+            allowedOrigins: Set<String>,
+        ): Boolean {
+            if (!isMainFrame) return false
+            val normalizedSource = HubAddresses.normalizeHttpsOrigin(sourceOrigin) ?: return false
+            val normalizedAllowed = allowedOrigins.mapNotNull { HubAddresses.normalizeHttpsOrigin(it) }.toSet()
+            return normalizedSource in normalizedAllowed
+        }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -143,6 +163,7 @@ class Bridge(private val context: Context) {
 
     var onForgot: (() -> Unit)? = null
     var onReconnect: (() -> Unit)? = null
+    var onAddressesChanged: (() -> Unit)? = null
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastNetSig: String? = null
@@ -258,6 +279,10 @@ class Bridge(private val context: Context) {
 
     fun handle(id: String, rawJson: String) {
         val body = runCatching { JSONObject(rawJson) }.getOrElse { JSONObject() }
+        handle(id, body)
+    }
+
+    fun handle(id: String, body: JSONObject) {
         val cmd = body.optString("cmd", "")
         mainHandler.post {
             when (cmd) {
@@ -329,6 +354,7 @@ class Bridge(private val context: Context) {
                     val arr = body.optJSONArray("urls")
                     val urls = if (arr != null) List(arr.length()) { arr.optString(it) } else emptyList()
                     HubAddresses.add(urls)
+                    onAddressesChanged?.invoke()
                     reply(id, true, null)
                 }
                 "openSettings" -> {
