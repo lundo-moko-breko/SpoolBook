@@ -32,5 +32,9 @@ tauri-plugin-dialog = "2"
 serde.workspace = true
 serde_json.workspace = true
 
+# The named pipe OrcaSlicer sends slicing progress to (it only does on Linux).
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tempfile.workspace = true

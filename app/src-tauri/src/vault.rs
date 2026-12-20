@@ -1001,6 +1001,9 @@ struct SliceArgs {
     /// Which slicer; the first one on this computer that slices from its command line otherwise.
     #[serde(default)]
     slicer: Option<String>,
+    /// Filaments with far-apart temperatures may print together.
+    #[serde(default)]
+    mix_temp: bool,
 }
 
 #[derive(Deserialize)]
@@ -1036,7 +1039,7 @@ fn slice_start(state: &AppState, a: SliceArgs) -> CmdResult<String> {
     // The revision it was sliced from, so a newer one marks it out of date.
     let from_rev = if a.work { vault::work::list(&root, &art).into_iter().find(|w| w.file == a.path).and_then(|w| w.rev) } else { art.revisions.iter().find(|r| r.file == a.path).map(|r| r.id.clone()) };
     let source = if a.work { format!("{}/{}", vault::work::WORK, a.path) } else { a.path.clone() };
-    crate::slicing::start(program, &slicer, &input, &art.id, &source, a.plate, a.strict, from_rev)
+    crate::slicing::start(program, &slicer, &input, &art.id, &source, a.plate, a.strict, a.mix_temp, from_rev)
 }
 
 /// Where a slice is; keeps the finished file in its model (replacing an

@@ -2292,6 +2292,9 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-slice-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0; }
 .vault-slice-bar span { display: block; height: 100%; width: 35%; background: var(--accent, #6b4fd8); border-radius: 3px; animation: vault-slice 1.4s ease-in-out infinite; }
 @keyframes vault-slice { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.vault-slice-bar.known span { animation: none; transform: none; transition: width .4s ease; }
+.vault-slice-plates-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: .92em; }
+.vault-slice-plates-table th, .vault-slice-plates-table td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 @media (prefers-reduced-motion: reduce) { .vault-slice-bar span { animation: none; width: 100%; opacity: .5; } }
 .vault-slice-warn { margin: 4px 0 8px 18px; padding: 0; }
 .vault-slicing { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
