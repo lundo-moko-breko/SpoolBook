@@ -56,6 +56,7 @@ G0 X0 Y0 Z0.4
 ;TYPE:Top surface
 ;WIDTH:0.42
 G1 X10 Y0 E2.0
+G0 X-50 Y250 Z100
 ; filament_colour = #FF5500;#00AAFF
 `;
 
@@ -98,6 +99,11 @@ G1 X10 Y0 E2.0
   check(
     Array.from(orcaTravel.layers[0].feature).includes(featIdx("travel")),
     "orca travel: expected travel feature tag",
+  );
+  check(
+    orcaTravel.bounds.min.every((v, i) => near(v, orca.bounds.min[i])) &&
+      orcaTravel.bounds.max.every((v, i) => near(v, orca.bounds.max[i])),
+    `orca travel bounds should match extrusion-only bounds: travel=${JSON.stringify(orcaTravel.bounds)} vs extrude=${JSON.stringify(orca.bounds)}`,
   );
 
   // 2. Bambu Studio excerpt: start G-code purge at higher Z, relative E (M83),

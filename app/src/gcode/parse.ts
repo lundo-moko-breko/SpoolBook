@@ -358,7 +358,6 @@ export function createParser(opts?: { travel?: boolean }): {
     } else if (includeTravel) {
       const layer = ensureLayer(z1, false);
       layer.push(x0, y0, z0, x1, y1, z1, IDX_TRAVEL, currentTool, 0);
-      recordBounds(x0, y0, z0, x1, y1, z1);
     }
   }
 
