@@ -158,7 +158,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       const now = spoolById(before.id);
       if (now) {
         const saved = await api.saveRecord("spool", before, now.path, now.version);
-        wsRef.current.patchRecord("spool", { path: saved.path, version: saved.version, record: before });
+        wsRef.current.patchRecord("spool", saved);
       }
     };
     const d = describe(t);
@@ -176,7 +176,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       const now = spoolById(before.id);
       if (now) {
         const saved = await api.saveRecord("spool", before, now.path, now.version);
-        wsRef.current.patchRecord("spool", { path: saved.path, version: saved.version, record: before });
+        wsRef.current.patchRecord("spool", saved);
       }
     });
   };

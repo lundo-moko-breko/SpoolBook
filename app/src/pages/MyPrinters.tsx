@@ -325,7 +325,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                         {n.serial && <div className="kv"><span className="k">Serial</span><span className="v">{n.serial}</span></div>}
                         {n.name && <div className="kv"><span className="k">Calls itself</span><span className="v">{n.name}</span></div>}
                         <div className="kv"><span className="k">Last seen</span><span className="v">{seen ? new Date(seen.t).toLocaleString() : n.last_seen ? new Date(n.last_seen).toLocaleString() : "–"}</span></div>
-                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; const updated = rest as Companion; const saved = await api.saveRecord("companion", updated, open.path, open.version); ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated }); }}>Unlink</button>
+                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; const updated = rest as Companion; const saved = await api.saveRecord("companion", updated, open.path, open.version); ws.patchRecord("companion", saved); }}>Unlink</button>
                       </>
                     );
                   })()}

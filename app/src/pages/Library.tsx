@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, isPreview } from "../api";
+import { api, isPreview, type ReconcileStats } from "../api";
 import type { Inventory, StashSettings, Status } from "../types";
 import { LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
@@ -13,6 +13,22 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
   const { status, loaded } = ws;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rescanning, setRescanning] = useState(false);
+  const [rescanStats, setRescanStats] = useState<ReconcileStats | null>(null);
+
+  const rescan = async () => {
+    setError(null);
+    setRescanning(true);
+    try {
+      const stats = await api.rescanLibrary();
+      setRescanStats(stats);
+      await ws.reload();
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setRescanning(false);
+    }
+  };
 
   const choose = async () => {
     setError(null);
@@ -45,7 +61,15 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
             </div>
             <div className="actions" style={{ marginTop: 12 }}>
               <button className="btn" disabled={busy} onClick={choose}>Switch folder…</button>
+              <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
+                {rescanning ? "Rescanning…" : "Rescan library"}
+              </button>
             </div>
+            {rescanStats && (
+              <div className="small muted" style={{ marginTop: 8 }}>
+                Scanned {rescanStats.listed.toLocaleString()} {rescanStats.listed === 1 ? "file" : "files"} · {rescanStats.reread.toLocaleString()} updated · {rescanStats.removed.toLocaleString()} removed · {rescanStats.problems.toLocaleString()} {rescanStats.problems === 1 ? "problem" : "problems"} · {rescanStats.ms} ms
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -176,7 +200,7 @@ function InventoryChoice() {
       const s = ws.stashSettings;
       const record: StashSettings = { ...(s?.record ?? {}), id: "stash", ...patch };
       const saved = await api.saveRecord("setting", record, s?.path, s?.version);
-      ws.patchRecord("setting", { path: saved.path, version: saved.version, record });
+      ws.patchRecord("setting", saved);
     } catch (e) {
       setError(String(e));
     } finally {

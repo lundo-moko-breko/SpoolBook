@@ -47,7 +47,7 @@ export default function ReagentsPage(props: { focus?: string }) {
         if (ws.stashById.has(id)) continue;
         const rec: StashFilament = { id, reagent_id: id, colors: [] };
         const saved = await api.saveRecord("stash_filament", rec);
-        ws.patchRecord("stash_filament", { path: saved.path, version: saved.version, record: rec });
+        ws.patchRecord("stash_filament", saved);
         added++;
       }
       const had = picks.size - added;

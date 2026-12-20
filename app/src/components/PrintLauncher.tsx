@@ -155,7 +155,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     try {
       const updated = { ...rec.record, slicers: slicersPref } as Companion;
       const saved = await api.saveRecord("companion", updated, rec.path, rec.version);
-      ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated });
+      ws.patchRecord("companion", saved);
     } catch (e) {
       setError(errText(e));
     }

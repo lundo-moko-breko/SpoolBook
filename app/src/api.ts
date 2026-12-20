@@ -364,7 +364,8 @@ let previewName = "Preview";
 let reagentsCache: { stamp: string; loaded: Loaded } | null = null;
 
 export type SaveItem = { kind: RecordKind; record: { id: string; brand?: unknown }; path?: string; version?: string };
-export type SaveOutcome = { path: string; version: string } | { error: string };
+export type SaveOutcome = { path: string; version: string; record?: unknown } | { error: string };
+export type ReconcileStats = { listed: number; reread: number; removed: number; problems: number; ms: number };
 
 // Preview: a made-up print, so the monitor can be seen without a printer.
 function previewLiveOne(host = "", idle = false): Live {
@@ -498,6 +499,12 @@ export const api = {
     return s;
   },
 
+  /** Reconciles the local SQLite index against the library folder on disk. */
+  async rescanLibrary(): Promise<ReconcileStats> {
+    if (remote) return call("rescan_library", {});
+    return { listed: 0, reread: 0, removed: 0, problems: 0, ms: 0 };
+  },
+
   async reagents(): Promise<Loaded> {
     if (remote) {
       // The catalog is big (thousands of filaments): ask for it again only when
@@ -533,14 +540,17 @@ export const api = {
     return { records, problems: [] };
   },
 
-  async saveRecord(kind: RecordKind, record: { id: string; brand?: unknown }, path?: string, version?: string): Promise<{ path: string; version: string }> {
-    if (remote) return call("save_record", { kind, record, path: path ?? null, version: version ?? null });
+  async saveRecord<T extends { id: string; brand?: unknown }>(kind: RecordKind, record: T, path?: string, version?: string): Promise<StoredRecord<T>> {
+    if (remote) {
+      const res = await call<{ path: string; version: string; record?: T }>("save_record", { kind, record, path: path ?? null, version: version ?? null });
+      return { path: res.path, version: res.version, record: res.record ?? record };
+    }
     await loadMem();
     const p = path ?? `${dirOf(kind)}${record.id}.json`;
     if (!path && mem.has(p)) throw new Error(`${p} already exists`);
     const v = String(Number(mem.get(p)?.version ?? 0) + 1);
     mem.set(p, { path: p, version: v, record });
-    return { path: p, version: v };
+    return { path: p, version: v, record };
   },
 
   /**

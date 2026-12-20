@@ -26,7 +26,7 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
     try {
       const updated = withGear(c, next, installed);
       const saved = await api.saveRecord("companion", updated, props.rec.path, props.rec.version);
-      await props.onSaved({ path: saved.path, version: saved.version, record: updated });
+      await props.onSaved(saved);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {

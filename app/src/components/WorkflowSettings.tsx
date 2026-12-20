@@ -33,7 +33,7 @@ export default function WorkflowSettings() {
       delete record.weigh_steps;
       delete record.low_pct;
       const saved = await api.saveRecord("setting", record, s?.path, s?.version);
-      ws.patchRecord("setting", { path: saved.path, version: saved.version, record });
+      ws.patchRecord("setting", saved);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {

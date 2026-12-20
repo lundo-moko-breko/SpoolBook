@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use spoolbook_core::error::Result;
+use spoolbook_core::index::Index;
 use spoolbook_core::library::{Library, RecordKind};
 use spoolbook_core::model::{BedTemp, Color, Drying, Fan, NozzleTemp, Place, Reagent, Spool, SpoolLocation, Weighing};
 use spoolbook_core::store::{Entry, Expect, FolderStore, Store, Version};
@@ -88,8 +89,10 @@ fn parse_slow_ms() -> u64 {
             slow_ms = v.parse().expect("--slow-ms must be an integer >= 0");
         } else if let Some(rest) = arg.strip_prefix("--slow-ms=") {
             slow_ms = rest.parse().expect("--slow-ms must be an integer >= 0");
+        } else if arg == "--index" {
+            // handled by parse_index_flag
         } else {
-            panic!("unknown argument: {arg} (usage: --slow-ms N)");
+            panic!("unknown argument: {arg} (usage: --slow-ms N [--index])");
         }
     }
     slow_ms
@@ -244,13 +247,27 @@ fn populate(dir: &PathBuf) {
     }
 }
 
+fn parse_index_flag() -> bool {
+    std::env::args().any(|a| a == "--index")
+}
+
 fn main() {
     let slow_ms = parse_slow_ms();
+    let use_index = parse_index_flag();
     let tmp = TempDir::new();
     populate(&tmp.0);
 
+    let idx_tmp = TempDir::new();
+    let db_path = idx_tmp.0.join("bench.sqlite");
+    if use_index {
+        // Seed the local SQLite index once (representing an already-indexed library before restart).
+        let mut seed_lib = Library::open_or_create(Box::new(FolderStore::new(&tmp.0)), "Benchmark").expect("open seed library");
+        let seed_idx = Index::open(&db_path, &seed_lib.info.id).expect("open seed index");
+        seed_lib.attach_index(seed_idx).expect("seed reconcile");
+    }
+
     let store = SlowStore::new(FolderStore::new(&tmp.0), Duration::from_millis(slow_ms));
-    let lib = Library::open_or_create(Box::new(store), "Benchmark").expect("open library");
+    let mut lib = Library::open_or_create(Box::new(store), "Benchmark").expect("open library");
 
     let kinds = [
         ("spools", RecordKind::Spool),
@@ -260,9 +277,18 @@ fn main() {
         ("labels", RecordKind::Label),
     ];
 
-    println!("Benchmark: --slow-ms {slow_ms} (500 spools, 200 reagents, 50 places, 1000 journal, 300 labels)");
+    let mode = if use_index { "with SQLite index" } else { "no index" };
+    println!("Benchmark: --slow-ms {slow_ms} [{mode}] (500 spools, 200 reagents, 50 places, 1000 journal, 300 labels)");
     println!("{:<24} {:>8} {:>12} {:>12}", "Operation", "Count", "Cold (ms)", "Warm (ms)");
     println!("{:-<60}", "");
+
+    if use_index {
+        let t_att = Instant::now();
+        let idx = Index::open(&db_path, &lib.info.id).expect("open index");
+        let stats = lib.attach_index(idx).expect("attach index");
+        let att_ms = t_att.elapsed().as_secs_f64() * 1000.0;
+        println!("{:<24} {:>8} {:>12.2} {:>12}", "attach_index (reconcile)", stats.listed, att_ms, "-");
+    }
 
     let mut cached_spools = Vec::new();
     for (name, kind) in kinds {

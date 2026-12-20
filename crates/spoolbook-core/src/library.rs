@@ -32,6 +32,8 @@ pub struct Library {
     /// had. Listing a kind re-reads only files that changed since, which
     /// matters on a network share where every read is a round trip.
     cache: Mutex<HashMap<String, Cached>>,
+    #[cfg(feature = "index")]
+    index: Option<crate::index::Index>,
 }
 
 struct Cached {
@@ -55,7 +57,13 @@ impl Library {
                         info.schema
                     )));
                 }
-                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
+                Ok(Library {
+                    store,
+                    info,
+                    cache: Mutex::new(HashMap::new()),
+                    #[cfg(feature = "index")]
+                    index: None,
+                })
             }
             None => {
                 if !store.list("")?.is_empty() {
@@ -72,7 +80,13 @@ impl Library {
                     extra: Map::new(),
                 };
                 store.write(LIBRARY_FILE, &to_pretty(&info)?, Expect::Absent)?;
-                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
+                Ok(Library {
+                    store,
+                    info,
+                    cache: Mutex::new(HashMap::new()),
+                    #[cfg(feature = "index")]
+                    index: None,
+                })
             }
         }
     }
@@ -99,6 +113,38 @@ impl Library {
         self.store.as_ref()
     }
 
+    #[cfg(feature = "index")]
+    pub fn attach_index(&mut self, index: crate::index::Index) -> Result<crate::index::ReconcileStats> {
+        let stats = index.reconcile(self.store.as_ref(), RecordKind::ALL)?;
+        self.index = Some(index);
+        Ok(stats)
+    }
+
+    #[cfg(feature = "index")]
+    pub fn reconcile(&self) -> Result<Option<crate::index::ReconcileStats>> {
+        match &self.index {
+            Some(idx) => Ok(Some(idx.reconcile(self.store.as_ref(), RecordKind::ALL)?)),
+            None => Ok(None),
+        }
+    }
+
+    #[cfg(feature = "index")]
+    fn refresh_index_from_store(&self, kind: RecordKind, path: &str) {
+        let Some(idx) = &self.index else { return };
+        match self.store.read(path) {
+            Ok(Some(bytes)) => {
+                if let Ok(record @ Value::Object(_)) = serde_json::from_slice::<Value>(&bytes) {
+                    let rec = StoredRecord { path: path.to_string(), version: version_of(&bytes), record };
+                    let _ = idx.put(kind, &rec, bytes.len() as u64, 0);
+                }
+            }
+            Ok(None) => {
+                let _ = idx.remove(path);
+            }
+            Err(_) => {}
+        }
+    }
+
     /// Saves one of your records. `path` and `expect` come from the loaded
     /// file when editing; a new record goes to its kind's folder and must not
     /// exist yet, so two computers can't silently create the same one.
@@ -110,6 +156,20 @@ impl Library {
         expect: Option<Version>,
         device_id: &str,
     ) -> Result<(String, Version)> {
+        let saved = self.save_record_full(kind, record, path, expect, device_id)?;
+        Ok((saved.path, saved.version))
+    }
+
+    /// Saves a record and returns the stored record with server-stamped fields
+    /// (`updated_at`, `updated_by`, `schema`).
+    pub fn save_record_full(
+        &self,
+        kind: RecordKind,
+        record: Value,
+        path: Option<&str>,
+        expect: Option<Version>,
+        device_id: &str,
+    ) -> Result<StoredRecord> {
         let Value::Object(mut obj) = record else {
             return Err(Error::Invalid("record must be a JSON object".into()));
         };
@@ -366,13 +426,32 @@ impl Library {
             return Err(Error::BadPath(path));
         }
         self.forget(&path);
-        let version = self.store.write(&path, &to_pretty(&Value::Object(obj))?, expect)?;
-        Ok((path, version))
+        let stored_value = Value::Object(obj);
+        let bytes = to_pretty(&stored_value)?;
+        let version = match self.store.write(&path, &bytes, expect) {
+            Ok(v) => v,
+            Err(e @ (Error::Changed(_) | Error::Exists(_))) => {
+                #[cfg(feature = "index")]
+                self.refresh_index_from_store(kind, &path);
+                return Err(e);
+            }
+            Err(e) => return Err(e),
+        };
+        let stored = StoredRecord { path, version, record: stored_value };
+        #[cfg(feature = "index")]
+        if let Some(idx) = &self.index {
+            let _ = idx.put(kind, &stored, bytes.len() as u64, 0);
+        }
+        Ok(stored)
     }
 
     /// All of your records of one kind, with sync-conflict copies and broken
     /// files reported separately.
     pub fn list_records(&self, kind: RecordKind) -> Result<(Vec<StoredRecord>, Vec<String>)> {
+        #[cfg(feature = "index")]
+        if let Some(idx) = &self.index {
+            return idx.list(kind);
+        }
         let mut out = Vec::new();
         let mut problems = Vec::new();
         for e in self.store.list(kind.dir().trim_end_matches('/'))? {
@@ -412,14 +491,26 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact, RecordKind::Watcher, RecordKind::Notice]
-            .iter()
-            .any(|k| path.starts_with(k.dir()))
-        {
+        #[cfg_attr(not(feature = "index"), allow(unused_variables))]
+        let Some(kind) = RecordKind::from_path(path) else {
             return Err(Error::BadPath(path.to_string()));
-        }
+        };
         self.forget(path);
-        self.store.remove(path, Expect::Version(expect))
+        match self.store.remove(path, Expect::Version(expect)) {
+            Ok(()) => {
+                #[cfg(feature = "index")]
+                if let Some(idx) = &self.index {
+                    let _ = idx.remove(path);
+                }
+                Ok(())
+            }
+            Err(e @ Error::Changed(_)) => {
+                #[cfg(feature = "index")]
+                self.refresh_index_from_store(kind, path);
+                Err(e)
+            }
+            Err(e) => Err(e),
+        }
     }
 
     /// Drops a record from the read cache, so the next list reads the file.
@@ -466,6 +557,48 @@ pub enum RecordKind {
 }
 
 impl RecordKind {
+    pub const ALL: &'static [RecordKind] = &[
+        RecordKind::Reagent,
+        RecordKind::Companion,
+        RecordKind::StashFilament,
+        RecordKind::Spool,
+        RecordKind::Place,
+        RecordKind::Setting,
+        RecordKind::Label,
+        RecordKind::Journal,
+        RecordKind::Preset,
+        RecordKind::Attunement,
+        RecordKind::Pack,
+        RecordKind::Print,
+        RecordKind::Artifact,
+        RecordKind::Watcher,
+        RecordKind::Notice,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RecordKind::Reagent => "reagent",
+            RecordKind::Companion => "companion",
+            RecordKind::StashFilament => "stash_filament",
+            RecordKind::Spool => "spool",
+            RecordKind::Place => "place",
+            RecordKind::Setting => "setting",
+            RecordKind::Label => "label",
+            RecordKind::Journal => "journal",
+            RecordKind::Preset => "preset",
+            RecordKind::Attunement => "attunement",
+            RecordKind::Pack => "pack",
+            RecordKind::Print => "print",
+            RecordKind::Artifact => "artifact",
+            RecordKind::Watcher => "watcher",
+            RecordKind::Notice => "notice",
+        }
+    }
+
+    pub fn from_path(path: &str) -> Option<RecordKind> {
+        Self::ALL.iter().copied().find(|k| path.starts_with(k.dir()))
+    }
+
     pub fn dir(self) -> &'static str {
         match self {
             RecordKind::Reagent => "reagents/",

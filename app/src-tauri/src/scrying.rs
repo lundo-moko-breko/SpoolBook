@@ -74,7 +74,7 @@ fn no_chamber_sensor(kind: &str, record: &Value) -> bool {
 }
 
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return Ok(Vec::new()) };
     let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
     Ok(records
@@ -689,7 +689,7 @@ pub struct StartArgs {
 /// comes through here.
 pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::SlicedInfo, allow_nozzle: bool, allow_unknown: bool) -> CmdResult<()> {
     let rec = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
         let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
         records.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).map(|r| r.record).ok_or("That printer isn't in the library.")?

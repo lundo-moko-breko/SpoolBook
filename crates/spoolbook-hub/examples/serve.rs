@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use serde_json::{json, Value};
+use spoolbook_core::index::Index;
 use spoolbook_core::library::{Library, RecordKind};
 use spoolbook_core::lore::{load_reagents, Layer, Source};
 use spoolbook_core::store::FolderStore;
@@ -19,7 +20,25 @@ async fn main() -> Result<(), String> {
     let [lib_dir, dist, lore] = [0, 1, 2].map(|i| PathBuf::from(args.get(i).cloned().unwrap_or_else(|| panic!("usage: serve <library> <dist> <lore> [port]"))));
     let port: u16 = args.get(3).and_then(|p| p.parse().ok()).unwrap_or(8443);
     std::fs::create_dir_all(&lib_dir).map_err(|e| e.to_string())?;
-    let lib = Arc::new(Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test Workshop").map_err(|e| e.to_string())?);
+    let mut lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test Workshop").map_err(|e| e.to_string())?;
+    let idx_path = std::env::temp_dir()
+        .join("spoolbook-hub-example")
+        .join("index")
+        .join(format!("{}.sqlite", lib.info.id));
+    match Index::open(&idx_path, &lib.info.id).and_then(|idx| lib.attach_index(idx)) {
+        Ok(_) => {}
+        Err(e) => eprintln!("hub index unavailable ({}): {e}; running without index", idx_path.display()),
+    }
+    let lib = Arc::new(lib);
+    {
+        let bg = lib.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            if let Err(e) = bg.reconcile() {
+                eprintln!("hub index reconcile failed: {e}");
+            }
+        });
+    }
     let (name, id) = (lib.info.name.clone(), lib.info.id.clone());
 
     let l = lib.clone();
@@ -44,8 +63,12 @@ async fn main() -> Result<(), String> {
                 json!({ "records": records, "problems": problems })
             }
             "save_record" => {
-                let (path, version) = l.save_record(kind()?, a["record"].clone(), a["path"].as_str(), a["version"].as_str().map(String::from), "hub-example").map_err(e)?;
-                json!({ "path": path, "version": version })
+                let saved = l.save_record_full(kind()?, a["record"].clone(), a["path"].as_str(), a["version"].as_str().map(String::from), "hub-example").map_err(e)?;
+                json!({ "path": saved.path, "version": saved.version, "record": saved.record })
+            }
+            "rescan_library" => {
+                let stats = l.reconcile().map_err(e)?.ok_or_else(|| "Library index is not active.".to_string())?;
+                serde_json::to_value(stats).unwrap()
             }
             "delete_record" => {
                 l.delete_record(a["path"].as_str().unwrap_or_default(), a["version"].as_str().unwrap_or_default().to_string()).map_err(e)?;

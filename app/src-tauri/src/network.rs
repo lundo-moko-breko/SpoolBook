@@ -40,14 +40,14 @@ fn settings_of(lib: &Library) -> NetworkSettings {
 
 #[tauri::command]
 pub fn network_settings(state: State<'_, AppState>) -> CmdResult<NetworkSettings> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     Ok(settings_of(lib))
 }
 
 #[tauri::command]
 pub fn network_settings_save(state: State<'_, AppState>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let (record, path, version) = match settings_record(lib) {
@@ -85,7 +85,7 @@ pub struct Seen {
 #[tauri::command]
 pub async fn network_scan(state: State<'_, AppState>) -> CmdResult<Seen> {
     let (sweep, device) = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
         let s = settings_of(lib);
         if !s.enabled {
@@ -98,7 +98,7 @@ pub async fn network_scan(state: State<'_, AppState>) -> CmdResult<Seen> {
         .map_err(|e| e.to_string())?;
     let name = gethostname::gethostname().to_string_lossy().trim_end_matches(".local").to_string();
     let seen = Seen { by: device.clone(), by_name: name, t: now_rfc3339(), finds: scan.finds, notes: scan.notes, checked: scan.checked };
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("The library was closed.")?;
     let id: String = device.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(80).collect();
     lib.store().write(&format!("{SEEN_DIR}{id}.json"), &serde_json::to_vec_pretty(&seen).map_err(err)?, Expect::Any).map_err(err)?;
@@ -134,7 +134,7 @@ pub fn key_of(f: &Find) -> String {
 pub fn network_finds(state: State<'_, AppState>) -> CmdResult<Vec<NetFind>> {
     let mut all: Vec<Seen> = Vec::new();
     {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
         for e in lib.store().list(SEEN_DIR).map_err(err)? {
             if let Some(b) = lib.store().read(&e.path).map_err(err)? {
@@ -150,7 +150,7 @@ pub fn network_finds(state: State<'_, AppState>) -> CmdResult<Vec<NetFind>> {
         }
     }
     let hidden = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         lib.as_ref().map(settings_of).unwrap_or_default().hidden
     };
     // A look saved before a scanner fix may list this computer itself.

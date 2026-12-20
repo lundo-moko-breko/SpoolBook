@@ -168,7 +168,7 @@ export function PackEditor(props: {
     setBusy(true);
     try {
       const saved = await api.saveRecord("pack", record, props.existing?.path, props.existing?.version);
-      props.onSaved({ path: saved.path, version: saved.version, record }, add);
+      props.onSaved(saved, add);
     } catch (e) {
       setErr(String(e).replace(/^Error: /, ""));
     } finally {

@@ -64,7 +64,7 @@ export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>
     try {
       const updated = { ...c, slicers } as Companion;
       const saved = await api.saveRecord("companion", updated, props.rec.path, props.rec.version);
-      props.onSaved({ path: saved.path, version: saved.version, record: updated });
+      props.onSaved(saved);
     } catch (e) {
       setError(String(e).replace(/^\w*Error: /, ""));
     }

@@ -74,7 +74,7 @@ export function useNetworkFinds() {
         if (n.ip !== f.ip || (!!f.host && n.host !== f.host)) {
           const updated = { ...rec.record, network: { ...n, ...networkOf(f), mac: n.mac ?? f.mac, serial: n.serial ?? f.serial } } as Companion;
           const saved = await api.saveRecord("companion", updated, rec.path, rec.version).catch(() => null);
-          if (saved) ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated });
+          if (saved) ws.patchRecord("companion", saved);
         }
       }
     })();
@@ -161,7 +161,7 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
   const link = async (f: NetFind, rec: StoredRecord<Companion>) => {
     const updated = { ...rec.record, network: networkOf(f) } as Companion;
     const saved = await api.saveRecord("companion", updated, rec.path, rec.version);
-    ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated });
+    ws.patchRecord("companion", saved);
   };
   const hide = async (f: NetFind) => {
     if (!settings) return;

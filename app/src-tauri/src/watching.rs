@@ -99,7 +99,7 @@ pub struct PrinterWatch {
 }
 
 fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
     let rec = recs.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTING_ID));
@@ -120,7 +120,7 @@ fn save_settings(state: &AppState, s: &WatchSettings, old: Option<&StoredRecord>
 
 /// The computer hosting the Hub, when one is running: (device id, name).
 fn hub_host(state: &AppState) -> Option<(String, String)> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let h = crate::hub_record(lib.as_ref()?)?;
     if h.get("running").and_then(Value::as_bool) != Some(true) {
         return None;
@@ -142,7 +142,7 @@ fn printer_watch(rec: &Value) -> PrinterWatch {
 }
 
 fn printers(state: &AppState) -> Vec<StoredRecord> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref().and_then(|l| l.list_records(RecordKind::Companion).ok()).map(|(r, _)| r).unwrap_or_default()
 }
 
@@ -280,27 +280,27 @@ fn state_path(id: &str) -> String {
 }
 
 fn read_json<T: for<'de> Deserialize<'de>>(state: &AppState, path: &str) -> Option<T> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let bytes = lib.as_ref()?.store().read(path).ok()??;
     serde_json::from_slice(&bytes).ok()
 }
 
 fn write_json<T: Serialize>(state: &AppState, path: &str, v: &T) -> CmdResult<()> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     lib.store().write(path, &to_pretty(v).map_err(err)?, Expect::Any).map_err(err)?;
     Ok(())
 }
 
 fn write_bytes(state: &AppState, path: &str, b: &[u8]) -> CmdResult<()> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     lib.store().write(path, b, Expect::Any).map_err(err)?;
     Ok(())
 }
 
 fn read_bytes(state: &AppState, path: &str) -> Option<Vec<u8>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref()?.store().read(path).ok()?
 }
 
@@ -359,7 +359,7 @@ fn notice_open(state: &AppState, printer: &str, nickname: &str, a: &Alert) {
         "link": { "page": "monitor", "focus": printer, "label": "Open the printer" },
         "about": { "printer": printer, "file": a.file },
     });
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     if let Some(lib) = lib.as_ref() {
         if let Ok(b) = to_pretty(&v) {
             let _ = lib.store().write(&format!("notices/{id}.json"), &b, Expect::Absent);
@@ -370,7 +370,7 @@ fn notice_open(state: &AppState, printer: &str, nickname: &str, a: &Alert) {
 /// Marks an alert's notice cleared, or raises it to critical once SpoolBook paused the print.
 fn notice_update(state: &AppState, printer: &str, a: &Alert) {
     let path = format!("notices/{}.json", notice_id(printer, &a.id));
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return };
     let Some(mut v) = lib.store().read(&path).ok().flatten().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else { return };
     if a.is_open() {
@@ -441,7 +441,7 @@ pub fn start(app: tauri::AppHandle) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(2));
         let state = app.state::<AppState>();
-        if state.library.lock().unwrap().is_none() {
+        if state.library.read().unwrap().is_none() {
             continue;
         }
         tick(&app, &state);
