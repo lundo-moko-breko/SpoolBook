@@ -26,6 +26,8 @@ const FEATURE_ALIASES: Record<string, number> = {
   "internal solid infill": FEATURE_INDEX["internal-solid-infill"],
   "internal-solid-infill": FEATURE_INDEX["internal-solid-infill"],
   "solid infill": FEATURE_INDEX["internal-solid-infill"],
+  "floating vertical shell": FEATURE_INDEX["internal-solid-infill"],
+  "floating-vertical-shell": FEATURE_INDEX["internal-solid-infill"],
   "top surface": FEATURE_INDEX["top-surface"],
   "top-surface": FEATURE_INDEX["top-surface"],
   "top solid infill": FEATURE_INDEX["top-surface"],
@@ -88,6 +90,26 @@ class LayerBuilder {
     this.width = new Float32Array(initialCap);
   }
 
+  private grow(nextCap: number): void {
+    const nextPos = new Float32Array(nextCap * 6);
+    nextPos.set(this.pos);
+    this.pos = nextPos;
+
+    const nextFeat = new Uint8Array(nextCap);
+    nextFeat.set(this.feat);
+    this.feat = nextFeat;
+
+    const nextTool = new Uint8Array(nextCap);
+    nextTool.set(this.tool);
+    this.tool = nextTool;
+
+    const nextWidth = new Float32Array(nextCap);
+    nextWidth.set(this.width);
+    this.width = nextWidth;
+
+    this.cap = nextCap;
+  }
+
   push(
     x0: number,
     y0: number,
@@ -101,24 +123,7 @@ class LayerBuilder {
   ): void {
     const idx = this.count;
     if (idx === this.cap) {
-      const nextCap = this.cap * 2;
-      const nextPos = new Float32Array(nextCap * 6);
-      nextPos.set(this.pos);
-      this.pos = nextPos;
-
-      const nextFeat = new Uint8Array(nextCap);
-      nextFeat.set(this.feat);
-      this.feat = nextFeat;
-
-      const nextTool = new Uint8Array(nextCap);
-      nextTool.set(this.tool);
-      this.tool = nextTool;
-
-      const nextWidth = new Float32Array(nextCap);
-      nextWidth.set(this.width);
-      this.width = nextWidth;
-
-      this.cap = nextCap;
+      this.grow(this.cap * 2);
     }
 
     const o = idx * 6;
@@ -136,6 +141,22 @@ class LayerBuilder {
     if (!this.hasExplicitZ && z1 > this.z) {
       this.z = z1;
     }
+  }
+
+  appendFrom(other: LayerBuilder): void {
+    const add = other.count;
+    if (add === 0) return;
+    const needed = this.count + add;
+    if (needed > this.cap) {
+      let nextCap = this.cap;
+      while (nextCap < needed) nextCap *= 2;
+      this.grow(nextCap);
+    }
+    this.pos.set(other.pos.subarray(0, add * 6), this.count * 6);
+    this.feat.set(other.feat.subarray(0, add), this.count);
+    this.tool.set(other.tool.subarray(0, add), this.count);
+    this.width.set(other.width.subarray(0, add), this.count);
+    this.count = needed;
   }
 
   build(prevZ: number): GcodeLayer {
@@ -232,7 +253,11 @@ export function createParser(opts?: { travel?: boolean }): {
   let consecutiveMicroZ = 0;
 
   let colors: string[] | undefined;
-  const warnings: string[] = [];
+  const warningCounts = new Map<string, number>();
+
+  function addWarning(msg: string): void {
+    warningCounts.set(msg, (warningCounts.get(msg) ?? 0) + 1);
+  }
 
   // Bounds across emitted segments
   let minX = Infinity;
@@ -343,7 +368,22 @@ export function createParser(opts?: { travel?: boolean }): {
     const upper = trimmed.toUpperCase();
 
     if (upper === "LAYER_CHANGE" || upper === "CHANGE_LAYER") {
-      sawLayerMarker = true;
+      if (!sawLayerMarker) {
+        sawLayerMarker = true;
+        if (builders.length > 0) {
+          const first = builders[0];
+          for (let i = 1; i < builders.length; i++) {
+            first.appendFrom(builders[i]);
+          }
+          builders.length = 1;
+          first.z = 0;
+          first.hasExplicitZ = false;
+          first.explicitHeight = 0;
+          activeLayer = first;
+          fallbackLayerBaseZ = 0;
+          return;
+        }
+      }
       startNewLayer(z, false);
       return;
     }
@@ -725,7 +765,7 @@ export function createParser(opts?: { travel?: boolean }): {
           if (slot > maxTool) maxTool = slot;
         } else {
           // Slicer sentinel such as Bambu T255 / T1000 (filament unload / virtual tool)
-          warnings.push(`Ignored non-slot tool command T${slot}`);
+          addWarning(`Ignored non-slot tool command T${slot}`);
         }
       }
     }
@@ -770,6 +810,11 @@ export function createParser(opts?: { travel?: boolean }): {
         const built = b.build(prevZ);
         layers.push(built);
         prevZ = built.z;
+      }
+
+      const warnings: string[] = [];
+      for (const [msg, count] of warningCounts) {
+        warnings.push(count > 1 ? `${msg} (x${count})` : msg);
       }
 
       const result: ParsedGcode = {

@@ -100,48 +100,71 @@ G1 X10 Y0 E2.0
     "orca travel: expected travel feature tag",
   );
 
-  // 2. Bambu Studio excerpt: relative E (M83), tool changes, unknown feature -> other, sentinel T1000
+  // 2. Bambu Studio excerpt: start G-code purge at higher Z, relative E (M83),
+  //    tool changes, Bambu feature aliases, unknown feature -> other, deduplicated T1000 warning
   const bambuFixture = `
 ; BambuStudio 01.10.00
 G90
 M83
 T0
+; FEATURE: Custom
+G0 X0 Y0 Z0.3
+G1 X25 Y0 E0.6
+G0 X25 Y0 Z0.5
+G1 X30 Y0 E0.2
 ; CHANGE_LAYER
-; Z_HEIGHT: 0.24
-; LAYER_HEIGHT: 0.24
+; Z_HEIGHT: 0.2
+; LAYER_HEIGHT: 0.2
 ; FEATURE: Inner wall
-G0 X0 Y0 Z0.24
+G0 X0 Y0 Z0.2
 G1 X10 Y0 E0.4
 T2
 ; FEATURE: Prime tower
 G1 X15 Y0 E0.3
+; FEATURE: Floating vertical shell
+G1 X18 Y0 E0.1
+; FEATURE: Support transition
+G1 X19 Y0 E0.1
+; FEATURE: Internal Bridge
+G1 X19.5 Y0 E0.05
 ; FEATURE: Mystery Exotic Mode
 G1 X20 Y0 E0.2
 T1000
 ; CHANGE_LAYER
-; Z_HEIGHT: 0.44
+; Z_HEIGHT: 0.4
 ; LAYER_HEIGHT: 0.2
 T1
 ; FEATURE: Support interface
-G0 X0 Y0 Z0.44
+G0 X0 Y0 Z0.4
 G1 X10 Y0 E0.5
+T1000
 `;
 
   const bambu = parseGcode(bambuFixture);
-  check(bambu.layers.length === 2, `bambu: expected 2 layers, got ${bambu.layers.length}`);
-  check(near(bambu.layers[0].z, 0.24), `bambu L0 z=${bambu.layers[0].z}`);
-  check(near(bambu.layers[0].height, 0.24), `bambu L0 height=${bambu.layers[0].height}`);
-  check(near(bambu.layers[1].z, 0.44), `bambu L1 z=${bambu.layers[1].z}`);
+  check(bambu.layers.length === 2, `bambu: expected 2 layers (merged start G-code), got ${bambu.layers.length}`);
+  check(near(bambu.layers[0].z, 0.2), `bambu L0 z=${bambu.layers[0].z}`);
+  check(near(bambu.layers[0].height, 0.2), `bambu L0 height=${bambu.layers[0].height}`);
+  check(near(bambu.layers[1].z, 0.4), `bambu L1 z=${bambu.layers[1].z}`);
   check(near(bambu.layers[1].height, 0.2), `bambu L1 height=${bambu.layers[1].height}`);
+  check(bambu.layers[1].z > bambu.layers[0].z, `bambu z must strictly increase: ${bambu.layers[0].z} -> ${bambu.layers[1].z}`);
   check(bambu.toolCount === 3, `bambu toolCount=${bambu.toolCount}, expected 3`);
-  check(bambu.layers[0].tool[0] === 0, `bambu L0 seg0 tool=${bambu.layers[0].tool[0]}`);
-  check(bambu.layers[0].tool[1] === 2, `bambu L0 seg1 tool=${bambu.layers[0].tool[1]}`);
-  check(bambu.layers[0].feature[0] === featIdx("inner-wall"), `bambu L0 seg0 feat`);
-  check(bambu.layers[0].feature[1] === featIdx("prime-tower"), `bambu L0 seg1 feat`);
-  check(bambu.layers[0].feature[2] === featIdx("other"), `bambu L0 seg2 unknown -> other`);
+  // First 2 segments are merged start-G-code purge moves (feature: custom)
+  check(bambu.layers[0].feature[0] === featIdx("custom"), `bambu L0 seg0 start purge -> custom`);
+  check(bambu.layers[0].feature[1] === featIdx("custom"), `bambu L0 seg1 start purge -> custom`);
+  check(bambu.layers[0].tool[2] === 0, `bambu L0 seg2 tool=${bambu.layers[0].tool[2]}`);
+  check(bambu.layers[0].tool[3] === 2, `bambu L0 seg3 tool=${bambu.layers[0].tool[3]}`);
+  check(bambu.layers[0].feature[2] === featIdx("inner-wall"), `bambu L0 seg2 feat`);
+  check(bambu.layers[0].feature[3] === featIdx("prime-tower"), `bambu L0 seg3 feat`);
+  check(bambu.layers[0].feature[4] === featIdx("internal-solid-infill"), `bambu L0 seg4 Floating vertical shell`);
+  check(bambu.layers[0].feature[5] === featIdx("support"), `bambu L0 seg5 Support transition`);
+  check(bambu.layers[0].feature[6] === featIdx("bridge"), `bambu L0 seg6 Internal Bridge`);
+  check(bambu.layers[0].feature[7] === featIdx("other"), `bambu L0 seg7 unknown -> other`);
   check(bambu.layers[1].tool[0] === 1, `bambu L1 seg0 tool=${bambu.layers[1].tool[0]}`);
   check(bambu.layers[1].feature[0] === featIdx("support-interface"), `bambu L1 seg0 feat`);
-  check(bambu.warnings.length === 1, `bambu expected 1 warning for T1000, got ${bambu.warnings.length}`);
+  check(
+    bambu.warnings.length === 1 && bambu.warnings[0].includes("T1000") && bambu.warnings[0].includes("x2"),
+    `bambu expected 1 deduplicated T1000 warning, got ${JSON.stringify(bambu.warnings)}`,
+  );
 
   // 3. Arcs (G2 CW and G3 CCW) + relative XYZ (G91)
   const arcFixture = `
