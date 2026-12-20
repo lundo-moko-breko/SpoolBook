@@ -808,6 +808,7 @@ pub fn run() {
             scrying::printers_live,
             scrying::printer_camera,
             scrying::printer_camera_health,
+            watching::printer_plate_watch,
             scrying::printer_thumbnail,
             scrying::printer_history,
             scrying::printer_light,

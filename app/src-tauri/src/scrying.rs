@@ -1190,6 +1190,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
+        "printer_plate_watch" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(crate::watching::plate_watch_now(&a.id)))),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
