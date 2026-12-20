@@ -418,6 +418,8 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         }
         "familiar_report" => return sensors::familiar_report(state, args),
         c if c.starts_with("vault_") => return vault::dispatch(state, c, args),
+        // Only the Hub's upload route sends this; it isn't in the Hub's allowed list.
+        "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
@@ -576,7 +578,7 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     let dispatch: spoolbook_hub::Dispatch = std::sync::Arc::new(move |cmd: &str, args: Value| {
         let out = dispatch(&h.state::<AppState>(), cmd, args);
         // A phone or browser changed the library through the Hub: tell this window to read it again.
-        if out.is_ok() && matches!(cmd, "save_record" | "delete_record") {
+        if out.is_ok() && matches!(cmd, "save_record" | "delete_record" | "site_download_in") {
             let _ = h.emit("library-changed", cmd);
         }
         out

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, inHub } from "../api";
+import { native } from "../native";
 import { onSiteDownload, type SiteDownload } from "../siteDownloads";
 
 interface SiteRow {
@@ -37,9 +38,16 @@ export default function SitesPage() {
     };
   }, []);
 
+  // The iPhone app opens sites in its own sheet and sends downloads to the Vault.
+  const sheet = inHub && typeof native()?.openSite === "function";
   const open = async (site: string, url?: string) => {
     setError(null);
     try {
+      if (sheet) {
+        const row = sites.find((s) => s.id === site);
+        await native()!.openSite!(url ?? row?.url ?? "", row?.name ?? "");
+        return;
+      }
       await api.portalOpen(site, url);
       load();
     } catch (e) {
@@ -55,7 +63,9 @@ export default function SitesPage() {
       </div>
       <div className="grid-wrap sites-wrap">
         <p className="muted">
-          {inHub
+          {sheet
+            ? "Each site opens in a sheet over SpoolBook. Sign in and browse as usual. When you download a model, it goes straight to your Vault for Incoming review, with the model's page kept as its source so the designer gets credit."
+            : inHub
             ? "Browse a model site, then bring what you download into the Vault on a computer. Downloads from here go to your phone's own downloads."
             : "Each site opens in its own SpoolBook window. Sign in and browse as usual. When you download a model, SpoolBook keeps the file and opens Add model, with the model's page kept as its source so the designer gets credit."}
         </p>
@@ -66,14 +76,14 @@ export default function SitesPage() {
             <div key={s.id} className={`card site-card ${s.open ? "open" : ""}`}>
               <div className="site-name">{s.name}</div>
               <div className="muted small">{ABOUT[s.id]}</div>
-              {s.open && s.page && <div className="muted small site-page" title={s.page}>{s.page.replace(/^https?:\/\//, "")}</div>}
+              {s.open && !inHub && s.page && <div className="muted small site-page" title={s.page}>{s.page.replace(/^https?:\/\//, "")}</div>}
               <div className="site-btns">
-                {inHub ? (
+                {inHub && !sheet ? (
                   <a className="btn primary" href={s.url} target="_blank" rel="noreferrer">Open</a>
                 ) : (
                   <button className="btn primary" onClick={() => open(s.id)}>{s.open ? "Show" : "Open"}</button>
                 )}
-                {s.open && (
+                {s.open && !inHub && (
                   <>
                     <button className="btn small-btn" title="Back" onClick={() => go(s.id, "back")}>‹</button>
                     <button className="btn small-btn" title="Forward" onClick={() => go(s.id, "forward")}>›</button>
@@ -85,17 +95,17 @@ export default function SitesPage() {
             </div>
           ))}
         </div>
-        {!inHub && (
+        {(!inHub || sheet) && (
           <div className="card site-other">
             <b>Another site, or a model's page</b>
-            <div className="muted small">Paste a link. It opens in a window that catches downloads the same way.</div>
+            <div className="muted small">Paste a link. It opens in a {sheet ? "sheet" : "window"} that catches downloads the same way.</div>
             <div className="site-btns">
               <input className="search" type="url" placeholder="https://" value={other} onChange={(e) => setOther(e.target.value)} onKeyDown={(e) => e.key === "Enter" && other.trim() && open(siteFor(other, sites), other.trim())} />
               <button className="btn" disabled={!/^https?:\/\/\S+$/.test(other.trim())} onClick={() => open(siteFor(other, sites), other.trim())}>Open</button>
             </div>
           </div>
         )}
-        <p className="muted small">SpoolBook shows the sites' own pages and never copies their listings. Your sign-ins stay on this computer.</p>
+        <p className="muted small">SpoolBook shows the sites' own pages and never copies their listings. Your sign-ins stay on this {inHub ? "device" : "computer"}.</p>
       </div>
     </>
   );

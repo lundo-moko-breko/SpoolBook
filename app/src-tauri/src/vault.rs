@@ -301,6 +301,80 @@ fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
     keep(state, &art, None)
 }
 
+/// A model downloaded on a phone, in the iPhone app's Model sites sheet: the Hub
+/// saved the upload and hands it here. It goes into the Vault marked for Incoming
+/// review, with the page it came from kept as its source so the designer gets
+/// credit. Only the Hub's upload route calls this (never `/api/call`): it takes a
+/// path and removes the upload's folder afterward.
+#[derive(Deserialize)]
+pub(crate) struct SiteDownloadIn {
+    /// The upload, in a folder of its own that the Hub made for it.
+    path: String,
+    name: String,
+    #[serde(default)]
+    page: Option<String>,
+    #[serde(default)]
+    title: Option<String>,
+    #[serde(default)]
+    site: Option<String>,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+pub(crate) fn site_download_in(state: &AppState, a: SiteDownloadIn) -> CmdResult<Value> {
+    let path = PathBuf::from(&a.path);
+    let out = site_download_take(state, &a, &path);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+    out
+}
+
+fn site_download_take(state: &AppState, a: &SiteDownloadIn, path: &Path) -> CmdResult<Value> {
+    let (_, sha) = vault::sha_file(path)?;
+    let arts = artifacts(state)?;
+    let same = arts.iter().find(|r| r.record.get("files").and_then(Value::as_array).is_some_and(|fs| fs.iter().any(|f| f.get("sha256").and_then(Value::as_str) == Some(sha.as_str()))));
+    if let Some(r) = same {
+        let id = r.record.get("id").and_then(Value::as_str).unwrap_or_default();
+        let title = r.record.get("title").and_then(Value::as_str).unwrap_or_default();
+        return Ok(json!({ "id": id, "title": title, "duplicate": true }));
+    }
+    let (store, root, _) = ready_store(state)?;
+    let ids: std::collections::HashSet<String> = arts.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
+    let stem = Path::new(&a.name).file_stem().and_then(|s| s.to_str()).unwrap_or("Model").to_string();
+    let title = site_title(a.title.as_deref(), a.site.as_deref()).unwrap_or(stem);
+    let page = a.page.clone().filter(|p| p.starts_with("https://") || p.starts_with("http://"));
+    let plan = Plan { title, ownership: Some("personal".into()), url: page.clone(), tags: vec![vault::watch::REVIEW_TAG.into()], ..Default::default() };
+    let mut art = vault::ingest(path, &root, &store, &plan, &|id| ids.contains(id), &device(state))?;
+    let from = a.device.as_ref().and_then(|d| d.get("name")).and_then(Value::as_str).unwrap_or("your phone").to_string();
+    let mut notes = Vec::new();
+    if let Some(site) = a.site.as_deref().filter(|s| !s.is_empty()) {
+        notes.push(format!("Downloaded from {site}."));
+    }
+    if page.is_none() {
+        notes.push("The model's page wasn't known: add its link so the designer gets credit.".into());
+    }
+    art.incoming = Some(vault::Incoming { watcher: "phone".into(), watcher_name: from, file: a.name.clone(), at: spoolbook_core::library::now_rfc3339(), notes });
+    let _ = vault::write_mirror(&root, &art);
+    keep(state, &art, None)?;
+    Ok(json!({ "id": art.id, "title": art.title, "duplicate": false }))
+}
+
+/// A page title without the site's name around it ("Cable clip by Lundo | MakerWorld" → "Cable clip by Lundo").
+fn site_title(title: Option<&str>, site: Option<&str>) -> Option<String> {
+    let mut t = title?.trim().to_string();
+    for sep in [" | ", " - ", " – ", " — "] {
+        if let Some((head, tail)) = t.rsplit_once(sep) {
+            let tail = tail.to_lowercase();
+            if site.is_some_and(|s| tail.contains(&s.to_lowercase())) || ["makerworld", "printables", "thingiverse", "thangs", "cults", "myminifactory"].iter().any(|k| tail.contains(k)) {
+                t = head.trim().to_string();
+            }
+        }
+    }
+    let t: String = t.chars().take(120).collect();
+    (!t.is_empty()).then_some(t)
+}
+
 fn revision_now(state: &AppState, a: RevisionArgs) -> CmdResult<StoredRecord> {
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, &a.id)?;
