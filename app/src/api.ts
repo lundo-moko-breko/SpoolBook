@@ -1,3 +1,4 @@
+import type { RangeSource } from "./gcodeView/zip";
 import type { PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, Live, LiveEntry, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
@@ -913,6 +914,57 @@ export const api = {
   async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {
     if (remote) return vcall("vault_sliced_info", { artifact, path, work });
     return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
+  },
+  /**
+   * A sliced file kept with a model, readable a piece at a time, for the G-code
+   * preview: the Hub answers byte ranges on a phone, the app reads the file on
+   * the computer.
+   */
+  async vaultSlicedSource(artifact: string, path: string, work = false): Promise<RangeSource> {
+    if (inHub) {
+      const url = `/api/sliced?${new URLSearchParams({ artifact, path, work: work ? "true" : "false" })}`;
+      const piece = async (from: number, to: number): Promise<Response> => {
+        let res: Response;
+        try {
+          res = await fetch(url, { headers: { Authorization: `Bearer ${hubToken() ?? ""}`, Range: `bytes=${from}-${to}` }, cache: "no-store" });
+        } catch {
+          throw new Error("Can't reach the Hub right now.");
+        }
+        if (res.status === 401) throw new NotPaired("This device isn't paired with the Hub.");
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `The Hub said ${res.status}`);
+        return res;
+      };
+      const first = await piece(0, 0);
+      const size = Number(first.headers.get("Content-Range")?.split("/")[1] ?? NaN);
+      if (!Number.isFinite(size)) throw new Error("The Hub didn't say how big the file is. Update SpoolBook on the computer.");
+      return {
+        size,
+        async read(offset, length) {
+          const out = new Uint8Array(length);
+          let got = 0;
+          // The Hub sends at most 32 MB a time; ask again for the rest.
+          while (got < length) {
+            const b = new Uint8Array(await (await piece(offset + got, offset + length - 1)).arrayBuffer());
+            if (!b.length) break;
+            out.set(b.subarray(0, length - got), got);
+            got += b.length;
+          }
+          return got < length ? out.subarray(0, got) : out;
+        },
+      };
+    }
+    if (!inTauri) {
+      // Browser preview: one sample file stands in for every sliced file.
+      const res = await fetch("/__preview/sample.gcode.3mf");
+      if (!res.ok) throw new Error("Previewing a kept file needs the desktop app or the Hub. Open a sliced file from this computer instead.");
+      const blob = await res.blob();
+      return { size: blob.size, read: async (o, n) => new Uint8Array(await blob.slice(o, o + n).arrayBuffer()) };
+    }
+    const { invoke } = await import("@tauri-apps/api/core");
+    const bytes = async (offset: number, len: number) => new Uint8Array(await invoke<ArrayBuffer>("vault_sliced_piece", { artifact, path, work, offset, len }));
+    const sz = await bytes(0, 0);
+    const size = new DataView(sz.buffer, sz.byteOffset, 8).getUint32(0, true) + new DataView(sz.buffer, sz.byteOffset, 8).getUint32(4, true) * 2 ** 32;
+    return { size, read: (offset, length) => bytes(offset, length) };
   },
   /** A .3mf's details: settings, filaments, plates with their objects and pictures. */
   async vaultProjectSheet(id: string, path: string, work = false): Promise<ProjectSheet> {

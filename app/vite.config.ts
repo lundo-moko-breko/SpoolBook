@@ -6,6 +6,7 @@ import { join } from "node:path";
 // Browser-only preview: `SPOOLBOOK_PREVIEW_DIR=<dir> npm run dev` serves
 // reagents.json / printers.json from that folder (made with
 // `spoolbook dump-lore lore <dir>`), so the UI can be designed without Tauri.
+// sample.gcode.3mf there stands in for every sliced file in the G-code preview.
 function previewData(): Plugin {
   const dir = process.env.SPOOLBOOK_PREVIEW_DIR;
   return {
@@ -14,12 +15,12 @@ function previewData(): Plugin {
       if (!dir) return;
       server.middlewares.use("/__preview", async (req, res) => {
         const file = (req.url ?? "").replace(/^\//, "");
-        if (!/^[a-z]+\.json$/.test(file)) {
+        if (!/^[a-z-]+\.(json|gcode\.3mf)$/.test(file)) {
           res.statusCode = 404;
           return res.end();
         }
         try {
-          res.setHeader("Content-Type", "application/json");
+          res.setHeader("Content-Type", file.endsWith(".json") ? "application/json" : "application/octet-stream");
           res.end(await readFile(join(dir, file)));
         } catch {
           res.statusCode = 404;

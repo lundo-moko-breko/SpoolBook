@@ -440,7 +440,7 @@ type Ready = { path: string; work: boolean; info: SlicedFile | null | undefined;
  * Sliced files grouped by the printer they were made for, with a big Print
  * button, and the printers nothing has been sliced for yet.
  */
-export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; onPrint: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
+export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
   const ws = useWorkshop();
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
@@ -505,7 +505,7 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
           <div className="vault-group-name">For {g}</div>
           <div className="vault-ready-list">
             {rs.map((r) => (
-              <SlicedRow key={keyOf(r)} r={r} file={r.work ? undefined : a.files.find((f) => f.path === r.path)} canPrint={props.canPrint} onPrint={() => props.onPrint(r.path, r.work)} onEdit={!r.work && props.onEdit ? () => props.onEdit!(r.path) : undefined} />
+              <SlicedRow key={keyOf(r)} r={r} file={r.work ? undefined : a.files.find((f) => f.path === r.path)} canPrint={props.canPrint} onPrint={() => props.onPrint(r.path, r.work)} onPreview={props.onPreview ? () => props.onPreview!(r.path, r.work) : undefined} onEdit={!r.work && props.onEdit ? () => props.onEdit!(r.path) : undefined} />
             ))}
           </div>
         </div>
@@ -524,7 +524,7 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
   );
 }
 
-function SlicedRow(props: { r: Ready; file?: Artifact["files"][number]; canPrint: boolean; onPrint: () => void; onEdit?: () => void }) {
+function SlicedRow(props: { r: Ready; file?: Artifact["files"][number]; canPrint: boolean; onPrint: () => void; onPreview?: () => void; onEdit?: () => void }) {
   const { r } = props;
   const info = r.info;
   const name = r.path.split("/").pop() ?? r.path;
@@ -553,6 +553,7 @@ function SlicedRow(props: { r: Ready; file?: Artifact["files"][number]; canPrint
       </div>
       <div className="vault-ready-btns">
         {props.canPrint && <button className="btn primary" disabled={props.file?.status === "archived" || props.file?.status === "failed"} title={props.file?.status === "failed" ? "Marked failed: edit it to print it anyway" : props.file?.status === "archived" ? "Archived: edit it to print it again" : undefined} onClick={props.onPrint}>Print…</button>}
+        {props.onPreview && <button className="btn small-btn" onClick={props.onPreview} title="See it layer by layer">Preview</button>}
         {props.onEdit && <button className="btn small-btn" onClick={props.onEdit}>Edit…</button>}
       </div>
     </div>

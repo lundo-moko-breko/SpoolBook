@@ -3,6 +3,8 @@ import { api, inHub } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
+import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
+import { fileSource } from "../gcodeView/zip";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
 import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
@@ -60,6 +62,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
+  const [localPreview, setLocalPreview] = useState<GcodeSource | null>(null);
   // The page a downloaded model came from, kept as its source.
   const [fromPage, setFromPage] = useState<string | null>(null);
   useEffect(() => {
@@ -175,7 +178,21 @@ export default function VaultPage(props: { focus?: string | null }) {
         <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
           Watchers
         </button>
+        <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
+          Preview G-code…
+          <input
+            type="file"
+            accept=".gcode,.gco,.3mf,.gcode.3mf"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
+            }}
+          />
+        </label>
       </div>
+      {localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
       <div className="grid-wrap vault-wrap">
         {error && <div className="notice error">{error}</div>}
         {store && !store.ready && (
@@ -535,6 +552,8 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
+  const [previewing, setPreviewing] = useState<GcodeSource | null>(null);
+  const preview = (path: string, work: boolean) => setPreviewing({ name: path.split("/").pop() ?? path, title: a.title, open: () => api.vaultSlicedSource(a.id, path, work) });
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
   const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string; thenSlice?: boolean } | null>(null);
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
@@ -727,6 +746,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           canPrint={here}
           stamp={workStamp}
           onPrint={(path, work) => setPrinting({ path, work })}
+          onPreview={here ? preview : undefined}
           onEdit={here ? setEditingFile : undefined}
           onFit={desktop && here ? (printer) => {
             const base = a.files.find((f) => f.role === "base");
@@ -892,10 +912,12 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             show: desktop && here ? () => run(() => api.vaultOpen(a.id, "reveal", sheetFor)) : undefined,
             edit: here ? () => setEditingFile(sheetFor) : undefined,
             printSliced: here ? (p) => { setSheetFor(null); setPrinting({ path: p, work: false }); } : undefined,
+            previewSliced: here ? (p) => preview(p, false) : undefined,
           }}
         />
       )}
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
+      {previewing && <GcodeViewer source={previewing} onClose={() => setPreviewing(null)} />}
       {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {slicing && (

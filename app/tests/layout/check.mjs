@@ -82,6 +82,19 @@ const PAGES = [
     await p.click(".vault-table button:has-text('3D') >> nth=0");
     await p.waitForSelector(".model-viewer-foot");
   } },
+  { name: "vault-gcode-plates", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.click(".vault-ready button:has-text('Preview') >> nth=0");
+    await p.waitForSelector(".gcode-plate");
+  } },
+  { name: "vault-gcode", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('‹ Vault')");
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.click(".vault-ready button:has-text('Preview') >> nth=0");
+    await p.click(".gcode-plate >> nth=0");
+    await p.waitForSelector(".gcode-layer-range");
+  } },
   { name: "vault-work-action", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Swing Bin')");

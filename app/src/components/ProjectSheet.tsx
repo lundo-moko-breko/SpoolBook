@@ -20,6 +20,7 @@ export interface SheetTools {
   show?: () => void;
   edit?: () => void;
   printSliced?: (path: string) => void;
+  previewSliced?: (path: string) => void;
 }
 
 /**
@@ -134,6 +135,7 @@ export default function ProjectSheet(props: { a: Artifact; path: string; work?: 
                   {[f.sliced?.printer ? printerName(f.sliced.printer) : "", f.sliced?.time_s ? duration(f.sliced.time_s) : "", f.sliced?.total_g ? `${f.sliced.total_g.toFixed(1)} g` : "", rev && f.sliced?.from_rev && f.sliced.from_rev !== rev.id ? `from ${f.sliced.from_rev}` : ""].filter(Boolean).join(" · ")}
                 </div>
               </div>
+              {t.previewSliced && <button className="btn small-btn" onClick={() => t.previewSliced!(f.path)}>Preview</button>}
               {t.printSliced && f.status !== "failed" && f.status !== "archived" && <button className="btn small-btn primary" onClick={() => t.printSliced!(f.path)}>Print…</button>}
             </div>
           ))}

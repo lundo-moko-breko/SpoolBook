@@ -904,6 +904,43 @@ fn sliced_info(state: &AppState, a: SlicedFileArgs) -> CmdResult<Value> {
     serde_json::to_value(crate::scrying::print_file_at(&sliced_path(state, &a)?)?).map_err(err)
 }
 
+/// Where a sliced file is on this computer and how big it is, for the G-code
+/// preview. Only the Hub asks (to serve a phone the file in pieces); it isn't a
+/// command a phone may run itself.
+fn sliced_where(state: &AppState, a: &SlicedFileArgs) -> CmdResult<Value> {
+    let p = sliced_path(state, a)?;
+    let size = std::fs::metadata(&p).map_err(|e| format!("Couldn't read {}: {e}", a.path))?.len();
+    Ok(json!({ "path": p.to_string_lossy(), "size": size }))
+}
+
+/// Most bytes the preview reads in one go.
+const PIECE_MAX: u64 = 32 * 1024 * 1024;
+
+/// A piece of a sliced file for the G-code preview on this computer: `len`
+/// bytes from `offset` (`len` 0 → just the file size, 8 bytes little-endian).
+/// Raw bytes, so a big plate isn't turned into text on the way.
+#[tauri::command]
+pub async fn vault_sliced_piece(app: tauri::AppHandle, artifact: String, path: String, work: bool, offset: u64, len: u64) -> CmdResult<tauri::ipc::Response> {
+    use std::io::{Read, Seek};
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let p = sliced_path(&state, &SlicedFileArgs { artifact, path: path.clone(), work, id: None })?;
+        let mut f = std::fs::File::open(&p).map_err(|e| format!("Couldn't open {path}: {e}"))?;
+        let size = f.metadata().map_err(err)?.len();
+        if len == 0 {
+            return Ok(tauri::ipc::Response::new(size.to_le_bytes().to_vec()));
+        }
+        let first = offset.min(size);
+        let n = len.min(PIECE_MAX).min(size - first);
+        let mut buf = vec![0u8; n as usize];
+        f.seek(std::io::SeekFrom::Start(first)).and_then(|_| f.read_exact(&mut buf)).map_err(|e| format!("Couldn't read {path}: {e}"))?;
+        Ok(tauri::ipc::Response::new(buf))
+    })
+    .await
+    .map_err(err)?
+}
+
 /// Puts a sliced file from a model in a printer's queue (works from a phone too:
 /// the computer with the model store reads it), and returns the job.
 fn sliced_queue(state: &AppState, a: SlicedFileArgs) -> CmdResult<String> {
@@ -1082,6 +1119,7 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_add_files" => to(serde_json::to_value(add_files_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_sliced_match" => sliced_match(state, serde_json::from_value(args).map_err(parse)?),
         "vault_sliced_keep" => to(serde_json::to_value(sliced_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_sliced_where" => sliced_where(state, &serde_json::from_value(args).map_err(parse)?),
         "vault_sliced_info" => sliced_info(state, serde_json::from_value(args).map_err(parse)?),
         "vault_sliced_queue" => sliced_queue(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_file_edit" => to(serde_json::to_value(file_edit(state, serde_json::from_value(args).map_err(parse)?)?)),
