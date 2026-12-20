@@ -295,6 +295,88 @@ pub(crate) fn orca_error(code: i32) -> Option<&'static str> {
     })
 }
 
+/// The settings Orca's check turned down, as it prints them after
+/// "Param values in 3mf/config error:" ("key: reason" lines).
+pub(crate) fn bad_settings(output: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut on = false;
+    for line in output.lines() {
+        let l = line.trim();
+        if l.contains("Param values in 3mf/config error") {
+            on = true;
+            continue;
+        }
+        if !on {
+            continue;
+        }
+        match l.split_once(": ") {
+            Some((k, why)) if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') => {
+                let pair = (k.to_string(), why.trim().to_string());
+                if !out.contains(&pair) {
+                    out.push(pair);
+                }
+            }
+            _ => on = false,
+        }
+    }
+    out
+}
+
+/// Values Orca's command line turns down although its own presets ship them
+/// and its window slices them, set right in the copy that's sliced, only
+/// where the print doesn't use them. Returns the settings changed.
+///
+/// - `retraction_distances_when_cut` must be 10–18 for the command line, but
+///   Orca's Anycubic Kobra S1 Max presets (2.5.4) carry 0. It's only used with
+///   long retraction when cutting, which those presets have off.
+pub(crate) fn cli_safe_config(cfg: &mut serde_json::Map<String, serde_json::Value>) -> Vec<String> {
+    use serde_json::Value;
+    let off = |v: &Value| matches!(v.as_str(), Some("0" | "false" | "nil" | "")) || v.as_i64() == Some(0) || v.as_bool() == Some(false);
+    let long_off = cfg.get("enable_long_retraction_when_cut").map(|v| off(v)).unwrap_or(true)
+        || cfg.get("long_retractions_when_cut").and_then(|v| v.as_array()).map(|a| a.iter().all(|x| off(x))).unwrap_or(false);
+    let mut changed = Vec::new();
+    if long_off {
+        if let Some(Value::Array(a)) = cfg.get_mut("retraction_distances_when_cut") {
+            let mut any = false;
+            for x in a.iter_mut() {
+                let n = x.as_str().and_then(|s| s.trim().parse::<f64>().ok()).or(x.as_f64());
+                if n.map(|n| !(10.0..=18.0).contains(&n)).unwrap_or(false) {
+                    *x = Value::String("18".into());
+                    any = true;
+                }
+            }
+            if any {
+                changed.push("retraction_distances_when_cut".to_string());
+            }
+        }
+    }
+    changed
+}
+
+/// Applies `cli_safe_config` to a project file in place (the slice's copy).
+fn make_cli_safe(project: &Path) -> Vec<String> {
+    use spoolbook_slicers::project::{unzip, zip_deflated, zip_names};
+    const CFG: &str = "Metadata/project_settings.config";
+    let Ok(bytes) = std::fs::read(project) else { return Vec::new() };
+    let Some(mut cfg) = unzip(&bytes, CFG).and_then(|b| serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(&b).ok()) else { return Vec::new() };
+    let changed = cli_safe_config(&mut cfg);
+    if changed.is_empty() {
+        return changed;
+    }
+    let Some(names) = zip_names(&bytes) else { return Vec::new() };
+    let Ok(new_cfg) = serde_json::to_vec_pretty(&cfg) else { return Vec::new() };
+    let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+    for n in names {
+        let data = if n == CFG { new_cfg.clone() } else { match unzip(&bytes, &n) { Some(d) => d, None => return Vec::new() } };
+        files.push((n, data));
+    }
+    let refs: Vec<(&str, &[u8])> = files.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect();
+    match std::fs::write(project, zip_deflated(&refs)) {
+        Ok(()) => changed,
+        Err(_) => Vec::new(),
+    }
+}
+
 /// What `result.json` (Orca on Linux) says: its code, its words, and the
 /// warnings it noted for each plate.
 pub(crate) fn read_result(text: &str) -> Option<(i32, String, Vec<String>)> {
@@ -311,10 +393,14 @@ pub(crate) fn read_result(text: &str) -> Option<(i32, String, Vec<String>)> {
 
 /// Whether a slice worked, and if not, why: the result file's reason, then
 /// the exit code's, then the slicer's last error line. Warnings never fail it.
-pub(crate) fn outcome(code: Option<i32>, made: bool, result: Option<&(i32, String, Vec<String>)>, log_errors: &[String]) -> Result<(), String> {
+pub(crate) fn outcome(code: Option<i32>, made: bool, result: Option<&(i32, String, Vec<String>)>, log_errors: &[String], bad: &[(String, String)]) -> Result<(), String> {
     let rc = result.map(|r| r.0).or(code.map(orca_code));
     if rc == Some(0) && made {
         return Ok(());
+    }
+    if !bad.is_empty() {
+        let list = bad.iter().map(|(k, why)| format!("{k} ({why})")).collect::<Vec<_>>().join("; ");
+        return Err(format!("The slicer won't take {} in the project: {list}. Change {} in the slicer, save the project, and slice again.", if bad.len() == 1 { "a setting" } else { "some settings" }, if bad.len() == 1 { "it" } else { "them" }));
     }
     if let Some(words) = rc.filter(|c| *c != 0).and_then(orca_error) {
         return Err(words.to_string());
@@ -478,6 +564,7 @@ pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str
     // A copy: the slicer never opens the kept file.
     let copy = tmp.join("project.3mf");
     std::fs::copy(input, &copy).map_err(|e| format!("Couldn't copy the project to slice: {e}"))?;
+    make_cli_safe(&copy);
     let name = out_name(source, plate);
     let out_dir = tmp.join("out");
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
@@ -567,7 +654,7 @@ fn watch(job: &str, child: Arc<Mutex<Child>>, tmp: &Path, out_dir: &Path, mut pi
             j.status.warnings.push(w);
         }
     }
-    match outcome(code, made.is_file(), result.as_ref(), &errors) {
+    match outcome(code, made.is_file(), result.as_ref(), &errors, &bad_settings(&text)) {
         Ok(()) => {
             j.output = Some(made);
             j.status.stage = "Keeping it in the Vault".into();
@@ -714,23 +801,23 @@ mod tests {
     fn only_the_exit_code_or_result_fails_a_slice() {
         let errs = vec!["XDG noise".to_string()];
         // Warnings and error-looking lines don't fail a slice that made its file.
-        assert_eq!(outcome(Some(0), true, None, &errs), Ok(()));
+        assert_eq!(outcome(Some(0), true, None, &errs, &[]), Ok(()));
         // Orca's -17, as Linux and Mac report it (239) and as Windows does.
         let want = Err("The project's process settings aren't made for its printer.".to_string());
-        assert_eq!(outcome(Some(239), false, None, &errs), want);
-        assert_eq!(outcome(Some(-17), false, None, &errs), want);
+        assert_eq!(outcome(Some(239), false, None, &errs, &[]), want);
+        assert_eq!(outcome(Some(-17), false, None, &errs, &[]), want);
         // result.json (Linux) wins over the exit code.
         let r = read_result(r#"{"error_string": "The selected printer is not compatible with the process preset in the 3mf.", "return_code": -17, "sliced_plates": [{"id": 1, "warning_message": ""}]}"#).unwrap();
-        assert_eq!(outcome(Some(1), false, Some(&r), &errs), want);
+        assert_eq!(outcome(Some(1), false, Some(&r), &errs, &[]), want);
         let odd = (-999, "Something new.".to_string(), vec![]);
-        assert_eq!(outcome(Some(1), false, Some(&odd), &errs), Err("Something new.".into()));
+        assert_eq!(outcome(Some(1), false, Some(&odd), &errs, &[]), Err("Something new.".into()));
         // Nothing better: the last error line, then the code.
-        assert_eq!(outcome(Some(3), false, None, &errs), Err("XDG noise".into()));
-        assert!(outcome(Some(3), false, None, &[]).unwrap_err().contains("code 3"));
-        assert!(outcome(Some(0), false, None, &[]).unwrap_err().contains("made no file"));
+        assert_eq!(outcome(Some(3), false, None, &errs, &[]), Err("XDG noise".into()));
+        assert!(outcome(Some(3), false, None, &[], &[]).unwrap_err().contains("code 3"));
+        assert!(outcome(Some(0), false, None, &[], &[]).unwrap_err().contains("made no file"));
         let ok = read_result(r#"{"error_string": "Success.", "return_code": 0, "sliced_plates": [{"id": 1, "warning_message": "Floating cantilever\n"}]}"#).unwrap();
         assert_eq!(ok.2, vec!["Floating cantilever"]);
-        assert_eq!(outcome(Some(0), true, Some(&ok), &[]), Ok(()));
+        assert_eq!(outcome(Some(0), true, Some(&ok), &[], &[]), Ok(()));
     }
 
     /// A real slice: `SPOOLBOOK_ORCA_BIN=/path/to/orca-slicer SPOOLBOOK_SLICE_PROJECT=/path/to/project.3mf
@@ -760,6 +847,43 @@ mod tests {
             }
             std::thread::sleep(Duration::from_millis(50));
         }
+    }
+
+    #[test]
+    fn unused_values_the_command_line_refuses_are_set_right() {
+        use serde_json::json;
+        // As Orca 2.5.4's Kobra S1 Max preset leaves them, in a project Orca saved.
+        let mut cfg = json!({"enable_long_retraction_when_cut": "0", "long_retractions_when_cut": ["0"], "retraction_distances_when_cut": ["0"], "filament_retraction_distances_when_cut": ["nil", "nil"]}).as_object().unwrap().clone();
+        assert_eq!(cli_safe_config(&mut cfg), vec!["retraction_distances_when_cut"]);
+        assert_eq!(cfg["retraction_distances_when_cut"], json!(["18"]));
+        assert_eq!(cfg["filament_retraction_distances_when_cut"], json!(["nil", "nil"]));
+        // In use: left for the slicer to name.
+        let mut on = json!({"enable_long_retraction_when_cut": "2", "long_retractions_when_cut": ["1"], "retraction_distances_when_cut": ["0"]}).as_object().unwrap().clone();
+        assert!(cli_safe_config(&mut on).is_empty());
+        let mut fine = json!({"enable_long_retraction_when_cut": "0", "retraction_distances_when_cut": ["12"]}).as_object().unwrap().clone();
+        assert!(cli_safe_config(&mut fine).is_empty());
+        // The whole file: only the settings change.
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("project.3mf");
+        let settings = serde_json::to_vec(&json!({"enable_long_retraction_when_cut": "0", "retraction_distances_when_cut": ["0"], "layer_height": "0.16"})).unwrap();
+        std::fs::write(&p, spoolbook_slicers::project::zip_deflated(&[("3D/3dmodel.model", b"<model/>"), ("Metadata/project_settings.config", &settings)])).unwrap();
+        assert_eq!(make_cli_safe(&p), vec!["retraction_distances_when_cut"]);
+        let b = std::fs::read(&p).unwrap();
+        let cfg: serde_json::Value = serde_json::from_slice(&spoolbook_slicers::project::unzip(&b, "Metadata/project_settings.config").unwrap()).unwrap();
+        assert_eq!((cfg["retraction_distances_when_cut"].clone(), cfg["layer_height"].clone()), (json!(["18"]), json!("0.16")));
+        assert_eq!(spoolbook_slicers::project::unzip(&b, "3D/3dmodel.model").unwrap(), b"<model/>");
+        assert!(make_cli_safe(&p).is_empty(), "nothing left to change");
+    }
+
+    #[test]
+    fn a_turned_down_setting_is_named() {
+        // As OrcaSlicer 2.5.4 prints it before exiting with -18.
+        let err = "Param values in 3mf/config error: \ntop_surface_speed: -1 not in range [0, 1e+06]\nlayer_height: invalid value 0.000000\nrun found error, return -18, exit...\n";
+        let bad = bad_settings(err);
+        assert_eq!(bad, vec![("top_surface_speed".to_string(), "-1 not in range [0, 1e+06]".to_string()), ("layer_height".to_string(), "invalid value 0.000000".to_string())]);
+        let e = outcome(Some(238), false, None, &[], &bad).unwrap_err();
+        assert!(e.contains("top_surface_speed (-1 not in range [0, 1e+06]); layer_height"), "{e}");
+        assert!(bad_settings("top_surface_speed: 5").is_empty(), "only after Orca's heading");
     }
 
     #[test]
