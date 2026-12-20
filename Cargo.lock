@@ -4485,6 +4485,7 @@ dependencies = [
  "base64 0.22.1",
  "gethostname",
  "keyring",
+ "libc",
  "ring",
  "serde",
  "serde_json",

@@ -1488,6 +1488,28 @@ export interface SliceStatus {
   error: string;
   /** The kept file in the model (sliced/…), once done. */
   file: string;
+  /** How far along, 0–100, when the slicer says (or plates done). */
+  percent?: number | null;
+  /** The plate being sliced now (from 1) and how many; 0 = not known. */
+  plate?: number;
+  plate_count?: number;
+  /** What each plate takes, once done (slicers that export statistics). */
+  plates?: SlicePlateStats[];
+}
+
+/** One sliced plate's totals, from the slicer's statistics. */
+export interface SlicePlateStats {
+  plate: number;
+  time_s: number;
+  grams: number;
+  cost: number;
+  layers: number;
+  filament_changes: number;
+  support_g: number;
+  tower_g: number;
+  flush_g: number;
+  filaments: { id: number; grams: number; meters: number }[];
+  objects: { name: string; grams: number; support_g: number }[];
 }
 
 /** A project's details for the Vault's project sheet. */

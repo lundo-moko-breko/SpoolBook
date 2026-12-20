@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { printerCode } from "../printerCode";
-import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SliceStatus, SlicerInfo, StoredRecord, VaultWork } from "../types";
+import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicePlateStats, SliceStatus, SlicerInfo, StoredRecord, VaultWork } from "../types";
 import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
@@ -698,18 +698,59 @@ export function RecentlyDeleted(props: { a: Artifact; stamp: string; onRestored:
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+/** "1 h 5 min", "12 min", for a print's time. */
+const printTime = (sec: number) => {
+  const m = Math.round(sec / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(1, m)} min`;
+};
+const grams = (g: number) => `${g >= 100 ? Math.round(g) : g.toFixed(1)} g`;
+
+/** What each sliced plate takes: time, filament per project filament, and the grams that aren't the model. */
+function SlicedPlates(props: { plates: SlicePlateStats[] }) {
+  return (
+    <table className="vault-slice-plates-table">
+      <thead>
+        <tr>
+          <th>Plate</th>
+          <th>Time</th>
+          <th>Filament</th>
+          <th>Not the model</th>
+        </tr>
+      </thead>
+      <tbody>
+        {props.plates.map((p) => {
+          const extra = [p.support_g > 0.05 && `supports ${grams(p.support_g)}`, p.tower_g > 0.05 && `prime tower ${grams(p.tower_g)}`, p.flush_g > 0.05 && `flushing ${grams(p.flush_g)}`].filter(Boolean).join(", ");
+          return (
+            <tr key={p.plate}>
+              <td>{p.plate}</td>
+              <td>{printTime(p.time_s)}</td>
+              <td>
+                {grams(p.grams)}
+                {p.filaments.length > 1 && <span className="muted small"> ({p.filaments.map((f) => `#${f.id} ${grams(f.grams)}`).join(", ")})</span>}
+                {p.cost > 0 && <span className="muted small"> · cost {p.cost.toFixed(2)}</span>}
+              </td>
+              <td className="muted">{extra || "none"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 /**
  * Slice a project right here: the slicer's command line slices a copy with
  * the settings the project holds (no presets are changed), and the result is
  * kept in the model's sliced files, ready to print. The page follows the
  * slice (`status`), so this can close while it runs.
  */
-export function SliceDialog(props: { a: Artifact; path: string; work: boolean; status: SliceStatus | null; onStarted: (job: string, slicer: string) => void; onCancel: () => void; onClose: () => void }) {
+export function SliceDialog(props: { a: Artifact; path: string; work: boolean; status: SliceStatus | null; onStarted: (job: string, slicer: string) => void; onCancel: () => void; onClose: () => void; onFilaments?: () => void }) {
   const [slicers, setSlicers] = useState<{ id: string; name: string }[] | null>(null);
   const [slicer, setSlicer] = useState("");
   const [plateMode, setPlateMode] = useState<"all" | "one">("all");
   const [plate, setPlate] = useState(1);
   const [strict, setStrict] = useState(false);
+  const [mixTemp, setMixTemp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -721,7 +762,7 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
     setBusy(true);
     setError(null);
     try {
-      props.onStarted(await api.vaultSliceStart(props.a.id, props.path, { work: props.work, plate: plateMode === "one" ? plate : 0, strict, slicer: slicer || undefined }), slicers?.find((x) => x.id === slicer)?.name ?? "the slicer");
+      props.onStarted(await api.vaultSliceStart(props.a.id, props.path, { work: props.work, plate: plateMode === "one" ? plate : 0, strict, mixTemp, slicer: slicer || undefined }), slicers?.find((x) => x.id === slicer)?.name ?? "the slicer");
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -758,9 +799,23 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
                 {plateMode === "one" && <input type="number" min={1} max={99} value={plate} onChange={(e) => setPlate(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} aria-label="Plate number" />}
               </span>
             </label>
-            <label className="check">
-              <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Stop if the slicer warns about anything (like a part that needs supports)
-            </label>
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Stop if the slicer warns about anything (like a part that needs supports)
+              </label>
+            </div>
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={mixTemp} onChange={(e) => setMixTemp(e.target.checked)} /> Let filaments with different temperatures print together (one material, like two PETGs, always may)
+              </label>
+            </div>
+            {props.onFilaments && (
+              <p className="muted small">
+                Loaded something else?{" "}
+                <button className="btn small-btn" onClick={props.onFilaments}>Change filaments first…</button>{" "}
+                Pick the filament for each slot, save it as a new revision, and it slices that.
+              </p>
+            )}
             <div className="modal-foot">
               <button className="btn" onClick={props.onClose}>Cancel</button>
               <button className="btn primary" disabled={busy || !slicers?.length} onClick={start}>{busy ? "Starting…" : "Slice"}</button>
@@ -768,8 +823,19 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
           </>
         ) : s.state === "running" ? (
           <>
-            <p>{s.stage || "Slicing"} with {s.slicer || "the slicer"}… <span className="muted">{clock(s.seconds)}</span></p>
-            <div className="vault-slice-bar" role="progressbar" aria-label="Slicing"><span /></div>
+            <p>
+              {s.stage || "Slicing"} with {s.slicer || "the slicer"}…{" "}
+              <span className="muted">
+                {(s.plate_count ?? 0) > 1 && (s.plate ?? 0) > 0 ? `Plate ${s.plate} of ${s.plate_count} · ` : ""}
+                {s.percent != null ? `${Math.round(s.percent)}% · ` : ""}
+                {clock(s.seconds)}
+              </span>
+            </p>
+            {s.percent != null ? (
+              <div className="vault-slice-bar known" role="progressbar" aria-label="Slicing" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.percent)}><span style={{ width: `${Math.max(2, s.percent)}%` }} /></div>
+            ) : (
+              <div className="vault-slice-bar" role="progressbar" aria-label="Slicing"><span /></div>
+            )}
             <p className="muted small">You can close this: it keeps slicing, and the sliced file shows under Ready to print when it's done.</p>
             <div className="modal-foot">
               <button className="btn" onClick={props.onCancel}>Stop slicing</button>
@@ -779,6 +845,7 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
         ) : (
           <>
             {s.state === "done" && <div className="notice">Sliced in {clock(s.seconds)}. It's kept as {s.file.split("/").pop()}, under Ready to print.</div>}
+            {s.state === "done" && (s.plates?.length ?? 0) > 0 && <SlicedPlates plates={s.plates!} />}
             {s.state === "failed" && <div className="notice error">{s.error}</div>}
             {s.state === "cancelled" && <div className="notice">Stopped. Nothing was kept.</div>}
             {s.warnings.length > 0 && (
