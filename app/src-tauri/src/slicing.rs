@@ -332,8 +332,8 @@ pub(crate) fn bad_settings(output: &str) -> Vec<(String, String)> {
 pub(crate) fn cli_safe_config(cfg: &mut serde_json::Map<String, serde_json::Value>) -> Vec<String> {
     use serde_json::Value;
     let off = |v: &Value| matches!(v.as_str(), Some("0" | "false" | "nil" | "")) || v.as_i64() == Some(0) || v.as_bool() == Some(false);
-    let long_off = cfg.get("enable_long_retraction_when_cut").map(|v| off(v)).unwrap_or(true)
-        || cfg.get("long_retractions_when_cut").and_then(|v| v.as_array()).map(|a| a.iter().all(|x| off(x))).unwrap_or(false);
+    let long_off = cfg.get("enable_long_retraction_when_cut").map(off).unwrap_or(true)
+        || cfg.get("long_retractions_when_cut").and_then(|v| v.as_array()).map(|a| a.iter().all(off)).unwrap_or(false);
     let mut changed = Vec::new();
     if long_off {
         if let Some(Value::Array(a)) = cfg.get_mut("retraction_distances_when_cut") {
