@@ -446,6 +446,8 @@ fn router(shared: Arc<Shared>) -> Router {
         // A model downloaded in the iPhone app's Model sites sheet, on its way to the Vault.
         .route("/api/upload", post(upload).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_MAX)))
         .route("/camera/{id}/stream", get(camera_stream))
+        // A sliced file kept with a model, in pieces, for the G-code preview.
+        .route("/api/sliced", get(sliced_bytes))
         .route("/spoolbook-ca.crt", get(ca_cert))
         .route("/spoolbook-ca.mobileconfig", get(ca_profile))
         .fallback(get(asset))
@@ -544,6 +546,93 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
         Ok(Ok(v)) => Json(v).into_response(),
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
+        Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    }
+}
+
+#[derive(Deserialize)]
+pub(crate) struct SlicedQuery {
+    artifact: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+}
+
+/// Most bytes one request may ask for; the preview reads a big file in pieces.
+const SLICED_PIECE_MAX: u64 = 32 * 1024 * 1024;
+
+/// `bytes=a-b`, `bytes=a-` or `bytes=-n` → (first, last), inside `size`.
+fn byte_range(h: &str, size: u64) -> Option<(u64, u64)> {
+    let spec = h.trim().strip_prefix("bytes=")?;
+    // One range only; the preview never asks for more.
+    if spec.contains(',') || size == 0 {
+        return None;
+    }
+    let (a, b) = spec.split_once('-')?;
+    let (a, b) = (a.trim(), b.trim());
+    let (first, last) = if a.is_empty() {
+        let n: u64 = b.parse().ok()?;
+        (size.saturating_sub(n), size - 1)
+    } else {
+        let first: u64 = a.parse().ok()?;
+        let last = if b.is_empty() { size - 1 } else { b.parse::<u64>().ok()?.min(size - 1) };
+        (first, last)
+    };
+    (first <= last && first < size).then_some((first, last))
+}
+
+/// A sliced file (.gcode.3mf or .gcode) kept with a model, for the G-code
+/// preview on a phone: answers `Range` requests, so the phone reads the zip's
+/// directory and then only the plate it shows, piece by piece, however big the
+/// file is. Phones and view-only screens may read; the app says where the file
+/// is (`vault_sliced_where`) and refuses anything that isn't a sliced file.
+pub(crate) async fn sliced_bytes(State(s): State<Arc<Shared>>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<SlicedQuery>) -> Response {
+    let Some(token) = bearer(&headers) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if !matches!(device.kind.as_deref(), None | Some("viewer")) {
+        return fail(StatusCode::FORBIDDEN, "That can only be done on a paired phone or tablet.");
+    }
+    let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok()).map(String::from);
+    let dispatch = s.dispatch.clone();
+    let job = move || -> Result<Response, Response> {
+        let at = dispatch("vault_sliced_where", json!({ "artifact": q.artifact, "path": q.path, "work": q.work })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
+        let path = at.get("path").and_then(Value::as_str).ok_or_else(|| fail(StatusCode::NOT_FOUND, "That file isn't there."))?;
+        let mut f = std::fs::File::open(path).map_err(|e| fail(StatusCode::NOT_FOUND, &format!("Couldn't open the file: {e}")))?;
+        let size = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let (first, last, partial) = match range.as_deref() {
+            Some(r) => match byte_range(r, size) {
+                Some((a, b)) => (a, b.min(a + SLICED_PIECE_MAX - 1), true),
+                None => {
+                    return Err(Response::builder()
+                        .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                        .header(header::CONTENT_RANGE, format!("bytes */{size}"))
+                        .body(Body::empty())
+                        .unwrap());
+                }
+            },
+            None if size <= SLICED_PIECE_MAX => (0, size.saturating_sub(1), false),
+            None => return Err(fail(StatusCode::BAD_REQUEST, "That file is big: ask for it in pieces (Range).")),
+        };
+        let len = if size == 0 { 0 } else { last - first + 1 };
+        let mut buf = vec![0u8; len as usize];
+        use std::io::Seek;
+        f.seek(std::io::SeekFrom::Start(first)).and_then(|_| f.read_exact(&mut buf)).map_err(|e| fail(StatusCode::INTERNAL_SERVER_ERROR, &format!("Couldn't read the file: {e}")))?;
+        let mut b = Response::builder()
+            .status(if partial { StatusCode::PARTIAL_CONTENT } else { StatusCode::OK })
+            .header(header::CONTENT_TYPE, "application/octet-stream")
+            .header(header::ACCEPT_RANGES, "bytes")
+            .header(header::CACHE_CONTROL, "no-store");
+        if partial {
+            b = b.header(header::CONTENT_RANGE, format!("bytes {first}-{last}/{size}"));
+        }
+        Ok(b.body(Body::from(buf)).unwrap())
+    };
+    match tokio::task::spawn_blocking(job).await {
+        Ok(Ok(r)) | Ok(Err(r)) => r,
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
 }
@@ -782,6 +871,66 @@ mod tests {
         assert_eq!(computer_hosts_of("Lundos-Mac-mini.local"), (Some("lundos-mac-mini.local".into()), None));
         assert_eq!(computer_hosts_of("pi4"), (Some("pi4.local".into()), None));
         assert_eq!(computer_hosts_of("localhost"), (None, None));
+    }
+
+    #[test]
+    fn byte_ranges() {
+        assert_eq!(byte_range("bytes=0-99", 1000), Some((0, 99)));
+        assert_eq!(byte_range("bytes=900-", 1000), Some((900, 999)));
+        assert_eq!(byte_range("bytes=-22", 1000), Some((978, 999)));
+        assert_eq!(byte_range("bytes=990-5000", 1000), Some((990, 999)));
+        assert_eq!(byte_range("bytes=1000-", 1000), None);
+        assert_eq!(byte_range("bytes=5-1", 1000), None);
+        assert_eq!(byte_range("bytes=0-1,5-6", 1000), None);
+        assert_eq!(byte_range("items=0-1", 1000), None);
+        assert_eq!(byte_range("bytes=0-0", 0), None);
+    }
+
+    #[tokio::test]
+    async fn serves_sliced_files_in_pieces() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("bin_BL-A1.gcode.3mf");
+        std::fs::write(&file, (0..=255u8).cycle().take(1000).collect::<Vec<u8>>()).unwrap();
+        let at = file.to_string_lossy().into_owned();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| match cmd {
+            "vault_sliced_where" if args["path"] == "sliced/bin_BL-A1.gcode.3mf" => Ok(json!({ "path": at, "size": 1000 })),
+            "vault_sliced_where" => Err("That isn't a sliced file.".into()),
+            _ => Ok(Value::Null),
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test".into(), library_id: "lib1".into(), address: None, bridge_port: None }, &ca, dispatch, assets).await.unwrap();
+        let s = hub.shared.clone();
+        let (_, token) = s.devices.lock().unwrap().add("iPhone", None).unwrap();
+        let (_, familiar) = s.devices.lock().unwrap().add("Mini", Some("familiar")).unwrap();
+        let q = |path: &str| axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work: false });
+        let ask = |t: &str, range: Option<&str>| {
+            let mut h = HeaderMap::new();
+            h.insert(header::AUTHORIZATION, format!("Bearer {t}").parse().unwrap());
+            if let Some(r) = range {
+                h.insert(header::RANGE, r.parse().unwrap());
+            }
+            h
+        };
+        let r = sliced_bytes(State(s.clone()), ask(&token, Some("bytes=10-19")), q("sliced/bin_BL-A1.gcode.3mf")).await;
+        assert_eq!(r.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(r.headers()[header::CONTENT_RANGE], "bytes 10-19/1000");
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        assert_eq!(body.as_ref(), &(10..20u8).collect::<Vec<u8>>()[..]);
+        // The end of the file, where a zip keeps its directory.
+        let r = sliced_bytes(State(s.clone()), ask(&token, Some("bytes=-4")), q("sliced/bin_BL-A1.gcode.3mf")).await;
+        assert_eq!(r.headers()[header::CONTENT_RANGE], "bytes 996-999/1000");
+        // Whole, when small.
+        let r = sliced_bytes(State(s.clone()), ask(&token, None), q("sliced/bin_BL-A1.gcode.3mf")).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        assert_eq!(axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap().len(), 1000);
+        let r = sliced_bytes(State(s.clone()), ask(&token, Some("bytes=2000-")), q("sliced/bin_BL-A1.gcode.3mf")).await;
+        assert_eq!(r.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+        // Only sliced files, only paired phones.
+        assert_eq!(sliced_bytes(State(s.clone()), ask(&token, None), q("parts/secret.stl")).await.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(sliced_bytes(State(s.clone()), ask(&familiar, None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(sliced_bytes(State(s.clone()), ask("nope", None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::UNAUTHORIZED);
+        hub.stop();
     }
 
     #[test]

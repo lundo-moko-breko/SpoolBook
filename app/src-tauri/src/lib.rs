@@ -800,6 +800,7 @@ pub fn run() {
             sensors::familiar_list,
             network::network_settings,
             vault::vault,
+            vault::vault_sliced_piece,
             watching::watch,
             portals::portal_open,
             portals::portal_go,
