@@ -1,35 +1,34 @@
 /**
- * The G-code parser the preview uses, behind one function, so the stand-in
- * can be swapped for the real parser (app/src/gcode/, its own branch) in this
- * file alone.
+ * The G-code parser the preview uses (app/src/gcode/), run in its worker so
+ * a big plate doesn't freeze the page.
  */
-import { createParser } from "./stubParser";
-import type { ParsedGcode } from "./gcodeTypes";
+import type { ParsedGcode } from "../gcode/types";
 
-export type { Feature, GcodeLayer, ParsedGcode } from "./gcodeTypes";
-export { FEATURES } from "./gcodeTypes";
+export type { Feature, GcodeLayer, ParsedGcode } from "../gcode/types";
+export { FEATURES } from "../gcode/types";
 
-/**
- * Parses G-code arriving as a stream of text, giving the page room to breathe
- * between pieces. `signal` stops it.
- */
+/** Parses G-code arriving as a stream of text, in a worker. `signal` stops it. */
 export async function parseStream(text: ReadableStream<string>, opts: { travel?: boolean; signal?: AbortSignal } = {}): Promise<ParsedGcode> {
-  const p = createParser({ travel: opts.travel });
-  const r = text.getReader();
-  let breath = performance.now();
-  for (;;) {
-    if (opts.signal?.aborted) {
-      await r.cancel().catch(() => {});
-      throw new DOMException("Stopped", "AbortError");
+  const worker = new Worker(new URL("../gcode/worker.ts", import.meta.url), { type: "module" });
+  try {
+    const done = new Promise<ParsedGcode>((resolve, reject) => {
+      worker.onmessage = (e: MessageEvent<ParsedGcode>) => resolve(e.data);
+      worker.onerror = (e) => reject(new Error(`The G-code couldn't be read: ${e.message || "the reader stopped"}`));
+      opts.signal?.addEventListener("abort", () => reject(new DOMException("Stopped", "AbortError")));
+    });
+    const r = text.getReader();
+    for (;;) {
+      if (opts.signal?.aborted) {
+        await r.cancel().catch(() => {});
+        throw new DOMException("Stopped", "AbortError");
+      }
+      const { done: end, value } = await r.read();
+      if (end) break;
+      worker.postMessage({ chunk: value, opts: { travel: opts.travel } });
     }
-    const { done, value } = await r.read();
-    if (done) break;
-    p.push(value);
-    // Let the page draw (progress) now and then.
-    if (performance.now() - breath > 40) {
-      await new Promise((res) => setTimeout(res, 0));
-      breath = performance.now();
-    }
+    worker.postMessage({ done: true });
+    return await done;
+  } finally {
+    worker.terminate();
   }
-  return p.finish();
 }
