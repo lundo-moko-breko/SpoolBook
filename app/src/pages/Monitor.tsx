@@ -3,7 +3,7 @@ import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { CameraHealth, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
@@ -907,6 +907,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
+            <CameraHealthDot id={entry.id} active={view === "camera" && l.camera} />
         </div>
         <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
@@ -1365,6 +1366,7 @@ function WallTile(props: {
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
       {watchAlert && <span className="watch-tile-label" title="Camera watch: open the printer to Pause, Ignore or say Not a problem">{alertLabel(watchAlert)}</span>}
+      <CameraHealthDot id={e.id} active={l.online} className="wall-cam-health" />
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
         {STYLE_LABEL[style]}
       </button>
@@ -1522,5 +1524,38 @@ function WallLink(props: { hash: string; onClose: () => void }) {
       )}
       {error && <div className="small" style={{ color: "var(--bad)" }}>{error}</div>}
     </div>
+  );
+}
+
+function CameraHealthDot(props: { id: string; active: boolean; className?: string }) {
+  const [health, setHealth] = useState<CameraHealth | null>(null);
+  usePoll(
+    async () => {
+      const h = await api.cameraHealth(props.id).catch(() => null);
+      setHealth(h);
+    },
+    2500,
+    props.active,
+    [props.id],
+  );
+  if (!props.active || !health) return null;
+  let state: "ok" | "warn" | "bad";
+  let title: string;
+  if (health.connected && health.last_frame_age_ms !== null && health.last_frame_age_ms < 3000) {
+    state = "ok";
+    title = `Camera connected · ${health.fps.toFixed(1)} fps`;
+  } else if (!health.connected && (health.fails > 0 || !!health.last_error)) {
+    state = "bad";
+    title = health.last_error ?? "Camera failing";
+  } else {
+    state = "warn";
+    title = health.last_error ?? "Camera reconnecting…";
+  }
+  return (
+    <span
+      className={`cam-health-dot ${state}${props.className ? ` ${props.className}` : ""}`}
+      title={title}
+      aria-label={title}
+    />
   );
 }

@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
-use spoolbook_scrying::{anycubic, bambu, moonraker, Job, Live, Route};
+use spoolbook_scrying::{anycubic, bambu, camera, moonraker, Job, Live, Route};
 
 use crate::{AppState, CmdResult};
 
@@ -33,6 +33,10 @@ struct Conn {
     objects: Option<moonraker::Objects>,
     /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera (None until it answers).
     lan_camera: Option<bool>,
+    /// Cached Moonraker/Anycubic camera relay source for the current host.
+    camera_src: Option<Arc<dyn camera::Source>>,
+    /// Relay key last used for this printer's camera, for [`camera_health_now`].
+    camera_key: Option<String>,
     meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
     thumb: Option<(String, Option<String>)>,
@@ -323,28 +327,75 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
     Ok((w, host))
 }
 
-/// A camera picture right now (data URL).
-pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
+/// Resolves the shared camera relay source for a printer (caching Moonraker sources per host).
+fn camera_source_for(state: &AppState, id: &str) -> CmdResult<(String, Arc<dyn camera::Source>)> {
     let (w, host) = find(state, id)?;
-    if w.route.kind == "anycubic" {
-        return moonraker::Client::new(&host).snapshot().map_err(|_| NO_LAN_CAMERA.to_string());
-    }
+    let c = conn(id);
     if w.route.kind == "bambu" {
-        return bambu::snapshot(&bambu_target(&w, &host)?);
+        let src: Arc<dyn camera::Source> = Arc::new(bambu::CameraSource(bambu_target(&w, &host)?));
+        let key = src.key();
+        let mut c = c.lock().unwrap();
+        if c.host != host {
+            *c = Conn { host, ..Default::default() };
+        }
+        c.camera_key = Some(key);
+        return Ok((w.route.kind, src));
     }
-    moonraker::Client::new(&host).snapshot()
+    {
+        let mut c = c.lock().unwrap();
+        if c.host != host {
+            *c = Conn { host: host.clone(), ..Default::default() };
+        }
+        if let Some(src) = &c.camera_src {
+            return Ok((w.route.kind, src.clone()));
+        }
+    }
+    let src = moonraker::Client::new(&host).camera_source();
+    let key = src.key();
+    {
+        let mut c = c.lock().unwrap();
+        if c.host == host {
+            c.camera_src = Some(src.clone());
+            c.camera_key = Some(key);
+        }
+    }
+    Ok((w.route.kind, src))
 }
 
-/// A printer's live camera stream, for the Hub to pass on to phones.
+/// A camera picture right now (data URL), served through the shared relay.
+pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
+    let (kind, src) = camera_source_for(state, id)?;
+    let res = camera::snapshot_data_url(src);
+    if kind == "anycubic" {
+        res.map_err(|_| NO_LAN_CAMERA.to_string())
+    } else {
+        res
+    }
+}
+
+/// A printer's live camera stream, served through the shared relay.
 pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
-    let (w, host) = find(state, id)?;
-    if w.route.kind == "anycubic" {
-        return moonraker::Client::new(&host).open_stream().map_err(|_| NO_LAN_CAMERA.to_string());
+    let (kind, src) = camera_source_for(state, id)?;
+    let res = camera::open_stream(src);
+    if kind == "anycubic" {
+        res.map_err(|_| NO_LAN_CAMERA.to_string())
+    } else {
+        res
     }
-    if w.route.kind == "bambu" {
-        return bambu::open_stream(&bambu_target(&w, &host)?);
-    }
-    moonraker::Client::new(&host).open_stream()
+}
+
+/// Health of a printer's camera relay, or `None` if its camera hasn't been used yet.
+pub fn camera_health_now(state: &AppState, id: &str) -> Option<camera::Health> {
+    let key = conn(id).lock().unwrap().camera_key.clone().or_else(|| {
+        let (w, host) = find(state, id).ok()?;
+        if w.route.kind == "bambu" {
+            let src = bambu::CameraSource(bambu_target(&w, &host).ok()?);
+            Some(camera::Source::key(&src))
+        } else {
+            None
+        }
+    })?;
+    camera::health(&key)
 }
 
 /// The picture the slicer put in the file being printed (data URL), if any.
@@ -438,11 +489,20 @@ pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
     let e = code_entry(&id)?;
     if code.trim().is_empty() {
         let _ = e.delete_credential();
+        if let Some(c) = conns().lock().unwrap().get(&id) {
+            let mut c = c.lock().unwrap();
+            c.watch = None;
+            c.camera_src = None;
+            c.camera_key = None;
+        }
         return Ok(false);
     }
     e.set_password(code.trim()).map_err(|e| format!("Couldn't save the access code in the keychain: {e}"))?;
     if let Some(c) = conns().lock().unwrap().get(&id) {
-        c.lock().unwrap().watch = None;
+        let mut c = c.lock().unwrap();
+        c.watch = None;
+        c.camera_src = None;
+        c.camera_key = None;
     }
     Ok(true)
 }
@@ -482,6 +542,12 @@ pub async fn printers_live(app: tauri::AppHandle) -> CmdResult<Vec<LiveEntry>> {
 pub async fn printer_camera(app: tauri::AppHandle, id: String) -> CmdResult<String> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn printer_camera_health(app: tauri::AppHandle, id: String) -> Option<camera::Health> {
+    use tauri::Manager;
+    camera_health_now(&app.state::<AppState>(), &id)
 }
 
 #[tauri::command]
@@ -1123,6 +1189,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printers_live" => live_now(state).and_then(|v| to(serde_json::to_value(v))),
         "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
+        "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),

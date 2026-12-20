@@ -807,6 +807,7 @@ pub fn run() {
             portals::portal_sites,
             scrying::printers_live,
             scrying::printer_camera,
+            scrying::printer_camera_health,
             scrying::printer_thumbnail,
             scrying::printer_history,
             scrying::printer_light,

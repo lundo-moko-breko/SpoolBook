@@ -1219,6 +1219,15 @@ export interface LiveEntry {
   at: string;
 }
 
+export interface CameraHealth {
+  connected: boolean;
+  viewers: number;
+  fps: number;
+  last_frame_age_ms: number | null;
+  fails: number;
+  last_error: string | null;
+}
+
 /** A print from the printer's own history. */
 export interface PrinterJob {
   id: string;
