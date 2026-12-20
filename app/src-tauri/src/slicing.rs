@@ -104,10 +104,12 @@ pub(crate) struct Caps {
     /// Progress to a named pipe (used on Linux only, the one place Orca sends it).
     pub pipe: bool,
     pub statistics: bool,
+    /// `--allow-mix-temp`: filaments whose temperatures are far apart may print together.
+    pub mix_temp: bool,
 }
 
 pub(crate) fn caps_from_help(help: &str) -> Caps {
-    Caps { pipe: help.contains("--pipe"), statistics: help.contains("--export-statistics") }
+    Caps { pipe: help.contains("--pipe"), statistics: help.contains("--export-statistics"), mix_temp: help.contains("--allow-mix-temp") }
 }
 
 /// Asks the slicer once (per program and build) what it can do. A slicer that
@@ -180,8 +182,10 @@ pub(crate) fn cli_program(app: &Path) -> Option<PathBuf> {
 
 /// The slicer's command line: slice `plate` (0 = every plate) of `input`
 /// and export a project with the G-code in it (`.gcode.3mf`) to `out_dir/out_name`.
-/// `pipe` sends progress there; `statistics` adds each plate's statistics.
-pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, strict: bool, pipe: Option<&Path>, statistics: bool) -> Vec<OsString> {
+/// `pipe` sends progress there; `statistics` adds each plate's statistics;
+/// `mix_temp` lets filaments with far-apart temperatures print together.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, strict: bool, pipe: Option<&Path>, statistics: bool, mix_temp: bool) -> Vec<OsString> {
     let mut a: Vec<OsString> = vec![
         "--slice".into(),
         plate.to_string().into(),
@@ -199,6 +203,9 @@ pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, str
     }
     if statistics {
         a.push("--export-statistics".into());
+    }
+    if mix_temp {
+        a.push("--allow-mix-temp".into());
     }
     if let Some(p) = pipe {
         a.push("--pipe".into());
@@ -261,6 +268,22 @@ pub(crate) fn orca_code(code: i32) -> i32 {
     }
 }
 
+pub(crate) const MIX_TEMP_REFUSED: &str = "The filaments on a plate need temperatures too far apart, so the slicer stopped. If they can print together, tick \"Let filaments with different temperatures print together\" and slice again.";
+
+/// Whether the filaments a project uses are all one material (PETG and a
+/// high-speed PETG, say): their temperatures differ, but they print together.
+pub(crate) fn one_material(info: &spoolbook_slicers::project::ProjectInfo) -> bool {
+    let used: Vec<String> = info
+        .types
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| info.used.get(*i).copied().unwrap_or(true))
+        .map(|(_, t)| t.trim().to_ascii_uppercase())
+        .filter(|t| !t.is_empty())
+        .collect();
+    used.len() > 1 && used.iter().all(|t| *t == used[0])
+}
+
 /// Why an Orca-family slicer stopped, in plain words, by its exit code
 /// (`CLI_*` in its source); the same on every computer.
 pub(crate) fn orca_error(code: i32) -> Option<&'static str> {
@@ -282,7 +305,7 @@ pub(crate) fn orca_error(code: i32) -> Option<&'static str> {
         -58 => "A plate took too long to slice. Try a simpler model or thicker layers.",
         -59 => "A plate has too many faces. Try a simpler model.",
         -61 => "A filament doesn't suit the build plate the project uses.",
-        -62 => "The filaments on a plate need temperatures too far apart.",
+        -62 => MIX_TEMP_REFUSED,
         -63 | -64 => "Objects collide while printing. Open the project in the slicer to see where.",
         -65 => "Some settings can't be used with spiral vase mode.",
         -66 | -68 => "Some filaments can't be printed by the nozzle they're mapped to.",
@@ -449,7 +472,7 @@ pub(crate) fn apply_progress(s: &mut SliceStatus, line: &str) -> bool {
         s.plate = i as u32;
     }
     if let Some(w) = v.get("warning").and_then(|x| x.as_str()) {
-        for l in w.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        for l in w.lines().map(str::trim).filter(|l| !l.is_empty()).map(plain_warning) {
             if !s.warnings.iter().any(|x| x == l) {
                 s.warnings.push(l.to_string());
             }
@@ -463,6 +486,15 @@ pub(crate) fn apply_progress(s: &mut SliceStatus, line: &str) -> bool {
         };
     }
     true
+}
+
+/// A slicer warning in plain words, where SpoolBook knows it.
+pub(crate) fn plain_warning(w: &str) -> &str {
+    if w.starts_with("Selected nozzle temperatures are incompatible") {
+        "These filaments print at temperatures far apart. Watch the first layers and the filament changes."
+    } else {
+        w
+    }
 }
 
 /// Progress from the files the slicer leaves, when it sends none: each plate's
@@ -570,7 +602,8 @@ fn read_lines(pipe: &mut std::fs::File, rest: &mut String) -> Vec<String> {
 
 /// Starts a slice in the background; returns its job id.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str, source: &str, plate: u32, strict: bool, from_rev: Option<String>) -> Result<String, String> {
+/// `mix_temp`: you said filaments with far-apart temperatures may print together.
+pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str, source: &str, plate: u32, strict: bool, mix_temp: bool, from_rev: Option<String>) -> Result<String, String> {
     let mut all = jobs().lock().unwrap();
     if let Some(j) = all.values().find(|j| j.status.state == "running") {
         return Err(format!("{} is already slicing {}. Wait for it, or cancel it first.", j.status.slicer, j.status.source));
@@ -589,9 +622,12 @@ pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str
     let pipe_path = tmp.join("progress.pipe");
     let pipe = if can.pipe { progress_pipe(&pipe_path) } else { None };
     // How many plates, so progress can count them when the slicer doesn't say.
-    let plate_count = if plate > 0 { 1 } else { std::fs::read(&copy).ok().and_then(|b| spoolbook_slicers::project::read_project(&b).ok()).map(|i| i.plates as u32).unwrap_or(0) };
+    let info = std::fs::read(&copy).ok().and_then(|b| spoolbook_slicers::project::read_project(&b).ok());
+    let plate_count = if plate > 0 { 1 } else { info.as_ref().map(|i| i.plates as u32).unwrap_or(0) };
+    // One material at different temperatures (two PETGs) always may.
+    let mix = can.mix_temp && (mix_temp || info.as_ref().map(one_material).unwrap_or(false));
     let child = Command::new(&program)
-        .args(args(&copy, &out_dir, "slice.gcode.3mf", plate, strict, pipe.as_ref().map(|_| pipe_path.as_path()), can.statistics))
+        .args(args(&copy, &out_dir, "slice.gcode.3mf", plate, strict, pipe.as_ref().map(|_| pipe_path.as_path()), can.statistics, mix))
         .current_dir(&tmp)
         .stdin(Stdio::null())
         .stdout(std::fs::File::create(tmp.join("out.log")).map_err(|e| e.to_string())?)
@@ -748,28 +784,28 @@ mod tests {
 
     #[test]
     fn command_line_slices_a_copy_into_a_project_with_gcode() {
-        let a: Vec<String> = args(Path::new("/t/project.3mf"), Path::new("/t/out"), "slice.gcode.3mf", 0, false, None, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let a: Vec<String> = args(Path::new("/t/project.3mf"), Path::new("/t/out"), "slice.gcode.3mf", 0, false, None, false, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(a[..6], ["--slice", "0", "--outputdir", "/t/out", "--export-3mf", "slice.gcode.3mf"]);
         assert_eq!(a.last().unwrap(), "/t/project.3mf");
         assert!(!a.contains(&"--strict".to_string()));
         // Never the slicer's presets: no settings files are loaded.
         assert!(!a.iter().any(|x| x.starts_with("--load")));
-        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 2, true, None, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 2, true, None, false, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert!(s.contains(&"--strict".to_string()) && s[1] == "2");
         assert!(!s.contains(&"--pipe".to_string()) && !s.contains(&"--export-statistics".to_string()), "new flags only when the slicer lists them");
-        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 0, false, Some(Path::new("/t/progress.pipe")), true).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 0, false, Some(Path::new("/t/progress.pipe")), true, true).iter().map(|s| s.to_string_lossy().into_owned()).collect();
         let at = s.iter().position(|x| x == "--pipe").unwrap();
         assert_eq!(s[at + 1], "/t/progress.pipe");
-        assert!(s.contains(&"--export-statistics".to_string()));
+        assert!(s.contains(&"--export-statistics".to_string()) && s.contains(&"--allow-mix-temp".to_string()));
         assert_eq!(s.last().unwrap(), "p.3mf", "the project comes last");
     }
 
     #[test]
     fn what_the_slicer_offers_comes_from_its_help() {
         // OrcaSlicer 2.5.4's --help, cut down.
-        let orca = " --export-statistics Write the statistics of each sliced plate as JSON\n --pipe pipename     Send progress to pipe.\n --strict            Exit non-zero";
-        assert_eq!(caps_from_help(orca), Caps { pipe: true, statistics: true });
-        assert_eq!(caps_from_help(" --pipe pipename     Send progress to pipe."), Caps { pipe: true, statistics: false });
+        let orca = " --allow-mix-temp    Allow filaments with high/low temperature to be printed together.\n --export-statistics Write the statistics of each sliced plate as JSON\n --pipe pipename     Send progress to pipe.\n --strict            Exit non-zero";
+        assert_eq!(caps_from_help(orca), Caps { pipe: true, statistics: true, mix_temp: true });
+        assert_eq!(caps_from_help(" --pipe pipename     Send progress to pipe."), Caps { pipe: true, ..Default::default() });
         assert_eq!(caps_from_help(""), Caps::default());
     }
 
@@ -792,6 +828,8 @@ mod tests {
         apply_progress(&mut s, r#"{"message":"Exporting 3mf","plate_count":1,"plate_index":0,"plate_percent":97,"total_percent":97}"#);
         assert_eq!((s.stage.as_str(), s.plate), ("Saving the sliced project", 1));
         assert!(!apply_progress(&mut s, "not json"));
+        apply_progress(&mut s, r#"{"warning":"Selected nozzle temperatures are incompatible. Each filament's nozzle temperature must fall within the recommended nozzle temperature range of the other filaments.","total_percent":40}"#);
+        assert!(s.warnings.last().unwrap().starts_with("These filaments print at temperatures far apart"));
     }
 
     #[test]
@@ -844,7 +882,7 @@ mod tests {
     fn real_orca_slices_with_progress() {
         let (Ok(bin), Ok(project)) = (std::env::var("SPOOLBOOK_ORCA_BIN"), std::env::var("SPOOLBOOK_SLICE_PROJECT")) else { return };
         println!("{:?}", caps(Path::new(&bin)));
-        let job = start(PathBuf::from(bin), "orcaslicer", Path::new(&project), "a1", "real.3mf", 0, false, None).unwrap();
+        let job = start(PathBuf::from(bin), "orcaslicer", Path::new(&project), "a1", "real.3mf", 0, false, std::env::var("SPOOLBOOK_MIX_TEMP").is_ok(), None).unwrap();
         let mut seen = Vec::new();
         loop {
             let s = status(&job, |p, name, _| {
@@ -896,6 +934,17 @@ mod tests {
         assert_eq!((cfg["retraction_distances_when_cut"].clone(), cfg["layer_height"].clone()), (json!(["18"]), json!("0.16")));
         assert_eq!(spoolbook_slicers::project::unzip(&b, "3D/3dmodel.model").unwrap(), b"<model/>");
         assert!(make_cli_safe(&p).is_empty(), "nothing left to change");
+    }
+
+    #[test]
+    fn one_material_at_different_temperatures_may_mix() {
+        use spoolbook_slicers::project::ProjectInfo;
+        // Ryan's 3-button test: TPU (unused), JAYO HS PETG, PLA (unused), Anycubic PETG.
+        let mut info = ProjectInfo { types: ["TPU", "PETG", "PLA", "PETG"].map(String::from).to_vec(), used: vec![false, true, false, true], ..Default::default() };
+        assert!(one_material(&info));
+        info.used[2] = true;
+        assert!(!one_material(&info), "PLA with PETG is your call");
+        assert!(!one_material(&ProjectInfo { types: vec!["PETG".into()], used: vec![true], ..Default::default() }), "one filament has nothing to mix");
     }
 
     #[test]
@@ -956,8 +1005,8 @@ mod tests {
         std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
         let input = d.path().join("bin_BL-A1.3mf");
         std::fs::write(&input, b"PK project").unwrap();
-        let job = start(fake, "orcaslicer", &input, "a1", "bin_BL-A1.3mf", 0, false, Some("r2".into())).unwrap();
-        assert!(start(PathBuf::from("/nope"), "orcaslicer", &input, "a1", "x.3mf", 0, false, None).unwrap_err().contains("already slicing"));
+        let job = start(fake, "orcaslicer", &input, "a1", "bin_BL-A1.3mf", 0, false, false, Some("r2".into())).unwrap();
+        assert!(start(PathBuf::from("/nope"), "orcaslicer", &input, "a1", "x.3mf", 0, false, false, None).unwrap_err().contains("already slicing"));
         let mut kept = None;
         for _ in 0..100 {
             let s = status(&job, |p, name, rev| {

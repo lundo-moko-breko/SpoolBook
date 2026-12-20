@@ -6,6 +6,7 @@ import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
 import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
+import { printerCode } from "../printerCode";
 import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
@@ -524,6 +525,7 @@ const ROLE_ORDER = ["base", "variant", "revision"];
 
 function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
   const a = props.rec.record;
+  const ws = useWorkshop();
   const desktop = !inHub;
   const [pic, setPic] = useState<string | undefined>(a.cover);
   const [error, setError] = useState<string | null>(null);
@@ -534,7 +536,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [editParts, setEditParts] = useState<VaultPart[] | null>(null);
-  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string } | null>(null);
+  const [fitting, setFitting] = useState<{ parts?: string[]; from?: string; printer?: string; thenSlice?: boolean } | null>(null);
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
   const [editingFile, setEditingFile] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
@@ -905,9 +907,20 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           onStarted={(job, slicerName) => { setSliceJob(job); setSlice({ job, state: "running", artifact: a.id, source: slicing.work ? `.spoolbook/work/${slicing.path}` : slicing.path, slicer: slicerName, seconds: 0, stage: "Starting", warnings: [], error: "", file: "" }); }}
           onCancel={() => slice && api.vaultSliceCancel(slice.job).then((s) => { setSlice(s); setSliceJob(null); }).catch((e) => setError(String(e)))}
           onClose={closeSlice}
+          onFilaments={
+            !slicing.work && !a.link
+              ? () => {
+                  // The printer the project was set up for, by the model code in its name (…_ac-kobras1m.3mf).
+                  const name = slicing.path.split("/").pop()!.toLowerCase();
+                  const printer = ws.companions.map((c) => c.record).find((p) => name.includes(`_${printerCode(p.brand, p.model).toLowerCase()}`))?.id;
+                  setFitting({ from: slicing.path, printer, thenSlice: true });
+                  closeSlice();
+                }
+              : undefined
+          }
         />
       )}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop && !fitting.thenSlice ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>

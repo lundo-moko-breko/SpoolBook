@@ -744,12 +744,13 @@ function SlicedPlates(props: { plates: SlicePlateStats[] }) {
  * kept in the model's sliced files, ready to print. The page follows the
  * slice (`status`), so this can close while it runs.
  */
-export function SliceDialog(props: { a: Artifact; path: string; work: boolean; status: SliceStatus | null; onStarted: (job: string, slicer: string) => void; onCancel: () => void; onClose: () => void }) {
+export function SliceDialog(props: { a: Artifact; path: string; work: boolean; status: SliceStatus | null; onStarted: (job: string, slicer: string) => void; onCancel: () => void; onClose: () => void; onFilaments?: () => void }) {
   const [slicers, setSlicers] = useState<{ id: string; name: string }[] | null>(null);
   const [slicer, setSlicer] = useState("");
   const [plateMode, setPlateMode] = useState<"all" | "one">("all");
   const [plate, setPlate] = useState(1);
   const [strict, setStrict] = useState(false);
+  const [mixTemp, setMixTemp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -761,7 +762,7 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
     setBusy(true);
     setError(null);
     try {
-      props.onStarted(await api.vaultSliceStart(props.a.id, props.path, { work: props.work, plate: plateMode === "one" ? plate : 0, strict, slicer: slicer || undefined }), slicers?.find((x) => x.id === slicer)?.name ?? "the slicer");
+      props.onStarted(await api.vaultSliceStart(props.a.id, props.path, { work: props.work, plate: plateMode === "one" ? plate : 0, strict, mixTemp, slicer: slicer || undefined }), slicers?.find((x) => x.id === slicer)?.name ?? "the slicer");
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -798,9 +799,23 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
                 {plateMode === "one" && <input type="number" min={1} max={99} value={plate} onChange={(e) => setPlate(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} aria-label="Plate number" />}
               </span>
             </label>
-            <label className="check">
-              <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Stop if the slicer warns about anything (like a part that needs supports)
-            </label>
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Stop if the slicer warns about anything (like a part that needs supports)
+              </label>
+            </div>
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={mixTemp} onChange={(e) => setMixTemp(e.target.checked)} /> Let filaments with different temperatures print together (one material, like two PETGs, always may)
+              </label>
+            </div>
+            {props.onFilaments && (
+              <p className="muted small">
+                Loaded something else?{" "}
+                <button className="btn small-btn" onClick={props.onFilaments}>Change filaments first…</button>{" "}
+                Pick the filament for each slot, save it as a new revision, and it slices that.
+              </p>
+            )}
             <div className="modal-foot">
               <button className="btn" onClick={props.onClose}>Cancel</button>
               <button className="btn primary" disabled={busy || !slicers?.length} onClick={start}>{busy ? "Starting…" : "Slice"}</button>

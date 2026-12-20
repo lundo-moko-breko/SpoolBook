@@ -933,8 +933,8 @@ export const api = {
     return [{ id: "orcaslicer", name: "OrcaSlicer" }];
   },
   /** Slices a .3mf of a model in the background with the project's own settings; returns the job. */
-  async vaultSliceStart(id: string, path: string, opts: { work?: boolean; plate?: number; strict?: boolean; slicer?: string } = {}): Promise<string> {
-    if (remote) return vcall("vault_slice_start", { id, path, work: !!opts.work, plate: opts.plate ?? 0, strict: !!opts.strict, slicer: opts.slicer ?? null });
+  async vaultSliceStart(id: string, path: string, opts: { work?: boolean; plate?: number; strict?: boolean; mixTemp?: boolean; slicer?: string } = {}): Promise<string> {
+    if (remote) return vcall("vault_slice_start", { id, path, work: !!opts.work, plate: opts.plate ?? 0, strict: !!opts.strict, mix_temp: !!opts.mixTemp, slicer: opts.slicer ?? null });
     previewSlice = { job: "preview", state: "running", artifact: id, source: path, slicer: "OrcaSlicer", seconds: 0, stage: "Slicing", warnings: [], error: "", file: "", at: Date.now() };
     return "preview";
   },
