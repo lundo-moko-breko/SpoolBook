@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
+import { useBack } from "../phoneBack";
 import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
@@ -54,6 +55,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
+  const closeModel = useCallback(() => setOpenId(null), []);
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
@@ -129,6 +131,7 @@ export default function VaultPage(props: { focus?: string | null }) {
     });
   }, [list, q, cat, tag]);
   const open = list.find((r) => r.record.id === openId);
+  useBack(open ? closeModel : null);
 
   const onSaved = (r: StoredRecord<Artifact>) => {
     setList((l) => [...l.filter((x) => x.record.id !== r.record.id), r].sort((a, b) => a.record.title.localeCompare(b.record.title)));
@@ -781,16 +784,21 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           />
         )}
 
-        {desktop && here && !a.link && (a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
+        {here && !a.link && (a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
           <div className="card vault-make">
             <h3>Make a .3mf project</h3>
             <p className="muted small">
               {(a.revisions?.length ?? 0) === 0 ? "This model has no .3mf project yet. Make one from its parts, so it can be opened, fitted to a printer and sliced." : "Make a new revision on main from the parts."}{" "}
-              The part files stay in source/ as they are.
+              The part files stay in source/ as they are.{!desktop && " The Hub does the work; you can leave this page."}
             </p>
             <div className="vault-make-btns">
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
+              {(a.parts ?? []).some((p) => /\.(stl|obj)$/i.test(p.path)) && (
+                <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">
+                  For a printer, pick filaments…
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -877,7 +885,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           tools={{
             openIn: desktop && here && useSlicer ? { name: useSlicer.name, go: () => { const f = sheetFor; setSheetFor(null); run(async () => { await api.vaultOpen(a.id, "slicer", f, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f} stays as it is.`); } } : undefined,
             slice: here && !a.link ? () => { setSlice(sliceJob ? slice : null); setSlicing({ path: sheetFor, work: false }); } : undefined,
-            fit: desktop && here ? () => { setFitting({ from: sheetFor }); setSheetFor(null); } : undefined,
+            fit: here ? () => { setFitting({ from: sheetFor }); setSheetFor(null); } : undefined,
             view: here ? () => setViewing({ path: sheetFor, title: a.title }) : undefined,
             show: desktop && here ? () => run(() => api.vaultOpen(a.id, "reveal", sheetFor)) : undefined,
             edit: here ? () => setEditingFile(sheetFor) : undefined,
@@ -899,7 +907,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           onClose={closeSlice}
         />
       )}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
     </>

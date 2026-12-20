@@ -291,6 +291,8 @@ fn chosen_parts_become_a_project() {
         "d",
         &["source/Arms/arm.stl".into(), "source/body.stl".into()],
         [128.0, 128.0],
+        &[],
+        &Default::default(),
     )
     .unwrap();
     let meshes = spoolbook_slicers::project::read_meshes(&fs::read(&p).unwrap()).unwrap();
@@ -316,6 +318,17 @@ fn chosen_parts_become_a_project() {
         spoolbook_slicers::project::read_project(&fs::read(&p).unwrap()).is_ok(),
         "the Print setup can read it"
     );
+    // Each part on the slot picked for it: project filament N is printer slot N.
+    let slots: Vec<(String, String, String)> = ["#FF0000", "#00FF00", "#0000FF"]
+        .iter()
+        .map(|c| (c.to_string(), "PLA".to_string(), format!("PLA {c}")))
+        .collect();
+    let picks = [("source/body.stl".to_string(), 3u32)].into_iter().collect();
+    let p = work::parts_project(&root, &a, "d", &["source/Arms/arm.stl".into(), "source/body.stl".into()], [128.0, 128.0], &slots, &picks).unwrap();
+    let info = spoolbook_slicers::project::read_project(&fs::read(&p).unwrap()).unwrap();
+    assert_eq!(info.colors.len(), 3);
+    assert_eq!(info.filaments.len(), 3);
+    assert_eq!(info.used, vec![true, false, true], "arms on 1 (the default), body on 3");
     assert!(part_thumb(&root, &a, "d", "source/body.stl")
         .unwrap()
         .is_some());

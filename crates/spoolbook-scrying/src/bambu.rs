@@ -999,6 +999,8 @@ const RELAY_IDLE: Duration = Duration::from_secs(30);
 const FRESH: Duration = Duration::from_secs(2);
 /// How long to wait for the next picture before giving up.
 const FRAME_WAIT: Duration = Duration::from_secs(15);
+/// How long an open stream keeps trying to get the camera back before it ends.
+const STREAM_GIVE_UP: Duration = Duration::from_secs(90);
 
 struct Feed {
     /// The latest picture and when it came.
@@ -1073,6 +1075,8 @@ fn relay_run(r: Arc<Relay>, t: Target) {
                 }
             }
             Err(_) => {
+                // Hang up cleanly so the printer frees its one camera slot for the retry.
+                let _ = s.sock.shutdown(std::net::Shutdown::Both);
                 return fail("The camera didn't send a picture. Check the access code, and that LAN Only Liveview is on.".to_string());
             }
         }
@@ -1155,7 +1159,16 @@ impl Mjpeg {
 impl Read for Mjpeg {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
         if self.at >= self.buf.len() {
-            let (seq, jpg) = next_frame(&self.relay, &self.target, self.seq).map_err(std::io::Error::other)?;
+            // A dropped camera connection is opened again; the stream waits through
+            // it rather than ending (an <img> keeps the last picture, looking frozen).
+            let since = Instant::now();
+            let (seq, jpg) = loop {
+                match next_frame(&self.relay, &self.target, self.seq) {
+                    Ok(x) => break x,
+                    Err(e) if since.elapsed() > STREAM_GIVE_UP => return Err(std::io::Error::other(e)),
+                    Err(_) => std::thread::sleep(Duration::from_secs(2)),
+                }
+            };
             self.seq = seq;
             self.fill(&jpg);
         }
@@ -1174,14 +1187,24 @@ impl Drop for Mjpeg {
     }
 }
 
+/// The first picture for a new stream: the latest if it's fresh, else the next one.
+fn first_frame(r: &Arc<Relay>, t: &Target) -> Result<(u64, Arc<Vec<u8>>), String> {
+    // Read under the lock and let it go BEFORE waiting: next_frame takes the same
+    // lock (holding it here froze the printer's camera for everyone).
+    let (seq, fresh) = {
+        let f = r.feed.lock().unwrap();
+        (f.seq, f.latest.as_ref().filter(|(at, _)| at.elapsed() < FRESH).map(|(_, b)| b.clone()))
+    };
+    match fresh {
+        Some(b) => Ok((seq, b)),
+        None => next_frame(r, t, seq),
+    }
+}
+
 pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String> {
     let r = relay(t);
-    let seq = r.feed.lock().unwrap().seq;
     // The first picture now, so a camera that won't answer says why instead of a blank stream.
-    let (seq, jpg) = match r.feed.lock().unwrap().latest.clone() {
-        Some((at, b)) if at.elapsed() < FRESH => (seq, b),
-        _ => next_frame(&r, t, seq)?,
-    };
+    let (seq, jpg) = first_frame(&r, t)?;
     r.feed.lock().unwrap().viewers += 1;
     let mut m = Mjpeg { relay: r, target: t.clone(), seq, buf: Vec::new(), at: 0 };
     m.fill(&jpg);
@@ -1191,6 +1214,24 @@ pub fn open_stream(t: &Target) -> Result<(String, Box<dyn Read + Send>), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_stream_never_waits_holding_the_lock() {
+        // Nothing listens on this port: the relay fails at once. Before the fix,
+        // open_stream held the feed lock while waiting and never came back.
+        let t = Target { host: "127.0.0.1:9".into(), serial: "TEST-LOCK".into(), code: "1".into(), pin: None };
+        let r = relay(&t);
+        r.feed.lock().unwrap().latest = Some((Instant::now() - Duration::from_secs(60), Arc::new(vec![0xFF, 0xD8])));
+        let (tx, rx) = std::sync::mpsc::channel();
+        let t2 = t.clone();
+        std::thread::spawn(move || tx.send(open_stream(&t2).map(|_| ())).unwrap());
+        let got = rx.recv_timeout(Duration::from_secs(20)).expect("open_stream came back");
+        assert!(got.is_err(), "no camera there");
+        assert!(r.feed.try_lock().is_ok(), "the lock is free");
+        // A fresh picture is handed out at once.
+        r.feed.lock().unwrap().latest = Some((Instant::now(), Arc::new(vec![0xFF, 0xD8, 1])));
+        assert_eq!(first_frame(&r, &t).unwrap().1[2], 1);
+    }
 
     #[test]
     fn print_message_maps_trays() {

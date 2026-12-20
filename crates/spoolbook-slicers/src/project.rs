@@ -542,8 +542,8 @@ pub fn test_3mf(target: &Target, title: &str, config: &Map<String, Value>, objec
             let _ = writeln!(model, "     <triangle v1=\"{}\" v2=\"{}\" v3=\"{}\"/>", t[0], t[1], t[2]);
         }
         model.push_str("    </triangles>\n   </mesh>\n  </object>\n");
-        let _ = writeln!(settings, "  <object id=\"{id}\">\n    <metadata key=\"name\" value=\"{}\"/>\n    <metadata key=\"extruder\" value=\"1\"/>", xml_escape(&o.mesh.name));
-        for (k, v) in &o.settings {
+        let _ = writeln!(settings, "  <object id=\"{id}\">\n    <metadata key=\"name\" value=\"{}\"/>\n    <metadata key=\"extruder\" value=\"{}\"/>", xml_escape(&o.mesh.name), o.settings.iter().find(|(k, _)| k == "extruder").map(|(_, v)| xml_escape(v)).unwrap_or_else(|| "1".into()));
+        for (k, v) in o.settings.iter().filter(|(k, _)| k != "extruder") {
             let _ = writeln!(settings, "    <metadata key=\"{}\" value=\"{}\"/>", xml_escape(k), xml_escape(v));
         }
         let _ = writeln!(settings, "    <part id=\"{id}\" subtype=\"normal_part\">\n      <metadata key=\"name\" value=\"{}\"/>\n    </part>\n  </object>", xml_escape(&o.mesh.name));

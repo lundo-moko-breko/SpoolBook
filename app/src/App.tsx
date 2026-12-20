@@ -3,6 +3,7 @@ import { DOCK_QUERY } from "./dock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
+import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
@@ -332,6 +333,7 @@ export default function App() {
           <span className="phone-bar-gap" />
           {!colorsOnly && <HerePicker compact />}
           <HubLink compact />
+          <PhoneBack />
         </div>
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">

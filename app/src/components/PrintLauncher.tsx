@@ -536,24 +536,25 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
             );
           })}
           <div className="print-open">
-            {slicers.map((s, i) => (
+            {inHub && props.output && <div className="small muted">The Hub writes the project for {c.nickname} into the model, then slices it there.</div>}
+            {!(inHub && props.output) && slicers.map((s, i) => (
               <button key={s.id} className={`btn ${i === 0 ? "primary big" : ""}`} disabled={!!busy || !process || !!blocked} onClick={() => open(s)}>
                 {busy === s.id ? "Opening…" : `Open in ${s.name}`}
               </button>
             ))}
             {props.output && slicers[0] && (
-              <button className="btn" disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false)} title="Writes the project for this printer into the model's Projects and revisions, without opening a slicer">
-                {busy === "save" ? "Saving…" : "Save to the Vault only"}
+              <button className={`btn ${inHub ? "primary big" : ""}`} disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false)} title="Writes the project for this printer into the model's Projects and revisions, without opening a slicer">
+                {busy === "save" ? "Saving…" : inHub ? "Save and slice" : "Save to the Vault only"}
               </button>
             )}
           </div>
-          <label className="check small print-open-check">
+          {!inHub && <label className="check small print-open-check">
             <input type="checkbox" checked={alsoCast} onChange={(e) => setAlsoCast(e.target.checked)} />
             <span>
               Also add these presets (process and filaments) to the slicer
               <span className="muted"> · Unchecked: the slicer shows them while this project is open, but doesn't keep them.</span>
             </span>
-          </label>
+          </label>}
         </section>
         {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
 

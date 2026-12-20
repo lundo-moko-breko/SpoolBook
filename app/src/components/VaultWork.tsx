@@ -6,6 +6,8 @@ import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
+import { feedsOf, isAt, slotActive, slotLabel, spoolColor } from "../spools";
+import { materialOf } from "../supports";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
@@ -201,7 +203,7 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void; onSlice?: (file: string) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
@@ -209,6 +211,24 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = printers.find((x) => x.id === pid);
+  // The printer's feeding slots with a spool in them, in its order: project filament N is slot N.
+  const loaded = p
+    ? feedsOf(p).flatMap((f) =>
+        Array.from({ length: f.slots }, (_, i) => i + 1)
+          .filter((slot) => slotActive(p, f, slot))
+          .flatMap((slot) => {
+            const sp = ws.spools.map((x) => x.record).find((x) => !x.emptied && isAt(x, p, f.id, slot));
+            if (!sp) return [];
+            const r = ws.reagentById.get(sp.reagent_id)?.reagent;
+            const name = `${r ? `${r.brand} ${r.name}` : sp.reagent_id} ${sp.color ?? ""}`.trim();
+            return [{ label: slotLabel(p, f.id, slot) || `${f.name} ${slot}`, name, color: spoolColor(ws.stash, sp).hex || "#FFFFFF", material: materialOf(r) || "PLA" }];
+          }),
+      )
+    : [];
+  // Which slot prints each part (1-based); a part not picked prints with slot 1.
+  const [picks, setPicks] = useState<Record<string, number>>({});
+  const partList = (props.parts ?? []).map((path) => ({ path, name: props.a.parts?.find((x) => x.path === path)?.name ?? path.split("/").pop() ?? path }));
+  const pickFor = (path: string) => Math.min(picks[path] ?? 1, Math.max(1, loaded.length));
   const make = async () => {
     if (!p) return;
     setBusy(true);
@@ -217,7 +237,9 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
       const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
       const bv = cat?.build_volume;
       const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
-      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id);
+      const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
+      const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
+      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
       setMade({ ...r, printer: p.id });
     } catch (e) {
       setError(errText(e));
@@ -252,6 +274,26 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                 </select>
               </label>
             )}
+            {!props.from && partList.length > 0 && loaded.length > 1 && (
+              <div className="vault-fit-slots">
+                <h3>Filament for each part</h3>
+                <p className="muted small">What's loaded in {p?.nickname} now. Change it in the next step if you load something else.</p>
+                {partList.map((x) => {
+                  const k = pickFor(x.path);
+                  return (
+                    <label key={x.path} className="field vault-fit-slot">
+                      <span><span className="vault-fit-dot" style={{ background: loaded[k - 1]?.color }} /> {x.name}</span>
+                      <select value={k} onChange={(e) => setPicks({ ...picks, [x.path]: Number(e.target.value) })}>
+                        {loaded.map((l, i) => (
+                          <option key={i} value={i + 1}>{l.label}: {l.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+            {!props.from && partList.length > 0 && loaded.length === 1 && <p className="muted small">Everything prints with {loaded[0].name} ({loaded[0].label}).</p>}
             {props.parts && props.parts.length > 1 && <p className="muted small">Each part is placed once per its "how many to print", in rows on the plate. Arrange them in the slicer if they don't fit.</p>}
             <div className="modal-foot">
               <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
@@ -272,8 +314,10 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                   try {
                     const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`);
                     props.onKept?.(r);
-                    props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). Use Slice… or Open in the slicer from there.${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
+                    const kept = r.record.revisions?.filter((x) => x.branch === branch).slice(-1)[0]?.file ?? r.record.revisions?.slice(-1)[0]?.file;
+                    props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). ${props.onSlice && kept ? "Slicing it next." : "Use Slice… or Open in the slicer from there."}${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
                     props.onClose();
+                    if (props.onSlice && kept) props.onSlice(kept);
                   } catch (e) {
                     setError(`It was written, but not kept in Projects and revisions: ${errText(e)}. It's under Working copies.`);
                     props.onOpened();

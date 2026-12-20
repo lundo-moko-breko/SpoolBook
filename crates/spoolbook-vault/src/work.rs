@@ -338,6 +338,8 @@ pub fn parts_project(
     device: &str,
     parts: &[String],
     center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
 ) -> Result<PathBuf> {
     use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
     if parts.is_empty() {
@@ -382,14 +384,26 @@ pub fn parts_project(
                     vertices: vertices.clone(),
                     triangles: triangles.clone(),
                 },
-                settings: vec![],
+                settings: extruders
+                    .get(rel)
+                    .filter(|n| **n as usize <= filaments.len().max(1) && **n > 0)
+                    .map(|n| vec![("extruder".to_string(), n.to_string())])
+                    .unwrap_or_default(),
             });
         }
     }
     lay_out(&mut objects, center);
     let mut config = serde_json::Map::new();
-    config.insert("filament_colour".into(), serde_json::json!(["#FFFFFF"]));
-    config.insert("filament_type".into(), serde_json::json!(["PLA"]));
+    // One project filament (color, type, name) per printer slot picked for (in the printer's
+    // order), so the Print setup maps filament N to that slot.
+    if filaments.is_empty() {
+        config.insert("filament_colour".into(), serde_json::json!(["#FFFFFF"]));
+        config.insert("filament_type".into(), serde_json::json!(["PLA"]));
+    } else {
+        config.insert("filament_colour".into(), serde_json::json!(filaments.iter().map(|f| f.0.clone()).collect::<Vec<_>>()));
+        config.insert("filament_type".into(), serde_json::json!(filaments.iter().map(|f| f.1.clone()).collect::<Vec<_>>()));
+        config.insert("filament_settings_id".into(), serde_json::json!(filaments.iter().map(|f| f.2.clone()).collect::<Vec<_>>()));
+    }
     let bytes = test_3mf(
         &Target {
             app: "OrcaSlicer-2.3.0".into(),

@@ -415,7 +415,11 @@ pub struct Standards {
 /// slicer keeps them. Nothing is copied into the library.
 #[tauri::command]
 pub fn slicer_standards(state: State<'_, AppState>, slicer: String, kind: String) -> CmdResult<Standards> {
-    let ix = index(&state, &slicer, None)?;
+    standards_now(&state, slicer, kind)
+}
+
+fn standards_now(state: &AppState, slicer: String, kind: String) -> CmdResult<Standards> {
+    let ix = index(state, &slicer, None)?;
     let printers = ix.standards("machine").into_iter().map(|s| s.name).collect();
     Ok(Standards { name: slicers::name_of(&slicer), presets: ix.standards(&kind), printers, slicer })
 }
@@ -425,6 +429,10 @@ pub fn slicer_standards(state: State<'_, AppState>, slicer: String, kind: String
 /// same brand and type for a filament.
 #[tauri::command]
 pub fn standard_pair(state: State<'_, AppState>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
+    pair_now(&state, from_slicer, kind, name, to_slicer, printer)
+}
+
+fn pair_now(state: &AppState, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
     let from = index(&state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
     Ok(index(&state, &to_slicer, None)?.pair(&from, &printer))
 }
@@ -1050,6 +1058,10 @@ pub struct ConnectionRow {
 /// The printer presets the user made in a slicer for this printer, with a connection set up.
 #[tauri::command]
 pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
+    connections_now(&state, slicer, account, printer)
+}
+
+fn connections_now(state: &AppState, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
     let cfg = cfg_for(&slicer)?;
     let ix = index(&state, &slicer, Some(&account))?;
     Ok(sl::connections(&cfg)
@@ -1067,6 +1079,39 @@ pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: S
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
+    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open })
+}
+
+/// `slicer_open_project`'s arguments, as a phone sends them to the Hub.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct OpenProject {
+    slicer: String,
+    account: String,
+    printer: String,
+    process: String,
+    slots: Vec<StarterSlot>,
+    title: String,
+    #[serde(default)]
+    recipes: Option<Vec<RecipeIn>>,
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    process_name: Option<String>,
+    #[serde(default)]
+    bed_type: Option<String>,
+    #[serde(default)]
+    remap: Option<Vec<usize>>,
+    #[serde(default)]
+    connection: Option<String>,
+    #[serde(default)]
+    pub output: Option<String>,
+    #[serde(default)]
+    pub open: Option<bool>,
+}
+
+pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<StarterDone> {
+    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open } = a;
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1541,4 +1586,60 @@ pub fn slicer_put_back(state: State<'_, AppState>, items: Vec<AddedRef>) -> CmdR
     write_log(&state, &log)?;
     write_out(&state, &outs)?;
     Ok(InOutDone { done, skipped, running, backups: Vec::new() })
+}
+
+/// Print setup for a phone or tablet (spec §6e): the Hub reads its own
+/// slicers' presets and writes the fitted project into the model store. It
+/// never opens a slicer for a phone, and only reads or writes inside the store.
+pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Value>> {
+    #[derive(Deserialize)]
+    struct Slicer {
+        slicer: String,
+    }
+    #[derive(Deserialize)]
+    struct Kind {
+        slicer: String,
+        kind: String,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Pair {
+        from_slicer: String,
+        kind: String,
+        name: String,
+        to_slicer: String,
+        printer: String,
+    }
+    #[derive(Deserialize)]
+    struct Conn {
+        slicer: String,
+        account: String,
+        printer: String,
+    }
+    #[derive(Deserialize)]
+    struct Path_ {
+        path: String,
+    }
+    fn go<A: serde::de::DeserializeOwned, T: Serialize>(args: Value, f: impl FnOnce(A) -> CmdResult<T>) -> CmdResult<Value> {
+        let a: A = serde_json::from_value(args).map_err(|e| format!("Bad request: {e}"))?;
+        serde_json::to_value(f(a)?).map_err(|e| e.to_string())
+    }
+    Some(match cmd {
+        "slicer_list" => serde_json::to_value(slicers::list_now(state)).map_err(|e| e.to_string()),
+        "slicer_accounts" => go(args, |a: Slicer| slicer_accounts(a.slicer)),
+        "slicer_standards" => go(args, |a: Kind| standards_now(state, a.slicer, a.kind)),
+        "standard_pair" => go(args, |a: Pair| pair_now(state, a.from_slicer, a.kind, a.name, a.to_slicer, a.printer)),
+        "slicer_connections" => go(args, |a: Conn| connections_now(state, a.slicer, a.account, a.printer)),
+        "project_read" => go(args, |a: Path_| crate::vault::in_store(state, &a.path).and_then(|_| project_read(a.path))),
+        "slicer_open_project" => go(args, |mut a: OpenProject| {
+            let out = a.output.clone().ok_or("A phone can only save the project to the Vault.")?;
+            crate::vault::in_store(state, &out)?;
+            if let Some(src) = &a.source {
+                crate::vault::in_store(state, src)?;
+            }
+            a.open = Some(false);
+            open_project_now(state, a)
+        }),
+        _ => return None,
+    })
 }

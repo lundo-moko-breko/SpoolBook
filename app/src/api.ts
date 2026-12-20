@@ -137,6 +137,8 @@ export async function pingHub(): Promise<boolean> {
 const inflight = new Set<AbortController>();
 /** Slow commands (big reads, slicer work) get longer before we call them stuck. */
 const SLOW = /^(load_|list_|cast|open_|transmogrify|pull|scan|save_records|find_)/;
+/** Work the Hub does for a phone that can take minutes (the slicer orienting parts, building a project). */
+const VERY_SLOW = /^(vault_make_project|vault_parts_project|slicer_open_project)$/;
 /** Calls that timed out in a row although the Hub answered a ping: the page's connections are stuck. */
 let stuck = 0;
 
@@ -145,7 +147,7 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
     let res: Response;
     const ctl = new AbortController();
     inflight.add(ctl);
-    const t = setTimeout(() => ctl.abort(new DOMException("timeout", "TimeoutError")), SLOW.test(cmd) ? 90000 : 25000);
+    const t = setTimeout(() => ctl.abort(new DOMException("timeout", "TimeoutError")), VERY_SLOW.test(cmd) ? 600000 : SLOW.test(cmd) ? 90000 : 25000);
     try {
       res = await fetch(`/api/call/${cmd}`, {
         method: "POST",
@@ -1013,8 +1015,9 @@ export const api = {
     return previewPicture(path);
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string): Promise<{ source: string; output: string }> {
-    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null });
+  /** `slots`: the printer's loaded slots in order (project filament N = slot N); `extruders`: part path → filament number. */
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
     return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
   },
   /** Projects SpoolBook made for the slicer lately (desktop). */
