@@ -350,6 +350,23 @@ pub(crate) fn cli_safe_config(cfg: &mut serde_json::Map<String, serde_json::Valu
             }
         }
     }
+    // Orca's command line refreshes every printer setting the project doesn't
+    // list as its own from the printer's system preset (which has the 0 again),
+    // so list them as the project's own: the printer's entry is the last one.
+    if !changed.is_empty() {
+        if let Some(Value::Array(diffs)) = cfg.get_mut("different_settings_to_system") {
+            if let Some(Value::String(last)) = diffs.last_mut() {
+                for k in &changed {
+                    if !last.split(';').any(|x| x == k) {
+                        if !last.is_empty() {
+                            last.push(';');
+                        }
+                        last.push_str(k);
+                    }
+                }
+            }
+        }
+    }
     changed
 }
 
@@ -853,9 +870,15 @@ mod tests {
     fn unused_values_the_command_line_refuses_are_set_right() {
         use serde_json::json;
         // As Orca 2.5.4's Kobra S1 Max preset leaves them, in a project Orca saved.
-        let mut cfg = json!({"enable_long_retraction_when_cut": "0", "long_retractions_when_cut": ["0"], "retraction_distances_when_cut": ["0"], "filament_retraction_distances_when_cut": ["nil", "nil"]}).as_object().unwrap().clone();
+        let mut cfg = json!({"enable_long_retraction_when_cut": "0", "long_retractions_when_cut": ["0"], "retraction_distances_when_cut": ["0"], "filament_retraction_distances_when_cut": ["nil", "nil"],
+            "different_settings_to_system": ["top_shell_layers", "", "", "host_type"]}).as_object().unwrap().clone();
         assert_eq!(cli_safe_config(&mut cfg), vec!["retraction_distances_when_cut"]);
         assert_eq!(cfg["retraction_distances_when_cut"], json!(["18"]));
+        // Listed as the printer's own, or Orca takes it back from the system preset.
+        assert_eq!(cfg["different_settings_to_system"], json!(["top_shell_layers", "", "", "host_type;retraction_distances_when_cut"]));
+        let mut empty = json!({"retraction_distances_when_cut": ["0"], "different_settings_to_system": ["", ""]}).as_object().unwrap().clone();
+        cli_safe_config(&mut empty);
+        assert_eq!(empty["different_settings_to_system"], json!(["", "retraction_distances_when_cut"]));
         assert_eq!(cfg["filament_retraction_distances_when_cut"], json!(["nil", "nil"]));
         // In use: left for the slicer to name.
         let mut on = json!({"enable_long_retraction_when_cut": "2", "long_retractions_when_cut": ["1"], "retraction_distances_when_cut": ["0"]}).as_object().unwrap().clone();
