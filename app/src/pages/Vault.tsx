@@ -654,7 +654,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
         {note && <div className="notice">{note}</div>}
         {slice && !slicing && (
           <div className={`notice vault-slicing ${slice.state === "failed" ? "error" : ""}`}>
-            {slice.state === "running" ? <>Slicing {slice.source.split("/").pop()} with {slice.slicer}… {Math.floor(slice.seconds / 60)}:{String(slice.seconds % 60).padStart(2, "0")}</> : slice.state === "done" ? <>Sliced {slice.source.split("/").pop()}: it's under Ready to print{slice.warnings.length ? `, with ${slice.warnings.length} warning${slice.warnings.length === 1 ? "" : "s"}` : ""}.</> : slice.state === "failed" ? <>Slicing {slice.source.split("/").pop()} failed: {slice.error}</> : <>Slicing stopped.</>}
+            {slice.state === "running" ? <>{slice.stage && slice.stage !== "Slicing" ? slice.stage : "Slicing"} {slice.source.split("/").pop()} with {slice.slicer}…{slice.percent != null ? ` ${Math.round(slice.percent)}%` : ""} {Math.floor(slice.seconds / 60)}:{String(slice.seconds % 60).padStart(2, "0")}</> : slice.state === "done" ? <>Sliced {slice.source.split("/").pop()}: it's under Ready to print{slice.warnings.length ? `, with ${slice.warnings.length} warning${slice.warnings.length === 1 ? "" : "s"}` : ""}.</> : slice.state === "failed" ? <>Slicing {slice.source.split("/").pop()} failed: {slice.error}</> : <>Slicing stopped.</>}
             <button className="btn small-btn" onClick={() => setSlicing({ path: slice.source, work: false })}>{slice.state === "running" ? "Show" : "Details"}</button>
             {slice.state !== "running" && <button className="btn small-btn" onClick={() => setSlice(null)}>Dismiss</button>}
           </div>

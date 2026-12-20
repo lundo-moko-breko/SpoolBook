@@ -944,7 +944,13 @@ export const api = {
     if (!previewSlice) throw new Error("That slice isn't known here any more.");
     const s = previewSlice;
     s.seconds = Math.round((Date.now() - s.at) / 1000);
-    if (s.state === "running" && s.seconds >= 2) Object.assign(s, { state: "done", stage: "", file: `sliced/${s.source.split("/").pop()!.replace(/\.3mf$/i, "")}.gcode.3mf` });
+    const stages = ["Opening the project", "Generating walls", "Generating infill toolpath", "Generating G-code", "Saving the sliced project"];
+    if (s.state === "running") Object.assign(s, { percent: Math.min(97, ((Date.now() - s.at) / 4000) * 100), plate: 1, plate_count: 1, stage: stages[Math.min(4, Math.floor((Date.now() - s.at) / 800))] });
+    if (s.state === "running" && s.seconds >= 4)
+      Object.assign(s, {
+        state: "done", stage: "", percent: 100, file: `sliced/${s.source.split("/").pop()!.replace(/\.3mf$/i, "")}.gcode.3mf`,
+        plates: [{ plate: 1, time_s: 4930, grams: 61.4, cost: 1.23, layers: 240, filament_changes: 12, support_g: 4.2, tower_g: 3.1, flush_g: 9.8, filaments: [{ id: 1, grams: 48.2, meters: 16.1 }, { id: 2, grams: 13.2, meters: 4.4 }], objects: [{ name: "Bin", grams: 48.3, support_g: 4.2 }] }],
+      });
     return { ...s };
   },
   async vaultSliceCancel(job: string): Promise<SliceStatus> {

@@ -7,6 +7,21 @@
 //! A slice runs in the background. `status` reports it, and the first status
 //! after it finishes keeps the file (so the work that needs the library runs
 //! on a call that has it). One slice at a time per computer.
+//!
+//! What the slicer can tell us depends on its version and the computer, so
+//! SpoolBook asks its `--help` once and uses only what it lists:
+//! - `--pipe`: OrcaSlicer sends its progress (percent, stage, plate, warnings)
+//!   as JSON lines to a named pipe. Orca only does this on Linux.
+//! - `--export-statistics` (OrcaSlicer 2.5.3 and later): each plate's time,
+//!   grams per filament, support, flush and per object, as
+//!   `plate_N.statistics.json`.
+//! - `result.json` in the output folder (Orca writes it on Linux): the exit
+//!   reason in its own words.
+//!
+//! Without them, progress is counted from the plates' G-code files as they
+//! appear, and the exit code says why a slice failed. Warnings the slicer
+//! prints never fail a slice: only its exit code (or result) and a missing
+//! file do.
 
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -40,6 +55,96 @@ pub(crate) struct SliceStatus {
     pub error: String,
     /// The kept file in the model (`sliced/…`), once done.
     pub file: String,
+    /// How far along, 0–100, when it's known.
+    pub percent: Option<f32>,
+    /// The plate being sliced now (from 1) and how many there are; 0 = not known.
+    pub plate: u32,
+    pub plate_count: u32,
+    /// What each plate takes, once done (slicers that export statistics).
+    pub plates: Vec<PlateStats>,
+}
+
+/// What one sliced plate takes, from the slicer's statistics.
+#[derive(Clone, Serialize, Default, Debug, PartialEq)]
+pub(crate) struct PlateStats {
+    pub plate: u32,
+    pub time_s: f64,
+    pub grams: f64,
+    /// From the project's filament prices; 0 when they aren't set.
+    pub cost: f64,
+    pub layers: u64,
+    pub filament_changes: u64,
+    /// Grams that aren't the model: supports, the prime tower, flushing.
+    pub support_g: f64,
+    pub tower_g: f64,
+    pub flush_g: f64,
+    pub filaments: Vec<FilamentUse>,
+    pub objects: Vec<ObjectUse>,
+}
+
+/// One project filament's use on a plate.
+#[derive(Clone, Serialize, Default, Debug, PartialEq)]
+pub(crate) struct FilamentUse {
+    /// The project's filament number, from 1.
+    pub id: u64,
+    pub grams: f64,
+    pub meters: f64,
+}
+
+#[derive(Clone, Serialize, Default, Debug, PartialEq)]
+pub(crate) struct ObjectUse {
+    pub name: String,
+    pub grams: f64,
+    pub support_g: f64,
+}
+
+/// What a slicer's command line offers, from its `--help`.
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub(crate) struct Caps {
+    /// Progress to a named pipe (used on Linux only, the one place Orca sends it).
+    pub pipe: bool,
+    pub statistics: bool,
+}
+
+pub(crate) fn caps_from_help(help: &str) -> Caps {
+    Caps { pipe: help.contains("--pipe"), statistics: help.contains("--export-statistics") }
+}
+
+/// Asks the slicer once (per program and build) what it can do. A slicer that
+/// won't say gets today's command line.
+fn caps(program: &Path) -> Caps {
+    type Known = HashMap<(PathBuf, Option<std::time::SystemTime>), Caps>;
+    static C: OnceLock<Mutex<Known>> = OnceLock::new();
+    let key = (program.to_path_buf(), std::fs::metadata(program).and_then(|m| m.modified()).ok());
+    if let Some(c) = C.get_or_init(Default::default).lock().unwrap().get(&key) {
+        return *c;
+    }
+    let c = ask_help(program).map(|h| caps_from_help(&h)).unwrap_or_default();
+    C.get_or_init(Default::default).lock().unwrap().insert(key, c);
+    c
+}
+
+fn ask_help(program: &Path) -> Option<String> {
+    let dir = std::env::temp_dir().join("spoolbook-slice").join(format!("help-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).ok()?;
+    let out = dir.join("help.txt");
+    let mut child = Command::new(program).arg("--help").current_dir(&dir).stdin(Stdio::null()).stdout(std::fs::File::create(&out).ok()?).stderr(Stdio::null()).spawn().ok()?;
+    let started = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) if started.elapsed() > Duration::from_secs(20) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+            Err(_) => break,
+        }
+    }
+    let text = std::fs::read_to_string(&out).ok();
+    let _ = std::fs::remove_dir_all(&dir);
+    text
 }
 
 struct Job {
@@ -75,7 +180,8 @@ pub(crate) fn cli_program(app: &Path) -> Option<PathBuf> {
 
 /// The slicer's command line: slice `plate` (0 = every plate) of `input`
 /// and export a project with the G-code in it (`.gcode.3mf`) to `out_dir/out_name`.
-pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, strict: bool) -> Vec<OsString> {
+/// `pipe` sends progress there; `statistics` adds each plate's statistics.
+pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, strict: bool, pipe: Option<&Path>, statistics: bool) -> Vec<OsString> {
     let mut a: Vec<OsString> = vec![
         "--slice".into(),
         plate.to_string().into(),
@@ -90,6 +196,13 @@ pub(crate) fn args(input: &Path, out_dir: &Path, out_name: &str, plate: u32, str
     ];
     if strict {
         a.push("--strict".into());
+    }
+    if statistics {
+        a.push("--export-statistics".into());
+    }
+    if let Some(p) = pipe {
+        a.push("--pipe".into());
+        a.push(p.into());
     }
     a.push(input.into());
     a
@@ -135,7 +248,221 @@ pub(crate) fn notes_from(output: &str) -> (Vec<String>, Vec<String>) {
 /// Log lines about the slicer's own setup, not the print.
 fn is_noise(t: &str) -> bool {
     let l = t.to_ascii_lowercase();
-    ["opengl", "font", "locale", "language", "network", "plugin", "datadir", "gtk", "theme", "user_presets", "can not find", "load_from_json"].iter().any(|w| l.contains(w))
+    ["opengl", "font", "locale", "language", "network", "plugin", "datadir", "gtk", "theme", "user_presets", "can not find", "load_from_json", "xdg_runtime_dir"].iter().any(|w| l.contains(w))
+}
+
+/// Orca's exit code as it means it: its codes are negative, which Mac and
+/// Linux report as 256 minus the code (Windows keeps the sign).
+pub(crate) fn orca_code(code: i32) -> i32 {
+    if (128..=255).contains(&code) {
+        code - 256
+    } else {
+        code
+    }
+}
+
+/// Why an Orca-family slicer stopped, in plain words, by its exit code
+/// (`CLI_*` in its source); the same on every computer.
+pub(crate) fn orca_error(code: i32) -> Option<&'static str> {
+    Some(match code {
+        -2 => "The slicer didn't accept SpoolBook's command line. It may be too old or too new for this version of SpoolBook.",
+        -3 => "The slicer couldn't find the project file.",
+        -5 => "The slicer couldn't read the settings in the project.",
+        -6 => "The slicer couldn't read the models in the project.",
+        -14 => "The slicer ran out of memory. Try a model with fewer faces.",
+        -15 | -16 => "The slicer doesn't support the project's printer.",
+        -17 => "The project's process settings aren't made for its printer.",
+        -18 => "The project has a setting with a value the slicer won't take.",
+        -20 => "The printer's bed is smaller than the one the project was set up for.",
+        -24 => "The project was saved by a newer or test version of the slicer.",
+        -25 => "The slicer couldn't write the plate's statistics.",
+        -50 | -60 => "There's nothing to slice: the plate is empty, or nothing on it is printable and fully on the bed.",
+        -51 => "Some slicing settings in the project don't work together. Open it in the slicer to see which.",
+        -52 => "Some objects hang over the edge of the bed.",
+        -58 => "A plate took too long to slice. Try a simpler model or thicker layers.",
+        -59 => "A plate has too many faces. Try a simpler model.",
+        -61 => "A filament doesn't suit the build plate the project uses.",
+        -62 => "The filaments on a plate need temperatures too far apart.",
+        -63 | -64 => "Objects collide while printing. Open the project in the slicer to see where.",
+        -65 => "Some settings can't be used with spiral vase mode.",
+        -66 | -68 => "Some filaments can't be printed by the nozzle they're mapped to.",
+        -67 => "Only one TPU filament can be used in a print.",
+        -69 => "A mixed filament isn't set up right.",
+        -100 => "The slicer couldn't slice the model. Open the project in the slicer to see why.",
+        -101 => "The sliced paths run into each other (often the prime tower). Try moving the prime tower away from the models.",
+        -102 => "The sliced paths reach a part of the bed this printer's nozzles can't print.",
+        _ => return None,
+    })
+}
+
+/// What `result.json` (Orca on Linux) says: its code, its words, and the
+/// warnings it noted for each plate.
+pub(crate) fn read_result(text: &str) -> Option<(i32, String, Vec<String>)> {
+    let v: serde_json::Value = serde_json::from_str(text).ok()?;
+    let code = v.get("return_code")?.as_i64()? as i32;
+    let words = v.get("error_string").and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
+    let warns = v
+        .get("sliced_plates")
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|p| p.get("warning_message").and_then(|m| m.as_str())).flat_map(|m| m.lines().map(|l| l.trim().to_string())).filter(|l| !l.is_empty()).collect())
+        .unwrap_or_default();
+    Some((code, words, warns))
+}
+
+/// Whether a slice worked, and if not, why: the result file's reason, then
+/// the exit code's, then the slicer's last error line. Warnings never fail it.
+pub(crate) fn outcome(code: Option<i32>, made: bool, result: Option<&(i32, String, Vec<String>)>, log_errors: &[String]) -> Result<(), String> {
+    let rc = result.map(|r| r.0).or(code.map(orca_code));
+    if rc == Some(0) && made {
+        return Ok(());
+    }
+    if let Some(words) = rc.filter(|c| *c != 0).and_then(orca_error) {
+        return Err(words.to_string());
+    }
+    if let Some((c, words, _)) = result {
+        if *c != 0 && !words.is_empty() {
+            return Err(words.clone());
+        }
+    }
+    Err(log_errors.last().cloned().unwrap_or_else(|| match code {
+        Some(0) => "The slicer finished but made no file. Open the project in the slicer to see why.".into(),
+        Some(c) => format!("The slicer stopped with code {} and made no file. Open the project in the slicer to see why.", orca_code(c)),
+        None => "The slicer stopped without making a file.".into(),
+    }))
+}
+
+/// One line of Orca's progress pipe, applied to a status: overall percent
+/// (never going back), the stage in its words, the plate, and warnings.
+pub(crate) fn apply_progress(s: &mut SliceStatus, line: &str) -> bool {
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(line.trim()) else { return false };
+    if let Some(p) = v.get("total_percent").and_then(|x| x.as_f64()) {
+        let p = (p as f32).clamp(0.0, 100.0);
+        s.percent = Some(s.percent.map_or(p, |old| old.max(p)));
+    }
+    if let Some(n) = v.get("plate_count").and_then(|x| x.as_u64()).filter(|n| *n > 0) {
+        s.plate_count = n as u32;
+    }
+    if let Some(i) = v.get("plate_index").and_then(|x| x.as_u64()).filter(|i| *i > 0) {
+        s.plate = i as u32;
+    }
+    if let Some(w) = v.get("warning").and_then(|x| x.as_str()) {
+        for l in w.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            if !s.warnings.iter().any(|x| x == l) {
+                s.warnings.push(l.to_string());
+            }
+        }
+    } else if let Some(m) = v.get("message").and_then(|x| x.as_str()).map(str::trim).filter(|m| !m.is_empty()) {
+        s.stage = match m {
+            "Start to load files" => "Opening the project".into(),
+            "Slicing finished" => "Writing the G-code".into(),
+            "Exporting 3mf" => "Saving the sliced project".into(),
+            m => m.to_string(),
+        };
+    }
+    true
+}
+
+/// Progress from the files the slicer leaves, when it sends none: each plate's
+/// G-code appears as it's done.
+pub(crate) fn progress_from_files(s: &mut SliceStatus, out_dir: &Path) {
+    let done = std::fs::read_dir(out_dir)
+        .map(|d| d.flatten().filter(|e| e.file_name().to_str().map(|n| n.starts_with("plate_") && n.ends_with(".gcode")).unwrap_or(false)).count() as u32)
+        .unwrap_or(0);
+    let n = s.plate_count;
+    if n > 0 && done >= n {
+        s.stage = "Saving the sliced project".into();
+        s.plate = n;
+        s.percent = Some(95.0);
+    } else if n > 1 {
+        s.plate = done + 1;
+        s.stage = format!("Slicing plate {} of {n}", done + 1);
+        s.percent = Some(done as f32 * 95.0 / n as f32);
+    }
+}
+
+/// Each plate's statistics (`plate_N.statistics.json`), in plate order.
+pub(crate) fn read_stats(out_dir: &Path) -> Vec<PlateStats> {
+    let mut all: Vec<PlateStats> = std::fs::read_dir(out_dir)
+        .map(|d| {
+            d.flatten()
+                .filter_map(|e| {
+                    let name = e.file_name().to_string_lossy().into_owned();
+                    let n: u32 = name.strip_prefix("plate_")?.strip_suffix(".statistics.json")?.parse().ok()?;
+                    plate_stats(n, &std::fs::read_to_string(e.path()).ok()?)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    all.sort_by_key(|p| p.plate);
+    all
+}
+
+/// One plate's statistics file (format version 1).
+pub(crate) fn plate_stats(plate: u32, text: &str) -> Option<PlateStats> {
+    let v: serde_json::Value = serde_json::from_str(text).ok()?;
+    if v.get("version").and_then(|x| x.as_u64()) != Some(1) {
+        return None;
+    }
+    let s = v.get("summary")?;
+    let f = |o: &serde_json::Value, k: &str| o.get(k).and_then(|x| x.as_f64()).unwrap_or(0.0);
+    let part = |o: &serde_json::Value, k: &str| o.get(k).map(|p| f(p, "weight")).unwrap_or(0.0);
+    let fil: Vec<&serde_json::Value> = s.get("filaments").and_then(|x| x.as_array()).map(|a| a.iter().collect()).unwrap_or_default();
+    Some(PlateStats {
+        plate,
+        time_s: f(s, "time"),
+        grams: f(s, "weight"),
+        cost: f(s, "filament_cost"),
+        layers: s.get("layer_count").and_then(|x| x.as_u64()).unwrap_or(0),
+        filament_changes: s.get("filament_changes").and_then(|x| x.as_u64()).unwrap_or(0),
+        support_g: fil.iter().map(|x| part(x, "support")).sum(),
+        tower_g: fil.iter().map(|x| part(x, "prime_tower")).sum(),
+        flush_g: fil.iter().map(|x| part(x, "flush")).sum(),
+        filaments: fil.iter().map(|x| FilamentUse { id: x.get("id").and_then(|i| i.as_u64()).unwrap_or(0), grams: f(x, "weight"), meters: f(x, "length") / 1000.0 }).collect(),
+        objects: v
+            .get("objects")
+            .and_then(|x| x.as_array())
+            .map(|a| a.iter().map(|o| ObjectUse { name: o.get("name").and_then(|n| n.as_str()).unwrap_or("").to_string(), grams: f(o, "weight"), support_g: f(o, "support_weight") }).collect())
+            .unwrap_or_default(),
+    })
+}
+
+/// A named pipe for the slicer's progress, opened to read without waiting,
+/// so the slicer (which opens it without waiting too) finds a reader.
+#[cfg(target_os = "linux")]
+fn progress_pipe(path: &Path) -> Option<std::fs::File> {
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::OpenOptionsExt;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    // SAFETY: a valid, NUL-terminated path.
+    if unsafe { libc::mkfifo(c.as_ptr(), 0o600) } != 0 {
+        return None;
+    }
+    std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(path).ok()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn progress_pipe(_: &Path) -> Option<std::fs::File> {
+    None
+}
+
+/// What's waiting in the pipe, as whole lines (a part line waits in `rest`).
+fn read_lines(pipe: &mut std::fs::File, rest: &mut String) -> Vec<String> {
+    use std::io::Read;
+    let mut buf = [0u8; 8192];
+    loop {
+        match pipe.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => rest.push_str(&String::from_utf8_lossy(&buf[..n])),
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+    let mut lines = Vec::new();
+    while let Some(i) = rest.find('\n') {
+        lines.push(rest[..i].to_string());
+        rest.drain(..=i);
+    }
+    lines
 }
 
 /// Starts a slice in the background; returns its job id.
@@ -154,8 +481,13 @@ pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str
     let name = out_name(source, plate);
     let out_dir = tmp.join("out");
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    let can = caps(&program);
+    let pipe_path = tmp.join("progress.pipe");
+    let pipe = if can.pipe { progress_pipe(&pipe_path) } else { None };
+    // How many plates, so progress can count them when the slicer doesn't say.
+    let plate_count = if plate > 0 { 1 } else { std::fs::read(&copy).ok().and_then(|b| spoolbook_slicers::project::read_project(&b).ok()).map(|i| i.plates as u32).unwrap_or(0) };
     let child = Command::new(&program)
-        .args(args(&copy, &out_dir, "slice.gcode.3mf", plate, strict))
+        .args(args(&copy, &out_dir, "slice.gcode.3mf", plate, strict, pipe.as_ref().map(|_| pipe_path.as_path()), can.statistics))
         .current_dir(&tmp)
         .stdin(Stdio::null())
         .stdout(std::fs::File::create(tmp.join("out.log")).map_err(|e| e.to_string())?)
@@ -166,7 +498,7 @@ pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str
     all.insert(
         job.clone(),
         Job {
-            status: SliceStatus { job: job.clone(), state: "running".into(), artifact: artifact.into(), source: source.into(), slicer: crate::slicers::name_of(slicer).into(), stage: "Slicing".into(), ..Default::default() },
+            status: SliceStatus { job: job.clone(), state: "running".into(), artifact: artifact.into(), source: source.into(), slicer: crate::slicers::name_of(slicer).into(), stage: "Slicing".into(), plate_count, ..Default::default() },
             started: Instant::now(),
             child: Some(child.clone()),
             output: None,
@@ -177,13 +509,26 @@ pub(crate) fn start(program: PathBuf, slicer: &str, input: &Path, artifact: &str
     );
     drop(all);
     let id = job.clone();
-    std::thread::spawn(move || watch(&id, child, &tmp, &out_dir));
+    std::thread::spawn(move || watch(&id, child, &tmp, &out_dir, pipe));
     Ok(job)
 }
 
-/// Waits for the slicer, then notes what it made or why not.
-fn watch(job: &str, child: Arc<Mutex<Child>>, tmp: &Path, out_dir: &Path) {
+/// Follows the slicer's progress while it runs, then notes what it made or why not.
+fn watch(job: &str, child: Arc<Mutex<Child>>, tmp: &Path, out_dir: &Path, mut pipe: Option<std::fs::File>) {
     let started = Instant::now();
+    let mut rest = String::new();
+    let mut heard = false;
+    let mut follow = |rest: &mut String, heard: &mut bool| {
+        let lines = pipe.as_mut().map(|p| read_lines(p, rest)).unwrap_or_default();
+        let mut all = jobs().lock().unwrap();
+        let Some(j) = all.get_mut(job).filter(|j| j.status.state == "running") else { return };
+        for l in &lines {
+            *heard |= apply_progress(&mut j.status, l);
+        }
+        if !*heard {
+            progress_from_files(&mut j.status, out_dir);
+        }
+    };
     let code = loop {
         let done = child.lock().unwrap().try_wait();
         match done {
@@ -198,29 +543,41 @@ fn watch(job: &str, child: Arc<Mutex<Child>>, tmp: &Path, out_dir: &Path) {
                 }
                 return;
             }
-            Ok(None) => std::thread::sleep(Duration::from_millis(400)),
+            Ok(None) => {
+                follow(&mut rest, &mut heard);
+                std::thread::sleep(Duration::from_millis(400));
+            }
             Err(_) => break None,
         }
     };
+    follow(&mut rest, &mut heard);
     let text = [std::fs::read_to_string(tmp.join("err.log")).unwrap_or_default(), std::fs::read_to_string(tmp.join("out.log")).unwrap_or_default()].join("\n");
     let (warnings, errors) = notes_from(&text);
+    let result = std::fs::read_to_string(out_dir.join("result.json")).ok().and_then(|t| read_result(&t));
     let made = out_dir.join("slice.gcode.3mf");
+    let stats = read_stats(out_dir);
     let mut all = jobs().lock().unwrap();
     let Some(j) = all.get_mut(job) else { return };
     j.child = None;
     if j.status.state == "cancelled" {
         return;
     }
-    j.status.warnings = warnings;
-    if code == Some(0) && made.is_file() {
-        j.output = Some(made);
-        j.status.stage = "Keeping it in the Vault".into();
-    } else {
-        j.status.state = "failed".into();
-        j.status.error = errors.last().cloned().unwrap_or_else(|| match code {
-            Some(c) => format!("The slicer stopped with code {c} and made no file. Open the project in the slicer to see why."),
-            None => "The slicer stopped without making a file.".into(),
-        });
+    for w in warnings.into_iter().chain(result.iter().flat_map(|r| r.2.iter().cloned())) {
+        if !j.status.warnings.contains(&w) {
+            j.status.warnings.push(w);
+        }
+    }
+    match outcome(code, made.is_file(), result.as_ref(), &errors) {
+        Ok(()) => {
+            j.output = Some(made);
+            j.status.stage = "Keeping it in the Vault".into();
+            j.status.percent = Some(99.0);
+            j.status.plates = stats;
+        }
+        Err(e) => {
+            j.status.state = "failed".into();
+            j.status.error = e;
+        }
     }
 }
 
@@ -245,6 +602,7 @@ pub(crate) fn status(job: &str, keep: impl FnOnce(&Path, &str, Option<String>) -
             j.status.state = "done".into();
             j.status.file = file;
             j.status.stage.clear();
+            j.status.percent = Some(100.0);
         }
         Err(e) => {
             j.status.state = "failed".into();
@@ -286,14 +644,140 @@ mod tests {
 
     #[test]
     fn command_line_slices_a_copy_into_a_project_with_gcode() {
-        let a: Vec<String> = args(Path::new("/t/project.3mf"), Path::new("/t/out"), "slice.gcode.3mf", 0, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let a: Vec<String> = args(Path::new("/t/project.3mf"), Path::new("/t/out"), "slice.gcode.3mf", 0, false, None, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert_eq!(a[..6], ["--slice", "0", "--outputdir", "/t/out", "--export-3mf", "slice.gcode.3mf"]);
         assert_eq!(a.last().unwrap(), "/t/project.3mf");
         assert!(!a.contains(&"--strict".to_string()));
         // Never the slicer's presets: no settings files are loaded.
         assert!(!a.iter().any(|x| x.starts_with("--load")));
-        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 2, true).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 2, true, None, false).iter().map(|s| s.to_string_lossy().into_owned()).collect();
         assert!(s.contains(&"--strict".to_string()) && s[1] == "2");
+        assert!(!s.contains(&"--pipe".to_string()) && !s.contains(&"--export-statistics".to_string()), "new flags only when the slicer lists them");
+        let s: Vec<String> = args(Path::new("p.3mf"), Path::new("o"), "x", 0, false, Some(Path::new("/t/progress.pipe")), true).iter().map(|s| s.to_string_lossy().into_owned()).collect();
+        let at = s.iter().position(|x| x == "--pipe").unwrap();
+        assert_eq!(s[at + 1], "/t/progress.pipe");
+        assert!(s.contains(&"--export-statistics".to_string()));
+        assert_eq!(s.last().unwrap(), "p.3mf", "the project comes last");
+    }
+
+    #[test]
+    fn what_the_slicer_offers_comes_from_its_help() {
+        // OrcaSlicer 2.5.4's --help, cut down.
+        let orca = " --export-statistics Write the statistics of each sliced plate as JSON\n --pipe pipename     Send progress to pipe.\n --strict            Exit non-zero";
+        assert_eq!(caps_from_help(orca), Caps { pipe: true, statistics: true });
+        assert_eq!(caps_from_help(" --pipe pipename     Send progress to pipe."), Caps { pipe: true, statistics: false });
+        assert_eq!(caps_from_help(""), Caps::default());
+    }
+
+    #[test]
+    fn progress_follows_orcas_pipe() {
+        // Lines OrcaSlicer 2.5.4 sent slicing a two-object plate.
+        let mut s = SliceStatus::default();
+        for l in [
+            r#"{"message":"Start to load files","plate_count":0,"plate_index":0,"plate_percent":1,"total_percent":1}"#,
+            r#"{"message":"Slicing begins","plate_count":1,"plate_index":1,"plate_percent":4,"total_percent":6}"#,
+            r#"{"message":"Generating walls","plate_count":1,"plate_index":1,"plate_percent":15,"total_percent":16}"#,
+        ] {
+            assert!(apply_progress(&mut s, l));
+        }
+        assert_eq!((s.stage.as_str(), s.percent, s.plate, s.plate_count), ("Generating walls", Some(16.0), 1, 1));
+        apply_progress(&mut s, r#"{"warning":"Object a.stl can't be printed without supports.\nFloating regions","plate_count":1,"plate_index":1,"plate_percent":15,"total_percent":10}"#);
+        assert_eq!(s.stage, "Generating walls", "a warning isn't a stage");
+        assert_eq!(s.percent, Some(16.0), "never goes back");
+        assert_eq!(s.warnings, vec!["Object a.stl can't be printed without supports.", "Floating regions"]);
+        apply_progress(&mut s, r#"{"message":"Exporting 3mf","plate_count":1,"plate_index":0,"plate_percent":97,"total_percent":97}"#);
+        assert_eq!((s.stage.as_str(), s.plate), ("Saving the sliced project", 1));
+        assert!(!apply_progress(&mut s, "not json"));
+    }
+
+    #[test]
+    fn without_a_pipe_progress_counts_plates() {
+        let d = tempfile::tempdir().unwrap();
+        let mut s = SliceStatus { plate_count: 3, ..Default::default() };
+        progress_from_files(&mut s, d.path());
+        assert_eq!((s.stage.as_str(), s.plate, s.percent), ("Slicing plate 1 of 3", 1, Some(0.0)));
+        std::fs::write(d.path().join("plate_1.gcode"), "G1").unwrap();
+        progress_from_files(&mut s, d.path());
+        assert_eq!((s.stage.as_str(), s.plate), ("Slicing plate 2 of 3", 2));
+        for n in 2..=3 {
+            std::fs::write(d.path().join(format!("plate_{n}.gcode")), "G1").unwrap();
+        }
+        progress_from_files(&mut s, d.path());
+        assert_eq!(s.stage, "Saving the sliced project");
+        // One plate: only the end is known.
+        let mut one = SliceStatus { stage: "Slicing".into(), plate_count: 1, ..Default::default() };
+        progress_from_files(&mut one, tempfile::tempdir().unwrap().path());
+        assert_eq!((one.stage.as_str(), one.percent), ("Slicing", None));
+    }
+
+    #[test]
+    fn only_the_exit_code_or_result_fails_a_slice() {
+        let errs = vec!["XDG noise".to_string()];
+        // Warnings and error-looking lines don't fail a slice that made its file.
+        assert_eq!(outcome(Some(0), true, None, &errs), Ok(()));
+        // Orca's -17, as Linux and Mac report it (239) and as Windows does.
+        let want = Err("The project's process settings aren't made for its printer.".to_string());
+        assert_eq!(outcome(Some(239), false, None, &errs), want);
+        assert_eq!(outcome(Some(-17), false, None, &errs), want);
+        // result.json (Linux) wins over the exit code.
+        let r = read_result(r#"{"error_string": "The selected printer is not compatible with the process preset in the 3mf.", "return_code": -17, "sliced_plates": [{"id": 1, "warning_message": ""}]}"#).unwrap();
+        assert_eq!(outcome(Some(1), false, Some(&r), &errs), want);
+        let odd = (-999, "Something new.".to_string(), vec![]);
+        assert_eq!(outcome(Some(1), false, Some(&odd), &errs), Err("Something new.".into()));
+        // Nothing better: the last error line, then the code.
+        assert_eq!(outcome(Some(3), false, None, &errs), Err("XDG noise".into()));
+        assert!(outcome(Some(3), false, None, &[]).unwrap_err().contains("code 3"));
+        assert!(outcome(Some(0), false, None, &[]).unwrap_err().contains("made no file"));
+        let ok = read_result(r#"{"error_string": "Success.", "return_code": 0, "sliced_plates": [{"id": 1, "warning_message": "Floating cantilever\n"}]}"#).unwrap();
+        assert_eq!(ok.2, vec!["Floating cantilever"]);
+        assert_eq!(outcome(Some(0), true, Some(&ok), &[]), Ok(()));
+    }
+
+    /// A real slice: `SPOOLBOOK_ORCA_BIN=/path/to/orca-slicer SPOOLBOOK_SLICE_PROJECT=/path/to/project.3mf
+    /// cargo test --lib real_orca -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn real_orca_slices_with_progress() {
+        let (Ok(bin), Ok(project)) = (std::env::var("SPOOLBOOK_ORCA_BIN"), std::env::var("SPOOLBOOK_SLICE_PROJECT")) else { return };
+        println!("{:?}", caps(Path::new(&bin)));
+        let job = start(PathBuf::from(bin), "orcaslicer", Path::new(&project), "a1", "real.3mf", 0, false, None).unwrap();
+        let mut seen = Vec::new();
+        loop {
+            let s = status(&job, |p, name, _| {
+                assert!(p.is_file());
+                Ok(format!("sliced/{name}"))
+            })
+            .unwrap();
+            let line = format!("{} {:?} plate {}/{} {}", s.state, s.percent, s.plate, s.plate_count, s.stage);
+            if seen.last() != Some(&line) {
+                println!("{line}");
+                seen.push(line);
+            }
+            if s.state != "running" {
+                assert_eq!(s.state, "done", "{}", s.error);
+                println!("warnings {:?}\nplates {:#?}", s.warnings, s.plates);
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    #[test]
+    fn plate_statistics_are_read() {
+        let d = tempfile::tempdir().unwrap();
+        // Cut from OrcaSlicer 2.5.4's plate_1.statistics.json.
+        let one = r#"{"version": 1, "generator": "OrcaSlicer 2.5.4", "summary": {"time": 2714.839, "layer_count": 300, "weight": 36.1385, "filament_cost": 0.58, "filament_changes": 0,
+            "filaments": [{"id": 1, "length": 11924.32, "weight": 36.1385, "model": {"weight": 34.0}, "support": {"weight": 1.5}, "prime_tower": {"weight": 0.0}, "flush": {"weight": 0.6385}}]},
+            "layers": [], "objects": [{"name": "ball.stl", "instance": 0, "weight": 32.3777, "support_weight": 1.5}]}"#;
+        std::fs::write(d.path().join("plate_2.statistics.json"), one.replace("2714.839", "60")).unwrap();
+        std::fs::write(d.path().join("plate_1.statistics.json"), one).unwrap();
+        std::fs::write(d.path().join("plate_3.statistics.json"), r#"{"version": 2}"#).unwrap();
+        let all = read_stats(d.path());
+        assert_eq!(all.iter().map(|p| p.plate).collect::<Vec<_>>(), vec![1, 2], "a newer format is skipped, not misread");
+        let p = &all[0];
+        assert_eq!((p.time_s, p.grams, p.layers, p.support_g, p.flush_g), (2714.839, 36.1385, 300, 1.5, 0.6385));
+        assert_eq!(p.filaments, vec![FilamentUse { id: 1, grams: 36.1385, meters: 11.92432 }]);
+        assert_eq!(p.objects[0].name, "ball.stl");
     }
 
     #[test]
