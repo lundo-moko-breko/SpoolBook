@@ -4,9 +4,12 @@ import App from "./App";
 import "./styles.css";
 import { applyAppearance, loadAppearance } from "./theme";
 import { closeTopDialog, macStyle } from "./components/CloseX";
+import { watchDock } from "./dock";
 
 // Before the first paint, so the chosen theme doesn't flash.
 applyAppearance(loadAppearance());
+// Also before it: touch screens get the bottom dock instead of the sidebar.
+watchDock();
 
 // Dialogs: Esc closes the one on top, and the × sits where this computer's windows keep it.
 if (typeof window !== "undefined") {

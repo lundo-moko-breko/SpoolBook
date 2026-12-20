@@ -40,6 +40,8 @@ final class Bridge: ObservableObject {
     /// The live scanner panel above the page, while scanning.
     @Published var panel: ScanMode?
     @Published var oneShot: OneShotRequest?
+    /// A model site open in the slide-up sheet.
+    @Published var site: SiteRequest?
     let forgot = PassthroughSubject<Void, Never>()
     /// Open the Hub afresh: find the address that answers now and load a new page there.
     let reconnect = PassthroughSubject<Void, Never>()
@@ -76,6 +78,7 @@ final class Bridge: ObservableObject {
         openSettings: () => post("openSettings"),
         copy: (text) => post("copy", { text: String(text) }),
         open: (url) => post("open", { url: String(url) }),
+        openSite: (url, name) => post("openSite", { url: String(url), name: String(name || "") }),
       };
       window.dispatchEvent(new Event("spoolbook-native"));
     })();
@@ -189,6 +192,13 @@ final class Bridge: ObservableObject {
         case "open":
             // Back to the Hub from an error page (which has no address of its own).
             if let url = URL(string: body["url"] as? String ?? ""), url.scheme == "https" { web?.load(URLRequest(url: url)) }
+            reply(true, nil)
+        case "openSite":
+            guard let url = URL(string: body["url"] as? String ?? ""), url.scheme == "https" || url.scheme == "http" else {
+                return reply(nil, "That isn't a web address.")
+            }
+            let name = (body["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url.host ?? "Model site"
+            site = SiteRequest(url: url, name: name)
             reply(true, nil)
         case "reconnect":
             netLog.notice("reconnect asked by the page")

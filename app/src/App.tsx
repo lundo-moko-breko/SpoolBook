@@ -1,4 +1,5 @@
 import { setCustomLayouts, type Layout } from "./labels";
+import { DOCK_QUERY } from "./dock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
@@ -39,8 +40,8 @@ import { setSiteDownload, type SiteDownload } from "./siteDownloads";
 
 // A label's QR opens /L/<code> on the Hub; the Scan station looks it up.
 const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[1] : undefined;
-// A phone opening the Hub starts on the Scan station.
-const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 599px)").matches;
+// A phone or tablet opening the Hub starts on Home (or the Scan station).
+const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
 
 export default function App() {
   const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
@@ -270,6 +271,19 @@ export default function App() {
     printers: catalog?.printers.length.toLocaleString(),
     vault: toReview ? `${toReview} new` : undefined,
   };
+  // The iPhone app asks for a page (Show, after a model site sent a download to the Vault).
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ page?: Page; focus?: string }>).detail;
+      if (d?.page) {
+        setMenuOpen(false);
+        ws.go(d.page, d.focus || undefined);
+      }
+    };
+    window.addEventListener("spoolbook-go", on);
+    return () => window.removeEventListener("spoolbook-go", on);
+  }, [ws]);
+
   const navBtn = (id: Page, label: string, icon: string, count?: string) => (
     <button key={id} className={`nav-btn ${page === id || (id === "settings" && page === "library") ? "active" : ""}`} onClick={() => ws.go(id)}>
       <Icon name={icon} />
@@ -414,7 +428,7 @@ export default function App() {
           {page === "sites" && <SitesPage />}
           {page === "notices" && <NoticesPage />}
         </main>
-        {/* Phones: the everyday pages one thumb away; everything else under More. */}
+        {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">
           {/* More sits on the left, the side its menu slides out from. */}
@@ -427,8 +441,11 @@ export default function App() {
             ["tool", "Scan", "orb"],
             ["monitor", "Printers", "anvil"],
             [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
-          ] as [Page, string, string][]).map(([id, label, icon]) => (
-            <button key={id} className={page === id && !menuOpen && (id !== "tool" || focus === "look" || !focus) ? "on" : ""} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
+            // Big phones and tablets have room for two more.
+            ["vault", "Vault", "vault", true],
+            ["sites", "Model sites", "portal", true],
+          ] as [Page, string, string, boolean?][]).map(([id, label, icon, wide]) => (
+            <button key={id} className={`${wide ? "dock-wide" : ""} ${page === id && !menuOpen && (id !== "tool" || focus === "look" || !focus) ? "on" : ""}`.trim()} onClick={() => { setMenuOpen(false); ws.go(id, id === "tool" ? "look" : undefined); }}>
               <Icon name={icon} size={22} />
               <span>{label}</span>
             </button>

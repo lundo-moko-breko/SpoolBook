@@ -44,6 +44,9 @@ struct ContentView: View {
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
         }
+        .sheet(item: $bridge.site) { req in
+            SiteSheet(request: req).environmentObject(bridge)
+        }
         .onAppear { bridge.localNetwork.check(); bridge.watchNetwork() }
         .onChange(of: phase) { _, now in
             // Back from the background: the old connections may be dead (new network, VPN).
