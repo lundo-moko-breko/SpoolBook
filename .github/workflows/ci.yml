@@ -58,6 +58,8 @@ jobs:
       # Every label sheet fits its page, and the Avery sheets keep their measured numbers.
       - name: Label sheet check
         run: node tests/labels/check.mjs
+      - name: G-code parser check
+        run: node tests/gcode/check.mjs
       # Phone and tablet sizes (iPhone Duo outer screen first): fails when a page spills off the side.
       - name: Layout check
         run: |
