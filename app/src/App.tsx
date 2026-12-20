@@ -9,7 +9,7 @@ import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
 import NoticesPage from "./pages/Notices";
 import { openNotices } from "./notices";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
+import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
@@ -62,6 +62,49 @@ export default function App() {
   const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
   const [notices, setNotices] = useState<StoredRecord<Notice>[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const patchRecord = useCallback(<T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => {
+    const upsert = <R extends { id: string }>(list: StoredRecord<R>[], nextItem: StoredRecord<R>) => {
+      const i = list.findIndex((x) => x.path === nextItem.path || x.record.id === nextItem.record.id);
+      if (i >= 0) {
+        const copy = list.slice();
+        copy[i] = nextItem;
+        return copy;
+      }
+      return [...list, nextItem];
+    };
+    switch (kind) {
+      case "companion":
+        setCompanions((prev) => upsert(prev, item as unknown as StoredRecord<Companion>));
+        break;
+      case "stash_filament":
+        setStash((prev) => upsert(prev, item as unknown as StoredRecord<StashFilament>));
+        break;
+      case "spool":
+        setSpoolRecs((prev) => upsert(prev, item as unknown as StoredRecord<SpoolRecord>));
+        break;
+      case "place":
+        setPlaces((prev) => upsert(prev, item as unknown as StoredRecord<Place>).sort((a, b) => a.record.name.localeCompare(b.record.name)));
+        break;
+      case "setting":
+        setSettings((prev) => upsert(prev, item as unknown as StoredRecord<StashSettings | LabelSettings>));
+        break;
+      case "label":
+        setLabels((prev) => upsert(prev, item as unknown as StoredRecord<LabelRecord>));
+        break;
+      case "journal":
+        setJournal((prev) => upsert(prev, item as unknown as StoredRecord<JournalEntry>).sort((a, b) => b.record.at.localeCompare(a.record.at)));
+        break;
+      case "pack":
+        setPacks((prev) => upsert(prev, item as unknown as StoredRecord<PackRecord>));
+        break;
+      case "notice":
+        setNotices((prev) => upsert(prev, item as unknown as StoredRecord<Notice>));
+        break;
+      default:
+        break;
+    }
+  }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -202,13 +245,14 @@ export default function App() {
       reagentById: new Map((loaded?.reagents ?? []).map((r) => [r.id, r])),
       stashById: new Map(stash.map((s) => [s.record.id, s])),
       reload,
+      patchRecord,
       go: (p, f) => {
         setPage(p);
         setFocus(f);
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload, patchRecord],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.

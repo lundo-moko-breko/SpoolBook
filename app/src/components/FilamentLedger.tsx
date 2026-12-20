@@ -26,8 +26,8 @@ export default function FilamentLedger(props: { stash: StoredRecord<StashFilamen
     try {
       const record = { ...st.record, ...patch };
       for (const k of drop) delete record[k];
-      await api.saveRecord("stash_filament", record, st.path, st.version);
-      await ws.reload();
+      const saved = await api.saveRecord("stash_filament", record, st.path, st.version);
+      ws.patchRecord("stash_filament", { path: saved.path, version: saved.version, record });
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {

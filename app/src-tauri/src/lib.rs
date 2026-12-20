@@ -251,6 +251,11 @@ fn printers_now(state: &AppState) -> CmdResult<Value> {
     spoolbook_core::lore::printer_catalog(&state.lore_dir)
 }
 
+fn timing_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("SPOOLBOOK_TIMING").as_deref() == Ok("1"))
+}
+
 #[derive(Serialize)]
 struct Saved {
     path: String,
@@ -266,7 +271,12 @@ fn save_record(
     path: Option<String>,
     version: Option<String>,
 ) -> CmdResult<Saved> {
-    save_now(&state, kind, record, path, version)
+    let t = timing_on().then(std::time::Instant::now);
+    let res = save_now(&state, kind, record, path, version);
+    if let Some(t) = t {
+        eprintln!("[timing] save_record kind={kind:?} count=1 ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    res
 }
 
 fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
@@ -299,7 +309,18 @@ enum SaveOutcome {
 /// its own, in order, so one stale record doesn't lose the rest.
 #[tauri::command]
 fn save_records(state: State<'_, AppState>, items: Vec<SaveItem>) -> CmdResult<Vec<SaveOutcome>> {
-    Ok(save_many(&state, items))
+    let t = timing_on().then(std::time::Instant::now);
+    let count = items.len();
+    let kind = match items.first() {
+        Some(first) if items.iter().all(|i| i.kind == first.kind) => format!("{:?}", first.kind),
+        Some(_) => "mixed".to_string(),
+        None => "none".to_string(),
+    };
+    let out = save_many(&state, items);
+    if let Some(t) = t {
+        eprintln!("[timing] save_records kind={kind} count={count} ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    Ok(out)
 }
 
 fn save_many(state: &AppState, items: Vec<SaveItem>) -> Vec<SaveOutcome> {
@@ -338,7 +359,13 @@ struct Records {
 /// Your printers or stash entries. Empty when no library is open.
 #[tauri::command]
 fn list_records(state: State<'_, AppState>, kind: RecordKind) -> CmdResult<Records> {
-    list_now(&state, kind)
+    let t = timing_on().then(std::time::Instant::now);
+    let res = list_now(&state, kind);
+    if let Some(t) = t {
+        let count = res.as_ref().map(|r| r.records.len()).unwrap_or(0);
+        eprintln!("[timing] list_records kind={kind:?} count={count} ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    res
 }
 
 fn list_now(state: &AppState, kind: RecordKind) -> CmdResult<Records> {

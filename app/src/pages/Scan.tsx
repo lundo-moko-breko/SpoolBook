@@ -156,8 +156,10 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     await w.reload();
     const undo = async () => {
       const now = spoolById(before.id);
-      if (now) await api.saveRecord("spool", before, now.path, now.version);
-      await wsRef.current.reload();
+      if (now) {
+        const saved = await api.saveRecord("spool", before, now.path, now.version);
+        wsRef.current.patchRecord("spool", { path: saved.path, version: saved.version, record: before });
+      }
     };
     const d = describe(t);
     say(`${nameOf(before)} → ${d.title}${d.sub && t.kind !== "place" ? `, ${d.sub}` : ""}`, true, undo);
@@ -172,8 +174,10 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     await wsRef.current.reload();
     say(`${nameOf(before)}: ${m === "used" ? "used up" : m === "dried" ? "dried today" : "opened today"}`, true, async () => {
       const now = spoolById(before.id);
-      if (now) await api.saveRecord("spool", before, now.path, now.version);
-      await wsRef.current.reload();
+      if (now) {
+        const saved = await api.saveRecord("spool", before, now.path, now.version);
+        wsRef.current.patchRecord("spool", { path: saved.path, version: saved.version, record: before });
+      }
     });
   };
 

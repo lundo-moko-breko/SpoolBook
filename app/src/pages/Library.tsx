@@ -175,8 +175,8 @@ function InventoryChoice() {
     try {
       const s = ws.stashSettings;
       const record: StashSettings = { ...(s?.record ?? {}), id: "stash", ...patch };
-      await api.saveRecord("setting", record, s?.path, s?.version);
-      await ws.reload();
+      const saved = await api.saveRecord("setting", record, s?.path, s?.version);
+      ws.patchRecord("setting", { path: saved.path, version: saved.version, record });
     } catch (e) {
       setError(String(e));
     } finally {

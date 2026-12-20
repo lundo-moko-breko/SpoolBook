@@ -654,8 +654,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (!stored) return;
     setExtBusy(true);
     try {
-      await api.saveRecord("companion", { ...stored.record, ext_feed: f.id } as Companion, stored.path, stored.version);
-      props.onSaved();
+      const updated = { ...stored.record, ext_feed: f.id } as Companion;
+      const saved = await api.saveRecord("companion", updated, stored.path, stored.version);
+      ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated });
     } finally {
       setExtBusy(false);
     }

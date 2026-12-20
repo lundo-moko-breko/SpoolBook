@@ -153,8 +153,9 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     if (!rec) return;
     const slicersPref = { ...(rec.record.slicers ?? {}), connection: { ...(rec.record.slicers?.connection ?? {}), [sid]: name } };
     try {
-      await api.saveRecord("companion", { ...rec.record, slicers: slicersPref } as Companion, rec.path, rec.version);
-      await ws.reload();
+      const updated = { ...rec.record, slicers: slicersPref } as Companion;
+      const saved = await api.saveRecord("companion", updated, rec.path, rec.version);
+      ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated });
     } catch (e) {
       setError(errText(e));
     }

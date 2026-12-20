@@ -325,7 +325,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                         {n.serial && <div className="kv"><span className="k">Serial</span><span className="v">{n.serial}</span></div>}
                         {n.name && <div className="kv"><span className="k">Calls itself</span><span className="v">{n.name}</span></div>}
                         <div className="kv"><span className="k">Last seen</span><span className="v">{seen ? new Date(seen.t).toLocaleString() : n.last_seen ? new Date(n.last_seen).toLocaleString() : "–"}</span></div>
-                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; await api.saveRecord("companion", rest as Companion, open.path, open.version); await ws.reload(); }}>Unlink</button>
+                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; const updated = rest as Companion; const saved = await api.saveRecord("companion", updated, open.path, open.version); ws.patchRecord("companion", { path: saved.path, version: saved.version, record: updated }); }}>Unlink</button>
                       </>
                     );
                   })()}
@@ -352,9 +352,9 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   case "loaded":
                     return ws.colorsOnly ? null : <LoadedSpools key={id} companion={c} />;
                   case "gear":
-                    return <GearCard key={id} rec={open} cat={cat} onSaved={() => ws.reload()} />;
+                    return <GearCard key={id} rec={open} cat={cat} onSaved={(saved) => ws.patchRecord("companion", saved)} />;
                   case "slicers":
-                    return <PrinterSlicersCard key={id} rec={open} onSaved={() => ws.reload()} />;
+                    return <PrinterSlicersCard key={id} rec={open} onSaved={(saved) => ws.patchRecord("companion", saved)} />;
                   case "attunements":
                     return <AttunementCard key={id} companion={c.id} />;
                   case "journal":

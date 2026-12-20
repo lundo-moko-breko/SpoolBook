@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { LibraryWorkflow } from "./workflow";
-import type { Catalog, Companion, JournalEntry, LabelRecord, Notice, PackRecord, LabelSettings, Loaded, Place, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord } from "./types";
+import type { Catalog, Companion, JournalEntry, LabelRecord, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord } from "./types";
 
 /** Everything the screens share: the bundled Lore plus your own records. */
 export interface Workshop {
@@ -35,6 +35,7 @@ export interface Workshop {
   reagentById: Map<string, ResolvedReagent>;
   stashById: Map<string, StoredRecord<StashFilament>>;
   reload: () => Promise<void>;
+  patchRecord: <T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => void;
   go: (page: Page, focus?: string) => void;
 }
 

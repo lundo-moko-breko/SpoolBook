@@ -7,7 +7,7 @@ import type { CatalogPrinter, Companion, GearItem, StoredRecord } from "../types
  * Nozzles and build plates you own for a printer: how many of each, and
  * which nozzle (one per print head) and plate are on it now.
  */
-export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: CatalogPrinter; onSaved: () => Promise<void> | void }) {
+export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: CatalogPrinter; onSaved: (saved: StoredRecord<Companion>) => Promise<void> | void }) {
   const c = props.rec.record;
   const gear = gearOf(c, props.cat);
   const nozzles = gear.filter((g) => g.kind === "nozzle");
@@ -24,8 +24,9 @@ export default function GearCard(props: { rec: StoredRecord<Companion>; cat?: Ca
     setBusy(true);
     setError(null);
     try {
-      await api.saveRecord("companion", withGear(c, next, installed), props.rec.path, props.rec.version);
-      await props.onSaved();
+      const updated = withGear(c, next, installed);
+      const saved = await api.saveRecord("companion", updated, props.rec.path, props.rec.version);
+      await props.onSaved({ path: saved.path, version: saved.version, record: updated });
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {
