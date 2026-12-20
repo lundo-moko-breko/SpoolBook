@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
+import { useBack } from "../phoneBack";
 import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
@@ -54,6 +55,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
+  const closeModel = useCallback(() => setOpenId(null), []);
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
@@ -129,6 +131,7 @@ export default function VaultPage(props: { focus?: string | null }) {
     });
   }, [list, q, cat, tag]);
   const open = list.find((r) => r.record.id === openId);
+  useBack(open ? closeModel : null);
 
   const onSaved = (r: StoredRecord<Artifact>) => {
     setList((l) => [...l.filter((x) => x.record.id !== r.record.id), r].sort((a, b) => a.record.title.localeCompare(b.record.title)));

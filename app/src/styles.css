@@ -2510,3 +2510,15 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-fit-slot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vault-fit-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border, #8884); vertical-align: -1px; }
 @media (max-width: 600px) { .vault-fit-slot { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ---- Back at the far right of the phone's top bar ---- */
+.phone-back-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 0 10px; margin-right: -4px;
+  border-radius: 8px; font-weight: 700; font-size: 15px; color: var(--accent); white-space: nowrap; }
+.phone-back-btn span { font-size: 22px; line-height: 1; margin-top: -2px; }
+.phone-back-btn:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.phone-back-btn[hidden] { display: none; }
+/* A dialog open on a phone: the bar (with Back) stays on top, the dialog starts below it. */
+html.bar-over-dialogs .phone-bar { z-index: 75; }
+html.bar-over-dialogs .overlay { top: var(--phone-bar-h, 0px); }
+html.bar-over-dialogs .overlay .modal, html.bar-over-dialogs .overlay .drawer { height: calc(100dvh - var(--phone-bar-h, 0px)); padding-top: 14px; }
+html.bar-over-dialogs .overlay .modal-x { top: 0; }
