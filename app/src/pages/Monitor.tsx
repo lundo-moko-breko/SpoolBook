@@ -13,6 +13,7 @@ import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
 import { MaintenanceBadge } from "../components/lore/Tickets";
+import { MaintenanceDueChip } from "../components/lore/Maintenance";
 import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
@@ -332,6 +333,7 @@ function MonitorPages(props: { focus?: string }) {
             {isFavorite(focus) ? "★" : "☆"}
           </button>
           {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
+          <MaintenanceDueChip companionId={focus} />
           <span style={{ flex: 1 }} />
           <Updated at={at} />
           <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
@@ -408,6 +410,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
         {maint && <MaintenanceBadge />}
+        <MaintenanceDueChip companionId={e.id} />
         {watchAlert && <span className="watch-mini-label">{alertLabel(watchAlert)}</span>}
         <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>

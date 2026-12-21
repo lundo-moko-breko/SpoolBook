@@ -19,6 +19,7 @@ import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { placeIn } from "../sites";
 import { isLinked, useNetworkFinds } from "../components/NetworkFinds";
 import { MaintenanceBadge, NewTicketModal } from "../components/lore/Tickets";
+import { PrinterMaintenanceCard } from "../components/lore/Maintenance";
 import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
 
@@ -371,6 +372,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                     );
                 }
               })}
+              <PrinterMaintenanceCard companion={c} catalogPrinter={cat} />
               {(() => {
                 const pt = sortTickets(ws.tickets.filter((t) => t.record.companion === c.id));
                 return (

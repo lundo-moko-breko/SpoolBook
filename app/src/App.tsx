@@ -8,7 +8,8 @@ import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
+import type { PrintRecord } from "./prints";
+import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
@@ -63,6 +64,8 @@ export default function App() {
   const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
   const [notices, setNotices] = useState<StoredRecord<Notice>[]>([]);
   const [tickets, setTickets] = useState<StoredRecord<Ticket>[]>([]);
+  const [maintenance, setMaintenance] = useState<StoredRecord<Maintenance>[]>([]);
+  const [prints, setPrints] = useState<StoredRecord<PrintRecord>[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const patchRecord = useCallback(<T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => {
@@ -106,6 +109,12 @@ export default function App() {
       case "ticket":
         setTickets((prev) => upsert(prev, item as unknown as StoredRecord<Ticket>).sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
         break;
+      case "maintenance":
+        setMaintenance((prev) => upsert(prev, item as unknown as StoredRecord<Maintenance>));
+        break;
+      case "print":
+        setPrints((prev) => upsert(prev, item as unknown as StoredRecord<PrintRecord>).sort((a, b) => b.record.start.localeCompare(a.record.start)));
+        break;
       default:
         break;
     }
@@ -113,7 +122,7 @@ export default function App() {
 
   const reload = useCallback(async () => {
     try {
-      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk] = await Promise.all([
+      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr] = await Promise.all([
         api.reagents(),
         api.listRecords<Companion>("companion"),
         api.listRecords<StashFilament>("stash_filament"),
@@ -128,9 +137,15 @@ export default function App() {
         api.listRecords<Notice>("notice").catch(() => ({ records: [] as StoredRecord<Notice>[], problems: [] })),
         // Nor tickets.
         api.listRecords<Ticket>("ticket").catch(() => ({ records: [] as StoredRecord<Ticket>[], problems: [] })),
+        // Nor maintenance schedules.
+        api.listRecords<Maintenance>("maintenance").catch(() => ({ records: [] as StoredRecord<Maintenance>[], problems: [] })),
+        // Nor print log records.
+        api.listRecords<PrintRecord>("print").catch(() => ({ records: [] as StoredRecord<PrintRecord>[], problems: [] })),
       ]);
       setNotices(nt.records);
       setTickets(tk.records.sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
+      setMaintenance(mt.records);
+      setPrints(pr.records.sort((a, b) => b.record.start.localeCompare(a.record.start)));
       setPacks(pk.records);
       setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setLabels(lb.records);
@@ -245,6 +260,8 @@ export default function App() {
       packs,
       notices,
       tickets,
+      maintenance,
+      prints,
       currency: stashSettings?.record.currency ?? "USD",
       status,
       loaded,
@@ -274,7 +291,7 @@ export default function App() {
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, reload, patchRecord, setLoreTab],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, reload, patchRecord, setLoreTab],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.

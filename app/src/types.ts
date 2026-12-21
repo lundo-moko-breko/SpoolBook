@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1653,7 +1653,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the
@@ -1738,5 +1738,35 @@ export interface Ticket {
   activity: TicketActivity[];
   links?: TicketLinks;
   tags?: string[];
+  [k: string]: unknown;
+}
+
+export type MaintenanceSource = "recommended" | "custom";
+
+export interface MaintenanceEvery {
+  hours?: number | null;
+  days?: number | null;
+  prints?: number | null;
+}
+
+export interface MaintenanceDone {
+  at: string;
+  by: string;
+}
+
+/** A recommended or custom maintenance schedule (`maintenance/<id>.json`). Never takes a printer offline. */
+export interface Maintenance {
+  id: string;
+  schema: number;
+  companion: string;
+  task: string;
+  every: MaintenanceEvery;
+  created_at: string;
+  last_done?: MaintenanceDone | null;
+  snooze_until?: string | null;
+  paused?: boolean;
+  source: MaintenanceSource;
+  template?: string | null;
+  notes?: string | null;
   [k: string]: unknown;
 }

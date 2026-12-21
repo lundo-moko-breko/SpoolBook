@@ -1,14 +1,16 @@
 import { openNotices } from "../notices";
 import { openTickets } from "../tickets";
+import { scheduleDueState } from "../maintenance.pure";
 import { useWorkshop, type Page } from "../workshop";
 import ReagentsPage from "./Reagents";
 import PrintersPage from "./Printers";
 import PrintsPage from "./Prints";
 import NoticesPage from "./Notices";
 import TicketsTab from "../components/lore/Tickets";
+import MaintenanceTab from "../components/lore/Maintenance";
 import LoreSources from "../components/lore/Sources";
 
-export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "sources";
+export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "sources";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "filaments", label: "Filaments" },
@@ -16,6 +18,7 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "prints", label: "Print log" },
   { id: "alerts", label: "Alerts" },
   { id: "tickets", label: "Tickets" },
+  { id: "maintenance", label: "Maintenance" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -26,6 +29,7 @@ export const LORE_REDIRECTS: Partial<Record<Page, LoreTab>> = {
   prints: "prints",
   notices: "alerts",
   tickets: "tickets",
+  maintenance: "maintenance",
 };
 
 const TAB_KEY = "spoolbook.loreTab";
@@ -52,11 +56,16 @@ export function saveLoreTab(tab: LoreTab): void {
   }
 }
 
-/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, and Sources. */
+/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, Maintenance, and Sources. */
 export default function LorePage(props: { tab: LoreTab; focus?: string; onTabChange: (tab: LoreTab) => void }) {
   const ws = useWorkshop();
   const openAlerts = openNotices(ws.notices).length;
   const openTicketCount = openTickets(ws.tickets).length;
+  const printRecords = ws.prints.map((p) => p.record);
+  const dueMaintCount = ws.maintenance.filter((m) => {
+    const st = scheduleDueState(m.record, printRecords);
+    return st.status === "due" || st.status === "overdue";
+  }).length;
   const { tab, focus, onTabChange } = props;
 
   return (
@@ -74,6 +83,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
               {t.label}
               {t.id === "alerts" && openAlerts > 0 && <span className="lore-tab-count">{openAlerts}</span>}
               {t.id === "tickets" && openTicketCount > 0 && <span className="lore-tab-count">{openTicketCount}</span>}
+              {t.id === "maintenance" && dueMaintCount > 0 && <span className="lore-tab-count">{dueMaintCount}</span>}
             </button>
           ))}
         </div>
@@ -83,6 +93,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "prints" && <PrintsPage focus={focus} />}
       {tab === "alerts" && <NoticesPage />}
       {tab === "tickets" && <TicketsTab focus={focus} />}
+      {tab === "maintenance" && <MaintenanceTab focus={focus} />}
       {tab === "sources" && <LoreSources />}
     </>
   );

@@ -509,9 +509,9 @@ pub const JOURNAL_ISSUES: [&str; 12] = [
 
 /// Kinds of notices (spec §6g). Each kind is one row in Settings ›
 /// Notifications, where you pick how it reaches you.
-pub const NOTICE_KINDS: [&str; 13] = [
+pub const NOTICE_KINDS: [&str; 14] = [
     "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "drying_done", "desiccant_due",
-    "humidity", "vault_review", "watcher_problem", "other",
+    "humidity", "vault_review", "watcher_problem", "maintenance_due", "other",
 ];
 
 /// Ticket lifecycle states (spec §5 Lore).
@@ -619,6 +619,59 @@ pub struct AlertLog {
     pub about: Option<AlertLogAbout>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub journal: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Origin of a maintenance schedule (`maintenance/<id>.json`).
+pub const MAINTENANCE_SOURCES: [&str; 2] = ["recommended", "custom"];
+
+/// Interval thresholds for a maintenance schedule. Due when any present limit is reached.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct MaintenanceEvery {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hours: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub days: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prints: Option<u32>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// When and by which device a maintenance task was last completed.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MaintenanceDone {
+    pub at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A recommended or custom maintenance schedule for one printer (`maintenance/<id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Maintenance {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub companion: String,
+    pub task: String,
+    pub every: MaintenanceEvery,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_done: Option<MaintenanceDone>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snooze_until: Option<String>,
+    #[serde(default)]
+    pub paused: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

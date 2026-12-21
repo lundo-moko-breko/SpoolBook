@@ -17,7 +17,9 @@
 
 import { api } from "./api";
 import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError, planAlertLogs, PRUNE_LIMIT_PER_PASS, selectExpiredAlertLogs } from "./alertlog";
-import type { AlertLog, Companion, LiveEntry, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import { planMaintenanceNotices } from "./maintenance.pure";
+import type { PrintRecord } from "./prints";
+import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
 /** How each kind reads, for the list and (later) Settings › Notifications. */
@@ -34,6 +36,7 @@ export const NOTICE_KINDS: Record<NoticeKind, { label: string; icon: string }> =
   humidity: { label: "Humidity climbing", icon: "spire" },
   vault_review: { label: "Models to look at", icon: "vault" },
   watcher_problem: { label: "Watch folder problem", icon: "vault" },
+  maintenance_due: { label: "Maintenance due", icon: "anvil" },
   other: { label: "Other", icon: "rune" },
 };
 
@@ -85,6 +88,10 @@ export interface NoticeInputs {
   spoolName: (s: SpoolRecord) => string;
   /** Months to keep alert history (0 = keep forever; unset = 12). */
   alertHistoryMonths?: number;
+  /** Recommended & custom maintenance schedules (`maintenance/<id>.json`). */
+  maintenance?: StoredRecord<Maintenance>[];
+  /** Print log records used to compute print hours and counts since last maintenance. */
+  prints?: StoredRecord<PrintRecord>[];
 }
 
 /** What should change in the notice list. */
@@ -187,11 +194,23 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
     if (old && old.record.title !== title) plan.update.push({ rec: old, record: { ...old.record, title, at: iso, ...(old.record.cleared_at ? { cleared_at: undefined } : {}) } });
   }
 
+  // Recommended maintenance reminders: info when due, warning when overdue; auto-remove once done/snoozed/paused.
+  if (i.maintenance?.length) {
+    const printRecs = (i.prints ?? []).map((p) => p.record);
+    for (const mn of planMaintenanceNotices(i.maintenance, printRecs, i.companions, now)) {
+      raise(mn);
+      const old = byId.get(mn.id);
+      if (old && !old.record.cleared_at && (old.record.level !== mn.level || old.record.title !== mn.title || old.record.text !== mn.text)) {
+        plan.update.push({ rec: old, record: { ...old.record, level: mn.level, title: mn.title, text: mn.text } });
+      }
+    }
+  }
+
   // Conditions that are over go; cleared notices older than a week are tidied away.
   for (const n of i.notices) {
     const r = n.record;
     if (plan.remove.includes(n)) continue;
-    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review")) plan.remove.push(n);
+    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review" || r.kind === "maintenance_due")) plan.remove.push(n);
     else if (r.cleared_at && now - Date.parse(r.cleared_at) > KEEP_CLEARED_MS) plan.remove.push(n);
   }
   return plan;

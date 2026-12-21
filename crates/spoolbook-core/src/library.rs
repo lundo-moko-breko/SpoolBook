@@ -452,6 +452,51 @@ impl Library {
                 let p = format!("tickets/{id}.json");
                 (id, p)
             }
+            RecordKind::Maintenance => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a maintenance schedule needs a printer".into()));
+                }
+                if v.get("task").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a maintenance schedule needs a task".into()));
+                }
+                let Some(every) = v.get("every").and_then(Value::as_object) else {
+                    return Err(Error::Invalid("a maintenance schedule needs an interval (every)".into()));
+                };
+                let mut count = 0usize;
+                for key in ["hours", "days"] {
+                    if let Some(val) = every.get(key).filter(|x| !x.is_null()) {
+                        let Some(n) = val.as_f64().filter(|n| n.is_finite() && *n > 0.0) else {
+                            return Err(Error::Invalid(format!("maintenance interval {key} must be > 0")));
+                        };
+                        let _ = n;
+                        count += 1;
+                    }
+                }
+                if let Some(val) = every.get("prints").filter(|x| !x.is_null()) {
+                    let Some(n) = val.as_u64().filter(|&n| n > 0) else {
+                        return Err(Error::Invalid("maintenance interval prints must be a positive integer".into()));
+                    };
+                    let _ = n;
+                    count += 1;
+                }
+                if count == 0 {
+                    return Err(Error::Invalid("a maintenance schedule needs at least one interval (hours, days or prints)".into()));
+                }
+                if let Some(p) = v.get("paused") {
+                    if !p.is_boolean() {
+                        return Err(Error::Invalid("maintenance paused flag must be true or false".into()));
+                    }
+                }
+                if let Some(src) = v.get("source").filter(|x| !x.is_null()) {
+                    let s = src.as_str().unwrap_or("");
+                    if !crate::model::MAINTENANCE_SOURCES.contains(&s) {
+                        return Err(Error::Invalid(format!("maintenance source {s:?} must be one of {:?}", crate::model::MAINTENANCE_SOURCES)));
+                    }
+                }
+                let p = format!("maintenance/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -625,6 +670,8 @@ pub enum RecordKind {
     AlertLog,
     /// A break/fix or maintenance ticket (spec §5): `tickets/<id>.json`.
     Ticket,
+    /// A recommended or custom maintenance schedule (B13 L4): `maintenance/<id>.json`.
+    Maintenance,
 }
 
 /// AlertLog ids take `<notice id>--<yyyymmddThhmmss>`: file-safe ASCII letters,
@@ -655,6 +702,7 @@ impl RecordKind {
         RecordKind::Notice,
         RecordKind::AlertLog,
         RecordKind::Ticket,
+        RecordKind::Maintenance,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -676,6 +724,7 @@ impl RecordKind {
             RecordKind::Notice => "notice",
             RecordKind::AlertLog => "alert_log",
             RecordKind::Ticket => "ticket",
+            RecordKind::Maintenance => "maintenance",
         }
     }
 
@@ -702,6 +751,7 @@ impl RecordKind {
             RecordKind::Notice => "notices/",
             RecordKind::AlertLog => "alert-log/",
             RecordKind::Ticket => "tickets/",
+            RecordKind::Maintenance => "maintenance/",
         }
     }
     fn noun(self) -> &'static str {
@@ -723,6 +773,7 @@ impl RecordKind {
             RecordKind::Notice => "notice",
             RecordKind::AlertLog => "alert log",
             RecordKind::Ticket => "ticket",
+            RecordKind::Maintenance => "maintenance schedule",
         }
     }
 }
@@ -1144,5 +1195,74 @@ mod tests {
         // Delete works via RecordKind::from_path allow-list (with year folder).
         lib.delete_record(&path, v1).unwrap();
         assert!(lib.list_records(RecordKind::AlertLog).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn maintenance_save_list_validate_delete_and_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Maintenance.as_str(), "maintenance");
+        assert_eq!(RecordKind::Maintenance.dir(), "maintenance/");
+        assert_eq!(
+            RecordKind::from_path("maintenance/h2d-lubricate-z.json"),
+            Some(RecordKind::Maintenance)
+        );
+
+        let sched = json!({
+            "id": "h2d-lubricate-z",
+            "schema": 1,
+            "companion": "h2d",
+            "task": "Lubricate Z lead screws",
+            "every": { "hours": 200, "days": 90, "prints": null },
+            "created_at": "2026-12-01T00:00:00Z",
+            "last_done": { "at": "2026-12-10T12:00:00Z", "by": "desk-mac" },
+            "paused": false,
+            "source": "recommended",
+            "template": "lubricate-z"
+        });
+        let (path, v1) = lib.save_record(RecordKind::Maintenance, sched, None, None, "desk-mac").unwrap();
+        assert_eq!(path, "maintenance/h2d-lubricate-z.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Maintenance).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Maintenance = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.companion, "h2d");
+        assert_eq!(parsed.task, "Lubricate Z lead screws");
+        assert_eq!(parsed.every.hours, Some(200.0));
+        assert_eq!(parsed.every.days, Some(90.0));
+        assert_eq!(parsed.every.prints, None);
+        assert!(!parsed.paused);
+
+        // Validation rejects empty/non-positive every, missing companion/task, bad source.
+        for bad in [
+            json!({"id": "m1", "companion": "h2d", "task": "Clean", "every": {}}),
+            json!({"id": "m2", "companion": "h2d", "task": "Clean", "every": {"hours": null, "days": null, "prints": null}}),
+            json!({"id": "m3", "companion": "h2d", "task": "Clean", "every": {"hours": 0}}),
+            json!({"id": "m4", "companion": "h2d", "task": "Clean", "every": {"days": -5}}),
+            json!({"id": "m5", "companion": "h2d", "task": "Clean", "every": {"prints": 0}}),
+            json!({"id": "m6", "companion": "", "task": "Clean", "every": {"hours": 10}}),
+            json!({"id": "m7", "companion": "h2d", "task": "   ", "every": {"hours": 10}}),
+            json!({"id": "m8", "companion": "h2d", "task": "Clean", "every": {"hours": 10}, "source": "vendor"}),
+        ] {
+            assert!(lib.save_record(RecordKind::Maintenance, bad, None, None, "d").is_err());
+        }
+
+        // maintenance_due is accepted as a Notice kind.
+        let notice = json!({
+            "id": "maint-h2d-lubricate-z",
+            "kind": "maintenance_due",
+            "level": "info",
+            "title": "H2D: Lubricate Z lead screws",
+            "at": "2026-12-21T10:00:00Z",
+            "about": { "printer": "h2d" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "desk-mac").unwrap().0,
+            "notices/maint-h2d-lubricate-z.json"
+        );
+
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Maintenance).unwrap().0.is_empty());
     }
 }

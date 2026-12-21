@@ -129,6 +129,16 @@ fn hot(kind: RecordKind, v: &Value) -> HotColumns {
             place: str_field(v, "companion"),
             state: str_field(v, "status"),
         },
+        RecordKind::Maintenance => HotColumns {
+            code: None,
+            reagent: None,
+            place: str_field(v, "companion"),
+            state: Some(if v.get("paused").and_then(Value::as_bool).unwrap_or(false) {
+                "paused".to_string()
+            } else {
+                "active".to_string()
+            }),
+        },
         _ => HotColumns {
             code: None,
             reagent: None,
@@ -1037,5 +1047,53 @@ mod tests {
         assert!(problems.is_empty());
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].path, path);
+    }
+
+    #[test]
+    fn maintenance_hot_columns_track_companion_and_paused_state() {
+        let active = json!({
+            "id": "h2d-clean-plate",
+            "schema": 1,
+            "companion": "h2d",
+            "task": "Clean build plate",
+            "every": { "prints": 15 },
+            "paused": false
+        });
+        let cols = hot(RecordKind::Maintenance, &active);
+        assert_eq!(cols.place.as_deref(), Some("h2d"));
+        assert_eq!(cols.state.as_deref(), Some("active"));
+
+        let paused = json!({
+            "id": "h2d-belt-tension",
+            "schema": 1,
+            "companion": "h2d",
+            "task": "Check belt tension",
+            "every": { "hours": 300 },
+            "paused": true
+        });
+        let cols_p = hot(RecordKind::Maintenance, &paused);
+        assert_eq!(cols_p.place.as_deref(), Some("h2d"));
+        assert_eq!(cols_p.state.as_deref(), Some("paused"));
+
+        let lib_dir = tempdir().unwrap();
+        let idx_dir = tempdir().unwrap();
+        let db_path = idx_dir.path().join("idx.sqlite");
+        let mut lib = Library::open_or_create(Box::new(FolderStore::new(lib_dir.path())), "Test").unwrap();
+        let idx = Index::open(&db_path, &lib.info.id).unwrap();
+        lib.attach_index(idx).unwrap();
+        let (p1, _) = lib.save_record(RecordKind::Maintenance, active, None, None, "dev1").unwrap();
+        let (p2, _) = lib.save_record(RecordKind::Maintenance, paused, None, None, "dev1").unwrap();
+
+        let conn = Connection::open(&db_path).unwrap();
+        let (s1, pl1): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [&p1], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(s1.as_deref(), Some("active"));
+        assert_eq!(pl1.as_deref(), Some("h2d"));
+        let (s2, pl2): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [&p2], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(s2.as_deref(), Some("paused"));
+        assert_eq!(pl2.as_deref(), Some("h2d"));
     }
 }

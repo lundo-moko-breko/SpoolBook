@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { LibraryWorkflow } from "./workflow";
-import type { Catalog, Companion, JournalEntry, LabelRecord, LoreSettings, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord, Ticket } from "./types";
+import type { PrintRecord } from "./prints";
+import type { Catalog, Companion, JournalEntry, LabelRecord, LoreSettings, Maintenance, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord, Ticket } from "./types";
 
 /** Everything the screens share: the bundled Lore plus your own records. */
 export interface Workshop {
@@ -22,6 +23,10 @@ export interface Workshop {
   notices: StoredRecord<Notice>[];
   /** Break/fix and maintenance tickets (`tickets/<id>.json`). */
   tickets: StoredRecord<Ticket>[];
+  /** Recommended and custom maintenance schedules (`maintenance/<id>.json`). */
+  maintenance: StoredRecord<Maintenance>[];
+  /** Print log records (`prints/<yyyy>/<id>.json`). */
+  prints: StoredRecord<PrintRecord>[];
   /** ISO currency for prices. */
   currency: string;
   /** settings/labels.json, if it's been saved. */
@@ -43,7 +48,7 @@ export interface Workshop {
   go: (page: Page, focus?: string) => void;
 }
 
-export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets" | "prints" | "vault" | "sites" | "notices" | "tickets";
+export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets" | "prints" | "vault" | "sites" | "notices" | "tickets" | "maintenance";
 
 export const WorkshopContext = createContext<Workshop | null>(null);
 

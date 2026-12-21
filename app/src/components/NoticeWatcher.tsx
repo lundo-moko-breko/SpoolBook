@@ -38,6 +38,8 @@ export default function NoticeWatcher() {
             return `${r ? `${r.brand} ${r.name}` : s.reagent_id} ${s.color}${no ? ` #${no}` : ""}`;
           },
           alertHistoryMonths: w.loreSettings?.record.alert_history_months,
+          maintenance: w.maintenance,
+          prints: w.prints,
         });
         if (changed) w.reload();
       } catch {
