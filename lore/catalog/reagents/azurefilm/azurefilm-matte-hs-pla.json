@@ -26,7 +26,7 @@
   {"name": "Unset", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "3830063547115", "source": "openprinttag"}], "catalog": {"openprinttag": "azurefilm-pla-matte-hs-unset"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla_matte_hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla_matte_hs", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "azurefilm/PLA/pla_matte_hs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/azurefilm/PLA/pla_matte_hs", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-matte-hs-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-matte-hs-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-matte-hs-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-matte-hs-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/azurefilm/azurefilm-pla-matte-hs-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/azurefilm/azurefilm-pla-matte-hs-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},

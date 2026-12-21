@@ -15,7 +15,7 @@
   {"name": "ASAx CF Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "nobufil-asax-cf-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ASA/asa", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nobufil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nobufil/ASA/asa", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-asax-cf-anthracite.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-asax-cf-anthracite.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/nobufil/nobufil-asax-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/nobufil/nobufil-asax-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},

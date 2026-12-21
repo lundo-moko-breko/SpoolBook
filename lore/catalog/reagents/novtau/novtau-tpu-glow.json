@@ -7,18 +7,20 @@
  "traits": ["glow"],
  "diameter": 1.75,
  "density": 1.24,
+ "nozzle_temp": {"recommended": 230},
+ "bed_temp": {"default": 50},
  "colors": [
-  {"name": "Glow Blue", "hex": "#f5f5f1", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_blue"}},
-  {"name": "Glow Deep Blue", "hex": "#22b7f3", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_deep_blue"}},
-  {"name": "Glow Green", "hex": "#f6f2e4", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_green"}},
-  {"name": "Glow Light Green", "hex": "#98f55f", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_light_green"}},
-  {"name": "Glow Pink", "hex": "#fae2d8", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_pink"}},
-  {"name": "Glow Purple", "hex": "#d87aec", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_purple"}},
-  {"name": "Glow Yellow", "hex": "#efe9a7", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_yellow"}}
+  {"name": "Glow Blue", "hex": "#f5f5f1", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_blue", "spoolmandb": "novtau_tpu_glowglowblue_1000_175_p"}},
+  {"name": "Glow Deep Blue", "hex": "#22b7f3", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_deep_blue", "spoolmandb": "novtau_tpu_glowglowdeepblue_1000_175_p"}},
+  {"name": "Glow Green", "hex": "#f6f2e4", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_green", "spoolmandb": "novtau_tpu_glowglowgreen_1000_175_p"}},
+  {"name": "Glow Light Green", "hex": "#98f55f", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_light_green", "spoolmandb": "novtau_tpu_glowglowlightgreen_1000_175_p"}},
+  {"name": "Glow Pink", "hex": "#fae2d8", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_pink", "spoolmandb": "novtau_tpu_glowglowpink_1000_175_p"}},
+  {"name": "Glow Purple", "hex": "#d87aec", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_purple", "spoolmandb": "novtau_tpu_glowglowpurple_1000_175_p"}},
+  {"name": "Glow Yellow", "hex": "#efe9a7", "hex_source": "community", "traits": ["glow"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_glow/glow_yellow", "spoolmandb": "novtau_tpu_glowglowyellow_1000_175_p"}}
  ],
- "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_glow", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_glow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_glow", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Glow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

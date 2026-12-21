@@ -9,6 +9,7 @@
  "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
  "bed_temp": {"default": 70, "range": [60, 80]},
  "density": 1.14,
+ "drying": {"temp": 90},
  "colors": [
   {"name": "Black Series (Thermoplastic Polyurethane)", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/black"}},
   {"name": "Blue Series (Thermoplastic Polyurethane)", "hex": "#2e56f1", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/blue"}},
@@ -19,7 +20,7 @@
   {"name": "White Series (Thermoplastic Polyurethane)", "hex": "#ffffff", "hex_source": "community", "catalog": {"ofd": "matterhackers/TPU/tpu/white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/TPU/tpu", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "matterhackers/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/matterhackers/TPU/tpu", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "data_sheet", "name": "MatterHackers data sheet", "url": "https://www.matterhackers.com/r/XNT7Rt"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

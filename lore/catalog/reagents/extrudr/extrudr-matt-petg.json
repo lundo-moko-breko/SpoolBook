@@ -18,7 +18,7 @@
   {"name": "Transparent", "hex": "#ffffff", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 260.0, "source": "spoolmandb", "spool_type": "plastic"}, {"weight_g": 2500, "spool_weight_g": 600.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "extrudr_petg_matt-transparent_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · MATT - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "extrudr.json · MATT - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/extrudr.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -19,7 +19,7 @@
   {"name": "Coppercabana", "hex": "#ae7f69", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "8594173673724", "source": "openprinttag"}], "catalog": {"openprinttag": "prusament-pla-blend-coppercabana"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Blend {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · Blend {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/prusament/prusament-pla-blend-coppercabana.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/prusament/prusament-pla-blend-coppercabana.yaml", "license": "MIT", "retrieved": "2026-12-07"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

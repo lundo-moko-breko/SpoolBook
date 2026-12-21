@@ -1,0 +1,19 @@
+{
+ "id": "yxpolyer-hips-breakaway-80",
+ "schema": 1,
+ "brand": "YXPOLYER",
+ "name": "HIPS Breakaway-80",
+ "family": "HIPS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.01,
+ "colors": [
+  {"name": "Black", "hex": "#1d1e21", "hex_source": "community", "catalog": {"ofd": "yxpolyer/HIPS/breakaway_80/black"}},
+  {"name": "White", "hex": "#e0e0de", "hex_source": "community", "catalog": {"ofd": "yxpolyer/HIPS/breakaway_80/white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/HIPS/breakaway_80", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/HIPS/breakaway_80", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

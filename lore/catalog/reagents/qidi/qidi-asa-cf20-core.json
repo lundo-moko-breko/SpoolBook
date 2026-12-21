@@ -8,7 +8,7 @@
   {"name": "Black", "hex": "#3e4342", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"ofd": "qidi_tech/ASA/cf20_core/black", "openprinttag": "qidi-asa-cf20-core-black"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ASA/cf20_core", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ASA/cf20_core", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "qidi_tech/ASA/cf20_core", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/qidi_tech/ASA/cf20_core", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/qidi/qidi-asa-cf20-core-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/qidi/qidi-asa-cf20-core-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "data_sheet", "name": "QIDI data sheet", "url": "https://drive.google.com/file/d/1vSsvLE2CUd1k0O8zc4o5uIytzRfH-057/view"}
  ]

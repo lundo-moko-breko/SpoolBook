@@ -21,8 +21,9 @@
   {"name": "Rose FME (Foreign Material Exclusion) PMUC-certified", "hex": "#ff00a2", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-rose-fme-pmuc-certified"}},
   {"name": "White", "hex": "#f5f5f5", "hex_source": "community", "catalog": {"openprinttag": "francofil-asa-white"}}
  ],
+ "notes": "Maker lists up to 100 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/ASA/asa", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/ASA/asa", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-asa-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-asa-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},

@@ -33,7 +33,7 @@
   {"name": "Yellow", "hex": "#eec000", "hex_source": "community", "catalog": {"openprinttag": "polymaker-asa-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/ASA/asa", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "polymaker/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/polymaker/ASA/asa", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-asa-army-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-asa-army-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-asa-army-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-asa-army-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/polymaker/polymaker-asa-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/polymaker/polymaker-asa-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},

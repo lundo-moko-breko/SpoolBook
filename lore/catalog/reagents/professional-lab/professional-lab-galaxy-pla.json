@@ -19,7 +19,7 @@
   {"name": "Red", "hex": "#79110a", "hex_source": "community", "traits": ["glitter"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707923144", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-pla-galaxy-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · Galaxy {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · Galaxy {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-galaxy-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-galaxy-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-galaxy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-galaxy-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-pla-galaxy-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-pla-galaxy-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"}

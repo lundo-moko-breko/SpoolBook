@@ -19,7 +19,7 @@
  ],
  "notes": "Maker lists up to 300 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "make_market/PLA/matte_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/make_market/PLA/matte_pla", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

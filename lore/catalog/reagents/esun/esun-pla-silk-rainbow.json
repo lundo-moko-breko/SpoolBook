@@ -21,7 +21,7 @@
   {"name": "Metal PLA", "hex": "#bb6d48", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#bb6d48", "#5fbcdd", "#fce575", "#9cbf60", "#ff8133"], "pattern": "gradient", "catalog": {"openprinttag": "esun-silk-rainbow-metal-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "esun_3d/PLA/pla_silk_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/esun_3d/PLA/pla_silk_rainbow", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-rainbow-coral.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-rainbow-coral.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-rainbow-dragon-palace.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-rainbow-dragon-palace.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/esun/esun-pla-silk-rainbow-flaming-mountain.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/esun/esun-pla-silk-rainbow-flaming-mountain.yaml", "license": "MIT", "retrieved": "2026-12-07"},

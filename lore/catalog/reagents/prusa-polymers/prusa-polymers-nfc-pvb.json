@@ -17,7 +17,7 @@
   {"name": "Smoky Black Transparent", "hex": "#adadad", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 500, "spool_weight_g": 278.0, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "prusament_pvb_smokyblacktransparent(nfc)_500_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "prusament.json · {color_name} (NFC)", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/prusament.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

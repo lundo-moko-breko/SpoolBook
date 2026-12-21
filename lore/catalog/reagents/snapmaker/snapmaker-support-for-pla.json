@@ -1,0 +1,23 @@
+{
+ "id": "snapmaker-support-for-pla",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "Support for PLA",
+ "family": "PVA",
+ "traits": ["support"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 200, "max": 230, "recommended": 215},
+ "bed_temp": {"default": 45, "range": [25, 65]},
+ "density": 1.296,
+ "drying": {"temp": 50, "hours": 6},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Natural White", "hex": "#ebf7ff", "hex_source": "community", "td": 2.8, "catalog": {"ofd": "snapmaker/PVA/support_for_pla/natural_white"}}
+ ],
+ "notes": "Maker lists up to 200 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PVA/support_for_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PVA/support_for_pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Support+for+PLA+Filament+Technical+Data+Sheet+V1.0.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

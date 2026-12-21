@@ -1,0 +1,24 @@
+{
+ "id": "snapmaker-petg-translucent",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PETG Translucent",
+ "family": "PETG",
+ "drying": {"temp": 65, "hours": 6},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Translucent Blue", "hex": "#338cc4", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_blue"}},
+  {"name": "Translucent Brown", "hex": "#92713f", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_brown"}},
+  {"name": "Translucent Gray", "hex": "#7f8896", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_gray"}},
+  {"name": "Translucent Green", "hex": "#537a37", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_green"}},
+  {"name": "Translucent Orange", "hex": "#fb8d02", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_orange"}},
+  {"name": "Translucent Pink", "hex": "#e68fbd", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_pink"}},
+  {"name": "Translucent Purple", "hex": "#d480ef", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_purple"}},
+  {"name": "Translucent Teal", "hex": "#3dd1ce", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_teal"}},
+  {"name": "Translucent White", "hex": "#ebebeb", "hex_source": "community", "catalog": {"ofd": "snapmaker/PETG/petg_translucent/translucent_white"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PETG/petg_translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PETG/petg_translucent", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PETG+Translucent+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

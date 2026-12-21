@@ -1,0 +1,26 @@
+{
+ "id": "snapmaker-pla-full-spectrum-white-edition",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Full Spectrum (White Edition)",
+ "family": "PLA",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "density": 1.238,
+ "drying": {"temp": 55, "hours": 6},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Semi-Translucent Cyan", "hex": "#00c3ff", "hex_source": "community", "td": 5.5, "catalog": {"ofd": "snapmaker/PLA/pla_full_spectrum_white/cyan", "spoolmandb": "snapmaker_pla_fullspectrum(whiteedition)semi-translucentcyan_1000_175_n"}, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Semi-Translucent Magenta", "hex": "#f54399", "hex_source": "community", "td": 5.5, "catalog": {"ofd": "snapmaker/PLA/pla_full_spectrum_white/magenta", "spoolmandb": "snapmaker_pla_fullspectrum(whiteedition)semi-translucentmagenta_1000_175_n"}, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Semi-Translucent White", "hex": "#f5f4f2", "hex_source": "community", "td": 9, "catalog": {"ofd": "snapmaker/PLA/pla_full_spectrum_white/white", "spoolmandb": "snapmaker_pla_fullspectrum(whiteedition)semi-translucentwhite_1000_175_n"}, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Semi-Translucent Yellow", "hex": "#fae727", "hex_source": "community", "td": 9.5, "catalog": {"ofd": "snapmaker/PLA/pla_full_spectrum_white/yellow", "spoolmandb": "snapmaker_pla_fullspectrum(whiteedition)semi-translucentyellow_1000_175_n"}, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
+ ],
+ "notes": "Maker lists up to 250 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_full_spectrum_white", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_full_spectrum_white", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Full Spectrum (White Edition) {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA+Full+Spectrum+Filament+Bundle+(White+Edition)+Technical+Data+Sheet+V1.0.1.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

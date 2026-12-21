@@ -26,10 +26,11 @@
   {"name": "Stone warm gray", "hex": "#a8b39b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5907753137241", "source": "ofd"}], "catalog": {"ofd": "rosa3d_filaments/PLA/matte_cf_pla/stone_warm_gray", "openprinttag": "rosa3d-filaments-pla-cf-matt-stone-warm-gray"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/matte_cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/matte_cf_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "rosa3d_filaments/PLA/matte_cf_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/rosa3d_filaments/PLA/matte_cf_pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-avocado-guacamole.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-avocado-guacamole.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-blue-jeans.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-blue-jeans.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/rosa3d-filaments/rosa3d-filaments-pla-cf-matt-carbon-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "data_sheet", "name": "ROSA3D Filaments data sheet", "url": "https://www.rosa3d.pl/en/product/pdf/1240"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

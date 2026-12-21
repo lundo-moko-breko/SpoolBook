@@ -6,21 +6,23 @@
  "family": "PLA",
  "diameter": 1.75,
  "density": 1.24,
+ "nozzle_temp": {"recommended": 210},
+ "bed_temp": {"default": 50},
  "colors": [
-  {"name": "Black Chameleon", "hex": "#5b767c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/black_chameleon"}},
-  {"name": "Fantasy Blue", "hex": "#42758c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_blue"}},
-  {"name": "Fantasy Gold", "hex": "#8d937b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_gold"}},
-  {"name": "Fantasy Green", "hex": "#567b69", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_green"}},
-  {"name": "Fantasy Purple", "hex": "#5e5871", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_purple"}},
-  {"name": "Four-Leaf Clover", "hex": "#9ee39a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/four_leaf_clover"}},
-  {"name": "Klein Blue", "hex": "#74c2de", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/klein_blue"}},
-  {"name": "Polaris", "hex": "#52cab8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/polaris"}},
-  {"name": "Red Rose", "hex": "#f79ca8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/red_rose"}},
-  {"name": "Violet", "hex": "#c6d5f0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/violet"}}
+  {"name": "Black Chameleon", "hex": "#5b767c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/black_chameleon", "spoolmandb": "novtau_pla_chameleonblackchameleon_1000_175_p"}},
+  {"name": "Fantasy Blue", "hex": "#42758c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_blue", "spoolmandb": "novtau_pla_chameleonfantasyblue_1000_175_p"}},
+  {"name": "Fantasy Gold", "hex": "#8d937b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_gold", "spoolmandb": "novtau_pla_chameleonfantasygold_1000_175_p"}},
+  {"name": "Fantasy Green", "hex": "#567b69", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_green", "spoolmandb": "novtau_pla_chameleonfantasygreen_1000_175_p"}},
+  {"name": "Fantasy Purple", "hex": "#5e5871", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/fantasy_purple", "spoolmandb": "novtau_pla_chameleonfantasypurple_1000_175_p"}},
+  {"name": "Four-Leaf Clover", "hex": "#9ee39a", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/four_leaf_clover", "spoolmandb": "novtau_pla_chameleonfour-leafclover_1000_175_p"}},
+  {"name": "Klein Blue", "hex": "#74c2de", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/klein_blue", "spoolmandb": "novtau_pla_chameleonkleinblue_1000_175_p"}},
+  {"name": "Polaris", "hex": "#52cab8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/polaris", "spoolmandb": "novtau_pla_chameleonpolaris_1000_175_p"}},
+  {"name": "Red Rose", "hex": "#f79ca8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/red_rose", "spoolmandb": "novtau_pla_chameleonredrose_1000_175_p"}},
+  {"name": "Violet", "hex": "#c6d5f0", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_chameleon/violet", "spoolmandb": "novtau_pla_chameleonviolet_1000_175_p"}}
  ],
- "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_chameleon", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_chameleon", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Chameleon {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }
