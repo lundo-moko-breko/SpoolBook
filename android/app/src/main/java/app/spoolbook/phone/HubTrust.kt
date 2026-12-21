@@ -1,0 +1,329 @@
+package app.spoolbook.phone
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.net.http.SslCertificate
+import android.os.Build
+import android.util.Log
+import okhttp3.OkHttpClient
+import java.io.ByteArrayInputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.CertPathValidator
+import java.security.cert.CertificateException
+import java.security.cert.CertificateFactory
+import java.security.cert.PKIXParameters
+import java.security.cert.TrustAnchor
+import java.security.cert.X509Certificate
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509ExtendedTrustManager
+import javax.net.ssl.X509TrustManager
+
+/**
+ * Mirrors ios/SpoolBook/HubTrust.swift.
+ *
+ * The Hub signs its HTTPS certificate with its own certificate authority (CA).
+ * The app remembers that CA's SHA-256 fingerprint only during an explicit pairing
+ * flow ([beginPairing]), and from then on only trusts certificates signed by that
+ * same CA at any of the Hub's addresses. Nothing needs to be installed on the phone.
+ */
+object HubTrust {
+    enum class Verdict { TRUSTED, SYSTEM, REFUSED }
+
+    private const val TAG = "SpoolBook.Trust"
+    private const val PREFS = "spoolbook_hub_trust"
+    private const val KEY_CA_PIN = "hubCAPin"
+
+    @Volatile
+    var lastRefused: String? = null
+        private set
+
+    @Volatile
+    var lastDetail: String? = null
+        private set
+
+    @Volatile
+    private var allowPairingPin: Boolean = false
+
+    private var prefs: SharedPreferences? = null
+
+    /** In-memory pin fallback used only when [init] hasn't been called (JVM unit tests). */
+    @Volatile
+    private var memoryPin: String? = null
+
+    fun init(context: Context) {
+        prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
+
+    /** Enables first-connection CA pinning for a freshly scanned/pasted pairing link. */
+    fun beginPairing() {
+        allowPairingPin = true
+    }
+
+    fun forgetAll() {
+        allowPairingPin = false
+        memoryPin = null
+        prefs?.edit()?.remove(KEY_CA_PIN)?.apply()
+        lastRefused = null
+        lastDetail = null
+    }
+
+    internal fun currentPin(): String? =
+        prefs?.getString(KEY_CA_PIN, null) ?: memoryPin
+
+    private fun savePin(fingerprint: String) {
+        val p = prefs
+        if (p != null) {
+            p.edit().putString(KEY_CA_PIN, fingerprint).apply()
+        } else {
+            memoryPin = fingerprint
+        }
+    }
+
+    /** Evaluates a server certificate chain against system roots first, then the pinned Hub CA. */
+    fun check(
+        chain: Array<X509Certificate>,
+        host: String,
+        allowPin: Boolean = allowPairingPin,
+    ): Verdict {
+        if (chain.isEmpty()) {
+            lastDetail = "server sent an empty certificate chain"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        // 1. Check whether the Android system already trusts this certificate chain.
+        try {
+            systemTrustManager().checkServerTrusted(chain, "RSA")
+            if (matchesHost(chain[0], host)) {
+                lastRefused = null
+                lastDetail = "trusted by the system"
+                return Verdict.SYSTEM
+            }
+        } catch (e: Exception) {
+            lastDetail = "system: ${e.message ?: "untrusted"}"
+        }
+
+        // 2. Require the Hub's root CA to accompany the leaf certificate (chain length >= 2).
+        if (chain.size < 2) {
+            lastDetail = "the Hub didn't send its CA with its certificate"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        val root = chain.last()
+        val fingerprint = sha256Hex(root.encoded)
+        val pinned = currentPin()
+        if (pinned == null && !allowPin) {
+            lastDetail = "no paired Hub CA (pair again to trust this server)"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+        if (pinned != null && !pinned.equals(fingerprint, ignoreCase = true)) {
+            lastDetail = "CA ${fingerprint.take(12)} isn't the paired one (${pinned.take(12)})"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        // 3. Verify the leaf certificate is actually signed by that root CA and matches the host.
+        try {
+            val cf = CertificateFactory.getInstance("X.509")
+            val certPath = cf.generateCertPath(chain.dropLast(1))
+            val params = PKIXParameters(setOf(TrustAnchor(root, null))).apply {
+                isRevocationEnabled = false
+            }
+            CertPathValidator.getInstance("PKIX").validate(certPath, params)
+            if (!matchesHost(chain[0], host)) {
+                lastDetail = "certificate doesn't match host $host"
+                lastRefused = host
+                return Verdict.REFUSED
+            }
+        } catch (e: Exception) {
+            lastDetail = "with the Hub's CA: ${e.message ?: "untrusted"}"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        if (pinned == null) {
+            savePin(fingerprint)
+            allowPairingPin = false
+        }
+        lastRefused = null
+        lastDetail = "trusted with the Hub's CA ${fingerprint.take(12)}"
+        return Verdict.TRUSTED
+    }
+
+    /**
+     * Verifies a WebView SSL error by fetching the full server certificate chain
+     * for [host]:[port], confirming it matches [webViewCert], and checking [HubTrust.check].
+     */
+    fun verifyWebViewSslError(host: String, port: Int, webViewCert: SslCertificate?): Verdict {
+        val targetPort = if (port > 0) port else 443
+        var capturedChain: Array<X509Certificate>? = null
+        try {
+            val captureTm = object : X509TrustManager {
+                override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
+                override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                    capturedChain = chain
+                }
+                override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+            }
+            val ctx = SSLContext.getInstance("TLS")
+            ctx.init(null, arrayOf<TrustManager>(captureTm), null)
+            (ctx.socketFactory.createSocket() as SSLSocket).use { socket ->
+                socket.connect(InetSocketAddress(host, targetPort), 5000)
+                socket.soTimeout = 5000
+                socket.startHandshake()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Chain fetch for $host:$targetPort failed: ${e.message}")
+            lastDetail = "couldn't inspect certificate chain: ${e.message}"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        val chain = capturedChain ?: run {
+            lastDetail = "no certificate chain received from $host"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        // Confirm the leaf cert matches what WebView saw.
+        val leafFromWebView = extractX509(webViewCert)
+        if (leafFromWebView != null && !leafFromWebView.encoded.contentEquals(chain[0].encoded)) {
+            lastDetail = "leaf certificate changed between WebView and verification"
+            lastRefused = host
+            return Verdict.REFUSED
+        }
+
+        return check(chain, host)
+    }
+
+    /** Builds an OkHttpClient configured to enforce [HubTrust] inside the TLS trust manager itself. */
+    fun okHttpClient(timeoutSeconds: Long = 15): OkHttpClient {
+        val tm = hubTrustManager()
+        val ctx = SSLContext.getInstance("TLS")
+        ctx.init(null, arrayOf<TrustManager>(tm), null)
+        val verifier = HostnameVerifier { hostname, session ->
+            val certs = runCatching { session.peerCertificates.filterIsInstance<X509Certificate>().toTypedArray() }
+                .getOrElse { return@HostnameVerifier false }
+            val verdict = check(certs, hostname)
+            verdict == Verdict.TRUSTED || verdict == Verdict.SYSTEM
+        }
+        return OkHttpClient.Builder()
+            .sslSocketFactory(ctx.socketFactory, tm)
+            .hostnameVerifier(verifier)
+            .connectTimeout(timeoutSeconds, TimeUnit.SECONDS)
+            .readTimeout(timeoutSeconds, TimeUnit.SECONDS)
+            .writeTimeout(timeoutSeconds, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * An [X509ExtendedTrustManager] that enforces [HubTrust.check] directly during the TLS
+     * handshake so callers cannot accidentally trust an arbitrary CA even without a custom
+     * [HostnameVerifier].
+     */
+    internal fun hubTrustManager(): X509ExtendedTrustManager = object : X509ExtendedTrustManager() {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) {
+            systemTrustManager().checkClientTrusted(chain, authType)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+            // Without a peer host, fall back strictly to system roots (never trust unpinned/unknown CAs).
+            systemTrustManager().checkServerTrusted(chain, authType)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, socket: Socket) {
+            val host = (socket as? SSLSocket)?.handshakeSession?.peerHost
+                ?: (socket.remoteSocketAddress as? InetSocketAddress)?.hostString
+                ?: socket.inetAddress?.hostName
+            enforceTrusted(chain, host)
+        }
+
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String, engine: SSLEngine) {
+            val host = engine.handshakeSession?.peerHost ?: engine.peerHost
+            enforceTrusted(chain, host)
+        }
+
+        override fun getAcceptedIssuers(): Array<X509Certificate> = systemTrustManager().acceptedIssuers
+
+        private fun enforceTrusted(chain: Array<X509Certificate>, host: String?) {
+            if (host.isNullOrBlank()) {
+                throw CertificateException("Peer host unavailable for Hub CA verification")
+            }
+            val verdict = check(chain, host)
+            if (verdict == Verdict.REFUSED) {
+                throw CertificateException(lastDetail ?: "Certificate refused for $host")
+            }
+        }
+    }
+
+    private fun systemTrustManager(): X509TrustManager {
+        val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        factory.init(null as KeyStore?)
+        return factory.trustManagers.filterIsInstance<X509TrustManager>().first()
+    }
+
+    private fun extractX509(cert: SslCertificate?): X509Certificate? {
+        if (cert == null) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return cert.x509Certificate
+        }
+        val bundle = SslCertificate.saveState(cert)
+        val bytes = bundle.getByteArray("x509-certificate") ?: return null
+        return runCatching {
+            CertificateFactory.getInstance("X.509")
+                .generateCertificate(ByteArrayInputStream(bytes)) as? X509Certificate
+        }.getOrNull()
+    }
+
+    internal fun matchesHost(cert: X509Certificate, host: String): Boolean {
+        val normalized = host.trim().lowercase().removePrefix("[").removeSuffix("]")
+        val sans = runCatching { cert.subjectAlternativeNames }.getOrNull() ?: emptyList()
+        for (san in sans) {
+            if (san.size < 2) continue
+            val type = san[0] as? Int ?: continue
+            val value = (san[1] as? String)?.lowercase() ?: continue
+            // 2 = dNSName, 7 = iPAddress
+            if (type == 7 && value == normalized) return true
+            if (type == 2 && matchDnsPattern(value, normalized)) return true
+        }
+        return false
+    }
+
+    private fun matchDnsPattern(pattern: String, host: String): Boolean {
+        if (pattern == host) return true
+        if (pattern.startsWith("*.")) {
+            val suffix = pattern.drop(1) // ".example.com"
+            val idx = host.indexOf('.')
+            if (idx > 0 && host.substring(idx) == suffix) return true
+        }
+        return false
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    const val REFUSED_PAGE = """
+    <h2>This isn't the SpoolBook you paired with</h2>
+    <p>The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address.</p>
+    <p>If you know why, pair again with a fresh code from the computer.</p>
+    """
+}
