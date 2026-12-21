@@ -497,6 +497,64 @@ impl Library {
                 let p = format!("maintenance/{id}.json");
                 (id, p)
             }
+            RecordKind::Note => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a note needs a title".into()));
+                }
+                let nkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::NOTE_KINDS.contains(&nkind) {
+                    return Err(Error::Invalid(format!(
+                        "note kind {nkind:?} must be one of {:?}",
+                        crate::model::NOTE_KINDS
+                    )));
+                }
+                let vis = v.get("visibility").and_then(Value::as_str).unwrap_or("");
+                if vis != "private" {
+                    return Err(Error::Invalid("notes must have visibility \"private\"".into()));
+                }
+                if let Some(body_val) = v.get("body") {
+                    let Some(body) = body_val.as_str() else {
+                        return Err(Error::Invalid("note body must be a string".into()));
+                    };
+                    if body.len() > crate::model::NOTE_MAX_BODY_BYTES {
+                        return Err(Error::Invalid(format!(
+                            "note body exceeds {} bytes",
+                            crate::model::NOTE_MAX_BODY_BYTES
+                        )));
+                    }
+                }
+                if let Some(p) = v.get("pinned") {
+                    if !p.is_boolean() {
+                        return Err(Error::Invalid("note pinned flag must be true or false".into()));
+                    }
+                }
+                if let Some(mentions_val) = v.get("mentions") {
+                    let Some(mentions) = mentions_val.as_array() else {
+                        return Err(Error::Invalid("note mentions must be an array".into()));
+                    };
+                    for m in mentions {
+                        let mkind = m.get("kind").and_then(Value::as_str).unwrap_or("");
+                        let mid = m.get("id").and_then(Value::as_str).unwrap_or("").trim();
+                        if !crate::model::NOTE_MENTION_KINDS.contains(&mkind) || mid.is_empty() {
+                            return Err(Error::Invalid(format!(
+                                "each note mention needs a valid kind ({:?}) and non-empty id",
+                                crate::model::NOTE_MENTION_KINDS
+                            )));
+                        }
+                    }
+                }
+                if let Some(tags_val) = v.get("tags") {
+                    let Some(tags) = tags_val.as_array() else {
+                        return Err(Error::Invalid("note tags must be an array".into()));
+                    };
+                    if tags.iter().any(|t| !t.is_string()) {
+                        return Err(Error::Invalid("each note tag must be a string".into()));
+                    }
+                }
+                let p = format!("notes/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -672,6 +730,8 @@ pub enum RecordKind {
     Ticket,
     /// A recommended or custom maintenance schedule (B13 L4): `maintenance/<id>.json`.
     Maintenance,
+    /// A private note or article with `@`-mentions (B13 L5): `notes/<id>.json`.
+    Note,
 }
 
 /// AlertLog ids take `<notice id>--<yyyymmddThhmmss>`: file-safe ASCII letters,
@@ -703,6 +763,7 @@ impl RecordKind {
         RecordKind::AlertLog,
         RecordKind::Ticket,
         RecordKind::Maintenance,
+        RecordKind::Note,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -725,6 +786,7 @@ impl RecordKind {
             RecordKind::AlertLog => "alert_log",
             RecordKind::Ticket => "ticket",
             RecordKind::Maintenance => "maintenance",
+            RecordKind::Note => "note",
         }
     }
 
@@ -752,6 +814,7 @@ impl RecordKind {
             RecordKind::AlertLog => "alert-log/",
             RecordKind::Ticket => "tickets/",
             RecordKind::Maintenance => "maintenance/",
+            RecordKind::Note => "notes/",
         }
     }
     fn noun(self) -> &'static str {
@@ -774,6 +837,7 @@ impl RecordKind {
             RecordKind::AlertLog => "alert log",
             RecordKind::Ticket => "ticket",
             RecordKind::Maintenance => "maintenance schedule",
+            RecordKind::Note => "note",
         }
     }
 }
@@ -1264,5 +1328,60 @@ mod tests {
 
         lib.delete_record(&path, v1).unwrap();
         assert!(lib.list_records(RecordKind::Maintenance).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn note_save_list_validate_and_delete() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Note.as_str(), "note");
+        assert_eq!(RecordKind::Note.dir(), "notes/");
+        assert_eq!(RecordKind::from_path("notes/petg-drying-guide.json"), Some(RecordKind::Note));
+
+        let note = json!({
+            "id": "petg-drying-guide",
+            "schema": 1,
+            "kind": "article",
+            "title": "PETG drying guide",
+            "body": "Dry @[Sunlu PETG](reagent:sunlu-petg) at 65C before loading on @[H2D](companion:h2d).",
+            "tags": ["drying", "petg"],
+            "mentions": [
+                { "kind": "reagent", "id": "sunlu-petg" },
+                { "kind": "companion", "id": "h2d" }
+            ],
+            "visibility": "private",
+            "pinned": true,
+            "created_at": "2026-12-21T08:00:00Z"
+        });
+        let (path, v1) = lib.save_record(RecordKind::Note, note, None, None, "desk-mac").unwrap();
+        assert_eq!(path, "notes/petg-drying-guide.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Note).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Note = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.title, "PETG drying guide");
+        assert_eq!(parsed.kind, "article");
+        assert_eq!(parsed.visibility, "private");
+        assert!(parsed.pinned);
+        assert_eq!(parsed.mentions.len(), 2);
+
+        // Validation rejects empty title, bad kind, non-private visibility, bad mention kind/id, oversized body, non-bool pinned.
+        let huge_body = "a".repeat(crate::model::NOTE_MAX_BODY_BYTES + 1);
+        for bad in [
+            json!({"id": "n1", "kind": "note", "title": "   ", "body": "x", "visibility": "private"}),
+            json!({"id": "n2", "kind": "blog", "title": "Ok", "body": "x", "visibility": "private"}),
+            json!({"id": "n3", "kind": "note", "title": "Ok", "body": "x", "visibility": "public"}),
+            json!({"id": "n4", "kind": "note", "title": "Ok", "body": "x"}),
+            json!({"id": "n5", "kind": "note", "title": "Ok", "body": huge_body, "visibility": "private"}),
+            json!({"id": "n6", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "pinned": "yes"}),
+            json!({"id": "n7", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "mentions": [{"kind": "bogus", "id": "a"}]}),
+            json!({"id": "n8", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "mentions": [{"kind": "companion", "id": ""}]}),
+        ] {
+            assert!(lib.save_record(RecordKind::Note, bad, None, None, "d").is_err());
+        }
+
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Note).unwrap().0.is_empty());
     }
 }

@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1768,5 +1768,38 @@ export interface Maintenance {
   source: MaintenanceSource;
   template?: string | null;
   notes?: string | null;
+  [k: string]: unknown;
+}
+
+export type NoteKind = "note" | "article";
+
+export type NoteMentionKind =
+  | "companion"
+  | "reagent"
+  | "spool"
+  | "stash_filament"
+  | "artifact"
+  | "ticket"
+  | "print"
+  | "maintenance";
+
+export interface NoteMention {
+  kind: NoteMentionKind;
+  id: string;
+}
+
+/** A private note or article with `@`-mentions (`notes/<id>.json`). */
+export interface NoteRecord {
+  id: string;
+  schema: number;
+  kind: NoteKind;
+  title: string;
+  body: string;
+  tags?: string[];
+  mentions?: NoteMention[];
+  visibility: "private";
+  pinned?: boolean;
+  created_at: string;
+  updated_at?: string;
   [k: string]: unknown;
 }

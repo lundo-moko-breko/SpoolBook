@@ -20,6 +20,7 @@ import { placeIn } from "../sites";
 import { isLinked, useNetworkFinds } from "../components/NetworkFinds";
 import { MaintenanceBadge, NewTicketModal } from "../components/lore/Tickets";
 import { PrinterMaintenanceCard } from "../components/lore/Maintenance";
+import { RecordNotesSection } from "../components/lore/Notes";
 import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
 
@@ -411,6 +412,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   </div>
                 );
               })()}
+              <RecordNotesSection kind="companion" id={c.id} label={c.nickname} />
               {c.notes && <div className="notice">{c.notes}</div>}
             </div>
           );

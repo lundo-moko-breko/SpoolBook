@@ -11,6 +11,7 @@ import FilamentPresets from "./FilamentPresets";
 import AttunementCard from "./Attunement";
 import { colorCount } from "../spools";
 import ReagentEditor, { type EditorMode } from "./ReagentEditor";
+import { RecordNotesSection } from "./lore/Notes";
 import { TRAIT_HELP, TRAIT_LABEL } from "../productPage";
 
 const CONFIDENCE_HELP: Record<string, string> = {
@@ -241,6 +242,8 @@ export default function ReagentDetail(props: { item: ResolvedReagent }) {
           <div className="notice">{r.notes}</div>
         </>
       )}
+
+      <RecordNotesSection kind="reagent" id={item.id} label={`${r.brand} ${r.name}`} heading="Private notes" />
 
       <div className="section-title">Where these values come from</div>
       <div className="card">

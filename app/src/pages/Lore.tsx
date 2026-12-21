@@ -8,9 +8,10 @@ import PrintsPage from "./Prints";
 import NoticesPage from "./Notices";
 import TicketsTab from "../components/lore/Tickets";
 import MaintenanceTab from "../components/lore/Maintenance";
+import NotesTab from "../components/lore/Notes";
 import LoreSources from "../components/lore/Sources";
 
-export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "sources";
+export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "notes" | "sources";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "filaments", label: "Filaments" },
@@ -19,6 +20,7 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "alerts", label: "Alerts" },
   { id: "tickets", label: "Tickets" },
   { id: "maintenance", label: "Maintenance" },
+  { id: "notes", label: "Notes" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -30,6 +32,7 @@ export const LORE_REDIRECTS: Partial<Record<Page, LoreTab>> = {
   notices: "alerts",
   tickets: "tickets",
   maintenance: "maintenance",
+  notes: "notes",
 };
 
 const TAB_KEY = "spoolbook.loreTab";
@@ -94,6 +97,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "alerts" && <NoticesPage />}
       {tab === "tickets" && <TicketsTab focus={focus} />}
       {tab === "maintenance" && <MaintenanceTab focus={focus} />}
+      {tab === "notes" && <NotesTab focus={focus} />}
       {tab === "sources" && <LoreSources />}
     </>
   );

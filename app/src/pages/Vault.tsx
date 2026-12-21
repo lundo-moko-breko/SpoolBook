@@ -13,6 +13,7 @@ import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
 import WatchersSheet from "../components/VaultWatchers";
+import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
@@ -864,6 +865,8 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             )}
           </div>
         )}
+
+        <RecordNotesSection kind="artifact" id={a.id} label={a.title} />
 
         <details className="card vault-files">
           <summary><h3>All files ({a.files.length}, {size(a.files.reduce((n, f) => n + f.size, 0))})</h3></summary>

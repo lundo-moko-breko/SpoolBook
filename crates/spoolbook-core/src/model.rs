@@ -676,6 +676,58 @@ pub struct Maintenance {
     pub extra: Map<String, Value>,
 }
 
+/// Allowed kinds for a private note record (`notes/<id>.json`).
+pub const NOTE_KINDS: [&str; 2] = ["note", "article"];
+
+/// Allowed mention target kinds inside a note's `mentions` array.
+pub const NOTE_MENTION_KINDS: [&str; 8] = [
+    "companion",
+    "reagent",
+    "spool",
+    "stash_filament",
+    "artifact",
+    "ticket",
+    "print",
+    "maintenance",
+];
+
+/// Maximum body size in bytes (200 KB) for a private note.
+pub const NOTE_MAX_BODY_BYTES: usize = 200 * 1024;
+
+/// A record referenced via `@`-tag in a note's Markdown body.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct NoteMention {
+    pub kind: String,
+    pub id: String,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A private note or article (`notes/<id>.json`, B13 L5).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Note {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub kind: String,
+    pub title: String,
+    #[serde(default)]
+    pub body: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mentions: Vec<NoteMention>,
+    pub visibility: String,
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
 fn schema_one() -> u32 {
     1
 }

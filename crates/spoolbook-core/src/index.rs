@@ -139,6 +139,23 @@ fn hot(kind: RecordKind, v: &Value) -> HotColumns {
                 "active".to_string()
             }),
         },
+        RecordKind::Note => {
+            let place = v.get("mentions").and_then(Value::as_array).and_then(|arr| {
+                arr.iter().find_map(|m| {
+                    if m.get("kind").and_then(Value::as_str) == Some("companion") {
+                        str_field(m, "id")
+                    } else {
+                        None
+                    }
+                })
+            });
+            HotColumns {
+                code: None,
+                reagent: None,
+                place,
+                state: str_field(v, "kind"),
+            }
+        }
         _ => HotColumns {
             code: None,
             reagent: None,
@@ -1095,5 +1112,61 @@ mod tests {
             .unwrap();
         assert_eq!(s2.as_deref(), Some("paused"));
         assert_eq!(pl2.as_deref(), Some("h2d"));
+    }
+
+    #[test]
+    fn note_hot_columns_track_kind_and_first_printer_mention() {
+        let with_printer = json!({
+            "id": "hotend-swap",
+            "schema": 1,
+            "kind": "article",
+            "title": "Hotend swap",
+            "body": "Swapped on @[Kobra](companion:kobra-s1) and @[H2D](companion:h2d)",
+            "mentions": [
+                { "kind": "reagent", "id": "sunlu-petg" },
+                { "kind": "companion", "id": "kobra-s1" },
+                { "kind": "companion", "id": "h2d" }
+            ],
+            "visibility": "private"
+        });
+        let cols = hot(RecordKind::Note, &with_printer);
+        assert_eq!(cols.state.as_deref(), Some("article"));
+        assert_eq!(cols.place.as_deref(), Some("kobra-s1"));
+        assert_eq!(cols.code, None);
+        assert_eq!(cols.reagent, None);
+
+        let without_printer = json!({
+            "id": "petg-notes",
+            "schema": 1,
+            "kind": "note",
+            "title": "PETG notes",
+            "body": "Keep dry",
+            "mentions": [{ "kind": "reagent", "id": "sunlu-petg" }],
+            "visibility": "private"
+        });
+        let cols2 = hot(RecordKind::Note, &without_printer);
+        assert_eq!(cols2.state.as_deref(), Some("note"));
+        assert_eq!(cols2.place, None);
+
+        let lib_dir = tempdir().unwrap();
+        let idx_dir = tempdir().unwrap();
+        let db_path = idx_dir.path().join("idx.sqlite");
+        let mut lib = Library::open_or_create(Box::new(FolderStore::new(lib_dir.path())), "Test").unwrap();
+        let idx = Index::open(&db_path, &lib.info.id).unwrap();
+        lib.attach_index(idx).unwrap();
+        let (p1, _) = lib.save_record(RecordKind::Note, with_printer, None, None, "dev1").unwrap();
+        let (p2, _) = lib.save_record(RecordKind::Note, without_printer, None, None, "dev1").unwrap();
+
+        let conn = Connection::open(&db_path).unwrap();
+        let (s1, pl1): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [&p1], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(s1.as_deref(), Some("article"));
+        assert_eq!(pl1.as_deref(), Some("kobra-s1"));
+        let (s2, pl2): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [&p2], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(s2.as_deref(), Some("note"));
+        assert_eq!(pl2, None);
     }
 }
