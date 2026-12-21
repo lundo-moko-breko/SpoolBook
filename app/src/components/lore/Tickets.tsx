@@ -12,6 +12,7 @@ import {
   type TicketRec,
 } from "../../tickets";
 import type { TicketKind, TicketStatus } from "../../types";
+import { useLoreContext } from "../../loreContext";
 import { useWorkshop } from "../../workshop";
 
 /** Small badge shown wherever a printer has an open ticket with `down: true`. */
@@ -164,11 +165,15 @@ export function NewTicketModal(props: {
 export default function TicketsTab(props: { focus?: string }) {
   const ws = useWorkshop();
   const [statusFilter, setStatusFilter] = useState<TicketStatus | "all">("open");
-  const [printerFilter, setPrinterFilter] = useState("");
+  const [printerFilter, setPrinterFilter] = useState(() =>
+    props.focus?.startsWith("printer:") ? props.focus.slice(8) : "",
+  );
   const [kindFilter, setKindFilter] = useState<TicketKind | "">("");
   const [tagFilter, setTagFilter] = useState("");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(props.focus ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    props.focus && !props.focus.startsWith("printer:") ? props.focus : null,
+  );
   const [creating, setCreating] = useState(false);
 
   const [noteText, setNoteText] = useState("");
@@ -179,6 +184,12 @@ export default function TicketsTab(props: { focus?: string }) {
 
   useEffect(() => {
     if (!props.focus) return;
+    if (props.focus.startsWith("printer:")) {
+      setPrinterFilter(props.focus.slice(8));
+      setStatusFilter("all");
+      setSelectedId(null);
+      return;
+    }
     setSelectedId(props.focus);
     const hit = ws.tickets.find((t) => t.record.id === props.focus);
     if (hit && hit.record.status === "resolved" && statusFilter === "open") {
@@ -228,6 +239,8 @@ export default function TicketsTab(props: { focus?: string }) {
     () => ws.tickets.find((t) => t.record.id === selectedId) ?? filtered[0] ?? null,
     [ws.tickets, selectedId, filtered],
   );
+
+  useLoreContext(selected ? { kind: "ticket", id: selected.record.id, label: selected.record.title } : null);
 
   const openCount = ws.tickets.filter((t) => t.record.status === "open").length;
   const resolvedCount = ws.tickets.length - openCount;

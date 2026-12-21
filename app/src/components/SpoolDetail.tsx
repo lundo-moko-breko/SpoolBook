@@ -19,6 +19,7 @@ import { FORMAT_LABEL, type RuneFormat } from "../runes";
 import { linkChip, retireRune } from "../runeSpool";
 import { native } from "../native";
 import CloseX from "./CloseX";
+import { useLoreContext } from "../loreContext";
 
 type Draft = Record<string, string>;
 const NUMS = ["weight_g", "spool_weight_g", "remaining_g", "price"] as const;
@@ -46,6 +47,16 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
     if (s) setDraft(draftOf(s.record));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s?.version]);
+  const spoolReagent = s ? ws.reagentById.get(s.record.reagent_id)?.reagent : undefined;
+  useLoreContext(
+    s
+      ? {
+          kind: "spool",
+          id: s.record.id,
+          label: `${spoolReagent ? `${spoolReagent.brand} ${spoolReagent.name}` : s.record.reagent_id} · ${s.record.color}`,
+        }
+      : null,
+  );
   if (!s) return null;
   const r = s.record;
   const reagent = ws.reagentById.get(r.reagent_id)?.reagent;

@@ -305,14 +305,18 @@ function KeepStockedBadge(props: { status: KeepStockedRow["status"] }) {
 
 export default function ReportsTab(props: { focus?: string }) {
   const ws = useWorkshop();
-  const [section, setSection] = useState<ReportSection>("printers");
+  const [section, setSection] = useState<ReportSection>(() =>
+    props.focus === "materials" ? "materials" : "printers",
+  );
   const [period, setPeriod] = useState<ReportPeriod>("30d");
   const [exporting, setExporting] = useState(false);
   const [exportErr, setExportErr] = useState<string | null>(null);
 
-  // If navigated with a printer focus, make sure the Printers section is active.
+  // If navigated with a printer focus or "materials", activate the matching section.
   useEffect(() => {
-    if (props.focus && ws.companions.some((c) => c.record.id === props.focus)) {
+    if (props.focus === "materials") {
+      setSection("materials");
+    } else if (props.focus && ws.companions.some((c) => c.record.id === props.focus)) {
       setSection("printers");
     }
   }, [props.focus, ws.companions]);

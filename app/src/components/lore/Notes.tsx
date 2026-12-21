@@ -47,12 +47,20 @@ function LockBadge() {
 export default function NotesTab(props: { focus?: string }) {
   const ws = useWorkshop();
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
-  const [group, setGroup] = useState<GroupView>("all");
+  const [group, setGroup] = useState<GroupView>(() =>
+    props.focus === "group:filaments" ? "filaments" : "all",
+  );
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<"all" | NoteKind>("all");
   const [tagFilter, setTagFilter] = useState("");
-  const [mentionFilter, setMentionFilter] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(props.focus ?? null);
+  const [mentionFilter, setMentionFilter] = useState(() =>
+    props.focus?.startsWith("mention:") ? props.focus.slice(8) : "",
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    props.focus && !props.focus.startsWith("mention:") && !props.focus.startsWith("group:")
+      ? props.focus
+      : null,
+  );
   const [editing, setEditing] = useState<"new" | "edit" | null>(null);
   const [expandedArtifact, setExpandedArtifact] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +81,17 @@ export default function NotesTab(props: { focus?: string }) {
   }, []);
 
   useEffect(() => {
-    if (props.focus) {
+    if (!props.focus) return;
+    if (props.focus.startsWith("mention:")) {
+      setGroup("all");
+      setMentionFilter(props.focus.slice(8));
+      setSelectedId(null);
+      setEditing(null);
+    } else if (props.focus === "group:filaments") {
+      setGroup("filaments");
+      setMentionFilter("");
+      setEditing(null);
+    } else {
       setSelectedId(props.focus);
       setGroup("all");
       setEditing(null);

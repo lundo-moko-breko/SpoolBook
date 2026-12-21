@@ -97,7 +97,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "filaments" && <ReagentsPage focus={focus} />}
       {tab === "printers" && <PrintersPage focus={focus} />}
       {tab === "prints" && <PrintsPage focus={focus} />}
-      {tab === "alerts" && <NoticesPage />}
+      {tab === "alerts" && <NoticesPage focus={focus} />}
       {tab === "tickets" && <TicketsTab focus={focus} />}
       {tab === "maintenance" && <MaintenanceTab focus={focus} />}
       {tab === "notes" && <NotesTab focus={focus} />}

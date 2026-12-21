@@ -25,6 +25,7 @@ import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
+import { useLoreContext } from "../loreContext";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -310,6 +311,8 @@ function MonitorPages(props: { focus?: string }) {
   const sorted = [...(list ?? [])].sort(byActivity);
   const focus = props.focus && watched.some((c) => c.record.id === props.focus) ? props.focus : undefined;
   const entry = focus ? list?.find((e) => e.id === focus) : undefined;
+  const focusComp = focus ? watched.find((c) => c.record.id === focus)?.record : undefined;
+  useLoreContext(focusComp ? { kind: "companion", id: focusComp.id, label: focusComp.nickname } : null);
 
   if (props.focus === WALL) return <Wall list={list} at={at} error={error} />;
 

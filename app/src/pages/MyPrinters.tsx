@@ -24,6 +24,7 @@ import { RecordNotesSection } from "../components/lore/Notes";
 import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
 import { buildPrinterReport } from "../reports.pure";
+import { useLoreContext } from "../loreContext";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -121,6 +122,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
   const [addFromNetwork, setAddFromNetwork] = useState(false);
   const byCatalog = new Map((ws.catalog?.printers ?? []).map((p) => [p.id, p]));
   const open = ws.companions.find((c) => c.record.id === openId);
+  useLoreContext(open ? { kind: "companion", id: open.record.id, label: open.record.nickname } : null);
   const noLibrary = !ws.status?.library;
   const [area, setArea] = useAreaFilter();
   const [brand, setBrandRaw] = useState(() => lsGet(BRAND_KEY));

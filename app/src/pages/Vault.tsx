@@ -15,6 +15,7 @@ import ProjectSheet from "../components/ProjectSheet";
 import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
+import { useLoreContext } from "../loreContext";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -544,6 +545,16 @@ const ROLE_ORDER = ["base", "variant", "revision"];
 function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
   const a = props.rec.record;
   const ws = useWorkshop();
+  useLoreContext({
+    kind: "artifact",
+    id: a.id,
+    label: a.title,
+    artifactFiles: [
+      a.source?.original_name,
+      ...(a.files ?? []).map((f) => f.path),
+      ...(a.revisions ?? []).map((r) => r.file),
+    ].filter((x): x is string => Boolean(x)),
+  });
   const desktop = !inHub;
   const [pic, setPic] = useState<string | undefined>(a.cover);
   const [error, setError] = useState<string | null>(null);

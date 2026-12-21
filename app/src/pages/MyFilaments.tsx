@@ -15,6 +15,7 @@ import OwnColors from "../components/OwnColors";
 import ReagentEditor from "../components/ReagentEditor";
 import ProductPageDialog from "../components/ProductPage";
 import PhoneFilaments from "../components/PhoneFilaments";
+import { useLoreContext } from "../loreContext";
 
 type View = "material" | "brand" | "color" | "where";
 const VIEWS: { id: View; label: string }[] = [
@@ -243,6 +244,16 @@ export default function MyFilamentsPage(props: { focus?: string }) {
   }, [shown, spools, ws.places, ws.companions, ws.stash, whereOrder, home, shelfHere]);
   const exposed = co ? [] : ws.spools.filter((s) => exposure(s.record, ws.reagentById.get(s.record.reagent_id)?.reagent, ws.companions, ws.places));
   const current = shown.find((o) => o.s.record.id === selected) ?? shown[0];
+  useLoreContext(
+    current
+      ? {
+          kind: "stash_filament",
+          id: current.s.record.id,
+          reagentId: current.s.record.reagent_id,
+          label: current.r ? `${current.r.reagent.brand} ${current.r.reagent.name}` : current.s.record.reagent_id,
+        }
+      : null,
+  );
   const totalSpools = shown.reduce((n, o) => n + filN(o.s.record), 0);
 
   const dialogs = (

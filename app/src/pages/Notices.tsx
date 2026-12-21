@@ -42,14 +42,17 @@ function rangeCutoffMs(range: DateRange, nowMs: number): number | null {
  * - History: permanent archive of cleared and self-resolved alerts, searchable
  *   and grouped by month.
  */
-export default function NoticesPage() {
+export default function NoticesPage(props: { focus?: string }) {
   const ws = useWorkshop();
-  const [tab, setTab] = useState<Tab>("now");
+  const [tab, setTab] = useState<Tab>(() => (props.focus?.startsWith("history") ? "history" : "now"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [showCleared, setShowCleared] = useState(false);
+  const [printerNowFilter, setPrinterNowFilter] = useState(() =>
+    props.focus?.startsWith("printer:") ? props.focus.slice(8) : "",
+  );
 
   // History tab state
   const [history, setHistory] = useState<AlertLogRec[] | null>(null);
@@ -57,14 +60,31 @@ export default function NoticesPage() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [savingRetention, setSavingRetention] = useState(false);
   const [query, setQuery] = useState("");
-  const [printerFilter, setPrinterFilter] = useState("");
+  const [printerFilter, setPrinterFilter] = useState(() =>
+    props.focus?.startsWith("history:") ? props.focus.slice(8) : "",
+  );
   const [kindFilter, setKindFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
   const [howFilter, setHowFilter] = useState<"" | AlertLogHow>("");
   const [rangeFilter, setRangeFilter] = useState<DateRange>("all");
 
+  useEffect(() => {
+    if (!props.focus) return;
+    if (props.focus === "history") {
+      setTab("history");
+      setPrinterFilter("");
+    } else if (props.focus.startsWith("history:")) {
+      setTab("history");
+      setPrinterFilter(props.focus.slice(8));
+    } else if (props.focus.startsWith("printer:")) {
+      setTab("now");
+      setPrinterNowFilter(props.focus.slice(8));
+    }
+  }, [props.focus]);
+
   const all = sortNotices(ws.notices);
-  const open = openNotices(all);
+  const openAll = openNotices(all);
+  const open = printerNowFilter ? openAll.filter((n) => n.record.about?.printer === printerNowFilter) : openAll;
   const cleared = all.filter((n) => n.record.cleared_at);
   const deviceId = ws.status?.device_id;
   const retentionMonths = ws.loreSettings?.record.alert_history_months ?? DEFAULT_ALERT_HISTORY_MONTHS;
@@ -329,6 +349,12 @@ export default function NoticesPage() {
 
       {tab === "now" ? (
         <div className="notices-page">
+          {printerNowFilter && (
+            <div className="alerts-filters" style={{ marginBottom: 10 }}>
+              <span className="tag">Printer: {printerLabel(printerNowFilter)}</span>
+              <button type="button" className="btn" onClick={() => setPrinterNowFilter("")}>Show all printers</button>
+            </div>
+          )}
           {error && <div className="notice error" role="alert">{error}</div>}
           {open.length === 0 ? (
             <div className="notices-empty">

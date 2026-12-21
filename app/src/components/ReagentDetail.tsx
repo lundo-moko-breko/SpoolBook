@@ -13,6 +13,7 @@ import { colorCount } from "../spools";
 import ReagentEditor, { type EditorMode } from "./ReagentEditor";
 import { RecordNotesSection } from "./lore/Notes";
 import { TRAIT_HELP, TRAIT_LABEL } from "../productPage";
+import { useLoreContext } from "../loreContext";
 
 const CONFIDENCE_HELP: Record<string, string> = {
   draft: "Collected from a community profile or summary, not yet checked on real prints.",
@@ -28,6 +29,11 @@ export default function ReagentDetail(props: { item: ResolvedReagent }) {
   const mine = item.hits.find((h) => h.layer === "personal");
   const onlyMine = item.hits.every((h) => h.layer === "personal");
   const owned = ws.stashById.get(item.id);
+  useLoreContext(
+    owned
+      ? { kind: "stash_filament", id: owned.record.id, reagentId: item.id, label: `${r.brand} ${r.name}` }
+      : { kind: "reagent", id: item.id, label: `${r.brand} ${r.name}` },
+  );
   const base = r.variant_of ? ws.reagentById.get(r.variant_of) : undefined;
   const allVariants = (ws.loaded?.reagents ?? []).filter((x) => x.reagent.variant_of === item.id);
   const isPersonal = (x: ResolvedReagent) => x.hits.some((h) => h.layer === "personal");

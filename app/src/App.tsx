@@ -9,8 +9,10 @@ import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
 import type { PrintRecord } from "./prints";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
+import type { AlertLog, Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
+import { LoreContextProvider } from "./loreContext";
+import LoreSidebar, { LoreSidebarToggle, useLoreSidebar } from "./components/LoreSidebar";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
@@ -67,7 +69,9 @@ export default function App() {
   const [maintenance, setMaintenance] = useState<StoredRecord<Maintenance>[]>([]);
   const [prints, setPrints] = useState<StoredRecord<PrintRecord>[]>([]);
   const [notes, setNotes] = useState<StoredRecord<NoteRecord>[]>([]);
+  const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const loreSidebar = useLoreSidebar();
 
   const patchRecord = useCallback(<T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => {
     const upsert = <R extends { id: string }>(list: StoredRecord<R>[], nextItem: StoredRecord<R>) => {
@@ -119,6 +123,9 @@ export default function App() {
       case "note":
         setNotes((prev) => upsert(prev, item as unknown as StoredRecord<NoteRecord>));
         break;
+      case "alert_log":
+        setAlertLogs((prev) => upsert(prev, item as unknown as StoredRecord<AlertLog>).sort((a, b) => b.record.at.localeCompare(a.record.at)));
+        break;
       default:
         break;
     }
@@ -126,7 +133,7 @@ export default function App() {
 
   const reload = useCallback(async () => {
     try {
-      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr, no] = await Promise.all([
+      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr, no, al] = await Promise.all([
         api.reagents(),
         api.listRecords<Companion>("companion"),
         api.listRecords<StashFilament>("stash_filament"),
@@ -147,12 +154,15 @@ export default function App() {
         api.listRecords<PrintRecord>("print").catch(() => ({ records: [] as StoredRecord<PrintRecord>[], problems: [] })),
         // Nor notes.
         api.listRecords<NoteRecord>("note").catch(() => ({ records: [] as StoredRecord<NoteRecord>[], problems: [] })),
+        // Nor alert logs.
+        api.listRecords<AlertLog>("alert_log").catch(() => ({ records: [] as StoredRecord<AlertLog>[], problems: [] })),
       ]);
       setNotices(nt.records);
       setTickets(tk.records.sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
       setMaintenance(mt.records);
       setPrints(pr.records.sort((a, b) => b.record.start.localeCompare(a.record.start)));
       setNotes(no.records);
+      setAlertLogs(al.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setPacks(pk.records);
       setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setLabels(lb.records);
@@ -270,6 +280,7 @@ export default function App() {
       maintenance,
       prints,
       notes,
+      alertLogs,
       currency: stashSettings?.record.currency ?? "USD",
       status,
       loaded,
@@ -299,7 +310,7 @@ export default function App() {
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, reload, patchRecord, setLoreTab],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, alertLogs, reload, patchRecord, setLoreTab],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.
@@ -410,20 +421,22 @@ export default function App() {
   const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "notices" ? "Notifications" : page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
-      <RunWatcher />
-      <NoticeWatcher />
-      <div className={`app ${menuOpen ? "menu-open" : ""}`}>
-        <div className="phone-bar">
-          <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          </button>
-          {bell(44)}
-          <span className="phone-title">{title}</span>
-          <span className="phone-bar-gap" />
-          {!colorsOnly && <HerePicker compact />}
-          <HubLink compact />
-          <PhoneBack />
-        </div>
+      <LoreContextProvider>
+        <RunWatcher />
+        <NoticeWatcher />
+        <div className={`app ${menuOpen ? "menu-open" : ""} ${loreSidebar.open ? "lore-open" : ""}`}>
+          <div className="phone-bar">
+            <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+            {bell(44)}
+            <span className="phone-title">{title}</span>
+            <span className="phone-bar-gap" />
+            {!colorsOnly && <HerePicker compact />}
+            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} compact />
+            <HubLink compact />
+            <PhoneBack />
+          </div>
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">
           <div className="brand">
@@ -488,6 +501,9 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
+          <div className="lore-desktop-bar">
+            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} />
+          </div>
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
@@ -522,6 +538,7 @@ export default function App() {
           )}
           {page === "sites" && <SitesPage />}
         </main>
+        <LoreSidebar open={loreSidebar.open} onClose={() => loreSidebar.setOpen(false)} />
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">
@@ -546,6 +563,7 @@ export default function App() {
           ))}
         </nav>
       </div>
+      </LoreContextProvider>
     </WorkshopContext.Provider>
   );
 }

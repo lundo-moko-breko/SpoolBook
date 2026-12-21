@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   createMaintenance,
   deleteMaintenance,
@@ -546,6 +546,10 @@ export default function MaintenanceTab(props: { focus?: string }) {
   const ws = useWorkshop();
   const [printerFilter, setPrinterFilter] = useState(props.focus ?? "");
   const [statusFilter, setStatusFilter] = useState<"all" | "due" | "paused">("all");
+
+  useEffect(() => {
+    if (props.focus !== undefined) setPrinterFilter(props.focus);
+  }, [props.focus]);
   const [addingRecFor, setAddingRecFor] = useState<Companion | null>(null);
   const [addingCustom, setAddingCustom] = useState(false);
   const [editing, setEditing] = useState<MaintenanceRec | null>(null);

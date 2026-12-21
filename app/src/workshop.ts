@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { LibraryWorkflow } from "./workflow";
 import type { PrintRecord } from "./prints";
-import type { Catalog, Companion, JournalEntry, LabelRecord, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord, Ticket } from "./types";
+import type { AlertLog, Catalog, Companion, JournalEntry, LabelRecord, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord, Ticket } from "./types";
 
 /** Everything the screens share: the bundled Lore plus your own records. */
 export interface Workshop {
@@ -21,6 +21,8 @@ export interface Workshop {
   packs: StoredRecord<PackRecord>[];
   /** Notices for your attention, newest first, cleared ones included (spec §6g). */
   notices: StoredRecord<Notice>[];
+  /** Permanent alert history (`alert-log/<yyyy>/<id>.json`). */
+  alertLogs: StoredRecord<AlertLog>[];
   /** Break/fix and maintenance tickets (`tickets/<id>.json`). */
   tickets: StoredRecord<Ticket>[];
   /** Recommended and custom maintenance schedules (`maintenance/<id>.json`). */
