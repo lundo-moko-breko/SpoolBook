@@ -4,15 +4,24 @@ import type { PrintRecord } from "./prints.ts";
 import {
   buildMaterialsReport,
   buildPrinterReport,
+  csvCell,
   downtimeHours,
   evaluateKeepStocked,
+  exportFilename,
   isSafeHttpUrl,
+  keepStockedToCsv,
   mergeIntervalsMs,
+  monthlyTrendToCsv,
   planRestockNotices,
+  printerReportToCsv,
   printGramsAndCost,
   reagentStoreUrl,
   restockNoticeId,
   spoolCostPerGram,
+  stockNowToCsv,
+  toCsv,
+  usageByMaterialToCsv,
+  weeklyHoursToCsv,
 } from "./reports.pure.ts";
 import type {
   Companion,
@@ -355,5 +364,118 @@ describe("reports.pure — restock notice planning & URL safety", () => {
     ];
     const cleared = planRestockNotices([stashRec], recoveredSpools, [], reagents, NOW_MS);
     assert.equal(cleared.length, 0);
+  });
+});
+
+describe("reports.pure — CSV quoting, formula-injection guard & dataset exports (L6b)", () => {
+  it("quotes commas, quotes, and newlines per RFC 4180 with UTF-8 BOM and CRLF", () => {
+    assert.equal(csvCell("plain"), "plain");
+    assert.equal(csvCell("hello, world"), '"hello, world"');
+    assert.equal(csvCell('say "hi"'), '"say ""hi"""');
+    assert.equal(csvCell("line1\nline2"), '"line1\nline2"');
+    assert.equal(csvCell("cr\rhere"), '"cr\rhere"');
+    assert.equal(csvCell(null), "");
+    assert.equal(csvCell(undefined), "");
+    assert.equal(csvCell(Number.NaN), "");
+
+    const csv = toCsv(["a", "b"], [["x,y", 12.5]]);
+    assert.equal(csv.startsWith("\uFEFF"), true);
+    assert.equal(csv, '\uFEFFa,b\r\n"x,y",12.5\r\n');
+  });
+
+  it("prefixes formula-injection triggers on strings while keeping negative numbers numeric", () => {
+    assert.equal(csvCell("=SUM(A1:A2)"), "'=SUM(A1:A2)");
+    assert.equal(csvCell("+cmd"), "'+cmd");
+    assert.equal(csvCell("-1+1"), "'-1+1");
+    assert.equal(csvCell("@mention"), "'@mention");
+    assert.equal(csvCell("\tindented"), "'\tindented");
+    assert.equal(csvCell("\rleading"), `"'` + `\rleading"`);
+    assert.equal(csvCell("=1,2"), `"'=1,2"`);
+
+    // Real numbers (including negative) remain unquoted and unguarded
+    assert.equal(csvCell(-42.5), "-42.5");
+    assert.equal(csvCell(0), "0");
+    assert.equal(csvCell(3.14), "3.14");
+  });
+
+  it("exports empty cells for unknown cost and matches report numbers across all 6 CSV builders", () => {
+    const reagents = [
+      makeReagent("r-pla", "Bambu", "PLA Basic", "PLA", "https://shop.test/pla"),
+      makeReagent("r-petg", "Prusament", "PETG", "PETG"),
+    ];
+    const comp: Companion = {
+      id: "c1",
+      brand: "Bambu Lab",
+      model: "P1S",
+      nickname: "=Forge, One",
+      created_at: "2026-11-01T00:00:00Z",
+    };
+    const stash: StashFilament[] = [
+      makeStash("st-pla", "r-pla", { price: 20, keep_stocked: { min_spools: 2 } }),
+      makeStash("st-petg", "r-petg"), // no price -> unknown cost
+    ];
+    const spools: SpoolRecord[] = [
+      makeSpool("sp-pla", "r-pla", "Jade", { weight_g: 1000, remaining_g: 600, opened: "2026-12-01" }),
+      makeSpool("sp-petg", "r-petg", "Black", { weight_g: 1000, remaining_g: 800, opened: "2026-12-01" }),
+    ];
+    const prints: PrintRecord[] = [
+      makePrint("p1", "c1", "2026-12-10T10:00:00Z", {
+        source: "spoolbook",
+        print_s: 7200,
+        plan: [{ spool: "sp-pla", used_g: 100 }], // known cost: $2.00
+      }),
+      makePrint("p2", "c1", "2026-12-12T10:00:00Z", {
+        source: "spoolbook",
+        print_s: 3600,
+        plan: [{ spool: "sp-petg", used_g: 50 }], // unknown cost -> empty cell
+      }),
+    ];
+    const inputs = { companions: [comp], prints, tickets: [], spools, stash, journal: [], maintenance: [], reagents };
+    const pr = buildPrinterReport(inputs, "30d", NOW_MS);
+    const mr = buildMaterialsReport(inputs, "30d", NOW_MS);
+
+    // Filename helper
+    assert.equal(exportFilename("Printer report", "30d", "pdf", NOW_MS), "spoolbook-printer-report-30d-2026-12-20.pdf");
+    assert.equal(exportFilename("usage-by-material", "90d", "csv", NOW_MS), "spoolbook-usage-by-material-90d-2026-12-20.csv");
+
+    // 1. Printer report CSV: formula-guarded nickname + matching numbers
+    const prLines = printerReportToCsv(pr, "USD").replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(prLines.length, 3); // header + 1 printer + total
+    assert.ok(prLines[0].includes("known_cost_usd"));
+    assert.ok(prLines[1].includes(`"'=Forge, One"`));
+    assert.ok(prLines[1].includes(",2,2,0,0,0,100,3,150,100,2,"));
+
+    // 2. Weekly hours CSV
+    const whLines = weeklyHoursToCsv(pr).replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(whLines.length, 1 + pr.printers[0].weeklyHours.length + pr.total.weeklyHours.length);
+
+    // 3. Usage by material & color CSV: PETG has unknown cost -> empty cell (never 0)
+    const usageLines = usageByMaterialToCsv(mr, "USD").replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(usageLines.length, 3);
+    const plaCols = usageLines[1].split(",");
+    const petgCols = usageLines[2].split(",");
+    assert.equal(plaCols[7], "100"); // used_g
+    assert.equal(plaCols[8], "100"); // known_cost_g
+    assert.equal(plaCols[9], "2");   // known_cost_usd
+    assert.equal(petgCols[7], "50"); // used_g
+    assert.equal(petgCols[8], "0");  // known_cost_g
+    assert.equal(petgCols[9], "");   // unknown cost is empty cell, never 0
+
+    // 4. Monthly trend CSV
+    const trendLines = monthlyTrendToCsv(mr).replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(trendLines.length, 13); // header + 12 months
+    assert.equal(trendLines[0], "month,PLA_g,PETG_g");
+    assert.equal(trendLines[12], "2026-12,100,50");
+
+    // 5. Stock now CSV
+    const stockLines = stockNowToCsv(mr).replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(stockLines.length, 3);
+    assert.ok(stockLines.some((l) => l.startsWith("r-pla,Bambu PLA Basic,PLA,0,600,")));
+
+    // 6. Keep stocked CSV
+    const ksLines = keepStockedToCsv(mr).replace(/^\uFEFF/, "").trim().split("\r\n");
+    assert.equal(ksLines.length, 2);
+    assert.ok(ksLines[1].startsWith("low,r-pla,Bambu PLA Basic,,2,,0,600,"));
+    assert.ok(ksLines[1].endsWith(",https://shop.test/pla"));
   });
 });

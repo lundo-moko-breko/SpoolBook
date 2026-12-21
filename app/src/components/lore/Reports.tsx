@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../../api";
 import { money } from "../../ledger";
 import {
   buildMaterialsReport,
   buildPrinterReport,
+  exportFilename,
   isSafeHttpUrl,
+  keepStockedToCsv,
+  monthlyTrendToCsv,
+  printerReportToCsv,
   REPORT_PERIODS,
+  stockNowToCsv,
+  usageByMaterialToCsv,
+  weeklyHoursToCsv,
   type KeepStockedRow,
   type MaterialTrend,
   type PrinterReportRow,
   type ReportPeriod,
   type WeeklyHoursBucket,
 } from "../../reports.pure";
+import { buildMaterialsReportPdf, buildPrinterReportPdf, pickReportPaper } from "../../reportsPdf";
 import { useWorkshop } from "../../workshop";
 
 type ReportSection = "printers" | "materials";
@@ -298,6 +307,8 @@ export default function ReportsTab(props: { focus?: string }) {
   const ws = useWorkshop();
   const [section, setSection] = useState<ReportSection>("printers");
   const [period, setPeriod] = useState<ReportPeriod>("30d");
+  const [exporting, setExporting] = useState(false);
+  const [exportErr, setExportErr] = useState<string | null>(null);
 
   // If navigated with a printer focus, make sure the Printers section is active.
   useEffect(() => {
@@ -323,6 +334,40 @@ export default function ReportsTab(props: { focus?: string }) {
   const printerReport = useMemo(() => buildPrinterReport(inputs, period), [inputs, period]);
   const materialsReport = useMemo(() => buildMaterialsReport(inputs, period), [inputs, period]);
 
+  async function saveCsv(reportSlug: string, csvText: string) {
+    setExportErr(null);
+    try {
+      const bytes = new TextEncoder().encode(csvText);
+      const name = exportFilename(reportSlug, period, "csv");
+      await api.saveFile(name, bytes, { name: "CSV", extensions: ["csv"] });
+    } catch (err) {
+      setExportErr(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function savePdf() {
+    setExportErr(null);
+    setExporting(true);
+    try {
+      const meta = {
+        libraryName: ws.status?.library?.name ?? "SpoolBook",
+        currency: ws.currency,
+        paper: pickReportPaper(ws.labelSettings?.record),
+      };
+      const bytes =
+        section === "printers"
+          ? await buildPrinterReportPdf(printerReport, meta)
+          : await buildMaterialsReportPdf(materialsReport, meta);
+      const slugName = section === "printers" ? "printer-report" : "materials-report";
+      const name = exportFilename(slugName, period, "pdf");
+      await api.saveFile(name, bytes, { name: "PDF", extensions: ["pdf"] });
+    } catch (err) {
+      setExportErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div className="reports-page">
       <div className="reports-toolbar">
@@ -345,22 +390,29 @@ export default function ReportsTab(props: { focus?: string }) {
           </button>
         </div>
 
-        <label className="reports-period">
-          <span className="muted small">Period</span>
-          <select
-            className="select"
-            aria-label="Report period"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value as ReportPeriod)}
-          >
-            {REPORT_PERIODS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="reports-toolbar-right">
+          <label className="reports-period">
+            <span className="muted small">Period</span>
+            <select
+              className="select"
+              aria-label="Report period"
+              value={period}
+              onChange={(e) => setPeriod(e.target.value as ReportPeriod)}
+            >
+              {REPORT_PERIODS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="btn" disabled={exporting} onClick={() => void savePdf()}>
+            {exporting ? "Saving PDF…" : "Save as PDF"}
+          </button>
+        </div>
       </div>
+
+      {exportErr && <div className="notice error">{exportErr}</div>}
 
       {section === "printers" && (
         <div className="reports-section">
@@ -368,6 +420,20 @@ export default function ReportsTab(props: { focus?: string }) {
             <div className="empty">No printers yet. Add a printer in My printers to see reports.</div>
           ) : (
             <>
+              <div className="reports-export-row">
+                <button
+                  className="btn small-btn"
+                  onClick={() => void saveCsv("printer-report", printerReportToCsv(printerReport, ws.currency))}
+                >
+                  Export CSV
+                </button>
+                <button
+                  className="btn small-btn"
+                  onClick={() => void saveCsv("weekly-print-hours", weeklyHoursToCsv(printerReport))}
+                >
+                  Export weekly hours CSV
+                </button>
+              </div>
               <PrinterCard row={printerReport.total} currency={ws.currency} isTotal />
               <div className="reports-printer-grid">
                 {printerReport.printers.map((row) => (
@@ -388,7 +454,16 @@ export default function ReportsTab(props: { focus?: string }) {
       {section === "materials" && (
         <div className="reports-section">
           <div className="card">
-            <h3>Keep stocked</h3>
+            <div className="reports-card-title">
+              <h3>Keep stocked</h3>
+              <button
+                className="btn small-btn"
+                disabled={materialsReport.keepStocked.length === 0}
+                onClick={() => void saveCsv("keep-stocked", keepStockedToCsv(materialsReport))}
+              >
+                Export CSV
+              </button>
+            </div>
             {materialsReport.keepStocked.length === 0 ? (
               <p className="muted small" style={{ margin: 0 }}>
                 No Keep stocked minimums set yet. Open any filament in My filaments to set a minimum spool count or gram reserve.
@@ -446,7 +521,16 @@ export default function ReportsTab(props: { focus?: string }) {
           </div>
 
           <div className="card">
-            <h3>Usage by material &amp; color ({materialsReport.bounds.label})</h3>
+            <div className="reports-card-title">
+              <h3>Usage by material &amp; color ({materialsReport.bounds.label})</h3>
+              <button
+                className="btn small-btn"
+                disabled={materialsReport.usage.length === 0}
+                onClick={() => void saveCsv("usage-by-material", usageByMaterialToCsv(materialsReport, ws.currency))}
+              >
+                Export CSV
+              </button>
+            </div>
             {materialsReport.usage.length === 0 ? (
               <p className="muted small" style={{ margin: "0 0 6px" }}>
                 No SpoolBook-attributed filament usage in this period.
@@ -490,12 +574,30 @@ export default function ReportsTab(props: { focus?: string }) {
           </div>
 
           <div className="card">
-            <h3>12-month trend (top 5 materials)</h3>
+            <div className="reports-card-title">
+              <h3>12-month trend (top 5 materials)</h3>
+              <button
+                className="btn small-btn"
+                disabled={materialsReport.trend.series.length === 0}
+                onClick={() => void saveCsv("monthly-trend", monthlyTrendToCsv(materialsReport))}
+              >
+                Export CSV
+              </button>
+            </div>
             <MaterialTrendChart trend={materialsReport.trend} />
           </div>
 
           <div className="card">
-            <h3>Stock now</h3>
+            <div className="reports-card-title">
+              <h3>Stock now</h3>
+              <button
+                className="btn small-btn"
+                disabled={materialsReport.stockNow.length === 0}
+                onClick={() => void saveCsv("stock-now", stockNowToCsv(materialsReport))}
+              >
+                Export CSV
+              </button>
+            </div>
             {materialsReport.stockNow.length === 0 ? (
               <p className="muted small" style={{ margin: 0 }}>
                 No filaments in your stash yet.

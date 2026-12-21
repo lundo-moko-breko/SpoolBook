@@ -935,3 +935,234 @@ export function planRestockNotices(
   }
   return out;
 }
+
+// ---- CSV export helpers (B13 L6b) -------------------------------------------
+
+export type CsvValue = string | number | boolean | null | undefined;
+
+const FORMULA_TRIGGER = /^[=+\-@\t\r]/;
+
+function roundNum(n: number, decimals = 2): number {
+  const factor = 10 ** decimals;
+  return Math.round(n * factor) / factor;
+}
+
+/**
+ * Formats one RFC 4180 CSV cell.
+ * - `null` / `undefined` / non-finite numbers become an empty cell `""`.
+ * - Numbers stay unquoted plain decimals (`.` decimal, including negative numbers).
+ * - Strings starting with `=`, `+`, `-`, `@`, `\t`, or `\r` get a leading `'`
+ *   to prevent spreadsheet formula injection.
+ * - Fields containing `,`, `"`, `\n`, or `\r` are wrapped in `"` with `"` doubled.
+ */
+export function csvCell(value: CsvValue): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? String(value) : "";
+  }
+  if (typeof value === "boolean") {
+    return value ? "true" : "false";
+  }
+  let s = String(value);
+  if (FORMULA_TRIGGER.test(s)) {
+    s = `'${s}`;
+  }
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+/** Encodes headers + rows as RFC 4180 CSV with UTF-8 BOM and CRLF line endings. */
+export function toCsv(headers: string[], rows: CsvValue[][]): string {
+  const lines = [headers.map(csvCell).join(",")];
+  for (const row of rows) {
+    lines.push(row.map(csvCell).join(","));
+  }
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
+/** Default export filename: `spoolbook-<report>-<period>-<yyyy-mm-dd>.<ext>`. */
+export function exportFilename(
+  report: string,
+  period: ReportPeriod,
+  ext: "csv" | "pdf",
+  nowMs = Date.now(),
+): string {
+  const day = new Date(nowMs).toISOString().slice(0, 10);
+  return `spoolbook-${slug(report)}-${period}-${day}.${ext}`;
+}
+
+function currencyColSuffix(currency?: string): string {
+  const clean = (currency || "USD").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return clean || "usd";
+}
+
+/** 1. Printer report CSV: one row per printer (plus total) with every card stat + period. */
+export function printerReportToCsv(report: PrinterReport, currency = "USD"): string {
+  const cur = currencyColSuffix(currency);
+  const headers = [
+    "printer_id",
+    "printer",
+    "model",
+    "period",
+    "period_start",
+    "period_end",
+    "total_prints",
+    "completed",
+    "marked_failed_when_done",
+    "cancelled",
+    "error",
+    "success_rate_pct",
+    "print_hours",
+    "filament_g",
+    "known_cost_g",
+    `known_cost_${cur}`,
+    "period_hours",
+    "downtime_hours",
+    "available_hours",
+    "uptime_pct",
+    "utilization_pct",
+    "maintenance_done",
+    "maintenance_overdue",
+    "top_failure_reasons",
+  ];
+  const allRows = [...report.printers, report.total];
+  const rows: CsvValue[][] = allRows.map((r) => [
+    r.companionId,
+    r.nickname,
+    r.model,
+    report.bounds.period,
+    report.bounds.startIso,
+    report.bounds.endIso,
+    r.totalPrints,
+    r.completed,
+    r.markedFailedWhenDone,
+    r.cancelled,
+    r.error,
+    r.successRate !== null ? roundNum(r.successRate * 100, 1) : null,
+    roundNum(r.printHours, 2),
+    roundNum(r.totalG, 1),
+    roundNum(r.knownCostG, 1),
+    r.knownCostG > 0 ? roundNum(r.knownCost, 2) : null,
+    roundNum(r.periodHours, 2),
+    roundNum(r.downtimeHours, 2),
+    roundNum(r.availableHours, 2),
+    r.uptimePct !== null ? roundNum(r.uptimePct, 1) : null,
+    r.utilizationPct !== null ? roundNum(r.utilizationPct, 1) : null,
+    r.maintenanceDone,
+    r.maintenanceOverdue,
+    r.topFailureReasons.map((f) => `${f.cause} (${f.count})`).join("; "),
+  ]);
+  return toCsv(headers, rows);
+}
+
+/** 2. Weekly print hours CSV: one row per (printer, week) plus All printers. */
+export function weeklyHoursToCsv(report: PrinterReport): string {
+  const headers = ["printer_id", "printer", "period", "week_start", "print_hours"];
+  const rows: CsvValue[][] = [];
+  for (const r of [...report.printers, report.total]) {
+    for (const b of r.weeklyHours) {
+      rows.push([r.companionId, r.nickname, report.bounds.period, b.weekStartIso, roundNum(b.hours, 2)]);
+    }
+  }
+  return toCsv(headers, rows);
+}
+
+/** 3. Usage by material and color CSV. */
+export function usageByMaterialToCsv(report: MaterialsReport, currency = "USD"): string {
+  const cur = currencyColSuffix(currency);
+  const headers = [
+    "period",
+    "period_start",
+    "period_end",
+    "reagent_id",
+    "filament",
+    "material",
+    "color",
+    "used_g",
+    "known_cost_g",
+    `known_cost_${cur}`,
+    "prints",
+    "failed_g",
+  ];
+  const rows: CsvValue[][] = report.usage.map((u) => [
+    report.bounds.period,
+    report.bounds.startIso,
+    report.bounds.endIso,
+    u.reagentId,
+    u.reagentLabel,
+    u.material,
+    u.color,
+    roundNum(u.grams, 1),
+    roundNum(u.knownCostG, 1),
+    u.knownCostG > 0 ? roundNum(u.knownCost, 2) : null,
+    u.prints,
+    roundNum(u.failedGrams, 1),
+  ]);
+  return toCsv(headers, rows);
+}
+
+/** 4. Monthly trend CSV (12-month top 5 materials). */
+export function monthlyTrendToCsv(report: MaterialsReport): string {
+  const headers = ["month", ...report.trend.series.map((s) => `${s.material}_g`)];
+  const rows: CsvValue[][] = report.trend.months.map((ym, mIdx) => [
+    ym,
+    ...report.trend.series.map((s) => roundNum(s.monthlyGrams[mIdx] ?? 0, 1)),
+  ]);
+  return toCsv(headers, rows);
+}
+
+/** 5. Stock now CSV. */
+export function stockNowToCsv(report: MaterialsReport): string {
+  const headers = [
+    "reagent_id",
+    "filament",
+    "material",
+    "unopened_spools",
+    "remaining_g",
+    "burn_rate_g_per_day",
+    "days_left",
+  ];
+  const rows: CsvValue[][] = report.stockNow.map((s) => [
+    s.reagentId,
+    s.reagentLabel,
+    s.material,
+    s.unopenedSpools,
+    roundNum(s.remainingG, 1),
+    roundNum(s.burnRateGPerDay, 2),
+    s.daysLeft !== null ? roundNum(s.daysLeft, 1) : null,
+  ]);
+  return toCsv(headers, rows);
+}
+
+/** 6. Keep stocked CSV. */
+export function keepStockedToCsv(report: MaterialsReport): string {
+  const headers = [
+    "status",
+    "reagent_id",
+    "filament",
+    "color",
+    "min_spools",
+    "min_g",
+    "unopened_spools",
+    "remaining_g",
+    "burn_rate_g_per_day",
+    "days_left",
+    "store_url",
+  ];
+  const rows: CsvValue[][] = report.keepStocked.map((k) => [
+    k.status,
+    k.reagentId,
+    k.reagentLabel,
+    k.color ?? "",
+    k.target.min_spools ?? null,
+    k.target.min_g ?? null,
+    k.unopenedSpools,
+    roundNum(k.remainingG, 1),
+    roundNum(k.burnRateGPerDay, 2),
+    k.daysLeft !== null ? roundNum(k.daysLeft, 1) : null,
+    k.storeUrl && isSafeHttpUrl(k.storeUrl) ? k.storeUrl : "",
+  ]);
+  return toCsv(headers, rows);
+}

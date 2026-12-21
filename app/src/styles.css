@@ -3606,3 +3606,26 @@ html.bar-over-dialogs .overlay .modal-x { top: 0; }
   .reports-page { padding: 12px 12px 90px; overflow: visible; }
   .reports-printer-grid { grid-template-columns: 1fr; }
 }
+.reports-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.reports-export-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.reports-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.reports-card-title h3 {
+  margin: 0;
+}
