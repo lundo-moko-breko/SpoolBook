@@ -48,7 +48,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -57,6 +57,10 @@ pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 /// Commands a view-only screen (a wall display from "Link for another screen")
 /// may run: it reads printers, cameras and the records the overlay needs, and
 /// changes nothing.
+/// Record kinds a wall screen (viewer) or slicer bridge may not list: private
+/// writing (Lore notes and articles) stays on the people's own devices.
+pub const PRIVATE_RECORD_KINDS: &[&str] = &["note"];
+
 pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame"];
 
 /// How long a pairing code shown on the computer stays valid.
@@ -505,6 +509,15 @@ fn constant_eq(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
+/// Whether a list_records call asks for a private kind. Anything that isn't a
+/// plain known-public string kind is treated as private (fail closed).
+fn private_kind(args: &Value) -> bool {
+    match args.get("kind") {
+        Some(Value::String(k)) => PRIVATE_RECORD_KINDS.contains(&k.as_str()),
+        _ => true,
+    }
+}
+
 pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: HeaderMap, body: Option<Json<Value>>) -> Response {
     let Some(token) = bearer(&headers) else {
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
@@ -535,6 +548,9 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
         );
     }
     let mut args = body.map(|Json(v)| v).unwrap_or(Value::Null);
+    if (viewer || slicer) && cmd == "list_records" && private_kind(&args) {
+        return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
+    }
     // The app learns who is calling from the Hub, never from the caller.
     if let Value::Object(m) = &mut args {
         m.insert("_device".into(), json!({ "id": device.id, "name": device.name, "kind": device.kind }));
@@ -980,6 +996,29 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::UNAUTHORIZED);
         h.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().unwrap());
         assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::OK);
+        assert_eq!(
+            call(
+                State(s.clone()),
+                Path("save_record".into()),
+                h.clone(),
+                Some(Json(json!({
+                    "kind": "ticket",
+                    "record": {
+                        "id": "phone-clog",
+                        "schema": 1,
+                        "title": "Hotend clog",
+                        "status": "open",
+                        "kind": "break_fix",
+                        "companion": "bambu-a1",
+                        "down": true,
+                        "opened_at": "2026-12-20T20:00:00Z"
+                    }
+                })))
+            )
+            .await
+            .status(),
+            StatusCode::OK
+        );
         assert_eq!(call(State(s.clone()), Path("set_library".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
 
         // A Familiar may only report, and the app is told which one it is.
@@ -1003,7 +1042,15 @@ mod tests {
         vh.insert(header::AUTHORIZATION, format!("Bearer {}", link.rsplit("t=").next().unwrap()).parse().unwrap());
         assert_eq!(call(State(s.clone()), Path("printers_live".into()), vh.clone(), None).await.status(), StatusCode::OK);
         assert_eq!(call(State(s.clone()), Path("save_record".into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN);
-        assert_eq!(call(State(s.clone()), Path("printer_light".into()), vh, None).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("printer_light".into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN);
+        // ...and never reads private notes, however the kind is sent.
+        let ask = |k: Value| Some(Json(json!({ "kind": k })));
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!("note"))).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!(["note"]))).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh, ask(json!("companion"))).await.status(), StatusCode::OK);
+        // A paired phone still can.
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), ask(json!("note"))).await.status(), StatusCode::OK);
         hub.revoke(&hub.devices()[1].id.clone()).unwrap();
 
         // Removing the device locks it out.

@@ -1,0 +1,46 @@
+package app.spoolbook.phone
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+
+/**
+ * Mirrors ios/SpoolBook/SpoolBookApp.swift.
+ */
+class MainActivity : ComponentActivity() {
+    private lateinit var bridge: Bridge
+    private lateinit var tagReader: TagReader
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        HubTrust.init(applicationContext)
+        TokenStore.init(applicationContext)
+        HubAddresses.init(applicationContext)
+
+        bridge = Bridge(applicationContext)
+        tagReader = TagReader(this)
+        bridge.tagReader = tagReader
+
+        setContent {
+            val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+            MaterialTheme(colorScheme = colors) {
+                ContentView(bridge = bridge)
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Release NFC reader mode cleanly if the user switches away mid-scan.
+        if (bridge.nfcPrompt != null) {
+            bridge.cancelNfc()
+        }
+    }
+}

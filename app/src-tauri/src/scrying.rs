@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
-use spoolbook_scrying::{anycubic, bambu, moonraker, Job, Live, Route};
+use spoolbook_scrying::{anycubic, bambu, camera, moonraker, Job, Live, Route};
 
 use crate::{AppState, CmdResult};
 
@@ -33,6 +33,10 @@ struct Conn {
     objects: Option<moonraker::Objects>,
     /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera (None until it answers).
     lan_camera: Option<bool>,
+    /// Cached Moonraker/Anycubic camera relay source for the current host.
+    camera_src: Option<Arc<dyn camera::Source>>,
+    /// Relay key last used for this printer's camera, for [`camera_health_now`].
+    camera_key: Option<String>,
     meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
     thumb: Option<(String, Option<String>)>,
@@ -74,7 +78,7 @@ fn no_chamber_sensor(kind: &str, record: &Value) -> bool {
 }
 
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return Ok(Vec::new()) };
     let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
     Ok(records
@@ -323,28 +327,75 @@ fn find(state: &AppState, id: &str) -> CmdResult<(Watched, String)> {
     Ok((w, host))
 }
 
-/// A camera picture right now (data URL).
-pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
+/// Resolves the shared camera relay source for a printer (caching Moonraker sources per host).
+fn camera_source_for(state: &AppState, id: &str) -> CmdResult<(String, Arc<dyn camera::Source>)> {
     let (w, host) = find(state, id)?;
-    if w.route.kind == "anycubic" {
-        return moonraker::Client::new(&host).snapshot().map_err(|_| NO_LAN_CAMERA.to_string());
-    }
+    let c = conn(id);
     if w.route.kind == "bambu" {
-        return bambu::snapshot(&bambu_target(&w, &host)?);
+        let src: Arc<dyn camera::Source> = Arc::new(bambu::CameraSource(bambu_target(&w, &host)?));
+        let key = src.key();
+        let mut c = c.lock().unwrap();
+        if c.host != host {
+            *c = Conn { host, ..Default::default() };
+        }
+        c.camera_key = Some(key);
+        return Ok((w.route.kind, src));
     }
-    moonraker::Client::new(&host).snapshot()
+    {
+        let mut c = c.lock().unwrap();
+        if c.host != host {
+            *c = Conn { host: host.clone(), ..Default::default() };
+        }
+        if let Some(src) = &c.camera_src {
+            return Ok((w.route.kind, src.clone()));
+        }
+    }
+    let src = moonraker::Client::new(&host).camera_source();
+    let key = src.key();
+    {
+        let mut c = c.lock().unwrap();
+        if c.host == host {
+            c.camera_src = Some(src.clone());
+            c.camera_key = Some(key);
+        }
+    }
+    Ok((w.route.kind, src))
 }
 
-/// A printer's live camera stream, for the Hub to pass on to phones.
+/// A camera picture right now (data URL), served through the shared relay.
+pub fn camera_now(state: &AppState, id: &str) -> CmdResult<String> {
+    let (kind, src) = camera_source_for(state, id)?;
+    let res = camera::snapshot_data_url(src);
+    if kind == "anycubic" {
+        res.map_err(|_| NO_LAN_CAMERA.to_string())
+    } else {
+        res
+    }
+}
+
+/// A printer's live camera stream, served through the shared relay.
 pub fn camera_stream_open(state: &AppState, id: &str) -> CmdResult<(String, Box<dyn std::io::Read + Send>)> {
-    let (w, host) = find(state, id)?;
-    if w.route.kind == "anycubic" {
-        return moonraker::Client::new(&host).open_stream().map_err(|_| NO_LAN_CAMERA.to_string());
+    let (kind, src) = camera_source_for(state, id)?;
+    let res = camera::open_stream(src);
+    if kind == "anycubic" {
+        res.map_err(|_| NO_LAN_CAMERA.to_string())
+    } else {
+        res
     }
-    if w.route.kind == "bambu" {
-        return bambu::open_stream(&bambu_target(&w, &host)?);
-    }
-    moonraker::Client::new(&host).open_stream()
+}
+
+/// Health of a printer's camera relay, or `None` if its camera hasn't been used yet.
+pub fn camera_health_now(state: &AppState, id: &str) -> Option<camera::Health> {
+    let key = conn(id).lock().unwrap().camera_key.clone().or_else(|| {
+        let (w, host) = find(state, id).ok()?;
+        if w.route.kind == "bambu" {
+            let src = bambu::CameraSource(bambu_target(&w, &host).ok()?);
+            Some(camera::Source::key(&src))
+        } else {
+            None
+        }
+    })?;
+    camera::health(&key)
 }
 
 /// The picture the slicer put in the file being printed (data URL), if any.
@@ -438,11 +489,20 @@ pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
     let e = code_entry(&id)?;
     if code.trim().is_empty() {
         let _ = e.delete_credential();
+        if let Some(c) = conns().lock().unwrap().get(&id) {
+            let mut c = c.lock().unwrap();
+            c.watch = None;
+            c.camera_src = None;
+            c.camera_key = None;
+        }
         return Ok(false);
     }
     e.set_password(code.trim()).map_err(|e| format!("Couldn't save the access code in the keychain: {e}"))?;
     if let Some(c) = conns().lock().unwrap().get(&id) {
-        c.lock().unwrap().watch = None;
+        let mut c = c.lock().unwrap();
+        c.watch = None;
+        c.camera_src = None;
+        c.camera_key = None;
     }
     Ok(true)
 }
@@ -482,6 +542,12 @@ pub async fn printers_live(app: tauri::AppHandle) -> CmdResult<Vec<LiveEntry>> {
 pub async fn printer_camera(app: tauri::AppHandle, id: String) -> CmdResult<String> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn printer_camera_health(app: tauri::AppHandle, id: String) -> Option<camera::Health> {
+    use tauri::Manager;
+    camera_health_now(&app.state::<AppState>(), &id)
 }
 
 #[tauri::command]
@@ -689,7 +755,7 @@ pub struct StartArgs {
 /// comes through here.
 pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::SlicedInfo, allow_nozzle: bool, allow_unknown: bool) -> CmdResult<()> {
     let rec = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
         let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
         records.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).map(|r| r.record).ok_or("That printer isn't in the library.")?
@@ -724,8 +790,45 @@ pub struct DryArgs {
     pub minutes: u32,
 }
 
+fn ticket_downs_printer(record: &Value, id: &str) -> Option<String> {
+    if record.get("companion").and_then(Value::as_str) != Some(id) {
+        return None;
+    }
+    if record.get("status").and_then(Value::as_str) != Some("open") {
+        return None;
+    }
+    if record.get("down").and_then(Value::as_bool) != Some(true) {
+        return None;
+    }
+    Some(
+        record
+            .get("title")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("Untitled ticket")
+            .to_string(),
+    )
+}
+
+/// Returns the title of an open `down: true` ticket for printer `id`, if any.
+pub fn printer_down(state: &AppState, id: &str) -> Option<String> {
+    let lib = state.library.read().ok()?;
+    let lib = lib.as_ref()?;
+    let (records, _) = lib.list_records(RecordKind::Ticket).ok()?;
+    records.into_iter().find_map(|r| ticket_downs_printer(&r.record, id))
+}
+
+fn check_not_down(state: &AppState, id: &str) -> CmdResult<()> {
+    if let Some(title) = printer_down(state, id) {
+        return Err(format!("This printer is under maintenance (ticket: {title}). Resolve the ticket or untick 'down' first."));
+    }
+    Ok(())
+}
+
 /// Hands the file to the printer and starts it with the chosen slots.
 pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
+    check_not_down(state, &a.id)?;
     if a.map.is_empty() {
         return Err("Choose a slot for each filament first.".into());
     }
@@ -945,6 +1048,7 @@ pub fn queue_save_now(state: &AppState, id: &str, job: &str, choices: Value) -> 
 /// Starts a queued file (the first, unless `job` names one) with the card's
 /// choices. It leaves the queue once the printer has it.
 pub fn queue_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
+    check_not_down(state, &a.id)?;
     let all = jobs(state, &a.id)?;
     let (meta, path) = match a.job.as_deref() {
         Some(j) => all.into_iter().find(|(m, _)| m.job == j),
@@ -1123,6 +1227,8 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printers_live" => live_now(state).and_then(|v| to(serde_json::to_value(v))),
         "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
+        "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
+        "printer_plate_watch" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(crate::watching::plate_watch_now(&a.id)))),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
@@ -1162,5 +1268,18 @@ mod tests {
         for no in [".Cube.gcode", "~Cube.gcode", "Cube.gcode.part", "Cube.stl", "notes.txt", "Cube.gcode.tmp"] {
             assert!(!is_sliced_name(no), "{no}");
         }
+    }
+
+    #[test]
+    fn ticket_downs_printer_only_when_open_and_down() {
+        use serde_json::json;
+        let open_down = json!({"companion": "p1", "status": "open", "down": true, "title": "Hotend clog"});
+        let open_maint = json!({"companion": "p1", "status": "open", "down": false, "title": "Grease rails"});
+        let resolved = json!({"companion": "p1", "status": "resolved", "down": true, "title": "Old clog"});
+        let other = json!({"companion": "p2", "status": "open", "down": true, "title": "Other printer"});
+        assert_eq!(super::ticket_downs_printer(&open_down, "p1").as_deref(), Some("Hotend clog"));
+        assert_eq!(super::ticket_downs_printer(&open_maint, "p1"), None);
+        assert_eq!(super::ticket_downs_printer(&resolved, "p1"), None);
+        assert_eq!(super::ticket_downs_printer(&other, "p1"), None);
     }
 }

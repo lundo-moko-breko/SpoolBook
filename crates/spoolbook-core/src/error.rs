@@ -26,6 +26,8 @@ pub enum Error {
     NotFound(String),
     #[error("{0}")]
     Invalid(String),
+    #[error("index: {0}")]
+    Index(String),
 }
 
 impl Error {

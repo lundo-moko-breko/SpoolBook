@@ -149,9 +149,11 @@ export default function EditSpoolsPage(props: { from?: string }) {
       const now = (await api.listRecords<SpoolRecord>("spool")).records;
       for (const b of done.before) {
         const cur = now.find((x) => x.record.id === b.id);
-        if (cur) await api.saveRecord("spool", b, cur.path, cur.version);
+        if (cur) {
+          const saved = await api.saveRecord("spool", b, cur.path, cur.version);
+          ws.patchRecord("spool", saved);
+        }
       }
-      await ws.reload();
       setDone(null);
     } catch (e) {
       setError(String(e));

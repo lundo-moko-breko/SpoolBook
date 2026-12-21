@@ -7,14 +7,15 @@ import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
-import NoticesPage from "./pages/Notices";
 import { openNotices } from "./notices";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
+import type { PrintRecord } from "./prints";
+import type { AlertLog, Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
+import { LoreContextProvider } from "./loreContext";
+import LoreSidebar, { LoreSidebarToggle, useLoreSidebar } from "./components/LoreSidebar";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
-import PrintsPage from "./pages/Prints";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
@@ -23,9 +24,7 @@ import { NAV } from "./nav";
 import { deviceWorkflow, libraryWorkflow } from "./workflow";
 import { useNavPrefs } from "./theme";
 import MyFilamentsPage from "./pages/MyFilaments";
-import ReagentsPage from "./pages/Reagents";
-import PrintersPage from "./pages/Printers";
-import LorePage from "./pages/Lore";
+import LorePage, { isLoreTab, LORE_REDIRECTS, savedLoreTab, saveLoreTab, type LoreTab } from "./pages/Lore";
 import HomePage from "./pages/Home";
 import HubLink from "./components/HubLink";
 import HerePicker from "./components/HerePicker";
@@ -46,6 +45,11 @@ const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matche
 export default function App() {
   const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
+  const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
+  const setLoreTab = useCallback((t: LoreTab) => {
+    setLoreTabState(t);
+    saveLoreTab(t);
+  }, []);
   // On a phone: show the pairing page until this device is paired.
   const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,30 +60,109 @@ export default function App() {
   const [stash, setStash] = useState<StoredRecord<StashFilament>[]>([]);
   const [spoolRecs, setSpoolRecs] = useState<StoredRecord<SpoolRecord>[]>([]);
   const [places, setPlaces] = useState<StoredRecord<Place>[]>([]);
-  const [settings, setSettings] = useState<StoredRecord<StashSettings | LabelSettings>[]>([]);
+  const [settings, setSettings] = useState<StoredRecord<StashSettings | LabelSettings | LoreSettings>[]>([]);
   const [labels, setLabels] = useState<StoredRecord<LabelRecord>[]>([]);
   const [journal, setJournal] = useState<StoredRecord<JournalEntry>[]>([]);
   const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
   const [notices, setNotices] = useState<StoredRecord<Notice>[]>([]);
+  const [tickets, setTickets] = useState<StoredRecord<Ticket>[]>([]);
+  const [maintenance, setMaintenance] = useState<StoredRecord<Maintenance>[]>([]);
+  const [prints, setPrints] = useState<StoredRecord<PrintRecord>[]>([]);
+  const [notes, setNotes] = useState<StoredRecord<NoteRecord>[]>([]);
+  const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const loreSidebar = useLoreSidebar();
+
+  const patchRecord = useCallback(<T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => {
+    const upsert = <R extends { id: string }>(list: StoredRecord<R>[], nextItem: StoredRecord<R>) => {
+      const i = list.findIndex((x) => x.path === nextItem.path || x.record.id === nextItem.record.id);
+      if (i >= 0) {
+        const copy = list.slice();
+        copy[i] = nextItem;
+        return copy;
+      }
+      return [...list, nextItem];
+    };
+    switch (kind) {
+      case "companion":
+        setCompanions((prev) => upsert(prev, item as unknown as StoredRecord<Companion>));
+        break;
+      case "stash_filament":
+        setStash((prev) => upsert(prev, item as unknown as StoredRecord<StashFilament>));
+        break;
+      case "spool":
+        setSpoolRecs((prev) => upsert(prev, item as unknown as StoredRecord<SpoolRecord>));
+        break;
+      case "place":
+        setPlaces((prev) => upsert(prev, item as unknown as StoredRecord<Place>).sort((a, b) => a.record.name.localeCompare(b.record.name)));
+        break;
+      case "setting":
+        setSettings((prev) => upsert(prev, item as unknown as StoredRecord<StashSettings | LabelSettings | LoreSettings>));
+        break;
+      case "label":
+        setLabels((prev) => upsert(prev, item as unknown as StoredRecord<LabelRecord>));
+        break;
+      case "journal":
+        setJournal((prev) => upsert(prev, item as unknown as StoredRecord<JournalEntry>).sort((a, b) => b.record.at.localeCompare(a.record.at)));
+        break;
+      case "pack":
+        setPacks((prev) => upsert(prev, item as unknown as StoredRecord<PackRecord>));
+        break;
+      case "notice":
+        setNotices((prev) => upsert(prev, item as unknown as StoredRecord<Notice>));
+        break;
+      case "ticket":
+        setTickets((prev) => upsert(prev, item as unknown as StoredRecord<Ticket>).sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
+        break;
+      case "maintenance":
+        setMaintenance((prev) => upsert(prev, item as unknown as StoredRecord<Maintenance>));
+        break;
+      case "print":
+        setPrints((prev) => upsert(prev, item as unknown as StoredRecord<PrintRecord>).sort((a, b) => b.record.start.localeCompare(a.record.start)));
+        break;
+      case "note":
+        setNotes((prev) => upsert(prev, item as unknown as StoredRecord<NoteRecord>));
+        break;
+      case "alert_log":
+        setAlertLogs((prev) => upsert(prev, item as unknown as StoredRecord<AlertLog>).sort((a, b) => b.record.at.localeCompare(a.record.at)));
+        break;
+      default:
+        break;
+    }
+  }, []);
 
   const reload = useCallback(async () => {
     try {
-      const [r, c, s, sp, pl, st, lb, jn, pk, nt] = await Promise.all([
+      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr, no, al] = await Promise.all([
         api.reagents(),
         api.listRecords<Companion>("companion"),
         api.listRecords<StashFilament>("stash_filament"),
         api.listRecords<SpoolRecord>("spool"),
         api.listRecords<Place>("place"),
-        api.listRecords<StashSettings | LabelSettings>("setting"),
+        api.listRecords<StashSettings | LabelSettings | LoreSettings>("setting"),
         api.listRecords<LabelRecord>("label"),
         api.listRecords<JournalEntry>("journal"),
         // An older Hub doesn't know packs yet: just none.
         api.listRecords<PackRecord>("pack").catch(() => ({ records: [] as StoredRecord<PackRecord>[], problems: [] })),
         // Nor notices.
         api.listRecords<Notice>("notice").catch(() => ({ records: [] as StoredRecord<Notice>[], problems: [] })),
+        // Nor tickets.
+        api.listRecords<Ticket>("ticket").catch(() => ({ records: [] as StoredRecord<Ticket>[], problems: [] })),
+        // Nor maintenance schedules.
+        api.listRecords<Maintenance>("maintenance").catch(() => ({ records: [] as StoredRecord<Maintenance>[], problems: [] })),
+        // Nor print log records.
+        api.listRecords<PrintRecord>("print").catch(() => ({ records: [] as StoredRecord<PrintRecord>[], problems: [] })),
+        // Nor notes.
+        api.listRecords<NoteRecord>("note").catch(() => ({ records: [] as StoredRecord<NoteRecord>[], problems: [] })),
+        // Nor alert logs.
+        api.listRecords<AlertLog>("alert_log").catch(() => ({ records: [] as StoredRecord<AlertLog>[], problems: [] })),
       ]);
       setNotices(nt.records);
+      setTickets(tk.records.sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
+      setMaintenance(mt.records);
+      setPrints(pr.records.sort((a, b) => b.record.start.localeCompare(a.record.start)));
+      setNotes(no.records);
+      setAlertLogs(al.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setPacks(pk.records);
       setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setLabels(lb.records);
@@ -176,6 +259,7 @@ export default function App() {
 
   const stashSettings = settings.find((x) => x.record.id === "stash") as StoredRecord<StashSettings> | undefined;
   const labelSettings = settings.find((x) => x.record.id === "labels") as StoredRecord<LabelSettings> | undefined;
+  const loreSettings = settings.find((x) => x.record.id === "lore") as StoredRecord<LoreSettings> | undefined;
   // Your own label stocks join the built-in ones everywhere a stock is picked.
   setCustomLayouts(labelSettings?.record.stocks as Layout[] | undefined);
   const hubRecord = (settings.find((x) => x.record.id === ("hub" as string)) as StoredRecord<HubRecord> | undefined)?.record;
@@ -183,6 +267,7 @@ export default function App() {
   const ws: Workshop = useMemo(
     () => ({
       stashSettings,
+      loreSettings,
       colorsOnly,
       workflow: libraryWorkflow(stashSettings?.record),
       labels,
@@ -191,6 +276,11 @@ export default function App() {
       journal,
       packs,
       notices,
+      tickets,
+      maintenance,
+      prints,
+      notes,
+      alertLogs,
       currency: stashSettings?.record.currency ?? "USD",
       status,
       loaded,
@@ -202,13 +292,25 @@ export default function App() {
       reagentById: new Map((loaded?.reagents ?? []).map((r) => [r.id, r])),
       stashById: new Map(stash.map((s) => [s.record.id, s])),
       reload,
+      patchRecord,
       go: (p, f) => {
-        setPage(p);
-        setFocus(f);
+        const redir = LORE_REDIRECTS[p];
+        if (redir) {
+          setLoreTab(redir);
+          setPage("lore");
+          setFocus(f);
+        } else if (p === "lore" && isLoreTab(f)) {
+          setLoreTab(f);
+          setPage("lore");
+          setFocus(undefined);
+        } else {
+          setPage(p);
+          setFocus(f);
+        }
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, alertLogs, reload, patchRecord, setLoreTab],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.
@@ -245,7 +347,7 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [pairing, status?.library]);
   const waiting = openNotices(notices).map((n) => n.record);
-  const bell = (size?: number) => <WizardBell open={waiting} active={page === "notices"} size={size} onClick={() => ws.go("notices")} />;
+  const bell = (size?: number) => <WizardBell open={waiting} active={page === "lore" && loreTab === "alerts"} size={size} onClick={() => ws.go("notices")} />;
 
   // Models waiting for a look (Incoming review), shown on the Vault's menu item.
   const [toReview, setToReview] = useState(0);
@@ -267,8 +369,6 @@ export default function App() {
     "my-printers": String(companions.length),
     "my-filaments": colorsOnly ? `${stash.length}` : `${spools}`,
     scan: labels.length ? `${labels.length}` : undefined,
-    filaments: loaded?.reagents.length.toLocaleString(),
-    printers: catalog?.printers.length.toLocaleString(),
     vault: toReview ? `${toReview} new` : undefined,
   };
   // The iPhone app asks for a page (Show, after a model site sent a download to the Vault).
@@ -321,20 +421,22 @@ export default function App() {
   const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "notices" ? "Notifications" : page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
-      <RunWatcher />
-      <NoticeWatcher />
-      <div className={`app ${menuOpen ? "menu-open" : ""}`}>
-        <div className="phone-bar">
-          <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          </button>
-          {bell(44)}
-          <span className="phone-title">{title}</span>
-          <span className="phone-bar-gap" />
-          {!colorsOnly && <HerePicker compact />}
-          <HubLink compact />
-          <PhoneBack />
-        </div>
+      <LoreContextProvider>
+        <RunWatcher />
+        <NoticeWatcher />
+        <div className={`app ${menuOpen ? "menu-open" : ""} ${loreSidebar.open ? "lore-open" : ""}`}>
+          <div className="phone-bar">
+            <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+            {bell(44)}
+            <span className="phone-title">{title}</span>
+            <span className="phone-bar-gap" />
+            {!colorsOnly && <HerePicker compact />}
+            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} compact />
+            <HubLink compact />
+            <PhoneBack />
+          </div>
         {menuOpen && <div className="menu-scrim" onClick={() => setMenuOpen(false)} />}
         <aside className="sidebar">
           <div className="brand">
@@ -399,10 +501,12 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
+          <div className="lore-desktop-bar">
+            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} />
+          </div>
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
-          {page === "prints" && <PrintsPage focus={focus} />}
           {page === "vault" && <VaultPage key={focus ?? ""} focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
@@ -422,12 +526,19 @@ export default function App() {
               }}
             />
           )}
-          {page === "filaments" && <ReagentsPage focus={focus} />}
-          {page === "printers" && <PrintersPage />}
-          {page === "lore" && <LorePage />}
+          {page === "lore" && (
+            <LorePage
+              tab={loreTab}
+              focus={focus}
+              onTabChange={(t) => {
+                setLoreTab(t);
+                setFocus(undefined);
+              }}
+            />
+          )}
           {page === "sites" && <SitesPage />}
-          {page === "notices" && <NoticesPage />}
         </main>
+        <LoreSidebar open={loreSidebar.open} onClose={() => loreSidebar.setOpen(false)} />
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">
@@ -452,6 +563,7 @@ export default function App() {
           ))}
         </nav>
       </div>
+      </LoreContextProvider>
     </WorkshopContext.Provider>
   );
 }

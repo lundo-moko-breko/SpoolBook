@@ -27,6 +27,7 @@ import {
 import type { StoredRecord } from "../types";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
+import { useLoreContext } from "../loreContext";
 import { useWorkshop } from "../workshop";
 import { useWatch } from "../components/CameraWatch";
 import type { WatchAlert } from "../types";
@@ -64,6 +65,13 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [cause, setCause] = useState("");
   const [fixesOnly, setFixesOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (props.focus !== undefined) setPrinter(props.focus ?? "");
+  }, [props.focus]);
+
+  const openPrint = open ? prints.find((p) => p.path === open)?.record : undefined;
+  useLoreContext(openPrint ? { kind: "print", id: openPrint.id, label: openPrint.file } : null);
   const [settings, setSettings] = useState<StoredRecord<PrintSettings> | undefined>();
   const [editingReasons, setEditingReasons] = useState(false);
   const groups = reasonGroups(settings);

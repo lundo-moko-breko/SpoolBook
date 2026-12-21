@@ -47,7 +47,7 @@ export function slicersFor(c: Companion | undefined, list: SlicerInfo[]): Slicer
 }
 
 /** Printer page: which slicer you use for this printer, and which ones can print to it. */
-export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>; onSaved: () => void }) {
+export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>; onSaved: (saved: StoredRecord<Companion>) => void }) {
   const list = useSlicers();
   const c = props.rec.record;
   const found = list.filter((s) => s.path && !s.missing);
@@ -62,8 +62,9 @@ export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>
     if (!slicers.off?.length) delete slicers.off;
     if (!slicers.preferred) delete slicers.preferred;
     try {
-      await api.saveRecord("companion", { ...c, slicers } as Companion, props.rec.path, props.rec.version);
-      props.onSaved();
+      const updated = { ...c, slicers } as Companion;
+      const saved = await api.saveRecord("companion", updated, props.rec.path, props.rec.version);
+      props.onSaved(saved);
     } catch (e) {
       setError(String(e).replace(/^\w*Error: /, ""));
     }

@@ -32,8 +32,8 @@ export default function WorkflowSettings() {
       // The older switches now live here.
       delete record.weigh_steps;
       delete record.low_pct;
-      await api.saveRecord("setting", record, s?.path, s?.version);
-      await ws.reload();
+      const saved = await api.saveRecord("setting", record, s?.path, s?.version);
+      ws.patchRecord("setting", saved);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
     } finally {

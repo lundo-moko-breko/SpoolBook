@@ -3,7 +3,7 @@ import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
@@ -12,6 +12,9 @@ import { enclosureTips } from "../drying";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
+import { MaintenanceBadge } from "../components/lore/Tickets";
+import { MaintenanceDueChip } from "../components/lore/Maintenance";
+import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
 import { recordStart } from "../printRuns";
@@ -22,6 +25,7 @@ import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
+import { useLoreContext } from "../loreContext";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -158,7 +162,16 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
   // One read at a time; the next waits for this one to finish.
   usePoll(async () => {
     try {
-      setList(settle(await within(api.printersLive(), 10000), deviceWorkflow().finished_min));
+      const raw = await within(api.printersLive(), 10000);
+      const plates: Record<string, PlateWatch | null> = {};
+      await Promise.all(
+        raw
+          .filter((e) => e.live.state === "complete" || e.live.state === "cancelled")
+          .map(async (e) => {
+            plates[e.id] = await api.plateWatch(e.id).catch(() => null);
+          }),
+      );
+      setList(settle(raw, deviceWorkflow().finished_min, Date.now(), plates));
       setAt(Date.now());
       setError(null);
     } catch (e) {
@@ -176,7 +189,7 @@ const ENDED_KEY = "spoolbook.printers.ended";
  * each print was first seen ending (per device) and, after `minutes`, shows
  * the printer as idle with the last print kept in `ended`.
  */
-export function settle(list: LiveEntry[], minutes: number, now = Date.now()): LiveEntry[] {
+export function settle(list: LiveEntry[], minutes: number, now = Date.now(), plates?: Record<string, PlateWatch | null>): LiveEntry[] {
   let seen: Record<string, { key: string; at: string; ack?: boolean }> = {};
   try {
     seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
@@ -198,9 +211,19 @@ export function settle(list: LiveEntry[], minutes: number, now = Date.now()): Li
       seen[e.id] = { key, at: e.at || new Date(now).toISOString() };
       changed = true;
     }
-    const ended = { state: st, at: seen[e.id].at, file: e.live.file };
-    const old = seen[e.id].ack || minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
-    return { ...e, live: { ...e.live, ended, ...(old ? { state: "idle" as const } : {}) } };
+    const pw = plates?.[e.id] ?? undefined;
+    const ended = { state: st, at: pw?.ended_at ?? seen[e.id].at, file: e.live.file };
+    let old: boolean;
+    if (seen[e.id].ack) {
+      old = true;
+    } else if (pw?.state === "clear") {
+      old = true;
+    } else if (pw?.state === "objects" || pw?.state === "waiting") {
+      old = false;
+    } else {
+      old = minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
+    }
+    return { ...e, live: { ...e.live, ended, plate_watch: pw, ...(old ? { state: "idle" as const } : {}) } };
   });
   if (changed) {
     try {
@@ -307,6 +330,8 @@ function MonitorPages(props: { focus?: string }) {
   const sorted = [...(list ?? [])].sort(byActivity);
   const focus = props.focus && watched.some((c) => c.record.id === props.focus) ? props.focus : undefined;
   const entry = focus ? list?.find((e) => e.id === focus) : undefined;
+  const focusComp = focus ? watched.find((c) => c.record.id === focus)?.record : undefined;
+  useLoreContext(focusComp ? { kind: "companion", id: focusComp.id, label: focusComp.nickname } : null);
 
   if (props.focus === WALL) return <Wall list={list} at={at} error={error} />;
 
@@ -329,6 +354,8 @@ function MonitorPages(props: { focus?: string }) {
           <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
             {isFavorite(focus) ? "★" : "☆"}
           </button>
+          {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
+          <MaintenanceDueChip companionId={focus} />
           <span style={{ flex: 1 }} />
           <Updated at={at} />
           <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
@@ -394,14 +421,18 @@ function MonitorPages(props: { focus?: string }) {
 
 /** One printer at a glance; tap for its screen. Also used on the phone's Home. */
 export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
+  const ws = useWorkshop();
   const { entry: e } = props;
   const l = e.live;
   const busy = active(l);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   return (
     <button className={`live-mini state-${l.state} ${watchAlert ? "watch-alarm" : ""}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
+        {maint && <MaintenanceBadge />}
+        <MaintenanceDueChip companionId={e.id} />
         {watchAlert && <span className="watch-mini-label">{alertLabel(watchAlert)}</span>}
         <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
@@ -416,6 +447,9 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
         </>
       )}
       {!busy && l.state !== "offline" && l.file && (l.state === "complete" || l.state === "cancelled" || l.state === "error") && <span className="live-file small muted">{fileName(l.file)}</span>}
+      {(l.state === "complete" || l.state === "cancelled") && (l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting") && (
+        <span className="plate-not-cleared small">Plate not cleared yet</span>
+      )}
       {l.state === "offline" && <span className="small muted">{l.problem}</span>}
       {endedLine(l) && <span className="live-file small muted">{endedLine(l)}</span>}
       {l.online && (
@@ -571,8 +605,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (fresh && props.openSent) setQueueOpen(fresh);
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
+  const maint = underMaintenance(entry.id, ws.tickets);
+  const downTicket = ws.tickets.find((t) => t.record.companion === entry.id && t.record.status === "open" && t.record.down)?.record;
+  const maintTip = `This printer is under maintenance${downTicket ? ` (ticket: ${downTicket.title})` : ""}. Resolve the ticket or untick 'down' first.`;
   /** "Plate cleared, start next": starts the first queued file with its saved choices, if its slots are still loaded. */
   const startNext = async () => {
+    if (maint) return;
     const next = queue[0];
     if (!next) return;
     const c = next.choices;
@@ -654,8 +692,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (!stored) return;
     setExtBusy(true);
     try {
-      await api.saveRecord("companion", { ...stored.record, ext_feed: f.id } as Companion, stored.path, stored.version);
-      props.onSaved();
+      const updated = { ...stored.record, ext_feed: f.id } as Companion;
+      const saved = await api.saveRecord("companion", updated, stored.path, stored.version);
+      ws.patchRecord("companion", saved);
     } finally {
       setExtBusy(false);
     }
@@ -907,6 +946,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
+            <CameraHealthDot id={entry.id} active={view === "camera" && l.camera} />
         </div>
         <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
@@ -964,7 +1004,11 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <button className="btn" onClick={() => { acknowledgeEnded(entry.id); setCleared(true); }} disabled={cleared} title="Show this printer as idle now. Nothing is sent to the printer.">
               {cleared ? "Cleared" : "Bed cleared"}
             </button>
-            <span className="small muted">Back to Idle on its own after the time set in Settings › Workflow.</span>
+            <span className="small muted">
+              {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
+                ? "Plate not cleared yet."
+                : "Back to Idle on its own after the time set in Settings › Workflow."}
+            </span>
           </div>
         )}
         {l.message && l.state !== "offline" && <div className={`small ${l.state === "error" ? "bad-text" : "muted"}`}>{l.message}</div>}
@@ -975,9 +1019,17 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
               <b>Queue</b> <span className="muted small">{queue.length} waiting</span>
               <span style={{ flex: 1 }} />
               {!busy && l.online && (
-                <button className="btn small-btn primary" disabled={queueBusy} onClick={startNext} title="Starts the first file with the slots and options chosen for it. Only press it once the plate is clear.">
-                  {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
-                </button>
+                <>
+                  {maint && <MaintenanceBadge title={maintTip} />}
+                  <button
+                    className="btn small-btn primary"
+                    disabled={queueBusy || maint}
+                    onClick={startNext}
+                    title={maint ? maintTip : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                  >
+                    {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
+                  </button>
+                </>
               )}
             </div>
             {queue.map((j, i) => (
@@ -994,7 +1046,14 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {l.online && (
           <div className="live-controls">
             {(l.control === "anycubic" || l.control === "bambu") && !inHub && (
-              <button className={`btn ${busy ? "" : "primary"}`} onClick={() => setStarting(true)} title={busy ? "Choose a file and its slots now; it waits in the queue" : undefined}>{busy ? "Queue a file…" : "Print a file…"}</button>
+              <button
+                className={`btn ${busy ? "" : "primary"}`}
+                disabled={!busy && maint}
+                onClick={() => setStarting(true)}
+                title={!busy && maint ? maintTip : busy ? "Choose a file and its slots now; it waits in the queue" : undefined}
+              >
+                {busy ? "Queue a file…" : "Print a file…"}
+              </button>
             )}
             {busy && !ask && l.control && (
               <>
@@ -1343,8 +1402,10 @@ function WallTile(props: {
   }, props.every, !streaming && l.online, [e.id]);
   const pic = url ?? img;
   // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
+  const ws = useWorkshop();
   const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   const alarm = l.state === "error" || l.state === "paused" || !!watchAlert;
   return (
     <div
@@ -1364,7 +1425,12 @@ function WallTile(props: {
         <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
+      {maint && <MaintenanceBadge />}
       {watchAlert && <span className="watch-tile-label" title="Camera watch: open the printer to Pause, Ignore or say Not a problem">{alertLabel(watchAlert)}</span>}
+      {(l.state === "complete" || l.state === "cancelled") && (l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting") && (
+        <span className="wall-plate-note small">Plate not cleared yet</span>
+      )}
+      <CameraHealthDot id={e.id} active={l.online} className="wall-cam-health" />
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
         {STYLE_LABEL[style]}
       </button>
@@ -1522,5 +1588,38 @@ function WallLink(props: { hash: string; onClose: () => void }) {
       )}
       {error && <div className="small" style={{ color: "var(--bad)" }}>{error}</div>}
     </div>
+  );
+}
+
+function CameraHealthDot(props: { id: string; active: boolean; className?: string }) {
+  const [health, setHealth] = useState<CameraHealth | null>(null);
+  usePoll(
+    async () => {
+      const h = await api.cameraHealth(props.id).catch(() => null);
+      setHealth(h);
+    },
+    2500,
+    props.active,
+    [props.id],
+  );
+  if (!props.active || !health) return null;
+  let state: "ok" | "warn" | "bad";
+  let title: string;
+  if (health.connected && health.last_frame_age_ms !== null && health.last_frame_age_ms < 3000) {
+    state = "ok";
+    title = `Camera connected · ${health.fps.toFixed(1)} fps`;
+  } else if (!health.connected && (health.fails > 0 || !!health.last_error)) {
+    state = "bad";
+    title = health.last_error ?? "Camera failing";
+  } else {
+    state = "warn";
+    title = health.last_error ?? "Camera reconnecting…";
+  }
+  return (
+    <span
+      className={`cam-health-dot ${state}${props.className ? ` ${props.className}` : ""}`}
+      title={title}
+      aria-label={title}
+    />
   );
 }

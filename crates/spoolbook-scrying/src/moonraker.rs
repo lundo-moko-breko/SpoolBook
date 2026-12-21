@@ -3,14 +3,19 @@
 //! other Klipper printers. Only reads: `objects/query`, `info`, file metadata
 //! and thumbnails, the webcam snapshot and the job history.
 
-use std::time::Duration;
+use std::io::Read;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use serde_json::{json, Map, Value};
 
-use crate::{color_hex, split_host, Fan, Job, Live, Slot, Temp};
+use crate::{camera, color_hex, split_host, Fan, Job, Live, Slot, Temp};
 
 pub const DEFAULT_PORT: u16 = 7125;
+pub const DEFAULT_SNAPSHOT_EVERY: Duration = Duration::from_secs(1);
+const MAX_FRAME_BYTES: usize = 8 * 1024 * 1024;
+const STREAM_OPEN_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub struct Client {
     base: String,
@@ -176,49 +181,30 @@ impl Client {
         }
     }
 
-    /// Opens the camera's live stream (multipart MJPEG): its content type and a reader that
-    /// keeps delivering pictures until dropped. No total timeout; a stall of 10 s ends it.
-    pub fn open_stream(&self) -> Result<(String, Box<dyn std::io::Read + Send>), String> {
-        let p = self.stream_path();
-        let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_millis(1500)).timeout_read(Duration::from_secs(10)).build();
-        let url = if p.starts_with("http") {
-            p
-        } else {
-            // Moonraker itself doesn't serve the camera; the printer's web server on port 80 does.
-            let host = self.base.trim_start_matches("http://").rsplit_once(':').map(|(h, _)| h.to_string()).unwrap_or_default();
-            format!("http://{host}{}", p)
-        };
-        let r = agent.get(&url).call().map_err(friendly)?;
-        let mime = r.content_type().to_string();
-        if !mime.starts_with("multipart/") && !mime.starts_with("image/") {
-            return Err("The camera didn't send a stream.".into());
-        }
-        Ok((r.header("Content-Type").unwrap_or(&mime).to_string(), Box::new(r.into_reader())))
+    /// Base URL for the printer's web server (port 80) where webcams are normally served.
+    fn camera_base(&self) -> String {
+        let rest = self.base.trim_start_matches("http://");
+        let host = rest.rsplit_once(':').map(|(h, _)| h).unwrap_or(rest);
+        format!("http://{host}")
     }
 
-    /// A camera picture right now, as a data URL.
+    /// Camera source backed by the shared relay: tries [`StreamSource`] first and
+    /// falls back to [`SnapshotSource`] if the stream doesn't open within 5 s.
+    pub fn camera_source(&self) -> Arc<dyn camera::Source> {
+        let base = self.camera_base();
+        let stream = StreamSource { base: base.clone(), path: self.stream_path() };
+        let snapshot = SnapshotSource { base, path: self.snapshot_path(), every: DEFAULT_SNAPSHOT_EVERY };
+        Arc::new(FallbackCameraSource { stream, snapshot })
+    }
+
+    /// Opens the camera's live stream (multipart MJPEG) through the shared relay.
+    pub fn open_stream(&self) -> Result<(String, Box<dyn std::io::Read + Send>), String> {
+        camera::open_stream(self.camera_source())
+    }
+
+    /// A camera picture right now, as a data URL, through the shared relay.
     pub fn snapshot(&self) -> Result<String, String> {
-        let p = self.snapshot_path();
-        let (mime, b) = if p.starts_with("http") {
-            let r = self.agent.get(&p).call().map_err(friendly)?;
-            let mime = r.content_type().to_string();
-            let mut buf = Vec::new();
-            use std::io::Read;
-            r.into_reader().take(8 * 1024 * 1024).read_to_end(&mut buf).map_err(|e| e.to_string())?;
-            (mime, buf)
-        } else {
-            // Moonraker itself doesn't serve the camera; the printer's web server on port 80 does.
-            let host = self.base.trim_start_matches("http://").rsplit_once(':').map(|(h, _)| h.to_string()).unwrap_or_default();
-            let direct = self.bytes(&p);
-            match direct {
-                Ok(x) if x.0.starts_with("image/") => x,
-                _ => Client::new(&format!("{host}:80")).bytes(&p)?,
-            }
-        };
-        if !mime.starts_with("image/") || b.is_empty() {
-            return Err("The camera didn't send a picture.".into());
-        }
-        Ok(data_url(&mime, &b))
+        camera::snapshot_data_url(self.camera_source())
     }
 
     /// The printer's recent prints, newest first.
@@ -464,6 +450,362 @@ fn temp(v: &Value, name: String) -> Option<Temp> {
     Some(Temp { name, actual: (actual * 10.0).round() / 10.0, target })
 }
 
+// ---- Camera relay sources ------------------------------------------------------
+
+fn resolve_camera_url(base: &str, path: &str) -> String {
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return path.to_string();
+    }
+    let b = base.trim_end_matches('/');
+    if path.starts_with('/') {
+        format!("{b}{path}")
+    } else {
+        format!("{b}/{path}")
+    }
+}
+
+/// Multipart MJPEG stream source for Moonraker / Mainsail / Fluidd / Rinkhals cameras.
+pub struct StreamSource {
+    pub base: String,
+    pub path: String,
+}
+
+impl camera::Source for StreamSource {
+    fn key(&self) -> String {
+        format!("mjpeg|{}{}", self.base, self.path)
+    }
+
+    fn open(&self) -> Result<Box<dyn camera::Frames>, String> {
+        let url = resolve_camera_url(&self.base, &self.path);
+        let agent = ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(3))
+            .timeout_read(STREAM_OPEN_TIMEOUT)
+            .build();
+        let r = agent.get(&url).call().map_err(friendly)?;
+        let ct = r.header("Content-Type").unwrap_or_else(|| r.content_type()).to_string();
+        let (token, raw_had_dashes) = parse_boundary(&ct).ok_or_else(|| "The camera didn't send an MJPEG stream.".to_string())?;
+        Ok(Box::new(MultipartFrames::new(r.into_reader(), token, raw_had_dashes)))
+    }
+}
+
+/// Fallback snapshot-polling camera source: fetches `snapshot_path()` every `every`
+/// only while the relay is active.
+pub struct SnapshotSource {
+    pub base: String,
+    pub path: String,
+    pub every: Duration,
+}
+
+impl SnapshotSource {
+    pub fn new(base: impl Into<String>, path: impl Into<String>) -> Self {
+        Self { base: base.into(), path: path.into(), every: DEFAULT_SNAPSHOT_EVERY }
+    }
+}
+
+fn fetch_snapshot(agent: &ureq::Agent, url: &str) -> Result<Vec<u8>, String> {
+    let r = agent.get(url).call().map_err(friendly)?;
+    let mime = r.content_type().to_string();
+    if !mime.starts_with("image/") {
+        return Err("The camera didn't send a picture.".into());
+    }
+    let mut buf = Vec::new();
+    r.into_reader()
+        .take((MAX_FRAME_BYTES + 1) as u64)
+        .read_to_end(&mut buf)
+        .map_err(|e| e.to_string())?;
+    if buf.is_empty() {
+        return Err("The camera didn't send a picture.".into());
+    }
+    if buf.len() > MAX_FRAME_BYTES {
+        return Err("The camera picture is over 8 MB.".into());
+    }
+    Ok(buf)
+}
+
+struct SnapshotFrames {
+    agent: ureq::Agent,
+    url: String,
+    every: Duration,
+    first: Option<Vec<u8>>,
+    last_at: Instant,
+}
+
+impl camera::Frames for SnapshotFrames {
+    fn next(&mut self) -> std::io::Result<Vec<u8>> {
+        if let Some(jpg) = self.first.take() {
+            return Ok(jpg);
+        }
+        let wait = self.every.saturating_sub(self.last_at.elapsed());
+        if !wait.is_zero() {
+            std::thread::sleep(wait);
+        }
+        let jpg = fetch_snapshot(&self.agent, &self.url).map_err(std::io::Error::other)?;
+        self.last_at = Instant::now();
+        Ok(jpg)
+    }
+}
+
+impl camera::Source for SnapshotSource {
+    fn key(&self) -> String {
+        format!("snap|{}{}", self.base, self.path)
+    }
+
+    fn open(&self) -> Result<Box<dyn camera::Frames>, String> {
+        let url = resolve_camera_url(&self.base, &self.path);
+        let agent = ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_millis(1500))
+            .timeout(Duration::from_secs(4))
+            .build();
+        let first = fetch_snapshot(&agent, &url)?;
+        Ok(Box::new(SnapshotFrames {
+            agent,
+            url,
+            every: self.every,
+            first: Some(first),
+            last_at: Instant::now(),
+        }))
+    }
+}
+
+/// Tries `StreamSource` first (5 s timeout) and falls back to `SnapshotSource`
+/// once per relay start, keeping a stable relay key for health tracking.
+struct FallbackCameraSource {
+    stream: StreamSource,
+    snapshot: SnapshotSource,
+}
+
+impl camera::Source for FallbackCameraSource {
+    fn key(&self) -> String {
+        self.stream.key()
+    }
+
+    fn open(&self) -> Result<Box<dyn camera::Frames>, String> {
+        match self.stream.open() {
+            Ok(frames) => {
+                eprintln!("[scrying::moonraker] camera {}: using MJPEG stream", self.stream.key());
+                Ok(frames)
+            }
+            Err(err) => {
+                eprintln!(
+                    "[scrying::moonraker] camera {}: stream open failed ({err}), falling back to snapshot polling ({})",
+                    self.stream.key(),
+                    self.snapshot.key()
+                );
+                self.snapshot.open()
+            }
+        }
+    }
+}
+
+/// Parses `boundary=...` from a `multipart/*` `Content-Type` header.
+/// Returns `(boundary_without_leading_dashes, raw_boundary_had_leading_dashes)`.
+fn parse_boundary(content_type: &str) -> Option<(String, bool)> {
+    let mut parts = content_type.split(';');
+    let mime = parts.next()?.trim().to_ascii_lowercase();
+    if !mime.starts_with("multipart/") {
+        return None;
+    }
+    for param in parts {
+        let Some((k, v)) = param.split_once('=') else { continue };
+        if k.trim().eq_ignore_ascii_case("boundary") {
+            let raw = v.trim().trim_matches('"').trim();
+            if raw.is_empty() {
+                return None;
+            }
+            let (token, had_dashes) = match raw.strip_prefix("--") {
+                Some(rest) if !rest.is_empty() => (rest, true),
+                _ => (raw, false),
+            };
+            return Some((token.to_string(), had_dashes));
+        }
+    }
+    None
+}
+
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.is_empty() || haystack.len() < needle.len() {
+        return None;
+    }
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
+fn find_header_end(buf: &[u8]) -> Option<(usize, usize)> {
+    if buf.starts_with(b"\r\n") {
+        return Some((0, 2));
+    }
+    if buf.starts_with(b"\n") {
+        return Some((0, 1));
+    }
+    let crlf = find_bytes(buf, b"\r\n\r\n").map(|i| (i, 4));
+    let lf = find_bytes(buf, b"\n\n").map(|i| (i, 2));
+    match (crlf, lf) {
+        (Some(a), Some(b)) => Some(if a.0 <= b.0 { a } else { b }),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    }
+}
+
+fn parse_content_length(headers: &[u8]) -> Option<usize> {
+    let text = std::str::from_utf8(headers).ok()?;
+    for line in text.lines() {
+        if let Some((name, value)) = line.split_once(':') {
+            if name.trim().eq_ignore_ascii_case("content-length") {
+                return value.trim().parse::<usize>().ok();
+            }
+        }
+    }
+    None
+}
+
+/// Splits a multipart MJPEG HTTP body into individual JPEG frames.
+struct MultipartFrames<R> {
+    reader: R,
+    marker: Vec<u8>,
+    raw_had_dashes: bool,
+    buf: Vec<u8>,
+    eof: bool,
+}
+
+impl<R: Read> MultipartFrames<R> {
+    fn new(reader: R, boundary_token: String, raw_had_dashes: bool) -> Self {
+        Self {
+            reader,
+            marker: format!("--{boundary_token}").into_bytes(),
+            raw_had_dashes,
+            buf: Vec::with_capacity(16 * 1024),
+            eof: false,
+        }
+    }
+
+    fn fill(&mut self) -> std::io::Result<usize> {
+        if self.eof {
+            return Ok(0);
+        }
+        let mut tmp = [0u8; 8192];
+        let n = self.reader.read(&mut tmp)?;
+        if n == 0 {
+            self.eof = true;
+        } else {
+            self.buf.extend_from_slice(&tmp[..n]);
+        }
+        Ok(n)
+    }
+
+    fn read_to_newline(&mut self) -> std::io::Result<()> {
+        loop {
+            if let Some(nl) = self.buf.iter().position(|&b| b == b'\n') {
+                self.buf.drain(..=nl);
+                return Ok(());
+            }
+            if self.buf.len() > 1024 {
+                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "malformed boundary line"));
+            }
+            if self.fill()? == 0 {
+                return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "eof in boundary line"));
+            }
+        }
+    }
+
+    fn next_frame(&mut self) -> std::io::Result<Vec<u8>> {
+        loop {
+            // 1. Locate the next `--boundary` marker.
+            loop {
+                if let Some(pos) = find_bytes(&self.buf, &self.marker) {
+                    let after = pos + self.marker.len();
+                    while self.buf.len() < after + 2 && !self.eof {
+                        self.fill()?;
+                    }
+                    if self.buf.len() >= after + 2 && &self.buf[after..after + 2] == b"--" {
+                        return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "end of multipart stream"));
+                    }
+                    self.buf.drain(..after);
+                    self.read_to_newline()?;
+                    break;
+                }
+                let keep = self.marker.len().saturating_sub(1);
+                if self.buf.len() > keep {
+                    let drop_n = self.buf.len() - keep;
+                    self.buf.drain(..drop_n);
+                }
+                if self.fill()? == 0 {
+                    return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "eof before boundary"));
+                }
+            }
+
+            // 2. Read part headers up to `\r\n\r\n` or `\n\n`.
+            let content_length = loop {
+                if let Some((hdr_end, sep_len)) = find_header_end(&self.buf) {
+                    let cl = parse_content_length(&self.buf[..hdr_end]);
+                    self.buf.drain(..hdr_end + sep_len);
+                    break cl;
+                }
+                if self.buf.len() > 64 * 1024 {
+                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "multipart headers too large"));
+                }
+                if self.fill()? == 0 {
+                    return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "eof in part headers"));
+                }
+            };
+
+            // 3. Read frame body.
+            if let Some(len) = content_length {
+                if len > MAX_FRAME_BYTES {
+                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "camera frame exceeds 8 MB"));
+                }
+                if len == 0 {
+                    continue;
+                }
+                while self.buf.len() < len {
+                    if self.fill()? == 0 {
+                        return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "eof in frame body"));
+                    }
+                }
+                return Ok(self.buf.drain(..len).collect());
+            }
+
+            // No Content-Length: scan until the next `--boundary` marker.
+            let mut scan_from = 0usize;
+            loop {
+                if let Some(rel) = find_bytes(&self.buf[scan_from..], &self.marker) {
+                    let pos = scan_from + rel;
+                    let mut end = pos;
+                    if self.raw_had_dashes && end >= 2 && &self.buf[end - 2..end] == b"--" {
+                        end -= 2;
+                    }
+                    if end >= 2 && &self.buf[end - 2..end] == b"\r\n" {
+                        end -= 2;
+                    } else if end >= 1 && self.buf[end - 1] == b'\n' {
+                        end -= 1;
+                    }
+                    if end > MAX_FRAME_BYTES {
+                        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "camera frame exceeds 8 MB"));
+                    }
+                    let frame = self.buf[..end].to_vec();
+                    self.buf.drain(..pos);
+                    if frame.is_empty() {
+                        break;
+                    }
+                    return Ok(frame);
+                }
+                if self.buf.len() > MAX_FRAME_BYTES + self.marker.len() + 4 {
+                    return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "camera frame exceeds 8 MB"));
+                }
+                scan_from = self.buf.len().saturating_sub(self.marker.len() + 2);
+                if self.fill()? == 0 {
+                    return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "eof before next boundary"));
+                }
+            }
+        }
+    }
+}
+
+impl<R: Read + Send> camera::Frames for MultipartFrames<R> {
+    fn next(&mut self) -> std::io::Result<Vec<u8>> {
+        self.next_frame()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -533,5 +875,132 @@ mod tests {
     #[test]
     fn encodes_paths() {
         assert_eq!(enc_path("sub dir/.thumbs/a b.png"), "sub%20dir/.thumbs/a%20b.png");
+    }
+
+    /// Reader that hands out at most `chunk` bytes per `read` call to exercise split-read handling.
+    struct ChunkedReader<'a> {
+        data: &'a [u8],
+        pos: usize,
+        chunk: usize,
+    }
+
+    impl<'a> ChunkedReader<'a> {
+        fn new(data: &'a [u8], chunk: usize) -> Self {
+            Self { data, pos: 0, chunk }
+        }
+    }
+
+    impl Read for ChunkedReader<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.pos >= self.data.len() {
+                return Ok(0);
+            }
+            let n = buf.len().min(self.chunk).min(self.data.len() - self.pos);
+            buf[..n].copy_from_slice(&self.data[self.pos..self.pos + n]);
+            self.pos += n;
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn parse_boundary_variants() {
+        assert_eq!(parse_boundary("multipart/x-mixed-replace; boundary=frame"), Some(("frame".into(), false)));
+        assert_eq!(parse_boundary("multipart/x-mixed-replace; boundary=--frame"), Some(("frame".into(), true)));
+        assert_eq!(parse_boundary("multipart/x-mixed-replace; BOUNDARY=\"--my-bound\"; charset=utf-8"), Some(("my-bound".into(), true)));
+        assert_eq!(parse_boundary("image/jpeg"), None);
+    }
+
+    #[test]
+    fn multipart_crlf_with_content_length_and_boundary_without_dashes() {
+        let (token, raw_dashes) = parse_boundary("multipart/x-mixed-replace; boundary=frame").unwrap();
+        let jpg1 = b"\xFF\xD8\xFF\xE0frame-one\xFF\xD9";
+        let jpg2 = b"\xFF\xD8\xFF\xE0frame-two-longer\xFF\xD9";
+        let mut stream = Vec::new();
+        stream.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg1.len()).as_bytes());
+        stream.extend_from_slice(jpg1);
+        stream.extend_from_slice(b"\r\n");
+        stream.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg2.len()).as_bytes());
+        stream.extend_from_slice(jpg2);
+        stream.extend_from_slice(b"\r\n--frame--\r\n");
+
+        let mut frames = MultipartFrames::new(std::io::Cursor::new(stream), token, raw_dashes);
+        assert_eq!(frames.next_frame().unwrap(), jpg1);
+        assert_eq!(frames.next_frame().unwrap(), jpg2);
+        assert!(frames.next_frame().is_err());
+    }
+
+    #[test]
+    fn multipart_lf_without_content_length_and_boundary_with_dashes() {
+        let (token, raw_dashes) = parse_boundary("multipart/x-mixed-replace; boundary=--boundarydonotcross").unwrap();
+        let jpg1 = b"\xFF\xD8\xFF\xE1first\xFF\xD9";
+        let jpg2 = b"\xFF\xD8\xFF\xE1second\xFF\xD9";
+        let mut stream = Vec::new();
+        stream.extend_from_slice(b"--boundarydonotcross\nContent-Type: image/jpeg\n\n");
+        stream.extend_from_slice(jpg1);
+        stream.extend_from_slice(b"\n--boundarydonotcross\nContent-Type: image/jpeg\n\n");
+        stream.extend_from_slice(jpg2);
+        stream.extend_from_slice(b"\n--boundarydonotcross--\n");
+
+        let mut frames = MultipartFrames::new(std::io::Cursor::new(stream), token, raw_dashes);
+        assert_eq!(frames.next_frame().unwrap(), jpg1);
+        assert_eq!(frames.next_frame().unwrap(), jpg2);
+        assert!(frames.next_frame().is_err());
+    }
+
+    #[test]
+    fn multipart_double_dashed_delimiter_without_content_length() {
+        // Some servers advertise boundary=--frame and emit ----frame in the body.
+        let (token, raw_dashes) = parse_boundary("multipart/x-mixed-replace; boundary=--frame").unwrap();
+        let jpg1 = b"\xFF\xD8\xFF\xDBbody-1\xFF\xD9";
+        let jpg2 = b"\xFF\xD8\xFF\xDBbody-2\xFF\xD9";
+        let mut stream = Vec::new();
+        stream.extend_from_slice(b"----frame\r\nContent-Type: image/jpeg\r\n\r\n");
+        stream.extend_from_slice(jpg1);
+        stream.extend_from_slice(b"\r\n----frame\r\nContent-Type: image/jpeg\r\n\r\n");
+        stream.extend_from_slice(jpg2);
+        stream.extend_from_slice(b"\r\n----frame--\r\n");
+
+        let mut frames = MultipartFrames::new(std::io::Cursor::new(stream), token, raw_dashes);
+        assert_eq!(frames.next_frame().unwrap(), jpg1);
+        assert_eq!(frames.next_frame().unwrap(), jpg2);
+        assert!(frames.next_frame().is_err());
+    }
+
+    #[test]
+    fn multipart_frame_split_across_small_reads() {
+        let (token, raw_dashes) = parse_boundary("multipart/x-mixed-replace; boundary=frame").unwrap();
+        let jpg1 = b"\xFF\xD8\xFF\xE0split-frame-1-with-payload\xFF\xD9";
+        let jpg2 = b"\xFF\xD8\xFF\xE0split-frame-2-no-length\xFF\xD9";
+        let mut stream = Vec::new();
+        stream.extend_from_slice(b"preamble noise\r\n");
+        stream.extend_from_slice(format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", jpg1.len()).as_bytes());
+        stream.extend_from_slice(jpg1);
+        stream.extend_from_slice(b"\r\n--frame\r\nContent-Type: image/jpeg\r\n\r\n");
+        stream.extend_from_slice(jpg2);
+        stream.extend_from_slice(b"\r\n--frame--\r\n");
+
+        // 3-byte chunks split boundaries, headers, CRLFs, and frame bodies across reads.
+        let mut frames = MultipartFrames::new(ChunkedReader::new(&stream, 3), token, raw_dashes);
+        assert_eq!(frames.next_frame().unwrap(), jpg1);
+        assert_eq!(frames.next_frame().unwrap(), jpg2);
+        assert!(frames.next_frame().is_err());
+    }
+
+    #[test]
+    fn multipart_rejects_frame_over_8mb() {
+        let (token, raw_dashes) = parse_boundary("multipart/x-mixed-replace; boundary=frame").unwrap();
+        let stream = format!("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {}\r\n\r\n", MAX_FRAME_BYTES + 1).into_bytes();
+        let mut frames = MultipartFrames::new(std::io::Cursor::new(stream), token, raw_dashes);
+        let err = frames.next_frame().unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn source_keys_match_spec() {
+        let base = format!("{}://printer.local", "http");
+        let s = StreamSource { base: base.clone(), path: "/webcam/?action=stream".into() };
+        assert_eq!(camera::Source::key(&s), format!("mjpeg|{base}/webcam/?action=stream"));
+        let p = SnapshotSource { base: base.clone(), path: "/webcam/?action=snapshot".into(), every: DEFAULT_SNAPSHOT_EVERY };
+        assert_eq!(camera::Source::key(&p), format!("snap|{base}/webcam/?action=snapshot"));
     }
 }

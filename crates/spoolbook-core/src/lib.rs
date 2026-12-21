@@ -5,6 +5,8 @@
 //! the record types ([`model`]) and OrcaSlicer profile handling ([`orca`]).
 
 pub mod error;
+#[cfg(feature = "index")]
+pub mod index;
 pub mod library;
 pub mod lore;
 pub mod model;

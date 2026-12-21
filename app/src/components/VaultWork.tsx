@@ -6,6 +6,7 @@ import { inHub } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
+import { underMaintenance } from "../tickets";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor } from "../spools";
 import { materialOf } from "../supports";
 import PrintLauncher from "./PrintLauncher";
@@ -352,24 +353,26 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
   const [go, setGo] = useState<{ entry: LiveEntry; file?: string; pending?: QueuedJob } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const isMaint = (id: string) => underMaintenance(id, ws.tickets);
   useEffect(() => {
     const name = props.path.split(/[\\/]/).pop() ?? "";
     Promise.all([api.printersLive(), api.vaultSlicedInfo(props.artifact, props.path, props.work).catch(() => null)])
       .then(([all, info]) => {
         const ok = all.filter((e) => e.live.control === "anycubic" || e.live.control === "bambu");
+        const healthy = ok.filter((e) => !underMaintenance(e.id, ws.tickets));
         const rec = (e: LiveEntry) => ws.companions.find((x) => x.record.id === e.id)?.record;
         // The printer the file was sliced for: its model code in the name, or its model in the file.
         const named =
-          ok.find((e) => {
+          healthy.find((e) => {
             const c = rec(e);
             return c && name.includes(`_${printerCode(c.brand, c.model)}`);
           }) ??
-          ok.find((e) => {
+          healthy.find((e) => {
             const c = rec(e);
             return c && info?.printer && fitsPrinter(info.printer, c.brand, c.model);
           });
         setList(ok);
-        setPick((named ?? ok[0])?.id ?? "");
+        setPick((named ?? healthy[0])?.id ?? "");
       })
       .catch(() => setList([]));
   }, [props.artifact, props.path]);
@@ -394,9 +397,9 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
       setBusy(false);
     }
   };
-  // On the computer, skip the picker when there's only one printer.
+  // On the computer, skip the picker when there's only one healthy printer.
   useEffect(() => {
-    if (!inHub && list?.length === 1 && pick && !go) open();
+    if (!inHub && list?.length === 1 && pick && !isMaint(pick) && !go) open();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list, pick]);
 
@@ -417,16 +420,30 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
           <label className="field">
             <span>Printer</span>
             <select value={pick} onChange={(e) => setPick(e.target.value)}>
-              {list.map((e) => (
-                <option key={e.id} value={e.id}>{e.nickname}{e.live.online ? (e.live.state === "printing" || e.live.state === "paused" ? " (busy)" : "") : " (offline)"}</option>
-              ))}
+              {!pick && <option value="" disabled>No available printer</option>}
+              {list.map((e) => {
+                const maint = isMaint(e.id);
+                const status = maint
+                  ? " (Under Maintenance)"
+                  : e.live.online
+                    ? e.live.state === "printing" || e.live.state === "paused"
+                      ? " (busy)"
+                      : ""
+                    : " (offline)";
+                return (
+                  <option key={e.id} value={e.id} disabled={maint}>
+                    {e.nickname}{status}
+                  </option>
+                );
+              })}
             </select>
-            {inHub && <span className="from">It goes into this printer's queue, and you choose slots and options next.</span>}
+            {!pick && <span className="from">All compatible printers are under maintenance.</span>}
+            {pick && inHub && <span className="from">It goes into this printer's queue, and you choose slots and options next.</span>}
           </label>
         )}
         <div className="modal-foot">
           <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
-          {list.length > 0 && <button className="btn primary" disabled={busy || !pick} onClick={open}>{busy ? "Opening…" : "Next"}</button>}
+          {list.length > 0 && <button className="btn primary" disabled={busy || !pick || isMaint(pick)} onClick={open}>{busy ? "Opening…" : "Next"}</button>}
         </div>
       </div>
     </div>
