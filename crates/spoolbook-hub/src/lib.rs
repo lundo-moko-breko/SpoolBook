@@ -14,9 +14,10 @@ mod bridge;
 mod certs;
 mod devices;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::net::{IpAddr, SocketAddr, TcpListener};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::io::Read;
 use std::time::{Duration, Instant};
@@ -27,8 +28,10 @@ use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use spoolbook_forward::{Category, LogEvent, Severity};
 
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
@@ -42,6 +45,11 @@ pub type Assets = Arc<dyn Fn(&str) -> Option<(Vec<u8>, String)> + Send + Sync>;
 
 /// Opens a printer's live camera stream by printer id: its content type and a reader of the stream.
 pub type CameraStream = Arc<dyn Fn(&str) -> Result<(String, Box<dyn std::io::Read + Send>), String> + Send + Sync>;
+
+/// Receives Hub device & security audit events for log forwarding (never includes bearer tokens).
+pub type Audit = Arc<dyn Fn(LogEvent) + Send + Sync>;
+
+static AUDIT_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// Most viewers of one printer's camera at once; more would only slow its camera down.
 const CAMERA_VIEWERS: usize = 3;
@@ -108,6 +116,7 @@ struct Shared {
     assets: Assets,
     devices: Mutex<Devices>,
     camera: Mutex<Option<CameraStream>>,
+    audit: Mutex<Option<Audit>>,
     viewers: Mutex<std::collections::HashMap<String, usize>>,
     pairing: Mutex<Option<(String, Instant)>>,
     ca_pem: String,
@@ -118,6 +127,47 @@ struct Shared {
     urls: Mutex<Vec<String>>,
     /// Where sliced files wait for their printer (`<printer-id>/`).
     bridge_dir: PathBuf,
+}
+
+impl Shared {
+    fn emit_audit(&self, category: Category, severity: Severity, action: &str, message: impl Into<String>, fields: BTreeMap<String, String>) {
+        let cb = self.audit.lock().unwrap().clone();
+        if let Some(cb) = cb {
+            let at = Utc::now();
+            let seq = AUDIT_SEQ.fetch_add(1, Ordering::Relaxed);
+            cb(LogEvent {
+                id: format!("hub-{}-{}-{seq}", action, at.timestamp_millis()),
+                at,
+                category,
+                severity,
+                action: action.to_string(),
+                message: message.into(),
+                fields,
+            });
+        }
+    }
+
+    fn emit_denied(&self, status: StatusCode, command: &str, device: Option<&Device>, reason: &str) {
+        let mut fields = BTreeMap::new();
+        fields.insert("command".to_string(), command.to_string());
+        fields.insert("status".to_string(), status.as_u16().to_string());
+        fields.insert("device".to_string(), device.map(|d| d.name.clone()).unwrap_or_else(|| "unauthenticated".to_string()));
+        if let Some(d) = device {
+            fields.insert("device_id".to_string(), d.id.clone());
+            if let Some(k) = &d.kind {
+                fields.insert("device_kind".to_string(), k.clone());
+            }
+        }
+        fields.insert("reason".to_string(), reason.to_string());
+        let who = device.map(|d| d.name.as_str()).unwrap_or("unauthenticated device");
+        self.emit_audit(
+            Category::Audit,
+            Severity::Warning,
+            "hub.denied",
+            format!("Hub denied {command} for {who} ({})", status.as_u16()),
+            fields,
+        );
+    }
 }
 
 pub struct Hub {
@@ -303,6 +353,7 @@ impl Hub {
             assets,
             devices: Mutex::new(Devices::load(opts.data_dir.join("hub-devices.json"))),
             camera: Mutex::new(None),
+            audit: Mutex::new(None),
             viewers: Mutex::new(std::collections::HashMap::new()),
             pairing: Mutex::new(None),
             ca_pem: ca.cert_pem.clone(),
@@ -403,8 +454,35 @@ impl Hub {
         *self.shared.camera.lock().unwrap() = Some(open);
     }
 
+    /// Registers an optional callback for Hub device and security audit events.
+    pub fn set_audit(&self, audit: Option<Audit>) {
+        *self.shared.audit.lock().unwrap() = audit;
+    }
+
     pub fn revoke(&self, id: &str) -> Result<(), String> {
-        self.shared.devices.lock().unwrap().revoke(id)
+        let removed = {
+            let mut devs = self.shared.devices.lock().unwrap();
+            let info = devs.list().into_iter().find(|d| d.id == id);
+            devs.revoke(id)?;
+            info
+        };
+        let mut fields = BTreeMap::new();
+        fields.insert("device_id".to_string(), id.to_string());
+        if let Some(d) = &removed {
+            fields.insert("device".to_string(), d.name.clone());
+            if let Some(k) = &d.kind {
+                fields.insert("device_kind".to_string(), k.clone());
+            }
+        }
+        let label = removed.as_ref().map(|d| d.name.as_str()).unwrap_or(id);
+        self.shared.emit_audit(
+            Category::Device,
+            Severity::Notice,
+            "device.forgotten",
+            format!("Hub device forgotten: {label}"),
+            fields,
+        );
+        Ok(())
     }
 
     /// A slicer key for one printer, and the addresses a slicer uses for it:
@@ -413,7 +491,19 @@ impl Hub {
     pub fn add_slicer(&self, printer: &str, name: &str) -> Result<(String, Vec<String>), String> {
         let id = bridge::safe_id(printer).ok_or("That isn't a printer id.")?;
         self.info.bridge_port.ok_or(format!("The slicer bridge isn't listening: ports {} to {} are in use.", BRIDGE_PORT, BRIDGE_PORT + 3))?;
-        let (_, token) = self.shared.devices.lock().unwrap().add_slicer(name, &id)?;
+        let (device, token) = self.shared.devices.lock().unwrap().add_slicer(name, &id)?;
+        let mut fields = BTreeMap::new();
+        fields.insert("device".to_string(), device.name.clone());
+        fields.insert("device_id".to_string(), device.id.clone());
+        fields.insert("device_kind".to_string(), "slicer".to_string());
+        fields.insert("printer".to_string(), id.clone());
+        self.shared.emit_audit(
+            Category::Device,
+            Severity::Notice,
+            "device.paired",
+            format!("Hub slicer paired: {}", device.name),
+            fields,
+        );
         Ok((token, self.bridge_urls(&id)))
     }
 
@@ -436,7 +526,18 @@ impl Hub {
     /// link that opens All cameras on it, key included (after the #, so it never
     /// reaches a server log). Remove it in Settings like any device.
     pub fn add_viewer(&self, name: &str) -> Result<String, String> {
-        let (_, token) = self.shared.devices.lock().unwrap().add(name, Some("viewer"))?;
+        let (device, token) = self.shared.devices.lock().unwrap().add(name, Some("viewer"))?;
+        let mut fields = BTreeMap::new();
+        fields.insert("device".to_string(), device.name.clone());
+        fields.insert("device_id".to_string(), device.id.clone());
+        fields.insert("device_kind".to_string(), "viewer".to_string());
+        self.shared.emit_audit(
+            Category::Device,
+            Severity::Notice,
+            "device.paired",
+            format!("Hub viewer paired: {}", device.name),
+            fields,
+        );
         Ok(format!("{}/#wall&t={token}", self.info.pair_url))
     }
 }
@@ -494,13 +595,39 @@ async fn pair(State(s): State<Arc<Shared>>, Json(body): Json<PairBody>) -> Respo
         }
     };
     if !ok {
+        let mut fields = BTreeMap::new();
+        fields.insert("reason".to_string(), "invalid_or_expired_code".to_string());
+        let attempted = body.name.trim().chars().take(60).collect::<String>();
+        if !attempted.is_empty() {
+            fields.insert("device".to_string(), attempted);
+        }
+        s.emit_audit(
+            Category::Audit,
+            Severity::Warning,
+            "hub.pair_rejected",
+            "Hub rejected pairing code",
+            fields,
+        );
         return fail(StatusCode::FORBIDDEN, "That pairing code has expired or was already used. Show a new one on the computer: Settings, Devices, Pair a phone, tablet or Familiar.");
     }
     let name = body.name.trim().chars().take(60).collect::<String>();
     let kind = body.kind.as_deref().filter(|k| *k == "familiar");
     let fallback = if kind.is_some() { "Familiar" } else { "Phone" };
     match s.devices.lock().unwrap().add(if name.is_empty() { fallback } else { &name }, kind) {
-        Ok((device, token)) => Json(json!({ "token": token, "device": device })).into_response(),
+        Ok((device, token)) => {
+            let mut fields = BTreeMap::new();
+            fields.insert("device".to_string(), device.name.clone());
+            fields.insert("device_id".to_string(), device.id.clone());
+            fields.insert("device_kind".to_string(), device.kind.clone().unwrap_or_else(|| "phone".to_string()));
+            s.emit_audit(
+                Category::Device,
+                Severity::Notice,
+                "device.paired",
+                format!("Hub device paired: {}", device.name),
+                fields,
+            );
+            Json(json!({ "token": token, "device": device })).into_response()
+        }
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e),
     }
 }
@@ -520,9 +647,11 @@ fn private_kind(args: &Value) -> bool {
 
 pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, headers: HeaderMap, body: Option<Json<Value>>) -> Response {
     let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, &cmd, None, "missing_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
     let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, &cmd, None, "invalid_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
     let familiar = device.kind.as_deref() == Some("familiar");
@@ -530,12 +659,14 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     if device.kind.as_deref() == Some("slicer") {
         let args = body.as_ref().map(|Json(v)| v.clone()).unwrap_or(Value::Null);
         if let Err(e) = bridge::slicer_may(&device, &cmd, &args) {
+            s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "slicer_not_allowed");
             return fail(StatusCode::FORBIDDEN, e);
         }
     }
     let slicer = device.kind.as_deref() == Some("slicer");
     let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else if slicer { SLICER_ALLOWED } else { ALLOWED };
     if !allowed.contains(&cmd.as_str()) {
+        s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "command_not_allowed");
         return fail(
             StatusCode::FORBIDDEN,
             if familiar {
@@ -549,6 +680,7 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     }
     let mut args = body.map(|Json(v)| v).unwrap_or(Value::Null);
     if (viewer || slicer) && cmd == "list_records" && private_kind(&args) {
+        s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
         return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
     }
     // The app learns who is calling from the Hub, never from the caller.
@@ -604,12 +736,15 @@ fn byte_range(h: &str, size: u64) -> Option<(u64, u64)> {
 /// is (`vault_sliced_where`) and refuses anything that isn't a sliced file.
 pub(crate) async fn sliced_bytes(State(s): State<Arc<Shared>>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<SlicedQuery>) -> Response {
     let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "sliced_bytes", None, "missing_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
     let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "sliced_bytes", None, "invalid_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
     if !matches!(device.kind.as_deref(), None | Some("viewer")) {
+        s.emit_denied(StatusCode::FORBIDDEN, "sliced_bytes", Some(&device), "device_kind_not_allowed");
         return fail(StatusCode::FORBIDDEN, "That can only be done on a paired phone or tablet.");
     }
     let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok()).map(String::from);
@@ -689,12 +824,15 @@ fn upload_name(name: &str) -> String {
 /// removes the folder. Only a phone or tablet paired as a full device may send one.
 async fn upload(State(s): State<Arc<Shared>>, headers: HeaderMap, body: axum::body::Bytes) -> Response {
     let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "upload", None, "missing_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
     let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "upload", None, "invalid_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
     if device.kind.is_some() {
+        s.emit_denied(StatusCode::FORBIDDEN, "upload", Some(&device), "device_kind_not_allowed");
         return fail(StatusCode::FORBIDDEN, "Only a paired phone or tablet can send models to the Vault.");
     }
     if body.is_empty() {
@@ -762,12 +900,15 @@ impl Drop for Viewer {
 pub(crate) async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
     let token = if q.t.is_empty() { None } else { Some(q.t.as_str()) };
     let Some(device) = token.and_then(|t| s.devices.lock().unwrap().check(t)) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "camera_stream", None, "invalid_or_missing_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
     };
     if device.kind.as_deref() == Some("familiar") {
+        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "device_kind_not_allowed");
         return fail(StatusCode::FORBIDDEN, "A Familiar can only report readings.");
     }
     if device.kind.as_deref() == Some("slicer") && device.printer.as_deref() != Some(id.as_str()) {
+        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "slicer_wrong_printer");
         return fail(StatusCode::FORBIDDEN, "This slicer key belongs to another printer.");
     }
     let Some(open) = s.camera.lock().unwrap().clone() else {
@@ -1201,6 +1342,83 @@ mod tests {
         // G-code commands aren't run.
         let req = format!("POST /printer/gcode/script HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
         assert_eq!(tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap().0, 403);
+        hub.stop();
+    }
+
+    #[tokio::test]
+    async fn audit_logs_pairing_denials_and_revocation_without_tokens() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(|_, _| Ok(Value::Null));
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(
+            Options {
+                port: 0,
+                data_dir: dir.path().into(),
+                library_name: "Audit Shop".into(),
+                library_id: "lib-audit".into(),
+                address: None,
+                bridge_port: None,
+            },
+            &ca,
+            dispatch,
+            assets,
+        )
+        .await
+        .unwrap();
+
+        let events = Arc::new(Mutex::new(Vec::<LogEvent>::new()));
+        let sink = events.clone();
+        hub.set_audit(Some(Arc::new(move |ev| sink.lock().unwrap().push(ev))));
+        let s = hub.shared.clone();
+
+        // 1. Rejected pairing code.
+        let bad_secret = "wrong-pairing-secret-999";
+        let r = pair(State(s.clone()), Json(PairBody { secret: bad_secret.into(), name: "Rogue".into(), kind: None })).await;
+        assert_eq!(r.status(), StatusCode::FORBIDDEN);
+
+        // 2. Successful pairing.
+        let p = hub.new_pairing();
+        let secret = p.url.split('#').nth(1).unwrap().split('&').next().unwrap().to_string();
+        let r = pair(State(s.clone()), Json(PairBody { secret: secret.clone(), name: "Shop iPhone".into(), kind: None })).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        let token = serde_json::from_slice::<Value>(&body).unwrap()["token"].as_str().unwrap().to_string();
+
+        // 3. Denied 401 with bad bearer token.
+        let bad_token = "super-secret-bad-token-xyz";
+        let mut bad_h = HeaderMap::new();
+        bad_h.insert(header::AUTHORIZATION, format!("Bearer {bad_token}").parse().unwrap());
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), bad_h, None).await.status(), StatusCode::UNAUTHORIZED);
+
+        // 4. Denied 403 for desktop-only command with valid paired phone token.
+        let mut h = HeaderMap::new();
+        h.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().unwrap());
+        assert_eq!(call(State(s.clone()), Path("forward_set".into()), h, None).await.status(), StatusCode::FORBIDDEN);
+
+        // 5. Device forgotten.
+        let dev_id = hub.devices()[0].id.clone();
+        hub.revoke(&dev_id).unwrap();
+
+        let log = events.lock().unwrap().clone();
+        let actions: Vec<&str> = log.iter().map(|e| e.action.as_str()).collect();
+        assert_eq!(actions, vec!["hub.pair_rejected", "device.paired", "hub.denied", "hub.denied", "device.forgotten"]);
+
+        // Check 403 event carries command name and device label.
+        let denied_403 = &log[3];
+        assert_eq!(denied_403.category, Category::Audit);
+        assert_eq!(denied_403.fields.get("command").map(String::as_str), Some("forward_set"));
+        assert_eq!(denied_403.fields.get("device").map(String::as_str), Some("Shop iPhone"));
+        assert_eq!(denied_403.fields.get("status").map(String::as_str), Some("403"));
+
+        // No event anywhere may contain any token or pairing secret.
+        for ev in &log {
+            let serialized = serde_json::to_string(ev).unwrap();
+            assert!(!serialized.contains(&token), "audit event leaked paired token: {serialized}");
+            assert!(!serialized.contains(bad_token), "audit event leaked bad token: {serialized}");
+            assert!(!serialized.contains(&secret), "audit event leaked pairing secret: {serialized}");
+            assert!(!serialized.contains(bad_secret), "audit event leaked bad pairing secret: {serialized}");
+        }
         hub.stop();
     }
 }

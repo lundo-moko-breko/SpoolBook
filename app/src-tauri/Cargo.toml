@@ -15,6 +15,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 spoolbook-core = { path = "../../crates/spoolbook-core" }
+spoolbook-forward = { path = "../../crates/spoolbook-forward" }
 spoolbook-hub = { path = "../../crates/spoolbook-hub" }
 spoolbook-vision = { path = "../../crates/spoolbook-vision" }
 spoolbook-sensors = { path = "../../crates/spoolbook-sensors" }
@@ -24,6 +25,7 @@ spoolbook-scrying = { path = "../../crates/spoolbook-scrying" }
 spoolbook-vault = { path = "../../crates/spoolbook-vault" }
 spoolbook-watch = { path = "../../crates/spoolbook-watch" }
 base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 gethostname = "1"
 ring = "0.17"
 keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
