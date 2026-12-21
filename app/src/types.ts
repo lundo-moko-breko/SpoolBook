@@ -1663,7 +1663,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the

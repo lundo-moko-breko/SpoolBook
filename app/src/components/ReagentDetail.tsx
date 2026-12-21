@@ -22,7 +22,7 @@ const CONFIDENCE_HELP: Record<string, string> = {
   verified: "Checked against the spool label or data sheet by a Loremaster.",
 };
 
-export default function ReagentDetail(props: { item: ResolvedReagent }) {
+export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool?: string }) {
   const { item } = props;
   const ws = useWorkshop();
   const r = item.reagent;
@@ -153,7 +153,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent }) {
           </button>
         )}
       </div>
-      {owned && !ws.colorsOnly && <SpoolList stash={owned} reagent={item} />}
+      {owned && !ws.colorsOnly && <SpoolList stash={owned} reagent={item} focusSpool={props.focusSpool} />}
       {owned && <FilamentLedger stash={owned} reagent={item} />}
       {owned && <FilamentPresets item={item} stash={owned.record} />}
       {!noLibrary && ws.companions.length > 0 && <AttunementCard reagent={item.id} />}

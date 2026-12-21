@@ -20,11 +20,37 @@ import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError,
 import { planMaintenanceNotices } from "./maintenance.pure";
 import { planRestockNotices } from "./reports.pure";
 import type { PrintRecord } from "./prints";
-import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, Place, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
-import { isOpen, KEEP_CLEARED_MS, NOTICE_KINDS, openNotices, sortNotices, type NoticeRec } from "./notices.pure";
-export { isOpen, KEEP_CLEARED_MS, NOTICE_KINDS, openNotices, sortNotices, type NoticeRec };
+import {
+  colorAlerts,
+  filamentAlerts,
+  isOpen,
+  KEEP_CLEARED_MS,
+  NOTICE_KINDS,
+  openNotices,
+  planExposedNotices,
+  reconcileExposedNotices,
+  sortNotices,
+  spoolAlerts,
+  type AlertMarkerSummary,
+  type NoticeRec,
+} from "./notices.pure";
+export {
+  colorAlerts,
+  filamentAlerts,
+  isOpen,
+  KEEP_CLEARED_MS,
+  NOTICE_KINDS,
+  openNotices,
+  planExposedNotices,
+  reconcileExposedNotices,
+  sortNotices,
+  spoolAlerts,
+  type AlertMarkerSummary,
+  type NoticeRec,
+};
 
 /** Clears one notice (it stays a week, so it isn't raised again). */
 export async function clearNotice(n: NoticeRec, clearedBy?: string): Promise<void> {
@@ -66,6 +92,8 @@ export interface NoticeInputs {
   prints?: StoredRecord<PrintRecord>[];
   /** Resolved reagents for readable names and optional store URLs on restock notices. */
   reagents?: ResolvedReagent[];
+  /** Storage places (dry boxes, dryers, shelves) for open-spool exposure checks. */
+  places?: StoredRecord<Place>[];
 }
 
 /** What should change in the notice list. */
@@ -195,11 +223,27 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
     }
   }
 
+  // Open spools sitting out of dry storage past their material's usual limit.
+  for (const en of planExposedNotices({
+    spools: i.spools,
+    stash: i.stash,
+    companions: i.companions,
+    places: i.places ?? [],
+    reagents: i.reagents,
+    spoolName: i.spoolName,
+  }, now)) {
+    raise(en);
+    const old = byId.get(en.id);
+    if (old && !old.record.cleared_at && (old.record.title !== en.title || old.record.text !== en.text)) {
+      plan.update.push({ rec: old, record: { ...old.record, title: en.title, text: en.text } });
+    }
+  }
+
   // Conditions that are over go; cleared notices older than a week are tidied away.
   for (const n of i.notices) {
     const r = n.record;
     if (plan.remove.includes(n)) continue;
-    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review" || r.kind === "maintenance_due" || r.kind === "restock")) plan.remove.push(n);
+    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "spool_exposed" || r.kind === "vault_review" || r.kind === "maintenance_due" || r.kind === "restock")) plan.remove.push(n);
     else if (r.cleared_at && now - Date.parse(r.cleared_at) > KEEP_CLEARED_MS) plan.remove.push(n);
   }
   return plan;

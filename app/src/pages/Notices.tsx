@@ -53,6 +53,12 @@ export default function NoticesPage(props: { focus?: string }) {
   const [printerNowFilter, setPrinterNowFilter] = useState(() =>
     props.focus?.startsWith("printer:") ? props.focus.slice(8) : "",
   );
+  const [spoolNowFilter, setSpoolNowFilter] = useState(() =>
+    props.focus?.startsWith("spool:") ? props.focus.slice(6) : "",
+  );
+  const [filamentNowFilter, setFilamentNowFilter] = useState(() =>
+    props.focus?.startsWith("filament:") ? props.focus.slice(9) : "",
+  );
 
   // History tab state
   const [history, setHistory] = useState<AlertLogRec[] | null>(null);
@@ -79,12 +85,43 @@ export default function NoticesPage(props: { focus?: string }) {
     } else if (props.focus.startsWith("printer:")) {
       setTab("now");
       setPrinterNowFilter(props.focus.slice(8));
+      setSpoolNowFilter("");
+      setFilamentNowFilter("");
+    } else if (props.focus.startsWith("spool:")) {
+      setTab("now");
+      setSpoolNowFilter(props.focus.slice(6));
+      setPrinterNowFilter("");
+      setFilamentNowFilter("");
+    } else if (props.focus.startsWith("filament:")) {
+      setTab("now");
+      setFilamentNowFilter(props.focus.slice(9));
+      setPrinterNowFilter("");
+      setSpoolNowFilter("");
     }
   }, [props.focus]);
 
   const all = sortNotices(ws.notices);
   const openAll = openNotices(all);
-  const open = printerNowFilter ? openAll.filter((n) => n.record.about?.printer === printerNowFilter) : openAll;
+  const filamentSpoolIds = useMemo(() => {
+    if (!filamentNowFilter) return null;
+    const ids = new Set<string>();
+    for (const s of ws.spools) {
+      if (s.record.reagent_id === filamentNowFilter) ids.add(s.record.id);
+    }
+    return ids;
+  }, [filamentNowFilter, ws.spools]);
+  const open = printerNowFilter
+    ? openAll.filter((n) => n.record.about?.printer === printerNowFilter)
+    : spoolNowFilter
+      ? openAll.filter((n) => n.record.about?.spool === spoolNowFilter)
+      : filamentNowFilter && filamentSpoolIds
+        ? openAll.filter((n) => {
+            const sid = n.record.about?.spool;
+            if (sid && filamentSpoolIds.has(sid)) return true;
+            const f = n.record.link?.focus;
+            return f === filamentNowFilter || Boolean(f && f.startsWith(`${filamentNowFilter}#`));
+          })
+        : openAll;
   const cleared = all.filter((n) => n.record.cleared_at);
   const deviceId = ws.status?.device_id;
   const retentionMonths = ws.loreSettings?.record.alert_history_months ?? DEFAULT_ALERT_HISTORY_MONTHS;
@@ -98,6 +135,19 @@ export default function NoticesPage(props: { focus?: string }) {
   }, [ws.companions]);
 
   const printerLabel = (id?: string) => (id ? printerNames.get(id) ?? id : "");
+  const spoolLabel = (id?: string) => {
+    if (!id) return "";
+    const s = ws.spools.find((x) => x.record.id === id)?.record;
+    if (!s) return id;
+    const r = ws.reagentById.get(s.reagent_id)?.reagent;
+    const no = s.id.match(/-(\d+)$/)?.[1];
+    return `${r ? `${r.brand} ${r.name}` : s.reagent_id} ${s.color}${no ? ` #${no}` : ""}`;
+  };
+  const filamentLabel = (id?: string) => {
+    if (!id) return "";
+    const r = ws.reagentById.get(id)?.reagent;
+    return r ? `${r.brand} ${r.name}` : id;
+  };
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -349,10 +399,22 @@ export default function NoticesPage(props: { focus?: string }) {
 
       {tab === "now" ? (
         <div className="notices-page">
-          {printerNowFilter && (
+          {(printerNowFilter || spoolNowFilter || filamentNowFilter) && (
             <div className="alerts-filters" style={{ marginBottom: 10 }}>
-              <span className="tag">Printer: {printerLabel(printerNowFilter)}</span>
-              <button type="button" className="btn" onClick={() => setPrinterNowFilter("")}>Show all printers</button>
+              {printerNowFilter && <span className="tag">Printer: {printerLabel(printerNowFilter)}</span>}
+              {spoolNowFilter && <span className="tag">Spool: {spoolLabel(spoolNowFilter)}</span>}
+              {filamentNowFilter && <span className="tag">Filament: {filamentLabel(filamentNowFilter)}</span>}
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setPrinterNowFilter("");
+                  setSpoolNowFilter("");
+                  setFilamentNowFilter("");
+                }}
+              >
+                Show all alerts
+              </button>
             </div>
           )}
           {error && <div className="notice error" role="alert">{error}</div>}

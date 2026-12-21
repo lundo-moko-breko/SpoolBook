@@ -546,8 +546,8 @@ pub const JOURNAL_ISSUES: [&str; 12] = [
 
 /// Kinds of notices (spec §6g). Each kind is one row in Settings ›
 /// Notifications, where you pick how it reaches you.
-pub const NOTICE_KINDS: [&str; 15] = [
-    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "restock", "drying_done", "desiccant_due",
+pub const NOTICE_KINDS: [&str; 16] = [
+    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "spool_exposed", "restock", "drying_done", "desiccant_due",
     "humidity", "vault_review", "watcher_problem", "maintenance_due", "other",
 ];
 

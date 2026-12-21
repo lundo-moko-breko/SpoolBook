@@ -1456,4 +1456,42 @@ mod tests {
             "alert-log/2026/restock-sunlu-petg--20261221T110000.json"
         );
     }
+
+    #[test]
+    fn spool_exposed_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+
+        let notice = json!({
+            "id": "exposed-sunlu-petg-black-1",
+            "kind": "spool_exposed",
+            "level": "info",
+            "mode": "condition",
+            "title": "SUNLU PETG Black #1 has been open too long",
+            "text": "20 days in open air. PETG is usually fine for about 14. Consider drying it.",
+            "at": "2026-12-21T12:00:00Z",
+            "link": { "page": "my-filaments", "focus": "sunlu-petg#sunlu-petg-black-1", "label": "Open the filament" },
+            "about": { "spool": "sunlu-petg-black-1" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "d").unwrap().0,
+            "notices/exposed-sunlu-petg-black-1.json"
+        );
+
+        let log = json!({
+            "id": "exposed-sunlu-petg-black-1--20261221T120000",
+            "notice": "exposed-sunlu-petg-black-1",
+            "kind": "spool_exposed",
+            "level": "info",
+            "title": "SUNLU PETG Black #1 has been open too long",
+            "at": "2026-12-21T12:00:00Z",
+            "cleared_at": "2026-12-21T13:00:00Z",
+            "how": "resolved_itself",
+            "about": { "spool": "sunlu-petg-black-1" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::AlertLog, log, None, None, "d").unwrap().0,
+            "alert-log/2026/exposed-sunlu-petg-black-1--20261221T120000.json"
+        );
+    }
 }

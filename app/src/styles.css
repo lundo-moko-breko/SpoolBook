@@ -373,6 +373,60 @@ input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid
 .spool-list { margin: 4px 0 18px; }
 .spool-item { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .spool-item.used { opacity: 0.6; }
+.spool-item.focused {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0 -10px;
+  outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.alert-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  justify-content: center;
+  vertical-align: middle;
+}
+.alert-marker:hover { filter: brightness(0.95); }
+.alert-marker.warning {
+  border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+  background: color-mix(in srgb, var(--warn) 16%, var(--panel));
+  color: var(--warn);
+}
+.alert-marker.critical {
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  background: color-mix(in srgb, var(--bad) 16%, var(--panel));
+  color: var(--bad);
+}
+.alert-marker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.list-row .row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.alert-marker.tile-alert {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
 .spool-main { flex: 1 1 140px; min-width: 0; }
 .spool-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: 0 1 auto; margin-left: auto; max-width: 100%; }
 .spool-actions select.btn { max-width: 180px; }

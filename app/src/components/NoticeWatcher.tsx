@@ -41,6 +41,7 @@ export default function NoticeWatcher() {
           maintenance: w.maintenance,
           prints: w.prints,
           reagents: w.loaded?.reagents,
+          places: w.places,
         });
         if (changed) w.reload();
       } catch {

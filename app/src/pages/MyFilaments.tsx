@@ -7,7 +7,8 @@ import { money, shelfValue } from "../ledger";
 import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { defaultShelf, placeIn, spoolPlace } from "../sites";
 import { useWorkshop } from "../workshop";
-import { activeSpools, exposure, feedsOf, kindLabel, slotLabel, spoolColor, } from "../spools";
+import { activeSpools, feedsOf, kindLabel, slotLabel, spoolColor } from "../spools";
+import { colorAlerts, filamentAlerts, spoolAlerts } from "../notices";
 import PlacesEditor from "../components/PlacesEditor";
 import ReagentDetail from "../components/ReagentDetail";
 import FilamentPicker from "../components/FilamentPicker";
@@ -69,10 +70,27 @@ function groupBy<T>(items: T[], key: (t: T) => string): [string, T[]][] {
   return [...m.entries()];
 }
 
+function parseFocus(f?: string): [string | undefined, string | undefined] {
+  if (!f) return [undefined, undefined];
+  const i = f.indexOf("#");
+  return i === -1 ? [f, undefined] : [f.slice(0, i) || undefined, f.slice(i + 1) || undefined];
+}
+
 export default function MyFilamentsPage(props: { focus?: string }) {
   const ws = useWorkshop();
   const shelf = shelfValue(ws);
-  const [selected, setSelected] = useState<string | undefined>(props.focus);
+  const [selected, setSelected] = useState<string | undefined>(() => parseFocus(props.focus)[0]);
+  const [focusSpool, setFocusSpool] = useState<string | undefined>(() => parseFocus(props.focus)[1]);
+  useEffect(() => {
+    if (!props.focus) return;
+    const [st, sp] = parseFocus(props.focus);
+    if (st) setSelected(st);
+    setFocusSpool(sp);
+  }, [props.focus]);
+  const selectFilament = (id: string) => {
+    setSelected(id);
+    setFocusSpool(undefined);
+  };
   const [picking, setPicking] = useState(false);
   // Width of the shelf panel (colors / where views): drag the divider; remembered on this device.
   const [shelfW, setShelfW] = useState<number>(() => Number(localStorage.getItem("sb.shelfW")) || 0);
@@ -242,7 +260,6 @@ export default function MyFilamentsPage(props: { focus?: string }) {
       .sort((a, b) => rank(a.g.key) - rank(b.g.key) || a.i - b.i)
       .map((x) => x.g);
   }, [shown, spools, ws.places, ws.companions, ws.stash, whereOrder, home, shelfHere]);
-  const exposed = co ? [] : ws.spools.filter((s) => exposure(s.record, ws.reagentById.get(s.record.reagent_id)?.reagent, ws.companions, ws.places));
   const current = shown.find((o) => o.s.record.id === selected) ?? shown[0];
   useLoreContext(
     current
@@ -354,24 +371,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
             </select>
           </label>
         )}
-        {exposed.length > 0 && (
-          <div className="notice small exposure-notice" style={{ width: "100%" }}>
-            💧 {exposed.length === 1 ? "1 open spool has" : `${exposed.length} open spools have`} been out of dry storage longer than usual for
-            their material:{" "}
-            {exposed.slice(0, 4).map((s, i) => {
-              const r = ws.reagentById.get(s.record.reagent_id)?.reagent;
-              return (
-                <span key={s.record.id}>
-                  {i > 0 && ", "}
-                  <button className="linkish" onClick={() => setSelected(s.record.reagent_id)}>
-                    {r ? `${r.brand} ${r.name}` : s.record.reagent_id} {s.record.color}
-                  </button>
-                </span>
-              );
-            })}
-            {exposed.length > 4 ? ` and ${exposed.length - 4} more` : ""}. Just so you know; nothing is blocked.
-          </div>
-        )}
+
         {owned.length > 0 && view === "color" && (
           <div className="chips color-filter" style={{ width: "100%" }}>
             <input className="search" placeholder="Find a color, e.g. galaxy" value={colorQuery} onChange={(e) => setColorQuery(e.target.value)} />
@@ -431,19 +431,43 @@ export default function MyFilamentsPage(props: { focus?: string }) {
                         {g.key.startsWith("printer:") ? "Nothing loaded." : "Nothing here yet. Move a spool here from its filament."}
                       </div>
                     )}
-                    {g.tiles.map((t) => (
-                      <button
-                        key={t.key}
-                        className={`shelf-tile ${current?.s.record.id === t.o.s.record.id ? "sel" : ""}`}
-                        onClick={() => setSelected(t.o.s.record.id)}
-                        title={`${brandOf(t.o)} ${nameOf(t.o)}: ${t.color.name}`}
-                      >
-                        <Spool color={t.color} size={64} traits={t.o.r?.reagent.traits} />
-                        {t.n > 1 && <span className="spool-count">×{t.n}</span>}
-                        <span className="tile-name">{t.color.name}</span>
-                        <span className="tile-sub">{brandOf(t.o)} {nameOf(t.o)}{t.sub ? ` · ${t.sub}` : ""}</span>
-                      </button>
-                    ))}
+                    {g.tiles.map((t) => {
+                      const isPrinterSpool = g.key.startsWith("printer:");
+                      const alerts = co
+                        ? null
+                        : isPrinterSpool
+                          ? spoolAlerts(ws.notices, t.key)
+                          : colorAlerts(ws.notices, ws.spools, t.o.s.record.reagent_id, t.color.name);
+                      const openAlert = () =>
+                        ws.go("notices", isPrinterSpool ? `spool:${t.key}` : `filament:${t.o.s.record.reagent_id}`);
+                      return (
+                        <button
+                          key={t.key}
+                          className={`shelf-tile ${current?.s.record.id === t.o.s.record.id ? "sel" : ""}`}
+                          onClick={() => selectFilament(t.o.s.record.id)}
+                          title={`${brandOf(t.o)} ${nameOf(t.o)}: ${t.color.name}`}
+                        >
+                          <Spool color={t.color} size={64} traits={t.o.r?.reagent.traits} />
+                          {t.n > 1 && <span className="spool-count">×{t.n}</span>}
+                          {alerts && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              className={`alert-marker tile-alert ${alerts.level}`}
+                              title={alerts.tooltip}
+                              aria-label={alerts.tooltip}
+                              onClick={(e) => { e.stopPropagation(); openAlert(); }}
+                              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openAlert(); } }}
+                            >
+                              <span className="alert-marker-dot" aria-hidden="true" />
+                              {alerts.count > 1 && <span>{alerts.count}</span>}
+                            </span>
+                          )}
+                          <span className="tile-name">{t.color.name}</span>
+                          <span className="tile-sub">{brandOf(t.o)} {nameOf(t.o)}{t.sub ? ` · ${t.sub}` : ""}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -457,19 +481,37 @@ export default function MyFilamentsPage(props: { focus?: string }) {
                     {g} <span className="muted">· {co ? plural(tiles.length, "color") : plural(tiles.reduce((n, t) => n + t.n, 0), "spool")}</span>
                   </div>
                   <div className="shelf">
-                    {tiles.map(({ o, c, n }) => (
-                      <button
-                        key={o.s.record.id + c.name}
-                        className={`shelf-tile ${current?.s.record.id === o.s.record.id ? "sel" : ""}`}
-                        onClick={() => setSelected(o.s.record.id)}
-                        title={`${brandOf(o)} ${nameOf(o)}: ${c.name}`}
-                      >
-                        <Spool color={c} size={64} traits={o.r?.reagent.traits} />
-                        {n > 1 && <span className="spool-count">×{n}</span>}
-                        <span className="tile-name">{c.name}</span>
-                        <span className="tile-sub">{brandOf(o)} {nameOf(o)}</span>
-                      </button>
-                    ))}
+                    {tiles.map(({ o, c, n }) => {
+                      const alerts = co ? null : colorAlerts(ws.notices, ws.spools, o.s.record.reagent_id, c.name);
+                      const openAlert = () => ws.go("notices", `filament:${o.s.record.reagent_id}`);
+                      return (
+                        <button
+                          key={o.s.record.id + c.name}
+                          className={`shelf-tile ${current?.s.record.id === o.s.record.id ? "sel" : ""}`}
+                          onClick={() => selectFilament(o.s.record.id)}
+                          title={`${brandOf(o)} ${nameOf(o)}: ${c.name}`}
+                        >
+                          <Spool color={c} size={64} traits={o.r?.reagent.traits} />
+                          {n > 1 && <span className="spool-count">×{n}</span>}
+                          {alerts && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              className={`alert-marker tile-alert ${alerts.level}`}
+                              title={alerts.tooltip}
+                              aria-label={alerts.tooltip}
+                              onClick={(e) => { e.stopPropagation(); openAlert(); }}
+                              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openAlert(); } }}
+                            >
+                              <span className="alert-marker-dot" aria-hidden="true" />
+                              {alerts.count > 1 && <span>{alerts.count}</span>}
+                            </span>
+                          )}
+                          <span className="tile-name">{c.name}</span>
+                          <span className="tile-sub">{brandOf(o)} {nameOf(o)}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -488,30 +530,48 @@ export default function MyFilamentsPage(props: { focus?: string }) {
                         : plural(items.reduce((n, o) => n + filN(o.s.record), 0), "spool")}
                     </span>
                   </div>
-                  {items.map(({ s, r }) => (
-                    <div
-                      key={s.record.id}
-                      className={`list-row owned ${current?.s.record.id === s.record.id ? "sel" : ""}`}
-                      onClick={() => setSelected(s.record.id)}
-                    >
-                      <span className="swatch" style={{ background: familyColor(r?.reagent.family ?? "") }} />
-                      <div style={{ minWidth: 0 }}>
-                        <div className="row-title">{r ? r.reagent.name : s.record.reagent_id}</div>
-                        <div className="row-sub">
-                          {view === "brand" ? r?.reagent.material ?? r?.reagent.family : r?.reagent.brand ?? "Not in the catalog any more"}
-                          {view === "material" && r?.reagent.material && r.reagent.material !== r.reagent.family ? ` · ${r.reagent.material}` : ""}
+                  {items.map(({ s, r }) => {
+                    const alerts = co ? null : filamentAlerts(ws.notices, ws.spools, s.record.reagent_id);
+                    return (
+                      <div
+                        key={s.record.id}
+                        className={`list-row owned ${current?.s.record.id === s.record.id ? "sel" : ""}`}
+                        onClick={() => selectFilament(s.record.id)}
+                      >
+                        <span className="swatch" style={{ background: familyColor(r?.reagent.family ?? "") }} />
+                        <div style={{ minWidth: 0 }}>
+                          <div className="row-title">{r ? r.reagent.name : s.record.reagent_id}</div>
+                          <div className="row-sub">
+                            {view === "brand" ? r?.reagent.material ?? r?.reagent.family : r?.reagent.brand ?? "Not in the catalog any more"}
+                            {view === "material" && r?.reagent.material && r.reagent.material !== r.reagent.family ? ` · ${r.reagent.material}` : ""}
+                          </div>
+                          <div className="spool-row">
+                            {s.record.colors.map((c) => (
+                              <Spool key={c.name} color={c} size={24} traits={r?.reagent.traits} title={co ? c.name : `${c.name} ×${colorN(s.record.reagent_id, c)}`} />
+                            ))}
+                          </div>
                         </div>
-                        <div className="spool-row">
-                          {s.record.colors.map((c) => (
-                            <Spool key={c.name} color={c} size={24} traits={r?.reagent.traits} title={co ? c.name : `${c.name} ×${colorN(s.record.reagent_id, c)}`} />
-                          ))}
+                        <div className="row-right">
+                          {alerts && (
+                            <button
+                              type="button"
+                              className={`alert-marker ${alerts.level}`}
+                              title={alerts.tooltip}
+                              aria-label={alerts.tooltip}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                ws.go("notices", `filament:${s.record.reagent_id}`);
+                              }}
+                            >
+                              <span className="alert-marker-dot" aria-hidden="true" />
+                              {alerts.count > 1 && <span>{alerts.count}</span>}
+                            </button>
+                          )}
+                          {amount({ s, r })}
                         </div>
                       </div>
-                      <div className="row-right">
-                        {amount({ s, r })}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ))}
             </div>
@@ -519,7 +579,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
           {(view === "where" || view === "color") && <div className="shelf-resize" role="separator" aria-orientation="vertical" title="Drag to resize" onPointerDown={dragShelf} />}
           <div className="detail">
             {current?.r ? (
-              <ReagentDetail item={current.r} />
+              <ReagentDetail item={current.r} focusSpool={focusSpool} />
             ) : (
               current && <div className="notice">This filament ({current.s.record.reagent_id}) isn't in the catalog any more.</div>
             )}
