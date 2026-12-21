@@ -577,8 +577,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (fresh && props.openSent) setQueueOpen(fresh);
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
+  const maint = underMaintenance(entry.id, ws.tickets);
+  const downTicket = ws.tickets.find((t) => t.record.companion === entry.id && t.record.status === "open" && t.record.down)?.record;
+  const maintTip = `This printer is under maintenance${downTicket ? ` (ticket: ${downTicket.title})` : ""}. Resolve the ticket or untick 'down' first.`;
   /** "Plate cleared, start next": starts the first queued file with its saved choices, if its slots are still loaded. */
   const startNext = async () => {
+    if (maint) return;
     const next = queue[0];
     if (!next) return;
     const c = next.choices;
@@ -982,9 +986,17 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
               <b>Queue</b> <span className="muted small">{queue.length} waiting</span>
               <span style={{ flex: 1 }} />
               {!busy && l.online && (
-                <button className="btn small-btn primary" disabled={queueBusy} onClick={startNext} title="Starts the first file with the slots and options chosen for it. Only press it once the plate is clear.">
-                  {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
-                </button>
+                <>
+                  {maint && <MaintenanceBadge title={maintTip} />}
+                  <button
+                    className="btn small-btn primary"
+                    disabled={queueBusy || maint}
+                    onClick={startNext}
+                    title={maint ? maintTip : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                  >
+                    {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
+                  </button>
+                </>
               )}
             </div>
             {queue.map((j, i) => (
@@ -1001,7 +1013,14 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {l.online && (
           <div className="live-controls">
             {(l.control === "anycubic" || l.control === "bambu") && !inHub && (
-              <button className={`btn ${busy ? "" : "primary"}`} onClick={() => setStarting(true)} title={busy ? "Choose a file and its slots now; it waits in the queue" : undefined}>{busy ? "Queue a file…" : "Print a file…"}</button>
+              <button
+                className={`btn ${busy ? "" : "primary"}`}
+                disabled={!busy && maint}
+                onClick={() => setStarting(true)}
+                title={!busy && maint ? maintTip : busy ? "Choose a file and its slots now; it waits in the queue" : undefined}
+              >
+                {busy ? "Queue a file…" : "Print a file…"}
+              </button>
             )}
             {busy && !ask && l.control && (
               <>
