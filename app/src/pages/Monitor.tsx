@@ -12,6 +12,9 @@ import { enclosureTips } from "../drying";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
+import { MaintenanceBadge } from "../components/lore/Tickets";
+import { MaintenanceDueChip } from "../components/lore/Maintenance";
+import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
 import { recordStart } from "../printRuns";
@@ -22,6 +25,7 @@ import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
+import { useLoreContext } from "../loreContext";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -326,6 +330,8 @@ function MonitorPages(props: { focus?: string }) {
   const sorted = [...(list ?? [])].sort(byActivity);
   const focus = props.focus && watched.some((c) => c.record.id === props.focus) ? props.focus : undefined;
   const entry = focus ? list?.find((e) => e.id === focus) : undefined;
+  const focusComp = focus ? watched.find((c) => c.record.id === focus)?.record : undefined;
+  useLoreContext(focusComp ? { kind: "companion", id: focusComp.id, label: focusComp.nickname } : null);
 
   if (props.focus === WALL) return <Wall list={list} at={at} error={error} />;
 
@@ -348,6 +354,8 @@ function MonitorPages(props: { focus?: string }) {
           <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
             {isFavorite(focus) ? "★" : "☆"}
           </button>
+          {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
+          <MaintenanceDueChip companionId={focus} />
           <span style={{ flex: 1 }} />
           <Updated at={at} />
           <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
@@ -413,14 +421,18 @@ function MonitorPages(props: { focus?: string }) {
 
 /** One printer at a glance; tap for its screen. Also used on the phone's Home. */
 export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
+  const ws = useWorkshop();
   const { entry: e } = props;
   const l = e.live;
   const busy = active(l);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   return (
     <button className={`live-mini state-${l.state} ${watchAlert ? "watch-alarm" : ""}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
+        {maint && <MaintenanceBadge />}
+        <MaintenanceDueChip companionId={e.id} />
         {watchAlert && <span className="watch-mini-label">{alertLabel(watchAlert)}</span>}
         <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
@@ -593,8 +605,12 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (fresh && props.openSent) setQueueOpen(fresh);
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
+  const maint = underMaintenance(entry.id, ws.tickets);
+  const downTicket = ws.tickets.find((t) => t.record.companion === entry.id && t.record.status === "open" && t.record.down)?.record;
+  const maintTip = `This printer is under maintenance${downTicket ? ` (ticket: ${downTicket.title})` : ""}. Resolve the ticket or untick 'down' first.`;
   /** "Plate cleared, start next": starts the first queued file with its saved choices, if its slots are still loaded. */
   const startNext = async () => {
+    if (maint) return;
     const next = queue[0];
     if (!next) return;
     const c = next.choices;
@@ -676,8 +692,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (!stored) return;
     setExtBusy(true);
     try {
-      await api.saveRecord("companion", { ...stored.record, ext_feed: f.id } as Companion, stored.path, stored.version);
-      props.onSaved();
+      const updated = { ...stored.record, ext_feed: f.id } as Companion;
+      const saved = await api.saveRecord("companion", updated, stored.path, stored.version);
+      ws.patchRecord("companion", saved);
     } finally {
       setExtBusy(false);
     }
@@ -1002,9 +1019,17 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
               <b>Queue</b> <span className="muted small">{queue.length} waiting</span>
               <span style={{ flex: 1 }} />
               {!busy && l.online && (
-                <button className="btn small-btn primary" disabled={queueBusy} onClick={startNext} title="Starts the first file with the slots and options chosen for it. Only press it once the plate is clear.">
-                  {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
-                </button>
+                <>
+                  {maint && <MaintenanceBadge title={maintTip} />}
+                  <button
+                    className="btn small-btn primary"
+                    disabled={queueBusy || maint}
+                    onClick={startNext}
+                    title={maint ? maintTip : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                  >
+                    {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
+                  </button>
+                </>
               )}
             </div>
             {queue.map((j, i) => (
@@ -1021,7 +1046,14 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {l.online && (
           <div className="live-controls">
             {(l.control === "anycubic" || l.control === "bambu") && !inHub && (
-              <button className={`btn ${busy ? "" : "primary"}`} onClick={() => setStarting(true)} title={busy ? "Choose a file and its slots now; it waits in the queue" : undefined}>{busy ? "Queue a file…" : "Print a file…"}</button>
+              <button
+                className={`btn ${busy ? "" : "primary"}`}
+                disabled={!busy && maint}
+                onClick={() => setStarting(true)}
+                title={!busy && maint ? maintTip : busy ? "Choose a file and its slots now; it waits in the queue" : undefined}
+              >
+                {busy ? "Queue a file…" : "Print a file…"}
+              </button>
             )}
             {busy && !ask && l.control && (
               <>
@@ -1370,8 +1402,10 @@ function WallTile(props: {
   }, props.every, !streaming && l.online, [e.id]);
   const pic = url ?? img;
   // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
+  const ws = useWorkshop();
   const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   const alarm = l.state === "error" || l.state === "paused" || !!watchAlert;
   return (
     <div
@@ -1391,6 +1425,7 @@ function WallTile(props: {
         <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
+      {maint && <MaintenanceBadge />}
       {watchAlert && <span className="watch-tile-label" title="Camera watch: open the printer to Pause, Ignore or say Not a problem">{alertLabel(watchAlert)}</span>}
       {(l.state === "complete" || l.state === "cancelled") && (l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting") && (
         <span className="wall-plate-note small">Plate not cleared yet</span>

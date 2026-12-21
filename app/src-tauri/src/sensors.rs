@@ -47,7 +47,7 @@ pub fn homebridge_settings(lib: &Library) -> Option<HomebridgeSettings> {
 }
 
 fn save_homebridge(state: &AppState, hb: &HomebridgeSettings) -> CmdResult<()> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let (mut record, path, version) = match settings_record(lib) {
@@ -69,7 +69,7 @@ fn stored_login(library_id: &str) -> Option<Login> {
 }
 
 fn library_id(state: &AppState) -> CmdResult<String> {
-    state.library.lock().unwrap().as_ref().map(|l| l.info.id.clone()).ok_or_else(|| "Choose a library folder first (Settings, Library).".into())
+    state.library.read().unwrap().as_ref().map(|l| l.info.id.clone()).ok_or_else(|| "Choose a library folder first (Settings, Library).".into())
 }
 
 #[derive(Serialize)]
@@ -82,7 +82,7 @@ pub struct HomebridgeStatus {
 #[tauri::command]
 pub fn homebridge_status(state: State<'_, AppState>) -> CmdResult<HomebridgeStatus> {
     let id = library_id(&state)?;
-    let settings = state.library.lock().unwrap().as_ref().and_then(homebridge_settings);
+    let settings = state.library.read().unwrap().as_ref().and_then(homebridge_settings);
     Ok(HomebridgeStatus { settings, login_here: stored_login(&id).is_some() })
 }
 
@@ -121,7 +121,7 @@ pub fn homebridge_disconnect(state: State<'_, AppState>) -> CmdResult<()> {
     if let Ok(e) = keychain(&id) {
         let _ = e.delete_credential();
     }
-    let hb = state.library.lock().unwrap().as_ref().and_then(homebridge_settings).unwrap_or_default();
+    let hb = state.library.read().unwrap().as_ref().and_then(homebridge_settings).unwrap_or_default();
     save_homebridge(&state, &HomebridgeSettings { enabled: false, has_login: false, ..hb })
 }
 
@@ -130,7 +130,7 @@ pub fn homebridge_disconnect(state: State<'_, AppState>) -> CmdResult<()> {
 pub async fn sensor_list(app: AppHandle) -> CmdResult<Vec<Sensor>> {
     let state = app.state::<AppState>();
     let id = library_id(&state)?;
-    let hb = state.library.lock().unwrap().as_ref().and_then(homebridge_settings).filter(|h| !h.url.is_empty()).ok_or("Connect Homebridge first (Settings).")?;
+    let hb = state.library.read().unwrap().as_ref().and_then(homebridge_settings).filter(|h| !h.url.is_empty()).ok_or("Connect Homebridge first (Settings).")?;
     let login = stored_login(&id);
     if hb.has_login && login.is_none() {
         return Err("This computer doesn't have the Homebridge login. Type it under Settings, Homebridge.".into());
@@ -153,7 +153,7 @@ pub struct Reading {
 
 /// Readings from the last `days` days (at most 31), oldest first.
 pub fn readings_now(state: &AppState, days: u32) -> CmdResult<Vec<Reading>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     let days = days.clamp(1, 31) as i64;
     let since = spoolbook_core::library::rfc3339(unix_now() - days * 86_400);
@@ -209,7 +209,7 @@ fn my_turn(state: &AppState, lib: &Library) -> bool {
 fn poll_once(app: &AppHandle) {
     let state = app.state::<AppState>();
     let job = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let Some(lib) = lib.as_ref() else { return };
         let Some(hb) = homebridge_settings(lib).filter(|h| h.enabled && !h.url.is_empty()) else { return };
         if !my_turn(&state, lib) {
@@ -246,7 +246,7 @@ fn poll_once(app: &AppHandle) {
     if lines.is_empty() {
         return;
     }
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return };
     let path = format!("{READINGS_DIR}{}.jsonl", &t[..10]);
     let mut data = lib.store().read(&path).ok().flatten().unwrap_or_default();
@@ -362,7 +362,7 @@ pub fn familiar_report(state: &AppState, args: Value) -> CmdResult<Value> {
         printers: a.printers.map(crate::network::clean_finds),
         notes: a.notes.into_iter().take(10).map(|n| short(n, 300)).collect(),
     };
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("The Hub has no library open.")?;
     let json = serde_json::to_vec_pretty(&report).map_err(err)?;
     lib.store().write(&format!("{FAMILIARS_DIR}{}.json", report.id), &json, Expect::Any).map_err(err)?;
@@ -387,7 +387,7 @@ pub fn familiar_report(state: &AppState, args: Value) -> CmdResult<Value> {
 }
 
 pub fn familiars_now(state: &AppState) -> CmdResult<Vec<FamiliarReport>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     let mut out = Vec::new();
     for e in lib.store().list(FAMILIARS_DIR).map_err(err)? {
@@ -416,7 +416,7 @@ pub fn familiar_forget(state: State<'_, AppState>, id: String) -> CmdResult<()> 
     if !clean_id(&id) {
         return Err("Unknown Familiar.".into());
     }
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     lib.store().remove(&format!("{FAMILIARS_DIR}{id}.json"), Expect::Any).map_err(err)
 }

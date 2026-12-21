@@ -67,17 +67,16 @@ export function useNetworkFinds() {
   }, [ws.status?.library]);
   useEffect(() => {
     (async () => {
-      let changed = false;
       for (const rec of ws.companions) {
         const f = finds.find((x) => isLinked(rec.record, x));
         const n = rec.record.network;
         if (!f || !n) continue;
         if (n.ip !== f.ip || (!!f.host && n.host !== f.host)) {
-          await api.saveRecord("companion", { ...rec.record, network: { ...n, ...networkOf(f), mac: n.mac ?? f.mac, serial: n.serial ?? f.serial } } as Companion, rec.path, rec.version).catch(() => {});
-          changed = true;
+          const updated = { ...rec.record, network: { ...n, ...networkOf(f), mac: n.mac ?? f.mac, serial: n.serial ?? f.serial } } as Companion;
+          const saved = await api.saveRecord("companion", updated, rec.path, rec.version).catch(() => null);
+          if (saved) ws.patchRecord("companion", saved);
         }
       }
-      if (changed) await ws.reload();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finds]);
@@ -160,8 +159,9 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
     }
   };
   const link = async (f: NetFind, rec: StoredRecord<Companion>) => {
-    await api.saveRecord("companion", { ...rec.record, network: networkOf(f) } as Companion, rec.path, rec.version);
-    await ws.reload();
+    const updated = { ...rec.record, network: networkOf(f) } as Companion;
+    const saved = await api.saveRecord("companion", updated, rec.path, rec.version);
+    ws.patchRecord("companion", saved);
   };
   const hide = async (f: NetFind) => {
     if (!settings) return;

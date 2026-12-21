@@ -78,7 +78,7 @@ fn no_chamber_sensor(kind: &str, record: &Value) -> bool {
 }
 
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return Ok(Vec::new()) };
     let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
     Ok(records
@@ -755,7 +755,7 @@ pub struct StartArgs {
 /// comes through here.
 pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::SlicedInfo, allow_nozzle: bool, allow_unknown: bool) -> CmdResult<()> {
     let rec = {
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
         let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
         records.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).map(|r| r.record).ok_or("That printer isn't in the library.")?
@@ -790,8 +790,45 @@ pub struct DryArgs {
     pub minutes: u32,
 }
 
+fn ticket_downs_printer(record: &Value, id: &str) -> Option<String> {
+    if record.get("companion").and_then(Value::as_str) != Some(id) {
+        return None;
+    }
+    if record.get("status").and_then(Value::as_str) != Some("open") {
+        return None;
+    }
+    if record.get("down").and_then(Value::as_bool) != Some(true) {
+        return None;
+    }
+    Some(
+        record
+            .get("title")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("Untitled ticket")
+            .to_string(),
+    )
+}
+
+/// Returns the title of an open `down: true` ticket for printer `id`, if any.
+pub fn printer_down(state: &AppState, id: &str) -> Option<String> {
+    let lib = state.library.read().ok()?;
+    let lib = lib.as_ref()?;
+    let (records, _) = lib.list_records(RecordKind::Ticket).ok()?;
+    records.into_iter().find_map(|r| ticket_downs_printer(&r.record, id))
+}
+
+fn check_not_down(state: &AppState, id: &str) -> CmdResult<()> {
+    if let Some(title) = printer_down(state, id) {
+        return Err(format!("This printer is under maintenance (ticket: {title}). Resolve the ticket or untick 'down' first."));
+    }
+    Ok(())
+}
+
 /// Hands the file to the printer and starts it with the chosen slots.
 pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
+    check_not_down(state, &a.id)?;
     if a.map.is_empty() {
         return Err("Choose a slot for each filament first.".into());
     }
@@ -1011,6 +1048,7 @@ pub fn queue_save_now(state: &AppState, id: &str, job: &str, choices: Value) -> 
 /// Starts a queued file (the first, unless `job` names one) with the card's
 /// choices. It leaves the queue once the printer has it.
 pub fn queue_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
+    check_not_down(state, &a.id)?;
     let all = jobs(state, &a.id)?;
     let (meta, path) = match a.job.as_deref() {
         Some(j) => all.into_iter().find(|(m, _)| m.job == j),
@@ -1230,5 +1268,18 @@ mod tests {
         for no in [".Cube.gcode", "~Cube.gcode", "Cube.gcode.part", "Cube.stl", "notes.txt", "Cube.gcode.tmp"] {
             assert!(!is_sliced_name(no), "{no}");
         }
+    }
+
+    #[test]
+    fn ticket_downs_printer_only_when_open_and_down() {
+        use serde_json::json;
+        let open_down = json!({"companion": "p1", "status": "open", "down": true, "title": "Hotend clog"});
+        let open_maint = json!({"companion": "p1", "status": "open", "down": false, "title": "Grease rails"});
+        let resolved = json!({"companion": "p1", "status": "resolved", "down": true, "title": "Old clog"});
+        let other = json!({"companion": "p2", "status": "open", "down": true, "title": "Other printer"});
+        assert_eq!(super::ticket_downs_printer(&open_down, "p1").as_deref(), Some("Hotend clog"));
+        assert_eq!(super::ticket_downs_printer(&open_maint, "p1"), None);
+        assert_eq!(super::ticket_downs_printer(&resolved, "p1"), None);
+        assert_eq!(super::ticket_downs_printer(&other, "p1"), None);
     }
 }

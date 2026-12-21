@@ -19,7 +19,7 @@ Status: **draft for review** (step 1). Research behind it is in [research/slicer
 
 The spell theme is SpoolBook's personality, but it must never get in the way of finding things. The rule (agreed 2026-12-01):
 
-- **Plain words** for anything people need to find their way around: filaments, printers, Catalog, Library, Settings, sync, import and export, presets.
+- **Plain words** for anything people need to find their way around: filaments, printers, Lore, Library, Settings, sync, import and export, presets.
 - **Spell names** for SpoolBook's own features, which have no common name anyway. The first time one appears on a screen, it gets a short plain subtitle.
 - **Flavor** in the small places: empty states, tooltips, success messages ("Cast to OrcaSlicer"), the about screen and the spool art.
 - Code and data files keep the theme names (reagent, companion). Users never see them.
@@ -680,6 +680,18 @@ The Lore is SpoolBook's own knowledge, shipped as data files with the app and up
 | Build volume | Model larger than the plate (Transmogrify) → block |
 | Slots | Project uses 6 colors, companion has 4 → ask to merge |
 | Flow | Requested speed exceeds the flow ceiling → clamp and explain |
+
+### Lore (one area, tabs)
+
+Lore is one area in **My workshop** (after Model sites) with tabs, replacing the separate Catalog section:
+
+- **Catalog folds into Lore:** Filaments, Printers, Print log, Alerts, and Sources live as tabs inside Lore, remembering the last tab per device (defaulting to Filaments), with room for Tickets, Notes, and Reports as they land. Model sites moves into **My workshop** after Vault.
+- **Tickets & Under Maintenance:** Break/fix tickets are their own section in Lore. A printer down for repair shows **Under Maintenance** across the UI (monitor, printer lists, queue, and print launcher) and is taken offline for the queue until the ticket closes.
+- **Recommended maintenance:** Routine upkeep (hour, print, or day reminders) stays separate from break/fix tickets and never marks a printer offline.
+- **Private first, sharing later:** Notes, articles, and tickets start private in the user's library; sharing comes later, leading to community filament Attunements and Enchantments browsers.
+- **Alerts history:** Alerts default to 12-month retention with a compact printer/print issue log in Lore, and **Log and Clear** keeps a lasting notice on the affected item.
+- **First reports:** Printer report (uptime, productivity, material cost) and Materials report (cost and usage trends, plus a Keep stocked minimum and reorder alert).
+- **Delivery order:** `L1` Lore shell (tabs & redirects) → `L2` Tickets & Under Maintenance → `L3` Alerts history → `L4` Recommended maintenance → `L5` Notes & articles → `L6` Reports → `L7` Workshop sidebar & Model sites tab.
 
 ### Lore layers: everyone can add Lore
 

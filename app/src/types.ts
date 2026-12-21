@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -354,6 +354,14 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  [k: string]: unknown;
+}
+
+/** `settings/lore.json`: library-wide Lore settings. */
+export interface LoreSettings {
+  id: "lore";
+  /** Months to keep alert history (1, 3, 6, 12 = default, 24, 0 = keep forever). */
+  alert_history_months?: number;
   [k: string]: unknown;
 }
 
@@ -461,6 +469,12 @@ export interface GearItem {
   notes?: string;
 }
 
+/** Minimum stock target for a filament or one of its colors (B13 L6). */
+export interface KeepStocked {
+  min_spools?: number;
+  min_g?: number;
+}
+
 export interface OwnedColor {
   name: string;
   hex?: string;
@@ -471,6 +485,8 @@ export interface OwnedColor {
   spools: number;
   /** Product barcodes you taught SpoolBook for this color (ones the catalog doesn't know). */
   gtins?: string[];
+  /** Optional per-color minimum stock target (overrides filament-wide target for this color). */
+  keep_stocked?: KeepStocked;
   [k: string]: unknown;
 }
 
@@ -485,6 +501,8 @@ export interface StashFilament {
   price?: number;
   /** Would you buy it again? */
   buy_again?: "yes" | "maybe" | "no";
+  /** Optional filament-wide minimum stock target. */
+  keep_stocked?: KeepStocked;
   [k: string]: unknown;
 }
 
@@ -1666,7 +1684,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the
@@ -1683,6 +1701,8 @@ export interface Notice {
   at: string;
   /** Where to fix it: a page and what to open there. */
   link?: { page: string; focus?: string; label?: string };
+  /** Optional external link (http/https only), e.g. "Reorder" on a restock notice. */
+  external?: { url: string; label?: string };
   /** What it's about, for grouping and for clearing itself. */
   about?: { printer?: string; spool?: string; artifact?: string; file?: string };
   /** "condition": goes away by itself once fixed (a low spool swapped). "event": stays until cleared. */
@@ -1690,4 +1710,129 @@ export interface Notice {
   /** Cleared: kept a while so it isn't raised again, then tidied away. */
   cleared_at?: string;
   cleared_by?: string;
+  /** Journal entry id when cleared via "Log and Clear" (stored as extra). */
+  logged?: string;
+}
+
+export type AlertLogHow = "cleared" | "resolved_itself" | "logged";
+
+/** Permanent history of a cleared or resolved notice (`alert-log/<yyyy>/<log id>.json`). */
+export interface AlertLog {
+  id: string;
+  schema?: number;
+  notice: string;
+  kind: NoticeKind;
+  level?: "info" | "warning" | "critical";
+  title: string;
+  text?: string;
+  at: string;
+  cleared_at?: string;
+  cleared_by?: string;
+  how: AlertLogHow;
+  about?: { printer?: string; spool?: string; artifact?: string; file?: string };
+  journal?: string;
+  [k: string]: unknown;
+}
+
+export type TicketStatus = "open" | "resolved";
+export type TicketKind = "break_fix" | "maintenance" | "other";
+
+export interface TicketActivity {
+  at: string;
+  by: string;
+  text: string;
+  photo?: string;
+  [k: string]: unknown;
+}
+
+export interface TicketLinks {
+  reagent?: string;
+  spool?: string;
+  artifact?: string;
+  print?: string;
+  journal?: string;
+  [k: string]: unknown;
+}
+
+/** A break/fix or maintenance ticket (`tickets/<id>.json`). */
+export interface Ticket {
+  id: string;
+  schema: number;
+  title: string;
+  status: TicketStatus;
+  kind: TicketKind;
+  companion: string;
+  down: boolean;
+  opened_at: string;
+  down_from?: string;
+  down_to?: string;
+  resolved_at?: string;
+  resolution?: string;
+  activity: TicketActivity[];
+  links?: TicketLinks;
+  tags?: string[];
+  [k: string]: unknown;
+}
+
+export type MaintenanceSource = "recommended" | "custom";
+
+export interface MaintenanceEvery {
+  hours?: number | null;
+  days?: number | null;
+  prints?: number | null;
+}
+
+export interface MaintenanceDone {
+  at: string;
+  by: string;
+}
+
+/** A recommended or custom maintenance schedule (`maintenance/<id>.json`). Never takes a printer offline. */
+export interface Maintenance {
+  id: string;
+  schema: number;
+  companion: string;
+  task: string;
+  every: MaintenanceEvery;
+  created_at: string;
+  last_done?: MaintenanceDone | null;
+  snooze_until?: string | null;
+  paused?: boolean;
+  source: MaintenanceSource;
+  template?: string | null;
+  notes?: string | null;
+  [k: string]: unknown;
+}
+
+export type NoteKind = "note" | "article";
+
+export type NoteMentionKind =
+  | "companion"
+  | "reagent"
+  | "spool"
+  | "stash_filament"
+  | "artifact"
+  | "ticket"
+  | "print"
+  | "maintenance";
+
+export interface NoteMention {
+  kind: NoteMentionKind;
+  id: string;
+}
+
+/** A private note or article with `@`-mentions (`notes/<id>.json`). */
+export interface NoteRecord {
+  id: string;
+  schema: number;
+  kind: NoteKind;
+  title: string;
+  body: string;
+  tags?: string[];
+  mentions?: NoteMention[];
+  visibility: "private";
+  pinned?: boolean;
+  created_at: string;
+  updated_at?: string;
+  [k: string]: unknown;
 }

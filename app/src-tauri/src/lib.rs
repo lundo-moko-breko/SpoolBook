@@ -15,10 +15,11 @@ mod watching;
 mod portals;
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use spoolbook_core::index::{Index, ReconcileStats};
 use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind, StoredRecord};
 use spoolbook_core::lore::{load_reagents, Layer, Loaded, Source};
 use spoolbook_core::store::{version_of, FolderStore};
@@ -62,9 +63,10 @@ pub(crate) struct PresetSwitches {
 
 pub(crate) struct AppState {
     pub(crate) settings: Mutex<Settings>,
-    pub(crate) library: Mutex<Option<Library>>,
+    pub(crate) library: RwLock<Option<Library>>,
     lore_dir: PathBuf,
     pub(crate) settings_path: PathBuf,
+    index_dir: PathBuf,
     hub: Mutex<Option<spoolbook_hub::Hub>>,
     hub_error: Mutex<Option<String>>,
     /// What a starting Hub is waiting on, shown while it starts.
@@ -100,7 +102,7 @@ pub(crate) fn err<E: std::fmt::Display>(e: E) -> String {
 }
 
 fn status_of(state: &AppState, library_error: Option<String>) -> Status {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let settings = state.settings.lock().unwrap();
     Status {
         library: lib.as_ref().map(|l| LibraryStatus {
@@ -114,13 +116,19 @@ fn status_of(state: &AppState, library_error: Option<String>) -> Status {
     }
 }
 
-fn open_library(path: &str) -> CmdResult<Library> {
+fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     let p = Path::new(path);
     if !p.is_dir() {
         return Err(format!("Folder not found: {path}. Is your cloud drive signed in and synced?"));
     }
     let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "SpoolBook Library".into());
-    Library::open_or_create(Box::new(FolderStore::new(p)), &name).map_err(err)
+    let mut lib = Library::open_or_create(Box::new(FolderStore::new(p)), &name).map_err(err)?;
+    let db_path = index_dir.join(format!("{}.sqlite", lib.info.id));
+    match Index::open(&db_path, &lib.info.id).and_then(|idx| lib.attach_index(idx)) {
+        Ok(_) => {}
+        Err(e) => eprintln!("library index unavailable ({}): {e}; running without index", db_path.display()),
+    }
+    Ok(lib)
 }
 
 pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<()> {
@@ -138,10 +146,10 @@ fn get_status(state: State<'_, AppState>) -> Status {
 fn status_now(state: &AppState) -> Status {
     let path = state.settings.lock().unwrap().library_path.clone();
     let mut error = None;
-    if state.library.lock().unwrap().is_none() {
+    if state.library.read().unwrap().is_none() {
         if let Some(path) = path {
-            match open_library(&path) {
-                Ok(lib) => *state.library.lock().unwrap() = Some(lib),
+            match open_library(&path, &state.index_dir) {
+                Ok(lib) => *state.library.write().unwrap() = Some(lib),
                 Err(e) => error = Some(e),
             }
         }
@@ -152,8 +160,8 @@ fn status_now(state: &AppState) -> Status {
 /// Opens (or starts) the library in `path` and remembers it on this computer.
 #[tauri::command]
 fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
-    let lib = open_library(&path)?;
-    *state.library.lock().unwrap() = Some(lib);
+    let lib = open_library(&path, &state.index_dir)?;
+    *state.library.write().unwrap() = Some(lib);
     let settings = {
         let mut s = state.settings.lock().unwrap();
         s.library_path = Some(path);
@@ -167,7 +175,7 @@ fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
 #[tauri::command]
 fn rename_library(state: State<'_, AppState>, name: String) -> CmdResult<Status> {
     {
-        let mut lib = state.library.lock().unwrap();
+        let mut lib = state.library.write().unwrap();
         lib.as_mut().ok_or("No library is open.")?.rename(&name).map_err(err)?;
     }
     Ok(status_of(&state, None))
@@ -211,7 +219,7 @@ fn reagents_reply(state: &AppState, known: Option<String>) -> CmdResult<Reagents
 /// The merged catalog, rebuilt only when your own reagent files changed
 /// (here or on another computer sharing the library).
 pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let stamp = match lib.as_ref() {
         Some(lib) => {
             let mut s = lib.info.id.clone();
@@ -251,10 +259,16 @@ fn printers_now(state: &AppState) -> CmdResult<Value> {
     spoolbook_core::lore::printer_catalog(&state.lore_dir)
 }
 
+fn timing_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("SPOOLBOOK_TIMING").as_deref() == Ok("1"))
+}
+
 #[derive(Serialize)]
 struct Saved {
     path: String,
     version: String,
+    record: Value,
 }
 
 /// Saves one of your records (reagent, printer or stash entry).
@@ -266,15 +280,20 @@ fn save_record(
     path: Option<String>,
     version: Option<String>,
 ) -> CmdResult<Saved> {
-    save_now(&state, kind, record, path, version)
+    let t = timing_on().then(std::time::Instant::now);
+    let res = save_now(&state, kind, record, path, version);
+    if let Some(t) = t {
+        eprintln!("[timing] save_record kind={kind:?} count=1 ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    res
 }
 
 fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
-    let (path, version) = lib.save_record(kind, record, path.as_deref(), version, &device).map_err(err)?;
-    Ok(Saved { path, version })
+    let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
+    Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
 }
 
 /// One record of a batch save.
@@ -299,7 +318,18 @@ enum SaveOutcome {
 /// its own, in order, so one stale record doesn't lose the rest.
 #[tauri::command]
 fn save_records(state: State<'_, AppState>, items: Vec<SaveItem>) -> CmdResult<Vec<SaveOutcome>> {
-    Ok(save_many(&state, items))
+    let t = timing_on().then(std::time::Instant::now);
+    let count = items.len();
+    let kind = match items.first() {
+        Some(first) if items.iter().all(|i| i.kind == first.kind) => format!("{:?}", first.kind),
+        Some(_) => "mixed".to_string(),
+        None => "none".to_string(),
+    };
+    let out = save_many(&state, items);
+    if let Some(t) = t {
+        eprintln!("[timing] save_records kind={kind} count={count} ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    Ok(out)
 }
 
 fn save_many(state: &AppState, items: Vec<SaveItem>) -> Vec<SaveOutcome> {
@@ -318,7 +348,7 @@ fn delete_record(state: State<'_, AppState>, path: String, version: String) -> C
 }
 
 fn delete_now(state: &AppState, path: String, version: String) -> CmdResult<()> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
     lib.delete_record(&path, version).map_err(err)
 }
@@ -338,16 +368,36 @@ struct Records {
 /// Your printers or stash entries. Empty when no library is open.
 #[tauri::command]
 fn list_records(state: State<'_, AppState>, kind: RecordKind) -> CmdResult<Records> {
-    list_now(&state, kind)
+    let t = timing_on().then(std::time::Instant::now);
+    let res = list_now(&state, kind);
+    if let Some(t) = t {
+        let count = res.as_ref().map(|r| r.records.len()).unwrap_or(0);
+        eprintln!("[timing] list_records kind={kind:?} count={count} ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
+    }
+    res
 }
 
 fn list_now(state: &AppState, kind: RecordKind) -> CmdResult<Records> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else {
         return Ok(Records { records: Vec::new(), problems: Vec::new() });
     };
     let (records, problems) = lib.list_records(kind).map_err(err)?;
     Ok(Records { records, problems })
+}
+
+/// Reconciles the local SQLite index against the library folder on disk.
+#[tauri::command]
+fn rescan_library(state: State<'_, AppState>) -> CmdResult<ReconcileStats> {
+    rescan_now(&state)
+}
+
+fn rescan_now(state: &AppState) -> CmdResult<ReconcileStats> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("No library is open.")?;
+    lib.reconcile()
+        .map_err(err)?
+        .ok_or_else(|| "Library index is not active on this computer.".to_string())
 }
 
 // ---- the Hub (spec §6e) ------------------------------------------------------
@@ -403,6 +453,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
             let a: Many = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(save_many(state, a.items))
         }
+        "rescan_library" => serde_json::to_value(rescan_now(state)?),
         "delete_record" => {
             let a: Delete = serde_json::from_value(args).map_err(parse)?;
             delete_now(state, a.path, a.version)?;
@@ -511,7 +562,7 @@ pub(crate) fn hub_record(lib: &Library) -> Option<Value> {
 
 /// Writes this computer's hosting state into the library.
 fn publish_hub_record(state: &AppState) {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return };
     let device = state.settings.lock().unwrap().device_id.clone();
     let hub = state.hub.lock().unwrap();
@@ -543,7 +594,7 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
         if state.hub.lock().unwrap().is_some() {
             return Ok(());
         }
-        let lib = state.library.lock().unwrap();
+        let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
         // One Hub per library.
         let me = state.settings.lock().unwrap().device_id.clone();
@@ -599,7 +650,7 @@ fn hub_status(state: State<'_, AppState>) -> HubStatus {
     let s = hub_status_now(&state);
     // Keep the library's list of paired devices current after a phone pairs.
     if s.running {
-        let shown = state.library.lock().unwrap().as_ref().and_then(hub_record).and_then(|h| h.get("devices").and_then(Value::as_array).map(Vec::len));
+        let shown = state.library.read().unwrap().as_ref().and_then(hub_record).and_then(|h| h.get("devices").and_then(Value::as_array).map(Vec::len));
         if shown != Some(s.devices.len()) {
             publish_hub_record(&state);
         }
@@ -707,6 +758,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
+            let index_dir = app.path().app_data_dir()?.join("index");
             let settings_path = config_dir.join("settings.json");
             let mut settings: Settings = std::fs::read(&settings_path)
                 .ok()
@@ -714,9 +766,10 @@ pub fn run() {
                 .unwrap_or_default();
             let state = AppState {
                 settings: Mutex::new(Settings::default()),
-                library: Mutex::new(None),
+                library: RwLock::new(None),
                 lore_dir: find_lore_dir(app.handle()),
                 settings_path,
+                index_dir,
                 hub: Mutex::new(None),
                 hub_error: Mutex::new(None),
                 hub_stage: Mutex::new(None),
@@ -737,6 +790,19 @@ pub fn run() {
             sensors::start_polling(app.handle().clone());
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
+            {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || loop {
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    let state = handle.state::<AppState>();
+                    let lib = state.library.read().unwrap();
+                    if let Some(lib) = lib.as_ref() {
+                        if let Err(e) = lib.reconcile() {
+                            eprintln!("library index reconcile failed: {e}");
+                        }
+                    }
+                });
+            }
             if hub_on {
                 // Start the Hub once the library is open, without holding up the window.
                 let handle = app.handle().clone();
@@ -759,6 +825,7 @@ pub fn run() {
             save_record,
             delete_record,
             list_records,
+            rescan_library,
             save_file,
             hub_status,
             hub_set_enabled,

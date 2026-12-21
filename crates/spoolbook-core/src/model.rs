@@ -280,6 +280,39 @@ pub struct Feed {
     pub extra: Map<String, Value>,
 }
 
+/// Minimum stock target for a filament or one of its colors (B13 L6).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct KeepStocked {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_spools: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_g: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+impl KeepStocked {
+    pub fn check(&self) -> std::result::Result<(), String> {
+        let mut count = 0usize;
+        if let Some(n) = self.min_spools {
+            if n == 0 {
+                return Err("keep_stocked.min_spools must be > 0".into());
+            }
+            count += 1;
+        }
+        if let Some(g) = self.min_g {
+            if !g.is_finite() || g <= 0.0 {
+                return Err("keep_stocked.min_g must be > 0".into());
+            }
+            count += 1;
+        }
+        if count == 0 {
+            return Err("keep_stocked needs at least one of min_spools or min_g".into());
+        }
+        Ok(())
+    }
+}
+
 /// A filament you own, in the Stash (spec §4.2b): which reagent, and which
 /// colors. Each physical spool is its own [`Spool`] record; `spools` on a
 /// color only counts older spools that don't have one yet.
@@ -294,6 +327,8 @@ pub struct StashFilament {
     pub colors: Vec<OwnedColor>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_stocked: Option<KeepStocked>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -308,6 +343,8 @@ pub struct OwnedColor {
     /// next time you edit the filament, and writes 0 here.
     #[serde(default = "one")]
     pub spools: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_stocked: Option<KeepStocked>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -509,7 +546,225 @@ pub const JOURNAL_ISSUES: [&str; 12] = [
 
 /// Kinds of notices (spec §6g). Each kind is one row in Settings ›
 /// Notifications, where you pick how it reaches you.
-pub const NOTICE_KINDS: [&str; 13] = [
-    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "drying_done", "desiccant_due",
-    "humidity", "vault_review", "watcher_problem", "other",
+pub const NOTICE_KINDS: [&str; 16] = [
+    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "spool_exposed", "restock", "drying_done", "desiccant_due",
+    "humidity", "vault_review", "watcher_problem", "maintenance_due", "other",
 ];
+
+/// Ticket lifecycle states (spec §5 Lore).
+pub const TICKET_STATUSES: [&str; 2] = ["open", "resolved"];
+/// Ticket categories (spec §5 Lore).
+pub const TICKET_KINDS: [&str; 3] = ["break_fix", "maintenance", "other"];
+
+/// One activity note on a ticket.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TicketActivity {
+    pub at: String,
+    pub by: String,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Optional links from a ticket to related library records.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct TicketLinks {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reagent: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spool: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub print: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A break/fix or maintenance ticket (`tickets/<id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Ticket {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub title: String,
+    pub status: String,
+    pub kind: String,
+    pub companion: String,
+    #[serde(default)]
+    pub down: bool,
+    pub opened_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolution: Option<String>,
+    #[serde(default)]
+    pub activity: Vec<TicketActivity>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links: Option<TicketLinks>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+/// How an alert entered the permanent alert log (`alert-log/<yyyy>/<id>.json`).
+pub const ALERT_LOG_HOWS: [&str; 3] = ["cleared", "resolved_itself", "logged"];
+
+/// What an alert log entry was about.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct AlertLogAbout {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spool: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Permanent history of a cleared or resolved notice (`alert-log/<yyyy>/<log id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct AlertLog {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub notice: String,
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    pub at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared_by: Option<String>,
+    pub how: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<AlertLogAbout>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Origin of a maintenance schedule (`maintenance/<id>.json`).
+pub const MAINTENANCE_SOURCES: [&str; 2] = ["recommended", "custom"];
+
+/// Interval thresholds for a maintenance schedule. Due when any present limit is reached.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct MaintenanceEvery {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hours: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub days: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prints: Option<u32>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// When and by which device a maintenance task was last completed.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct MaintenanceDone {
+    pub at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A recommended or custom maintenance schedule for one printer (`maintenance/<id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Maintenance {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub companion: String,
+    pub task: String,
+    pub every: MaintenanceEvery,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_done: Option<MaintenanceDone>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snooze_until: Option<String>,
+    #[serde(default)]
+    pub paused: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub template: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Allowed kinds for a private note record (`notes/<id>.json`).
+pub const NOTE_KINDS: [&str; 2] = ["note", "article"];
+
+/// Allowed mention target kinds inside a note's `mentions` array.
+pub const NOTE_MENTION_KINDS: [&str; 8] = [
+    "companion",
+    "reagent",
+    "spool",
+    "stash_filament",
+    "artifact",
+    "ticket",
+    "print",
+    "maintenance",
+];
+
+/// Maximum body size in bytes (200 KB) for a private note.
+pub const NOTE_MAX_BODY_BYTES: usize = 200 * 1024;
+
+/// A record referenced via `@`-tag in a note's Markdown body.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct NoteMention {
+    pub kind: String,
+    pub id: String,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A private note or article (`notes/<id>.json`, B13 L5).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Note {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub kind: String,
+    pub title: String,
+    #[serde(default)]
+    pub body: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mentions: Vec<NoteMention>,
+    pub visibility: String,
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+fn schema_one() -> u32 {
+    1
+}

@@ -16,43 +16,45 @@
 // taking filament off spools after a print): phones and the preview don't.
 
 import { api } from "./api";
-import type { Companion, LiveEntry, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError, planAlertLogs, PRUNE_LIMIT_PER_PASS, selectExpiredAlertLogs } from "./alertlog";
+import { planMaintenanceNotices } from "./maintenance.pure";
+import { planRestockNotices } from "./reports.pure";
+import type { PrintRecord } from "./prints";
+import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, Place, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
-/** How each kind reads, for the list and (later) Settings › Notifications. */
-export const NOTICE_KINDS: Record<NoticeKind, { label: string; icon: string }> = {
-  print_done: { label: "Print finished", icon: "hourglass" },
-  print_failed: { label: "Print failed or stopped", icon: "hourglass" },
-  print_paused: { label: "Print paused", icon: "hourglass" },
-  printer_error: { label: "Printer error", icon: "anvil" },
-  printer_offline: { label: "Printer offline", icon: "anvil" },
-  camera_problem: { label: "Camera saw a problem", icon: "mirror" },
-  spool_low: { label: "Filament running low", icon: "flask" },
-  drying_done: { label: "Drying done", icon: "flask" },
-  desiccant_due: { label: "Desiccant due", icon: "flask" },
-  humidity: { label: "Humidity climbing", icon: "spire" },
-  vault_review: { label: "Models to look at", icon: "vault" },
-  watcher_problem: { label: "Watch folder problem", icon: "vault" },
-  other: { label: "Other", icon: "rune" },
+import {
+  colorAlerts,
+  filamentAlerts,
+  isOpen,
+  KEEP_CLEARED_MS,
+  NOTICE_KINDS,
+  openNotices,
+  planExposedNotices,
+  reconcileExposedNotices,
+  sortNotices,
+  spoolAlerts,
+  type AlertMarkerSummary,
+  type NoticeRec,
+} from "./notices.pure";
+export {
+  colorAlerts,
+  filamentAlerts,
+  isOpen,
+  KEEP_CLEARED_MS,
+  NOTICE_KINDS,
+  openNotices,
+  planExposedNotices,
+  reconcileExposedNotices,
+  sortNotices,
+  spoolAlerts,
+  type AlertMarkerSummary,
+  type NoticeRec,
 };
 
-export type NoticeRec = StoredRecord<Notice>;
-
-/** Cleared notices are kept this long, then removed. */
-export const KEEP_CLEARED_MS = 7 * 86_400_000;
-
-export const isOpen = (n: Notice) => !n.cleared_at;
-export const openNotices = (all: NoticeRec[]) => all.filter((n) => isOpen(n.record));
-
-/** Newest first; critical before the rest at the same time. */
-export function sortNotices(all: NoticeRec[]): NoticeRec[] {
-  const rank = (n: Notice) => (n.level === "critical" ? 0 : n.level === "warning" ? 1 : 2);
-  return [...all].sort((a, b) => b.record.at.localeCompare(a.record.at) || rank(a.record) - rank(b.record));
-}
-
 /** Clears one notice (it stays a week, so it isn't raised again). */
-export async function clearNotice(n: NoticeRec): Promise<void> {
-  const record: Notice = { ...n.record, cleared_at: new Date().toISOString() };
+export async function clearNotice(n: NoticeRec, clearedBy?: string): Promise<void> {
+  const record: Notice = { ...n.record, cleared_at: new Date().toISOString(), ...(clearedBy ? { cleared_by: clearedBy } : {}) };
   await api.saveRecord("notice", record, n.path, n.version);
 }
 
@@ -63,9 +65,9 @@ export async function restoreNotice(n: NoticeRec): Promise<void> {
 }
 
 /** Clears several; answers how many could be cleared (another device may have got there first). */
-export async function clearNotices(list: NoticeRec[]): Promise<number> {
+export async function clearNotices(list: NoticeRec[], clearedBy?: string): Promise<number> {
   const at = new Date().toISOString();
-  const out = await api.saveRecords(list.map((n) => ({ kind: "notice" as const, record: { ...n.record, cleared_at: at }, path: n.path, version: n.version })));
+  const out = await api.saveRecords(list.map((n) => ({ kind: "notice" as const, record: { ...n.record, cleared_at: at, ...(clearedBy ? { cleared_by: clearedBy } : {}) }, path: n.path, version: n.version })));
   return out.filter((o) => !("error" in o)).length;
 }
 
@@ -82,6 +84,16 @@ export interface NoticeInputs {
   lowPct: number;
   /** A spool's name, for the text. */
   spoolName: (s: SpoolRecord) => string;
+  /** Months to keep alert history (0 = keep forever; unset = 12). */
+  alertHistoryMonths?: number;
+  /** Recommended & custom maintenance schedules (`maintenance/<id>.json`). */
+  maintenance?: StoredRecord<Maintenance>[];
+  /** Print log records used to compute print hours and counts since last maintenance. */
+  prints?: StoredRecord<PrintRecord>[];
+  /** Resolved reagents for readable names and optional store URLs on restock notices. */
+  reagents?: ResolvedReagent[];
+  /** Storage places (dry boxes, dryers, shelves) for open-spool exposure checks. */
+  places?: StoredRecord<Place>[];
 }
 
 /** What should change in the notice list. */
@@ -184,19 +196,64 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
     if (old && old.record.title !== title) plan.update.push({ rec: old, record: { ...old.record, title, at: iso, ...(old.record.cleared_at ? { cleared_at: undefined } : {}) } });
   }
 
+  // Recommended maintenance reminders: info when due, warning when overdue; auto-remove once done/snoozed/paused.
+  const printRecs = (i.prints ?? []).map((p) => p.record);
+  if (i.maintenance?.length) {
+    for (const mn of planMaintenanceNotices(i.maintenance, printRecs, i.companions, now)) {
+      raise(mn);
+      const old = byId.get(mn.id);
+      if (old && !old.record.cleared_at && (old.record.level !== mn.level || old.record.title !== mn.title || old.record.text !== mn.text)) {
+        plan.update.push({ rec: old, record: { ...old.record, level: mn.level, title: mn.title, text: mn.text } });
+      }
+    }
+  }
+
+  // Keep stocked restock reminders: info condition notice when low or out; auto-remove once stock recovers.
+  if (i.stash.length) {
+    for (const rn of planRestockNotices(i.stash, i.spools, printRecs, i.reagents, now)) {
+      raise(rn);
+      const old = byId.get(rn.id);
+      const extChanged = (old?.record.external?.url ?? "") !== (rn.external?.url ?? "");
+      if (old && !old.record.cleared_at && (old.record.title !== rn.title || old.record.text !== rn.text || extChanged)) {
+        const next: Notice = { ...old.record, title: rn.title, text: rn.text };
+        if (rn.external) next.external = rn.external;
+        else delete next.external;
+        plan.update.push({ rec: old, record: next });
+      }
+    }
+  }
+
+  // Open spools sitting out of dry storage past their material's usual limit.
+  for (const en of planExposedNotices({
+    spools: i.spools,
+    stash: i.stash,
+    companions: i.companions,
+    places: i.places ?? [],
+    reagents: i.reagents,
+    spoolName: i.spoolName,
+  }, now)) {
+    raise(en);
+    const old = byId.get(en.id);
+    if (old && !old.record.cleared_at && (old.record.title !== en.title || old.record.text !== en.text)) {
+      plan.update.push({ rec: old, record: { ...old.record, title: en.title, text: en.text } });
+    }
+  }
+
   // Conditions that are over go; cleared notices older than a week are tidied away.
   for (const n of i.notices) {
     const r = n.record;
     if (plan.remove.includes(n)) continue;
-    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review")) plan.remove.push(n);
+    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "spool_exposed" || r.kind === "vault_review" || r.kind === "maintenance_due" || r.kind === "restock")) plan.remove.push(n);
     else if (r.cleared_at && now - Date.parse(r.cleared_at) > KEEP_CLEARED_MS) plan.remove.push(n);
   }
   return plan;
 }
 
-/** Saves what `planNotices` worked out. Answers whether anything changed. */
+/** Saves what `planNotices` worked out, archives cleared/resolved notices into AlertLog, and prunes expired history. */
 export async function watchNotices(i: NoticeInputs): Promise<boolean> {
-  const plan = planNotices(i);
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const plan = planNotices(i, nowMs);
   let changed = false;
   for (const n of plan.raise) {
     // Another computer may have raised it a moment ago: that's fine, it's there.
@@ -206,6 +263,30 @@ export async function watchNotices(i: NoticeInputs): Promise<boolean> {
     const { cleared_at, ...rest } = u.record;
     await api.saveRecord("notice", (cleared_at ? u.record : rest) as Notice, u.rec.path, u.rec.version).then(() => (changed = true), () => {});
   }
-  for (const n of plan.remove) await api.deleteRecord(n.path, n.version).then(() => (changed = true), () => {});
+
+  // Keeper-only AlertLog archival: write AlertLogs for cleared notices and
+  // un-cleared removals before removing any notice.
+  const existingRes = await api.listRecords<AlertLog>("alert_log").catch(() => null);
+  if (existingRes) {
+    const existingLogs = existingRes.records;
+    const loggedIds = new Set(existingLogs.map((l) => l.record.id));
+    const toLog = planAlertLogs(i.notices, plan.remove, loggedIds, nowIso);
+    for (const log of toLog) {
+      try {
+        await api.saveRecord("alert_log", log);
+        loggedIds.add(log.id);
+        changed = true;
+      } catch (e) {
+        if (isAlreadyExistsError(e)) loggedIds.add(log.id);
+      }
+    }
+    for (const n of filterSafeRemovals(plan.remove, loggedIds)) {
+      await api.deleteRecord(n.path, n.version).then(() => (changed = true), () => {});
+    }
+    const months = i.alertHistoryMonths ?? DEFAULT_ALERT_HISTORY_MONTHS;
+    for (const old of selectExpiredAlertLogs(existingLogs, months, nowMs, PRUNE_LIMIT_PER_PASS)) {
+      await api.deleteRecord(old.path, old.version).then(() => (changed = true), () => {});
+    }
+  }
   return changed;
 }

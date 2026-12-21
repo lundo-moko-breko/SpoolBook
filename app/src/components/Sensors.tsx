@@ -243,12 +243,16 @@ export function SensorRows(props: { sensors: SensorNow[]; source: "homebridge" |
         if (has && p.record.id !== placeId) {
           const r = { ...p.record };
           delete r.sensor;
-          await api.saveRecord("place", r, p.path, p.version);
+          const saved = await api.saveRecord("place", r, p.path, p.version);
+          ws.patchRecord("place", saved);
         }
       }
       const to = ws.places.find((p) => p.record.id === placeId);
-      if (to) await api.saveRecord("place", { ...to.record, sensor: { source: props.source, id: s.id, name: s.name } } as Place, to.path, to.version);
-      await ws.reload();
+      if (to) {
+        const updated = { ...to.record, sensor: { source: props.source, id: s.id, name: s.name } } as Place;
+        const saved = await api.saveRecord("place", updated, to.path, to.version);
+        ws.patchRecord("place", saved);
+      }
     } catch (e) {
       props.onError(String(e).replace(/^Error: /, ""));
     } finally {

@@ -11,7 +11,9 @@ import FilamentPresets from "./FilamentPresets";
 import AttunementCard from "./Attunement";
 import { colorCount } from "../spools";
 import ReagentEditor, { type EditorMode } from "./ReagentEditor";
+import { RecordNotesSection } from "./lore/Notes";
 import { TRAIT_HELP, TRAIT_LABEL } from "../productPage";
+import { useLoreContext } from "../loreContext";
 
 const CONFIDENCE_HELP: Record<string, string> = {
   draft: "Collected from a community profile or summary, not yet checked on real prints.",
@@ -20,13 +22,18 @@ const CONFIDENCE_HELP: Record<string, string> = {
   verified: "Checked against the spool label or data sheet by a Loremaster.",
 };
 
-export default function ReagentDetail(props: { item: ResolvedReagent }) {
+export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool?: string }) {
   const { item } = props;
   const ws = useWorkshop();
   const r = item.reagent;
   const mine = item.hits.find((h) => h.layer === "personal");
   const onlyMine = item.hits.every((h) => h.layer === "personal");
   const owned = ws.stashById.get(item.id);
+  useLoreContext(
+    owned
+      ? { kind: "stash_filament", id: owned.record.id, reagentId: item.id, label: `${r.brand} ${r.name}` }
+      : { kind: "reagent", id: item.id, label: `${r.brand} ${r.name}` },
+  );
   const base = r.variant_of ? ws.reagentById.get(r.variant_of) : undefined;
   const allVariants = (ws.loaded?.reagents ?? []).filter((x) => x.reagent.variant_of === item.id);
   const isPersonal = (x: ResolvedReagent) => x.hits.some((h) => h.layer === "personal");
@@ -146,7 +153,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent }) {
           </button>
         )}
       </div>
-      {owned && !ws.colorsOnly && <SpoolList stash={owned} reagent={item} />}
+      {owned && !ws.colorsOnly && <SpoolList stash={owned} reagent={item} focusSpool={props.focusSpool} />}
       {owned && <FilamentLedger stash={owned} reagent={item} />}
       {owned && <FilamentPresets item={item} stash={owned.record} />}
       {!noLibrary && ws.companions.length > 0 && <AttunementCard reagent={item.id} />}
@@ -241,6 +248,8 @@ export default function ReagentDetail(props: { item: ResolvedReagent }) {
           <div className="notice">{r.notes}</div>
         </>
       )}
+
+      <RecordNotesSection kind="reagent" id={item.id} label={`${r.brand} ${r.name}`} heading="Private notes" />
 
       <div className="section-title">Where these values come from</div>
       <div className="card">

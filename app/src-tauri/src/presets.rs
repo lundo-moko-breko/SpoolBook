@@ -56,7 +56,7 @@ fn log_path(state: &AppState) -> String {
 
 fn read_log(state: &AppState) -> CastLog {
     let path = log_path(state);
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref()
         .and_then(|l| l.store().read(&path).ok().flatten())
         .and_then(|b| serde_json::from_slice(&b).ok())
@@ -65,7 +65,7 @@ fn read_log(state: &AppState) -> CastLog {
 
 fn write_log(state: &AppState, log: &CastLog) -> CmdResult<()> {
     let path = log_path(state);
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
     let mut data = serde_json::to_vec_pretty(log).map_err(err)?;
     data.push(b'\n');
@@ -88,7 +88,7 @@ struct Spec {
 }
 
 fn specs(state: &AppState) -> CmdResult<Vec<Spec>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else {
         return Ok(Vec::new());
     };
@@ -116,7 +116,7 @@ fn save_spec(
     path: Option<String>,
     version: Option<String>,
 ) -> CmdResult<String> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib
         .as_ref()
         .ok_or("Choose a library folder first (Settings, Library).")?;
@@ -1401,7 +1401,7 @@ fn out_path(state: &AppState) -> String {
 
 fn read_out(state: &AppState) -> OutLog {
     let path = out_path(state);
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref()
         .and_then(|l| l.store().read(&path).ok().flatten())
         .and_then(|b| serde_json::from_slice(&b).ok())
@@ -1410,7 +1410,7 @@ fn read_out(state: &AppState) -> OutLog {
 
 fn write_out(state: &AppState, log: &OutLog) -> CmdResult<()> {
     let path = out_path(state);
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
     let mut data = serde_json::to_vec_pretty(log).map_err(err)?;
     data.push(b'\n');

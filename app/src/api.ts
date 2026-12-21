@@ -261,16 +261,20 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/", alert_log: "alert-log/", ticket: "tickets/", maintenance: "maintenance/", note: "notes/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
   return memLoading;
 }
 async function seedMem() {
-  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"]] as const) {
-    const recs = await preview<{ id: string }[]>(file, []);
-    for (const r of recs) mem.set(`${dirOf(kind)}${r.id}.json`, { path: `${dirOf(kind)}${r.id}.json`, version: "1", record: r });
+  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"], ["alert_log", "alert-log.json"], ["ticket", "tickets.json"], ["maintenance", "maintenance.json"], ["print", "prints.json"], ["note", "notes.json"]] as const) {
+    const recs = await preview<{ id: string; at?: string }[]>(file, []);
+    for (const r of recs) {
+      const year = kind === "alert_log" && typeof r.at === "string" && /^\d{4}/.test(r.at) ? `${r.at.slice(0, 4)}/` : "";
+      const p = `${dirOf(kind)}${year}${r.id}.json`;
+      mem.set(p, { path: p, version: "1", record: r });
+    }
   }
 }
 
@@ -364,7 +368,8 @@ let previewName = "Preview";
 let reagentsCache: { stamp: string; loaded: Loaded } | null = null;
 
 export type SaveItem = { kind: RecordKind; record: { id: string; brand?: unknown }; path?: string; version?: string };
-export type SaveOutcome = { path: string; version: string } | { error: string };
+export type SaveOutcome = { path: string; version: string; record?: unknown } | { error: string };
+export type ReconcileStats = { listed: number; reread: number; removed: number; problems: number; ms: number };
 
 // Preview: a made-up print, so the monitor can be seen without a printer.
 function previewLiveOne(host = "", idle = false): Live {
@@ -498,6 +503,12 @@ export const api = {
     return s;
   },
 
+  /** Reconciles the local SQLite index against the library folder on disk. */
+  async rescanLibrary(): Promise<ReconcileStats> {
+    if (remote) return call("rescan_library", {});
+    return { listed: 0, reread: 0, removed: 0, problems: 0, ms: 0 };
+  },
+
   async reagents(): Promise<Loaded> {
     if (remote) {
       // The catalog is big (thousands of filaments): ask for it again only when
@@ -533,14 +544,19 @@ export const api = {
     return { records, problems: [] };
   },
 
-  async saveRecord(kind: RecordKind, record: { id: string; brand?: unknown }, path?: string, version?: string): Promise<{ path: string; version: string }> {
-    if (remote) return call("save_record", { kind, record, path: path ?? null, version: version ?? null });
+  async saveRecord<T extends { id: string; brand?: unknown }>(kind: RecordKind, record: T, path?: string, version?: string): Promise<StoredRecord<T>> {
+    if (remote) {
+      const res = await call<{ path: string; version: string; record?: T }>("save_record", { kind, record, path: path ?? null, version: version ?? null });
+      return { path: res.path, version: res.version, record: res.record ?? record };
+    }
     await loadMem();
-    const p = path ?? `${dirOf(kind)}${record.id}.json`;
+    const atStr = (record as unknown as { at?: string }).at;
+    const year = kind === "alert_log" && typeof atStr === "string" && /^\d{4}/.test(atStr) ? `${atStr.slice(0, 4)}/` : "";
+    const p = path ?? `${dirOf(kind)}${year}${record.id}.json`;
     if (!path && mem.has(p)) throw new Error(`${p} already exists`);
     const v = String(Number(mem.get(p)?.version ?? 0) + 1);
     mem.set(p, { path: p, version: v, record });
-    return { path: p, version: v };
+    return { path: p, version: v, record };
   },
 
   /**

@@ -57,7 +57,7 @@ fn now_secs() -> u64 {
 }
 
 fn records(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     Ok(lib.list_records(RecordKind::Watcher).map_err(err)?.0)
 }
@@ -84,7 +84,7 @@ fn put(state: &AppState, w: &Watcher, old: Option<&StoredRecord>) -> CmdResult<S
 
 /// The computer hosting the Hub, when one is running: (device id, name).
 fn hub_host(state: &AppState) -> Option<(String, String)> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let h = crate::hub_record(lib.as_ref()?)?;
     if h.get("running").and_then(Value::as_bool) != Some(true) {
         return None;
@@ -232,7 +232,7 @@ pub fn start(app: tauri::AppHandle) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(5));
         let state = app.state::<AppState>();
-        if state.library.lock().unwrap().is_none() {
+        if state.library.read().unwrap().is_none() {
             continue;
         }
         let device = crate::vault::device(&state);
@@ -401,7 +401,7 @@ struct IdArgs {
 
 fn delete_now(state: &AppState, id: &str) -> CmdResult<()> {
     let (_, rec) = load(state, id)?;
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref().ok_or("Pick a library folder first.")?.delete_record(&rec.path, rec.version.clone()).map_err(err)?;
     drop(lib);
     let mut l = live().lock().unwrap();

@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { LibraryWorkflow } from "./workflow";
-import type { Catalog, Companion, JournalEntry, LabelRecord, Notice, PackRecord, LabelSettings, Loaded, Place, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord } from "./types";
+import type { PrintRecord } from "./prints";
+import type { AlertLog, Catalog, Companion, JournalEntry, LabelRecord, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, LabelSettings, Loaded, Place, RecordKind, StashSettings, ResolvedReagent, SpoolRecord, StashFilament, Status, StoredRecord, HubRecord, Ticket } from "./types";
 
 /** Everything the screens share: the bundled Lore plus your own records. */
 export interface Workshop {
@@ -20,6 +21,16 @@ export interface Workshop {
   packs: StoredRecord<PackRecord>[];
   /** Notices for your attention, newest first, cleared ones included (spec §6g). */
   notices: StoredRecord<Notice>[];
+  /** Permanent alert history (`alert-log/<yyyy>/<id>.json`). */
+  alertLogs: StoredRecord<AlertLog>[];
+  /** Break/fix and maintenance tickets (`tickets/<id>.json`). */
+  tickets: StoredRecord<Ticket>[];
+  /** Recommended and custom maintenance schedules (`maintenance/<id>.json`). */
+  maintenance: StoredRecord<Maintenance>[];
+  /** Print log records (`prints/<yyyy>/<id>.json`). */
+  prints: StoredRecord<PrintRecord>[];
+  /** Private notes and articles (`notes/<id>.json`). */
+  notes: StoredRecord<NoteRecord>[];
   /** ISO currency for prices. */
   currency: string;
   /** settings/labels.json, if it's been saved. */
@@ -28,6 +39,8 @@ export interface Workshop {
   hubRecord: HubRecord | undefined;
   /** settings/stash.json, if it's been saved. */
   stashSettings: StoredRecord<StashSettings> | undefined;
+  /** settings/lore.json, if it's been saved. */
+  loreSettings: StoredRecord<LoreSettings> | undefined;
   /** "Just brands and colors": no spool counts, weights or locations. */
   colorsOnly: boolean;
   /** What this library tracks (weighing, labels, drying...), defaults filled in. */
@@ -35,10 +48,11 @@ export interface Workshop {
   reagentById: Map<string, ResolvedReagent>;
   stashById: Map<string, StoredRecord<StashFilament>>;
   reload: () => Promise<void>;
+  patchRecord: <T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => void;
   go: (page: Page, focus?: string) => void;
 }
 
-export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets" | "prints" | "vault" | "sites" | "notices";
+export type Page = "home" | "monitor" | "my-printers" | "my-filaments" | "scan" | "bulk-add" | "edit-spools" | "settings" | "filaments" | "printers" | "lore" | "library" | "tool" | "labels" | "places" | "presets" | "prints" | "vault" | "sites" | "notices" | "tickets" | "maintenance" | "notes" | "reports";
 
 export const WorkshopContext = createContext<Workshop | null>(null);
 

@@ -1,7 +1,8 @@
 import { defaultShelf } from "../sites";
 import { asksWeight } from "../workflow";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LabelChip from "./LinkLabel";
+import { spoolAlerts } from "../notices";
 import SpoolDetail, { UsedUpDialog } from "./SpoolDetail";
 import WeighDialog from "./Weigh";
 import type { WeighStep } from "../types";
@@ -30,9 +31,15 @@ import {
 } from "../spools";
 
 /** Your individual spools of one filament: weight left, where they are, used up. */
-export default function SpoolList(props: { stash: StoredRecord<StashFilament>; reagent: ResolvedReagent }) {
-  const { stash, reagent } = props;
+export default function SpoolList(props: { stash: StoredRecord<StashFilament>; reagent: ResolvedReagent; focusSpool?: string }) {
+  const { stash, reagent, focusSpool } = props;
   const ws = useWorkshop();
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusSpool || !listRef.current) return;
+    const el = listRef.current.querySelector<HTMLElement>(`[data-spool-id="${focusSpool.replace(/"/g, '\\"')}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [focusSpool]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [weighing, setWeighing] = useState<{ id: string; step: WeighStep; asked?: boolean } | null>(null);
@@ -87,14 +94,32 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
     const left = r.remaining_g;
     const full = r.weight_g ?? 1000;
     const pct = left === undefined ? null : Math.max(0, Math.min(100, (left / full) * 100));
+    const alerts = spoolAlerts(ws.notices, r.id);
     return (
-      <div key={r.id} className={`spool-item ${r.emptied ? "used" : ""}`} onDoubleClick={() => setDetail(r.id)}>
+      <div
+        key={r.id}
+        data-spool-id={r.id}
+        className={`spool-item ${r.emptied ? "used" : ""} ${focusSpool === r.id ? "focused" : ""}`}
+        onDoubleClick={() => setDetail(r.id)}
+      >
         <Spool color={{ ...(stash.record.colors.find((c) => c.name.toLowerCase() === r.color.toLowerCase()) ?? {}), name: r.color, hex: r.hex ?? hexOf(r.color) }} size={36} traits={traits} />
         <div className="spool-main">
           <div className="row-title spool-title">
             <button className="spool-name" onClick={() => setDetail(r.id)} title="Details, notes and edits">
               {r.color} <span className="muted">#{spoolNo(r)}</span>
             </button>
+            {alerts && (
+              <button
+                type="button"
+                className={`alert-marker ${alerts.level}`}
+                title={alerts.tooltip}
+                aria-label={alerts.tooltip}
+                onClick={() => ws.go("notices", `spool:${r.id}`)}
+              >
+                <span className="alert-marker-dot" aria-hidden="true" />
+                {alerts.count > 1 && <span>{alerts.count}</span>}
+              </button>
+            )}
             {!r.emptied && <LabelChip target={{ kind: "spool", id: r.id }} compact />}
           </div>
           <div className="row-sub">{spoolState(r, ws.companions, ws.places)}</div>
@@ -179,7 +204,7 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
   };
 
   return (
-    <div className="spool-list">
+    <div className="spool-list" ref={listRef}>
       <div className="section-title">
         Your spools <span className="muted">· {mine.length - empty.length + untracked}</span>
       </div>

@@ -32,6 +32,8 @@ pub struct Library {
     /// had. Listing a kind re-reads only files that changed since, which
     /// matters on a network share where every read is a round trip.
     cache: Mutex<HashMap<String, Cached>>,
+    #[cfg(feature = "index")]
+    index: Option<crate::index::Index>,
 }
 
 struct Cached {
@@ -55,7 +57,13 @@ impl Library {
                         info.schema
                     )));
                 }
-                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
+                Ok(Library {
+                    store,
+                    info,
+                    cache: Mutex::new(HashMap::new()),
+                    #[cfg(feature = "index")]
+                    index: None,
+                })
             }
             None => {
                 if !store.list("")?.is_empty() {
@@ -72,7 +80,13 @@ impl Library {
                     extra: Map::new(),
                 };
                 store.write(LIBRARY_FILE, &to_pretty(&info)?, Expect::Absent)?;
-                Ok(Library { store, info, cache: Mutex::new(HashMap::new()) })
+                Ok(Library {
+                    store,
+                    info,
+                    cache: Mutex::new(HashMap::new()),
+                    #[cfg(feature = "index")]
+                    index: None,
+                })
             }
         }
     }
@@ -99,6 +113,42 @@ impl Library {
         self.store.as_ref()
     }
 
+    #[cfg(feature = "index")]
+    pub fn attach_index(&mut self, index: crate::index::Index) -> Result<crate::index::ReconcileStats> {
+        let stats = index.reconcile(self.store.as_ref(), RecordKind::ALL)?;
+        self.index = Some(index);
+        Ok(stats)
+    }
+
+    #[cfg(feature = "index")]
+    pub fn reconcile(&self) -> Result<Option<crate::index::ReconcileStats>> {
+        match &self.index {
+            Some(idx) => Ok(Some(idx.reconcile(self.store.as_ref(), RecordKind::ALL)?)),
+            None => Ok(None),
+        }
+    }
+
+    #[cfg(feature = "index")]
+    fn refresh_index_from_store(&self, kind: RecordKind, path: &str) {
+        let Some(idx) = &self.index else { return };
+        match self.store.read(path) {
+            Ok(Some(bytes)) => {
+                if let Ok(record @ Value::Object(_)) = serde_json::from_slice::<Value>(&bytes) {
+                    let rec = StoredRecord { path: path.to_string(), version: version_of(&bytes), record };
+                    let (size, mtime) = match self.store.stat(path) {
+                        Ok(Some(e)) if e.size == bytes.len() as u64 => (e.size, e.modified.unwrap_or(0)),
+                        _ => (bytes.len() as u64, 0),
+                    };
+                    let _ = idx.put(kind, &rec, size, mtime);
+                }
+            }
+            Ok(None) => {
+                let _ = idx.remove(path);
+            }
+            Err(_) => {}
+        }
+    }
+
     /// Saves one of your records. `path` and `expect` come from the loaded
     /// file when editing; a new record goes to its kind's folder and must not
     /// exist yet, so two computers can't silently create the same one.
@@ -110,6 +160,20 @@ impl Library {
         expect: Option<Version>,
         device_id: &str,
     ) -> Result<(String, Version)> {
+        let saved = self.save_record_full(kind, record, path, expect, device_id)?;
+        Ok((saved.path, saved.version))
+    }
+
+    /// Saves a record and returns the stored record with server-stamped fields
+    /// (`updated_at`, `updated_by`, `schema`).
+    pub fn save_record_full(
+        &self,
+        kind: RecordKind,
+        record: Value,
+        path: Option<&str>,
+        expect: Option<Version>,
+        device_id: &str,
+    ) -> Result<StoredRecord> {
         let Value::Object(mut obj) = record else {
             return Err(Error::Invalid("record must be a JSON object".into()));
         };
@@ -153,6 +217,14 @@ impl Library {
                 let f: StashFilament = serde_json::from_value(v).map_err(bad)?;
                 if f.id != f.reagent_id {
                     return Err(Error::Invalid("stash filament id must equal its reagent_id".into()));
+                }
+                if let Some(ks) = &f.keep_stocked {
+                    ks.check().map_err(Error::Invalid)?;
+                }
+                for c in &f.colors {
+                    if let Some(ks) = &c.keep_stocked {
+                        ks.check().map_err(Error::Invalid)?;
+                    }
                 }
                 let p = format!("stash/filaments/{}.json", f.id);
                 (f.id, p)
@@ -330,6 +402,167 @@ impl Library {
                 let p = format!("notices/{id}.json");
                 (id, p)
             }
+            RecordKind::AlertLog => {
+                // Permanent history of a cleared or resolved notice:
+                // `alert-log/<yyyy>/<notice id>--<yyyymmddThhmmss>.json`.
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if !is_valid_alert_log_id(&id) {
+                    return Err(Error::Invalid(format!("alert log id {id:?} must be ASCII letters, digits and dashes")));
+                }
+                if v.get("notice").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("an alert log needs its notice id".into()));
+                }
+                let nkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::NOTICE_KINDS.contains(&nkind) {
+                    return Err(Error::Invalid(format!("alert log kind {nkind:?} must be one of {:?}", crate::model::NOTICE_KINDS)));
+                }
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("an alert log needs a title".into()));
+                }
+                if let Some(l) = v.get("level") {
+                    if !matches!(l.as_str(), Some("info" | "warning" | "critical")) {
+                        return Err(Error::Invalid("an alert log's level is info, warning or critical".into()));
+                    }
+                }
+                let how = v.get("how").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::ALERT_LOG_HOWS.contains(&how) {
+                    return Err(Error::Invalid(format!("alert log how {how:?} must be one of {:?}", crate::model::ALERT_LOG_HOWS)));
+                }
+                let at = v.get("at").and_then(Value::as_str).unwrap_or("");
+                let year = at
+                    .get(0..4)
+                    .filter(|y| y.chars().all(|c| c.is_ascii_digit()))
+                    .ok_or_else(|| Error::Invalid("an alert log needs when it happened (at, RFC3339)".into()))?;
+                let p = format!("alert-log/{year}/{id}.json");
+                (id, p)
+            }
+            RecordKind::Ticket => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a ticket needs a title".into()));
+                }
+                let status = v.get("status").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::TICKET_STATUSES.contains(&status) {
+                    return Err(Error::Invalid(format!("ticket status {status:?} must be one of {:?}", crate::model::TICKET_STATUSES)));
+                }
+                let tkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::TICKET_KINDS.contains(&tkind) {
+                    return Err(Error::Invalid(format!("ticket kind {tkind:?} must be one of {:?}", crate::model::TICKET_KINDS)));
+                }
+                if v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a ticket needs a printer".into()));
+                }
+                if let Some(d) = v.get("down") {
+                    if !d.is_boolean() {
+                        return Err(Error::Invalid("ticket down flag must be true or false".into()));
+                    }
+                }
+                let p = format!("tickets/{id}.json");
+                (id, p)
+            }
+            RecordKind::Maintenance => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a maintenance schedule needs a printer".into()));
+                }
+                if v.get("task").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a maintenance schedule needs a task".into()));
+                }
+                let Some(every) = v.get("every").and_then(Value::as_object) else {
+                    return Err(Error::Invalid("a maintenance schedule needs an interval (every)".into()));
+                };
+                let mut count = 0usize;
+                for key in ["hours", "days"] {
+                    if let Some(val) = every.get(key).filter(|x| !x.is_null()) {
+                        let Some(n) = val.as_f64().filter(|n| n.is_finite() && *n > 0.0) else {
+                            return Err(Error::Invalid(format!("maintenance interval {key} must be > 0")));
+                        };
+                        let _ = n;
+                        count += 1;
+                    }
+                }
+                if let Some(val) = every.get("prints").filter(|x| !x.is_null()) {
+                    let Some(n) = val.as_u64().filter(|&n| n > 0) else {
+                        return Err(Error::Invalid("maintenance interval prints must be a positive integer".into()));
+                    };
+                    let _ = n;
+                    count += 1;
+                }
+                if count == 0 {
+                    return Err(Error::Invalid("a maintenance schedule needs at least one interval (hours, days or prints)".into()));
+                }
+                if let Some(p) = v.get("paused") {
+                    if !p.is_boolean() {
+                        return Err(Error::Invalid("maintenance paused flag must be true or false".into()));
+                    }
+                }
+                if let Some(src) = v.get("source").filter(|x| !x.is_null()) {
+                    let s = src.as_str().unwrap_or("");
+                    if !crate::model::MAINTENANCE_SOURCES.contains(&s) {
+                        return Err(Error::Invalid(format!("maintenance source {s:?} must be one of {:?}", crate::model::MAINTENANCE_SOURCES)));
+                    }
+                }
+                let p = format!("maintenance/{id}.json");
+                (id, p)
+            }
+            RecordKind::Note => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a note needs a title".into()));
+                }
+                let nkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::NOTE_KINDS.contains(&nkind) {
+                    return Err(Error::Invalid(format!(
+                        "note kind {nkind:?} must be one of {:?}",
+                        crate::model::NOTE_KINDS
+                    )));
+                }
+                let vis = v.get("visibility").and_then(Value::as_str).unwrap_or("");
+                if vis != "private" {
+                    return Err(Error::Invalid("notes must have visibility \"private\"".into()));
+                }
+                if let Some(body_val) = v.get("body") {
+                    let Some(body) = body_val.as_str() else {
+                        return Err(Error::Invalid("note body must be a string".into()));
+                    };
+                    if body.len() > crate::model::NOTE_MAX_BODY_BYTES {
+                        return Err(Error::Invalid(format!(
+                            "note body exceeds {} bytes",
+                            crate::model::NOTE_MAX_BODY_BYTES
+                        )));
+                    }
+                }
+                if let Some(p) = v.get("pinned") {
+                    if !p.is_boolean() {
+                        return Err(Error::Invalid("note pinned flag must be true or false".into()));
+                    }
+                }
+                if let Some(mentions_val) = v.get("mentions") {
+                    let Some(mentions) = mentions_val.as_array() else {
+                        return Err(Error::Invalid("note mentions must be an array".into()));
+                    };
+                    for m in mentions {
+                        let mkind = m.get("kind").and_then(Value::as_str).unwrap_or("");
+                        let mid = m.get("id").and_then(Value::as_str).unwrap_or("").trim();
+                        if !crate::model::NOTE_MENTION_KINDS.contains(&mkind) || mid.is_empty() {
+                            return Err(Error::Invalid(format!(
+                                "each note mention needs a valid kind ({:?}) and non-empty id",
+                                crate::model::NOTE_MENTION_KINDS
+                            )));
+                        }
+                    }
+                }
+                if let Some(tags_val) = v.get("tags") {
+                    let Some(tags) = tags_val.as_array() else {
+                        return Err(Error::Invalid("note tags must be an array".into()));
+                    };
+                    if tags.iter().any(|t| !t.is_string()) {
+                        return Err(Error::Invalid("each note tag must be a string".into()));
+                    }
+                }
+                let p = format!("notes/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -355,7 +588,7 @@ impl Library {
                 (id, p)
             }
         };
-        if id.is_empty() || slugify(&id) != id {
+        if kind != RecordKind::AlertLog && (id.is_empty() || slugify(&id) != id) {
             return Err(Error::Invalid(format!("id {id:?} must be a lowercase slug")));
         }
         let (path, expect) = match path {
@@ -366,13 +599,36 @@ impl Library {
             return Err(Error::BadPath(path));
         }
         self.forget(&path);
-        let version = self.store.write(&path, &to_pretty(&Value::Object(obj))?, expect)?;
-        Ok((path, version))
+        let stored_value = Value::Object(obj);
+        let bytes = to_pretty(&stored_value)?;
+        let version = match self.store.write(&path, &bytes, expect) {
+            Ok(v) => v,
+            Err(e @ (Error::Changed(_) | Error::Exists(_))) => {
+                #[cfg(feature = "index")]
+                self.refresh_index_from_store(kind, &path);
+                return Err(e);
+            }
+            Err(e) => return Err(e),
+        };
+        let stored = StoredRecord { path, version, record: stored_value };
+        #[cfg(feature = "index")]
+        if let Some(idx) = &self.index {
+            let (size, mtime) = match self.store.stat(&stored.path) {
+                Ok(Some(e)) if e.size == bytes.len() as u64 => (e.size, e.modified.unwrap_or(0)),
+                _ => (bytes.len() as u64, 0),
+            };
+            let _ = idx.put(kind, &stored, size, mtime);
+        }
+        Ok(stored)
     }
 
     /// All of your records of one kind, with sync-conflict copies and broken
     /// files reported separately.
     pub fn list_records(&self, kind: RecordKind) -> Result<(Vec<StoredRecord>, Vec<String>)> {
+        #[cfg(feature = "index")]
+        if let Some(idx) = &self.index {
+            return idx.list(kind);
+        }
         let mut out = Vec::new();
         let mut problems = Vec::new();
         for e in self.store.list(kind.dir().trim_end_matches('/'))? {
@@ -412,14 +668,26 @@ impl Library {
     }
 
     pub fn delete_record(&self, path: &str, expect: Version) -> Result<()> {
-        if ![RecordKind::Reagent, RecordKind::Companion, RecordKind::StashFilament, RecordKind::Spool, RecordKind::Place, RecordKind::Setting, RecordKind::Label, RecordKind::Journal, RecordKind::Preset, RecordKind::Attunement, RecordKind::Pack, RecordKind::Print, RecordKind::Artifact, RecordKind::Watcher, RecordKind::Notice]
-            .iter()
-            .any(|k| path.starts_with(k.dir()))
-        {
+        #[cfg_attr(not(feature = "index"), allow(unused_variables))]
+        let Some(kind) = RecordKind::from_path(path) else {
             return Err(Error::BadPath(path.to_string()));
-        }
+        };
         self.forget(path);
-        self.store.remove(path, Expect::Version(expect))
+        match self.store.remove(path, Expect::Version(expect)) {
+            Ok(()) => {
+                #[cfg(feature = "index")]
+                if let Some(idx) = &self.index {
+                    let _ = idx.remove(path);
+                }
+                Ok(())
+            }
+            Err(e @ Error::Changed(_)) => {
+                #[cfg(feature = "index")]
+                self.refresh_index_from_store(kind, path);
+                Err(e)
+            }
+            Err(e) => Err(e),
+        }
     }
 
     /// Drops a record from the read cache, so the next list reads the file.
@@ -463,9 +731,77 @@ pub enum RecordKind {
     /// Something that wants your attention, shown on the Notifications page
     /// (spec §6g): `notices/<id>.json`.
     Notice,
+    /// Permanent history of a cleared or resolved notice (B13 L3):
+    /// `alert-log/<yyyy>/<log id>.json`.
+    AlertLog,
+    /// A break/fix or maintenance ticket (spec §5): `tickets/<id>.json`.
+    Ticket,
+    /// A recommended or custom maintenance schedule (B13 L4): `maintenance/<id>.json`.
+    Maintenance,
+    /// A private note or article with `@`-mentions (B13 L5): `notes/<id>.json`.
+    Note,
+}
+
+/// AlertLog ids take `<notice id>--<yyyymmddThhmmss>`: file-safe ASCII letters,
+/// digits and dashes, with no leading/trailing dash.
+fn is_valid_alert_log_id(id: &str) -> bool {
+    !id.is_empty()
+        && !id.starts_with('-')
+        && !id.ends_with('-')
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
 
 impl RecordKind {
+    pub const ALL: &'static [RecordKind] = &[
+        RecordKind::Reagent,
+        RecordKind::Companion,
+        RecordKind::StashFilament,
+        RecordKind::Spool,
+        RecordKind::Place,
+        RecordKind::Setting,
+        RecordKind::Label,
+        RecordKind::Journal,
+        RecordKind::Preset,
+        RecordKind::Attunement,
+        RecordKind::Pack,
+        RecordKind::Print,
+        RecordKind::Artifact,
+        RecordKind::Watcher,
+        RecordKind::Notice,
+        RecordKind::AlertLog,
+        RecordKind::Ticket,
+        RecordKind::Maintenance,
+        RecordKind::Note,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RecordKind::Reagent => "reagent",
+            RecordKind::Companion => "companion",
+            RecordKind::StashFilament => "stash_filament",
+            RecordKind::Spool => "spool",
+            RecordKind::Place => "place",
+            RecordKind::Setting => "setting",
+            RecordKind::Label => "label",
+            RecordKind::Journal => "journal",
+            RecordKind::Preset => "preset",
+            RecordKind::Attunement => "attunement",
+            RecordKind::Pack => "pack",
+            RecordKind::Print => "print",
+            RecordKind::Artifact => "artifact",
+            RecordKind::Watcher => "watcher",
+            RecordKind::Notice => "notice",
+            RecordKind::AlertLog => "alert_log",
+            RecordKind::Ticket => "ticket",
+            RecordKind::Maintenance => "maintenance",
+            RecordKind::Note => "note",
+        }
+    }
+
+    pub fn from_path(path: &str) -> Option<RecordKind> {
+        Self::ALL.iter().copied().find(|k| path.starts_with(k.dir()))
+    }
+
     pub fn dir(self) -> &'static str {
         match self {
             RecordKind::Reagent => "reagents/",
@@ -483,6 +819,10 @@ impl RecordKind {
             RecordKind::Artifact => "artifacts/",
             RecordKind::Watcher => "watchers/",
             RecordKind::Notice => "notices/",
+            RecordKind::AlertLog => "alert-log/",
+            RecordKind::Ticket => "tickets/",
+            RecordKind::Maintenance => "maintenance/",
+            RecordKind::Note => "notes/",
         }
     }
     fn noun(self) -> &'static str {
@@ -502,6 +842,10 @@ impl RecordKind {
             RecordKind::Artifact => "model",
             RecordKind::Watcher => "watcher",
             RecordKind::Notice => "notice",
+            RecordKind::AlertLog => "alert log",
+            RecordKind::Ticket => "ticket",
+            RecordKind::Maintenance => "maintenance schedule",
+            RecordKind::Note => "note",
         }
     }
 }
@@ -815,5 +1159,339 @@ mod tests {
         // A deleted file is gone from the list.
         lib.delete_record(&c[0].path, c[0].version.clone()).unwrap();
         assert!(lib.list_records(RecordKind::Place).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn tickets_save_list_validate_and_delete() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Ticket.as_str(), "ticket");
+        assert_eq!(RecordKind::Ticket.dir(), "tickets/");
+        assert_eq!(RecordKind::from_path("tickets/hotend-clog.json"), Some(RecordKind::Ticket));
+
+        let ticket = json!({
+            "id": "hotend-clog",
+            "schema": 1,
+            "title": "Hotend clog",
+            "status": "open",
+            "kind": "break_fix",
+            "companion": "bambu-a1",
+            "down": true,
+            "opened_at": "2026-12-20T20:00:00Z",
+            "down_from": "2026-12-20T20:00:00Z",
+            "activity": [
+                { "at": "2026-12-20T20:00:00Z", "by": "desk-mac", "text": "Nozzle jammed mid-print." }
+            ],
+            "tags": ["hotend"]
+        });
+        let (path, v1) = lib.save_record(RecordKind::Ticket, ticket.clone(), None, None, "desk-mac").unwrap();
+        assert_eq!(path, "tickets/hotend-clog.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Ticket).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Ticket = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.title, "Hotend clog");
+        assert_eq!(parsed.companion, "bambu-a1");
+        assert!(parsed.down);
+        assert_eq!(parsed.activity.len(), 1);
+
+        // Validation rejects missing title, bad status, bad kind, missing companion.
+        for bad in [
+            json!({"id": "t1", "title": "   ", "status": "open", "kind": "break_fix", "companion": "a1"}),
+            json!({"id": "t2", "title": "Ok", "status": "closed", "kind": "break_fix", "companion": "a1"}),
+            json!({"id": "t3", "title": "Ok", "status": "open", "kind": "bogus", "companion": "a1"}),
+            json!({"id": "t4", "title": "Ok", "status": "open", "kind": "break_fix", "companion": ""}),
+        ] {
+            assert!(lib.save_record(RecordKind::Ticket, bad, None, None, "d").is_err());
+        }
+
+        // Delete works via RecordKind::from_path allow-list.
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Ticket).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn alert_logs_save_list_validate_and_idempotent() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::AlertLog.as_str(), "alert_log");
+        assert_eq!(RecordKind::AlertLog.dir(), "alert-log/");
+        assert_eq!(
+            RecordKind::from_path("alert-log/2026/print-done-kobra--20261221T101500.json"),
+            Some(RecordKind::AlertLog)
+        );
+
+        let entry = json!({
+            "id": "print-done-kobra--20261221T101500",
+            "schema": 1,
+            "notice": "print-done-kobra",
+            "kind": "print_done",
+            "level": "info",
+            "title": "Kobra finished benchy.gcode",
+            "text": "Take it off the plate.",
+            "at": "2026-12-21T10:15:00Z",
+            "cleared_at": "2026-12-21T10:30:00Z",
+            "cleared_by": "desk-mac",
+            "how": "cleared",
+            "about": { "printer": "kobra-s1", "file": "benchy.gcode" }
+        });
+        let (path, v1) = lib.save_record(RecordKind::AlertLog, entry.clone(), None, None, "desk-mac").unwrap();
+        assert_eq!(path, "alert-log/2026/print-done-kobra--20261221T101500.json");
+
+        // Second save of the same log id is refused with Error::Exists (no duplicate, no overwrite).
+        let second = lib.save_record(RecordKind::AlertLog, entry.clone(), None, None, "other-mac");
+        assert!(matches!(second, Err(Error::Exists(_))), "expected Exists, got {second:?}");
+
+        let (list, problems) = lib.list_records(RecordKind::AlertLog).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::AlertLog = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.notice, "print-done-kobra");
+        assert_eq!(parsed.how, "cleared");
+        assert_eq!(parsed.about.as_ref().and_then(|a| a.printer.as_deref()), Some("kobra-s1"));
+
+        // Validation rejects bad kind, bad how, bad level, missing year in at, missing notice/title, bad id.
+        for bad in [
+            json!({"id": "a--20261221T100000", "notice": "", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "bogus", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": " ", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "level": "loud", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "vanished"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": "Hi", "at": "soon", "how": "cleared"}),
+            json!({"id": "../evil", "notice": "a", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+        ] {
+            assert!(lib.save_record(RecordKind::AlertLog, bad, None, None, "d").is_err());
+        }
+
+        // Delete works via RecordKind::from_path allow-list (with year folder).
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::AlertLog).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn maintenance_save_list_validate_delete_and_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Maintenance.as_str(), "maintenance");
+        assert_eq!(RecordKind::Maintenance.dir(), "maintenance/");
+        assert_eq!(
+            RecordKind::from_path("maintenance/h2d-lubricate-z.json"),
+            Some(RecordKind::Maintenance)
+        );
+
+        let sched = json!({
+            "id": "h2d-lubricate-z",
+            "schema": 1,
+            "companion": "h2d",
+            "task": "Lubricate Z lead screws",
+            "every": { "hours": 200, "days": 90, "prints": null },
+            "created_at": "2026-12-01T00:00:00Z",
+            "last_done": { "at": "2026-12-10T12:00:00Z", "by": "desk-mac" },
+            "paused": false,
+            "source": "recommended",
+            "template": "lubricate-z"
+        });
+        let (path, v1) = lib.save_record(RecordKind::Maintenance, sched, None, None, "desk-mac").unwrap();
+        assert_eq!(path, "maintenance/h2d-lubricate-z.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Maintenance).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Maintenance = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.companion, "h2d");
+        assert_eq!(parsed.task, "Lubricate Z lead screws");
+        assert_eq!(parsed.every.hours, Some(200.0));
+        assert_eq!(parsed.every.days, Some(90.0));
+        assert_eq!(parsed.every.prints, None);
+        assert!(!parsed.paused);
+
+        // Validation rejects empty/non-positive every, missing companion/task, bad source.
+        for bad in [
+            json!({"id": "m1", "companion": "h2d", "task": "Clean", "every": {}}),
+            json!({"id": "m2", "companion": "h2d", "task": "Clean", "every": {"hours": null, "days": null, "prints": null}}),
+            json!({"id": "m3", "companion": "h2d", "task": "Clean", "every": {"hours": 0}}),
+            json!({"id": "m4", "companion": "h2d", "task": "Clean", "every": {"days": -5}}),
+            json!({"id": "m5", "companion": "h2d", "task": "Clean", "every": {"prints": 0}}),
+            json!({"id": "m6", "companion": "", "task": "Clean", "every": {"hours": 10}}),
+            json!({"id": "m7", "companion": "h2d", "task": "   ", "every": {"hours": 10}}),
+            json!({"id": "m8", "companion": "h2d", "task": "Clean", "every": {"hours": 10}, "source": "vendor"}),
+        ] {
+            assert!(lib.save_record(RecordKind::Maintenance, bad, None, None, "d").is_err());
+        }
+
+        // maintenance_due is accepted as a Notice kind.
+        let notice = json!({
+            "id": "maint-h2d-lubricate-z",
+            "kind": "maintenance_due",
+            "level": "info",
+            "title": "H2D: Lubricate Z lead screws",
+            "at": "2026-12-21T10:00:00Z",
+            "about": { "printer": "h2d" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "desk-mac").unwrap().0,
+            "notices/maint-h2d-lubricate-z.json"
+        );
+
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Maintenance).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn note_save_list_validate_and_delete() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Note.as_str(), "note");
+        assert_eq!(RecordKind::Note.dir(), "notes/");
+        assert_eq!(RecordKind::from_path("notes/petg-drying-guide.json"), Some(RecordKind::Note));
+
+        let note = json!({
+            "id": "petg-drying-guide",
+            "schema": 1,
+            "kind": "article",
+            "title": "PETG drying guide",
+            "body": "Dry @[Sunlu PETG](reagent:sunlu-petg) at 65C before loading on @[H2D](companion:h2d).",
+            "tags": ["drying", "petg"],
+            "mentions": [
+                { "kind": "reagent", "id": "sunlu-petg" },
+                { "kind": "companion", "id": "h2d" }
+            ],
+            "visibility": "private",
+            "pinned": true,
+            "created_at": "2026-12-21T08:00:00Z"
+        });
+        let (path, v1) = lib.save_record(RecordKind::Note, note, None, None, "desk-mac").unwrap();
+        assert_eq!(path, "notes/petg-drying-guide.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Note).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Note = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.title, "PETG drying guide");
+        assert_eq!(parsed.kind, "article");
+        assert_eq!(parsed.visibility, "private");
+        assert!(parsed.pinned);
+        assert_eq!(parsed.mentions.len(), 2);
+
+        // Validation rejects empty title, bad kind, non-private visibility, bad mention kind/id, oversized body, non-bool pinned.
+        let huge_body = "a".repeat(crate::model::NOTE_MAX_BODY_BYTES + 1);
+        for bad in [
+            json!({"id": "n1", "kind": "note", "title": "   ", "body": "x", "visibility": "private"}),
+            json!({"id": "n2", "kind": "blog", "title": "Ok", "body": "x", "visibility": "private"}),
+            json!({"id": "n3", "kind": "note", "title": "Ok", "body": "x", "visibility": "public"}),
+            json!({"id": "n4", "kind": "note", "title": "Ok", "body": "x"}),
+            json!({"id": "n5", "kind": "note", "title": "Ok", "body": huge_body, "visibility": "private"}),
+            json!({"id": "n6", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "pinned": "yes"}),
+            json!({"id": "n7", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "mentions": [{"kind": "bogus", "id": "a"}]}),
+            json!({"id": "n8", "kind": "note", "title": "Ok", "body": "x", "visibility": "private", "mentions": [{"kind": "companion", "id": ""}]}),
+        ] {
+            assert!(lib.save_record(RecordKind::Note, bad, None, None, "d").is_err());
+        }
+
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Note).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn keep_stocked_validation_and_restock_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+
+        // Valid filament-level and color-level keep_stocked.
+        let ok = json!({
+            "id": "sunlu-petg",
+            "reagent_id": "sunlu-petg",
+            "keep_stocked": { "min_spools": 2, "min_g": 1500 },
+            "colors": [
+                { "name": "Black", "spools": 0, "keep_stocked": { "min_spools": 1 } },
+                { "name": "White", "spools": 0, "keep_stocked": { "min_g": 500.5 } }
+            ]
+        });
+        let (path, _) = lib.save_record(RecordKind::StashFilament, ok, None, None, "d").unwrap();
+        assert_eq!(path, "stash/filaments/sunlu-petg.json");
+
+        // Invalid keep_stocked cases: empty object, null values, zero, negative (on filament or color).
+        for bad in [
+            json!({"id": "b1", "reagent_id": "b1", "keep_stocked": {}, "colors": []}),
+            json!({"id": "b2", "reagent_id": "b2", "keep_stocked": {"min_spools": null, "min_g": null}, "colors": []}),
+            json!({"id": "b3", "reagent_id": "b3", "keep_stocked": {"min_spools": 0}, "colors": []}),
+            json!({"id": "b4", "reagent_id": "b4", "keep_stocked": {"min_g": 0}, "colors": []}),
+            json!({"id": "b5", "reagent_id": "b5", "keep_stocked": {"min_g": -10}, "colors": []}),
+            json!({"id": "b6", "reagent_id": "b6", "keep_stocked": {"min_spools": -1}, "colors": []}),
+            json!({"id": "b7", "reagent_id": "b7", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {}}]}),
+            json!({"id": "b8", "reagent_id": "b8", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {"min_spools": 0}}]}),
+            json!({"id": "b9", "reagent_id": "b9", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {"min_g": -5}}]}),
+        ] {
+            assert!(lib.save_record(RecordKind::StashFilament, bad, None, None, "d").is_err());
+        }
+
+        // restock is accepted as a Notice kind and AlertLog kind.
+        let notice = json!({
+            "id": "restock-sunlu-petg",
+            "kind": "restock",
+            "level": "info",
+            "mode": "condition",
+            "title": "SUNLU PETG is running low",
+            "text": "0 unopened spools, 420 g left (~12 days left).",
+            "at": "2026-12-21T11:00:00Z",
+            "link": { "page": "my-filaments", "focus": "sunlu-petg", "label": "Open the filament" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "d").unwrap().0,
+            "notices/restock-sunlu-petg.json"
+        );
+        let log = json!({
+            "id": "restock-sunlu-petg--20261221T110000",
+            "notice": "restock-sunlu-petg",
+            "kind": "restock",
+            "level": "info",
+            "title": "SUNLU PETG is running low",
+            "at": "2026-12-21T11:00:00Z",
+            "cleared_at": "2026-12-21T12:00:00Z",
+            "how": "resolved_itself"
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::AlertLog, log, None, None, "d").unwrap().0,
+            "alert-log/2026/restock-sunlu-petg--20261221T110000.json"
+        );
+    }
+
+    #[test]
+    fn spool_exposed_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+
+        let notice = json!({
+            "id": "exposed-sunlu-petg-black-1",
+            "kind": "spool_exposed",
+            "level": "info",
+            "mode": "condition",
+            "title": "SUNLU PETG Black #1 has been open too long",
+            "text": "20 days in open air. PETG is usually fine for about 14. Consider drying it.",
+            "at": "2026-12-21T12:00:00Z",
+            "link": { "page": "my-filaments", "focus": "sunlu-petg#sunlu-petg-black-1", "label": "Open the filament" },
+            "about": { "spool": "sunlu-petg-black-1" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "d").unwrap().0,
+            "notices/exposed-sunlu-petg-black-1.json"
+        );
+
+        let log = json!({
+            "id": "exposed-sunlu-petg-black-1--20261221T120000",
+            "notice": "exposed-sunlu-petg-black-1",
+            "kind": "spool_exposed",
+            "level": "info",
+            "title": "SUNLU PETG Black #1 has been open too long",
+            "at": "2026-12-21T12:00:00Z",
+            "cleared_at": "2026-12-21T13:00:00Z",
+            "how": "resolved_itself",
+            "about": { "spool": "sunlu-petg-black-1" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::AlertLog, log, None, None, "d").unwrap().0,
+            "alert-log/2026/exposed-sunlu-petg-black-1--20261221T120000.json"
+        );
     }
 }

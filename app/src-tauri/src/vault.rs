@@ -43,7 +43,7 @@ pub(crate) fn device(state: &AppState) -> String {
 }
 
 fn store_settings(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRecord>)> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
     let rec = recs.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTING_ID));
@@ -173,14 +173,14 @@ fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
 }
 
 pub(crate) fn save(state: &AppState, kind: RecordKind, v: Value, old: Option<&StoredRecord>) -> CmdResult<StoredRecord> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (path, version) = lib.save_record(kind, v.clone(), old.map(|r| r.path.as_str()), old.map(|r| r.version.clone()), &device(state)).map_err(err)?;
     Ok(StoredRecord { path, version, record: v })
 }
 
 pub(crate) fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     Ok(lib.list_records(RecordKind::Artifact).map_err(err)?.0)
 }
@@ -543,7 +543,7 @@ fn locate_now(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
 
 fn remove_now(state: &AppState, id: &str) -> CmdResult<()> {
     let (_, rec) = find(state, id)?;
-    let lib = state.library.lock().unwrap();
+    let lib = state.library.read().unwrap();
     lib.as_ref().ok_or("Pick a library folder first.")?.delete_record(&rec.path, rec.version.clone()).map_err(err)
 }
 
