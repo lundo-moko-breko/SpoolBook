@@ -139,11 +139,12 @@ export function LoreSidebarToggle(props: {
       className={`lore-toggle-btn ${props.open ? "open" : ""} ${props.compact ? "compact" : ""}`}
       aria-expanded={props.open}
       aria-controls="lore-sidebar-panel"
+      aria-label={count > 0 ? `Lore, ${count} need attention` : "Lore"}
       title={props.open ? "Hide Lore sidebar (⌘L / Ctrl+L)" : "Show Lore sidebar (⌘L / Ctrl+L)"}
       onClick={props.onToggle}
     >
       <Icon name="tome" size={16} />
-      <span>Lore</span>
+      <span className="lore-toggle-label">Lore</span>
       {count > 0 && (
         <span
           className="lore-toggle-badge"
