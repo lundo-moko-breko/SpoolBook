@@ -1126,6 +1126,8 @@ export interface Live {
   fans?: LiveFan[];
   /** Filament units with their own sensors or dryer (ACE, AMS). */
   feeders?: LiveFeeder[];
+  /** Automatic plate-cleared watch state from the watching computer, when active. */
+  plate_watch?: PlateWatch;
 }
 
 export interface LiveFan {
@@ -1217,6 +1219,25 @@ export interface LiveEntry {
   host?: string;
   live: Live;
   at: string;
+}
+
+export interface CameraHealth {
+  connected: boolean;
+  viewers: number;
+  fps: number;
+  last_frame_age_ms: number | null;
+  fails: number;
+  last_error: string | null;
+}
+
+export type PlateState = "no_empty_picture" | "waiting" | "objects" | "clear" | "unsure";
+
+export interface PlateWatch {
+  state: PlateState;
+  ended_at: string | null;
+  checked_at: string | null;
+  cleared_at: string | null;
+  finished_picture: string | null;
 }
 
 /** A print from the printer's own history. */

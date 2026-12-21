@@ -1337,6 +1337,13 @@ button.live-slot:disabled { cursor: default; }
 .live-picture-note { font-size: 13px; opacity: 0.8; padding: 12px; text-align: center; }
 .live-picture-state { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; border-color: transparent; }
 .live-picture-state.printing { background: var(--accent); }
+.cam-health-dot { position: absolute; top: 10px; right: 10px; z-index: 3; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45); }
+.cam-health-dot.ok { background: #22c55e; }
+.cam-health-dot.warn { background: #f59e0b; }
+.cam-health-dot.bad { background: #ef4444; }
+.cam-health-dot.wall-cam-health { top: auto; bottom: 8px; right: 8px; }
+.plate-not-cleared { color: #f59e0b; }
+.wall-plate-note { position: absolute; bottom: 8px; left: 8px; z-index: 3; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.65); color: #fcd34d; pointer-events: none; }
 .live-picture-pick { align-self: flex-start; }
 .live-picture-row { align-self: flex-start; }
 .live-info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
