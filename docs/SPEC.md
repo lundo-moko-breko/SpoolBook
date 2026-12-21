@@ -683,7 +683,7 @@ The Lore is SpoolBook's own knowledge, shipped as data files with the app and up
 
 ### Lore (one area, tabs)
 
-Lore is one top-level area in the sidebar with tabs, replacing the separate Catalog section:
+Lore is one area in **My workshop** (after Model sites) with tabs, replacing the separate Catalog section:
 
 - **Catalog folds into Lore:** Filaments, Printers, Print log, Alerts, and Sources live as tabs inside Lore, remembering the last tab per device (defaulting to Filaments), with room for Tickets, Notes, and Reports as they land. Model sites moves into **My workshop** after Vault.
 - **Tickets & Under Maintenance:** Break/fix tickets are their own section in Lore. A printer down for repair shows **Under Maintenance** across the UI (monitor, printer lists, queue, and print launcher) and is taken offline for the queue until the ticket closes.

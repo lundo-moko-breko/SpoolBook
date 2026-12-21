@@ -23,6 +23,7 @@ export const NAV: NavSection[] = [
       { id: "my-printers", label: "My printers", icon: "anvil" },
       { id: "vault", label: "Vault", icon: "vault" },
       { id: "sites", label: "Model sites", icon: "portal" },
+      { id: "lore", label: "Lore", icon: "scroll" },
       { id: "presets", label: "Print setup", icon: "wand" },
       { id: "monitor", label: "Printer monitor", icon: "mirror" },
       { id: "my-filaments", label: "My filaments", icon: "flask" },
@@ -37,13 +38,6 @@ export const NAV: NavSection[] = [
       { id: "bulk-add", label: "Bulk add spools", colorsLabel: "Bulk add colors", icon: "chest" },
       { id: "edit-spools", label: "Edit spools", icon: "quill", spoolsOnly: true },
       { id: "scan", label: "Scan station", icon: "orb" },
-    ],
-  },
-  {
-    id: "lore",
-    title: "Lore",
-    items: [
-      { id: "lore", label: "Lore", icon: "scroll" },
     ],
   },
 ];
