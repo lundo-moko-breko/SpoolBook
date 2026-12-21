@@ -1,9 +1,9 @@
 //! Desktop-only syslog / SIEM log forwarding commands and library save hooks (Lore L8).
 //!
-//! Seam for Claude's follow-up:
-//! - `Destination::tls` and `Destination::secret_ref` are validated/stored untouched in
-//!   `Settings::forward_destinations` (`settings.json`).
-//! - `forward_set_now` rejects enabling `TransportKind::Tls` until TLS transport lands.
+//! Destinations live in `settings.json` (never the synced library). A TLS
+//! client identity (certificate + private key PEM) lives only in the system
+//! keychain, under `forward-client-<destination id>`; settings hold just that
+//! reference.
 
 use std::collections::BTreeMap;
 
@@ -255,9 +255,9 @@ pub(crate) fn forward_set_now(state: &AppState, destinations: Vec<Destination>) 
         if d.port == 0 {
             return Err(format!("Destination \"{}\" needs a port between 1 and 65535.", d.name));
         }
-        // Seam: Claude replaces this guard once RFC 5425 TLS is wired in.
         if d.transport == TransportKind::Tls && d.enabled {
-            return Err("TLS forwarding is coming in the next update and cannot be enabled yet.".into());
+            // Catch a bad CA paste now instead of as a retry loop later.
+            spoolbook_forward::client_config(d.tls.as_ref(), None).map_err(|e| format!("Destination \"{}\": {e}", d.name))?;
         }
     }
     let settings = {
@@ -283,6 +283,42 @@ pub(crate) fn forward_set(state: State<'_, AppState>, destinations: Vec<Destinat
 #[tauri::command]
 pub(crate) fn forward_status(state: State<'_, AppState>) -> Vec<DestStatus> {
     state.forwarder.status()
+}
+
+fn identity_entry(reference: &str) -> CmdResult<keyring::Entry> {
+    keyring::Entry::new(crate::KEYCHAIN_SERVICE, &format!("forward-client-{reference}")).map_err(|e| format!("Keychain: {e}").into())
+}
+
+/// Lets the forwarder read TLS client identities from the keychain.
+pub(crate) fn install_identity_loader() {
+    spoolbook_forward::set_identity_loader(Some(std::sync::Arc::new(|reference: &str| {
+        identity_entry(reference)
+            .map_err(|e| e.to_string())?
+            .get_password()
+            .map_err(|_| "The client certificate for this destination is missing from the keychain. Load it again in Settings.".to_string())
+    })));
+}
+
+/// Stores a TLS client identity (PEM certificate chain + private key) in the
+/// keychain for a destination and returns the reference to save on it. The PEM
+/// is checked first and never written anywhere else.
+#[tauri::command]
+pub(crate) fn forward_set_client_identity(id: String, pem: String) -> CmdResult<String> {
+    if id.trim().is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+        return Err("That destination id can't hold a certificate.".into());
+    }
+    spoolbook_forward::parse_identity(&pem).map_err(|e| e.to_string())?;
+    identity_entry(&id)?.set_password(&pem).map_err(|e| format!("Keychain: {e}"))?;
+    Ok(id)
+}
+
+/// Removes a destination's TLS client identity from the keychain.
+#[tauri::command]
+pub(crate) fn forward_clear_client_identity(id: String) -> CmdResult<()> {
+    match identity_entry(&id)?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(format!("Keychain: {e}").into()),
+    }
 }
 
 #[tauri::command]
@@ -426,7 +462,7 @@ mod tests {
     }
 
     #[test]
-    fn tls_cannot_be_enabled_and_preserves_seams() {
+    fn tls_with_a_bad_ca_is_refused_and_options_are_kept() {
         let (_dir, state) = test_state(vec![]);
         let mut tls_dest = Destination {
             id: "tls-siem".into(),

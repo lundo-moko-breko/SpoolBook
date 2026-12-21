@@ -4638,9 +4638,12 @@ version = "0.3.0"
 dependencies = [
  "chrono",
  "gethostname",
+ "rcgen",
+ "rustls",
  "serde",
  "serde_json",
  "tempfile",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]

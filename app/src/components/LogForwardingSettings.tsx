@@ -40,7 +40,7 @@ const FORMATS: { id: ForwardFormat; label: string }[] = [
 const TRANSPORTS: { id: ForwardTransport; label: string; defaultPort: number }[] = [
   { id: "udp", label: "UDP", defaultPort: 514 },
   { id: "tcp", label: "TCP (octet-counted)", defaultPort: 601 },
-  { id: "tls", label: "TLS (RFC 5425) — Coming in the next update", defaultPort: 6514 },
+  { id: "tls", label: "TLS (RFC 5425)", defaultPort: 6514 },
 ];
 
 const DEFAULT_PORTS = new Set(TRANSPORTS.map((t) => t.defaultPort));
@@ -169,7 +169,6 @@ export default function LogForwardingSettings() {
       ...editing,
       transport: next,
       port: nextPort,
-      enabled: next === "tls" ? false : editing.enabled,
     });
   };
 
@@ -205,10 +204,6 @@ export default function LogForwardingSettings() {
       setError("Port must be a whole number between 1 and 65535.");
       return;
     }
-    if (editing.transport === "tls" && editing.enabled) {
-      setError("TLS forwarding is coming in the next update and cannot be enabled yet.");
-      return;
-    }
 
     const id = isNew ? makeId(name, dests) : editing.id;
     const nextDest: ForwardDestination = {
@@ -217,7 +212,6 @@ export default function LogForwardingSettings() {
       name,
       host,
       port,
-      enabled: editing.transport === "tls" ? false : editing.enabled,
     };
 
     const nextList = isNew
@@ -247,6 +241,7 @@ export default function LogForwardingSettings() {
     try {
       const saved = await api.forwardSet(nextList);
       setDests(saved);
+      if (target?.tls?.client_cert_ref) await api.forwardClearClientIdentity(target.id).catch(() => undefined);
       setConfirmRemoveId(null);
       if (editing?.id === id) setEditing(null);
       setNotice(target ? `Removed "${target.name}".` : "Destination removed.");
@@ -255,6 +250,39 @@ export default function LogForwardingSettings() {
       setError(String(e));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const setTls = (patch: Partial<NonNullable<ForwardDestination["tls"]>>) => {
+    if (!editing) return;
+    const cur = editing.tls ?? {};
+    setEditing({ ...editing, tls: { ...cur, ...patch } });
+  };
+
+  // The certificate and key go straight to the keychain; only a reference is saved.
+  const loadClientIdentity = async (file: File | undefined) => {
+    if (!editing || !file) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const pem = await file.text();
+      const ref = await api.forwardSetClientIdentity(editing.id, pem);
+      setTls({ client_cert_ref: ref });
+      setNotice("Client certificate stored in the keychain. Save the destination to use it.");
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+
+  const clearClientIdentity = async () => {
+    if (!editing) return;
+    setError(null);
+    try {
+      await api.forwardClearClientIdentity(editing.id);
+      setTls({ client_cert_ref: undefined });
+      setNotice("Client certificate removed from the keychain. Save the destination to finish.");
+    } catch (e) {
+      setError(String(e));
     }
   };
 
@@ -387,41 +415,49 @@ export default function LogForwardingSettings() {
           {editing.transport === "tls" && (
             <div className="fwd-tls-box">
               <div className="notice small">
-                <b>Coming in the next update.</b> TLS (RFC 5425) forwarding is not built yet. You
-                can save this destination while disabled, but it cannot be enabled until TLS support
-                lands.
+                Certificates are always checked. Paste your server's CA to trust only that CA (a
+                private or home CA); leave it empty for servers with a public certificate.
               </div>
               <div className="form-grid">
                 <label className="field wide">
-                  CA certificate (PEM)
+                  CA certificate (PEM, optional)
                   <textarea
                     rows={3}
-                    disabled
-                    placeholder="Coming in the next update"
+                    placeholder="-----BEGIN CERTIFICATE-----"
                     value={editing.tls?.ca_pem ?? ""}
-                    readOnly
+                    onChange={(e) => setTls({ ca_pem: e.target.value.trim() ? e.target.value : undefined })}
                   />
                 </label>
                 <label className="field">
-                  Server name (SNI)
+                  Server name (optional)
                   <input
                     type="text"
-                    disabled
-                    placeholder="Coming in the next update"
+                    placeholder={editing.host || "Name on the server's certificate"}
                     value={editing.tls?.server_name ?? ""}
-                    readOnly
+                    onChange={(e) => setTls({ server_name: e.target.value.trim() ? e.target.value.trim() : undefined })}
                   />
                 </label>
-                <label className="field">
-                  Client certificate ref
-                  <input
-                    type="text"
-                    disabled
-                    placeholder="Coming in the next update"
-                    value={editing.tls?.client_cert_ref ?? ""}
-                    readOnly
-                  />
-                </label>
+                <div className="field">
+                  Client certificate (optional)
+                  {isNew ? (
+                    <span className="small muted">Save the destination first, then add one.</span>
+                  ) : editing.tls?.client_cert_ref ? (
+                    <span className="fwd-cert-row">
+                      <span className="tag fwd-on">In the keychain</span>
+                      <button type="button" className="btn" onClick={() => void clearClientIdentity()}>Remove</button>
+                    </span>
+                  ) : (
+                    <label className="btn fwd-cert-pick">
+                      Load PEM (certificate + key)…
+                      <input
+                        type="file"
+                        accept=".pem,.crt,.key,.txt"
+                        hidden
+                        onChange={(e) => { void loadClientIdentity(e.target.files?.[0]); e.target.value = ""; }}
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -447,14 +483,11 @@ export default function LogForwardingSettings() {
           <label className="check fwd-enable-check">
             <input
               type="checkbox"
-              checked={editing.transport === "tls" ? false : editing.enabled}
-              disabled={editing.transport === "tls"}
+              checked={editing.enabled}
               onChange={(e) => setEditing({ ...editing, enabled: e.target.checked })}
             />
             <span>
-              {editing.transport === "tls"
-                ? "Enabled (unavailable until TLS lands in the next update)"
-                : "Enabled — forward matching events automatically"}
+              Enabled — forward matching events automatically
             </span>
           </label>
 
@@ -462,7 +495,7 @@ export default function LogForwardingSettings() {
             <button
               className="btn primary"
               onClick={saveEdit}
-              disabled={saving || (editing.transport === "tls" && editing.enabled)}
+              disabled={saving}
             >
               {saving ? "Saving…" : "Save destination"}
             </button>
@@ -498,20 +531,13 @@ export default function LogForwardingSettings() {
                     </span>
                     <span className="tag">{transportLabel(d.transport)}</span>
                     <span className="tag">{formatLabel(d.format)}</span>
-                    {d.transport === "tls" && (
-                      <span className="tag warn">Coming in the next update</span>
-                    )}
                   </div>
                   <div className="fwd-card-actions">
                     <button
                       className="btn"
                       onClick={() => sendTest(d)}
-                      disabled={isTesting || saving || d.transport === "tls"}
-                      title={
-                        d.transport === "tls"
-                          ? "TLS forwarding is coming in the next update"
-                          : "Send a single test event now"
-                      }
+                      disabled={isTesting || saving}
+                      title="Send a single test event now"
                     >
                       {isTesting ? "Sending…" : "Send test"}
                     </button>

@@ -2,14 +2,13 @@
 //!
 //! Supports RFC 5424 (`local0`, SD-ID `spoolbook@32473`), CEF, and JSON lines
 //! over UDP and TCP (RFC 6587 §3.4.1 octet-counting), with durable disk queues
-//! per destination and exponential retry backoff.
-//!
-//! **Seams for Claude's follow-up:**
-//! - `transport::connect`: `TransportKind::Tls` arm (RFC 5425 syslog over TLS with `rustls`)
-//! - `Destination::tls` (`TlsOptions`) and `Destination::secret_ref`: stored and passed through untouched
+//! per destination and exponential retry backoff. TLS is RFC 5425 over rustls
+//! (see `tls.rs`): a destination's own CA is pinned, certificates are always
+//! verified, and an optional client identity comes from the app's keychain.
 
 mod format;
 mod queue;
+mod tls;
 mod transport;
 
 use std::collections::BTreeMap;
@@ -23,6 +22,7 @@ use serde::{Deserialize, Serialize};
 
 pub use format::{format, frame_for_transport, frame_octet_counted, UDP_RFC5424_MAX_BYTES};
 pub use queue::{DiskQueue, MAX_BYTES, MAX_EVENTS};
+pub use tls::{client_config, parse_identity, set_identity_loader, IdentityLoader};
 pub use transport::{connect, Transport};
 
 const APP_NAME: &str = "spoolbook";
@@ -131,10 +131,10 @@ pub struct Destination {
     pub format: Format,
     pub min_severity: Severity,
     pub categories: Vec<Category>,
-    /// Stored and passed through untouched for Claude's TLS follow-up.
+    /// TLS settings: pinned CA, server name (SNI) and the keychain reference of a client identity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tls: Option<TlsOptions>,
-    /// Keychain account name; never the secret itself. Stored and passed through untouched.
+    /// Reserved for a future shared secret (keychain account name; never the secret itself). Unused today.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secret_ref: Option<String>,
 }
@@ -611,25 +611,6 @@ mod tests {
         ev.severity = Severity::Critical;
         ev.category = Category::Print;
         assert!(!dest.matches(&ev)); // Print not in categories
-    }
-
-    #[test]
-    fn tls_seam_returns_not_built_error() {
-        let dest = Destination {
-            id: "tls1".into(),
-            name: "TLS SIEM".into(),
-            enabled: false,
-            host: "127.0.0.1".into(),
-            port: 6514,
-            transport: TransportKind::Tls,
-            format: Format::Rfc5424,
-            min_severity: Severity::Info,
-            categories: vec![Category::Alert],
-            tls: Some(TlsOptions::default()),
-            secret_ref: Some("siem-token".into()),
-        };
-        let err = connect(&dest).err().unwrap();
-        assert_eq!(err.to_string(), "TLS forwarding is not built yet");
     }
 
     #[test]

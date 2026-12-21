@@ -4437,6 +4437,8 @@ html.dock .lore-sheet-handle {
   opacity: 0.55;
   cursor: not-allowed;
 }
+.fwd-cert-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fwd-cert-pick { align-self: flex-start; cursor: pointer; }
 .fwd-cats {
   margin-top: 2px;
 }

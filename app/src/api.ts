@@ -1603,12 +1603,20 @@ export const api = {
         },
     );
   },
+  async forwardSetClientIdentity(id: string, pem: string): Promise<string> {
+    if (inTauri) return call("forward_set_client_identity", { id, pem });
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    if (!pem.includes("CERTIFICATE") || !pem.includes("PRIVATE KEY")) throw new Error("The PEM needs both a certificate and its private key.");
+    return id;
+  },
+  async forwardClearClientIdentity(id: string): Promise<void> {
+    if (inTauri) return call("forward_clear_client_identity", { id });
+  },
   async forwardTest(id: string): Promise<void> {
     if (inTauri) return call("forward_test", { id });
     if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
     const dest = previewForwardDests.find((d) => d.id === id);
     if (!dest) throw new Error(`Destination not found: ${id}`);
-    if (dest.transport === "tls") throw new Error("TLS forwarding is not built yet");
     const prev = previewForwardStats.get(id) ?? { id, queued: 0, sent: 0, dropped: 0, last_ok_at: null, last_error: null };
     previewForwardStats.set(id, { ...prev, sent: prev.sent + 1, last_ok_at: new Date().toISOString(), last_error: null });
   },

@@ -780,6 +780,7 @@ pub fn run() {
                 .ok()
                 .and_then(|b| serde_json::from_slice(&b).ok())
                 .unwrap_or_default();
+            forward::install_identity_loader();
             let forwarder = Arc::new(spoolbook_forward::Forwarder::open(
                 &data_dir,
                 settings.forward_destinations.clone(),
@@ -926,7 +927,9 @@ pub fn run() {
             forward::forward_get,
             forward::forward_set,
             forward::forward_status,
-            forward::forward_test
+            forward::forward_test,
+            forward::forward_set_client_identity,
+            forward::forward_clear_client_identity
         ])
         .run(tauri::generate_context!())
         .expect("error while running SpoolBook");

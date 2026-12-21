@@ -62,12 +62,8 @@ fn resolve_first(host: &str, port: u16) -> io::Result<SocketAddr> {
         .ok_or_else(|| io::Error::new(io::ErrorKind::AddrNotAvailable, format!("could not resolve {host}:{port}")))
 }
 
-/// Connects to a forwarding [`Destination`].
-///
-/// **TLS seam for Claude:** replace the [`TransportKind::Tls`] arm below with
-/// RFC 5425 syslog-over-TLS (`rustls`) using `d.tls` (`ca_pem`, `server_name`,
-/// `client_cert_ref`) and `d.secret_ref`. Framing is already RFC 6587 §3.4.1
-/// octet-counted in `format::frame_for_transport`.
+/// Connects to a forwarding [`Destination`]. TLS is RFC 5425 (see [`crate::tls`]);
+/// TCP and TLS both use RFC 6587 §3.4.1 octet-counted framing.
 pub fn connect(d: &Destination) -> io::Result<Box<dyn Transport>> {
     match d.transport {
         TransportKind::Udp => {
@@ -85,7 +81,14 @@ pub fn connect(d: &Destination) -> io::Result<Box<dyn Transport>> {
             stream.set_nodelay(true)?;
             Ok(Box::new(TcpTransport { stream }))
         }
-        // SEAM: Claude replaces this arm with RFC 5425 TLS (rustls) + keychain secrets (`d.tls`, `d.secret_ref`).
-        TransportKind::Tls => Err(io::Error::other("TLS forwarding is not built yet")),
+        TransportKind::Tls => {
+            let addr = resolve_first(&d.host, d.port)?;
+            let stream = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT)?;
+            stream.set_write_timeout(Some(IO_TIMEOUT))?;
+            // Bounds the handshake; after it the session only writes.
+            stream.set_read_timeout(Some(IO_TIMEOUT))?;
+            stream.set_nodelay(true)?;
+            crate::tls::connect_tls(stream, &d.host, d.tls.as_ref())
+        }
     }
 }
