@@ -18,8 +18,9 @@
 import { api } from "./api";
 import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError, planAlertLogs, PRUNE_LIMIT_PER_PASS, selectExpiredAlertLogs } from "./alertlog";
 import { planMaintenanceNotices } from "./maintenance.pure";
+import { planRestockNotices } from "./reports.pure";
 import type { PrintRecord } from "./prints";
-import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
 /** How each kind reads, for the list and (later) Settings › Notifications. */
@@ -37,6 +38,7 @@ export const NOTICE_KINDS: Record<NoticeKind, { label: string; icon: string }> =
   vault_review: { label: "Models to look at", icon: "vault" },
   watcher_problem: { label: "Watch folder problem", icon: "vault" },
   maintenance_due: { label: "Maintenance due", icon: "anvil" },
+  restock: { label: "Time to reorder", icon: "flask" },
   other: { label: "Other", icon: "rune" },
 };
 
@@ -92,6 +94,8 @@ export interface NoticeInputs {
   maintenance?: StoredRecord<Maintenance>[];
   /** Print log records used to compute print hours and counts since last maintenance. */
   prints?: StoredRecord<PrintRecord>[];
+  /** Resolved reagents for readable names and optional store URLs on restock notices. */
+  reagents?: ResolvedReagent[];
 }
 
 /** What should change in the notice list. */
@@ -195,8 +199,8 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
   }
 
   // Recommended maintenance reminders: info when due, warning when overdue; auto-remove once done/snoozed/paused.
+  const printRecs = (i.prints ?? []).map((p) => p.record);
   if (i.maintenance?.length) {
-    const printRecs = (i.prints ?? []).map((p) => p.record);
     for (const mn of planMaintenanceNotices(i.maintenance, printRecs, i.companions, now)) {
       raise(mn);
       const old = byId.get(mn.id);
@@ -206,11 +210,26 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
     }
   }
 
+  // Keep stocked restock reminders: info condition notice when low or out; auto-remove once stock recovers.
+  if (i.stash.length) {
+    for (const rn of planRestockNotices(i.stash, i.spools, printRecs, i.reagents, now)) {
+      raise(rn);
+      const old = byId.get(rn.id);
+      const extChanged = (old?.record.external?.url ?? "") !== (rn.external?.url ?? "");
+      if (old && !old.record.cleared_at && (old.record.title !== rn.title || old.record.text !== rn.text || extChanged)) {
+        const next: Notice = { ...old.record, title: rn.title, text: rn.text };
+        if (rn.external) next.external = rn.external;
+        else delete next.external;
+        plan.update.push({ rec: old, record: next });
+      }
+    }
+  }
+
   // Conditions that are over go; cleared notices older than a week are tidied away.
   for (const n of i.notices) {
     const r = n.record;
     if (plan.remove.includes(n)) continue;
-    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review" || r.kind === "maintenance_due")) plan.remove.push(n);
+    if (r.mode === "condition" && !want.has(r.id) && (r.kind === "spool_low" || r.kind === "vault_review" || r.kind === "maintenance_due" || r.kind === "restock")) plan.remove.push(n);
     else if (r.cleared_at && now - Date.parse(r.cleared_at) > KEEP_CLEARED_MS) plan.remove.push(n);
   }
   return plan;

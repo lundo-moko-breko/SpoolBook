@@ -11,6 +11,7 @@ import {
 import { api } from "../api";
 import Icon from "../components/Icon";
 import { clearNotice, clearNotices, NOTICE_KINDS, openNotices, restoreNotice, sortNotices, type NoticeRec } from "../notices";
+import { isSafeHttpUrl } from "../reports.pure";
 import { showWhen } from "../time";
 import type { AlertLog, AlertLogHow, Notice } from "../types";
 import { useWorkshop, type Page } from "../workshop";
@@ -218,6 +219,11 @@ export default function NoticesPage() {
             <button className="btn primary" onClick={() => ws.go(r.link!.page as Page, r.link!.focus)}>
               {r.link.label ?? "Go there"}
             </button>
+          )}
+          {r.external && !isCleared && isSafeHttpUrl(r.external.url) && (
+            <a className="btn" href={r.external.url} target="_blank" rel="noopener noreferrer">
+              {r.external.label ?? "Reorder"}
+            </a>
           )}
           {canLog && (
             <button

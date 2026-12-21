@@ -469,6 +469,12 @@ export interface GearItem {
   notes?: string;
 }
 
+/** Minimum stock target for a filament or one of its colors (B13 L6). */
+export interface KeepStocked {
+  min_spools?: number;
+  min_g?: number;
+}
+
 export interface OwnedColor {
   name: string;
   hex?: string;
@@ -479,6 +485,8 @@ export interface OwnedColor {
   spools: number;
   /** Product barcodes you taught SpoolBook for this color (ones the catalog doesn't know). */
   gtins?: string[];
+  /** Optional per-color minimum stock target (overrides filament-wide target for this color). */
+  keep_stocked?: KeepStocked;
   [k: string]: unknown;
 }
 
@@ -493,6 +501,8 @@ export interface StashFilament {
   price?: number;
   /** Would you buy it again? */
   buy_again?: "yes" | "maybe" | "no";
+  /** Optional filament-wide minimum stock target. */
+  keep_stocked?: KeepStocked;
   [k: string]: unknown;
 }
 
@@ -1653,7 +1663,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the
@@ -1670,6 +1680,8 @@ export interface Notice {
   at: string;
   /** Where to fix it: a page and what to open there. */
   link?: { page: string; focus?: string; label?: string };
+  /** Optional external link (http/https only), e.g. "Reorder" on a restock notice. */
+  external?: { url: string; label?: string };
   /** What it's about, for grouping and for clearing itself. */
   about?: { printer?: string; spool?: string; artifact?: string; file?: string };
   /** "condition": goes away by itself once fixed (a low spool swapped). "event": stays until cleared. */

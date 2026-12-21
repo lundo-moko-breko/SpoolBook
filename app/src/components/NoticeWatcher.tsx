@@ -40,6 +40,7 @@ export default function NoticeWatcher() {
           alertHistoryMonths: w.loreSettings?.record.alert_history_months,
           maintenance: w.maintenance,
           prints: w.prints,
+          reagents: w.loaded?.reagents,
         });
         if (changed) w.reload();
       } catch {

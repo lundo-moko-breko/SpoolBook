@@ -280,6 +280,39 @@ pub struct Feed {
     pub extra: Map<String, Value>,
 }
 
+/// Minimum stock target for a filament or one of its colors (B13 L6).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct KeepStocked {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_spools: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_g: Option<f64>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+impl KeepStocked {
+    pub fn check(&self) -> std::result::Result<(), String> {
+        let mut count = 0usize;
+        if let Some(n) = self.min_spools {
+            if n == 0 {
+                return Err("keep_stocked.min_spools must be > 0".into());
+            }
+            count += 1;
+        }
+        if let Some(g) = self.min_g {
+            if !g.is_finite() || g <= 0.0 {
+                return Err("keep_stocked.min_g must be > 0".into());
+            }
+            count += 1;
+        }
+        if count == 0 {
+            return Err("keep_stocked needs at least one of min_spools or min_g".into());
+        }
+        Ok(())
+    }
+}
+
 /// A filament you own, in the Stash (spec §4.2b): which reagent, and which
 /// colors. Each physical spool is its own [`Spool`] record; `spools` on a
 /// color only counts older spools that don't have one yet.
@@ -294,6 +327,8 @@ pub struct StashFilament {
     pub colors: Vec<OwnedColor>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_stocked: Option<KeepStocked>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -308,6 +343,8 @@ pub struct OwnedColor {
     /// next time you edit the filament, and writes 0 here.
     #[serde(default = "one")]
     pub spools: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_stocked: Option<KeepStocked>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -509,8 +546,8 @@ pub const JOURNAL_ISSUES: [&str; 12] = [
 
 /// Kinds of notices (spec §6g). Each kind is one row in Settings ›
 /// Notifications, where you pick how it reaches you.
-pub const NOTICE_KINDS: [&str; 14] = [
-    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "drying_done", "desiccant_due",
+pub const NOTICE_KINDS: [&str; 15] = [
+    "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "restock", "drying_done", "desiccant_due",
     "humidity", "vault_review", "watcher_problem", "maintenance_due", "other",
 ];
 

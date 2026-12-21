@@ -23,6 +23,7 @@ import { PrinterMaintenanceCard } from "../components/lore/Maintenance";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
+import { buildPrinterReport } from "../reports.pure";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -305,6 +306,34 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   </button>
                 </div>
               </div>
+              {(() => {
+                const rep = buildPrinterReport(
+                  {
+                    companions: [c],
+                    prints: ws.prints.map((p) => p.record),
+                    tickets: ws.tickets.map((t) => t.record),
+                    spools: ws.spools.map((s) => s.record),
+                    stash: ws.stash.map((s) => s.record),
+                    journal: ws.journal.map((j) => j.record),
+                    maintenance: ws.maintenance.map((m) => m.record),
+                  },
+                  "30d",
+                ).printers[0];
+                if (!rep) return null;
+                const hrs = rep.printHours >= 10 ? `${Math.round(rep.printHours)} h` : `${rep.printHours.toFixed(1)} h`;
+                const okPct = rep.successRate !== null ? `${Math.round(rep.successRate * 100)}% success` : "no prints yet";
+                const upPct = rep.uptimePct !== null ? `${Math.round(rep.uptimePct)}% uptime` : "—";
+                return (
+                  <div className="printer-report-strip small">
+                    <span>
+                      <b>Last 30 days:</b> {rep.totalPrints} print{rep.totalPrints === 1 ? "" : "s"} ({okPct}) · {hrs} · {upPct}
+                    </span>
+                    <button className="linkish" onClick={() => ws.go("reports", c.id)}>
+                      Full report →
+                    </button>
+                  </div>
+                );
+              })()}
               <div className="cards">
                 <div className="card">
                   <h3>Build volume</h3>

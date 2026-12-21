@@ -9,9 +9,10 @@ import NoticesPage from "./Notices";
 import TicketsTab from "../components/lore/Tickets";
 import MaintenanceTab from "../components/lore/Maintenance";
 import NotesTab from "../components/lore/Notes";
+import ReportsTab from "../components/lore/Reports";
 import LoreSources from "../components/lore/Sources";
 
-export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "notes" | "sources";
+export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "notes" | "reports" | "sources";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "filaments", label: "Filaments" },
@@ -21,6 +22,7 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "tickets", label: "Tickets" },
   { id: "maintenance", label: "Maintenance" },
   { id: "notes", label: "Notes" },
+  { id: "reports", label: "Reports" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -33,6 +35,7 @@ export const LORE_REDIRECTS: Partial<Record<Page, LoreTab>> = {
   tickets: "tickets",
   maintenance: "maintenance",
   notes: "notes",
+  reports: "reports",
 };
 
 const TAB_KEY = "spoolbook.loreTab";
@@ -59,7 +62,7 @@ export function saveLoreTab(tab: LoreTab): void {
   }
 }
 
-/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, Maintenance, and Sources. */
+/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, Maintenance, Notes, Reports, and Sources. */
 export default function LorePage(props: { tab: LoreTab; focus?: string; onTabChange: (tab: LoreTab) => void }) {
   const ws = useWorkshop();
   const openAlerts = openNotices(ws.notices).length;
@@ -98,6 +101,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "tickets" && <TicketsTab focus={focus} />}
       {tab === "maintenance" && <MaintenanceTab focus={focus} />}
       {tab === "notes" && <NotesTab focus={focus} />}
+      {tab === "reports" && <ReportsTab focus={focus} />}
       {tab === "sources" && <LoreSources />}
     </>
   );

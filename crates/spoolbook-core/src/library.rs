@@ -218,6 +218,14 @@ impl Library {
                 if f.id != f.reagent_id {
                     return Err(Error::Invalid("stash filament id must equal its reagent_id".into()));
                 }
+                if let Some(ks) = &f.keep_stocked {
+                    ks.check().map_err(Error::Invalid)?;
+                }
+                for c in &f.colors {
+                    if let Some(ks) = &c.keep_stocked {
+                        ks.check().map_err(Error::Invalid)?;
+                    }
+                }
                 let p = format!("stash/filaments/{}.json", f.id);
                 (f.id, p)
             }
@@ -1383,5 +1391,69 @@ mod tests {
 
         lib.delete_record(&path, v1).unwrap();
         assert!(lib.list_records(RecordKind::Note).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn keep_stocked_validation_and_restock_notice_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+
+        // Valid filament-level and color-level keep_stocked.
+        let ok = json!({
+            "id": "sunlu-petg",
+            "reagent_id": "sunlu-petg",
+            "keep_stocked": { "min_spools": 2, "min_g": 1500 },
+            "colors": [
+                { "name": "Black", "spools": 0, "keep_stocked": { "min_spools": 1 } },
+                { "name": "White", "spools": 0, "keep_stocked": { "min_g": 500.5 } }
+            ]
+        });
+        let (path, _) = lib.save_record(RecordKind::StashFilament, ok, None, None, "d").unwrap();
+        assert_eq!(path, "stash/filaments/sunlu-petg.json");
+
+        // Invalid keep_stocked cases: empty object, null values, zero, negative (on filament or color).
+        for bad in [
+            json!({"id": "b1", "reagent_id": "b1", "keep_stocked": {}, "colors": []}),
+            json!({"id": "b2", "reagent_id": "b2", "keep_stocked": {"min_spools": null, "min_g": null}, "colors": []}),
+            json!({"id": "b3", "reagent_id": "b3", "keep_stocked": {"min_spools": 0}, "colors": []}),
+            json!({"id": "b4", "reagent_id": "b4", "keep_stocked": {"min_g": 0}, "colors": []}),
+            json!({"id": "b5", "reagent_id": "b5", "keep_stocked": {"min_g": -10}, "colors": []}),
+            json!({"id": "b6", "reagent_id": "b6", "keep_stocked": {"min_spools": -1}, "colors": []}),
+            json!({"id": "b7", "reagent_id": "b7", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {}}]}),
+            json!({"id": "b8", "reagent_id": "b8", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {"min_spools": 0}}]}),
+            json!({"id": "b9", "reagent_id": "b9", "colors": [{"name": "Red", "spools": 0, "keep_stocked": {"min_g": -5}}]}),
+        ] {
+            assert!(lib.save_record(RecordKind::StashFilament, bad, None, None, "d").is_err());
+        }
+
+        // restock is accepted as a Notice kind and AlertLog kind.
+        let notice = json!({
+            "id": "restock-sunlu-petg",
+            "kind": "restock",
+            "level": "info",
+            "mode": "condition",
+            "title": "SUNLU PETG is running low",
+            "text": "0 unopened spools, 420 g left (~12 days left).",
+            "at": "2026-12-21T11:00:00Z",
+            "link": { "page": "my-filaments", "focus": "sunlu-petg", "label": "Open the filament" }
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::Notice, notice, None, None, "d").unwrap().0,
+            "notices/restock-sunlu-petg.json"
+        );
+        let log = json!({
+            "id": "restock-sunlu-petg--20261221T110000",
+            "notice": "restock-sunlu-petg",
+            "kind": "restock",
+            "level": "info",
+            "title": "SUNLU PETG is running low",
+            "at": "2026-12-21T11:00:00Z",
+            "cleared_at": "2026-12-21T12:00:00Z",
+            "how": "resolved_itself"
+        });
+        assert_eq!(
+            lib.save_record(RecordKind::AlertLog, log, None, None, "d").unwrap().0,
+            "alert-log/2026/restock-sunlu-petg--20261221T110000.json"
+        );
     }
 }
