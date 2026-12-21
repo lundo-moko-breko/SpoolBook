@@ -1,5 +1,5 @@
 import { portal } from "../components/portal";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import type { CatalogPrinter } from "../types";
 import { controlTier, fmt } from "../util";
 import { useWorkshop } from "../workshop";
@@ -8,7 +8,7 @@ import CloseX from "../components/CloseX";
 
 const PAGE = 120;
 
-export default function PrintersPage() {
+export default function PrintersPage(props: { focus?: string }) {
   const ws = useWorkshop();
   const catalog = ws.catalog;
   const [adding, setAdding] = useState<CatalogPrinter | null>(null);
@@ -18,6 +18,12 @@ export default function PrintersPage() {
   const [open, setOpen] = useState<CatalogPrinter | null>(null);
   const q = useDeferredValue(query);
   const printers = catalog?.printers ?? [];
+
+  useEffect(() => {
+    if (!props.focus) return;
+    const hit = printers.find((p) => p.id === props.focus);
+    if (hit) setOpen(hit);
+  }, [props.focus, printers]);
 
   const brands = useMemo(() => {
     const counts = new Map<string, number>();

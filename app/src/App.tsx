@@ -7,14 +7,12 @@ import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
-import NoticesPage from "./pages/Notices";
 import { openNotices } from "./notices";
 import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
-import PrintsPage from "./pages/Prints";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
 import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
@@ -23,9 +21,7 @@ import { NAV } from "./nav";
 import { deviceWorkflow, libraryWorkflow } from "./workflow";
 import { useNavPrefs } from "./theme";
 import MyFilamentsPage from "./pages/MyFilaments";
-import ReagentsPage from "./pages/Reagents";
-import PrintersPage from "./pages/Printers";
-import LorePage from "./pages/Lore";
+import LorePage, { isLoreTab, LORE_REDIRECTS, savedLoreTab, saveLoreTab, type LoreTab } from "./pages/Lore";
 import HomePage from "./pages/Home";
 import HubLink from "./components/HubLink";
 import HerePicker from "./components/HerePicker";
@@ -46,6 +42,11 @@ const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matche
 export default function App() {
   const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
+  const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
+  const setLoreTab = useCallback((t: LoreTab) => {
+    setLoreTabState(t);
+    saveLoreTab(t);
+  }, []);
   // On a phone: show the pairing page until this device is paired.
   const [pairing, setPairing] = useState<{ message?: string } | null>(inHub && (location.pathname === "/pair" || !hubToken()) ? {} : null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -247,12 +248,23 @@ export default function App() {
       reload,
       patchRecord,
       go: (p, f) => {
-        setPage(p);
-        setFocus(f);
+        const redir = LORE_REDIRECTS[p];
+        if (redir) {
+          setLoreTab(redir);
+          setPage("lore");
+          setFocus(f);
+        } else if (p === "lore" && isLoreTab(f)) {
+          setLoreTab(f);
+          setPage("lore");
+          setFocus(undefined);
+        } else {
+          setPage(p);
+          setFocus(f);
+        }
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload, patchRecord],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, reload, patchRecord, setLoreTab],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.
@@ -289,7 +301,7 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [pairing, status?.library]);
   const waiting = openNotices(notices).map((n) => n.record);
-  const bell = (size?: number) => <WizardBell open={waiting} active={page === "notices"} size={size} onClick={() => ws.go("notices")} />;
+  const bell = (size?: number) => <WizardBell open={waiting} active={page === "lore" && loreTab === "alerts"} size={size} onClick={() => ws.go("notices")} />;
 
   // Models waiting for a look (Incoming review), shown on the Vault's menu item.
   const [toReview, setToReview] = useState(0);
@@ -311,8 +323,6 @@ export default function App() {
     "my-printers": String(companions.length),
     "my-filaments": colorsOnly ? `${stash.length}` : `${spools}`,
     scan: labels.length ? `${labels.length}` : undefined,
-    filaments: loaded?.reagents.length.toLocaleString(),
-    printers: catalog?.printers.length.toLocaleString(),
     vault: toReview ? `${toReview} new` : undefined,
   };
   // The iPhone app asks for a page (Show, after a model site sent a download to the Vault).
@@ -446,7 +456,6 @@ export default function App() {
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
-          {page === "prints" && <PrintsPage focus={focus} />}
           {page === "vault" && <VaultPage key={focus ?? ""} focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
@@ -466,11 +475,17 @@ export default function App() {
               }}
             />
           )}
-          {page === "filaments" && <ReagentsPage focus={focus} />}
-          {page === "printers" && <PrintersPage />}
-          {page === "lore" && <LorePage />}
+          {page === "lore" && (
+            <LorePage
+              tab={loreTab}
+              focus={focus}
+              onTabChange={(t) => {
+                setLoreTab(t);
+                setFocus(undefined);
+              }}
+            />
+          )}
           {page === "sites" && <SitesPage />}
-          {page === "notices" && <NoticesPage />}
         </main>
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />

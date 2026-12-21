@@ -22,9 +22,9 @@ export const NAV: NavSection[] = [
     items: [
       { id: "my-printers", label: "My printers", icon: "anvil" },
       { id: "vault", label: "Vault", icon: "vault" },
+      { id: "sites", label: "Model sites", icon: "portal" },
       { id: "presets", label: "Print setup", icon: "wand" },
       { id: "monitor", label: "Printer monitor", icon: "mirror" },
-      { id: "prints", label: "Print log", icon: "hourglass" },
       { id: "my-filaments", label: "My filaments", icon: "flask" },
       { id: "places", label: "Locations", icon: "spire", spoolsOnly: true },
       { id: "labels", label: "Labels", icon: "sigil", spoolsOnly: true },
@@ -40,13 +40,10 @@ export const NAV: NavSection[] = [
     ],
   },
   {
-    id: "catalog",
-    title: "Catalog",
+    id: "lore",
+    title: "Lore",
     items: [
-      { id: "filaments", label: "Filaments", icon: "tome" },
-      { id: "printers", label: "Printers", icon: "codex" },
       { id: "lore", label: "Lore", icon: "scroll" },
-      { id: "sites", label: "Model sites", icon: "portal" },
     ],
   },
 ];
