@@ -13,6 +13,8 @@ mod vault;
 mod watchers;
 mod watching;
 mod portals;
+#[cfg(desktop)]
+mod window_state;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -754,11 +756,15 @@ fn find_lore_dir(app: &AppHandle) -> PathBuf {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    #[cfg(desktop)]
+    let builder = builder.plugin(window_state::plugin());
+    builder
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
             let index_dir = app.path().app_data_dir()?.join("index");
+            #[cfg(desktop)]
+            window_state::ensure_main_on_screen(app.handle(), &config_dir);
             let settings_path = config_dir.join("settings.json");
             let mut settings: Settings = std::fs::read(&settings_path)
                 .ok()
