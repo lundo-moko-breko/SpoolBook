@@ -16,7 +16,8 @@
 // taking filament off spools after a print): phones and the preview don't.
 
 import { api } from "./api";
-import type { Companion, LiveEntry, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError, planAlertLogs, PRUNE_LIMIT_PER_PASS, selectExpiredAlertLogs } from "./alertlog";
+import type { AlertLog, Companion, LiveEntry, Notice, NoticeKind, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
 /** How each kind reads, for the list and (later) Settings › Notifications. */
@@ -51,8 +52,8 @@ export function sortNotices(all: NoticeRec[]): NoticeRec[] {
 }
 
 /** Clears one notice (it stays a week, so it isn't raised again). */
-export async function clearNotice(n: NoticeRec): Promise<void> {
-  const record: Notice = { ...n.record, cleared_at: new Date().toISOString() };
+export async function clearNotice(n: NoticeRec, clearedBy?: string): Promise<void> {
+  const record: Notice = { ...n.record, cleared_at: new Date().toISOString(), ...(clearedBy ? { cleared_by: clearedBy } : {}) };
   await api.saveRecord("notice", record, n.path, n.version);
 }
 
@@ -63,9 +64,9 @@ export async function restoreNotice(n: NoticeRec): Promise<void> {
 }
 
 /** Clears several; answers how many could be cleared (another device may have got there first). */
-export async function clearNotices(list: NoticeRec[]): Promise<number> {
+export async function clearNotices(list: NoticeRec[], clearedBy?: string): Promise<number> {
   const at = new Date().toISOString();
-  const out = await api.saveRecords(list.map((n) => ({ kind: "notice" as const, record: { ...n.record, cleared_at: at }, path: n.path, version: n.version })));
+  const out = await api.saveRecords(list.map((n) => ({ kind: "notice" as const, record: { ...n.record, cleared_at: at, ...(clearedBy ? { cleared_by: clearedBy } : {}) }, path: n.path, version: n.version })));
   return out.filter((o) => !("error" in o)).length;
 }
 
@@ -82,6 +83,8 @@ export interface NoticeInputs {
   lowPct: number;
   /** A spool's name, for the text. */
   spoolName: (s: SpoolRecord) => string;
+  /** Months to keep alert history (0 = keep forever; unset = 12). */
+  alertHistoryMonths?: number;
 }
 
 /** What should change in the notice list. */
@@ -194,9 +197,11 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
   return plan;
 }
 
-/** Saves what `planNotices` worked out. Answers whether anything changed. */
+/** Saves what `planNotices` worked out, archives cleared/resolved notices into AlertLog, and prunes expired history. */
 export async function watchNotices(i: NoticeInputs): Promise<boolean> {
-  const plan = planNotices(i);
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const plan = planNotices(i, nowMs);
   let changed = false;
   for (const n of plan.raise) {
     // Another computer may have raised it a moment ago: that's fine, it's there.
@@ -206,6 +211,30 @@ export async function watchNotices(i: NoticeInputs): Promise<boolean> {
     const { cleared_at, ...rest } = u.record;
     await api.saveRecord("notice", (cleared_at ? u.record : rest) as Notice, u.rec.path, u.rec.version).then(() => (changed = true), () => {});
   }
-  for (const n of plan.remove) await api.deleteRecord(n.path, n.version).then(() => (changed = true), () => {});
+
+  // Keeper-only AlertLog archival: write AlertLogs for cleared notices and
+  // un-cleared removals before removing any notice.
+  const existingRes = await api.listRecords<AlertLog>("alert_log").catch(() => null);
+  if (existingRes) {
+    const existingLogs = existingRes.records;
+    const loggedIds = new Set(existingLogs.map((l) => l.record.id));
+    const toLog = planAlertLogs(i.notices, plan.remove, loggedIds, nowIso);
+    for (const log of toLog) {
+      try {
+        await api.saveRecord("alert_log", log);
+        loggedIds.add(log.id);
+        changed = true;
+      } catch (e) {
+        if (isAlreadyExistsError(e)) loggedIds.add(log.id);
+      }
+    }
+    for (const n of filterSafeRemovals(plan.remove, loggedIds)) {
+      await api.deleteRecord(n.path, n.version).then(() => (changed = true), () => {});
+    }
+    const months = i.alertHistoryMonths ?? DEFAULT_ALERT_HISTORY_MONTHS;
+    for (const old of selectExpiredAlertLogs(existingLogs, months, nowMs, PRUNE_LIMIT_PER_PASS)) {
+      await api.deleteRecord(old.path, old.version).then(() => (changed = true), () => {});
+    }
+  }
   return changed;
 }

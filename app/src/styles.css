@@ -2523,6 +2523,39 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .notice-acts { grid-column: 1 / -1; }
   .notice-acts .btn { flex: 1; }
 }
+.alerts-history-page { max-width: 960px; }
+.alerts-history-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+.alerts-retention { display: inline-flex; align-items: center; gap: 8px; }
+.alerts-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.alerts-filters .search { flex: 1 1 200px; min-width: 180px; max-width: 320px; }
+.alerts-months { display: flex; flex-direction: column; gap: 18px; }
+.alerts-month-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--ink-2); margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.notice-how-tag {
+  display: inline-block; padding: 1px 7px; border-radius: 999px;
+  background: var(--panel-2); color: var(--ink-2); font-weight: 600;
+}
+.notice-how-tag.how-logged { background: var(--accent-soft); color: var(--accent); }
+.notice-how-tag.how-resolved_itself { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.notice-toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 90;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--panel); color: var(--ink); box-shadow: var(--shadow);
+  font-size: 13px; font-weight: 600;
+}
+@media (max-width: 599px) {
+  .alerts-filters .search { flex: 1 1 100%; max-width: none; }
+  .alerts-filters .select { flex: 1 1 44%; min-width: 0; }
+  .notice-toast { left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); justify-content: space-between; }
+}
 
 /* New project for a printer: which loaded filament prints each part */
 .vault-fit-slots { margin: 10px 0; }

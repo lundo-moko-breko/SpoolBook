@@ -8,7 +8,7 @@ import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
-import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
+import type { Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
@@ -57,7 +57,7 @@ export default function App() {
   const [stash, setStash] = useState<StoredRecord<StashFilament>[]>([]);
   const [spoolRecs, setSpoolRecs] = useState<StoredRecord<SpoolRecord>[]>([]);
   const [places, setPlaces] = useState<StoredRecord<Place>[]>([]);
-  const [settings, setSettings] = useState<StoredRecord<StashSettings | LabelSettings>[]>([]);
+  const [settings, setSettings] = useState<StoredRecord<StashSettings | LabelSettings | LoreSettings>[]>([]);
   const [labels, setLabels] = useState<StoredRecord<LabelRecord>[]>([]);
   const [journal, setJournal] = useState<StoredRecord<JournalEntry>[]>([]);
   const [packs, setPacks] = useState<StoredRecord<PackRecord>[]>([]);
@@ -89,7 +89,7 @@ export default function App() {
         setPlaces((prev) => upsert(prev, item as unknown as StoredRecord<Place>).sort((a, b) => a.record.name.localeCompare(b.record.name)));
         break;
       case "setting":
-        setSettings((prev) => upsert(prev, item as unknown as StoredRecord<StashSettings | LabelSettings>));
+        setSettings((prev) => upsert(prev, item as unknown as StoredRecord<StashSettings | LabelSettings | LoreSettings>));
         break;
       case "label":
         setLabels((prev) => upsert(prev, item as unknown as StoredRecord<LabelRecord>));
@@ -119,7 +119,7 @@ export default function App() {
         api.listRecords<StashFilament>("stash_filament"),
         api.listRecords<SpoolRecord>("spool"),
         api.listRecords<Place>("place"),
-        api.listRecords<StashSettings | LabelSettings>("setting"),
+        api.listRecords<StashSettings | LabelSettings | LoreSettings>("setting"),
         api.listRecords<LabelRecord>("label"),
         api.listRecords<JournalEntry>("journal"),
         // An older Hub doesn't know packs yet: just none.
@@ -227,6 +227,7 @@ export default function App() {
 
   const stashSettings = settings.find((x) => x.record.id === "stash") as StoredRecord<StashSettings> | undefined;
   const labelSettings = settings.find((x) => x.record.id === "labels") as StoredRecord<LabelSettings> | undefined;
+  const loreSettings = settings.find((x) => x.record.id === "lore") as StoredRecord<LoreSettings> | undefined;
   // Your own label stocks join the built-in ones everywhere a stock is picked.
   setCustomLayouts(labelSettings?.record.stocks as Layout[] | undefined);
   const hubRecord = (settings.find((x) => x.record.id === ("hub" as string)) as StoredRecord<HubRecord> | undefined)?.record;
@@ -234,6 +235,7 @@ export default function App() {
   const ws: Workshop = useMemo(
     () => ({
       stashSettings,
+      loreSettings,
       colorsOnly,
       workflow: libraryWorkflow(stashSettings?.record),
       labels,
@@ -272,7 +274,7 @@ export default function App() {
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, reload, patchRecord, setLoreTab],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, reload, patchRecord, setLoreTab],
   );
 
   // A model downloaded in a model site's window: to the Vault's Add model.

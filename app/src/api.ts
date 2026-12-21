@@ -261,16 +261,20 @@ async function preview<T>(file: string, fallback?: T): Promise<T> {
 // ---- browser preview: records kept in memory -----------------------------
 const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
-const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/", ticket: "tickets/" })[k];
+const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/", alert_log: "alert-log/", ticket: "tickets/" })[k];
 function loadMem(): Promise<void> {
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
   return memLoading;
 }
 async function seedMem() {
-  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"], ["ticket", "tickets.json"]] as const) {
-    const recs = await preview<{ id: string }[]>(file, []);
-    for (const r of recs) mem.set(`${dirOf(kind)}${r.id}.json`, { path: `${dirOf(kind)}${r.id}.json`, version: "1", record: r });
+  for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"], ["alert_log", "alert-log.json"], ["ticket", "tickets.json"]] as const) {
+    const recs = await preview<{ id: string; at?: string }[]>(file, []);
+    for (const r of recs) {
+      const year = kind === "alert_log" && typeof r.at === "string" && /^\d{4}/.test(r.at) ? `${r.at.slice(0, 4)}/` : "";
+      const p = `${dirOf(kind)}${year}${r.id}.json`;
+      mem.set(p, { path: p, version: "1", record: r });
+    }
   }
 }
 
@@ -546,7 +550,9 @@ export const api = {
       return { path: res.path, version: res.version, record: res.record ?? record };
     }
     await loadMem();
-    const p = path ?? `${dirOf(kind)}${record.id}.json`;
+    const atStr = (record as unknown as { at?: string }).at;
+    const year = kind === "alert_log" && typeof atStr === "string" && /^\d{4}/.test(atStr) ? `${atStr.slice(0, 4)}/` : "";
+    const p = path ?? `${dirOf(kind)}${year}${record.id}.json`;
     if (!path && mem.has(p)) throw new Error(`${p} already exists`);
     const v = String(Number(mem.get(p)?.version ?? 0) + 1);
     mem.set(p, { path: p, version: v, record });

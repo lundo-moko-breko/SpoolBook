@@ -37,6 +37,7 @@ export default function NoticeWatcher() {
             const no = s.id.match(/-(\d+)$/)?.[1];
             return `${r ? `${r.brand} ${r.name}` : s.reagent_id} ${s.color}${no ? ` #${no}` : ""}`;
           },
+          alertHistoryMonths: w.loreSettings?.record.alert_history_months,
         });
         if (changed) w.reload();
       } catch {

@@ -117,6 +117,12 @@ fn hot(kind: RecordKind, v: &Value) -> HotColumns {
             place: None,
             state: str_field(v, "state"),
         },
+        RecordKind::AlertLog => HotColumns {
+            code: None,
+            reagent: None,
+            place: v.get("about").and_then(|a| str_field(a, "printer")),
+            state: str_field(v, "kind"),
+        },
         RecordKind::Ticket => HotColumns {
             code: None,
             reagent: None,
@@ -989,5 +995,47 @@ mod tests {
             .unwrap();
         assert_eq!(state.as_deref(), Some("open"));
         assert_eq!(place.as_deref(), Some("kobra-s1"));
+    }
+
+    #[test]
+    fn alert_log_hot_columns_track_printer_and_kind() {
+        let v = json!({
+            "id": "error-kobra-s1-benchy--20261221T080500",
+            "schema": 1,
+            "notice": "error-kobra-s1-benchy",
+            "kind": "printer_error",
+            "level": "critical",
+            "title": "Kobra reports an error",
+            "at": "2026-12-21T08:05:00Z",
+            "cleared_at": "2026-12-21T08:12:00Z",
+            "how": "logged",
+            "about": { "printer": "kobra-s1", "file": "benchy.gcode" },
+            "journal": "2026-12-21-ab12"
+        });
+        let cols = hot(RecordKind::AlertLog, &v);
+        assert_eq!(cols.place.as_deref(), Some("kobra-s1"));
+        assert_eq!(cols.state.as_deref(), Some("printer_error"));
+        assert_eq!(cols.code, None);
+        assert_eq!(cols.reagent, None);
+
+        let lib_dir = tempdir().unwrap();
+        let idx_dir = tempdir().unwrap();
+        let db_path = idx_dir.path().join("idx.sqlite");
+        let mut lib = Library::open_or_create(Box::new(FolderStore::new(lib_dir.path())), "Test").unwrap();
+        let idx = Index::open(&db_path, &lib.info.id).unwrap();
+        lib.attach_index(idx).unwrap();
+        let (path, _) = lib.save_record(RecordKind::AlertLog, v, None, None, "dev1").unwrap();
+        assert_eq!(path, "alert-log/2026/error-kobra-s1-benchy--20261221T080500.json");
+        let conn = Connection::open(&db_path).unwrap();
+        let (state, place): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [&path], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(state.as_deref(), Some("printer_error"));
+        assert_eq!(place.as_deref(), Some("kobra-s1"));
+
+        let (listed, problems) = lib.list_records(RecordKind::AlertLog).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].path, path);
     }
 }

@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "ticket";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -354,6 +354,14 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  [k: string]: unknown;
+}
+
+/** `settings/lore.json`: library-wide Lore settings. */
+export interface LoreSettings {
+  id: "lore";
+  /** Months to keep alert history (1, 3, 6, 12 = default, 24, 0 = keep forever). */
+  alert_history_months?: number;
   [k: string]: unknown;
 }
 
@@ -1669,6 +1677,28 @@ export interface Notice {
   /** Cleared: kept a while so it isn't raised again, then tidied away. */
   cleared_at?: string;
   cleared_by?: string;
+  /** Journal entry id when cleared via "Log and Clear" (stored as extra). */
+  logged?: string;
+}
+
+export type AlertLogHow = "cleared" | "resolved_itself" | "logged";
+
+/** Permanent history of a cleared or resolved notice (`alert-log/<yyyy>/<log id>.json`). */
+export interface AlertLog {
+  id: string;
+  schema?: number;
+  notice: string;
+  kind: NoticeKind;
+  level?: "info" | "warning" | "critical";
+  title: string;
+  text?: string;
+  at: string;
+  cleared_at?: string;
+  cleared_by?: string;
+  how: AlertLogHow;
+  about?: { printer?: string; spool?: string; artifact?: string; file?: string };
+  journal?: string;
+  [k: string]: unknown;
 }
 
 export type TicketStatus = "open" | "resolved";

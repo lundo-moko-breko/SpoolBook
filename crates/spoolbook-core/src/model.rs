@@ -578,6 +578,51 @@ pub struct Ticket {
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
+/// How an alert entered the permanent alert log (`alert-log/<yyyy>/<id>.json`).
+pub const ALERT_LOG_HOWS: [&str; 3] = ["cleared", "resolved_itself", "logged"];
+
+/// What an alert log entry was about.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct AlertLogAbout {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub printer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spool: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Permanent history of a cleared or resolved notice (`alert-log/<yyyy>/<log id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct AlertLog {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub notice: String,
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    pub at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cleared_by: Option<String>,
+    pub how: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<AlertLogAbout>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
 fn schema_one() -> u32 {
     1
 }

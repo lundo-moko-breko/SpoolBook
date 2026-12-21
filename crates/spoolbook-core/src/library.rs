@@ -394,6 +394,40 @@ impl Library {
                 let p = format!("notices/{id}.json");
                 (id, p)
             }
+            RecordKind::AlertLog => {
+                // Permanent history of a cleared or resolved notice:
+                // `alert-log/<yyyy>/<notice id>--<yyyymmddThhmmss>.json`.
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if !is_valid_alert_log_id(&id) {
+                    return Err(Error::Invalid(format!("alert log id {id:?} must be ASCII letters, digits and dashes")));
+                }
+                if v.get("notice").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("an alert log needs its notice id".into()));
+                }
+                let nkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::NOTICE_KINDS.contains(&nkind) {
+                    return Err(Error::Invalid(format!("alert log kind {nkind:?} must be one of {:?}", crate::model::NOTICE_KINDS)));
+                }
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("an alert log needs a title".into()));
+                }
+                if let Some(l) = v.get("level") {
+                    if !matches!(l.as_str(), Some("info" | "warning" | "critical")) {
+                        return Err(Error::Invalid("an alert log's level is info, warning or critical".into()));
+                    }
+                }
+                let how = v.get("how").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::ALERT_LOG_HOWS.contains(&how) {
+                    return Err(Error::Invalid(format!("alert log how {how:?} must be one of {:?}", crate::model::ALERT_LOG_HOWS)));
+                }
+                let at = v.get("at").and_then(Value::as_str).unwrap_or("");
+                let year = at
+                    .get(0..4)
+                    .filter(|y| y.chars().all(|c| c.is_ascii_digit()))
+                    .ok_or_else(|| Error::Invalid("an alert log needs when it happened (at, RFC3339)".into()))?;
+                let p = format!("alert-log/{year}/{id}.json");
+                (id, p)
+            }
             RecordKind::Ticket => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
@@ -443,7 +477,7 @@ impl Library {
                 (id, p)
             }
         };
-        if id.is_empty() || slugify(&id) != id {
+        if kind != RecordKind::AlertLog && (id.is_empty() || slugify(&id) != id) {
             return Err(Error::Invalid(format!("id {id:?} must be a lowercase slug")));
         }
         let (path, expect) = match path {
@@ -586,8 +620,20 @@ pub enum RecordKind {
     /// Something that wants your attention, shown on the Notifications page
     /// (spec §6g): `notices/<id>.json`.
     Notice,
+    /// Permanent history of a cleared or resolved notice (B13 L3):
+    /// `alert-log/<yyyy>/<log id>.json`.
+    AlertLog,
     /// A break/fix or maintenance ticket (spec §5): `tickets/<id>.json`.
     Ticket,
+}
+
+/// AlertLog ids take `<notice id>--<yyyymmddThhmmss>`: file-safe ASCII letters,
+/// digits and dashes, with no leading/trailing dash.
+fn is_valid_alert_log_id(id: &str) -> bool {
+    !id.is_empty()
+        && !id.starts_with('-')
+        && !id.ends_with('-')
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
 
 impl RecordKind {
@@ -607,6 +653,7 @@ impl RecordKind {
         RecordKind::Artifact,
         RecordKind::Watcher,
         RecordKind::Notice,
+        RecordKind::AlertLog,
         RecordKind::Ticket,
     ];
 
@@ -627,6 +674,7 @@ impl RecordKind {
             RecordKind::Artifact => "artifact",
             RecordKind::Watcher => "watcher",
             RecordKind::Notice => "notice",
+            RecordKind::AlertLog => "alert_log",
             RecordKind::Ticket => "ticket",
         }
     }
@@ -652,6 +700,7 @@ impl RecordKind {
             RecordKind::Artifact => "artifacts/",
             RecordKind::Watcher => "watchers/",
             RecordKind::Notice => "notices/",
+            RecordKind::AlertLog => "alert-log/",
             RecordKind::Ticket => "tickets/",
         }
     }
@@ -672,6 +721,7 @@ impl RecordKind {
             RecordKind::Artifact => "model",
             RecordKind::Watcher => "watcher",
             RecordKind::Notice => "notice",
+            RecordKind::AlertLog => "alert log",
             RecordKind::Ticket => "ticket",
         }
     }
@@ -1036,5 +1086,63 @@ mod tests {
         // Delete works via RecordKind::from_path allow-list.
         lib.delete_record(&path, v1).unwrap();
         assert!(lib.list_records(RecordKind::Ticket).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn alert_logs_save_list_validate_and_idempotent() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::AlertLog.as_str(), "alert_log");
+        assert_eq!(RecordKind::AlertLog.dir(), "alert-log/");
+        assert_eq!(
+            RecordKind::from_path("alert-log/2026/print-done-kobra--20261221T101500.json"),
+            Some(RecordKind::AlertLog)
+        );
+
+        let entry = json!({
+            "id": "print-done-kobra--20261221T101500",
+            "schema": 1,
+            "notice": "print-done-kobra",
+            "kind": "print_done",
+            "level": "info",
+            "title": "Kobra finished benchy.gcode",
+            "text": "Take it off the plate.",
+            "at": "2026-12-21T10:15:00Z",
+            "cleared_at": "2026-12-21T10:30:00Z",
+            "cleared_by": "desk-mac",
+            "how": "cleared",
+            "about": { "printer": "kobra-s1", "file": "benchy.gcode" }
+        });
+        let (path, v1) = lib.save_record(RecordKind::AlertLog, entry.clone(), None, None, "desk-mac").unwrap();
+        assert_eq!(path, "alert-log/2026/print-done-kobra--20261221T101500.json");
+
+        // Second save of the same log id is refused with Error::Exists (no duplicate, no overwrite).
+        let second = lib.save_record(RecordKind::AlertLog, entry.clone(), None, None, "other-mac");
+        assert!(matches!(second, Err(Error::Exists(_))), "expected Exists, got {second:?}");
+
+        let (list, problems) = lib.list_records(RecordKind::AlertLog).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::AlertLog = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.notice, "print-done-kobra");
+        assert_eq!(parsed.how, "cleared");
+        assert_eq!(parsed.about.as_ref().and_then(|a| a.printer.as_deref()), Some("kobra-s1"));
+
+        // Validation rejects bad kind, bad how, bad level, missing year in at, missing notice/title, bad id.
+        for bad in [
+            json!({"id": "a--20261221T100000", "notice": "", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "bogus", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": " ", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "level": "loud", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "vanished"}),
+            json!({"id": "a--20261221T100000", "notice": "a", "kind": "print_done", "title": "Hi", "at": "soon", "how": "cleared"}),
+            json!({"id": "../evil", "notice": "a", "kind": "print_done", "title": "Hi", "at": "2026-12-21T10:00:00Z", "how": "cleared"}),
+        ] {
+            assert!(lib.save_record(RecordKind::AlertLog, bad, None, None, "d").is_err());
+        }
+
+        // Delete works via RecordKind::from_path allow-list (with year folder).
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::AlertLog).unwrap().0.is_empty());
     }
 }
