@@ -10,7 +10,7 @@ export default function WizardBell(props: { open: Notice[]; active: boolean; onC
   const n = props.open.length;
   const level = props.open.some((x) => x.level === "critical") ? "critical" : props.open.some((x) => x.level === "warning") ? "warning" : "info";
   const s = props.size ?? 56;
-  const label = n ? `Notifications, ${n} waiting` : "Notifications, nothing waiting";
+  const label = n ? `Lore: ${n} notification${n === 1 ? "" : "s"} waiting (⌘L)` : "Lore: nothing waiting (⌘L)";
   return (
     <button className={`wizard-bell ${n ? `lit ${level}` : ""} ${props.active ? "on" : ""}`} onClick={props.onClick} aria-label={label} title={label}>
       <span className="wb-art" style={{ width: s, height: s }}>
