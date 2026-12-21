@@ -394,6 +394,30 @@ impl Library {
                 let p = format!("notices/{id}.json");
                 (id, p)
             }
+            RecordKind::Ticket => {
+                let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a ticket needs a title".into()));
+                }
+                let status = v.get("status").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::TICKET_STATUSES.contains(&status) {
+                    return Err(Error::Invalid(format!("ticket status {status:?} must be one of {:?}", crate::model::TICKET_STATUSES)));
+                }
+                let tkind = v.get("kind").and_then(Value::as_str).unwrap_or("");
+                if !crate::model::TICKET_KINDS.contains(&tkind) {
+                    return Err(Error::Invalid(format!("ticket kind {tkind:?} must be one of {:?}", crate::model::TICKET_KINDS)));
+                }
+                if v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
+                    return Err(Error::Invalid("a ticket needs a printer".into()));
+                }
+                if let Some(d) = v.get("down") {
+                    if !d.is_boolean() {
+                        return Err(Error::Invalid("ticket down flag must be true or false".into()));
+                    }
+                }
+                let p = format!("tickets/{id}.json");
+                (id, p)
+            }
             RecordKind::Journal => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 let text = v.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -562,6 +586,8 @@ pub enum RecordKind {
     /// Something that wants your attention, shown on the Notifications page
     /// (spec §6g): `notices/<id>.json`.
     Notice,
+    /// A break/fix or maintenance ticket (spec §5): `tickets/<id>.json`.
+    Ticket,
 }
 
 impl RecordKind {
@@ -581,6 +607,7 @@ impl RecordKind {
         RecordKind::Artifact,
         RecordKind::Watcher,
         RecordKind::Notice,
+        RecordKind::Ticket,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -600,6 +627,7 @@ impl RecordKind {
             RecordKind::Artifact => "artifact",
             RecordKind::Watcher => "watcher",
             RecordKind::Notice => "notice",
+            RecordKind::Ticket => "ticket",
         }
     }
 
@@ -624,6 +652,7 @@ impl RecordKind {
             RecordKind::Artifact => "artifacts/",
             RecordKind::Watcher => "watchers/",
             RecordKind::Notice => "notices/",
+            RecordKind::Ticket => "tickets/",
         }
     }
     fn noun(self) -> &'static str {
@@ -643,6 +672,7 @@ impl RecordKind {
             RecordKind::Artifact => "model",
             RecordKind::Watcher => "watcher",
             RecordKind::Notice => "notice",
+            RecordKind::Ticket => "ticket",
         }
     }
 }
@@ -956,5 +986,55 @@ mod tests {
         // A deleted file is gone from the list.
         lib.delete_record(&c[0].path, c[0].version.clone()).unwrap();
         assert!(lib.list_records(RecordKind::Place).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn tickets_save_list_validate_and_delete() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::Ticket.as_str(), "ticket");
+        assert_eq!(RecordKind::Ticket.dir(), "tickets/");
+        assert_eq!(RecordKind::from_path("tickets/hotend-clog.json"), Some(RecordKind::Ticket));
+
+        let ticket = json!({
+            "id": "hotend-clog",
+            "schema": 1,
+            "title": "Hotend clog",
+            "status": "open",
+            "kind": "break_fix",
+            "companion": "bambu-a1",
+            "down": true,
+            "opened_at": "2026-12-20T20:00:00Z",
+            "down_from": "2026-12-20T20:00:00Z",
+            "activity": [
+                { "at": "2026-12-20T20:00:00Z", "by": "desk-mac", "text": "Nozzle jammed mid-print." }
+            ],
+            "tags": ["hotend"]
+        });
+        let (path, v1) = lib.save_record(RecordKind::Ticket, ticket.clone(), None, None, "desk-mac").unwrap();
+        assert_eq!(path, "tickets/hotend-clog.json");
+
+        let (list, problems) = lib.list_records(RecordKind::Ticket).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::Ticket = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.title, "Hotend clog");
+        assert_eq!(parsed.companion, "bambu-a1");
+        assert!(parsed.down);
+        assert_eq!(parsed.activity.len(), 1);
+
+        // Validation rejects missing title, bad status, bad kind, missing companion.
+        for bad in [
+            json!({"id": "t1", "title": "   ", "status": "open", "kind": "break_fix", "companion": "a1"}),
+            json!({"id": "t2", "title": "Ok", "status": "closed", "kind": "break_fix", "companion": "a1"}),
+            json!({"id": "t3", "title": "Ok", "status": "open", "kind": "bogus", "companion": "a1"}),
+            json!({"id": "t4", "title": "Ok", "status": "open", "kind": "break_fix", "companion": ""}),
+        ] {
+            assert!(lib.save_record(RecordKind::Ticket, bad, None, None, "d").is_err());
+        }
+
+        // Delete works via RecordKind::from_path allow-list.
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::Ticket).unwrap().0.is_empty());
     }
 }

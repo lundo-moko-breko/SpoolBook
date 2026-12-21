@@ -1,18 +1,21 @@
 import { openNotices } from "../notices";
+import { openTickets } from "../tickets";
 import { useWorkshop, type Page } from "../workshop";
 import ReagentsPage from "./Reagents";
 import PrintersPage from "./Printers";
 import PrintsPage from "./Prints";
 import NoticesPage from "./Notices";
+import TicketsTab from "../components/lore/Tickets";
 import LoreSources from "../components/lore/Sources";
 
-export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "sources";
+export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "sources";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "filaments", label: "Filaments" },
   { id: "printers", label: "Printers" },
   { id: "prints", label: "Print log" },
   { id: "alerts", label: "Alerts" },
+  { id: "tickets", label: "Tickets" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -22,6 +25,7 @@ export const LORE_REDIRECTS: Partial<Record<Page, LoreTab>> = {
   printers: "printers",
   prints: "prints",
   notices: "alerts",
+  tickets: "tickets",
 };
 
 const TAB_KEY = "spoolbook.loreTab";
@@ -48,10 +52,11 @@ export function saveLoreTab(tab: LoreTab): void {
   }
 }
 
-/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, and Sources. */
+/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, and Sources. */
 export default function LorePage(props: { tab: LoreTab; focus?: string; onTabChange: (tab: LoreTab) => void }) {
   const ws = useWorkshop();
   const openAlerts = openNotices(ws.notices).length;
+  const openTicketCount = openTickets(ws.tickets).length;
   const { tab, focus, onTabChange } = props;
 
   return (
@@ -68,6 +73,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
             >
               {t.label}
               {t.id === "alerts" && openAlerts > 0 && <span className="lore-tab-count">{openAlerts}</span>}
+              {t.id === "tickets" && openTicketCount > 0 && <span className="lore-tab-count">{openTicketCount}</span>}
             </button>
           ))}
         </div>
@@ -76,6 +82,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "printers" && <PrintersPage focus={focus} />}
       {tab === "prints" && <PrintsPage focus={focus} />}
       {tab === "alerts" && <NoticesPage />}
+      {tab === "tickets" && <TicketsTab focus={focus} />}
       {tab === "sources" && <LoreSources />}
     </>
   );

@@ -7,6 +7,7 @@ import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recip
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
 import type { SlicerConnection, Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
 import PrinterPick from "./PrinterPick";
@@ -83,8 +84,10 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   const attunements = useAttunements();
   const allSlicers = useSlicers();
   const printers = ws.companions;
+  const healthy = printers.filter((p) => !underMaintenance(p.record.id, ws.tickets));
   const [cid, setCidRaw] = useState(() => props.printerId || lsGet<string>(PRINTER_KEY, ""));
-  const rec = printers.find((p) => p.record.id === cid) ?? printers[0];
+  const wanted = printers.find((p) => p.record.id === cid);
+  const rec = (wanted && !underMaintenance(wanted.record.id, ws.tickets) ? wanted : undefined) ?? healthy[0];
   const c = rec?.record;
   const setCid = (id: string) => {
     setCidRaw(id);
@@ -335,7 +338,18 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
 
   if (!printers.length)
     return <div className="notice">Add a printer first (My printers), then come back to start a print.</div>;
-  if (!c || !rec) return null;
+  if (!c || !rec) {
+    if (!printers.length) return null;
+    return (
+      <div className="print-launch">
+        <section className="print-step print-printer">
+          <h3>1. Choose printer</h3>
+          <PrinterPick value="" onPick={setCid} />
+          <div className="notice">All printers are currently under maintenance. Resolve a ticket in Lore › Tickets when one is ready to print.</div>
+        </section>
+      </div>
+    );
+  }
 
 
   /** Writes the project, and opens it in the slicer unless it's only saved (to the Vault). */

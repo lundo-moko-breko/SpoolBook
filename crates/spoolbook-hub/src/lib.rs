@@ -980,6 +980,29 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::UNAUTHORIZED);
         h.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().unwrap());
         assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), None).await.status(), StatusCode::OK);
+        assert_eq!(
+            call(
+                State(s.clone()),
+                Path("save_record".into()),
+                h.clone(),
+                Some(Json(json!({
+                    "kind": "ticket",
+                    "record": {
+                        "id": "phone-clog",
+                        "schema": 1,
+                        "title": "Hotend clog",
+                        "status": "open",
+                        "kind": "break_fix",
+                        "companion": "bambu-a1",
+                        "down": true,
+                        "opened_at": "2026-12-20T20:00:00Z"
+                    }
+                })))
+            )
+            .await
+            .status(),
+            StatusCode::OK
+        );
         assert_eq!(call(State(s.clone()), Path("set_library".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
 
         // A Familiar may only report, and the app is told which one it is.

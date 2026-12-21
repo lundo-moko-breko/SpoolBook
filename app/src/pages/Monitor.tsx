@@ -12,6 +12,8 @@ import { enclosureTips } from "../drying";
 import { labelOf, showCode } from "../labels";
 import { isFavorite, toggleFavorite, touchPrinter } from "../printerPrefs";
 import { deviceWorkflow } from "../workflow";
+import { MaintenanceBadge } from "../components/lore/Tickets";
+import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
 import { recordStart } from "../printRuns";
@@ -329,6 +331,7 @@ function MonitorPages(props: { focus?: string }) {
           <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
             {isFavorite(focus) ? "★" : "☆"}
           </button>
+          {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
           <span style={{ flex: 1 }} />
           <Updated at={at} />
           <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
@@ -394,14 +397,17 @@ function MonitorPages(props: { focus?: string }) {
 
 /** One printer at a glance; tap for its screen. Also used on the phone's Home. */
 export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
+  const ws = useWorkshop();
   const { entry: e } = props;
   const l = e.live;
   const busy = active(l);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   return (
     <button className={`live-mini state-${l.state} ${watchAlert ? "watch-alarm" : ""}`} onClick={props.onOpen}>
       <span className="live-head">
         <b className="live-name">{e.nickname}</b>
+        {maint && <MaintenanceBadge />}
         {watchAlert && <span className="watch-mini-label">{alertLabel(watchAlert)}</span>}
         <span className={`live-state ${l.state}`}>{stateText(l)}{busy && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}</span>
       </span>
@@ -1344,8 +1350,10 @@ function WallTile(props: {
   }, props.every, !streaming && l.online, [e.id]);
   const pic = url ?? img;
   // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
+  const ws = useWorkshop();
   const style: OverlayStyle = props.prefs.tiles[e.id] ?? (props.compact && props.prefs.wall === "full" ? "minimal" : props.prefs.wall);
   const watchAlert = openAlert(useWatch(), e.id);
+  const maint = underMaintenance(e.id, ws.tickets);
   const alarm = l.state === "error" || l.state === "paused" || !!watchAlert;
   return (
     <div
@@ -1365,6 +1373,7 @@ function WallTile(props: {
         <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
+      {maint && <MaintenanceBadge />}
       {watchAlert && <span className="watch-tile-label" title="Camera watch: open the printer to Pause, Ignore or say Not a problem">{alertLabel(watchAlert)}</span>}
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
         {STYLE_LABEL[style]}

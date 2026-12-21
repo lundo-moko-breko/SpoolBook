@@ -254,7 +254,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "ticket";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -1669,4 +1669,44 @@ export interface Notice {
   /** Cleared: kept a while so it isn't raised again, then tidied away. */
   cleared_at?: string;
   cleared_by?: string;
+}
+
+export type TicketStatus = "open" | "resolved";
+export type TicketKind = "break_fix" | "maintenance" | "other";
+
+export interface TicketActivity {
+  at: string;
+  by: string;
+  text: string;
+  photo?: string;
+  [k: string]: unknown;
+}
+
+export interface TicketLinks {
+  reagent?: string;
+  spool?: string;
+  artifact?: string;
+  print?: string;
+  journal?: string;
+  [k: string]: unknown;
+}
+
+/** A break/fix or maintenance ticket (`tickets/<id>.json`). */
+export interface Ticket {
+  id: string;
+  schema: number;
+  title: string;
+  status: TicketStatus;
+  kind: TicketKind;
+  companion: string;
+  down: boolean;
+  opened_at: string;
+  down_from?: string;
+  down_to?: string;
+  resolved_at?: string;
+  resolution?: string;
+  activity: TicketActivity[];
+  links?: TicketLinks;
+  tags?: string[];
+  [k: string]: unknown;
 }

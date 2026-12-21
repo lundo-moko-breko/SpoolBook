@@ -117,6 +117,12 @@ fn hot(kind: RecordKind, v: &Value) -> HotColumns {
             place: None,
             state: str_field(v, "state"),
         },
+        RecordKind::Ticket => HotColumns {
+            code: None,
+            reagent: None,
+            place: str_field(v, "companion"),
+            state: str_field(v, "status"),
+        },
         _ => HotColumns {
             code: None,
             reagent: None,
@@ -950,5 +956,38 @@ mod tests {
         let got_ghost = by_path.get(ghost_path).expect("recreated ghost record must survive");
         assert_eq!(got_ghost.version, expected_ghost.version);
         assert_eq!(got_ghost.record["name"], "Ghost v2 (recreated)");
+    }
+
+    #[test]
+    fn ticket_hot_columns_track_status_and_companion() {
+        let v = json!({
+            "id": "clog-1",
+            "schema": 1,
+            "title": "Hotend clog",
+            "status": "open",
+            "kind": "break_fix",
+            "companion": "kobra-s1",
+            "down": true,
+            "opened_at": "2026-12-20T20:00:00Z"
+        });
+        let cols = hot(RecordKind::Ticket, &v);
+        assert_eq!(cols.state.as_deref(), Some("open"));
+        assert_eq!(cols.place.as_deref(), Some("kobra-s1"));
+        assert_eq!(cols.code, None);
+        assert_eq!(cols.reagent, None);
+
+        let lib_dir = tempdir().unwrap();
+        let idx_dir = tempdir().unwrap();
+        let db_path = idx_dir.path().join("idx.sqlite");
+        let mut lib = Library::open_or_create(Box::new(FolderStore::new(lib_dir.path())), "Test").unwrap();
+        let idx = Index::open(&db_path, &lib.info.id).unwrap();
+        lib.attach_index(idx).unwrap();
+        let (path, _) = lib.save_record(RecordKind::Ticket, v, None, None, "dev1").unwrap();
+        let conn = Connection::open(&db_path).unwrap();
+        let (state, place): (Option<String>, Option<String>) = conn
+            .query_row("SELECT state, place FROM records WHERE path = ?1", [path], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap();
+        assert_eq!(state.as_deref(), Some("open"));
+        assert_eq!(place.as_deref(), Some("kobra-s1"));
     }
 }

@@ -3,6 +3,8 @@ import { api } from "../api";
 import { placeName } from "../spools";
 import type { Companion, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
+import { underMaintenance } from "../tickets";
+import { MaintenanceBadge } from "./lore/Tickets";
 import PrinterPicture from "./PrinterPicture";
 import { portal } from "./portal";
 
@@ -63,11 +65,19 @@ export function FavStar({ rec, onSaved }: { rec: StoredRecord<Companion>; onSave
 function Tile({ rec, on, onPick, star }: { rec: StoredRecord<Companion>; on: boolean; onPick: () => void; star?: boolean }) {
   const ws = useWorkshop();
   const c = rec.record;
+  const maint = underMaintenance(c.id, ws.tickets);
   return (
-    <button className={`printer-tile ${on ? "on" : ""}`} aria-pressed={on} onClick={onPick}>
+    <button
+      className={`printer-tile ${on && !maint ? "on" : ""} ${maint ? "maint" : ""}`}
+      aria-pressed={on && !maint}
+      disabled={maint}
+      title={maint ? "Under Maintenance — resolve its open ticket in Lore › Tickets to print" : undefined}
+      onClick={() => { if (!maint) onPick(); }}
+    >
       <PrinterPicture c={c} size={52} />
       <span className="printer-tile-text">
         <b>{c.nickname}</b>
+        {maint && <MaintenanceBadge />}
         <span className="small muted">{c.model}</span>
       </span>
       {star ? <FavStar rec={rec} onSaved={ws.reload} /> : c.favorite ? <span className="fav-star on" aria-hidden="true">★</span> : null}
@@ -90,9 +100,10 @@ export default function PrinterPick({ value, onPick }: { value: string; onPick: 
   };
   const ordered = useMemo(() => {
     const r = recent();
+    const down = (x: StoredRecord<Companion>) => (underMaintenance(x.record.id, ws.tickets) ? 1 : 0);
     const rank = (x: StoredRecord<Companion>) => (x.record.favorite ? 0 : 1) * 1000 + (r.includes(x.record.id) ? r.indexOf(x.record.id) : 999);
-    return [...ws.companions].sort((a, b) => rank(a) - rank(b) || a.record.nickname.localeCompare(b.record.nickname));
-  }, [ws.companions]);
+    return [...ws.companions].sort((a, b) => down(a) - down(b) || rank(a) - rank(b) || a.record.nickname.localeCompare(b.record.nickname));
+  }, [ws.companions, ws.tickets]);
   let inline = ordered.slice(0, INLINE);
   const sel = ws.companions.find((x) => x.record.id === value);
   if (sel && !inline.includes(sel)) inline = [sel, ...inline.slice(0, INLINE - 1)];

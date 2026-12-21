@@ -513,3 +513,71 @@ pub const NOTICE_KINDS: [&str; 13] = [
     "print_done", "print_failed", "print_paused", "printer_error", "printer_offline", "camera_problem", "spool_low", "drying_done", "desiccant_due",
     "humidity", "vault_review", "watcher_problem", "other",
 ];
+
+/// Ticket lifecycle states (spec §5 Lore).
+pub const TICKET_STATUSES: [&str; 2] = ["open", "resolved"];
+/// Ticket categories (spec §5 Lore).
+pub const TICKET_KINDS: [&str; 3] = ["break_fix", "maintenance", "other"];
+
+/// One activity note on a ticket.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct TicketActivity {
+    pub at: String,
+    pub by: String,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// Optional links from a ticket to related library records.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct TicketLinks {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reagent: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spool: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub print: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
+/// A break/fix or maintenance ticket (`tickets/<id>.json`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Ticket {
+    pub id: String,
+    #[serde(default = "schema_one")]
+    pub schema: u32,
+    pub title: String,
+    pub status: String,
+    pub kind: String,
+    pub companion: String,
+    #[serde(default)]
+    pub down: bool,
+    pub opened_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolution: Option<String>,
+    #[serde(default)]
+    pub activity: Vec<TicketActivity>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub links: Option<TicketLinks>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+fn schema_one() -> u32 {
+    1
+}

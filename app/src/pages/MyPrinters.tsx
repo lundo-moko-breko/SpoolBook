@@ -18,6 +18,8 @@ import { enclosureLabel, enclosureOf, feedsOf, placeParents } from "../spools";
 import { AreaFilter, useAreaFilter } from "../components/HerePicker";
 import { placeIn } from "../sites";
 import { isLinked, useNetworkFinds } from "../components/NetworkFinds";
+import { MaintenanceBadge, NewTicketModal } from "../components/lore/Tickets";
+import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
 
 type PrinterView = "tiles" | "list" | "tree";
@@ -110,6 +112,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
   const [editing, setEditing] = useState<StoredRecord<Companion> | null>(null);
   const [openId, setOpenId] = useState<string | undefined>(props.focus);
   const [labelsFor, setLabelsFor] = useState<string | null>(null);
+  const [ticketFor, setTicketFor] = useState<string | null>(null);
   const net = useNetworkFinds();
   const finds = net.finds;
   const [addFromNetwork, setAddFromNetwork] = useState(false);
@@ -199,7 +202,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
               {listed.map(({ record: c }) => (
                 <tr key={c.id} className={openId === c.id ? "sel" : ""} onClick={() => openOne(c.id)}>
                   <td><PrinterPicture c={c} size={36} /></td>
-                  <td><b>{c.nickname}</b></td>
+                  <td><b>{c.nickname}</b> {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}</td>
                   <td className="muted">{c.model}</td>
                   <td className="muted">{whereOf(c)}</td>
                   <td>{onNow(c)}</td>
@@ -223,6 +226,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   <button key={c.id} className={`printer-tree-row ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                     <PrinterPicture c={c} size={28} />
                     <b>{c.nickname}</b>
+                    {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}
                     <span className="muted small">{c.model}</span>
                     {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
                   </button>
@@ -239,6 +243,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
               <button key={c.id} className={`pcard companion ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                 <PrinterPicture c={c} size={88} className="pcard-pic" />
                 <span className="pm big-name">{c.nickname} {rec && <FavStar rec={rec} onSaved={ws.reload} />}</span>
+                {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}
                 <span className="pb">{c.model} <span className="printer-code">{printerCode(c.brand, c.model)}</span></span>
                 <span className="small muted">
                   {cat?.build_volume ? `${cat.build_volume.x} × ${cat.build_volume.y} × ${cat.build_volume.z} mm` : ""}
@@ -276,13 +281,14 @@ export default function MyPrintersPage(props: { focus?: string }) {
                 <div className="printer-head">
                   <PrinterPicture c={c} size={120} />
                   <div>
-                    <h2 style={{ margin: 0 }}>{c.nickname} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
+                    <h2 style={{ margin: 0 }}>{c.nickname} {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
                     <div className="muted">{c.brand} · {c.model} <span className="printer-code" title="Short code for this printer model, used in file names">{printerCode(c.brand, c.model)}</span></div>
                     <PictureControls rec={open} onSaved={() => ws.reload()} />
                   </div>
                 </div>
                 <div className="actions" style={{ margin: 0 }}>
                   {c.scrying && <button className="btn primary" onClick={() => ws.go("monitor", c.id)}>Monitor</button>}
+                  <button className="btn" onClick={() => setTicketFor(c.id)}>Mark down for repair…</button>
                   <button className="btn" onClick={() => setEditing(open)}>Edit</button>
                   <button className="btn" onClick={() => setLabelsFor(c.id)} title="QR labels for this printer's slots">Slot labels…</button>
                   <button
@@ -365,13 +371,58 @@ export default function MyPrintersPage(props: { focus?: string }) {
                     );
                 }
               })}
+              {(() => {
+                const pt = sortTickets(ws.tickets.filter((t) => t.record.companion === c.id));
+                return (
+                  <div className="card">
+                    <div className="card-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <h3 style={{ margin: 0 }}>Tickets {pt.length > 0 && <span className="muted small">({pt.length})</span>}</h3>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <button className="btn small" onClick={() => setTicketFor(c.id)}>Mark down for repair…</button>
+                        <button className="btn small" onClick={() => ws.go("lore", "tickets")}>All tickets</button>
+                      </div>
+                    </div>
+                    {pt.length === 0 ? (
+                      <p className="muted small" style={{ margin: "8px 0 0" }}>No tickets for {c.nickname} yet.</p>
+                    ) : (
+                      <ul className="printer-tickets-list">
+                        {pt.map((rec) => {
+                          const t = rec.record;
+                          return (
+                            <li key={t.id}>
+                              <button className="ticket-row" onClick={() => ws.go("lore", "tickets")}>
+                                <span className="ticket-row-top">
+                                  <b>{t.title}</b>
+                                  <span className="chips">
+                                    {t.status === "open" && t.down && <MaintenanceBadge />}
+                                    <span className="tag">{TICKET_KIND_LABEL[t.kind] ?? t.kind}</span>
+                                    <span className={`tag ${t.status === "open" ? "on" : ""}`}>{t.status}</span>
+                                  </span>
+                                </span>
+                                <span className="muted small">Opened {t.opened_at.slice(0, 10)}{t.resolved_at ? ` · Resolved ${t.resolved_at.slice(0, 10)}` : ""}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })()}
               {c.notes && <div className="notice">{c.notes}</div>}
-              <div className="muted small">Coming next for each printer: status and service log, and its character sheet.</div>
             </div>
           );
         })()}
       </div>
       {labelsFor && <LabelPrinter job={{ kind: "printer", companion: labelsFor }} onClose={() => setLabelsFor(null)} />}
+      {ticketFor && (
+        <NewTicketModal
+          initialCompanion={ticketFor}
+          initialDown
+          onClose={() => setTicketFor(null)}
+          onCreated={() => setTicketFor(null)}
+        />
+      )}
       {(adding || editing) && (
         <PrinterForm
           existing={editing ?? undefined}
