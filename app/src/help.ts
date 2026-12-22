@@ -76,6 +76,14 @@ export const HELP_TOPICS: HelpTopic[] = [
     tags: ["lore", "logbook", "prints", "alerts", "tickets", "maintenance", "notes", "reports", "sources"],
   },
   {
+    id: "print-log",
+    title: "Print log",
+    body:
+      "The print log records each print from your monitored printers along with print time, filament used, your verdict, and notes.\n\n" +
+      "When Camera watch is on, SpoolBook also saves a finished-print picture to your library when a print ends and shows a thumbnail right on the print entry (click to zoom).",
+    tags: ["print log", "prints", "picture", "photo", "finished", "camera watch", "verdict", "thumbnail"],
+  },
+  {
     id: "wizard-icon-lore-drawer",
     title: "The wizard icon and the Lore drawer",
     body:

@@ -62,6 +62,9 @@ pub struct WatchSettings {
     /// Compare with the empty-plate picture before each print started from SpoolBook.
     #[serde(default = "yes")]
     pub plate_check: bool,
+    /// Save a finished-print picture to the library when a print ends.
+    #[serde(default = "yes")]
+    pub finished_picture: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -78,7 +81,7 @@ fn ten() -> u32 {
 }
 impl Default for WatchSettings {
     fn default() -> Self {
-        WatchSettings { id: setting_id(), on: false, runs_on: None, runs_on_name: None, every_secs: 10, sensitivity: Sensitivity::Normal, plate_check: true, updated_at: None, updated_by: None }
+        WatchSettings { id: setting_id(), on: false, runs_on: None, runs_on_name: None, every_secs: 10, sensitivity: Sensitivity::Normal, plate_check: true, finished_picture: true, updated_at: None, updated_by: None }
     }
 }
 
@@ -397,6 +400,10 @@ struct PrinterMem {
     last_key: String,
     loaded: bool,
     plate: PlateTracker,
+    /// Sidecar path of the finished picture saved for the most recent ended print.
+    finished_media_sidecar: Option<String>,
+    /// `ended_at_secs` value for which a finished picture has already been saved.
+    finished_saved_for_ended: Option<i64>,
 }
 
 #[derive(Default)]
@@ -740,7 +747,7 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
     } else {
         drop(m);
     }
-    step_plate_watch(state, &id, &live);
+    step_plate_watch(state, &id, &live, s.finished_picture);
 }
 
 fn push_history(st: &mut PrinterState, a: Alert) {
@@ -864,6 +871,8 @@ struct SettingsArgs {
     sensitivity: Option<Sensitivity>,
     #[serde(default)]
     plate_check: Option<bool>,
+    #[serde(default)]
+    finished_picture: Option<bool>,
     /// Watch from this computer instead of the Hub's.
     #[serde(default)]
     here: Option<bool>,
@@ -992,6 +1001,9 @@ fn settings_save(state: &AppState, a: SettingsArgs) -> CmdResult<Value> {
     }
     if let Some(x) = a.plate_check {
         s.plate_check = x;
+    }
+    if let Some(x) = a.finished_picture {
+        s.finished_picture = x;
     }
     let hub = hub_host(state);
     if a.here == Some(true) || (s.on && s.runs_on.is_none() && hub.is_none()) {
@@ -1324,7 +1336,7 @@ fn empty_plate_bytes(state: &AppState, id: &str) -> Option<Vec<u8>> {
     read_bytes(state, &plate_path(id, &key))
 }
 
-fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live) {
+fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live, save_finished: bool) {
     if !live.online || !live.camera {
         return;
     }
@@ -1333,21 +1345,59 @@ fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live) 
     } else {
         true
     };
-    let action = {
+    let now_s = now_unix_secs();
+    let (action, save_without_empty) = {
         let mut m = mem().lock().unwrap();
         let p = m.printers.entry(id.to_string()).or_default();
-        let (next, action) = plate_step(&p.plate, PlateEvent::Live { state: live.state.clone(), has_empty_picture: has_empty }, now_unix_secs(), &now_rfc3339());
+        if matches!(live.state.as_str(), "printing" | "paused") {
+            p.finished_media_sidecar = None;
+            p.finished_saved_for_ended = None;
+        }
+        let (next, action) = plate_step(&p.plate, PlateEvent::Live { state: live.state.clone(), has_empty_picture: has_empty }, now_s, &now_rfc3339());
         p.plate = next;
-        action
+        let without_empty = action == PlateAction::None
+            && save_finished
+            && !has_empty
+            && matches!(live.state.as_str(), "complete" | "cancelled")
+            && p.plate.ended_at_secs.is_some_and(|e| {
+                now_s.saturating_sub(e) >= PARK_WAIT_SECS && p.finished_saved_for_ended != Some(e)
+            });
+        (action, without_empty)
+    };
+    let save_from_url = |pic: &str| -> Option<String> {
+        let (_, bytes) = decode_data_url(pic).ok()?;
+        let job = live.job_id.clone().or_else(|| live.last_job.as_ref().map(|j| j.id.clone()));
+        let file = live.file.clone().or_else(|| live.last_job.as_ref().map(|j| j.file.clone()));
+        crate::media::save_finished_picture(state, id, job, file, &live.state, &bytes).ok()
     };
     match action {
-        PlateAction::None => {}
+        PlateAction::None => {
+            if save_without_empty {
+                if let Ok(pic) = crate::scrying::camera_now(state, id) {
+                    let sidecar = save_from_url(&pic);
+                    let mut m = mem().lock().unwrap();
+                    if let Some(p) = m.printers.get_mut(id) {
+                        p.finished_saved_for_ended = p.plate.ended_at_secs;
+                        if sidecar.is_some() {
+                            p.finished_media_sidecar = sidecar;
+                        }
+                    }
+                }
+            }
+        }
         PlateAction::TakeFinishedPicture => {
             if let Ok(pic) = crate::scrying::camera_now(state, id) {
+                let sidecar = if save_finished { save_from_url(&pic) } else { None };
                 let mut m = mem().lock().unwrap();
                 if let Some(p) = m.printers.get_mut(id) {
                     let (next, _) = plate_step(&p.plate, PlateEvent::FinishedPicture(pic), now_unix_secs(), &now_rfc3339());
                     p.plate = next;
+                    if save_finished {
+                        p.finished_saved_for_ended = p.plate.ended_at_secs;
+                        if sidecar.is_some() {
+                            p.finished_media_sidecar = sidecar;
+                        }
+                    }
                 }
             }
         }
@@ -1363,10 +1413,23 @@ fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live) 
             let Ok(now_url) = crate::scrying::camera_now(state, id) else { return };
             let Ok((_, bytes)) = decode_data_url(&now_url) else { return };
             let Ok(check) = plate::compare(&empty, &bytes) else { return };
-            let mut m = mem().lock().unwrap();
-            if let Some(p) = m.printers.get_mut(id) {
-                let (next, _) = plate_step(&p.plate, PlateEvent::Checked(check.verdict), now_unix_secs(), &now_rfc3339());
-                p.plate = next;
+            let sidecar_path = {
+                let mut m = mem().lock().unwrap();
+                if let Some(p) = m.printers.get_mut(id) {
+                    let (next, _) = plate_step(&p.plate, PlateEvent::Checked(check.verdict), now_unix_secs(), &now_rfc3339());
+                    p.plate = next;
+                    p.finished_media_sidecar.clone()
+                } else {
+                    None
+                }
+            };
+            if let Some(path) = sidecar_path {
+                let verdict_str = match check.verdict {
+                    plate::PlateVerdict::Clear => "clear",
+                    plate::PlateVerdict::Objects => "objects",
+                    plate::PlateVerdict::Unsure => "unsure",
+                };
+                crate::media::update_sidecar_plate(state, &path, verdict_str);
             }
         }
     }
@@ -1436,6 +1499,8 @@ mod tests {
     fn settings_default_off() {
         let s: WatchSettings = serde_json::from_value(json!({"id": "camera-watch"})).unwrap();
         assert!(!s.on);
+        assert!(s.plate_check);
+        assert!(s.finished_picture);
         assert_eq!(s.every_secs, 10);
         assert_eq!(s.sensitivity, Sensitivity::Normal);
         let p: PrinterWatch = serde_json::from_value(json!({})).unwrap();

@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -196,7 +196,7 @@ async function wcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T>
 
 // Browser preview: watching on, one printer watching and one with an alert, so the pages can be worked on.
 let previewWatch: WatchStatus = {
-  settings: { on: true, every_secs: 10, sensitivity: "normal", plate_check: true },
+  settings: { on: true, every_secs: 10, sensitivity: "normal", plate_check: true, finished_picture: true },
   runner: { device: "preview", name: "Preview Mac", at: new Date().toISOString(), model: "ready", done: 0, total: 0, ms_per_picture: 380, capacity: 13, watching: 3 },
   model: { id: "obico-2026-11-23", size: 202223918, credit: "Obico (TheSpaghettiDetective/obico-server)", license: "AGPL-3.0" },
   device: "preview",
@@ -693,7 +693,7 @@ export const api = {
     return previewWatch;
   },
   /** Turns watching on or off, sets how often and how sure, or moves it to this computer (here) or back to the Hub's. */
-  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; here?: boolean }): Promise<WatchStatus> {
+  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; here?: boolean }): Promise<WatchStatus> {
     if (remote) return wcall("watch_settings", a);
     previewWatch = { ...previewWatch, settings: { ...previewWatch.settings, ...a } };
     return previewWatch;
@@ -722,6 +722,16 @@ export const api = {
   /** An alert's picture (data URL). */
   async watchFrame(path: string): Promise<string> {
     if (remote) return wcall("watch_frame", { path });
+    return api.printerCamera("preview");
+  },
+  /** Pictures (and other media) linked to a print record. */
+  async mediaForPrint(printId: string): Promise<MediaItem[]> {
+    if (remote) return call("media_for_print", { printId });
+    return [];
+  },
+  /** A library media picture as a data URL. */
+  async mediaPicture(path: string): Promise<string> {
+    if (remote) return call("media_picture", { path });
     return api.printerCamera("preview");
   },
   /** The empty-plate picture for the plate on the printer now. */

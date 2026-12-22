@@ -418,6 +418,9 @@ export default function CameraWatchSettings() {
         <label className="check small" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={s.settings.plate_check} onChange={(e) => save({ plate_check: e.target.checked })} /> Check the plate is clear before each print started from SpoolBook (compares with an empty-plate picture of each plate; warns, never stops the print)
         </label>
+        <label className="check small" style={{ marginTop: 8 }}>
+          <input type="checkbox" checked={s.settings.finished_picture ?? true} onChange={(e) => save({ finished_picture: e.target.checked })} /> Save a finished-print picture to the library when a print ends (shown in Lore › Print log)
+        </label>
       </div>
       <h2>Printers</h2>
       {s.printers.length === 0 && <div className="muted small">No printers with live status yet. Set it up in My printers › Edit › Live status.</div>}
