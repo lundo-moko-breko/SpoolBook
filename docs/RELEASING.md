@@ -104,6 +104,23 @@ changes, `tauri-apps/tauri-action` reads `APPLE_CERTIFICATE` (.p12, base64),
 `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` and an App Store Connect
 API key (`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8`).
 
+## Nightly Mac test builds
+
+Between releases, `scripts/test-build-mac.sh` can save a signed and notarized
+DMG of `main` every night, for trying on another Mac (Apple silicon or Intel):
+
+```sh
+scripts/test-build-mac.sh install     # every night at 4:00, when main changed
+FORCE=1 scripts/test-build-mac.sh run # one right now
+scripts/test-build-mac.sh uninstall
+```
+
+DMGs go to `~/Developer/SpoolBook-test-builds`, named with the version, date and
+commit. The newest 7 are kept, and `last-build.log` beside them says how the
+last run went. It uses its own clone and never touches the installed app. The
+Mac has to be on and signed in; if it was asleep, the build runs when it wakes.
+The script's first lines list the settings.
+
 ## Windows (later)
 
 Sign with Azure Trusted Signing or an OV code-signing certificate, set through
