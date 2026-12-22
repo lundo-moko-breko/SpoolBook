@@ -367,6 +367,7 @@ mod tests {
             forwarder: Arc::new(Forwarder::open(&state_dir, dests)),
             #[cfg(desktop)]
             keep_awake: Mutex::new(crate::keep_awake::KeepAwakeController::new_platform(false)),
+            ble: Arc::new(crate::ble::BleManager::new()),
         };
         (dir, state)
     }

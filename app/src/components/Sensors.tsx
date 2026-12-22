@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api, onComputer } from "../api";
 import { showWhen } from "../time";
-import type { FamiliarReport, HomebridgeStatus, Place, SensorNow, SensorReading, StoredRecord } from "../types";
+import type { BleHeardResponse, BleHeardSensor, BleSensorRecord, FamiliarReport, HomebridgeStatus, Place, SensorNow, SensorReading, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 
 // ---- readings, shared by every card on screen ----
@@ -64,7 +64,16 @@ export function SensorCard(props: { p: Place }) {
     <div className="sensor-card">
       <div className="sensor-head">
         <b>{s.name}</b>
-        <span className="small muted">{s.source === "familiar" ? (s.id.startsWith("apple-home:") ? "Apple Home" : "Familiar") : "Homebridge"}{last ? ` · ${showWhen(last.t)}` : ""}</span>
+        <span className="small muted">
+          {s.source === "ble" || s.id.startsWith("ble:")
+            ? "Bluetooth"
+            : s.source === "familiar"
+              ? s.id.startsWith("apple-home:")
+                ? "Apple Home"
+                : "Familiar"
+              : "Homebridge"}
+          {last ? ` · ${showWhen(last.t)}` : ""}
+        </span>
       </div>
       {last ? (
         <>
@@ -72,11 +81,21 @@ export function SensorCard(props: { p: Place }) {
             {last.rh !== undefined && <span><b>{rh(last.rh)}</b> <span className="small muted">humidity</span></span>}
             {last.c !== undefined && <span><b>{temp(last.c)}</b> <span className="small muted">temperature</span></span>}
           </div>
-          {stale && <div className="small muted">No new reading for over an hour. Is the computer running the Hub on, and Homebridge reachable?</div>}
+          {stale && (
+            <div className="small muted">
+              {s.source === "ble" || s.id.startsWith("ble:")
+                ? "No new reading for over an hour. Check that Bluetooth listening is on and the sensor is in range."
+                : "No new reading for over an hour. Is the computer running the Hub on, and Homebridge reachable?"}
+            </div>
+          )}
           <Spark list={list} />
         </>
       ) : (
-        <div className="small muted">No readings yet. The computer running the Hub checks every few minutes.</div>
+        <div className="small muted">
+          {s.source === "ble" || s.id.startsWith("ble:")
+            ? "No readings yet. Turn on Bluetooth listening on a computer near the sensor."
+            : "No readings yet. The computer running the Hub checks every few minutes."}
+        </div>
       )}
     </div>
   );
@@ -231,7 +250,7 @@ export function HomebridgeSettings(props: { onSensors?: () => void }) {
 }
 
 /** Sensors with a location picker each. Linking puts the sensor on one location (and takes it off any other). */
-export function SensorRows(props: { sensors: SensorNow[]; source: "homebridge" | "familiar"; onError: (text: string) => void }) {
+export function SensorRows(props: { sensors: SensorNow[]; source: "homebridge" | "familiar" | "ble"; onError: (text: string) => void }) {
   const ws = useWorkshop();
   const [busy, setBusy] = useState(false);
   const where = (id: string) => ws.places.find((p: StoredRecord<Place>) => p.record.sensor?.id === id)?.record.id ?? "";
@@ -328,12 +347,282 @@ export function FamiliarList(props: { onSensors?: () => void }) {
   );
 }
 
+/** Passive Bluetooth hygrometers heard on this computer (desktop-only). */
+function BluetoothSensorsCard(props: { onError: (text: string) => void; onAddedIds: (ids: string[]) => void }) {
+  const ws = useWorkshop();
+  const [data, setData] = useState<BleHeardResponse | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+
+  const refresh = () =>
+    api
+      .bleHeard()
+      .then((res) => {
+        setData(res);
+        props.onAddedIds(res.added.map((a) => a.id));
+      })
+      .catch((e) => props.onError(String(e).replace(/^Error: /, "")));
+
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  useEffect(() => {
+    if (!data?.listening) return;
+    const t = setInterval(refresh, 5000);
+    return () => clearInterval(t);
+  }, [data?.listening]);
+
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    try {
+      await api.bleSetListening(next);
+      await refresh();
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const add = async (h: BleHeardSensor) => {
+    setBusy(true);
+    try {
+      const defaultName = h.name?.trim() || `${h.model} (${h.id.slice(-5)})`;
+      await api.bleSensorAdd(h.id, defaultName, h.model);
+      await refresh();
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveRename = async (s: BleSensorRecord) => {
+    const next = draftName.trim();
+    if (!next) return;
+    setBusy(true);
+    try {
+      await api.bleSensorUpdate(s.id, next);
+      // Keep any linked place's cached sensor name in sync.
+      for (const p of ws.places) {
+        if (p.record.sensor?.id === s.id && p.record.sensor.name !== next) {
+          const updated = { ...p.record, sensor: { ...p.record.sensor, name: next } } as Place;
+          const saved = await api.saveRecord("place", updated, p.path, p.version);
+          ws.patchRecord("place", saved);
+        }
+      }
+      setEditingId(null);
+      await refresh();
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const forget = async (s: BleSensorRecord) => {
+    setBusy(true);
+    try {
+      await api.bleSensorForget(s.id);
+      await refresh();
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const where = (id: string) => ws.places.find((p: StoredRecord<Place>) => p.record.sensor?.id === id)?.record.id ?? "";
+
+  const link = async (s: BleSensorRecord, placeId: string) => {
+    setBusy(true);
+    try {
+      for (const p of ws.places) {
+        if (p.record.sensor?.id === s.id && p.record.id !== placeId) {
+          const r = { ...p.record };
+          delete r.sensor;
+          const saved = await api.saveRecord("place", r, p.path, p.version);
+          ws.patchRecord("place", saved);
+        }
+      }
+      const to = ws.places.find((p) => p.record.id === placeId);
+      if (to) {
+        const updated = { ...to.record, sensor: { source: "ble" as const, id: s.id, name: s.name } } as Place;
+        const saved = await api.saveRecord("place", updated, to.path, to.version);
+        ws.patchRecord("place", saved);
+      }
+    } catch (e) {
+      props.onError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const heardMap = useMemo(() => new Map((data?.heard ?? []).map((h) => [h.id, h])), [data?.heard]);
+  const listening = !!data?.listening;
+  const statusText = !listening ? "Off on this computer" : data?.running ? "Listening for nearby sensors" : "Starting Bluetooth listener…";
+
+  return (
+    <div className="ble-card">
+      <div className="ble-head">
+        <div className="ble-head-text">
+          <h3>Bluetooth sensors</h3>
+          <span className="small muted">{statusText}. Passive scan only — never pairs or connects.</span>
+        </div>
+        <label className="os-perm-switch">
+          <input
+            type="checkbox"
+            checked={listening}
+            disabled={busy}
+            onChange={(e) => toggle(e.target.checked)}
+          />
+          <span className="os-perm-switch-track" aria-hidden="true" />
+          <span className="os-perm-switch-text">Listen for Bluetooth sensors on this computer</span>
+        </label>
+      </div>
+
+      {data?.error && <div className="notice error">{data.error}</div>}
+
+      {(listening || (data?.heard.length ?? 0) > 0) && (
+        <div className="ble-section">
+          <h4>Heard in the last 10 minutes</h4>
+          {!data?.heard.length ? (
+            <div className="small muted">No supported Bluetooth hygrometers heard yet. Keep sensors within range; most broadcast every few seconds.</div>
+          ) : (
+            data.heard.map((h) => {
+              const lowBat = h.battery_pct !== null && h.battery_pct !== undefined && h.battery_pct < 15;
+              return (
+                <div key={h.id} className="ble-row">
+                  <div className="ble-row-info">
+                    <div className="ble-row-title">
+                      <b>{h.name?.trim() || h.model}</b>
+                      <span className="small muted">{h.model}</span>
+                      {lowBat && <span className="ble-badge warn">Battery {h.battery_pct}%</span>}
+                    </div>
+                    <span className="small muted">
+                      {[
+                        h.rh !== null && h.rh !== undefined ? rh(h.rh) : null,
+                        h.temp_c !== null && h.temp_c !== undefined ? temp(h.temp_c) : null,
+                        !lowBat && h.battery_pct !== null && h.battery_pct !== undefined ? `${h.battery_pct}% battery` : null,
+                        h.rssi !== null && h.rssi !== undefined ? `${h.rssi} dBm` : null,
+                        showWhen(h.last_heard),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                  <div className="ble-row-actions">
+                    {h.added ? (
+                      <span className="ble-badge">Added</span>
+                    ) : (
+                      <button className="btn" disabled={busy} onClick={() => add(h)}>
+                        Add
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {data && data.added.length > 0 && (
+        <div className="ble-section">
+          <h4>Added sensors</h4>
+          {data.added.map((s) => {
+            const live = heardMap.get(s.id);
+            const bat = live?.battery_pct ?? s.last_battery_pct;
+            const lowBat = bat !== null && bat !== undefined && bat < 15;
+            const lastHeard = live?.last_heard ?? s.last_heard;
+            const editing = editingId === s.id;
+            return (
+              <div key={s.id} className="ble-row">
+                <div className="ble-row-info">
+                  {editing ? (
+                    <div className="ble-rename">
+                      <input
+                        value={draftName}
+                        aria-label={`Rename ${s.name}`}
+                        onChange={(e) => setDraftName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") saveRename(s);
+                          if (e.key === "Escape") setEditingId(null);
+                        }}
+                      />
+                      <button className="btn primary" disabled={busy || !draftName.trim()} onClick={() => saveRename(s)}>
+                        Save
+                      </button>
+                      <button className="btn" disabled={busy} onClick={() => setEditingId(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="ble-row-title">
+                      <b>{s.name}</b>
+                      {s.model && <span className="small muted">{s.model}</span>}
+                      {lowBat && <span className="ble-badge warn">Low battery ({bat}%)</span>}
+                    </div>
+                  )}
+                  <span className="small muted">
+                    {[
+                      live?.rh !== null && live?.rh !== undefined ? rh(live.rh) : null,
+                      live?.temp_c !== null && live?.temp_c !== undefined ? temp(live.temp_c) : null,
+                      !lowBat && bat !== null && bat !== undefined ? `${bat}% battery` : null,
+                      lastHeard ? `last heard ${showWhen(lastHeard)}` : "not heard yet",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </div>
+                <div className="ble-row-actions">
+                  <select
+                    value={where(s.id)}
+                    disabled={busy}
+                    onChange={(e) => link(s, e.target.value)}
+                    aria-label={`Location for ${s.name}`}
+                  >
+                    <option value="">Not linked</option>
+                    {ws.places.map((p) => (
+                      <option key={p.record.id} value={p.record.id}>
+                        {p.record.name}
+                      </option>
+                    ))}
+                  </select>
+                  {!editing && (
+                    <button
+                      className="btn"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingId(s.id);
+                        setDraftName(s.name);
+                      }}
+                    >
+                      Rename
+                    </button>
+                  )}
+                  <button className="btn" disabled={busy} onClick={() => forget(s)}>
+                    Forget
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Every sensor from every source, each with a location picker. */
 export function AllSensors() {
   const ws = useWorkshop();
   const [hb, setHb] = useState<SensorNow[] | null>(null);
   const [hbNote, setHbNote] = useState<string | null>(null);
   const [fams, setFams] = useState<FamiliarReport[] | null>(null);
+  const [bleIds, setBleIds] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
     api.homebridgeStatus()
@@ -345,13 +634,14 @@ export function AllSensors() {
       .catch(() => {});
     api.familiarList().then(setFams).catch(() => setFams([]));
   }, []);
-  const heard = new Set([...(hb ?? []), ...(fams ?? []).flatMap((f) => f.sensors)].map((s) => s.id));
+  const heard = new Set([...(hb ?? []), ...(fams ?? []).flatMap((f) => f.sensors)].map((s) => s.id).concat(bleIds));
   const unheard = ws.places.filter((p) => p.record.sensor && !heard.has(p.record.sensor.id));
-  const none = hb !== null || fams !== null ? !hb?.length && !fams?.some((f) => f.sensors.length) : false;
+  const none = hb !== null || fams !== null ? !hb?.length && !fams?.some((f) => f.sensors.length) && !bleIds.length : false;
   return (
     <div className="hb-settings">
       {msg && <div className="notice error">{msg}</div>}
-      {none && <div className="muted small">No sensors yet. Connect Homebridge under Connections, or pair a Familiar under Devices.</div>}
+      {onComputer && <BluetoothSensorsCard onError={setMsg} onAddedIds={setBleIds} />}
+      {none && <div className="muted small">No sensors yet. Turn on Bluetooth sensors above, connect Homebridge under Connections, or pair a Familiar under Devices.</div>}
       {hbNote && <div className="notice">{hbNote}</div>}
       {hb && hb.length > 0 && (
         <div className="sensor-group">

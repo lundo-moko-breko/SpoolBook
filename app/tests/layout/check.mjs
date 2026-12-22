@@ -155,6 +155,7 @@ const PAGES = [
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
+  { name: "settings-sensors", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Sensors") },
 ];
 
 const shots = process.argv[2];

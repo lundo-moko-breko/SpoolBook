@@ -2,6 +2,7 @@
 //! the core crate so it stays testable without a window.
 
 mod forward;
+mod ble;
 mod media;
 mod sensors;
 mod network;
@@ -93,6 +94,9 @@ pub(crate) struct Settings {
     /// Keep this computer awake while it is acting as the Hub (default off).
     #[serde(default)]
     pub(crate) keep_awake: bool,
+    /// Listen for passive BLE hygrometers on this computer (default off, never synced).
+    #[serde(default)]
+    pub(crate) ble_listening: bool,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -125,6 +129,8 @@ pub(crate) struct AppState {
     /// Keeps this computer awake while acting as the Hub (desktop-only).
     #[cfg(desktop)]
     pub(crate) keep_awake: Mutex<keep_awake::KeepAwakeController>,
+    /// Passive BLE hygrometer listener state (local-only).
+    pub(crate) ble: Arc<ble::BleManager>,
 }
 
 #[cfg(test)]
@@ -145,6 +151,7 @@ impl AppState {
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
             #[cfg(desktop)]
             keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(false)),
+            ble: Arc::new(ble::BleManager::new()),
         }
     }
 }
@@ -237,6 +244,7 @@ fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
         s.clone()
     };
     save_settings(&state, &settings)?;
+    state.ble.notify();
     Ok(status_of(&state, None))
 }
 
@@ -873,6 +881,7 @@ pub fn run() {
                 forwarder,
                 #[cfg(desktop)]
                 keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(settings.keep_awake)),
+                ble: Arc::new(ble::BleManager::new()),
             };
             if settings.device_id.is_empty() {
                 // Random enough to tell this computer's edits apart; not secret.
@@ -885,6 +894,7 @@ pub fn run() {
             app.manage(state);
             scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
+            ble::start(app.handle().clone());
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
             {
@@ -1012,7 +1022,13 @@ pub fn run() {
             os_permissions::os_permissions,
             os_permissions::os_open_settings,
             keep_awake::keep_awake_get,
-            keep_awake::keep_awake_set
+            keep_awake::keep_awake_set,
+            ble::ble_settings,
+            ble::ble_set_listening,
+            ble::ble_heard,
+            ble::ble_sensor_add,
+            ble::ble_sensor_update,
+            ble::ble_sensor_forget
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")
@@ -1020,6 +1036,7 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(desktop)]
                 keep_awake::release(&handle.state::<AppState>());
+                ble::stop(&handle.state::<AppState>());
             }
         });
 }

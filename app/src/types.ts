@@ -623,8 +623,8 @@ export interface Place {
   default?: boolean;
   /** A site's street address, optional. */
   address?: string;
-  /** A temperature/humidity sensor read for this location (Homebridge for now). */
-  sensor?: { source: "homebridge" | "familiar"; id: string; name: string };
+  /** A temperature/humidity sensor read for this location (Homebridge, Familiar, or Bluetooth). */
+  sensor?: { source: "homebridge" | "familiar" | "ble"; id: string; name: string };
   notes?: string;
   [k: string]: unknown;
 }
@@ -1975,4 +1975,40 @@ export interface KeepAwake {
   enabled: boolean;
   active: boolean;
   note?: string | null;
+}
+
+// ---- Passive Bluetooth sensors (Settings › Sensors, desktop-only) -----------
+
+export interface BleSettings {
+  listening: boolean;
+  running: boolean;
+  error?: string | null;
+}
+
+export interface BleSensorRecord {
+  id: string;
+  name: string;
+  model?: string;
+  last_battery_pct?: number;
+  last_heard?: string;
+}
+
+export interface BleHeardSensor {
+  id: string;
+  name?: string | null;
+  model: string;
+  temp_c?: number | null;
+  rh?: number | null;
+  battery_pct?: number | null;
+  rssi?: number | null;
+  last_heard: string;
+  added: boolean;
+}
+
+export interface BleHeardResponse {
+  listening: boolean;
+  running: boolean;
+  error?: string | null;
+  heard: BleHeardSensor[];
+  added: BleSensorRecord[];
 }

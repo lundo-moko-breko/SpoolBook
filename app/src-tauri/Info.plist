@@ -4,6 +4,8 @@
 <dict>
   <key>NSCameraUsageDescription</key>
   <string>SpoolBook uses the camera to scan QR labels and filament barcodes.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>SpoolBook listens for Bluetooth temperature and humidity sensors in your dry boxes when you turn on Listen for Bluetooth sensors.</string>
   <key>NSLocalNetworkUsageDescription</key>
   <string>SpoolBook shares your library with phones and tablets on your network when you turn on sharing, and looks for your printers when you turn on Find printers on my network.</string>
   <key>NSBonjourServices</key>

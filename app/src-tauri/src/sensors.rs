@@ -18,8 +18,8 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::{err, hub_record, AppState, CmdResult, KEYCHAIN_SERVICE};
 
-const SETTINGS_ID: &str = "sensors";
-const READINGS_DIR: &str = "sensors/readings/";
+pub(crate) const SETTINGS_ID: &str = "sensors";
+pub(crate) const READINGS_DIR: &str = "sensors/readings/";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct HomebridgeSettings {
@@ -38,7 +38,7 @@ fn five() -> u64 {
     5
 }
 
-fn settings_record(lib: &Library) -> Option<(Value, String, String)> {
+pub(crate) fn settings_record(lib: &Library) -> Option<(Value, String, String)> {
     lib.list_records(RecordKind::Setting).ok()?.0.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTINGS_ID)).map(|r| (r.record, r.path, r.version))
 }
 
