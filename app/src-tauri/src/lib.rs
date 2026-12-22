@@ -2,6 +2,7 @@
 //! the core crate so it stays testable without a window.
 
 mod forward;
+mod media;
 mod sensors;
 mod network;
 mod scrying;
@@ -361,6 +362,9 @@ fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<Stri
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
+    if kind == RecordKind::Print {
+        media::on_print_saved(lib, &saved.record);
+    }
     forward::on_record_saved(state, kind, &saved.record);
     Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
 }
@@ -541,6 +545,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         // Only the Hub's upload route sends this; it isn't in the Hub's allowed list.
         "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
+        c if c.starts_with("media_") => return media::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
@@ -960,7 +965,11 @@ pub fn run() {
             network::network_settings,
             vault::vault,
             vault::vault_sliced_piece,
+            vault::vault_project_view,
+            vault::vault_project_mesh,
             watching::watch,
+            media::media_for_print,
+            media::media_picture,
             portals::portal_open,
             portals::portal_go,
             portals::portal_sites,

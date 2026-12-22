@@ -3,6 +3,8 @@ import { api, inHub } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
+import ProjectViewer from "../components/ProjectViewer";
+import { isProject3mf } from "../projectView";
 import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
 import { fileSource } from "../gcodeView/zip";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
@@ -12,6 +14,8 @@ import { printerCode } from "../printerCode";
 import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
+import LicensePicker from "../components/LicensePicker";
+import { matchLicense } from "../licenses.pure";
 import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
@@ -498,10 +502,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
                 <span>Designer</span>
                 <input value={designer} onChange={(e) => setDesigner(e.target.value)} />
               </label>
-              <label className="field">
-                <span>License</span>
-                <input value={license} onChange={(e) => setLicense(e.target.value)} placeholder="CC-BY-4.0" />
-              </label>
+              <LicensePicker value={license} onChange={setLicense} />
               <label className="field wide">
                 <span>Where it came from (a link)</span>
                 <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
@@ -750,7 +751,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
             <dl>
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
-              {a.source.license && (<><dt>License</dt><dd>{a.source.license}</dd></>)}
+              {a.source.license && (<><dt>License</dt><dd>{matchLicense(a.source.license)?.label ?? a.source.license}{matchLicense(a.source.license) && <span className="muted small"> · {matchLicense(a.source.license)!.note}</span>}</dd></>)}
               {a.source.url && (<><dt>From</dt><dd><a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a></dd></>)}
               <dt>Came in as</dt>
               <dd>{a.source.original_name} <span className="muted small">({{ "3mf": "a project", model: "a model file", folder: "a folder", zip: "a zip" }[a.source.kind] ?? a.source.kind}, {showWhen(a.created_at)})</span></dd>
@@ -948,7 +949,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       )}
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
       {previewing && <GcodeViewer source={previewing} onClose={() => setPreviewing(null)} />}
-      {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
+      {viewing && (desktop && isProject3mf(viewing.path) ? <ProjectViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} /> : <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />)}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {slicing && (
         <SliceDialog
@@ -1016,7 +1017,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
           {moves && <div className="field wide"><span className="from">Its folder moves to {["personal", category, sub].filter(Boolean).join("/")}/ in the model store.</span></div>}
           <label className="field wide"><span>Tags (commas between)</span><input value={tags} onChange={(e) => setTags(e.target.value)} /></label>
           <label className="field"><span>Designer</span><input value={designer} onChange={(e) => setDesigner(e.target.value)} /></label>
-          <label className="field"><span>License</span><input value={license} onChange={(e) => setLicense(e.target.value)} /></label>
+          <LicensePicker value={license} onChange={setLicense} />
           <label className="field wide"><span>Where it came from (a link)</span><input value={url} onChange={(e) => setUrl(e.target.value)} /></label>
           <label className="field wide"><span>Notes</span><textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         </div>

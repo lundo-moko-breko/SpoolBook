@@ -140,6 +140,17 @@ const PAGES = [
     await p.waitForSelector(".vault-add-body");
   } },
   { name: "lore-drawer", nav: "Printer monitor", then: (p) => p.click(".wizard-bell >> visible=true") },
+  { name: "vault-3mf-details", nav: "Vault", then: async (p) => {
+    await p.click("text=Swing Bin");
+    await p.click("button:has-text('Details…') >> nth=0");
+    await p.waitForSelector(".sheet-plate");
+    // Each plate card's text must stay inside its card.
+    const spill = await p.evaluate(() => [...document.querySelectorAll(".sheet-plate")].some((c) => {
+      const r = c.getBoundingClientRect();
+      return [...c.querySelectorAll("*")].some((e) => { const q = e.getBoundingClientRect(); return q.width && q.right > r.right + 1; });
+    }));
+    if (spill) throw new Error("text runs past the right edge of a plate card");
+  } },
   { name: "settings", nav: "Settings" },
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },

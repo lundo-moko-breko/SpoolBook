@@ -1377,6 +1377,43 @@ export interface VaultMesh {
   thinned: boolean;
   size: [number, number, number];
 }
+export interface ProjectBed {
+  width: number;
+  depth: number;
+  origin: [number, number];
+  shape: [number, number][];
+}
+export interface ProjectPlate {
+  index: number;
+  name: string | null;
+  offset: [number, number];
+}
+export interface ProjectViewObject {
+  id: string;
+  name: string;
+  plate: number;
+  filament: number | null;
+  transform: number[];
+  triangles: number;
+}
+export interface ProjectViewFilament {
+  index: number;
+  color: string;
+  kind: string | null;
+  name: string | null;
+}
+export interface ProjectView {
+  bed: ProjectBed;
+  plates: ProjectPlate[];
+  objects: ProjectViewObject[];
+  filaments: ProjectViewFilament[];
+  slicer: string | null;
+  thinned: boolean;
+}
+export interface ProjectMesh {
+  data: string;
+  triangles: number;
+}
 export interface VaultRevision {
   id: string;
   branch: string;
@@ -1658,7 +1695,7 @@ export interface WatchRunner {
 }
 
 export interface WatchStatus {
-  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean };
+  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean; finished_picture?: boolean };
   runner: WatchRunner | null;
   model: { id: string; size: number; credit: string; license: string };
   device: string;
@@ -1666,6 +1703,15 @@ export interface WatchStatus {
   runs_on?: string | null;
   hub: { device: string; name: string } | null;
   printers: WatchPrinter[];
+}
+
+export interface MediaItem {
+  path: string;
+  kind: string;
+  role: string;
+  taken_at: string;
+  status?: string | null;
+  plate?: string | null;
 }
 
 export interface PlateCheck {
