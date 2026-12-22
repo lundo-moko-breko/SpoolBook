@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, KeepAwake, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1673,6 +1673,17 @@ export const api = {
     if (inTauri) return call("os_open_settings", { id });
     if (inHub) throw new Error("System settings can only be opened on the computer running SpoolBook.");
   },
+  async keepAwakeGet(): Promise<KeepAwake> {
+    if (inTauri) return call("keep_awake_get");
+    if (inHub) throw new Error("Keep awake is only available on the computer running SpoolBook.");
+    return { ...previewKeepAwake };
+  },
+  async keepAwakeSet(enabled: boolean): Promise<KeepAwake> {
+    if (inTauri) return call("keep_awake_set", { enabled });
+    if (inHub) throw new Error("Keep awake is only available on the computer running SpoolBook.");
+    previewKeepAwake = { ...previewKeepAwake, enabled, active: enabled };
+    return { ...previewKeepAwake };
+  },
 };
 
 let previewForwardDests: ForwardDestination[] = [
@@ -1743,3 +1754,9 @@ const previewOsPermissions: PermissionGroup[] = [
     ],
   },
 ];
+
+let previewKeepAwake: KeepAwake = {
+  enabled: false,
+  active: false,
+  note: "On a laptop, closing the lid can still put this Mac to sleep unless it is on power with an external display.",
+};
