@@ -58,7 +58,10 @@ fn result(v: Value) -> Value {
     }
 }
 
-fn friendly(e: ureq::Error) -> String {
+fn friendly_for(target: &str, e: ureq::Error, elapsed: Duration) -> String {
+    if let Some(msg) = crate::net::ureq_connect_problem(target, &e, elapsed) {
+        return msg;
+    }
     match e {
         ureq::Error::Status(code, _) => format!("The printer answered with an error ({code})."),
         ureq::Error::Transport(t) => match t.kind() {
@@ -78,12 +81,20 @@ impl Client {
     }
 
     fn get(&self, path: &str) -> Result<Value, String> {
-        let v: Value = self.agent.get(&format!("{}{path}", self.base)).call().map_err(friendly)?.into_json().map_err(|e| format!("The printer's answer wasn't readable: {e}"))?;
+        let started = Instant::now();
+        let v: Value = self
+            .agent
+            .get(&format!("{}{path}", self.base))
+            .call()
+            .map_err(|e| friendly_for(&self.base, e, started.elapsed()))?
+            .into_json()
+            .map_err(|e| format!("The printer's answer wasn't readable: {e}"))?;
         Ok(result(v))
     }
 
     fn bytes(&self, path: &str) -> Result<(String, Vec<u8>), String> {
-        let r = self.agent.get(&format!("{}{path}", self.base)).call().map_err(friendly)?;
+        let started = Instant::now();
+        let r = self.agent.get(&format!("{}{path}", self.base)).call().map_err(|e| friendly_for(&self.base, e, started.elapsed()))?;
         let mime = r.content_type().to_string();
         let mut buf = Vec::new();
         use std::io::Read;
@@ -113,11 +124,12 @@ impl Client {
         for n in objects.wanted() {
             want.insert(n, Value::Null);
         }
+        let started = Instant::now();
         let v: Value = self
             .agent
             .post(&format!("{}/printer/objects/query", self.base))
             .send_json(json!({ "objects": want }))
-            .map_err(friendly)?
+            .map_err(|e| friendly_for(&self.base, e, started.elapsed()))?
             .into_json()
             .map_err(|e| e.to_string())?;
         Ok(result(v).get("status").cloned().unwrap_or(Value::Null))
@@ -125,7 +137,11 @@ impl Client {
 
     /// Runs G-code on the printer (fan speeds).
     pub fn gcode(&self, script: &str) -> Result<(), String> {
-        self.agent.post(&format!("{}/printer/gcode/script?script={}", self.base, enc(script))).call().map_err(friendly)?;
+        let started = Instant::now();
+        self.agent
+            .post(&format!("{}/printer/gcode/script?script={}", self.base, enc(script)))
+            .call()
+            .map_err(|e| friendly_for(&self.base, e, started.elapsed()))?;
         Ok(())
     }
 
@@ -271,7 +287,8 @@ impl Client {
             "stop" => "/printer/print/cancel",
             _ => return Err("Unknown job command.".into()),
         };
-        self.agent.post(&format!("{}{path}", self.base)).call().map_err(friendly)?;
+        let started = Instant::now();
+        self.agent.post(&format!("{}{path}", self.base)).call().map_err(|e| friendly_for(&self.base, e, started.elapsed()))?;
         Ok(())
     }
 
@@ -279,7 +296,8 @@ impl Client {
     pub fn set_light(&self, on: bool) -> Result<bool, String> {
         let (name, _) = self.light().ok_or("This printer has no light SpoolBook can switch.")?;
         let url = format!("{}/machine/device_power/device?device={}&action={}", self.base, enc(&name), if on { "on" } else { "off" });
-        self.agent.post(&url).call().map_err(friendly)?;
+        let started = Instant::now();
+        self.agent.post(&url).call().map_err(|e| friendly_for(&self.base, e, started.elapsed()))?;
         Ok(on)
     }
 }
@@ -481,7 +499,8 @@ impl camera::Source for StreamSource {
             .timeout_connect(Duration::from_secs(3))
             .timeout_read(STREAM_OPEN_TIMEOUT)
             .build();
-        let r = agent.get(&url).call().map_err(friendly)?;
+        let started = Instant::now();
+        let r = agent.get(&url).call().map_err(|e| friendly_for(&url, e, started.elapsed()))?;
         let ct = r.header("Content-Type").unwrap_or_else(|| r.content_type()).to_string();
         let (token, raw_had_dashes) = parse_boundary(&ct).ok_or_else(|| "The camera didn't send an MJPEG stream.".to_string())?;
         Ok(Box::new(MultipartFrames::new(r.into_reader(), token, raw_had_dashes)))
@@ -503,7 +522,8 @@ impl SnapshotSource {
 }
 
 fn fetch_snapshot(agent: &ureq::Agent, url: &str) -> Result<Vec<u8>, String> {
-    let r = agent.get(url).call().map_err(friendly)?;
+    let started = Instant::now();
+    let r = agent.get(url).call().map_err(|e| friendly_for(url, e, started.elapsed()))?;
     let mime = r.content_type().to_string();
     if !mime.starts_with("image/") {
         return Err("The camera didn't send a picture.".into());

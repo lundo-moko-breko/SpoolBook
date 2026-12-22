@@ -9,6 +9,7 @@ pub mod anycubic;
 pub mod bambu;
 pub mod camera;
 pub mod moonraker;
+pub mod net;
 
 use serde::{Deserialize, Serialize};
 
