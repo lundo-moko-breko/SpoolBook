@@ -1,6 +1,7 @@
 //! Tauri shell: thin commands over `spoolbook-core`. All real logic lives in
 //! the core crate so it stays testable without a window.
 
+mod forward;
 mod sensors;
 mod network;
 mod scrying;
@@ -53,6 +54,9 @@ pub(crate) struct Settings {
     /// Where each model store is on this computer, by store id (spec §6f).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub(crate) model_stores: std::collections::BTreeMap<String, String>,
+    /// Syslog / SIEM log forwarding destinations on this computer (never synced).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) forward_destinations: Vec<spoolbook_forward::Destination>,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -80,6 +84,8 @@ pub(crate) struct AppState {
     /// your reagent files it was built from. Rebuilding it reads thousands of
     /// Lore files, so a reload only does that when your filaments changed.
     reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
+    /// Durable background syslog / SIEM log forwarder (desktop-only).
+    pub(crate) forwarder: Arc<spoolbook_forward::Forwarder>,
 }
 
 #[derive(Serialize)]
@@ -295,6 +301,7 @@ fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<Stri
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
+    forward::on_record_saved(state, kind, &saved.record);
     Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
 }
 
@@ -642,6 +649,8 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     let hub = spoolbook_hub::Hub::start(opts, &ca, dispatch, assets).await?;
     let c = app.clone();
     hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(&c.state::<AppState>(), id)));
+    let fwd = app.state::<AppState>().forwarder.clone();
+    hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
     *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
     publish_hub_record(&app.state::<AppState>());
     Ok(())
@@ -762,7 +771,8 @@ pub fn run() {
     builder
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
-            let index_dir = app.path().app_data_dir()?.join("index");
+            let data_dir = app.path().app_data_dir()?;
+            let index_dir = data_dir.join("index");
             #[cfg(desktop)]
             window_state::ensure_main_on_screen(app.handle(), &config_dir);
             let settings_path = config_dir.join("settings.json");
@@ -770,6 +780,11 @@ pub fn run() {
                 .ok()
                 .and_then(|b| serde_json::from_slice(&b).ok())
                 .unwrap_or_default();
+            forward::install_identity_loader();
+            let forwarder = Arc::new(spoolbook_forward::Forwarder::open(
+                &data_dir,
+                settings.forward_destinations.clone(),
+            ));
             let state = AppState {
                 settings: Mutex::new(Settings::default()),
                 library: RwLock::new(None),
@@ -782,6 +797,7 @@ pub fn run() {
                 sensor_poll: Mutex::new(None),
                 sensor_error: Mutex::new(None),
                 reagents_cache: Mutex::new(None),
+                forwarder,
             };
             if settings.device_id.is_empty() {
                 // Random enough to tell this computer's edits apart; not secret.
@@ -907,7 +923,13 @@ pub fn run() {
             network::network_scan,
             network::network_finds,
             sensors::familiar_forget,
-            sensors::sensor_error
+            sensors::sensor_error,
+            forward::forward_get,
+            forward::forward_set,
+            forward::forward_status,
+            forward::forward_test,
+            forward::forward_set_client_identity,
+            forward::forward_clear_client_identity
         ])
         .run(tauri::generate_context!())
         .expect("error while running SpoolBook");

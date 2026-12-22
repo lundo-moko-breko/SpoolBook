@@ -1836,3 +1836,60 @@ export interface NoteRecord {
   updated_at?: string;
   [k: string]: unknown;
 }
+
+// ---- Log forwarding (Lore L8, desktop-only) ---------------------------------
+
+export type ForwardSeverity =
+  | "emergency"
+  | "alert"
+  | "critical"
+  | "error"
+  | "warning"
+  | "notice"
+  | "info"
+  | "debug";
+
+export type ForwardCategory =
+  | "alert"
+  | "ticket"
+  | "maintenance"
+  | "print"
+  | "stock"
+  | "device"
+  | "audit"
+  | "test";
+
+export type ForwardFormat = "rfc5424" | "cef" | "json_lines";
+
+export type ForwardTransport = "udp" | "tcp" | "tls";
+
+export interface ForwardTlsOptions {
+  ca_pem?: string;
+  server_name?: string;
+  client_cert_ref?: string;
+}
+
+export interface ForwardDestination {
+  id: string;
+  name: string;
+  enabled: boolean;
+  host: string;
+  port: number;
+  transport: ForwardTransport;
+  format: ForwardFormat;
+  min_severity: ForwardSeverity;
+  categories: ForwardCategory[];
+  /** Stored and passed through untouched for the upcoming TLS update. */
+  tls?: ForwardTlsOptions;
+  /** Keychain account name; never the secret itself. */
+  secret_ref?: string;
+}
+
+export interface ForwardDestStatus {
+  id: string;
+  queued: number;
+  sent: number;
+  dropped: number;
+  last_ok_at: string | null;
+  last_error: string | null;
+}
