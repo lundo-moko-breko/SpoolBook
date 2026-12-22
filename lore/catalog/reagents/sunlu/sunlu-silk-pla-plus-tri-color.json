@@ -17,7 +17,7 @@
   {"name": "Red Yellow Green", "hex": "#c0ac7c", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309435", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_tri_color/red_yellow_green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_tri_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_tri_color", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_tri_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_tri_color", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/5644650b-5633-42fb-b06a-6d1e125c9114.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}

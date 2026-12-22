@@ -20,7 +20,7 @@
   {"name": "Silver", "hex": "#cbcacd", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "siddament_petg_hsmetallicsilver_1000_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · HS Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "siddament.json · HS Metallic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/siddament.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

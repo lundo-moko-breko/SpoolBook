@@ -1,0 +1,18 @@
+{
+ "id": "dancyn-3d-prints-marble-pla",
+ "schema": 1,
+ "brand": "Dancyn 3D Prints",
+ "name": "Marble PLA",
+ "family": "PLA",
+ "traits": ["speckle"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 220, "recommended": 205},
+ "bed_temp": {"default": 30, "range": [0, 60]},
+ "density": 1.24,
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PLA/marble_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PLA/marble_pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Dancyn 3D Prints data sheet", "url": "https://www.dancyn3dprints.com/products/marble-pla"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -7,13 +7,16 @@
  "traits": ["silk"],
  "diameter": 1.75,
  "density": 1.24,
+ "nozzle_temp": {"recommended": 225},
+ "bed_temp": {"default": 50},
  "colors": [
-  {"name": "Silk Cyan Blue", "hex": "#44dfe7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_cyan_blue"}},
-  {"name": "Silk Light Silver", "hex": "#bebdc1", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_light_silver"}}
+  {"name": "Silk Cyan Blue", "hex": "#44dfe7", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_cyan_blue", "spoolmandb": "novtau_tpu_silksilkcyanblue_1000_175_p"}},
+  {"name": "Silk Light Silver", "hex": "#bebdc1", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/TPU/tpu_silk/silk_light_silver", "spoolmandb": "novtau_tpu_silksilklightsilver_1000_175_p"}}
  ],
- "notes": "The open databases list this line but no print settings; uses TPU family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "NOVTAU data sheet", "url": "https://novtau.com/downloads/novtau-tpu-silk-tds-v1.pdf"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

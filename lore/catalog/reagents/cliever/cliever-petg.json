@@ -1,0 +1,19 @@
+{
+ "id": "cliever-petg",
+ "schema": 1,
+ "brand": "Cliever",
+ "name": "PETG",
+ "family": "PETG",
+ "diameter": 1.75,
+ "density": 1.27,
+ "colors": [
+  {"name": "Branco", "hex": "#e4e4e6", "hex_source": "community", "catalog": {"ofd": "cliever/PETG/petg/branco"}},
+  {"name": "Natural", "hex": "#d1d1d1", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "cliever/PETG/petg/natural"}},
+  {"name": "Preto", "hex": "#272a2e", "hex_source": "community", "catalog": {"ofd": "cliever/PETG/petg/preto"}}
+ ],
+ "notes": "The open databases list this line but no print settings; uses PETG family defaults until proved.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cliever/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cliever/PETG/petg", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

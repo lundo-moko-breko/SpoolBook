@@ -1,0 +1,30 @@
+{
+ "id": "yxpolyer-abs",
+ "schema": 1,
+ "brand": "YXPOLYER",
+ "name": "ABS",
+ "family": "ABS",
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 105, "range": [100, 110]},
+ "density": 1.04,
+ "needs_enclosure": true,
+ "colors": [
+  {"name": "Brown Beige", "hex": "#b79564", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/brown_beige"}},
+  {"name": "Clear", "hex": "#d0d2db", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/clear"}},
+  {"name": "Grey Beige", "hex": "#b3a18c", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/grey_beige"}},
+  {"name": "Light Ivory", "hex": "#eee3d4", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/light_ivory"}},
+  {"name": "Red Beige", "hex": "#cc9581", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/red_beige"}},
+  {"name": "Squirrel Grey", "hex": "#7f919c", "hex_source": "community", "catalog": {"ofd": "yxpolyer/ABS/abs/squirrel_grey"}},
+  {"name": "Transparent Blue", "hex": "#119dc9", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_blue"}},
+  {"name": "Transparent Green", "hex": "#049f6d", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_green"}},
+  {"name": "Transparent Orange", "hex": "#db3e1d", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_orange"}},
+  {"name": "Transparent Pink", "hex": "#b04381", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_pink"}},
+  {"name": "Transparent Red", "hex": "#a81b23", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_red"}},
+  {"name": "Transparent Violet", "hex": "#41265b", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "yxpolyer/ABS/abs/transparent_violet"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/ABS/abs", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/ABS/abs", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

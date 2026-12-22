@@ -21,7 +21,7 @@
   {"name": "Yellow", "hex": "#fbe200", "hex_source": "community", "catalog": {"openprinttag": "primacreator-primaselect-pla-tough-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/tough_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/tough_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "primaselect/PLA/tough_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/primaselect/PLA/tough_pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/primacreator/primacreator-primaselect-pla-tough-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/primacreator/primacreator-primaselect-pla-tough-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}

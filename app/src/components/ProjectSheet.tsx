@@ -106,7 +106,7 @@ export default function ProjectSheet(props: { a: Artifact; path: string; work?: 
                 {sheet.plates.map((p) => (
                   <div key={p.index} className="sheet-plate">
                     {p.picture ? <img src={p.picture} alt={`Plate ${p.index}`} /> : <div className="sheet-plate-none muted small">No picture</div>}
-                    <div>
+                    <div className="sheet-plate-text">
                       <b>Plate {p.index}</b>{p.name && <span className="muted"> · {p.name}</span>}
                       <ul className="small">
                         {p.objects.map((o) => (

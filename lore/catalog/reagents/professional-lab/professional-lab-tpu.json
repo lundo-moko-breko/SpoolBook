@@ -21,7 +21,7 @@
   {"name": "Yellow", "hex": "#cbce0e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "5903707920754", "source": "openprinttag"}], "catalog": {"openprinttag": "professional-lab-tpu-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-tpu-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-tpu-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-tpu-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-tpu-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-tpu-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-tpu-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"}

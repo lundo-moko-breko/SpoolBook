@@ -21,7 +21,7 @@
   {"name": "Red", "hex": "#8d5352", "hex_source": "community", "traits": ["abrasive", "cf"], "catalog": {"openprinttag": "professional-lab-petg-cf-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "professionallab.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/professionallab.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-petg-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-petg-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-petg-cf-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-petg-cf-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/professional-lab/professional-lab-petg-cf-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/professional-lab/professional-lab-petg-cf-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"}

@@ -16,7 +16,7 @@
   {"name": "Streamer Blue", "hex": "#a7c6ed", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_2_0/streamer_blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_2_0", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_2_0", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_2_0", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

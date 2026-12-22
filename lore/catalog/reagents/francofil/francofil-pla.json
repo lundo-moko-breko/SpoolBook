@@ -75,8 +75,9 @@
   {"name": "Water Heliox Collection - The 4 elements", "hex": "#50b8e0", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "francofil-pla-water-heliox-collection"}},
   {"name": "Wood - Co-product", "hex": "#dc9c43", "hex_source": "community", "traits": ["wood"], "catalog": {"openprinttag": "francofil-pla-wood-co-product"}}
  ],
+ "notes": "Maker lists up to 100 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "francofil/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/francofil/PLA/pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-air-heliox-collection.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-air-heliox-collection.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-ral-7016.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/francofil/francofil-pla-anthracite-violet.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/francofil/francofil-pla-anthracite-violet.yaml", "license": "MIT", "retrieved": "2026-12-07"},

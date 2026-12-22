@@ -1,0 +1,27 @@
+{
+ "id": "polymaker-panchroma-extra-translucent-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma™ Extra-Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.17,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Natural", "hex": "#e1e7e5", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentnatural_1000_175_c"}},
+  {"name": "Red", "hex": "#990002", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentred_1000_175_c"}},
+  {"name": "Green", "hex": "#008729", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentgreen_1000_175_c"}},
+  {"name": "Light Green", "hex": "#7febe2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentlightgreen_1000_175_c"}},
+  {"name": "Light Blue", "hex": "#46bae0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentlightblue_1000_175_c"}},
+  {"name": "Light Purple", "hex": "#a7a8d9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentlightpurple_1000_175_c"}},
+  {"name": "Light Pink", "hex": "#eebcc8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentlightpink_1000_175_c"}},
+  {"name": "Brown", "hex": "#c08559", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentbrown_1000_175_c"}},
+  {"name": "Jade", "hex": "#aaf2d6", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromaextra-translucentjade_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Extra-Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

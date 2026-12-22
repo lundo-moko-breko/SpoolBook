@@ -7,17 +7,19 @@
  "traits": ["high_speed"],
  "diameter": 1.75,
  "density": 1.24,
+ "nozzle_temp": {"recommended": 220},
+ "bed_temp": {"default": 50},
  "colors": [
-  {"name": "Black", "hex": "#3b3b3b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/black"}},
-  {"name": "Blue", "hex": "#1e9feb", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/blue"}},
-  {"name": "Gray", "hex": "#959595", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/gray"}},
-  {"name": "Ivory White", "hex": "#f1ede6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/ivory_white"}},
-  {"name": "Pink", "hex": "#f71aa3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/pink"}},
-  {"name": "Yellow", "hex": "#faeb31", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/yellow"}}
+  {"name": "Black", "hex": "#3b3b3b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/black", "spoolmandb": "novtau_pla_high-speedblack_1000_175_p"}},
+  {"name": "Blue", "hex": "#1e9feb", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/blue", "spoolmandb": "novtau_pla_high-speedblue_1000_175_p"}},
+  {"name": "Gray", "hex": "#959595", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/gray", "spoolmandb": "novtau_pla_high-speedgray_1000_175_p"}},
+  {"name": "Ivory White", "hex": "#f1ede6", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/ivory_white", "spoolmandb": "novtau_pla_high-speedivorywhite_1000_175_p"}},
+  {"name": "Pink", "hex": "#f71aa3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/pink", "spoolmandb": "novtau_pla_high-speedpink_1000_175_p"}},
+  {"name": "Yellow", "hex": "#faeb31", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 145, "source": "ofd", "spool_type": "plastic"}], "catalog": {"ofd": "novtau/PLA/pla_high_speed/yellow", "spoolmandb": "novtau_pla_high-speedyellow_1000_175_p"}}
  ],
- "notes": "The open databases list this line but no print settings; uses PLA family defaults until proved.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "novtau/PLA/pla_high_speed", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/novtau/PLA/pla_high_speed", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "novtau.json · High-Speed {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/novtau.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

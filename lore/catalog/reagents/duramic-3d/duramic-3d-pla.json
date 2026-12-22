@@ -62,7 +62,7 @@
   {"name": "Shiny Silk Copper", "hex": "#cb5b4a", "hex_source": "community", "traits": ["silk"], "catalog": {"openprinttag": "duramic-3d-shiny-silk-pla-copper"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "duramic_3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/duramic_3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "duramic_3d/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/duramic_3d/PLA/pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/duramic-3d/duramic-3d-pla-bright-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/duramic-3d/duramic-3d-pla-bright-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},

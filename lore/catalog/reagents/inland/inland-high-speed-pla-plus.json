@@ -34,6 +34,6 @@
   {"name": "Yellow", "hex": "#e5c300", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "inland/PLA/high_speed_pla+/yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-21"}
  ]
 }

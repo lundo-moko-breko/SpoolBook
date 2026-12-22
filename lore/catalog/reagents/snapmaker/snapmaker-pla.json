@@ -6,9 +6,19 @@
  "family": "PLA",
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_black_1000_175_n"}},
-  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_white_1000_175_n"}}
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_white_1000_175_n"}},
+  {"name": "Translucent Amber", "hex": "#c08559", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentamber_1000_175_n"}},
+  {"name": "Translucent Yellow", "hex": "#fff200", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentyellow_1000_175_n"}},
+  {"name": "Translucent Green", "hex": "#008729", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentgreen_1000_175_n"}},
+  {"name": "Translucent Cyan", "hex": "#7febe2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentcyan_1000_175_n"}},
+  {"name": "Translucent Light Gray", "hex": "#b1aca6", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentlightgray_1000_175_n"}},
+  {"name": "Translucent Light Purple", "hex": "#a7a8d9", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentlightpurple_1000_175_n"}},
+  {"name": "Translucent Blue", "hex": "#46bae0", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentblue_1000_175_n"}},
+  {"name": "Translucent Pink", "hex": "#eebcc8", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentpink_1000_175_n"}},
+  {"name": "Translucent Magenta", "hex": "#dc0080", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentmagenta_1000_175_n"}},
+  {"name": "Translucent Dark Red", "hex": "#990002", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_translucentdarkred_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"}
  ]
 }

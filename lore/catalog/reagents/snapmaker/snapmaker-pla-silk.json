@@ -4,17 +4,26 @@
  "brand": "Snapmaker",
  "name": "PLA Silk",
  "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
  "colors": [
+  {"name": "Aqua Blue", "hex": "#4cc1cb", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/aqua_blue", "spoolmandb": "snapmaker_pla_silkaquablue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Bright Orange", "hex": "#eb6232", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/bright_orange", "spoolmandb": "snapmaker_pla_silkbrightorange_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Champagne", "hex": "#f3cfb2", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/champagne", "spoolmandb": "snapmaker_pla_silkchampagne_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Copper", "hex": "#af6b4c", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/copper", "spoolmandb": "snapmaker_pla_silkcopper_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Emerald Green", "hex": "#55b687", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/emerald_green", "spoolmandb": "snapmaker_pla_silkemeraldgreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Garnet Red", "hex": "#c1443f", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/garnet_red", "spoolmandb": "snapmaker_pla_silkgarnetred_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Gold", "hex": "#f6ce1b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/gold", "spoolmandb": "snapmaker_pla_silkgold_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Ink Black", "hex": "#363538", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/ink_black", "spoolmandb": "snapmaker_pla_silkinkblack_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Neon Green", "hex": "#a8ff54", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/neon_green", "spoolmandb": "snapmaker_pla_silkneongreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Olive Green", "hex": "#7f865b", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/olive_green", "spoolmandb": "snapmaker_pla_silkolivegreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Pearl Pink", "hex": "#efc2ca", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/pearl_pink", "spoolmandb": "snapmaker_pla_silkpearlpink_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Pearl White", "hex": "#dfe4e4", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/pearl_white", "spoolmandb": "snapmaker_pla_silkpearlwhite_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Sapphire Blue", "hex": "#768ec7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/sapphire_blue", "spoolmandb": "snapmaker_pla_silksapphireblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
   {"name": "Silver", "hex": "#bcc2c8", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "snapmaker/PLA/silk_pla/silver", "spoolmandb": "snapmaker_pla_silksilver_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+Silk+PLA+Technical+Data+Sheet+V1.0.0.pdf"}
  ]
 }

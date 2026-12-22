@@ -20,7 +20,7 @@
   {"name": "Grass Green", "hex": "#61a12b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 260, "source": "spoolmandb"}], "catalog": {"spoolmandb": "numakers_abs_grassgreen_1000_175_n", "openprinttag": "numakers-abs-grass-green"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "Numakers.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/Numakers.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "Numakers.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/Numakers.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-abs-apple-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-abs-apple-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-abs-burnt-orange.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-abs-burnt-orange.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/numakers/numakers-abs-grass-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/numakers/numakers-abs-grass-green.yaml", "license": "MIT", "retrieved": "2026-12-07"}

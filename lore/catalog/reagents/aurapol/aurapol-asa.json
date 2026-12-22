@@ -8,6 +8,7 @@
  "nozzle_temp": {"min": 255, "max": 265, "recommended": 260},
  "bed_temp": {"default": 110, "range": [105, 115]},
  "density": 1.07,
+ "fan": {"min": 0, "max": 30},
  "drying": {"temp": 80, "hours": 3},
  "needs_enclosure": true,
  "colors": [
@@ -29,8 +30,8 @@
   {"name": "Tool Red", "hex": "#fc0000", "hex_source": "community", "catalog": {"openprinttag": "aurapol-asa-tool-red"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ASA/asa", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/ASA/asa", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/ASA/asa", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-aluminium-gray.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-aluminium-gray.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-brown-khaki.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-brown-khaki.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-asa-construction-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-asa-construction-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},

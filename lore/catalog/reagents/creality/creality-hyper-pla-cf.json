@@ -12,6 +12,6 @@
   {"name": "Purple", "hex": "#645e83", "hex_source": "community", "traits": ["abrasive", "cf", "high_speed"], "catalog": {"ofd": "creality/PLA/hyper_pla_cf/purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_pla_cf", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PLA/hyper_pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PLA/hyper_pla_cf", "license": "MIT", "retrieved": "2026-12-21"}
  ]
 }

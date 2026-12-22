@@ -965,6 +965,8 @@ pub fn run() {
             network::network_settings,
             vault::vault,
             vault::vault_sliced_piece,
+            vault::vault_project_view,
+            vault::vault_project_mesh,
             watching::watch,
             media::media_for_print,
             media::media_picture,

@@ -11,6 +11,6 @@
   {"name": "Matte White", "hex": "#fffff6", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 750, "spool_weight_g": 207, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "add:north_pla_textura-mattewhite_750_175_p"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Textura™ - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "addnorth.json · Textura™ - {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/addnorth.json", "license": "MIT", "retrieved": "2026-12-21"}
  ]
 }

@@ -25,7 +25,7 @@
   {"name": "White pearl", "hex": "#dee2d7", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "gst3d/PLA/pla+_silk/white_pearl"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_silk", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "gst3d/PLA/pla+_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/gst3d/PLA/pla+_silk", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }
