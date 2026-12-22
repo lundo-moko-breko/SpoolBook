@@ -992,6 +992,8 @@ export const api = {
       plates: [
         { index: 1, name: "Bin", objects: [{ name: "Bin", count: 1, filament: 1 }] },
         { index: 2, name: "", objects: [{ name: "Hinge pin", count: 4, filament: 2 }] },
+        // Long names, so the layout check sees plate cards with text that must wrap.
+        { index: 3, name: "Freya cabinet drawer fronts and handles, second batch", objects: [{ name: "Freya_cabinet_Drawer_plain_plate01_PLA_0.16_7h27m.stl", count: 2, filament: 1 }] },
       ],
     };
   },
