@@ -65,7 +65,26 @@ const PAGES = [
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "vault", nav: "Vault" },
+  { name: "vault-tree", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible()) {
+      await mob.click();
+    } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
+      await p.locator(".vault-tree-toggle-desk").click();
+    }
+    await p.waitForSelector(".vault-tree-panel");
+  } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
+  { name: "vault-move-picker", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('Move to…')");
+    await p.waitForSelector(".vault-move-picker");
+  } },
+  { name: "vault-move-confirm", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('Move to…')");
+    await p.waitForSelector(".vault-move-picker");
+    await p.click(".vault-move-pick:not(:disabled) >> nth=0");
+    await p.waitForSelector(".vault-move-confirm");
+  } },
   { name: "vault-kit", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Dragon Kit')");
@@ -191,6 +210,8 @@ try {
       if (await close.count()) await close.first().click();
       // The Lore drawer (opened from the wizard icon) closes on Escape.
       if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
+      // The Vault folder drawer (on phones) closes on Escape.
+      if (await page.locator(".vault-tree-panel.mobile-open").isVisible().catch(() => false)) await page.keyboard.press("Escape");
     }
     await page.close();
   }
