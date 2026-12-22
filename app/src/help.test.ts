@@ -37,6 +37,7 @@ test("filterHelpTopics matches case-insensitively across title, body, and tags",
   // Phone + Hub
   const phone = filterHelpTopics(HELP_TOPICS, "iphone hub");
   assert.deepEqual(phone.map((t) => t.id), ["phone-and-hub"]);
+  assert.match(phone[0].body, /Settings › Devices › "Pair a phone, tablet or Familiar"/);
 });
 
 test("filterHelpTopics returns empty array when nothing matches", () => {

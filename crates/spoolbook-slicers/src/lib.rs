@@ -2147,4 +2147,187 @@ mod tests {
             ["y", "z"]
         );
     }
+
+    #[test]
+    fn casts_starter_bed_adhesion_and_new_enchantments_across_orca_and_bambu() {
+        let orca_dir = tempfile::tempdir().unwrap();
+        let oc = orca_dir.path();
+        std::fs::create_dir_all(oc.join("user/default/process")).unwrap();
+        put(
+            &oc.join("system/Anycubic/process/fdm_process_common.json"),
+            r#"{
+                "name": "fdm_process_common",
+                "instantiation": "false",
+                "version": "2.3.0.0",
+                "layer_height": "0.2",
+                "initial_layer_speed": "50",
+                "brim_type": "auto_brim",
+                "brim_width": "5",
+                "brim_ears_max_angle": "125",
+                "brim_ears_detection_length": "1",
+                "skirt_loops": "0",
+                "raft_layers": "0",
+                "raft_contact_distance": "0.1",
+                "fuzzy_skin": "none",
+                "fuzzy_skin_thickness": "0.3",
+                "fuzzy_skin_point_distance": "0.8",
+                "sparse_infill_density": "15%",
+                "sparse_infill_pattern": "crosshatch",
+                "wall_loops": "2",
+                "draft_shield": "disabled",
+                "print_sequence": "by layer"
+            }"#,
+        );
+        put(
+            &oc.join("system/Anycubic/process/0.20mm Standard @Anycubic Kobra S1 0.4 nozzle.json"),
+            r#"{
+                "name": "0.20mm Standard @Anycubic Kobra S1 0.4 nozzle",
+                "inherits": "fdm_process_common",
+                "compatible_printers": ["Anycubic Kobra S1 0.4 nozzle"]
+            }"#,
+        );
+
+        let bambu_dir = tempfile::tempdir().unwrap();
+        let bc = bambu_dir.path();
+        std::fs::create_dir_all(bc.join("user/default/process")).unwrap();
+        put(
+            &bc.join("system/BBL/process/fdm_process_common.json"),
+            r#"{
+                "name": "fdm_process_common",
+                "instantiation": "false",
+                "version": "02.00.00.54",
+                "layer_height": "0.2",
+                "initial_layer_speed": "50",
+                "brim_type": "auto_brim",
+                "brim_width": "5",
+                "skirt_loops": "0",
+                "raft_layers": "0",
+                "raft_contact_distance": "0.1",
+                "fuzzy_skin": "none",
+                "fuzzy_skin_thickness": "0.3",
+                "fuzzy_skin_point_distance": "0.8",
+                "sparse_infill_density": "15%",
+                "sparse_infill_pattern": "grid",
+                "wall_loops": "2",
+                "draft_shield": "disabled",
+                "print_sequence": "by layer"
+            }"#,
+        );
+        put(
+            &bc.join("system/BBL/process/0.20mm Standard @BBL A1.json"),
+            r#"{
+                "name": "0.20mm Standard @BBL A1",
+                "inherits": "fdm_process_common",
+                "setting_id": "GP004",
+                "compatible_printers": ["Bambu Lab A1 0.4 nozzle"]
+            }"#,
+        );
+
+        let recipes: Vec<(&str, &str, Vec<(&str, &str)>)> = vec![
+            ("adhesion", "First-layer adhesion", vec![("initial_layer_speed", "*0.7")]),
+            ("brim", "Brim", vec![("brim_type", "outer_only"), ("brim_width", "5")]),
+            (
+                "mouse-ears",
+                "Mouse ears",
+                vec![
+                    ("brim_type", "brim_ears"),
+                    ("brim_width", "5"),
+                    ("brim_ears_max_angle", "125"),
+                    ("brim_ears_detection_length", "1"),
+                ],
+            ),
+            ("wide-brim", "Wide brim", vec![("brim_type", "outer_only"), ("brim_width", "8")]),
+            ("wide-brim-abs", "Wide brim (ABS/ASA)", vec![("brim_type", "outer_only"), ("brim_width", "10")]),
+            ("skirt-only", "Skirt only", vec![("brim_type", "no_brim"), ("skirt_loops", "2")]),
+            ("raft", "Raft", vec![("raft_layers", "2"), ("raft_contact_distance", "0.15")]),
+            (
+                "fuzzy-skin",
+                "Fuzzy skin",
+                vec![
+                    ("fuzzy_skin", "external"),
+                    ("fuzzy_skin_thickness", "0.2"),
+                    ("fuzzy_skin_point_distance", "0.6"),
+                ],
+            ),
+            (
+                "lightweight-infill",
+                "Lightweight infill",
+                vec![
+                    ("sparse_infill_density", "8%"),
+                    ("sparse_infill_pattern", "gyroid"),
+                    ("wall_loops", "2"),
+                ],
+            ),
+            ("draft-shield", "Draft shield", vec![("draft_shield", "enabled")]),
+            ("by-object", "One object at a time", vec![("print_sequence", "by object")]),
+        ];
+
+        for (slicer, cfg, base, printer) in [
+            (
+                "OrcaSlicer",
+                oc,
+                "0.20mm Standard @Anycubic Kobra S1 0.4 nozzle",
+                "Anycubic Kobra S1 0.4 nozzle",
+            ),
+            (
+                "Bambu Studio",
+                bc,
+                "0.20mm Standard @BBL A1",
+                "Bambu Lab A1 0.4 nozzle",
+            ),
+        ] {
+            let ix = Index::build(cfg, Some("default"));
+            let flat = ix.resolve("process", base).unwrap();
+            println!("\n=== {slicer} ({base}) ===");
+            for (id, label, kvs) in &recipes {
+                let mut vals = Map::new();
+                for (k, v) in kvs {
+                    if let Some(rv) = recipe_value(&Value::String((*v).into()), flat.get(*k)) {
+                        vals.insert((*k).into(), rv);
+                    }
+                }
+                let preset_name = format!("SB · {label} @{printer}");
+                let plan = plan_cast_with(
+                    &ix,
+                    cfg,
+                    "default",
+                    "process",
+                    &preset_name,
+                    Some(base),
+                    &vals,
+                    1780000000,
+                )
+                .unwrap();
+                assert!(plan.base_found, "{slicer}/{id} base not found");
+                let mut expected_base = flat.clone();
+                let mut merged = flat.clone();
+                for (k, v) in &vals {
+                    merged.insert(k.clone(), v.clone());
+                }
+                expected_base.retain(|k, _| vals.contains_key(k));
+                merged.retain(|k, _| vals.contains_key(k));
+                let changes = diff(&expected_base, &merged);
+                if slicer == "Bambu Studio" && *id == "mouse-ears" {
+                    let mut uk = plan.unknown_keys.clone();
+                    uk.sort();
+                    assert_eq!(uk, vec!["brim_ears_detection_length", "brim_ears_max_angle"]);
+                } else {
+                    assert!(
+                        plan.unknown_keys.is_empty(),
+                        "{slicer}/{id} unexpected unknown_keys: {:?}",
+                        plan.unknown_keys
+                    );
+                }
+                let summary: Vec<String> = changes
+                    .iter()
+                    .map(|c| format!("{}: {:?} -> {:?}", c.key, c.before, c.after))
+                    .collect();
+                println!(
+                    "- {id} ({preset_name}): diff=[{}], unknown_keys={:?}",
+                    summary.join(", "),
+                    plan.unknown_keys
+                );
+            }
+        }
+    }
 }
