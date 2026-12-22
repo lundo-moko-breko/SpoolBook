@@ -39,6 +39,22 @@ interface PrintOpts {
   dryHours?: number;
 }
 const optsKey = (id: string) => `spoolbook.print.opts.${id}`;
+/** "Open Print Monitor" after sending: on unless turned off, remembered on this device. */
+const MONITOR_KEY = "spoolbook.print.openMonitor";
+function readOpenMonitor(): boolean {
+  try {
+    return localStorage.getItem(MONITOR_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+function writeOpenMonitor(on: boolean) {
+  try {
+    localStorage.setItem(MONITOR_KEY, on ? "on" : "off");
+  } catch {
+    // Private window: just not remembered.
+  }
+}
 function readOpts(id: string): PrintOpts {
   try {
     return JSON.parse(localStorage.getItem(optsKey(id)) ?? "{}") as PrintOpts;
@@ -64,9 +80,10 @@ function dryTempFor(material?: string): number {
  * card starts it from where it waits instead of asking for a file, and
  * offers to discard it.
  */
-export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void; file?: string }) {
+export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void; file?: string; onMonitor?: boolean }) {
   const pending = props.pending;
   const ws = useWorkshop();
+  const [openMonitor, setOpenMonitor] = useState(readOpenMonitor);
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
   const [targetId, setTargetId] = useState(props.entry.id);
   useEffect(() => {
@@ -316,6 +333,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
       props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}${kept}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}${kept}`);
       props.onClose();
+      // Sent: show it printing. A failed send stays here with its message.
+      if (openMonitor && !props.onMonitor) ws.go("monitor", printer.id);
     } catch (e) {
       setError(String(e).replace(/^Error: /, "").replace(/^(WRONG_PRINTER|WRONG_NOZZLE|UNKNOWN_PRINTER): /, ""));
     } finally {
@@ -470,6 +489,12 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           </div>
         )}
         <div className="modal-foot">
+          {!props.onMonitor && !queueing && (
+            <label className="start-open-monitor small">
+              <input type="checkbox" checked={openMonitor} onChange={(e) => { setOpenMonitor(e.target.checked); writeOpenMonitor(e.target.checked); }} />
+              Open Print Monitor
+            </label>
+          )}
           {pending && vaultTo && (
             <button className="btn" disabled={busy || !file} onClick={saveOnly} title="Keep the sliced file in the Vault and take it out of the queue, without printing">Save only, don't print</button>
           )}

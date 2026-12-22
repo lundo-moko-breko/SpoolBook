@@ -1075,9 +1075,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             {jobNote && <span className="small muted">{jobNote}</span>}
           </div>
         )}
-        {starting && <StartPrint entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
+        {starting && <StartPrint onMonitor entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
         {queueOpen && (
-          <StartPrint key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} onClose={() => { setQueueOpen(null); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
+          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} onClose={() => { setQueueOpen(null); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
         )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}

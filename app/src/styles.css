@@ -221,6 +221,7 @@ a { color: var(--accent); }
 html.mac .modal-x { float: left; margin: -10px 10px 4px -12px; }
 @media (max-width: 599px) { html.mac .modal-x, .modal-x { float: right; margin: -6px -6px 4px 8px; width: 34px; height: 34px; } }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.start-open-monitor { margin-right: auto; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
 .lib-page { padding: 24px; overflow-y: auto; flex: 1; min-width: 0; }
 .lib-page.reading > * { max-width: 1000px; }
@@ -1152,6 +1153,8 @@ span.labels-what { border: 0; padding: 0; white-space: nowrap; }
   /* Save and Cancel stay pinned to the bottom of the sheet, whatever is scrolled. */
   .modal-foot { position: sticky; bottom: 0; background: var(--panel); padding: 10px 0 max(10px, env(safe-area-inset-bottom)); margin: 16px 0 0; border-top: 1px solid var(--line); z-index: 2; }
   .modal-foot .btn { flex: 1; min-height: 44px; }
+  .modal-foot:has(.start-open-monitor) { flex-wrap: wrap; }
+  .modal-foot .start-open-monitor { flex-basis: 100%; min-height: 32px; }
   .feed-fields { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 440px) { .feed-fields { grid-template-columns: 1fr; } }
