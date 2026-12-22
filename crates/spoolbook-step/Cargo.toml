@@ -1,6 +1,9 @@
 # A separate helper program, not part of the main workspace: it links
 # OpenCascade (LGPL-2.1 with the OCCT exception), and SpoolBook runs it as its
 # own process, like a slicer. Built only by the step-helper workflow.
+#
+# cadrum (MIT) wraps OCCT 8.0.2. The `source` feature builds OCCT from the
+# upstream Open-Cascade-SAS tag instead of downloading a prebuilt binary.
 [package]
 name = "spoolbook-step"
 version = "0.1.0"
@@ -9,7 +12,7 @@ license = "LGPL-2.1-only WITH OCCT-exception-1.0"
 publish = false
 
 [dependencies]
-opencascade = { version = "=0.3.0", default-features = true }
+cadrum = { version = "=0.9.3", default-features = false, features = ["source"] }
 
 [profile.release]
 opt-level = "s"
