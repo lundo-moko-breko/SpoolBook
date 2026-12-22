@@ -333,12 +333,12 @@ pub(crate) fn has_enough_space(bytes_free: u64) -> bool {
     bytes_free >= MIN_FREE_BYTES
 }
 
-/// Best-effort free disk space check for `path` (uses `df -k` on Unix; no new crates).
+/// Best-effort free disk space check for `path` (uses `df -kP` on Unix; no new crates).
 pub(crate) fn available_space_bytes(path: &Path) -> Option<u64> {
     #[cfg(unix)]
     {
         let out = std::process::Command::new("df")
-            .arg("-k")
+            .arg("-kP")
             .arg(path)
             .output()
             .ok()?;
