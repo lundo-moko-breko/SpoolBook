@@ -641,3 +641,59 @@ fn files_get_labels_renames_and_a_trash_with_a_way_back() {
         .iter()
         .any(|f| f.path == old && f.role == "revision"));
 }
+
+#[test]
+fn artifact_details_round_trip_and_backwards_compat() {
+    // Old model JSON without genre/universe/scale/kind loads cleanly and omits them on save.
+    let legacy = r#"{
+        "id": "old-bin",
+        "title": "Old Bin",
+        "category": "tools",
+        "store": "s1",
+        "folder": "personal/tools/old-bin"
+    }"#;
+    let parsed: Artifact = serde_json::from_str(legacy).unwrap();
+    assert_eq!(
+        (
+            parsed.genre.as_deref(),
+            parsed.universe.as_deref(),
+            parsed.scale.as_deref(),
+            parsed.kind.as_deref()
+        ),
+        (None, None, None, None)
+    );
+    let out = serde_json::to_value(&parsed).unwrap();
+    assert!(out.get("genre").is_none());
+    assert!(out.get("universe").is_none());
+    assert!(out.get("scale").is_none());
+    assert!(out.get("kind").is_none());
+
+    // New model with detail fields ingests, mirrors, and round-trips cleanly.
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("in"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let file = src.join("Mech.3mf");
+    fs::write(&file, project("Battle Mech", "")).unwrap();
+
+    let mut p = plan("Battle Mech");
+    p.category = "Robots and mechs".into();
+    p.subcategory = Some("Mechs".into());
+    p.genre = Some(" Sci-fi ".into());
+    p.universe = Some("Warhammer 40k".into());
+    p.scale = Some("28 mm".into());
+    p.kind = Some("Game piece".into());
+
+    let a = ingest(&file, &root, "s1", &p, &|_| false, "dev1").unwrap();
+    assert_eq!(a.genre.as_deref(), Some("Sci-fi"));
+    assert_eq!(a.universe.as_deref(), Some("Warhammer 40k"));
+    assert_eq!(a.scale.as_deref(), Some("28 mm"));
+    assert_eq!(a.kind.as_deref(), Some("Game piece"));
+
+    let mirror_bytes = fs::read(root.join(&a.folder).join(MIRROR)).unwrap();
+    let reloaded: Artifact = serde_json::from_slice(&mirror_bytes).unwrap();
+    assert_eq!(reloaded.genre.as_deref(), Some("Sci-fi"));
+    assert_eq!(reloaded.universe.as_deref(), Some("Warhammer 40k"));
+    assert_eq!(reloaded.scale.as_deref(), Some("28 mm"));
+    assert_eq!(reloaded.kind.as_deref(), Some("Game piece"));
+}

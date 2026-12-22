@@ -25,6 +25,16 @@ pub struct Artifact {
     pub category: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subcategory: Option<String>,
+    /// Optional per-model details for filtering and browsing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub genre: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub universe: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<String>,
+    /// Shown as "Type" in the UI (e.g. Display piece, Game piece, Kit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// The model store it lives in, and its folder there.
     pub store: String,
     pub folder: String,

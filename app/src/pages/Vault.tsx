@@ -20,6 +20,7 @@ import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 import { useLoreContext } from "../loreContext";
+import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -63,6 +64,10 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
+  const [genre, setGenre] = useState("");
+  const [scale, setScale] = useState("");
+  const [kind, setKind] = useState("");
+  const [universe, setUniverse] = useState("");
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
   const closeModel = useCallback(() => setOpenId(null), []);
   const [adding, setAdding] = useState<string | true | null>(null);
@@ -131,15 +136,25 @@ export default function VaultPage(props: { focus?: string | null }) {
   const cats = store?.categories ?? [];
   const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].filter((t) => t !== REVIEW_TAG).sort(), [list]);
   const toReview = useMemo(() => list.filter((r) => (r.record.tags ?? []).includes(REVIEW_TAG)).length, [list]);
+  const vaultValues = useMemo<VaultDetailValues>(() => ({
+    genres: distinctValues(list.map((r) => r.record.genre)),
+    universes: distinctValues(list.map((r) => r.record.universe)),
+    scales: distinctValues(list.map((r) => r.record.scale)),
+    kinds: distinctValues(list.map((r) => r.record.kind)),
+  }), [list]);
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return list.filter(({ record: a }) => {
       if (cat && a.category !== cat) return false;
       if (tag && !(a.tags ?? []).includes(tag)) return false;
-      const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
+      if (genre && a.genre !== genre) return false;
+      if (scale && a.scale !== scale) return false;
+      if (kind && a.kind !== kind) return false;
+      if (universe && a.universe !== universe) return false;
+      const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, a.genre, a.universe, a.scale, a.kind, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [list, q, cat, tag]);
+  }, [list, q, cat, tag, genre, scale, kind, universe]);
   const open = list.find((r) => r.record.id === openId);
   useBack(open ? closeModel : null);
 
@@ -153,6 +168,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         key={open.record.id}
         rec={open}
         store={store}
+        vaultValues={vaultValues}
         onBack={() => setOpenId(null)}
         onSaved={onSaved}
         onRemoved={() => {
@@ -235,6 +251,34 @@ export default function VaultPage(props: { focus?: string | null }) {
             {desktop && <div className="muted small">Or drop a file or folder on this window.</div>}
           </div>
         )}
+        {(vaultValues.genres.length > 0 || vaultValues.scales.length > 0 || vaultValues.kinds.length > 0 || vaultValues.universes.length > 0) && (
+          <div className="vault-filters">
+            {vaultValues.genres.length > 0 && (
+              <select className="area-filter" aria-label="Genre" value={genre} onChange={(e) => setGenre(e.target.value)}>
+                <option value="">All genres</option>
+                {vaultValues.genres.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.scales.length > 0 && (
+              <select className="area-filter" aria-label="Scale" value={scale} onChange={(e) => setScale(e.target.value)}>
+                <option value="">All scales</option>
+                {vaultValues.scales.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.kinds.length > 0 && (
+              <select className="area-filter" aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)}>
+                <option value="">All types</option>
+                {vaultValues.kinds.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.universes.length > 0 && (
+              <select className="area-filter" aria-label="Universe" value={universe} onChange={(e) => setUniverse(e.target.value)}>
+                <option value="">All universes</option>
+                {vaultValues.universes.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+          </div>
+        )}
         {(tags.length > 0 || toReview > 0) && (
           <div className="chips vault-tags" role="group" aria-label="Tags">
             {toReview > 0 && (
@@ -251,7 +295,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         )}
         {list.length > 0 && shown.length === 0 && (
           <div className="muted small">
-            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); }}>Show all</button>
+            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); setGenre(""); setScale(""); setKind(""); setUniverse(""); }}>Show all</button>
           </div>
         )}
         <div className="vault-grid">
@@ -276,6 +320,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       {adding && store && (
         <AddModel
           store={store}
+          vaultValues={vaultValues}
           start={typeof adding === "string" ? adding : null}
           startUrl={fromPage}
           onClose={() => {
@@ -383,9 +428,61 @@ export function CategoryPick(props: { cats: VaultCategory[]; category: string; s
 
 const tagList = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
 
+interface VaultDetailValues {
+  genres: string[];
+  universes: string[];
+  scales: string[];
+  kinds: string[];
+}
+
+function DetailsFields(props: {
+  idPrefix: string;
+  vaultValues: VaultDetailValues;
+  genre: string;
+  universe: string;
+  scale: string;
+  kind: string;
+  onGenre: (v: string) => void;
+  onUniverse: (v: string) => void;
+  onScale: (v: string) => void;
+  onKind: (v: string) => void;
+}) {
+  const genreOpts = useMemo(() => suggestValues(props.vaultValues.genres, GENRE_DEFAULTS), [props.vaultValues.genres]);
+  const universeOpts = useMemo(() => distinctValues(props.vaultValues.universes), [props.vaultValues.universes]);
+  const scaleOpts = useMemo(() => suggestValues(props.vaultValues.scales, SCALE_DEFAULTS), [props.vaultValues.scales]);
+  const kindOpts = useMemo(() => suggestValues(props.vaultValues.kinds, KIND_DEFAULTS), [props.vaultValues.kinds]);
+  return (
+    <div className="field wide">
+      <span>Details</span>
+      <div className="vault-details-row">
+        <label className="field">
+          <span>Genre</span>
+          <input list={`${props.idPrefix}-genre`} value={props.genre} onChange={(e) => props.onGenre(e.target.value)} placeholder="Sci-fi, Fantasy…" />
+          <datalist id={`${props.idPrefix}-genre`}>{genreOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Universe</span>
+          <input list={`${props.idPrefix}-universe`} value={props.universe} onChange={(e) => props.onUniverse(e.target.value)} placeholder="Star Wars, D&D…" />
+          <datalist id={`${props.idPrefix}-universe`}>{universeOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Scale</span>
+          <input list={`${props.idPrefix}-scale`} value={props.scale} onChange={(e) => props.onScale(e.target.value)} placeholder="28 mm, 1:48…" />
+          <datalist id={`${props.idPrefix}-scale`}>{scaleOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Type</span>
+          <input list={`${props.idPrefix}-kind`} value={props.kind} onChange={(e) => props.onKind(e.target.value)} placeholder="Game piece, Kit…" />
+          <datalist id={`${props.idPrefix}-kind`}>{kindOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+      </div>
+    </div>
+  );
+}
+
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -394,6 +491,10 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("other");
   const [sub, setSub] = useState("");
+  const [genre, setGenre] = useState("");
+  const [universe, setUniverse] = useState("");
+  const [scale, setScale] = useState("");
+  const [kind, setKind] = useState("");
   const [tags, setTags] = useState("");
   const [designer, setDesigner] = useState("");
   const [license, setLicense] = useState("");
@@ -442,7 +543,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
     setBusy(link ? "Linking…" : "Copying into the model store…");
     setError(null);
     try {
-      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, url, description, link });
+      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link });
       props.onAdded(r);
     } catch (e) {
       setError(errText(e));
@@ -494,6 +595,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
                 <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
               </label>
               <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
+              <DetailsFields idPrefix="vault-add" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
               <label className="field wide">
                 <span>Tags (commas between)</span>
                 <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="gift, multicolor, tested" />
@@ -543,7 +645,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
 
 const ROLE_ORDER = ["base", "variant", "revision"];
 
-function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
+function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; vaultValues: VaultDetailValues; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
   const a = props.rec.record;
   const ws = useWorkshop();
   useLoreContext({
@@ -736,6 +838,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             <h3>About</h3>
             {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
             <dl>
+              {a.genre && (<><dt>Genre</dt><dd>{a.genre}</dd></>)}
+              {a.universe && (<><dt>Universe</dt><dd>{a.universe}</dd></>)}
+              {a.scale && (<><dt>Scale</dt><dd>{a.scale}</dd></>)}
+              {a.kind && (<><dt>Type</dt><dd>{a.kind}</dd></>)}
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{matchLicense(a.source.license)?.label ?? a.source.license}{matchLicense(a.source.license) && <span className="muted small"> · {matchLicense(a.source.license)!.note}</span>}</dd></>)}
               {a.source.url && (<><dt>From</dt><dd><a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a></dd></>)}
@@ -912,7 +1018,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         )}
       </div>
-      {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
+      {editing && <EditDetails a={a} cats={cats} vaultValues={props.vaultValues} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {sheetFor && (
         <ProjectSheet
@@ -964,11 +1070,15 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   );
 }
 
-function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+function EditDetails(props: { a: Artifact; cats: VaultCategory[]; vaultValues: VaultDetailValues; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
   const a = props.a;
   const [title, setTitle] = useState(a.title);
   const [category, setCategory] = useState(a.category);
   const [sub, setSub] = useState(a.subcategory ?? "");
+  const [genre, setGenre] = useState(a.genre ?? "");
+  const [universe, setUniverse] = useState(a.universe ?? "");
+  const [scale, setScale] = useState(a.scale ?? "");
+  const [kind, setKind] = useState(a.kind ?? "");
   const [tags, setTags] = useState(a.tags.join(", "));
   const [designer, setDesigner] = useState(a.source.designer ?? "");
   const [license, setLicense] = useState(a.source.license ?? "");
@@ -981,7 +1091,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
     setBusy(true);
     setError(null);
     try {
-      const changes: Parameters<typeof api.vaultUpdate>[1] = { title, tags: tagList(tags), designer, license, url, description };
+      const changes: Parameters<typeof api.vaultUpdate>[1] = { title, tags: tagList(tags), designer, license, genre, universe, scale, kind, url, description };
       if (moves) Object.assign(changes, { category, subcategory: sub });
       props.onSaved(await api.vaultUpdate(a.id, changes));
     } catch (e) {
@@ -999,6 +1109,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
           <label className="field wide"><span>Name</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           {!inHub && <CategoryPick cats={props.cats} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />}
           {moves && <div className="field wide"><span className="from">Its folder moves to {["personal", category, sub].filter(Boolean).join("/")}/ in the model store.</span></div>}
+          <DetailsFields idPrefix="vault-edit" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
           <label className="field wide"><span>Tags (commas between)</span><input value={tags} onChange={(e) => setTags(e.target.value)} /></label>
           <label className="field"><span>Designer</span><input value={designer} onChange={(e) => setDesigner(e.target.value)} /></label>
           <LicensePicker value={license} onChange={setLicense} />
