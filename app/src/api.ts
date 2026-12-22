@@ -704,9 +704,9 @@ export const api = {
     return previewWatch;
   },
   /** A printer's own choices: watched or not, sensitivity (null = the default), Pause when sure. */
-  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null }): Promise<WatchStatus> {
+  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null }): Promise<WatchStatus> {
     if (remote) return wcall("watch_printer", a);
-    if (a.area !== undefined || a.finished_wait_secs !== undefined || a.timelapse_default !== undefined || a.timelapse_every_secs !== undefined) {
+    if (a.area !== undefined || a.finished_wait_secs !== undefined || a.timelapse_default !== undefined || a.timelapse_every_secs !== undefined || a.timelapse_style !== undefined) {
       previewWatch = {
         ...previewWatch,
         printers: previewWatch.printers.map((p) =>
@@ -719,6 +719,7 @@ export const api = {
                   ...(a.finished_wait_secs !== undefined ? { finished_wait_secs: a.finished_wait_secs ?? undefined } : {}),
                   ...(a.timelapse_default !== undefined ? { timelapse_default: a.timelapse_default } : {}),
                   ...(a.timelapse_every_secs !== undefined ? { timelapse_every_secs: a.timelapse_every_secs ?? undefined } : {}),
+                  ...(a.timelapse_style !== undefined ? { timelapse_style: a.timelapse_style ?? undefined } : {}),
                 },
               }
             : p,
@@ -789,6 +790,17 @@ export const api = {
     const base = path.replace(/\.json$/i, "");
     const frames = Array.from({ length: 18 }, (_, i) => `${base}/${String(i + 1).padStart(4, "0")}.jpg`);
     return { frames };
+  },
+  /** Runs frame alignment and deflicker analysis on a timelapse (local desktop only). */
+  async mediaTimelapseAnalyse(path: string): Promise<MediaTimelapse> {
+    if (inTauri) return call("media_timelapse_analyse", { path });
+    if (inHub) throw new Error("Analysing a timelapse can only be done on the computer running SpoolBook.");
+    const res = await this.mediaTimelapse(path);
+    return {
+      frames: res.frames,
+      style_used: res.style_used ?? "interval",
+      meta: res.frames.map((f) => ({ file: f.split("/").pop() || f, dx: 0, dy: 0, gain: 1 })),
+    };
   },
   /** The empty-plate picture for the plate on the printer now. */
   async watchPlate(id: string): Promise<{ key: string; name: string; picture: string | null }> {

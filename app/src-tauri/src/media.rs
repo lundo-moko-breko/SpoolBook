@@ -61,8 +61,24 @@ pub struct MediaSidecar {
     pub reason_detail: Option<String>,
 }
 
+/// Per-frame steady-burst score, alignment shift, and deflicker gain stored in the timelapse sidecar.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct TimelapseFrameMeta {
+    pub file: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dx: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dy: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub align: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gain: Option<f64>,
+}
+
 /// Sidecar JSON stored beside each SpoolBook timelapse folder (or alone when it could not start).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TimelapseSidecar {
     pub schema: u32,
     pub kind: String,
@@ -85,22 +101,31 @@ pub struct TimelapseSidecar {
     pub interval_secs: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pacing: Option<String>,
+    /// Style actually used: `"steady"`, `"interval"`, or `"interval_fallback"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_used: Option<String>,
     #[serde(default)]
     pub gaps: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_frame: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub frames: Vec<TimelapseFrameMeta>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
 }
 
-/// Response returned by `media_timelapse`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+/// Response returned by `media_timelapse` and `media_timelapse_analyse`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct MediaTimelapse {
     pub frames: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_used: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub meta: Vec<TimelapseFrameMeta>,
 }
 
 /// Summary returned to the UI by `media_for_print`, `media_for_model`, and `media_list`.
@@ -681,9 +706,11 @@ pub(crate) fn save_timelapse_missing_in(
         frame_count: 0,
         interval_secs: None,
         pacing: None,
+        style_used: None,
         gaps: 0,
         first_frame: None,
         last_frame: None,
+        frames: Vec::new(),
         reason: Some(reason.to_string()),
         reason_detail: reason_detail.filter(|s| !s.is_empty()),
     };
@@ -1247,6 +1274,10 @@ pub(crate) fn media_picture_now(state: &AppState, path: &str) -> CmdResult<Strin
     picture_in(lib, path)
 }
 
+fn frame_key(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
 pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTimelapse> {
     let folder = path.trim_end_matches('/').trim_end_matches(".json");
     validate_timelapse_folder(folder)?;
@@ -1257,13 +1288,110 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         .filter(|p| p.ends_with(".jpg") && validate_media_path(p).is_ok())
         .collect();
     frames.sort();
-    Ok(MediaTimelapse { frames })
+    let sc_path = format!("{folder}.json");
+    let (style_used, meta) = lib
+        .store()
+        .read(&sc_path)
+        .ok()
+        .flatten()
+        .and_then(|b| serde_json::from_slice::<TimelapseSidecar>(&b).ok())
+        .map(|sc| (sc.style_used, sc.frames))
+        .unwrap_or((None, Vec::new()));
+    Ok(MediaTimelapse { frames, style_used, meta })
 }
 
 pub(crate) fn media_timelapse_now(state: &AppState, path: &str) -> CmdResult<MediaTimelapse> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library is open.")?;
     media_timelapse_in(lib, path)
+}
+
+/// Runs translation alignment and deflicker analysis over all saved frames in `path`,
+/// updating only the alignment/deflicker fields in the sidecar JSON (preserving `score`
+/// and never modifying any saved JPEG).
+pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTimelapse> {
+    let folder = path.trim_end_matches('/').trim_end_matches(".json");
+    validate_timelapse_folder(folder)?;
+    let entries = lib.store().list(folder).map_err(err)?;
+    let mut frames: Vec<String> = entries
+        .into_iter()
+        .map(|e| e.path)
+        .filter(|p| p.ends_with(".jpg") && validate_media_path(p).is_ok())
+        .collect();
+    frames.sort();
+    if frames.is_empty() {
+        return media_timelapse_in(lib, folder);
+    }
+
+    let mut decoded_files: Vec<String> = Vec::with_capacity(frames.len());
+    let mut grays: Vec<crate::timelapse::GrayBuf> = Vec::with_capacity(frames.len());
+    for f in &frames {
+        let Some(bytes) = lib.store().read(f).map_err(err)? else { continue };
+        if let Ok(g) = crate::timelapse::decode_gray(&bytes, crate::timelapse::ALIGN_WIDTH) {
+            decoded_files.push(frame_key(f).to_string());
+            grays.push(g);
+        }
+    }
+    let results = crate::timelapse::analyse_gray_frames(&grays);
+    let mut by_file: HashMap<String, crate::timelapse::FrameAnalysis> = decoded_files
+        .into_iter()
+        .zip(results)
+        .collect();
+
+    let sc_path = format!("{folder}.json");
+    if let Some(bytes) = lib.store().read(&sc_path).map_err(err)? {
+        if let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) {
+            let mut existing_scores: HashMap<String, f64> = HashMap::new();
+            for m in &sc.frames {
+                if let Some(s) = m.score {
+                    existing_scores.insert(frame_key(&m.file).to_string(), s);
+                }
+            }
+            let mut merged = Vec::with_capacity(frames.len());
+            for f in &frames {
+                let key = frame_key(f).to_string();
+                let analysis = by_file.remove(&key);
+                merged.push(TimelapseFrameMeta {
+                    score: existing_scores.get(&key).copied(),
+                    dx: analysis.as_ref().map(|a| a.dx),
+                    dy: analysis.as_ref().map(|a| a.dy),
+                    align: analysis.as_ref().and_then(|a| a.align.clone()),
+                    gain: analysis.as_ref().map(|a| a.gain),
+                    file: key,
+                });
+            }
+            sc.frames = merged;
+            save_timelapse_sidecar_in(lib, &sc_path, &sc)?;
+            return Ok(MediaTimelapse {
+                frames,
+                style_used: sc.style_used,
+                meta: sc.frames,
+            });
+        }
+    }
+
+    let meta = frames
+        .iter()
+        .map(|f| {
+            let key = frame_key(f).to_string();
+            let analysis = by_file.remove(&key);
+            TimelapseFrameMeta {
+                score: None,
+                dx: analysis.as_ref().map(|a| a.dx),
+                dy: analysis.as_ref().map(|a| a.dy),
+                align: analysis.as_ref().and_then(|a| a.align.clone()),
+                gain: analysis.as_ref().map(|a| a.gain),
+                file: key,
+            }
+        })
+        .collect();
+    Ok(MediaTimelapse { frames, style_used: None, meta })
+}
+
+pub(crate) fn media_timelapse_analyse_now(state: &AppState, path: &str) -> CmdResult<MediaTimelapse> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("No library is open.")?;
+    analyse_timelapse_in(lib, path)
 }
 
 #[tauri::command]
@@ -1289,6 +1417,21 @@ pub fn media_picture(state: State<'_, AppState>, path: String) -> CmdResult<Stri
 #[tauri::command]
 pub fn media_timelapse(state: State<'_, AppState>, path: String) -> CmdResult<MediaTimelapse> {
     media_timelapse_now(&state, &path)
+}
+
+/// Local-only Tauri command (not exposed through Hub dispatch) to run or re-run
+/// frame alignment and deflicker analysis on a saved timelapse.
+#[tauri::command]
+pub async fn media_timelapse_analyse(
+    app: tauri::AppHandle,
+    path: String,
+) -> CmdResult<MediaTimelapse> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        media_timelapse_analyse_now(&app.state::<AppState>(), &path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
@@ -1537,9 +1680,14 @@ mod tests {
             frame_count: 2,
             interval_secs: Some(20),
             pacing: Some("interval".into()),
+            style_used: Some("steady".into()),
             gaps: 1,
             first_frame: Some(f1.clone()),
             last_frame: Some(f2.clone()),
+            frames: vec![
+                TimelapseFrameMeta { file: "0001.jpg".into(), score: Some(0.0), ..Default::default() },
+                TimelapseFrameMeta { file: "0002.jpg".into(), score: Some(3.25), ..Default::default() },
+            ],
             reason: None,
             reason_detail: None,
         };
@@ -1548,8 +1696,20 @@ mod tests {
         assert_eq!(back, sc);
 
         let tl = media_timelapse_in(&lib, &folder).unwrap();
-        assert_eq!(tl.frames, vec![f1, f2]);
+        assert_eq!(tl.frames, vec![f1.clone(), f2.clone()]);
+        assert_eq!(tl.style_used.as_deref(), Some("steady"));
+        assert_eq!(tl.meta.len(), 2);
         assert!(media_timelapse_in(&lib, "media/../etc").is_err());
+
+        // Running analysis preserves burst scores, populates dx/dy/gain, and never alters JPEG bytes.
+        let f1_before = lib.store().read(&f1).unwrap().unwrap();
+        let analysed = analyse_timelapse_in(&lib, &folder).unwrap();
+        assert_eq!(analysed.meta.len(), 2);
+        assert_eq!(analysed.meta[1].score, Some(3.25));
+        assert!(analysed.meta[1].gain.is_some());
+        assert_eq!(analysed.meta[0].dx, Some(0.0));
+        let f1_after = lib.store().read(&f1).unwrap().unwrap();
+        assert_eq!(f1_before, f1_after, "saved JPEG bytes must never be modified");
 
         let items = for_print_in(&lib, "kobra-77").unwrap();
         assert_eq!(items.len(), 1);

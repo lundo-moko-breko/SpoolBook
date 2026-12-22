@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api";
-import type { MediaItem } from "../types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, inHub } from "../api";
+import type { MediaItem, TimelapseFrameMeta } from "../types";
 import { portal } from "./portal";
 
 const SPEEDS = [10, 15, 30] as const;
@@ -23,12 +23,18 @@ export default function TimelapsePlayer(props: {
 }) {
   const { item } = props;
   const [frames, setFrames] = useState<string[]>([]);
+  const [meta, setMeta] = useState<TimelapseFrameMeta[]>([]);
+  const [styleUsed, setStyleUsed] = useState<string | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [fps, setFps] = useState<Speed>(15);
   const [loop, setLoop] = useState(true);
+  const [alignOn, setAlignOn] = useState(true);
+  const [deflickerOn, setDeflickerOn] = useState(true);
+  const [analysing, setAnalysing] = useState(false);
+  const [analyseErr, setAnalyseErr] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentSrc, setCurrentSrc] = useState<string | null>(null);
 
@@ -58,10 +64,13 @@ export default function TimelapsePlayer(props: {
     cacheRef.current.clear();
     inflightRef.current.clear();
     setFrames([]);
+    setMeta([]);
+    setStyleUsed(null);
     setIndex(0);
     setPlaying(false);
     setCurrentSrc(null);
     setError(null);
+    setAnalyseErr(null);
     if (!item.path) {
       setLoadingList(false);
       setError("No timelapse file is linked to this print.");
@@ -73,6 +82,8 @@ export default function TimelapsePlayer(props: {
       .then((res) => {
         if (dead) return;
         setFrames(res.frames);
+        setMeta(res.meta ?? []);
+        setStyleUsed(res.style_used ?? null);
         if (res.frames.length === 0) {
           setError(item.reason_detail || "No frames were saved for this timelapse.");
         }
@@ -87,6 +98,64 @@ export default function TimelapsePlayer(props: {
       dead = true;
     };
   }, [item.path, item.reason_detail]);
+
+  const metaByFile = useMemo(() => {
+    const m = new Map<string, TimelapseFrameMeta>();
+    for (const entry of meta) m.set(entry.file, entry);
+    return m;
+  }, [meta]);
+
+  const { hasAlign, hasGain, cropScale } = useMemo(() => {
+    let anyAlign = false;
+    let anyGain = false;
+    let maxDx = 0;
+    let maxDy = 0;
+    for (const m of meta) {
+      if (m.dx !== undefined || m.dy !== undefined) anyAlign = true;
+      if (m.gain !== undefined) anyGain = true;
+      if (m.align !== "skipped") {
+        maxDx = Math.max(maxDx, Math.abs(m.dx ?? 0));
+        maxDy = Math.max(maxDy, Math.abs(m.dy ?? 0));
+      }
+    }
+    const scaleX = 1 / Math.max(0.5, 1 - 2 * maxDx);
+    const scaleY = 1 / Math.max(0.5, 1 - 2 * maxDy);
+    return { hasAlign: anyAlign, hasGain: anyGain, cropScale: Math.max(scaleX, scaleY) };
+  }, [meta]);
+
+  const curFile = frames[index]?.split("/").pop() ?? "";
+  const curMeta = curFile ? metaByFile.get(curFile) : undefined;
+
+  const imgStyle = useMemo<React.CSSProperties>(() => {
+    const style: React.CSSProperties = {};
+    if (alignOn && hasAlign && curMeta && curMeta.align !== "skipped") {
+      const dx = curMeta.dx ?? 0;
+      const dy = curMeta.dy ?? 0;
+      style.transform = `scale(${cropScale.toFixed(4)}) translate(${(-dx * 100).toFixed(3)}%, ${(-dy * 100).toFixed(3)}%)`;
+    } else if (alignOn && hasAlign && cropScale > 1.0001) {
+      style.transform = `scale(${cropScale.toFixed(4)})`;
+    }
+    if (deflickerOn && hasGain && curMeta?.gain !== undefined) {
+      style.filter = `brightness(${curMeta.gain.toFixed(4)})`;
+    }
+    return style;
+  }, [alignOn, deflickerOn, hasAlign, hasGain, curMeta, cropScale]);
+
+  const runAnalyse = async () => {
+    if (!item.path || analysing) return;
+    setAnalysing(true);
+    setAnalyseErr(null);
+    try {
+      const res = await api.mediaTimelapseAnalyse(item.path);
+      setFrames(res.frames);
+      setMeta(res.meta ?? []);
+      if (res.style_used) setStyleUsed(res.style_used);
+    } catch (e) {
+      setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setAnalysing(false);
+    }
+  };
 
   // Load current frame and progressively preload a small window ahead.
   useEffect(() => {
@@ -180,6 +249,12 @@ export default function TimelapsePlayer(props: {
 
   const total = frames.length || item.frame_count || 0;
   const maxIdx = Math.max(0, frames.length - 1);
+  const styleLabel =
+    styleUsed === "steady"
+      ? "Steady"
+      : styleUsed === "interval_fallback"
+        ? "Interval (no layer info)"
+        : "";
 
   return portal(
     <div className="modal-scrim tl-scrim" role="dialog" aria-modal="true" aria-label="Timelapse player" onClick={props.onClose}>
@@ -188,7 +263,7 @@ export default function TimelapsePlayer(props: {
           <div className="tl-title-wrap">
             <h3>{props.title || item.file || "Timelapse"}</h3>
             <p className="muted small">
-              {[props.subtitle, total ? `${total} frame${total === 1 ? "" : "s"}` : "", total ? `${timelapseDuration(total, fps)} at ${fps} fps` : ""].filter(Boolean).join(" · ")}
+              {[props.subtitle, styleLabel, total ? `${total} frame${total === 1 ? "" : "s"}` : "", total ? `${timelapseDuration(total, fps)} at ${fps} fps` : ""].filter(Boolean).join(" · ")}
             </p>
           </div>
           <button type="button" className="btn ghost small" onClick={props.onClose} aria-label="Close">×</button>
@@ -200,7 +275,9 @@ export default function TimelapsePlayer(props: {
           ) : error ? (
             <div className="notice small">{error}</div>
           ) : currentSrc ? (
-            <img src={currentSrc} alt={`Timelapse frame ${index + 1} of ${frames.length}`} />
+            <div className="tl-frame-clip">
+              <img src={currentSrc} style={imgStyle} alt={`Timelapse frame ${index + 1} of ${frames.length}`} />
+            </div>
           ) : (
             <div className="muted small">Loading frame…</div>
           )}
@@ -260,11 +337,31 @@ export default function TimelapsePlayer(props: {
                   <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
                   Loop
                 </label>
+                <label className="check small" title="Shift and crop frames to remove camera jitter">
+                  <input type="checkbox" checked={alignOn} onChange={(e) => setAlignOn(e.target.checked)} />
+                  Align frames
+                </label>
+                <label className="check small" title="Smooth brightness changes between frames">
+                  <input type="checkbox" checked={deflickerOn} onChange={(e) => setDeflickerOn(e.target.checked)} />
+                  Deflicker
+                </label>
+                {!inHub && frames.length > 1 && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    disabled={analysing}
+                    onClick={runAnalyse}
+                    title="Compute frame alignment and deflicker values without modifying saved images"
+                  >
+                    {analysing ? "Analysing…" : hasAlign || hasGain ? "Re-analyse" : "Analyse"}
+                  </button>
+                )}
                 <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
                   {isFullscreen ? "Exit full screen" : "Full screen"}
                 </button>
               </div>
             </div>
+            {analyseErr && <div className="small warn-text">{analyseErr}</div>}
           </div>
         )}
 

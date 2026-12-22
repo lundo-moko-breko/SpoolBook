@@ -106,6 +106,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const printerWatch = watchStatus?.printers.find((p) => p.id === entry.id);
   const watchRunning = !!(watchStatus?.settings.on && printerWatch?.watch.on !== false);
   const watchDefaultTl = !!printerWatch?.watch.timelapse_default;
+  const isBedslinger = printerWatch?.bedslinger ?? ws.catalog?.printers.find((cp) => cp.id === printer.catalog_id)?.bedslinger ?? false;
   const [timelapse, setTimelapse] = useState(!!saved.timelapse);
   const [spoolbookTimelapse, setSpoolbookTimelapse] = useState(saved.spoolbookTimelapse ?? watchDefaultTl);
   const [aiDetect, setAiDetect] = useState(!!saved.ai);
@@ -466,6 +467,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
               </label>
             )}
             {!bambu && <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>}
+          </div>
+        )}
+        {file && isBedslinger && (l.control === "bambu" || l.control === "anycubic") && l.camera && watchRunning && spoolbookTimelapse && !timelapse && (
+          <div className="small muted" style={{ marginTop: -2, marginBottom: 6 }}>
+            Tick Printer timelapse too for the steadiest result: the printer parks the bed for each picture.
           </div>
         )}
         {file && !bambu && (

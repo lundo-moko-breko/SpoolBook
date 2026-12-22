@@ -177,6 +177,8 @@ export interface CatalogPrinter {
   host_type?: string;
   /** Frame type from the slicer profile: i3 (bed slinger), corexy, hbot, delta. */
   structure?: string;
+  /** Bed moves in Y (i3-style bedslinger); defaults timelapse style to steady. */
+  bedslinger?: boolean;
   /** The slicer profile can set and hold a chamber temperature. */
   chamber_control?: boolean;
   air_filtration?: boolean;
@@ -1685,9 +1687,11 @@ export interface WatchTest {
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number; timelapse_style?: "interval" | "steady" };
   default_finished_wait_secs?: number;
   default_timelapse_every_secs?: number;
+  bedslinger?: boolean;
+  default_timelapse_style?: "interval" | "steady";
   state: WatchPrinterState;
   plate: { key: string; name: string; has_picture: boolean };
 }
@@ -1738,8 +1742,19 @@ export interface MediaItem {
   gaps?: number | null;
 }
 
+export interface TimelapseFrameMeta {
+  file: string;
+  score?: number;
+  dx?: number;
+  dy?: number;
+  align?: string;
+  gain?: number;
+}
+
 export interface MediaTimelapse {
   frames: string[];
+  style_used?: string;
+  meta?: TimelapseFrameMeta[];
 }
 
 export interface MediaFilter {

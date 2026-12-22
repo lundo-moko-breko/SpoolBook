@@ -11,6 +11,7 @@ mod handoff;
 mod presets;
 mod slicers;
 mod slicing;
+mod timelapse;
 mod vault;
 mod watchers;
 mod watching;
@@ -974,6 +975,7 @@ pub fn run() {
             media::media_for_model,
             media::media_list,
             media::media_timelapse,
+            media::media_timelapse_analyse,
             media::media_picture,
             portals::portal_open,
             portals::portal_go,

@@ -287,7 +287,7 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
   const { p } = props;
   const [taking, setTaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null }) => {
+  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null }) => {
     setError(null);
     try {
       props.onSaved(await api.watchPrinter({ id: p.id, ...a }));
@@ -350,6 +350,19 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
           </label>
           <label className="check" title="Turn on SpoolBook timelapse by default in the Start print dialog for this printer">
             <input type="checkbox" checked={!!p.watch.timelapse_default} onChange={(e) => save({ timelapse_default: e.target.checked })} /> SpoolBook timelapse by default
+          </label>
+          <label title="Steady takes a short burst on each layer change and keeps the frame that best matches previous layers (defaults to Steady on bedslingers).">
+            Timelapse style{" "}
+            <select
+              value={p.watch.timelapse_style ?? ""}
+              onChange={(e) => save({ timelapse_style: (e.target.value || null) as "interval" | "steady" | null })}
+            >
+              <option value="">
+                Default ({p.default_timelapse_style === "steady" ? "Steady (one per layer)" : "Every N seconds"})
+              </option>
+              <option value="steady">Steady (one per layer)</option>
+              <option value="interval">Every N seconds</option>
+            </select>
           </label>
           <label title="How often to save a timelapse frame when the printer doesn't report layer changes (5–120 s). Blank uses the default (20 s).">
             Timelapse picture every{" "}
