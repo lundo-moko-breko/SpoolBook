@@ -99,6 +99,31 @@ pub struct PrinterWatch {
     /// The part of the picture to watch (the plate), as fractions. Unset: all of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub area: Option<Area>,
+    /// Seconds to wait after a print ends before taking the finished picture (5..=300).
+    /// Unset: maker/route default (Bambu 20, Anycubic 45, Moonraker/Klipper 30, others 30).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finished_wait_secs: Option<u32>,
+}
+
+/// Default wait (in seconds) before taking the finished picture, by route/maker:
+/// Bambu 20, Anycubic 45, Moonraker/Klipper 30, others 30.
+pub(crate) fn default_finished_wait_secs(rec: &Value) -> u32 {
+    let kind = rec.pointer("/scrying/kind").and_then(Value::as_str).unwrap_or("");
+    match kind {
+        "bambu" => 20,
+        "anycubic" => 45,
+        "moonraker" => 30,
+        _ => {
+            let brand = rec.get("brand").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
+            if brand.contains("bambu") {
+                20
+            } else if brand.contains("anycubic") {
+                45
+            } else {
+                30
+            }
+        }
+    }
 }
 
 fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
@@ -402,8 +427,6 @@ struct PrinterMem {
     plate: PlateTracker,
     /// Sidecar path of the finished picture saved for the most recent ended print.
     finished_media_sidecar: Option<String>,
-    /// `ended_at_secs` value for which a finished picture has already been saved.
-    finished_saved_for_ended: Option<i64>,
 }
 
 #[derive(Default)]
@@ -747,7 +770,8 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
     } else {
         drop(m);
     }
-    step_plate_watch(state, &id, &live, s.finished_picture);
+    let wait_secs = pw.finished_wait_secs.unwrap_or_else(|| default_finished_wait_secs(&rec.record)) as i64;
+    step_plate_watch(state, &id, &live, s.finished_picture, wait_secs);
 }
 
 fn push_history(st: &mut PrinterState, a: Alert) {
@@ -890,6 +914,9 @@ struct PrinterArgs {
     /// Some(None) watches the whole picture again.
     #[serde(default)]
     area: Option<Option<Area>>,
+    /// Some(None) resets to the maker/route default.
+    #[serde(default)]
+    finished_wait_secs: Option<Option<u32>>,
 }
 
 #[derive(Deserialize)]
@@ -971,6 +998,7 @@ fn status_now(state: &AppState) -> CmdResult<Value> {
             "id": id,
             "nickname": nickname(&rec.record),
             "watch": printer_watch(&rec.record),
+            "default_finished_wait_secs": default_finished_wait_secs(&rec.record),
             "state": st,
             "plate": { "key": plate_key, "name": plate_name, "has_picture": has_plate },
         }));
@@ -1032,6 +1060,9 @@ fn printer_save(state: &AppState, a: PrinterArgs) -> CmdResult<Value> {
     }
     if let Some(x) = a.area {
         pw.area = x.and_then(Area::clean);
+    }
+    if let Some(w) = a.finished_wait_secs {
+        pw.finished_wait_secs = w.map(|v| v.clamp(5, 300));
     }
     let mut v = rec.record.clone();
     v["watch"] = serde_json::to_value(&pw).map_err(err)?;
@@ -1147,13 +1178,19 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
 }
 
 
-// ---- plate-cleared watch (B10) ---------------------------------------------------------
+// ---- plate-cleared watch (B10) & finished-picture capture ------------------------------
 
-const PARK_WAIT_SECS: i64 = 20;
+const MIN_PARKED_WAIT_SECS: i64 = 10;
+const OFFLINE_GRACE_SECS: i64 = 180;
 const PLATE_POLL_SECS: i64 = 60;
 const PLATE_GIVE_UP_SECS: i64 = 12 * 3600;
 const CLEAR_STREAK_NEEDED: u8 = 2;
 const UNSURE_STREAK_FALLBACK: u8 = 3;
+/// Only record `not_watching` on newly ended prints (within 10 minutes of now),
+/// never when importing old printer history.
+const RECENT_PRINT_WINDOW_SECS: i64 = 600;
+/// Consider another computer's camera-watch runner stale if its heartbeat is older than 2 minutes.
+const RUNNER_STALE_SECS: i64 = 120;
 
 #[derive(Debug, Clone, serde::Serialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
@@ -1174,11 +1211,75 @@ pub struct PlateWatch {
     pub finished_picture: Option<String>,
 }
 
+/// The ended print whose finished picture is pending or was recorded.
+/// Captured when the printer leaves `printing`/`paused`, so subsequent state flips
+/// (like Anycubic LAN dropping `project` → `idle`) or a new print starting never
+/// lose or misfile the picture.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct EndedJob {
+    job: Option<String>,
+    file: Option<String>,
+    /// `"complete"`, `"cancelled"`, or `"failed"`.
+    outcome: String,
+    ended_at_secs: i64,
+    ended_at_iso: String,
+}
+
+/// Inputs from one live printer poll for [`plate_step`].
+#[derive(Debug, Clone, PartialEq)]
+struct PlateLive {
+    online: bool,
+    state: String,
+    job_id: Option<String>,
+    file: Option<String>,
+    last_job_id: Option<String>,
+    last_job_file: Option<String>,
+    last_job_status: Option<String>,
+    has_camera: bool,
+    has_empty_picture: bool,
+    wait_secs: i64,
+    save_finished: bool,
+    /// Moonraker toolhead position rounded to 0.1 mm (`[x*10, y*10, z*10]`).
+    toolhead_pos: Option<[i32; 3]>,
+    /// Bambu `stg_cur` idle signal (`Some(true)` when idle).
+    stage_idle: Option<bool>,
+}
+
+impl Default for PlateLive {
+    fn default() -> Self {
+        Self {
+            online: true,
+            state: "idle".into(),
+            job_id: None,
+            file: None,
+            last_job_id: None,
+            last_job_file: None,
+            last_job_status: None,
+            has_camera: true,
+            has_empty_picture: true,
+            wait_secs: 20,
+            save_finished: true,
+            toolhead_pos: None,
+            stage_idle: None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 struct PlateTracker {
     watch: Option<PlateWatch>,
     was_active: bool,
-    ended_at_secs: Option<i64>,
+    active_job: Option<String>,
+    active_file: Option<String>,
+    /// When the printer first went offline while active or waiting for a finished picture.
+    offline_since_secs: Option<i64>,
+    ended: Option<EndedJob>,
+    /// True once a finished picture or missing-picture sidecar has been recorded for `ended`.
+    finished_handled: bool,
+    /// Last post-end toolhead position (2 identical polls confirm head parked).
+    last_post_end_pos: Option<[i32; 3]>,
+    /// True once the route confirmed the head is parked / stage is idle.
+    head_parked: bool,
     last_check_secs: Option<i64>,
     clear_streak: u8,
     first_clear_at: Option<String>,
@@ -1188,36 +1289,127 @@ struct PlateTracker {
 
 #[derive(Debug, Clone, PartialEq)]
 enum PlateEvent {
-    Live { state: String, has_empty_picture: bool },
+    Live(PlateLive),
     FinishedPicture(String),
+    FinishedPictureFailed,
     Checked(plate::PlateVerdict),
     NoEmptyPicture,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum PlateAction {
     None,
-    TakeFinishedPicture,
+    TakeFinishedPicture { ended: EndedJob, save_to_media: bool },
+    RecordMissing { ended: EndedJob, reason: &'static str },
     ComparePlate,
 }
 
-/// Pure per-printer plate-cleared state machine.
+fn outcome_from_live(state: &str, last_job_status: Option<&str>) -> String {
+    match state {
+        "complete" => "complete".into(),
+        "cancelled" => "cancelled".into(),
+        "error" => "failed".into(),
+        "idle" => match last_job_status.unwrap_or("") {
+            "cancelled" | "canceled" => "cancelled".into(),
+            "error" | "failed" | "klippy_shutdown" | "interrupted" => "failed".into(),
+            _ => "complete".into(),
+        },
+        _ => "complete".into(),
+    }
+}
+
+fn round_toolhead_pos(pos: Option<[f64; 3]>) -> Option<[i32; 3]> {
+    pos.map(|[x, y, z]| [
+        (x * 10.0).round() as i32,
+        (y * 10.0).round() as i32,
+        (z * 10.0).round() as i32,
+    ])
+}
+
+/// Pure per-printer finished-picture and plate-cleared state machine.
 fn plate_step(prev: &PlateTracker, event: PlateEvent, now_secs: i64, now_iso: &str) -> (PlateTracker, PlateAction) {
     let mut next = prev.clone();
     match event {
-        PlateEvent::Live { state, has_empty_picture } => {
-            if matches!(state.as_str(), "printing" | "paused") {
-                return (PlateTracker { was_active: true, ..Default::default() }, PlateAction::None);
-            }
-            if matches!(state.as_str(), "complete" | "cancelled") {
+        PlateEvent::Live(live) => {
+            // 1. Offline / lost connection: never treat as a print end.
+            // Carry on if it comes back within a few minutes; if waiting for a finished
+            // picture and offline past the grace window, record `printer_offline`.
+            if !live.online {
                 if prev.was_active {
+                    next.offline_since_secs = prev.offline_since_secs.or(Some(now_secs));
+                    return (next, PlateAction::None);
+                }
+                if let Some(ended) = prev.ended.clone().filter(|_| !prev.finished_handled) {
+                    let since = prev.offline_since_secs.unwrap_or(now_secs);
+                    next.offline_since_secs = Some(since);
+                    if now_secs.saturating_sub(since) >= OFFLINE_GRACE_SECS {
+                        next.finished_handled = true;
+                        next.stopped = true;
+                        return (next, PlateAction::RecordMissing { ended, reason: "printer_offline" });
+                    }
+                }
+                return (next, PlateAction::None);
+            }
+
+            next.offline_since_secs = None;
+
+            // 2. Active printing or paused (includes filament/colour changes).
+            if matches!(live.state.as_str(), "printing" | "paused") {
+                if prev.was_active {
+                    // Continuing the same print (or resumed from pause / offline blip).
+                    next.active_job = live.job_id.or_else(|| prev.active_job.clone());
+                    next.active_file = live.file.or_else(|| prev.active_file.clone());
+                    return (next, PlateAction::None);
+                }
+                // Transition into active printing from idle/ended.
+                let dropped = prev.ended.clone().filter(|_| !prev.finished_handled);
+                let fresh = PlateTracker {
+                    was_active: true,
+                    active_job: live.job_id,
+                    active_file: live.file,
+                    ..Default::default()
+                };
+                if let Some(ended) = dropped {
+                    return (fresh, PlateAction::RecordMissing { ended, reason: "new_print_started" });
+                }
+                return (fresh, PlateAction::None);
+            }
+
+            // 3. Non-active online state (`complete`, `cancelled`, `idle`, `error`).
+            if matches!(live.state.as_str(), "complete" | "cancelled" | "idle" | "error") {
+                if prev.was_active {
+                    // Print just ended: remember job id, file, outcome, and end time.
+                    let outcome = outcome_from_live(&live.state, live.last_job_status.as_deref());
+                    let (job, file) = if live.state == "idle" {
+                        (
+                            live.last_job_id.or(live.job_id).or_else(|| prev.active_job.clone()),
+                            live.last_job_file.or(live.file).or_else(|| prev.active_file.clone()),
+                        )
+                    } else {
+                        (
+                            live.job_id.or(live.last_job_id).or_else(|| prev.active_job.clone()),
+                            live.file.or(live.last_job_file).or_else(|| prev.active_file.clone()),
+                        )
+                    };
+                    let ended = EndedJob {
+                        job: job.filter(|s| !s.is_empty()),
+                        file: file.filter(|s| !s.is_empty()),
+                        outcome,
+                        ended_at_secs: now_secs,
+                        ended_at_iso: now_iso.to_string(),
+                    };
                     next.was_active = false;
-                    next.ended_at_secs = Some(now_secs);
+                    next.active_job = None;
+                    next.active_file = None;
+                    next.ended = Some(ended.clone());
+                    next.finished_handled = false;
+                    next.last_post_end_pos = live.toolhead_pos;
+                    next.head_parked = live.stage_idle == Some(true);
                     next.last_check_secs = None;
                     next.clear_streak = 0;
                     next.first_clear_at = None;
                     next.unsure_streak = 0;
-                    if !has_empty_picture {
+                    if !live.has_empty_picture {
                         next.stopped = true;
                         next.watch = Some(PlateWatch {
                             state: PlateState::NoEmptyPicture,
@@ -1236,27 +1428,73 @@ fn plate_step(prev: &PlateTracker, event: PlateEvent, now_secs: i64, now_iso: &s
                             finished_picture: None,
                         });
                     }
+                    if !live.has_camera {
+                        next.finished_handled = true;
+                        next.stopped = true;
+                        return (next, PlateAction::RecordMissing { ended, reason: "no_camera" });
+                    }
+                    if !live.save_finished {
+                        next.finished_handled = true;
+                        return (next, PlateAction::RecordMissing { ended, reason: "setting_off" });
+                    }
                     return (next, PlateAction::None);
                 }
+
+                // Already ended: keep counting wait, taking finished picture, and running plate checks
+                // regardless of whether `state` is `complete`, `cancelled`, `idle`, or `error`.
+                let Some(ended) = next.ended.clone() else {
+                    return (next, PlateAction::None);
+                };
+
+                // Update parked-head shortcut signal while waiting for the finished picture.
+                let need_media = !next.finished_handled;
+                let need_plate_pic = !next.stopped
+                    && next.watch.as_ref().is_some_and(|w| w.finished_picture.is_none());
+                if need_media || need_plate_pic {
+                    if live.stage_idle == Some(true) {
+                        next.head_parked = true;
+                    } else if let Some(pos) = live.toolhead_pos {
+                        if next.last_post_end_pos == Some(pos) {
+                            next.head_parked = true;
+                        }
+                        next.last_post_end_pos = Some(pos);
+                    }
+                    let elapsed = now_secs.saturating_sub(ended.ended_at_secs);
+                    let wait = live.wait_secs.clamp(5, 300);
+                    let ready = elapsed >= wait || (next.head_parked && elapsed >= MIN_PARKED_WAIT_SECS);
+                    if !ready {
+                        return (next, PlateAction::None);
+                    }
+                    if !live.has_camera {
+                        next.stopped = true;
+                        if need_media {
+                            next.finished_handled = true;
+                            return (next, PlateAction::RecordMissing { ended, reason: "no_camera" });
+                        }
+                        return (next, PlateAction::None);
+                    }
+                    let save_to_media = live.save_finished && need_media;
+                    if !save_to_media && need_media {
+                        next.finished_handled = true;
+                        return (next, PlateAction::RecordMissing { ended, reason: "setting_off" });
+                    }
+                    return (next, PlateAction::TakeFinishedPicture { ended, save_to_media });
+                }
+
+                // Finished picture already handled; continue plate-cleared polling if active.
                 if next.stopped {
                     return (next, PlateAction::None);
                 }
                 let Some(ref mut w) = next.watch else {
                     return (next, PlateAction::None);
                 };
-                if next.ended_at_secs.is_some_and(|t| now_secs.saturating_sub(t) >= PLATE_GIVE_UP_SECS) {
+                if now_secs.saturating_sub(ended.ended_at_secs) >= PLATE_GIVE_UP_SECS {
                     next.stopped = true;
                     return (next, PlateAction::None);
                 }
-                if !has_empty_picture {
+                if !live.has_empty_picture {
                     w.state = PlateState::NoEmptyPicture;
                     next.stopped = true;
-                    return (next, PlateAction::None);
-                }
-                if w.finished_picture.is_none() {
-                    if next.ended_at_secs.is_some_and(|t| now_secs.saturating_sub(t) >= PARK_WAIT_SECS) {
-                        return (next, PlateAction::TakeFinishedPicture);
-                    }
                     return (next, PlateAction::None);
                 }
                 if next.last_check_secs.is_none_or(|t| now_secs.saturating_sub(t) >= PLATE_POLL_SECS) {
@@ -1264,16 +1502,23 @@ fn plate_step(prev: &PlateTracker, event: PlateEvent, now_secs: i64, now_iso: &s
                 }
                 return (next, PlateAction::None);
             }
+
             next.was_active = false;
             (next, PlateAction::None)
         }
         PlateEvent::FinishedPicture(pic) => {
+            next.finished_handled = true;
             if !next.stopped {
                 if let Some(ref mut w) = next.watch {
                     w.finished_picture = Some(pic);
                     next.last_check_secs = Some(now_secs);
                 }
             }
+            (next, PlateAction::None)
+        }
+        PlateEvent::FinishedPictureFailed => {
+            next.finished_handled = true;
+            next.stopped = true;
             (next, PlateAction::None)
         }
         PlateEvent::NoEmptyPicture => {
@@ -1336,67 +1581,217 @@ fn empty_plate_bytes(state: &AppState, id: &str) -> Option<Vec<u8>> {
     read_bytes(state, &plate_path(id, &key))
 }
 
-fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live, save_finished: bool) {
-    if !live.online || !live.camera {
+/// Called when a `RecordKind::Print` is saved and no media sidecar matched it.
+/// If the print ended recently and camera watch isn't watching this printer, writes
+/// a reason-only sidecar (`reason: "not_watching"`).
+pub(crate) fn on_print_saved_if_not_watching(
+    state: &AppState,
+    lib: &spoolbook_core::library::Library,
+    print_val: &Value,
+) {
+    let Some(companion) = print_val.get("companion").and_then(Value::as_str).filter(|s| !s.is_empty()) else {
+        return;
+    };
+    let Some(end_iso) = print_val.get("end").and_then(Value::as_str).filter(|s| !s.is_empty()) else {
+        return;
+    };
+    let Some(end_secs) = crate::media::parse_rfc3339_secs(end_iso) else {
+        return;
+    };
+    if (now_unix_secs() - end_secs).abs() > RECENT_PRINT_WINDOW_SECS {
         return;
     }
-    let has_empty = if matches!(live.state.as_str(), "complete" | "cancelled") {
+
+    // Check camera-watch settings directly from `lib` (caller already holds the read lock).
+    let settings_rec = lib
+        .list_records(RecordKind::Setting)
+        .ok()
+        .and_then(|(recs, _)| {
+            recs.into_iter()
+                .find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTING_ID))
+        });
+    let s: WatchSettings = settings_rec
+        .and_then(|r| serde_json::from_value(r.record).ok())
+        .unwrap_or_default();
+
+    let comp_rec = lib
+        .list_records(RecordKind::Companion)
+        .ok()
+        .and_then(|(recs, _)| {
+            recs.into_iter()
+                .find(|r| r.record.get("id").and_then(Value::as_str) == Some(companion))
+        });
+    let pw = comp_rec.as_ref().map(|r| printer_watch(&r.record)).unwrap_or_default();
+
+    let device = state.settings.lock().unwrap().device_id.clone();
+    let hub_device = crate::hub_record(lib)
+        .filter(|h| h.get("running").and_then(Value::as_bool) == Some(true))
+        .and_then(|h| h.get("host_device").and_then(Value::as_str).map(String::from));
+    let runs_on = s.runs_on.clone().or(hub_device);
+
+    let not_watching = if !s.on || pw.on == Some(false) {
+        true
+    } else if runs_on.as_deref() != Some(device.as_str()) {
+        // Another computer is configured to watch: only mark `not_watching` if that
+        // runner isn't actively heartbeating.
+        let runner: Option<Runner> = lib
+            .store()
+            .read(RUNNER)
+            .ok()
+            .flatten()
+            .and_then(|b| serde_json::from_slice(&b).ok());
+        runner
+            .and_then(|r| secs_since(&r.at))
+            .is_none_or(|age| age > RUNNER_STALE_SECS)
+    } else {
+        false
+    };
+    if !not_watching {
+        return;
+    }
+
+    let print_id = print_val.get("id").and_then(Value::as_str).map(String::from);
+    let job = print_val.get("job").and_then(Value::as_str).map(String::from);
+    let file = print_val.get("file").and_then(Value::as_str).map(String::from);
+    let status = print_val.get("status").and_then(Value::as_str).unwrap_or("complete");
+    let _ = crate::media::save_finished_missing_in(
+        lib,
+        companion,
+        job,
+        file,
+        status,
+        Some(end_iso),
+        "not_watching",
+        None,
+        print_id,
+    );
+}
+
+fn step_plate_watch(
+    state: &AppState,
+    id: &str,
+    live: &spoolbook_scrying::Live,
+    save_finished: bool,
+    wait_secs: i64,
+) {
+    let has_empty = if live.online && matches!(live.state.as_str(), "complete" | "cancelled" | "idle" | "error") {
         empty_plate_bytes(state, id).is_some()
     } else {
         true
     };
     let now_s = now_unix_secs();
-    let (action, save_without_empty) = {
+    let now_iso = now_rfc3339();
+    let event = PlateEvent::Live(PlateLive {
+        online: live.online,
+        state: live.state.clone(),
+        job_id: live.job_id.clone(),
+        file: live.file.clone(),
+        last_job_id: live.last_job.as_ref().map(|j| j.id.clone()),
+        last_job_file: live.last_job.as_ref().map(|j| j.file.clone()),
+        last_job_status: live.last_job.as_ref().map(|j| j.status.clone()),
+        has_camera: live.camera,
+        has_empty_picture: has_empty,
+        wait_secs,
+        save_finished,
+        toolhead_pos: round_toolhead_pos(live.toolhead_pos),
+        stage_idle: live.stage_idle,
+    });
+    let action = {
         let mut m = mem().lock().unwrap();
         let p = m.printers.entry(id.to_string()).or_default();
-        if matches!(live.state.as_str(), "printing" | "paused") {
+        if live.online && matches!(live.state.as_str(), "printing" | "paused") {
             p.finished_media_sidecar = None;
-            p.finished_saved_for_ended = None;
         }
-        let (next, action) = plate_step(&p.plate, PlateEvent::Live { state: live.state.clone(), has_empty_picture: has_empty }, now_s, &now_rfc3339());
+        let (next, action) = plate_step(&p.plate, event, now_s, &now_iso);
         p.plate = next;
-        let without_empty = action == PlateAction::None
-            && save_finished
-            && !has_empty
-            && matches!(live.state.as_str(), "complete" | "cancelled")
-            && p.plate.ended_at_secs.is_some_and(|e| {
-                now_s.saturating_sub(e) >= PARK_WAIT_SECS && p.finished_saved_for_ended != Some(e)
-            });
-        (action, without_empty)
-    };
-    let save_from_url = |pic: &str| -> Option<String> {
-        let (_, bytes) = decode_data_url(pic).ok()?;
-        let job = live.job_id.clone().or_else(|| live.last_job.as_ref().map(|j| j.id.clone()));
-        let file = live.file.clone().or_else(|| live.last_job.as_ref().map(|j| j.file.clone()));
-        crate::media::save_finished_picture(state, id, job, file, &live.state, &bytes).ok()
+        action
     };
     match action {
-        PlateAction::None => {
-            if save_without_empty {
-                if let Ok(pic) = crate::scrying::camera_now(state, id) {
-                    let sidecar = save_from_url(&pic);
+        PlateAction::None => {}
+        PlateAction::RecordMissing { ended, reason } => {
+            let _ = crate::media::save_finished_missing(
+                state,
+                id,
+                ended.job,
+                ended.file,
+                &ended.outcome,
+                Some(&ended.ended_at_iso),
+                reason,
+                None,
+            );
+        }
+        PlateAction::TakeFinishedPicture { ended, save_to_media } => {
+            match crate::scrying::camera_now(state, id) {
+                Ok(pic) => {
+                    let sidecar = if save_to_media {
+                        match decode_data_url(&pic) {
+                            Ok((_, bytes)) => match crate::media::save_finished_picture(
+                                state,
+                                id,
+                                ended.job.clone(),
+                                ended.file.clone(),
+                                &ended.outcome,
+                                Some(&ended.ended_at_iso),
+                                &bytes,
+                            ) {
+                                Ok(path) => Some(path),
+                                Err(e) => {
+                                    let _ = crate::media::save_finished_missing(
+                                        state,
+                                        id,
+                                        ended.job,
+                                        ended.file,
+                                        &ended.outcome,
+                                        Some(&ended.ended_at_iso),
+                                        "camera_failed",
+                                        Some(e),
+                                    );
+                                    None
+                                }
+                            },
+                            Err(e) => {
+                                let _ = crate::media::save_finished_missing(
+                                    state,
+                                    id,
+                                    ended.job,
+                                    ended.file,
+                                    &ended.outcome,
+                                    Some(&ended.ended_at_iso),
+                                    "camera_failed",
+                                    Some(e),
+                                );
+                                None
+                            }
+                        }
+                    } else {
+                        None
+                    };
                     let mut m = mem().lock().unwrap();
                     if let Some(p) = m.printers.get_mut(id) {
-                        p.finished_saved_for_ended = p.plate.ended_at_secs;
+                        let (next, _) = plate_step(&p.plate, PlateEvent::FinishedPicture(pic), now_unix_secs(), &now_rfc3339());
+                        p.plate = next;
                         if sidecar.is_some() {
                             p.finished_media_sidecar = sidecar;
                         }
                     }
                 }
-            }
-        }
-        PlateAction::TakeFinishedPicture => {
-            if let Ok(pic) = crate::scrying::camera_now(state, id) {
-                let sidecar = if save_finished { save_from_url(&pic) } else { None };
-                let mut m = mem().lock().unwrap();
-                if let Some(p) = m.printers.get_mut(id) {
-                    let (next, _) = plate_step(&p.plate, PlateEvent::FinishedPicture(pic), now_unix_secs(), &now_rfc3339());
-                    p.plate = next;
-                    if save_finished {
-                        p.finished_saved_for_ended = p.plate.ended_at_secs;
-                        if sidecar.is_some() {
-                            p.finished_media_sidecar = sidecar;
-                        }
+                Err(e) => {
+                    if save_to_media {
+                        let _ = crate::media::save_finished_missing(
+                            state,
+                            id,
+                            ended.job,
+                            ended.file,
+                            &ended.outcome,
+                            Some(&ended.ended_at_iso),
+                            "camera_failed",
+                            Some(e),
+                        );
+                    }
+                    let mut m = mem().lock().unwrap();
+                    if let Some(p) = m.printers.get_mut(id) {
+                        let (next, _) = plate_step(&p.plate, PlateEvent::FinishedPictureFailed, now_unix_secs(), &now_rfc3339());
+                        p.plate = next;
                     }
                 }
             }
@@ -1472,6 +1867,10 @@ pub async fn watch(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
 mod tests {
     use super::*;
 
+    fn live(state: &str) -> PlateLive {
+        PlateLive { state: state.into(), ..Default::default() }
+    }
+
     #[test]
     fn plate_keys_are_safe_file_names() {
         assert_eq!(safe_key("plate/../x y"), "plate----x-y");
@@ -1504,63 +1903,75 @@ mod tests {
         assert_eq!(s.every_secs, 10);
         assert_eq!(s.sensitivity, Sensitivity::Normal);
         let p: PrinterWatch = serde_json::from_value(json!({})).unwrap();
-        assert!(!p.pause_when_sure && p.on.is_none());
+        assert!(!p.pause_when_sure && p.on.is_none() && p.finished_wait_secs.is_none());
     }
+
+    #[test]
+    fn default_wait_by_route_and_maker() {
+        assert_eq!(default_finished_wait_secs(&json!({"scrying": {"kind": "bambu"}})), 20);
+        assert_eq!(default_finished_wait_secs(&json!({"scrying": {"kind": "anycubic"}})), 45);
+        assert_eq!(default_finished_wait_secs(&json!({"scrying": {"kind": "moonraker"}})), 30);
+        assert_eq!(default_finished_wait_secs(&json!({"scrying": {"kind": "octoprint"}})), 30);
+        assert_eq!(default_finished_wait_secs(&json!({"brand": "Anycubic"})), 45);
+        assert_eq!(default_finished_wait_secs(&json!({"brand": "Bambu Lab"})), 20);
+        assert_eq!(default_finished_wait_secs(&json!({"brand": "Prusa"})), 30);
+    }
+
     #[test]
     fn plate_watch_end_two_clears_becomes_clear_and_stops() {
         let t0 = PlateTracker::default();
-        let (t, a) = plate_step(&t0, PlateEvent::Live { state: "printing".into(), has_empty_picture: true }, 100, "2026-12-20T00:01:40Z");
+        let (t, a) = plate_step(&t0, PlateEvent::Live(live("printing")), 100, "2026-12-20T00:01:40Z");
         assert_eq!(a, PlateAction::None);
         assert!(t.watch.is_none());
 
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 200, "2026-12-20T00:03:20Z");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 200, "2026-12-20T00:03:20Z");
         assert_eq!(a, PlateAction::None);
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Waiting);
         assert_eq!(t.watch.as_ref().unwrap().ended_at.as_deref(), Some("2026-12-20T00:03:20Z"));
 
         // Before 20 s park wait: no picture yet.
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 219, "2026-12-20T00:03:39Z");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 219, "2026-12-20T00:03:39Z");
         assert_eq!(a, PlateAction::None);
 
         // At 20 s: take finished_picture.
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 220, "2026-12-20T00:03:40Z");
-        assert_eq!(a, PlateAction::TakeFinishedPicture);
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 220, "2026-12-20T00:03:40Z");
+        assert!(matches!(a, PlateAction::TakeFinishedPicture { save_to_media: true, .. }));
         let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,AAA".into()), 220, "2026-12-20T00:03:40Z");
         assert_eq!(t.watch.as_ref().unwrap().finished_picture.as_deref(), Some("data:image/jpeg;base64,AAA"));
 
         // Before 60 s poll interval: wait.
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 279, "2026-12-20T00:04:39Z");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 279, "2026-12-20T00:04:39Z");
         assert_eq!(a, PlateAction::None);
 
         // First Clear check at +60 s: not Clear yet, records first_clear_at.
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 280, "2026-12-20T00:04:40Z");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 280, "2026-12-20T00:04:40Z");
         assert_eq!(a, PlateAction::ComparePlate);
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Clear), 280, "2026-12-20T00:04:40Z");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Waiting);
         assert!(t.watch.as_ref().unwrap().cleared_at.is_none());
 
         // Second Clear check in a row at +120 s: becomes Clear with cleared_at = first Clear timestamp.
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 340, "2026-12-20T00:05:40Z");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 340, "2026-12-20T00:05:40Z");
         assert_eq!(a, PlateAction::ComparePlate);
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Clear), 340, "2026-12-20T00:05:40Z");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Clear);
         assert_eq!(t.watch.as_ref().unwrap().cleared_at.as_deref(), Some("2026-12-20T00:04:40Z"));
 
         // Stops polling once clear.
-        let (_, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 500, "2026-12-20T00:08:20Z");
+        let (_, a) = plate_step(&t, PlateEvent::Live(live("complete")), 500, "2026-12-20T00:08:20Z");
         assert_eq!(a, PlateAction::None);
     }
 
     #[test]
     fn plate_watch_objects_stays_and_resets_clear_streak() {
-        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live { state: "paused".into(), has_empty_picture: true }, 0, "t0");
-        let (t, _) = plate_step(&t, PlateEvent::Live { state: "cancelled".into(), has_empty_picture: true }, 10, "t10");
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("paused")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("cancelled")), 10, "t10");
         let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,X".into()), 30, "t30");
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Clear), 90, "t90");
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Objects), 150, "t150");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Objects);
         assert!(t.watch.as_ref().unwrap().cleared_at.is_none());
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "cancelled".into(), has_empty_picture: true }, 210, "t210");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("cancelled")), 210, "t210");
         assert_eq!(a, PlateAction::ComparePlate);
         // One Clear after Objects is not enough yet.
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Clear), 210, "t210");
@@ -1569,8 +1980,8 @@ mod tests {
 
     #[test]
     fn plate_watch_three_unsures_fall_back_and_stop() {
-        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live { state: "printing".into(), has_empty_picture: true }, 0, "t0");
-        let (t, _) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 10, "t10");
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("complete")), 10, "t10");
         let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,X".into()), 30, "t30");
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Unsure), 90, "t90");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Waiting);
@@ -1578,19 +1989,19 @@ mod tests {
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Waiting);
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Unsure), 210, "t210");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Unsure);
-        let (_, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 300, "t300");
+        let (_, a) = plate_step(&t, PlateEvent::Live(live("complete")), 300, "t300");
         assert_eq!(a, PlateAction::None);
     }
 
     #[test]
     fn plate_watch_new_print_resets_state() {
-        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live { state: "printing".into(), has_empty_picture: true }, 0, "t0");
-        let (t, _) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 10, "t10");
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("complete")), 10, "t10");
         let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,X".into()), 30, "t30");
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Objects), 90, "t90");
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::Objects);
 
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "printing".into(), has_empty_picture: true }, 120, "t120");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("printing")), 120, "t120");
         assert_eq!(a, PlateAction::None);
         assert!(t.watch.is_none());
         assert!(t.was_active);
@@ -1599,22 +2010,298 @@ mod tests {
 
     #[test]
     fn plate_watch_stops_after_12_hours() {
-        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live { state: "printing".into(), has_empty_picture: true }, 0, "t0");
-        let (t, _) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 100, "t100");
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("complete")), 100, "t100");
         let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,X".into()), 120, "t120");
         let (t, _) = plate_step(&t, PlateEvent::Checked(plate::PlateVerdict::Objects), 180, "t180");
 
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: true }, 100 + PLATE_GIVE_UP_SECS, "t12h");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("complete")), 100 + PLATE_GIVE_UP_SECS, "t12h");
         assert_eq!(a, PlateAction::None);
         assert!(t.stopped);
     }
 
     #[test]
-    fn plate_watch_no_empty_picture_falls_back_immediately() {
-        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live { state: "printing".into(), has_empty_picture: false }, 0, "t0");
-        let (t, a) = plate_step(&t, PlateEvent::Live { state: "complete".into(), has_empty_picture: false }, 10, "t10");
+    fn plate_watch_no_empty_picture_falls_back_immediately_but_still_takes_finished_picture() {
+        let mut l = live("printing");
+        l.has_empty_picture = false;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(l), 0, "t0");
+
+        let mut end = live("complete");
+        end.has_empty_picture = false;
+        let (t, a) = plate_step(&t, PlateEvent::Live(end.clone()), 10, "t10");
         assert_eq!(a, PlateAction::None);
         assert_eq!(t.watch.as_ref().unwrap().state, PlateState::NoEmptyPicture);
         assert!(t.stopped);
+
+        // After the wait, finished picture is still taken for the print log.
+        let (t, a) = plate_step(&t, PlateEvent::Live(end), 30, "t30");
+        assert!(matches!(a, PlateAction::TakeFinishedPicture { save_to_media: true, .. }));
+        let (t, _) = plate_step(&t, PlateEvent::FinishedPicture("data:image/jpeg;base64,X".into()), 30, "t30");
+        assert!(t.finished_handled);
+    }
+
+    #[test]
+    fn anycubic_printing_to_idle_takes_picture_after_wait_with_last_job() {
+        let mut p = live("printing");
+        p.job_id = Some("job-5".into());
+        p.file = Some("dragon.gcode".into());
+        p.wait_secs = 45;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p), 100, "2026-12-22T10:00:00Z");
+
+        // Anycubic LAN drops `project`, so state flips directly to `idle` with `last_job`.
+        let mut idle = live("idle");
+        idle.wait_secs = 45;
+        idle.last_job_id = Some("job-5".into());
+        idle.last_job_file = Some("dragon.gcode".into());
+        idle.last_job_status = Some("completed".into());
+        let (t, a) = plate_step(&t, PlateEvent::Live(idle.clone()), 200, "2026-12-22T10:01:40Z");
+        assert_eq!(a, PlateAction::None);
+
+        // Still waiting at +44 s.
+        let (t, a) = plate_step(&t, PlateEvent::Live(idle.clone()), 244, "2026-12-22T10:02:24Z");
+        assert_eq!(a, PlateAction::None);
+
+        // At +45 s: takes picture using remembered job, file, outcome, and end time.
+        let (_, a) = plate_step(&t, PlateEvent::Live(idle), 245, "2026-12-22T10:02:25Z");
+        assert_eq!(
+            a,
+            PlateAction::TakeFinishedPicture {
+                ended: EndedJob {
+                    job: Some("job-5".into()),
+                    file: Some("dragon.gcode".into()),
+                    outcome: "complete".into(),
+                    ended_at_secs: 200,
+                    ended_at_iso: "2026-12-22T10:01:40Z".into(),
+                },
+                save_to_media: true,
+            }
+        );
+    }
+
+    #[test]
+    fn complete_then_idle_within_five_seconds_still_takes_picture() {
+        let mut p = live("printing");
+        p.job_id = Some("m-1".into());
+        p.file = Some("cube.gcode".into());
+        p.wait_secs = 30;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p), 10, "t10");
+
+        let mut comp = live("complete");
+        comp.job_id = Some("m-1".into());
+        comp.file = Some("cube.gcode".into());
+        comp.wait_secs = 30;
+        let (t, a) = plate_step(&t, PlateEvent::Live(comp), 100, "2026-12-22T11:00:00Z");
+        assert_eq!(a, PlateAction::None);
+
+        // 5 seconds later Moonraker flips to standby -> idle with no file.
+        let mut idle = live("idle");
+        idle.wait_secs = 30;
+        let (t, a) = plate_step(&t, PlateEvent::Live(idle.clone()), 105, "2026-12-22T11:00:05Z");
+        assert_eq!(a, PlateAction::None);
+
+        // At +30 s from end, picture is still taken under remembered job.
+        let (_, a) = plate_step(&t, PlateEvent::Live(idle), 130, "2026-12-22T11:00:30Z");
+        assert_eq!(
+            a,
+            PlateAction::TakeFinishedPicture {
+                ended: EndedJob {
+                    job: Some("m-1".into()),
+                    file: Some("cube.gcode".into()),
+                    outcome: "complete".into(),
+                    ended_at_secs: 100,
+                    ended_at_iso: "2026-12-22T11:00:00Z".into(),
+                },
+                save_to_media: true,
+            }
+        );
+    }
+
+    #[test]
+    fn cancelled_and_error_outcomes_are_recorded() {
+        // Cancelled via `idle` + `last_job.status == "cancelled"`.
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let mut idle_cancel = live("idle");
+        idle_cancel.last_job_status = Some("cancelled".into());
+        let (t, _) = plate_step(&t, PlateEvent::Live(idle_cancel.clone()), 50, "t50");
+        let (_, a) = plate_step(&t, PlateEvent::Live(idle_cancel), 70, "t70");
+        match a {
+            PlateAction::TakeFinishedPicture { ended, .. } => assert_eq!(ended.outcome, "cancelled"),
+            other => panic!("expected TakeFinishedPicture, got {other:?}"),
+        }
+
+        // Error -> outcome "failed".
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("error")), 50, "t50");
+        let (_, a) = plate_step(&t, PlateEvent::Live(live("error")), 70, "t70");
+        match a {
+            PlateAction::TakeFinishedPicture { ended, .. } => assert_eq!(ended.outcome, "failed"),
+            other => panic!("expected TakeFinishedPicture, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn offline_blip_mid_print_does_not_end_print() {
+        let mut p = live("printing");
+        p.job_id = Some("j1".into());
+        p.file = Some("part.gcode".into());
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p.clone()), 10, "t10");
+
+        let mut off = live("offline");
+        off.online = false;
+        let (t, a) = plate_step(&t, PlateEvent::Live(off), 30, "t30");
+        assert_eq!(a, PlateAction::None);
+        assert!(t.was_active);
+        assert!(t.ended.is_none());
+
+        // Comes back online printing: still active, no end recorded.
+        let (t, a) = plate_step(&t, PlateEvent::Live(p), 60, "t60");
+        assert_eq!(a, PlateAction::None);
+        assert!(t.was_active);
+        assert!(t.ended.is_none());
+    }
+
+    #[test]
+    fn offline_past_grace_during_wait_records_printer_offline() {
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let (t, _) = plate_step(&t, PlateEvent::Live(live("complete")), 100, "t100");
+        let mut off = live("offline");
+        off.online = false;
+        let (t, a) = plate_step(&t, PlateEvent::Live(off.clone()), 105, "t105");
+        assert_eq!(a, PlateAction::None);
+        let (t, a) = plate_step(&t, PlateEvent::Live(off.clone()), 105 + OFFLINE_GRACE_SECS - 1, "t284");
+        assert_eq!(a, PlateAction::None);
+        let (t, a) = plate_step(&t, PlateEvent::Live(off), 105 + OFFLINE_GRACE_SECS, "t285");
+        assert!(matches!(a, PlateAction::RecordMissing { reason: "printer_offline", .. }));
+        assert!(t.finished_handled);
+    }
+
+    #[test]
+    fn pause_and_resume_does_not_end_print() {
+        let mut p = live("printing");
+        p.file = Some("multi.gcode".into());
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p.clone()), 0, "t0");
+        let (t, a) = plate_step(&t, PlateEvent::Live(live("paused")), 50, "t50");
+        assert_eq!(a, PlateAction::None);
+        assert!(t.was_active);
+        assert!(t.ended.is_none());
+        let (t, a) = plate_step(&t, PlateEvent::Live(p), 90, "t90");
+        assert_eq!(a, PlateAction::None);
+        assert!(t.was_active);
+        assert!(t.ended.is_none());
+    }
+
+    #[test]
+    fn new_print_during_wait_drops_old_picture_and_never_misfiles() {
+        let mut p1 = live("printing");
+        p1.job_id = Some("job-1".into());
+        p1.file = Some("first.gcode".into());
+        p1.wait_secs = 45;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p1), 0, "t0");
+
+        let mut end1 = live("idle");
+        end1.wait_secs = 45;
+        end1.last_job_id = Some("job-1".into());
+        end1.last_job_file = Some("first.gcode".into());
+        let (t, a) = plate_step(&t, PlateEvent::Live(end1), 100, "t100");
+        assert_eq!(a, PlateAction::None);
+
+        // At +15 s (before 45 s wait), a new print starts.
+        let mut p2 = live("printing");
+        p2.job_id = Some("job-2".into());
+        p2.file = Some("second.gcode".into());
+        p2.wait_secs = 45;
+        let (t, a) = plate_step(&t, PlateEvent::Live(p2), 115, "t115");
+        assert_eq!(
+            a,
+            PlateAction::RecordMissing {
+                ended: EndedJob {
+                    job: Some("job-1".into()),
+                    file: Some("first.gcode".into()),
+                    outcome: "complete".into(),
+                    ended_at_secs: 100,
+                    ended_at_iso: "t100".into(),
+                },
+                reason: "new_print_started",
+            }
+        );
+        assert!(t.was_active);
+
+        // When job-2 finishes, the saved picture uses job-2 (never job-1).
+        let mut end2 = live("idle");
+        end2.wait_secs = 45;
+        end2.last_job_id = Some("job-2".into());
+        end2.last_job_file = Some("second.gcode".into());
+        let (t, _) = plate_step(&t, PlateEvent::Live(end2.clone()), 200, "t200");
+        let (_, a) = plate_step(&t, PlateEvent::Live(end2), 245, "t245");
+        match a {
+            PlateAction::TakeFinishedPicture { ended, .. } => {
+                assert_eq!(ended.job.as_deref(), Some("job-2"));
+                assert_eq!(ended.file.as_deref(), Some("second.gcode"));
+                assert_eq!(ended.ended_at_iso, "t200");
+            }
+            other => panic!("expected TakeFinishedPicture for job-2, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parked_shortcut_respects_ten_second_minimum_and_configured_wait() {
+        // Moonraker toolhead unchanged across 2 post-end polls.
+        let mut p = live("printing");
+        p.wait_secs = 30;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(p), 0, "t0");
+
+        let mut end = live("complete");
+        end.wait_secs = 30;
+        end.toolhead_pos = Some([100, 2200, 450]);
+        let (t, a) = plate_step(&t, PlateEvent::Live(end.clone()), 100, "t100");
+        assert_eq!(a, PlateAction::None);
+
+        // Second poll at +5 s with identical position: head is parked, but < 10 s minimum.
+        let (t, a) = plate_step(&t, PlateEvent::Live(end.clone()), 105, "t105");
+        assert_eq!(a, PlateAction::None);
+        assert!(t.head_parked);
+
+        // At +9 s: still < 10 s.
+        let (t, a) = plate_step(&t, PlateEvent::Live(end.clone()), 109, "t109");
+        assert_eq!(a, PlateAction::None);
+
+        // At +10 s: parked shortcut fires immediately (earlier than 30 s wait).
+        let (_, a) = plate_step(&t, PlateEvent::Live(end), 110, "t110");
+        assert!(matches!(a, PlateAction::TakeFinishedPicture { save_to_media: true, .. }));
+
+        // Bambu stage_idle shortcut: still moving at +12 s -> waits; becomes idle at +14 s -> fires.
+        let mut bp = live("printing");
+        bp.wait_secs = 20;
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(bp), 0, "t0");
+        let mut b_busy = live("complete");
+        b_busy.wait_secs = 20;
+        b_busy.stage_idle = Some(false);
+        let (t, _) = plate_step(&t, PlateEvent::Live(b_busy.clone()), 100, "t100");
+        let (t, a) = plate_step(&t, PlateEvent::Live(b_busy), 112, "t112");
+        assert_eq!(a, PlateAction::None);
+
+        let mut b_idle = live("complete");
+        b_idle.wait_secs = 20;
+        b_idle.stage_idle = Some(true);
+        let (_, a) = plate_step(&t, PlateEvent::Live(b_idle), 114, "t114");
+        assert!(matches!(a, PlateAction::TakeFinishedPicture { save_to_media: true, .. }));
+    }
+
+    #[test]
+    fn setting_off_and_no_camera_record_missing_reasons() {
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let mut off_setting = live("complete");
+        off_setting.save_finished = false;
+        let (t, a) = plate_step(&t, PlateEvent::Live(off_setting.clone()), 100, "t100");
+        assert!(matches!(a, PlateAction::RecordMissing { reason: "setting_off", .. }));
+        // Plate check still takes its own picture after wait (without saving to media).
+        let (_, a) = plate_step(&t, PlateEvent::Live(off_setting), 120, "t120");
+        assert!(matches!(a, PlateAction::TakeFinishedPicture { save_to_media: false, .. }));
+
+        let (t, _) = plate_step(&PlateTracker::default(), PlateEvent::Live(live("printing")), 0, "t0");
+        let mut no_cam = live("complete");
+        no_cam.has_camera = false;
+        let (_, a) = plate_step(&t, PlateEvent::Live(no_cam), 100, "t100");
+        assert!(matches!(a, PlateAction::RecordMissing { reason: "no_camera", .. }));
     }
 }

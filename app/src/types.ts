@@ -1676,7 +1676,8 @@ export interface WatchTest {
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number };
+  default_finished_wait_secs?: number;
   state: WatchPrinterState;
   plate: { key: string; name: string; has_picture: boolean };
 }
@@ -1706,12 +1707,14 @@ export interface WatchStatus {
 }
 
 export interface MediaItem {
-  path: string;
+  path: string | null;
   kind: string;
   role: string;
   taken_at: string;
   status?: string | null;
   plate?: string | null;
+  reason?: string | null;
+  reason_detail?: string | null;
 }
 
 export interface PlateCheck {

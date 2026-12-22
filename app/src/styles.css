@@ -1755,6 +1755,7 @@ button.live-slot:disabled { cursor: default; }
 .prints-thumb-btn { padding: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); cursor: pointer; overflow: hidden; line-height: 0; flex: none; }
 .prints-thumb-btn:hover { border-color: var(--accent); }
 .prints-thumb { display: block; width: 34px; height: 24px; object-fit: cover; }
+.prints-no-pic { white-space: normal; max-width: 180px; line-height: 1.25; }
 .prints-detail-pics { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .prints-detail-pic { padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: zoom-in; overflow: hidden; line-height: 0; max-width: 100%; }
 .prints-detail-pic:hover { border-color: var(--accent); }

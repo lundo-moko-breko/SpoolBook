@@ -34,7 +34,7 @@ pub struct Objects {
 impl Objects {
     /// The objects worth asking for: job, progress, heaters, the ACE/MMU.
     pub fn wanted(&self) -> Vec<String> {
-        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks", "fan"]
+        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks", "fan", "toolhead"]
             .iter()
             .filter(|n| self.names.iter().any(|x| x == *n))
             .map(|s| s.to_string())
@@ -458,6 +458,15 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
             });
         }
         l.active_slot = mmu.get("gate").and_then(Value::as_i64).filter(|g| *g >= 0 && (*g as usize) < n).map(|g| g as u32);
+    }
+    if let Some(pos) = status.pointer("/toolhead/position").and_then(Value::as_array) {
+        if let (Some(x), Some(y), Some(z)) = (
+            pos.first().and_then(Value::as_f64),
+            pos.get(1).and_then(Value::as_f64),
+            pos.get(2).and_then(Value::as_f64),
+        ) {
+            l.toolhead_pos = Some([x, y, z]);
+        }
     }
     l
 }
@@ -883,6 +892,14 @@ mod tests {
     fn picks_objects_to_ask_for() {
         let o = Objects { camera: Some(false), names: ["print_stats", "extruder", "extruder1", "extruder_stepper x", "heater_bed", "heater_generic chamber", "mmu", "fan", "fan_generic aux"].iter().map(|s| s.to_string()).collect() };
         assert_eq!(o.wanted(), ["print_stats", "heater_bed", "mmu", "fan", "extruder", "extruder1", "heater_generic chamber", "fan_generic aux"]);
+        let o2 = Objects { camera: Some(false), names: ["print_stats", "toolhead"].iter().map(|s| s.to_string()).collect() };
+        assert_eq!(o2.wanted(), ["print_stats", "toolhead"]);
+    }
+
+    #[test]
+    fn parses_toolhead_position() {
+        let l = parse(&json!({ "print_stats": { "state": "complete" }, "toolhead": { "position": [10.5, 220.0, 45.25, 0.0] } }), None, None);
+        assert_eq!(l.toolhead_pos, Some([10.5, 220.0, 45.25]));
     }
 
     #[test]

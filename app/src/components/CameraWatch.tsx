@@ -287,7 +287,7 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
   const { p } = props;
   const [taking, setTaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean }) => {
+  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; finished_wait_secs?: number | null }) => {
     setError(null);
     try {
       props.onSaved(await api.watchPrinter({ id: p.id, ...a }));
@@ -322,6 +322,31 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
           </label>
           <label className="check" title="Only when the watcher is very sure (1.75× what an alert takes), and only on printers SpoolBook can pause (Anycubic LAN Mode, Bambu LAN with Developer Mode, Klipper)">
             <input type="checkbox" checked={p.watch.pause_when_sure} onChange={(e) => save({ pause_when_sure: e.target.checked })} /> Pause the print when sure
+          </label>
+          <label title="How long to wait after a print ends before taking the finished picture (5–300 s). Blank uses the printer's default.">
+            Wait before the finished picture{" "}
+            <input
+              type="number"
+              min={5}
+              max={300}
+              step={1}
+              style={{ width: 64 }}
+              key={String(p.watch.finished_wait_secs ?? "")}
+              defaultValue={p.watch.finished_wait_secs ?? ""}
+              placeholder={String(p.default_finished_wait_secs ?? 30)}
+              onBlur={(e) => {
+                const raw = e.target.value.trim();
+                if (raw === "") {
+                  if (p.watch.finished_wait_secs !== undefined) void save({ finished_wait_secs: null });
+                  return;
+                }
+                const n = Math.round(Number(raw));
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(300, Math.max(5, n));
+                if (clamped !== p.watch.finished_wait_secs) void save({ finished_wait_secs: clamped });
+              }}
+            />{" "}
+            s
           </label>
           <span>
             Empty-plate picture ({p.plate.name}): {p.plate.has_picture ? "taken" : "none yet"}.{" "}

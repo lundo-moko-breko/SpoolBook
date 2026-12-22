@@ -714,6 +714,8 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         feeders,
         stage,
         options,
+        toolhead_pos: None,
+        stage_idle: None,
     }
 }
 

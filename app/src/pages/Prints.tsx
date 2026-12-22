@@ -41,6 +41,25 @@ const PERIODS = [
   ["", "All time"],
 ] as const;
 
+function noPictureText(m: MediaItem): string {
+  switch (m.reason) {
+    case "setting_off":
+      return "No picture: finished pictures are off.";
+    case "no_camera":
+      return "No picture: this printer has no camera.";
+    case "camera_failed":
+      return "No picture: the camera didn't answer.";
+    case "printer_offline":
+      return "No picture: the printer went offline.";
+    case "new_print_started":
+      return "No picture: a new print started first.";
+    case "not_watching":
+      return "No picture: camera watch wasn't watching.";
+    default:
+      return "No picture.";
+  }
+}
+
 /** Every print attempt, from each printer's own history, with totals and your verdict. */
 export default function PrintsPage(props: { focus?: string | null }) {
   const ws = useWorkshop();
@@ -165,7 +184,9 @@ export default function PrintsPage(props: { focus?: string | null }) {
         for (const [id, items] of found) next[id] = items;
         return next;
       });
-      const paths = found.flatMap(([, items]) => items.map((m) => m.path)).filter((p) => !askedPics.current.has(p));
+      const paths = found
+        .flatMap(([, items]) => items.map((m) => m.path))
+        .filter((p): p is string => !!p && !askedPics.current.has(p));
       for (const path of paths) askedPics.current.add(path);
       for (const path of paths) {
         try {
@@ -305,15 +326,16 @@ export default function PrintsPage(props: { focus?: string | null }) {
                 const prev = lastTime(p);
                 const isOpen = open === p.path;
                 const pics = mediaByPrint[r.id] ?? [];
-                const firstPic = pics[0];
-                const thumbUrl = firstPic ? picUrl[firstPic.path] : undefined;
+                const firstPic = pics.find((m) => !!m.path);
+                const thumbUrl = firstPic?.path ? picUrl[firstPic.path] : undefined;
+                const missingPic = !firstPic ? pics.find((m) => !!m.reason) : undefined;
                 return (
                   <Fragment key={p.path}>
                     <tr className={isOpen ? "sel" : ""} onClick={() => setOpen(isOpen ? null : p.path)}>
                       <td className="nowrap">
                         <div className="prints-start-cell">
                           <span>{showWhen(r.start)}</span>
-                          {thumbUrl && (
+                          {thumbUrl ? (
                             <button
                               type="button"
                               className="prints-thumb-btn"
@@ -326,7 +348,11 @@ export default function PrintsPage(props: { focus?: string | null }) {
                             >
                               <img className="prints-thumb" src={thumbUrl} alt="" />
                             </button>
-                          )}
+                          ) : missingPic ? (
+                            <span className="prints-no-pic small muted" title={missingPic.reason_detail ?? undefined}>
+                              {noPictureText(missingPic)}
+                            </span>
+                          ) : null}
                         </div>
                       </td>
                       <td>{companion(r.companion)?.nickname ?? r.companion}</td>
@@ -418,7 +444,10 @@ function PrintDetail(props: {
   const r = props.p.record;
   const [note, setNote] = useState(r.note ?? "");
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
-  const readyPics = props.media.map((m) => ({ item: m, url: props.picUrl[m.path] })).filter((x): x is { item: MediaItem; url: string } => !!x.url);
+  const readyPics = props.media
+    .map((m) => ({ item: m, url: m.path ? props.picUrl[m.path] : undefined }))
+    .filter((x): x is { item: MediaItem & { path: string }; url: string } => !!x.url && !!x.item.path);
+  const missingPic = readyPics.length === 0 ? props.media.find((m) => !m.path && !!m.reason) : undefined;
   return (
     <div className="prints-detail">
       {readyPics.length > 0 && (
@@ -434,6 +463,12 @@ function PrintDetail(props: {
               <img src={url} alt={`${r.file} — finished print`} />
             </button>
           ))}
+        </div>
+      )}
+      {missingPic && (
+        <div className="small muted">
+          {noPictureText(missingPic)}
+          {missingPic.reason_detail ? ` (${missingPic.reason_detail})` : ""}
         </div>
       )}
       <div className="small muted">

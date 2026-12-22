@@ -499,6 +499,7 @@ pub fn live_from(report: &Value) -> Live {
         }
     }
     let light = g("lights_report").and_then(Value::as_array).and_then(|a| a.iter().find(|l| l.get("node").and_then(Value::as_str) == Some("chamber_light"))).and_then(|l| l.get("mode")).and_then(Value::as_str).map(|m| m == "on");
+    let stg_cur = num(g("stg_cur")).map(|n| n as i64);
     Live {
         online: true,
         state: if state == "idle" && raw.is_empty() && p.is_null() { "offline".into() } else { state.into() },
@@ -527,8 +528,10 @@ pub fn live_from(report: &Value) -> Live {
         control: Some("bambu".into()),
         fans,
         feeders,
-        stage: num(g("stg_cur")).and_then(|n| bambu_stage(n as i64)).filter(|_| state == "printing" || state == "paused").map(str::to_string),
+        stage: stg_cur.and_then(bambu_stage).filter(|_| state == "printing" || state == "paused").map(str::to_string),
         options: Vec::new(),
+        toolhead_pos: None,
+        stage_idle: stg_cur.map(|n| n < 0 || n == 255),
     }
 }
 
@@ -1115,5 +1118,15 @@ mod tests {
         assert_eq!(l.active_slot, Some(0));
         assert_eq!(l.light, Some(true));
         assert!(l.message.is_none());
+    }
+
+    #[test]
+    fn reports_bambu_stage_idle() {
+        let active = live_from(&json!({"print": {"gcode_state": "FINISH", "stg_cur": 13}}));
+        assert_eq!(active.stage_idle, Some(false));
+        let idle_neg = live_from(&json!({"print": {"gcode_state": "FINISH", "stg_cur": -1}}));
+        assert_eq!(idle_neg.stage_idle, Some(true));
+        let idle_255 = live_from(&json!({"print": {"gcode_state": "FINISH", "stg_cur": 255}}));
+        assert_eq!(idle_255.stage_idle, Some(true));
     }
 }

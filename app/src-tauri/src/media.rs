@@ -23,7 +23,7 @@ const JPEG_QUALITY: u8 = 85;
 /// job IDs are not both available (10 minutes).
 const MATCH_WINDOW_SECS: i64 = 600;
 
-/// Sidecar JSON stored beside each saved picture.
+/// Sidecar JSON stored beside each saved picture (or alone when no picture could be saved).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MediaSidecar {
     pub schema: u32,
@@ -36,17 +36,31 @@ pub struct MediaSidecar {
     pub taken_at: String,
     pub plate: Option<String>,
     pub print_id: Option<String>,
+    /// Relative library path of the saved JPEG, or `null` when no picture was saved.
+    #[serde(default)]
+    pub picture: Option<String>,
+    /// Why no picture was saved (`setting_off`, `no_camera`, `camera_failed`,
+    /// `printer_offline`, `new_print_started`, `not_watching`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    /// Extra error detail for `camera_failed`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_detail: Option<String>,
 }
 
 /// Summary returned to the UI by `media_for_print`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MediaItem {
-    pub path: String,
+    pub path: Option<String>,
     pub kind: String,
     pub role: String,
     pub taken_at: String,
     pub status: Option<String>,
     pub plate: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_detail: Option<String>,
 }
 
 /// Validates that `path` is a plain relative path under `media/` ending in `.jpg`.
@@ -181,6 +195,14 @@ fn find_matching_print_id(lib: &Library, sidecar: &MediaSidecar) -> Option<Strin
         .and_then(|r| r.record.get("id").and_then(Value::as_str).map(String::from))
 }
 
+fn normalize_status(status: &str) -> String {
+    match status {
+        "cancelled" | "canceled" => "cancelled".into(),
+        "failed" | "error" => "failed".into(),
+        _ => "complete".into(),
+    }
+}
+
 /// Saves a finished-print picture and its sidecar into the library, reusing already-fetched
 /// camera bytes. Returns the sidecar path on success so plate-check updates can amend `plate`.
 pub(crate) fn save_finished_picture(
@@ -189,12 +211,15 @@ pub(crate) fn save_finished_picture(
     job: Option<String>,
     file: Option<String>,
     status: &str,
+    ended_at: Option<&str>,
     raw_bytes: &[u8],
 ) -> CmdResult<String> {
     let jpeg = encode_jpeg_max_1920(raw_bytes)?;
-    let taken_at = now_rfc3339();
+    let taken_at = ended_at
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(now_rfc3339);
     let (img_path, sidecar_path) = finished_paths(companion, &taken_at);
-    let norm_status = if status == "cancelled" { "cancelled" } else { "complete" }.to_string();
     let mut sidecar = MediaSidecar {
         schema: 1,
         kind: "picture".into(),
@@ -202,10 +227,13 @@ pub(crate) fn save_finished_picture(
         companion: companion.to_string(),
         job: job.filter(|s| !s.is_empty()),
         file: file.filter(|s| !s.is_empty()),
-        status: norm_status,
+        status: normalize_status(status),
         taken_at,
         plate: None,
         print_id: None,
+        picture: Some(img_path.clone()),
+        reason: None,
+        reason_detail: None,
     };
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
@@ -214,6 +242,64 @@ pub(crate) fn save_finished_picture(
     let json_bytes = to_pretty(&sidecar).map_err(err)?;
     lib.store().write(&sidecar_path, &json_bytes, Expect::Any).map_err(err)?;
     Ok(sidecar_path)
+}
+
+/// Saves a reason-only finished-print sidecar (`picture: null`) into `lib`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn save_finished_missing_in(
+    lib: &Library,
+    companion: &str,
+    job: Option<String>,
+    file: Option<String>,
+    status: &str,
+    ended_at: Option<&str>,
+    reason: &str,
+    reason_detail: Option<String>,
+    print_id: Option<String>,
+) -> CmdResult<String> {
+    let taken_at = ended_at
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(now_rfc3339);
+    let (_, sidecar_path) = finished_paths(companion, &taken_at);
+    let mut sidecar = MediaSidecar {
+        schema: 1,
+        kind: "picture".into(),
+        role: "finished".into(),
+        companion: companion.to_string(),
+        job: job.filter(|s| !s.is_empty()),
+        file: file.filter(|s| !s.is_empty()),
+        status: normalize_status(status),
+        taken_at,
+        plate: None,
+        print_id,
+        picture: None,
+        reason: Some(reason.to_string()),
+        reason_detail: reason_detail.filter(|s| !s.is_empty()),
+    };
+    if sidecar.print_id.is_none() {
+        sidecar.print_id = find_matching_print_id(lib, &sidecar);
+    }
+    let json_bytes = to_pretty(&sidecar).map_err(err)?;
+    lib.store().write(&sidecar_path, &json_bytes, Expect::Any).map_err(err)?;
+    Ok(sidecar_path)
+}
+
+/// Saves a reason-only finished-print sidecar (`picture: null`) when no picture was taken.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn save_finished_missing(
+    state: &AppState,
+    companion: &str,
+    job: Option<String>,
+    file: Option<String>,
+    status: &str,
+    ended_at: Option<&str>,
+    reason: &str,
+    reason_detail: Option<String>,
+) -> CmdResult<String> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+    save_finished_missing_in(lib, companion, job, file, status, ended_at, reason, reason_detail, None)
 }
 
 /// Updates the `plate` field on an existing finished-picture sidecar after plate comparison.
@@ -232,32 +318,41 @@ pub(crate) fn update_sidecar_plate(state: &AppState, sidecar_path: &str, plate: 
 }
 
 /// Called when a `RecordKind::Print` record is saved: links any unlinked sidecars
-/// under `media/<companion>/` that match this print.
-pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) {
+/// under `media/<companion>/` that match this print. Returns true if any sidecar
+/// already exists for this print.
+pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
     let Some(print_id) = print_val.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()) else {
-        return;
+        return false;
     };
     let Some(companion) = print_val.get("companion").and_then(Value::as_str).filter(|s| !s.is_empty()) else {
-        return;
+        return false;
     };
+    let mut found = false;
     let dir = format!("media/{}", safe_segment(companion));
-    let Ok(entries) = lib.store().list(&dir) else { return };
-    for entry in entries {
-        if !entry.path.ends_with(".json") {
-            continue;
-        }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
-        let Ok(mut sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
-        if sidecar.print_id.is_some() {
-            continue;
-        }
-        if matches_print(&sidecar, print_val) {
-            sidecar.print_id = Some(print_id.to_string());
-            if let Ok(json_bytes) = to_pretty(&sidecar) {
-                let _ = lib.store().write(&entry.path, &json_bytes, Expect::Any);
+    if let Ok(entries) = lib.store().list(&dir) {
+        for entry in entries {
+            if !entry.path.ends_with(".json") {
+                continue;
+            }
+            let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+            let Ok(mut sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
+            if sidecar.print_id.as_deref() == Some(print_id) {
+                found = true;
+                continue;
+            }
+            if sidecar.print_id.is_some() {
+                continue;
+            }
+            if matches_print(&sidecar, print_val) {
+                found = true;
+                sidecar.print_id = Some(print_id.to_string());
+                if let Ok(json_bytes) = to_pretty(&sidecar) {
+                    let _ = lib.store().write(&entry.path, &json_bytes, Expect::Any);
+                }
             }
         }
     }
+    found
 }
 
 pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<MediaItem>> {
@@ -292,17 +387,34 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
         if !matched {
             continue;
         }
-        let img_path = format!("{}.jpg", entry.path.trim_end_matches(".json"));
+        if sidecar.reason.is_some() && sidecar.picture.is_none() {
+            items.push(MediaItem {
+                path: None,
+                kind: sidecar.kind,
+                role: sidecar.role,
+                taken_at: sidecar.taken_at,
+                status: Some(sidecar.status),
+                plate: sidecar.plate,
+                reason: sidecar.reason,
+                reason_detail: sidecar.reason_detail,
+            });
+            continue;
+        }
+        let img_path = sidecar
+            .picture
+            .unwrap_or_else(|| format!("{}.jpg", entry.path.trim_end_matches(".json")));
         if validate_media_path(&img_path).is_err() {
             continue;
         }
         items.push(MediaItem {
-            path: img_path,
+            path: Some(img_path),
             kind: sidecar.kind,
             role: sidecar.role,
             taken_at: sidecar.taken_at,
             status: Some(sidecar.status),
             plate: sidecar.plate,
+            reason: None,
+            reason_detail: None,
         });
     }
     items.sort_by(|a, b| a.taken_at.cmp(&b.taken_at));
@@ -405,6 +517,9 @@ mod tests {
             taken_at: "2026-12-21T18:30:00Z".into(),
             plate: Some("objects".into()),
             print_id: None,
+            picture: Some("media/big-max/2026/20261221-183000-finished.jpg".into()),
+            reason: None,
+            reason_detail: None,
         };
         let bytes = to_pretty(&sc).unwrap();
         let raw: Value = serde_json::from_slice(&bytes).unwrap();
@@ -418,6 +533,8 @@ mod tests {
         assert_eq!(raw["taken_at"], "2026-12-21T18:30:00Z");
         assert_eq!(raw["plate"], "objects");
         assert!(raw["print_id"].is_null());
+        assert_eq!(raw["picture"], "media/big-max/2026/20261221-183000-finished.jpg");
+        assert!(raw.get("reason").is_none());
         let back: MediaSidecar = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(back, sc);
     }
@@ -435,6 +552,9 @@ mod tests {
             taken_at: "2026-12-21T12:00:00Z".into(),
             plate: None,
             print_id: None,
+            picture: None,
+            reason: None,
+            reason_detail: None,
         };
 
         // 1. Exact companion + job match (even if end time is far or missing).
@@ -531,6 +651,9 @@ mod tests {
             taken_at: "2026-12-21T12:00:25Z".into(),
             plate: Some("clear".into()),
             print_id: None,
+            picture: None,
+            reason: None,
+            reason_detail: None,
         };
         lib.store().write(&img_path, &jpg, Expect::Any).unwrap();
         lib.store().write(&sidecar_path, &to_pretty(&sidecar).unwrap(), Expect::Any).unwrap();
@@ -544,18 +667,58 @@ mod tests {
             "end": "2026-12-21T12:00:00Z",
             "file": "benchy.gcode"
         });
-        on_print_saved(&lib, &print_val);
+        assert!(on_print_saved(&lib, &print_val));
 
         let updated: MediaSidecar = serde_json::from_slice(&lib.store().read(&sidecar_path).unwrap().unwrap()).unwrap();
         assert_eq!(updated.print_id.as_deref(), Some("kobra-17"));
 
         let items = for_print_in(&lib, "kobra-17").unwrap();
         assert_eq!(items.len(), 1);
-        assert_eq!(items[0].path, img_path);
+        assert_eq!(items[0].path.as_deref(), Some(img_path.as_str()));
         assert_eq!(items[0].plate.as_deref(), Some("clear"));
+        assert!(items[0].reason.is_none());
 
         let url = picture_in(&lib, &img_path).unwrap();
         assert!(url.starts_with("data:image/jpeg;base64,"));
         assert!(picture_in(&lib, "../etc/passwd").is_err());
+    }
+
+    #[test]
+    fn missing_picture_sidecar_round_trips_and_links() {
+        let (_dir, lib) = temp_lib();
+        let path = save_finished_missing_in(
+            &lib,
+            "big-max",
+            Some("77".into()),
+            Some("vase.gcode".into()),
+            "error",
+            Some("2026-12-22T09:15:00Z"),
+            "camera_failed",
+            Some("The camera didn't answer.".into()),
+            None,
+        )
+        .unwrap();
+        let raw: Value = serde_json::from_slice(&lib.store().read(&path).unwrap().unwrap()).unwrap();
+        assert!(raw["picture"].is_null());
+        assert_eq!(raw["reason"], "camera_failed");
+        assert_eq!(raw["reason_detail"], "The camera didn't answer.");
+        assert_eq!(raw["status"], "failed");
+
+        let print_val = json!({
+            "id": "big-max-77",
+            "companion": "big-max",
+            "job": "77",
+            "status": "failed",
+            "end": "2026-12-22T09:15:00Z",
+            "file": "vase.gcode"
+        });
+        assert!(on_print_saved(&lib, &print_val));
+
+        let items = for_print_in(&lib, "big-max-77").unwrap();
+        assert_eq!(items.len(), 1);
+        assert!(items[0].path.is_none());
+        assert_eq!(items[0].reason.as_deref(), Some("camera_failed"));
+        assert_eq!(items[0].reason_detail.as_deref(), Some("The camera didn't answer."));
+        assert_eq!(items[0].status.as_deref(), Some("failed"));
     }
 }

@@ -363,7 +363,9 @@ fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<Stri
     let device = state.settings.lock().unwrap().device_id.clone();
     let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
     if kind == RecordKind::Print {
-        media::on_print_saved(lib, &saved.record);
+        if !media::on_print_saved(lib, &saved.record) {
+            watching::on_print_saved_if_not_watching(state, lib, &saved.record);
+        }
     }
     forward::on_record_saved(state, kind, &saved.record);
     Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
