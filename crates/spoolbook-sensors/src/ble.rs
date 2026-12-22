@@ -26,6 +26,7 @@ const UUID_BTHOME: u16 = 0xFCD2;
 const UUID_XIAOMI_MIBEACON: u16 = 0xFE95;
 const UUID_SWITCHBOT: u16 = 0xFD3D;
 
+const MFG_GOVEE_0001: u16 = 0x0001;
 const MFG_GOVEE_EC88: u16 = 0xEC88;
 const MFG_GOVEE_8801: u16 = 0x8801;
 const MFG_SWITCHBOT: u16 = 0x0969;
@@ -44,6 +45,9 @@ pub struct BleReading {
     pub rh: Option<f32>,
     pub battery_pct: Option<u8>,
 }
+
+/// Alias for [`BleReading`] when referenced as `ble::Reading`.
+pub type Reading = BleReading;
 
 /// Result of attempting to decode a BLE advertisement.
 #[derive(Debug, Clone, PartialEq)]
@@ -93,10 +97,11 @@ pub fn decode(
         }
     }
 
-    // 4. Govee H5075 / H5074 (0xEC88) and H5179 (0x8801).
+    // 4. Govee H5074 / H5075 / H5072 (0xEC88), H5100-H5105 / H5174 / H5177 (0x0001), and H5179 (0x8801).
     for &(company_id, data) in manufacturer {
         let res = match company_id {
-            MFG_GOVEE_EC88 => decode_govee_ec88(data),
+            MFG_GOVEE_EC88 => decode_govee_ec88(name, data),
+            MFG_GOVEE_0001 => decode_govee_0001(name, data),
             MFG_GOVEE_8801 => decode_govee_h5179(data),
             _ => BleDecode::Unknown,
         };
@@ -370,29 +375,40 @@ fn decode_xiaomi_mibeacon(data: &[u8]) -> BleDecode {
     }
 }
 
+/// Unpacks the 24-bit big-endian temperature + humidity word shared by
+/// Govee H5072 / H5075 (`0xEC88`) and H5100–H5105 / H5174 / H5177 (`0x0001`).
+///
+/// Bit 23 = negative temperature sign; `mag / 1000` in 0.1 °C; `mag % 1000` in 0.1 % RH.
+fn decode_govee_packed_24(b0: u8, b1: u8, b2: u8) -> (Option<f32>, Option<f32>) {
+    let packed = ((b0 as u32) << 16) | ((b1 as u32) << 8) | (b2 as u32);
+    let negative = (packed & 0x80_0000) != 0;
+    let mag = packed & 0x7F_FFFF;
+    let temp_abs = (mag / 1000) as f32 / 10.0;
+    let temp_raw = if negative { -temp_abs } else { temp_abs };
+    let rh_raw = (mag % 1000) as f32 / 10.0;
+    (valid_temp_c(temp_raw), valid_rh(rh_raw))
+}
+
 /// Govee manufacturer data under company ID `0xEC88`:
-/// - **H5075** (6 bytes): `byte[0]` header, `bytes[1..4]` 24-bit BE packed
-///   temp/humidity (bit 23 = negative sign; `mag / 1000` in 0.1 °C;
-///   `mag % 1000` in 0.1 % RH), `byte[4]` battery %, `byte[5]` trailing.
+/// - **H5075 / H5072** (6 bytes): `byte[0]` header, `bytes[1..4]` 24-bit BE packed
+///   temp/humidity, `byte[4]` battery %, `byte[5]` trailing.
 /// - **H5074** (7 bytes): `byte[0]` header, `bytes[1..3]` `i16` LE temp
 ///   (0.01 °C), `bytes[3..5]` `u16` LE humidity (0.01 %), `byte[5]` battery %,
 ///   `byte[6]` trailing.
 ///
-/// Source: <https://github.com/emericg/WatchFlower/blob/master/docs/govee-ble-api.md>
-fn decode_govee_ec88(data: &[u8]) -> BleDecode {
+/// Sources:
+/// - <https://github.com/emericg/WatchFlower/blob/master/docs/govee-ble-api.md>
+/// - <https://github.com/Bluetooth-Devices/govee-ble>
+fn decode_govee_ec88(name: Option<&str>, data: &[u8]) -> BleDecode {
     match data.len() {
         6 => {
-            let packed =
-                ((data[1] as u32) << 16) | ((data[2] as u32) << 8) | (data[3] as u32);
-            let negative = (packed & 0x80_0000) != 0;
-            let mag = packed & 0x7F_FFFF;
-            let temp_abs = (mag / 1000) as f32 / 10.0;
-            let temp_raw = if negative { -temp_abs } else { temp_abs };
-            let rh_raw = (mag % 1000) as f32 / 10.0;
-            let temp_c = valid_temp_c(temp_raw);
-            let rh = valid_rh(rh_raw);
+            let (temp_c, rh) = decode_govee_packed_24(data[1], data[2], data[3]);
             let battery_pct = valid_battery(data[4]);
-            finish_reading("Govee H5075", temp_c, rh, battery_pct)
+            let model = match name {
+                Some(n) if n.to_ascii_uppercase().contains("H5072") => "Govee H5072",
+                _ => "Govee H5075",
+            };
+            finish_reading(model, temp_c, rh, battery_pct)
         }
         7 => {
             let temp_raw = i16::from_le_bytes([data[1], data[2]]);
@@ -404,6 +420,50 @@ fn decode_govee_ec88(data: &[u8]) -> BleDecode {
         }
         _ => BleDecode::Unknown,
     }
+}
+
+/// Govee H5100–H5105 / H5174 / H5177 manufacturer data under company ID `0x0001`
+/// (6 or 8 bytes): `bytes[0..2]` = `0x01 0x01`, `bytes[2..5]` = 24-bit BE packed
+/// temp/humidity, `byte[5]` = battery % in bits `6..=0` (bit 7 = sensor error).
+///
+/// Because `0x0001` is Nokia's Bluetooth SIG company ID, we require a matching
+/// Govee device name so non-Govee adverts are never misread.
+///
+/// Sources:
+/// - <https://github.com/emericg/WatchFlower/blob/master/docs/govee-ble-api.md>
+/// - <https://github.com/Bluetooth-Devices/govee-ble>
+fn decode_govee_0001(name: Option<&str>, data: &[u8]) -> BleDecode {
+    if (data.len() != 6 && data.len() != 8) || data[0] != 0x01 || data[1] != 0x01 {
+        return BleDecode::Unknown;
+    }
+    let Some(raw_name) = name else {
+        return BleDecode::Unknown;
+    };
+    let upper = raw_name.to_ascii_uppercase();
+    let model = if upper.contains("H5100") {
+        "Govee H5100"
+    } else if upper.contains("H5101") {
+        "Govee H5101"
+    } else if upper.contains("H5102") {
+        "Govee H5102"
+    } else if upper.contains("H5104") {
+        "Govee H5104"
+    } else if upper.contains("H5105") {
+        "Govee H5105"
+    } else if upper.contains("H5174") {
+        "Govee H5174"
+    } else if upper.contains("H5177") {
+        "Govee H5177"
+    } else {
+        return BleDecode::Unknown;
+    };
+    // Bit 7 of byte 5 signals a sensor error on H51xx models.
+    if (data[5] & 0x80) != 0 {
+        return BleDecode::Unknown;
+    }
+    let (temp_c, rh) = decode_govee_packed_24(data[2], data[3], data[4]);
+    let battery_pct = valid_battery(data[5] & 0x7F);
+    finish_reading(model, temp_c, rh, battery_pct)
 }
 
 /// Govee H5179 manufacturer data under company ID `0x8801` (9 bytes):
@@ -852,6 +912,77 @@ mod tests {
         let wet = 12000_u16.to_le_bytes();
         let bad = [0, 0, 0, 0, hot[0], hot[1], wet[0], wet[1], 200];
         assert_eq!(decode(None, &[], &[(0x8801, &bad)]), BleDecode::Unknown);
+    }
+
+    #[test]
+    fn govee_h5072_and_h51xx_documented_models() {
+        // H5072 shares the 6-byte 0xEC88 packed layout with H5075.
+        let h5072_payload = [0x00, 0x03, 0xBE, 0xEA, 0x5A, 0x00];
+        match decode(Some("GVH5072_4321"), &[], &[(0xEC88, &h5072_payload)]) {
+            BleDecode::Reading(r) => {
+                assert_eq!(r.model, "Govee H5072");
+                assert!(approx_eq(r.temp_c, 24.5), "{:?}", r.temp_c);
+                assert!(approx_eq(r.rh, 48.2), "{:?}", r.rh);
+                assert_eq!(r.battery_pct, Some(90));
+            }
+            other => panic!("expected Reading, got {other:?}"),
+        }
+
+        // Documented WatchFlower example for H5102 (company ID 0x0001, 6 bytes):
+        // Device name GVH5102_C1B9, data 01 01 03 BE EA 32 -> 24.5 °C, 48.2 % RH, 50 % battery.
+        let h5102_payload = [0x01, 0x01, 0x03, 0xBE, 0xEA, 0x32];
+        match decode(Some("GVH5102_C1B9"), &[], &[(0x0001, &h5102_payload)]) {
+            BleDecode::Reading(r) => {
+                assert_eq!(r.model, "Govee H5102");
+                assert!(approx_eq(r.temp_c, 24.5), "{:?}", r.temp_c);
+                assert!(approx_eq(r.rh, 48.2), "{:?}", r.rh);
+                assert_eq!(r.battery_pct, Some(50));
+            }
+            other => panic!("expected Reading, got {other:?}"),
+        }
+
+        // 8-byte 0x0001 variant with negative temperature (-5.2 °C, 48.2 %, 85% battery) on H5174.
+        let h5174_payload = [0x01, 0x01, 0x80, 0xCD, 0x02, 0x55, 0x00, 0x00];
+        match decode(Some("GVH5174_9988"), &[], &[(0x0001, &h5174_payload)]) {
+            BleDecode::Reading(r) => {
+                assert_eq!(r.model, "Govee H5174");
+                assert!(approx_eq(r.temp_c, -5.2), "{:?}", r.temp_c);
+                assert!(approx_eq(r.rh, 48.2), "{:?}", r.rh);
+                assert_eq!(r.battery_pct, Some(85));
+            }
+            other => panic!("expected Reading, got {other:?}"),
+        }
+
+        // H5100, H5101, H5104, H5105, H5177 all map to their respective model labels.
+        for (dev_name, expected) in [
+            ("GVH5100_0001", "Govee H5100"),
+            ("GVH5101_0002", "Govee H5101"),
+            ("GVH5104_0003", "Govee H5104"),
+            ("GVH5105_0004", "Govee H5105"),
+            ("GVH5177_0005", "Govee H5177"),
+        ] {
+            match decode(Some(dev_name), &[], &[(0x0001, &h5102_payload)]) {
+                BleDecode::Reading(r) => assert_eq!(r.model, expected),
+                other => panic!("expected {expected}, got {other:?}"),
+            }
+        }
+
+        // Sensor-error bit (bit 7 of byte 5) must be rejected.
+        let err_payload = [0x01, 0x01, 0x03, 0xBE, 0xEA, 0xB2];
+        assert_eq!(
+            decode(Some("GVH5102_C1B9"), &[], &[(0x0001, &err_payload)]),
+            BleDecode::Unknown
+        );
+
+        // Non-Govee device under company ID 0x0001 must not be mis-decoded.
+        assert_eq!(
+            decode(Some("Nokia_Beacon"), &[], &[(0x0001, &h5102_payload)]),
+            BleDecode::Unknown
+        );
+        assert_eq!(
+            decode(None, &[], &[(0x0001, &h5102_payload)]),
+            BleDecode::Unknown
+        );
     }
 
     // -------------------------------------------------------------------------

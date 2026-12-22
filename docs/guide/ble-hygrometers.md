@@ -40,5 +40,14 @@ In [TelinkMiFlasher.html](https://pvvx.github.io/ATC_MiThermometer/TelinkMiFlash
 
 These models broadcast unencrypted temperature, humidity, and battery readings out of the box without flashing:
 
-- **Govee:** `H5075`, `H5074`, `H5179`
+- **Govee:** `H5074`, `H5075`, `H5072`, `H5100`, `H5101`, `H5102`, `H5104`, `H5105`, `H5174`, `H5177`, `H5179`
 - **SwitchBot:** `Meter`, `Meter Plus`, `Outdoor Meter` (see [SwitchBot BLE Open API](https://github.com/OpenWonderLabs/SwitchBotAPI-BLE))
+
+## Testing sensors from the command line
+
+To listen passively for nearby sensors and see decoded readings (or inspect raw advertisement bytes from an unsupported model):
+
+```sh
+cargo run -p spoolbook-cli -- sensors ble-scan --seconds 30
+cargo run -p spoolbook-cli -- sensors ble-scan --seconds 30 --all
+```
