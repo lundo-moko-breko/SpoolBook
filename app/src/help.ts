@@ -115,6 +115,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Each check shows whether it is working or needs attention, explains how to fix it, and gives an Open settings button where the system provides a direct link. This tab is only shown on the computer itself, not on a paired phone.",
     tags: ["this computer", "permissions", "os", "system settings", "local network", "keychain", "notifications", "camera", "firewall", "familiar", "login"],
   },
+  {
+    id: "keep-awake",
+    title: "Keeping this computer awake while it's the Hub",
+    body:
+      "Turn on Keep this computer awake while it's the Hub in Settings › This computer to prevent system sleep while this computer is sharing your library. Your display can still sleep normally.\n\n" +
+      "Keep awake is off by default, stored per computer, and only activates while the Hub is running. Turning the Hub off or quitting SpoolBook releases it immediately. On a laptop, closing the lid can still put the computer to sleep (on macOS, unless plugged in with an external display).",
+    tags: ["keep awake", "sleep", "power", "hub", "this computer", "lid", "laptop", "pmset", "systemd-inhibit"],
+  },
 ];
 
 /** Case-insensitive search across title, body, and tags. */

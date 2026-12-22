@@ -1922,3 +1922,9 @@ export interface PermissionGroup {
   running?: boolean | null;
   checks: PermissionCheck[];
 }
+
+export interface KeepAwake {
+  enabled: boolean;
+  active: boolean;
+  note?: string | null;
+}

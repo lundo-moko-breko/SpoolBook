@@ -29,6 +29,25 @@ mod os_permissions {
         Err("System permissions are only available on desktop.".into())
     }
 }
+#[cfg(desktop)]
+mod keep_awake;
+#[cfg(not(desktop))]
+mod keep_awake {
+    #[derive(serde::Serialize)]
+    pub struct KeepAwake {
+        pub enabled: bool,
+        pub active: bool,
+        pub note: Option<String>,
+    }
+    #[tauri::command]
+    pub fn keep_awake_get() -> KeepAwake {
+        KeepAwake { enabled: false, active: false, note: None }
+    }
+    #[tauri::command]
+    pub fn keep_awake_set(_enabled: bool) -> Result<KeepAwake, String> {
+        Err("Keep awake is only available on desktop.".into())
+    }
+}
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -70,6 +89,9 @@ pub(crate) struct Settings {
     /// Syslog / SIEM log forwarding destinations on this computer (never synced).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) forward_destinations: Vec<spoolbook_forward::Destination>,
+    /// Keep this computer awake while it is acting as the Hub (default off).
+    #[serde(default)]
+    pub(crate) keep_awake: bool,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -99,6 +121,9 @@ pub(crate) struct AppState {
     reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
     /// Durable background syslog / SIEM log forwarder (desktop-only).
     pub(crate) forwarder: Arc<spoolbook_forward::Forwarder>,
+    /// Keeps this computer awake while acting as the Hub (desktop-only).
+    #[cfg(desktop)]
+    pub(crate) keep_awake: Mutex<keep_awake::KeepAwakeController>,
 }
 
 #[cfg(test)]
@@ -117,6 +142,8 @@ impl AppState {
             sensor_error: Mutex::new(None),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
+            #[cfg(desktop)]
+            keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(false)),
         }
     }
 }
@@ -685,6 +712,10 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     let fwd = app.state::<AppState>().forwarder.clone();
     hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
     *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
+    #[cfg(desktop)]
+    {
+        let _ = keep_awake::sync_state(&app.state::<AppState>());
+    }
     publish_hub_record(&app.state::<AppState>());
     Ok(())
 }
@@ -719,6 +750,10 @@ async fn hub_set_enabled(app: AppHandle, enabled: bool, take_over: Option<bool>)
             if let Some(h) = stopped {
                 h.stop();
                 publish_hub_record(&state);
+            }
+            #[cfg(desktop)]
+            {
+                let _ = keep_awake::sync_state(&state);
             }
         }
     }
@@ -831,6 +866,8 @@ pub fn run() {
                 sensor_error: Mutex::new(None),
                 reagents_cache: Mutex::new(None),
                 forwarder,
+                #[cfg(desktop)]
+                keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(settings.keep_awake)),
             };
             if settings.device_id.is_empty() {
                 // Random enough to tell this computer's edits apart; not secret.
@@ -964,8 +1001,16 @@ pub fn run() {
             forward::forward_set_client_identity,
             forward::forward_clear_client_identity,
             os_permissions::os_permissions,
-            os_permissions::os_open_settings
+            os_permissions::os_open_settings,
+            keep_awake::keep_awake_get,
+            keep_awake::keep_awake_set
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running SpoolBook");
+        .build(tauri::generate_context!())
+        .expect("error while building SpoolBook")
+        .run(|handle, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                #[cfg(desktop)]
+                keep_awake::release(&handle.state::<AppState>());
+            }
+        });
 }
