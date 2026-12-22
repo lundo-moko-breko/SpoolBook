@@ -341,6 +341,31 @@ pub fn parts_project(
     filaments: &[(String, String, String)],
     extruders: &std::collections::HashMap<String, u32>,
 ) -> Result<PathBuf> {
+    parts_project_with_meshes(
+        root,
+        a,
+        device,
+        parts,
+        center,
+        filaments,
+        extruders,
+        &std::collections::HashMap::new(),
+    )
+}
+
+/// Like [`parts_project`], but allows callers to supply pre-resolved mesh files
+/// (such as cached binary STLs converted from STEP/STP parts) keyed by part `rel` path.
+#[allow(clippy::too_many_arguments)]
+pub fn parts_project_with_meshes(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
+    resolved_meshes: &std::collections::HashMap<String, PathBuf>,
+) -> Result<PathBuf> {
     use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
     if parts.is_empty() {
         return Err("Pick at least one part.".into());
@@ -352,15 +377,19 @@ pub fn parts_project(
             .iter()
             .find(|p| &p.path == rel)
             .ok_or_else(|| format!("{rel} isn't one of this model's parts."))?;
-        let p = crate::file_path(a, root, device, rel)?;
-        let lower = rel.to_ascii_lowercase();
-        if !(lower.ends_with(".stl") || lower.ends_with(".obj") || lower.ends_with(".3mf")) {
-            return Err(format!(
-                "{} is a {} file: only STL, OBJ and 3MF parts can go in a project for now.",
-                part.name,
-                lower.rsplit('.').next().unwrap_or("")
-            ));
-        }
+        let p = if let Some(cached) = resolved_meshes.get(rel) {
+            cached.clone()
+        } else {
+            let lower = rel.to_ascii_lowercase();
+            if !(lower.ends_with(".stl") || lower.ends_with(".obj") || lower.ends_with(".3mf")) {
+                return Err(format!(
+                    "{} is a {} file: only STL, OBJ, 3MF and STEP parts can go in a project.",
+                    part.name,
+                    lower.rsplit('.').next().unwrap_or("")
+                ));
+            }
+            crate::file_path(a, root, device, rel)?
+        };
         let (tris, _) = crate::mesh::read_any(&p, usize::MAX)?;
         // Shared corners once each, so the project stays small.
         let mut index: std::collections::HashMap<[u32; 3], u32> = std::collections::HashMap::new();

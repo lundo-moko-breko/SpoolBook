@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "externalBin": [
+      "binaries/spoolbook-step"
+    ],
+    "resources": {
+      "../../lore/": "lore/",
+      "licenses/": "licenses/"
+    },
+    "copyright": "AGPL-3.0. Includes OrcaSlicer profiles (AGPL-3.0). The STEP converter uses Open CASCADE Technology (LGPL-2.1 with the Open CASCADE exception); see licenses/."
+  }
+}

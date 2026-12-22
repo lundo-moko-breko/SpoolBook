@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hub", "crates/spoolbook-vision", "crates/spoolbook-sensors", "crates/spoolbook-familiar", "crates/spoolbook-slicers", "crates/spoolbook-discovery", "crates/spoolbook-scrying", "crates/spoolbook-vault", "crates/spoolbook-watch", "crates/spoolbook-forward", "app/src-tauri"]
+# The STEP helper links OpenCascade and is built on its own (see its Cargo.toml).
+exclude = ["crates/spoolbook-step"]
 
 [workspace.package]
 version = "0.3.0"
