@@ -1,0 +1,51 @@
+# Builds the STEP helper (OpenCascade) on each platform and reports its size.
+# Trial for now: runs on pushes to claude/step-helper* and by hand.
+name: STEP helper
+
+on:
+  push:
+    branches: ["claude/step-helper*"]
+    paths: ["crates/spoolbook-step/**", ".github/workflows/step-helper.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      # opencascade-sys's bundled CMake files ask for an old minimum that new CMake refuses.
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+    defaults:
+      run:
+        shell: bash
+        working-directory: crates/spoolbook-step
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache the OpenCascade build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            crates/spoolbook-step/target
+          key: step-helper-${{ matrix.os }}-${{ hashFiles('crates/spoolbook-step/Cargo.toml') }}
+      - name: Build
+        run: cargo build --release
+      - name: Self-test
+        run: |
+          mkdir -p selftest
+          ./target/release/spoolbook-step --selftest selftest
+          ls -l selftest
+      - name: Size
+        run: |
+          f=target/release/spoolbook-step; [ -f "$f.exe" ] && f="$f.exe"
+          bytes=$(wc -c < "$f" | tr -d ' ')
+          echo "STEP helper size on ${{ matrix.os }}: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
+          gzip -9 -c "$f" | wc -c | awk '{printf "compressed: %d MB\n", $1/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
