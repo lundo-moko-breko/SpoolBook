@@ -397,7 +397,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       // Slicer extruder numbers start at 1; 0 = the object's own filament.
       const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
       const valuesOf = (r: Recipe) => {
-        const v = enchantValues(r, plan.material, c.id);
+        const v = enchantValues(r, plan.material, c.id, s.id);
         if (r !== interfaceBy || !supportNo) return v;
         return { ...v, support_interface_filament: String(supportNo), support_filament: supportBase ? String(supportNo) : "0" };
       };

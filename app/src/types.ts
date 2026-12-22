@@ -906,6 +906,8 @@ export interface Recipe {
   cast?: boolean;
   /** A filament can adjust an enchantment: settings over its own, by material ("PETG"). */
   materials?: Record<string, Record<string, string>>;
+  /** Per slicer (slicer id, e.g. "bambu-studio"): overrides over the enchantment's own values; `null` removes a key. */
+  slicers?: Record<string, Record<string, string | null>>;
 }
 
 /** An enchantment: a goal plus a few process settings (the Recipe record, by its spell name). */
