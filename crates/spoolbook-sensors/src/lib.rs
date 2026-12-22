@@ -15,6 +15,9 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+pub mod ble;
+pub use ble::{decode, BleDecode, BleReading};
+
 /// A Homebridge login, as the person typed it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Login {
