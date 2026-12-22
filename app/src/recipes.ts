@@ -47,8 +47,8 @@ export const resetRecipe = (id: string) => store((s) => ({ ...s, recipes: (s.rec
 export const removeRecipe = (id: string) => store((s) => ({ ...s, recipes: (s.recipes ?? []).filter((o) => o.id !== id), hidden: isStarter(id) ? [...new Set([...(s.hidden ?? []), id])] : s.hidden }));
 export const showStarters = () => store((s) => ({ ...s, hidden: [] }));
 
-/** The recipe as it goes to one of your printers: its settings, then that printer's tuning. */
-export const recipeFor = (rec: Recipe, companion?: string): RecipeIn => ({ id: rec.id, name: rec.name, values: { ...rec.values, ...(companion ? rec.tuned?.[companion] ?? {} : {}) } });
+/** The recipe as it goes to one of your printers: its settings, slicer override, then that printer's tuning. */
+export const recipeFor = (rec: Recipe, companion?: string, slicer?: string): RecipeIn => ({ id: rec.id, name: rec.name, values: enchantValues(rec, undefined, companion, slicer) });
 
 /** One slicer printer preset for one of your printers. */
 export interface RecipeTarget {
@@ -85,16 +85,16 @@ export async function recipeTargets(slicers: SlicerInfo[], companions: StoredRec
 
 export const targetKey = (t: RecipeTarget) => `${t.slicer}|${t.printer}`;
 
-/** What goes to one of your printers (by companion id): enchantments and recipes as presets. */
-export type MakeInputs = (companion: string) => RecipeIn[];
+/** What goes to one of your printers (by companion id and slicer id): enchantments and recipes as presets. */
+export type MakeInputs = (companion: string, slicer?: string) => RecipeIn[];
 /** Enchantments on their own, as presets. */
-export const enchantmentInputs = (list: Enchantment[]): MakeInputs => (cid) => list.map((x) => recipeFor(x, cid));
+export const enchantmentInputs = (list: Enchantment[]): MakeInputs => (cid, slicer) => list.map((x) => recipeFor(x, cid, slicer));
 
 /** Where each preset stands on each target, by target key then id. */
 export async function recipeStates(make: MakeInputs, targets: RecipeTarget[]): Promise<Map<string, Map<string, RecipePresetRow>>> {
   const out = new Map<string, Map<string, RecipePresetRow>>();
   for (const t of targets) {
-    const rows = await api.recipePresets(t.slicer, t.account, t.printer, make(t.companion.record.id)).catch(() => [] as RecipePresetRow[]);
+    const rows = await api.recipePresets(t.slicer, t.account, t.printer, make(t.companion.record.id, t.slicer)).catch(() => [] as RecipePresetRow[]);
     out.set(targetKey(t), new Map(rows.map((row) => [row.id, row])));
   }
   return out;
@@ -108,7 +108,7 @@ export async function castRecipes(make: MakeInputs, targets: RecipeTarget[]): Pr
   const failed: string[] = [];
   for (const t of targets) {
     try {
-      const ins = make(t.companion.record.id);
+      const ins = make(t.companion.record.id, t.slicer);
       if (!ins.length) continue;
       const done = await api.recipePresetsCast(t.slicer, t.account, t.printer, ins);
       cast += done.cast;
@@ -133,14 +133,14 @@ export const layerName = (l?: number) => (l ? `${l.toFixed(2)} mm` : "Each print
 export const comboEnchantments = (c: RecipeCombo, all: Enchantment[]) => c.enchantments.map((id) => all.find((x) => x.id === id)).filter((x): x is Enchantment => !!x);
 
 /** A recipe as it goes to one of your printers: the enchantments merged in order, a later one winning. */
-export function comboFor(c: RecipeCombo, all: Enchantment[], companion?: string): RecipeIn {
+export function comboFor(c: RecipeCombo, all: Enchantment[], companion?: string, slicer?: string): RecipeIn {
   const values: Record<string, string> = {};
-  for (const e of comboEnchantments(c, all)) Object.assign(values, enchantValues(e, c.material, companion));
+  for (const e of comboEnchantments(c, all)) Object.assign(values, enchantValues(e, c.material, companion, slicer));
   return { id: comboKey(c.id), name: c.name, values, ...(c.layer ? { layer: c.layer } : {}) };
 }
 
-export const comboInputs = (combos: RecipeCombo[], all: Enchantment[]): MakeInputs => (cid) => combos.map((c) => comboFor(c, all, cid));
-export const bothInputs = (a: MakeInputs, b: MakeInputs): MakeInputs => (cid) => [...a(cid), ...b(cid)];
+export const comboInputs = (combos: RecipeCombo[], all: Enchantment[]): MakeInputs => (cid, slicer) => combos.map((c) => comboFor(c, all, cid, slicer));
+export const bothInputs = (a: MakeInputs, b: MakeInputs): MakeInputs => (cid, slicer) => [...a(cid, slicer), ...b(cid, slicer)];
 
 export interface Clash {
   /** warn: it works, know this; block: it can't be built. */

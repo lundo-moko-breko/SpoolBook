@@ -45,6 +45,48 @@ describe("starter enchantments", () => {
     assert.equal(byId.get("by-object")?.values.print_sequence, "by object");
   });
 
+  it("applies Bambu Studio override for mouse-ears and leaves Orca unchanged", () => {
+    const ears = STARTER_RECIPES.find((r) => r.id === "mouse-ears");
+    assert.ok(ears);
+    assert.deepEqual(enchantValues(ears, undefined, undefined, "bambu-studio"), {
+      brim_type: "painted",
+      brim_width: "5",
+    });
+    assert.deepEqual(enchantValues(ears, undefined, undefined, "orcaslicer"), {
+      brim_type: "brim_ears",
+      brim_width: "5",
+      brim_ears_max_angle: "125",
+      brim_ears_detection_length: "1",
+    });
+    assert.deepEqual(enchantValues(ears), {
+      brim_type: "brim_ears",
+      brim_width: "5",
+      brim_ears_max_angle: "125",
+      brim_ears_detection_length: "1",
+    });
+  });
+
+  it("resolves enchantValues precedence: values -> materials -> slicers -> tuned", () => {
+    const sample = {
+      id: "sample",
+      name: "Sample",
+      group: "Bed adhesion",
+      values: { a: "1", b: "2", c: "3", d: "4" },
+      materials: { PETG: { b: "20", c: "30" } },
+      slicers: { "bambu-studio": { b: "200", c: null, d: null } },
+      tuned: { "printer-1": { b: "2000", d: "4000" } },
+    };
+    assert.deepEqual(enchantValues(sample, "PETG", "printer-1", "bambu-studio"), {
+      a: "1",
+      b: "2000",
+      d: "4000",
+    });
+    assert.deepEqual(enchantValues(sample, "PETG", undefined, "bambu-studio"), {
+      a: "1",
+      b: "200",
+    });
+  });
+
   it("has setting labels for every key used by starter enchantments", () => {
     for (const rec of STARTER_RECIPES) {
       for (const k of Object.keys(rec.values)) {
@@ -54,6 +96,11 @@ describe("starter enchantments", () => {
       for (const overrides of Object.values(rec.materials ?? {})) {
         for (const k of Object.keys(overrides)) {
           assert.ok(SETTING_LABELS[k], `missing SETTING_LABELS entry for ${k} (in ${rec.id} material override)`);
+        }
+      }
+      for (const overrides of Object.values(rec.slicers ?? {})) {
+        for (const k of Object.keys(overrides)) {
+          assert.ok(SETTING_LABELS[k], `missing SETTING_LABELS entry for ${k} (in ${rec.id} slicer override)`);
         }
       }
     }

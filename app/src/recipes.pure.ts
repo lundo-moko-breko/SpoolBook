@@ -8,7 +8,15 @@ export const groupName = (g: string) => (g === "My recipes" ? "My enchantments" 
 export const LAYERS = [0.08, 0.12, 0.16, 0.2, 0.24, 0.28];
 export const MATERIALS = ["PLA", "PETG", "ABS", "ASA", "TPU", "PA", "PC"];
 
-const r = (id: string, group: string, name: string, about: string, values: Record<string, string>, materials?: Record<string, Record<string, string>>): Recipe => ({ id, group, name, about, values, ...(materials ? { materials } : {}) });
+const r = (
+  id: string,
+  group: string,
+  name: string,
+  about: string,
+  values: Record<string, string>,
+  materials?: Record<string, Record<string, string>>,
+  slicers?: Record<string, Record<string, string | null>>,
+): Recipe => ({ id, group, name, about, values, ...(materials ? { materials } : {}), ...(slicers ? { slicers } : {}) });
 
 /** SpoolBook's starter recipes: common asks and common troubles. Starting points, meant to be tuned. */
 export const STARTER_RECIPES: Recipe[] = [
@@ -21,7 +29,15 @@ export const STARTER_RECIPES: Recipe[] = [
   r("support-surface", "Supports", "High-quality support surface", "A dense interface close to the part, for clean undersides. Harder to remove.", { enable_support: "1", support_top_z_distance: "0.16", support_interface_top_layers: "3", support_interface_spacing: "0.2", support_interface_pattern: "rectilinear" }, { PETG: { support_top_z_distance: "0.2" } }),
   r("support-material", "Supports", "Support material", "No gap, for a soluble or breakaway interface filament. Pick that filament for the interface in the project.", { enable_support: "1", support_top_z_distance: "0", support_bottom_z_distance: "0", support_interface_top_layers: "3", support_interface_spacing: "0", enable_prime_tower: "1" }),
   r("brim", "Bed adhesion", "Brim", "A 5 mm outer brim to hold parts down on the plate.", { brim_type: "outer_only", brim_width: "5" }),
-  r("mouse-ears", "Bed adhesion", "Mouse ears", "Small brim tabs at sharp corners to fight warping with less cleanup. Automatic ears are Orca-only; in Bambu Studio, switch brim type to Painted and add ears on the object in the slicer.", { brim_type: "brim_ears", brim_width: "5", brim_ears_max_angle: "125", brim_ears_detection_length: "1" }),
+  r(
+    "mouse-ears",
+    "Bed adhesion",
+    "Mouse ears",
+    "Small brim tabs at sharp corners to fight warping with less cleanup. In Bambu Studio this sets the brim to Painted; add the ears with its Brim Ears tool.",
+    { brim_type: "brim_ears", brim_width: "5", brim_ears_max_angle: "125", brim_ears_detection_length: "1" },
+    undefined,
+    { "bambu-studio": { brim_type: "painted", brim_ears_max_angle: null, brim_ears_detection_length: null } },
+  ),
   r("wide-brim", "Bed adhesion", "Wide brim", "An 8 mm outer brim (10 mm for ABS and ASA) for tall, narrow, or warp-prone parts.", { brim_type: "outer_only", brim_width: "8" }, { ABS: { brim_width: "10" }, ASA: { brim_width: "10" } }),
   r("skirt-only", "Bed adhesion", "Skirt only", "No brim, with a 2-loop skirt to prime the nozzle before the first layer.", { brim_type: "no_brim", skirt_loops: "2" }),
   r("raft", "Bed adhesion", "Raft", "Builds a 2-layer raft under the part with a 0.15 mm contact gap, for uneven beds or tiny footprints.", { raft_layers: "2", raft_contact_distance: "0.15" }),
@@ -102,9 +118,20 @@ export const SETTING_LABELS: Record<string, string> = {
 
 export const labelOf = (key: string) => SETTING_LABELS[key] ?? key.replace(/_/g, " ");
 
-/** One enchantment's settings for a material and a printer: its own, then the material's adjustment, then the printer's tuning. */
-export const enchantValues = (e: Enchantment, material?: string, companion?: string): Record<string, string> => ({
-  ...e.values,
-  ...(material ? e.materials?.[material] ?? {} : {}),
-  ...(companion ? e.tuned?.[companion] ?? {} : {}),
-});
+/** One enchantment's settings for a material, slicer, and printer: its own, then the material's adjustment, then the slicer's override (`null` drops a key), then the printer's tuning. */
+export const enchantValues = (e: Enchantment, material?: string, companion?: string, slicer?: string): Record<string, string> => {
+  const out: Record<string, string> = {
+    ...e.values,
+    ...(material ? e.materials?.[material] ?? {} : {}),
+  };
+  if (slicer && e.slicers?.[slicer]) {
+    for (const [k, v] of Object.entries(e.slicers[slicer])) {
+      if (v === null) delete out[k];
+      else out[k] = v;
+    }
+  }
+  if (companion && e.tuned?.[companion]) {
+    Object.assign(out, e.tuned[companion]);
+  }
+  return out;
+};

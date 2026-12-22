@@ -2280,8 +2280,14 @@ mod tests {
             let flat = ix.resolve("process", base).unwrap();
             println!("\n=== {slicer} ({base}) ===");
             for (id, label, kvs) in &recipes {
+                // Mirror `enchantValues` per-slicer override for Bambu Studio mouse-ears.
+                let resolved: Vec<(&str, &str)> = if slicer == "Bambu Studio" && *id == "mouse-ears" {
+                    vec![("brim_type", "painted"), ("brim_width", "5")]
+                } else {
+                    kvs.clone()
+                };
                 let mut vals = Map::new();
-                for (k, v) in kvs {
+                for (k, v) in &resolved {
                     if let Some(rv) = recipe_value(&Value::String((*v).into()), flat.get(*k)) {
                         vals.insert((*k).into(), rv);
                     }
@@ -2307,15 +2313,17 @@ mod tests {
                 expected_base.retain(|k, _| vals.contains_key(k));
                 merged.retain(|k, _| vals.contains_key(k));
                 let changes = diff(&expected_base, &merged);
+                assert!(
+                    plan.unknown_keys.is_empty(),
+                    "{slicer}/{id} unexpected unknown_keys: {:?}",
+                    plan.unknown_keys
+                );
                 if slicer == "Bambu Studio" && *id == "mouse-ears" {
-                    let mut uk = plan.unknown_keys.clone();
-                    uk.sort();
-                    assert_eq!(uk, vec!["brim_ears_detection_length", "brim_ears_max_angle"]);
-                } else {
                     assert!(
-                        plan.unknown_keys.is_empty(),
-                        "{slicer}/{id} unexpected unknown_keys: {:?}",
-                        plan.unknown_keys
+                        changes
+                            .iter()
+                            .any(|c| c.key == "brim_type" && c.after == Some(json!("painted"))),
+                        "expected Bambu Studio mouse-ears to set brim_type=painted, got {changes:?}"
                     );
                 }
                 let summary: Vec<String> = changes
