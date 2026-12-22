@@ -2309,6 +2309,11 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .sync-preview .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; margin-right: 4px; }
 
 /* ---- Vault (spec §4.8, §6f) ---- */
+.vault-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.vault-filters select { max-width: 100%; }
+.vault-details-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.vault-details-row .field { min-width: 0; }
+.vault-details-row input { width: 100%; min-width: 0; }
 .vault-tags { margin-bottom: 12px; }
 .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 .vault-card {
@@ -2361,6 +2366,8 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-cat .linkish { margin-left: 8px; font-size: 12px; }
 .vault-sub-input { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px dashed var(--line); background: none; width: 130px; color: var(--ink); }
 @media (max-width: 599px) {
+  .vault-filters select { flex: 1 1 44%; min-width: 0; }
+  .vault-details-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .vault-top { grid-template-columns: 1fr; }
   .vault-add-body { grid-template-columns: 1fr; }
