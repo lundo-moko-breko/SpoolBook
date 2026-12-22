@@ -21,6 +21,7 @@ pub mod sheet;
 pub mod mesh;
 pub mod naming;
 pub mod pictures;
+pub mod project;
 pub mod record;
 pub mod sliced;
 pub mod watch;

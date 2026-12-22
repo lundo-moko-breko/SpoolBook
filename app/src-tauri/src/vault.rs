@@ -723,6 +723,67 @@ fn mesh_now(state: &AppState, a: MeshArgs) -> CmdResult<Value> {
     }))
 }
 
+/// Resolves a `.3mf` project file through the same store/model path checks as `vault_mesh`.
+fn project_path(state: &AppState, id: &str, path: &str, work: bool) -> CmdResult<PathBuf> {
+    if !path.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("Only .3mf projects can be opened in the project viewer.".into());
+    }
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, id)?;
+    if work {
+        vault::work::path(&root, &art, path)
+    } else {
+        vault::file_path(&art, &root, &device(state), path)
+    }
+}
+
+/// Desktop-only `.3mf` project metadata (plates, real bed size, filaments, objects).
+/// Not exposed through `vault::dispatch` or any Hub allow-list.
+#[tauri::command]
+pub async fn vault_project_view(
+    app: tauri::AppHandle,
+    id: String,
+    path: String,
+    work: bool,
+) -> CmdResult<vault::project::ProjectView> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let p = project_path(&state, &id, &path, work)?;
+        vault::project::project_view(&p)
+    })
+    .await
+    .map_err(err)?
+}
+
+/// Desktop-only lazy object-space mesh loader for one object in a `.3mf` project.
+/// Enforces the 150k per-object triangle budget; not exposed to Hub.
+#[tauri::command]
+pub async fn vault_project_mesh(
+    app: tauri::AppHandle,
+    id: String,
+    path: String,
+    work: bool,
+    object_id: String,
+    budget: Option<usize>,
+) -> CmdResult<Value> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let p = project_path(&state, &id, &path, work)?;
+        let cap = budget
+            .unwrap_or(vault::project::OBJECT_TRI_BUDGET)
+            .clamp(1, vault::project::OBJECT_TRI_BUDGET);
+        let tris = vault::project::project_mesh(&p, &object_id, cap)?;
+        Ok(json!({
+            "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
+            "triangles": tris.len(),
+        }))
+    })
+    .await
+    .map_err(err)?
+}
+
 fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;

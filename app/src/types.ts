@@ -1377,6 +1377,43 @@ export interface VaultMesh {
   thinned: boolean;
   size: [number, number, number];
 }
+export interface ProjectBed {
+  width: number;
+  depth: number;
+  origin: [number, number];
+  shape: [number, number][];
+}
+export interface ProjectPlate {
+  index: number;
+  name: string | null;
+  offset: [number, number];
+}
+export interface ProjectViewObject {
+  id: string;
+  name: string;
+  plate: number;
+  filament: number | null;
+  transform: number[];
+  triangles: number;
+}
+export interface ProjectViewFilament {
+  index: number;
+  color: string;
+  kind: string | null;
+  name: string | null;
+}
+export interface ProjectView {
+  bed: ProjectBed;
+  plates: ProjectPlate[];
+  objects: ProjectViewObject[];
+  filaments: ProjectViewFilament[];
+  slicer: string | null;
+  thinned: boolean;
+}
+export interface ProjectMesh {
+  data: string;
+  triangles: number;
+}
 export interface VaultRevision {
   id: string;
   branch: string;

@@ -10,13 +10,101 @@ pub type Tri = [[f32; 3]; 3];
 
 /// A 3MF transform: 3×4, column-major as the spec writes it
 /// (`m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32`).
-type Xf = [f32; 12];
-const IDENT: Xf = [1., 0., 0., 0., 1., 0., 0., 0., 1., 0., 0., 0.];
+pub(crate) type Xf = [f32; 12];
+pub(crate) const IDENT: Xf = [1., 0., 0., 0., 1., 0., 0., 0., 1., 0., 0., 0.];
 
-fn xf_parse(s: &str) -> Xf {
+/// Shared zip safety limits for `.3mf` archives.
+pub(crate) const MAX_ZIP_ENTRIES: usize = 10_000;
+pub(crate) const MAX_ZIP_ENTRY_BYTES: u64 = 256 << 20;
+pub(crate) const MAX_ZIP_TOTAL_BYTES: u64 = 1 << 30;
+
+/// Normalizes a zip entry name and rejects absolute paths or `..` traversal.
+pub(crate) fn safe_zip_entry_name(raw: &str) -> Option<String> {
+    if raw.is_empty() || raw.starts_with('/') || raw.starts_with('\\') {
+        return None;
+    }
+    if raw.as_bytes().get(1) == Some(&b':') {
+        return None;
+    }
+    let norm = raw.replace('\\', "/");
+    let mut parts = Vec::new();
+    for seg in norm.split('/') {
+        if seg.is_empty() || seg == "." {
+            continue;
+        }
+        if seg == ".." {
+            return None;
+        }
+        parts.push(seg);
+    }
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join("/"))
+    }
+}
+
+/// Reads selected entries from a `.3mf` zip archive while enforcing safety limits:
+/// refuses archives with more than `MAX_ZIP_ENTRIES` entries, skips entries with
+/// `..` or absolute paths, skips entries exceeding `MAX_ZIP_ENTRY_BYTES`
+/// uncompressed, and stops reading once `MAX_ZIP_TOTAL_BYTES` have been read.
+pub(crate) fn read_zip_entries_filtered<F>(
+    path: &Path,
+    mut want: F,
+) -> Result<Vec<(String, Vec<u8>)>, String>
+where
+    F: FnMut(&str) -> bool,
+{
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut z =
+        zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+    if z.len() > MAX_ZIP_ENTRIES {
+        return Err(format!(
+            "That .3mf has too many entries (more than {MAX_ZIP_ENTRIES})."
+        ));
+    }
+    let mut out = Vec::new();
+    let mut total_read: u64 = 0;
+    for i in 0..z.len() {
+        if total_read >= MAX_ZIP_TOTAL_BYTES {
+            break;
+        }
+        let Ok(f) = z.by_index(i) else { continue };
+        if f.is_dir() {
+            continue;
+        }
+        let Some(clean) = safe_zip_entry_name(f.name()) else {
+            continue;
+        };
+        if f.enclosed_name().is_none() {
+            continue;
+        }
+        if !want(&clean) {
+            continue;
+        }
+        if f.size() > MAX_ZIP_ENTRY_BYTES {
+            continue;
+        }
+        let mut buf = Vec::new();
+        if f.take(MAX_ZIP_ENTRY_BYTES + 1).read_to_end(&mut buf).is_err() {
+            continue;
+        }
+        if buf.len() as u64 > MAX_ZIP_ENTRY_BYTES {
+            continue;
+        }
+        if total_read.saturating_add(buf.len() as u64) > MAX_ZIP_TOTAL_BYTES {
+            break;
+        }
+        total_read += buf.len() as u64;
+        out.push((clean, buf));
+    }
+    Ok(out)
+}
+
+pub(crate) fn xf_parse(s: &str) -> Xf {
     let v: Vec<f32> = s
         .split_whitespace()
-        .filter_map(|x| x.parse().ok())
+        .filter_map(|x| x.parse::<f32>().ok().filter(|n| n.is_finite()))
         .collect();
     if v.len() == 12 {
         v.try_into().unwrap_or(IDENT)
@@ -25,7 +113,7 @@ fn xf_parse(s: &str) -> Xf {
     }
 }
 
-fn apply(m: &Xf, p: [f32; 3]) -> [f32; 3] {
+pub(crate) fn apply(m: &Xf, p: [f32; 3]) -> [f32; 3] {
     [
         p[0] * m[0] + p[1] * m[3] + p[2] * m[6] + m[9],
         p[0] * m[1] + p[1] * m[4] + p[2] * m[7] + m[10],
@@ -34,7 +122,7 @@ fn apply(m: &Xf, p: [f32; 3]) -> [f32; 3] {
 }
 
 /// `a` then `b` (a point goes through `a` first).
-fn then(a: &Xf, b: &Xf) -> Xf {
+pub(crate) fn then(a: &Xf, b: &Xf) -> Xf {
     let c = |p: [f32; 3]| apply(b, p);
     let o = c(apply(a, [0., 0., 0.]));
     let x = c(apply(a, [1., 0., 0.]));
@@ -56,20 +144,30 @@ fn then(a: &Xf, b: &Xf) -> Xf {
     ]
 }
 
-fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+pub(crate) fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     let key = format!(" {name}=\"");
     let i = tag.find(&key)? + key.len();
     let j = tag[i..].find('"')? + i;
     Some(&tag[i..j])
 }
 
-enum Obj {
-    Mesh(Vec<[f32; 3]>, Vec<[u32; 3]>),
+pub(crate) enum Obj {
+    Mesh {
+        verts: Vec<[f32; 3]>,
+        tris: Vec<[u32; 3]>,
+        name: Option<String>,
+        pid: Option<String>,
+        pindex: Option<u32>,
+        tri_mat: Option<(String, u32)>,
+    },
     /// (file, object id, transform)
-    Parts(Vec<(String, String, Xf)>),
+    Parts {
+        parts: Vec<(String, String, Xf)>,
+        name: Option<String>,
+    },
 }
 
-fn parse_model(
+pub(crate) fn parse_model(
     file: &str,
     text: &str,
     out: &mut HashMap<(String, String), Obj>,
@@ -80,27 +178,46 @@ fn parse_model(
         let Some(id) = attr(&head, "id") else {
             continue;
         };
+        let name = attr(&head, "name").map(str::to_string);
+        let pid = attr(&head, "pid").map(str::to_string);
+        let pindex = attr(&head, "pindex").and_then(|s| s.parse::<u32>().ok());
         let body = &chunk[..chunk.find("</object>").unwrap_or(chunk.len())];
         if body.contains("<mesh") {
             let mut verts = Vec::new();
             for v in body.split("<vertex ").skip(1) {
                 let t = format!(" {}", &v[..v.find("/>").unwrap_or(v.len())]);
-                let n = |k| attr(&t, k).and_then(|x| x.parse::<f32>().ok());
+                let n = |k| attr(&t, k).and_then(|x| x.parse::<f32>().ok()).filter(|x| x.is_finite());
                 if let (Some(x), Some(y), Some(z)) = (n("x"), n("y"), n("z")) {
                     verts.push([x, y, z]);
                 }
             }
             let mut tris = Vec::new();
+            let mut tri_mat: Option<(String, u32)> = None;
             for v in body.split("<triangle ").skip(1) {
                 let t = format!(" {}", &v[..v.find("/>").unwrap_or(v.len())]);
                 let n = |k| attr(&t, k).and_then(|x| x.parse::<u32>().ok());
                 if let (Some(a), Some(b), Some(c)) = (n("v1"), n("v2"), n("v3")) {
                     if (a.max(b).max(c) as usize) < verts.len() {
+                        if tri_mat.is_none() {
+                            if let (Some(tp), Some(p1)) = (attr(&t, "pid"), n("p1")) {
+                                tri_mat = Some((tp.to_string(), p1));
+                            }
+                        }
                         tris.push([a, b, c]);
                     }
                 }
             }
-            out.insert((file.to_string(), id.to_string()), Obj::Mesh(verts, tris));
+            out.insert(
+                (file.to_string(), id.to_string()),
+                Obj::Mesh {
+                    verts,
+                    tris,
+                    name,
+                    pid,
+                    pindex,
+                    tri_mat,
+                },
+            );
         } else if body.contains("<component ") {
             let mut parts = Vec::new();
             for c in body.split("<component ").skip(1) {
@@ -108,16 +225,24 @@ fn parse_model(
                 let Some(oid) = attr(&t, "objectid") else {
                     continue;
                 };
-                let path = attr(&t, "p:path")
-                    .map(|p| p.trim_start_matches('/').to_string())
-                    .unwrap_or_else(|| file.to_string());
+                let raw_path = attr(&t, "p:path").map(|p| p.trim_start_matches('/'));
+                let path = match raw_path {
+                    Some(p) => match safe_zip_entry_name(p) {
+                        Some(clean) => clean,
+                        None => continue,
+                    },
+                    None => file.to_string(),
+                };
                 parts.push((
                     path,
                     oid.to_string(),
                     attr(&t, "transform").map(xf_parse).unwrap_or(IDENT),
                 ));
             }
-            out.insert((file.to_string(), id.to_string()), Obj::Parts(parts));
+            out.insert(
+                (file.to_string(), id.to_string()),
+                Obj::Parts { parts, name },
+            );
         }
     }
     let mut items = Vec::new();
@@ -131,9 +256,14 @@ fn parse_model(
                 continue;
             }
             if let Some(oid) = attr(&t, "objectid") {
-                let path = attr(&t, "p:path")
-                    .map(|p| p.trim_start_matches('/').to_string())
-                    .unwrap_or_else(|| file.to_string());
+                let raw_path = attr(&t, "p:path").map(|p| p.trim_start_matches('/'));
+                let path = match raw_path {
+                    Some(p) => match safe_zip_entry_name(p) {
+                        Some(clean) => clean,
+                        None => continue,
+                    },
+                    None => file.to_string(),
+                };
                 items.push((
                     path,
                     oid.to_string(),
@@ -143,6 +273,15 @@ fn parse_model(
         }
     }
     items
+}
+
+pub(crate) fn thin_tris(mut tris: Vec<Tri>, cap: usize) -> (Vec<Tri>, bool) {
+    if cap == 0 || tris.len() <= cap {
+        return (tris, false);
+    }
+    let step = tris.len().div_ceil(cap);
+    tris = tris.into_iter().step_by(step).collect();
+    (tris, true)
 }
 
 fn emit(
@@ -157,7 +296,7 @@ fn emit(
         return;
     }
     match objs.get(key) {
-        Some(Obj::Mesh(v, t)) => {
+        Some(Obj::Mesh { verts: v, tris: t, .. }) => {
             for tri in t {
                 if out.len() >= cap {
                     return;
@@ -169,7 +308,7 @@ fn emit(
                 ]);
             }
         }
-        Some(Obj::Parts(parts)) => {
+        Some(Obj::Parts { parts, .. }) => {
             for (f, id, x) in parts {
                 emit(
                     objs,
@@ -187,23 +326,14 @@ fn emit(
 
 /// The printable triangles of a `.3mf` as placed on the plate(s).
 pub fn read_3mf(path: &Path, cap: usize) -> Result<Vec<Tri>, String> {
-    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
-    let mut z =
-        zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
-    let names: Vec<String> = z
-        .file_names()
-        .filter(|n| n.to_ascii_lowercase().ends_with(".model"))
-        .map(str::to_string)
-        .collect();
+    let entries = read_zip_entries_filtered(path, |n| n.to_ascii_lowercase().ends_with(".model"))?;
     let mut objs = HashMap::new();
     let mut items = Vec::new();
-    for n in &names {
-        let mut s = String::new();
-        let Ok(f) = z.by_name(n) else { continue };
-        if f.take(1 << 30).read_to_string(&mut s).is_err() {
+    for (n, bytes) in &entries {
+        let Ok(s) = std::str::from_utf8(bytes) else {
             continue;
-        }
-        let its = parse_model(n, &s, &mut objs);
+        };
+        let its = parse_model(n, s, &mut objs);
         if n.eq_ignore_ascii_case("3D/3dmodel.model") {
             items = its;
         }
@@ -222,7 +352,7 @@ pub fn read_3mf(path: &Path, cap: usize) -> Result<Vec<Tri>, String> {
 /// every n-th triangle, enough to look at).
 pub fn read_any(path: &Path, cap: usize) -> Result<(Vec<Tri>, bool), String> {
     let lower = path.to_string_lossy().to_ascii_lowercase();
-    let mut tris = if lower.ends_with(".stl") {
+    let tris = if lower.ends_with(".stl") {
         crate::pictures::read_stl(&std::fs::read(path).map_err(|e| e.to_string())?)
     } else if lower.ends_with(".3mf") {
         read_3mf(path, cap * 4)?
@@ -236,12 +366,7 @@ pub fn read_any(path: &Path, cap: usize) -> Result<(Vec<Tri>, bool), String> {
     if tris.is_empty() {
         return Err("No triangles found in that file.".into());
     }
-    let thinned = tris.len() > cap;
-    if thinned {
-        let step = tris.len().div_ceil(cap);
-        tris = tris.into_iter().step_by(step).collect();
-    }
-    Ok((tris, thinned))
+    Ok(thin_tris(tris, cap))
 }
 
 /// A Wavefront OBJ's faces (fans for polygons).

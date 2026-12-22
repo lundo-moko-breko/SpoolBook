@@ -960,6 +960,8 @@ pub fn run() {
             network::network_settings,
             vault::vault,
             vault::vault_sliced_piece,
+            vault::vault_project_view,
+            vault::vault_project_mesh,
             watching::watch,
             portals::portal_open,
             portals::portal_go,
