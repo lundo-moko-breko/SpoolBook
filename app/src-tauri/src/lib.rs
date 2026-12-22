@@ -82,6 +82,25 @@ pub(crate) struct AppState {
     reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
 }
 
+#[cfg(test)]
+impl AppState {
+    pub(crate) fn for_test(lib: Library, dir: PathBuf) -> Self {
+        Self {
+            settings: Mutex::new(Settings { device_id: "test-device".into(), ..Default::default() }),
+            library: RwLock::new(Some(lib)),
+            lore_dir: dir.join("lore"),
+            settings_path: dir.join("settings.json"),
+            index_dir: dir.join("index"),
+            hub: Mutex::new(None),
+            hub_error: Mutex::new(None),
+            hub_stage: Mutex::new(None),
+            sensor_poll: Mutex::new(None),
+            sensor_error: Mutex::new(None),
+            reagents_cache: Mutex::new(None),
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct LibraryStatus {
     path: String,

@@ -22,22 +22,117 @@ use crate::{AppState, CmdResult};
 const FRESH: Duration = Duration::from_millis(1500);
 
 #[derive(Default)]
+struct MoonrakerShared {
+    live: Option<Live>,
+    touched: Option<Instant>,
+    stop: bool,
+}
+
+/// Polls a Moonraker printer in the background while someone is looking, so
+/// `live_now` returns immediately without blocking on connects.
+struct MoonrakerWatch {
+    host: String,
+    shared: Arc<Mutex<MoonrakerShared>>,
+}
+
+const MOONRAKER_IDLE: Duration = Duration::from_secs(90);
+
+impl MoonrakerWatch {
+    fn start(host: &str) -> Self {
+        let shared = Arc::new(Mutex::new(MoonrakerShared { touched: Some(Instant::now()), ..Default::default() }));
+        let (h, sh) = (host.to_string(), shared.clone());
+        std::thread::spawn(move || run_moonraker(h, sh));
+        Self { host: host.to_string(), shared }
+    }
+
+    fn host(&self) -> &str {
+        &self.host
+    }
+
+    fn alive(&self) -> bool {
+        !self.shared.lock().unwrap().stop
+    }
+
+    fn live(&self) -> Live {
+        let mut s = self.shared.lock().unwrap();
+        s.touched = Some(Instant::now());
+        s.live.clone().unwrap_or_else(|| Live::offline("Waiting for the printer's first report…"))
+    }
+}
+
+impl Drop for MoonrakerWatch {
+    fn drop(&mut self) {
+        self.shared.lock().unwrap().stop = true;
+    }
+}
+
+fn sleep_or_stop(sh: &Arc<Mutex<MoonrakerShared>>, total: Duration) -> bool {
+    let until = Instant::now() + total;
+    while Instant::now() < until {
+        if sh.lock().unwrap().stop {
+            return true;
+        }
+        let step = Duration::from_millis(200).min(until.saturating_duration_since(Instant::now()));
+        if !step.is_zero() {
+            std::thread::sleep(step);
+        }
+    }
+    sh.lock().unwrap().stop
+}
+
+fn run_moonraker(host: String, sh: Arc<Mutex<MoonrakerShared>>) {
+    let client = moonraker::Client::new(&host);
+    let mut objects = None;
+    let mut meta = None;
+    let mut backoff = Duration::from_secs(2);
+    loop {
+        {
+            let mut g = sh.lock().unwrap();
+            if g.stop || g.touched.is_some_and(|t| t.elapsed() > MOONRAKER_IDLE) {
+                g.stop = true;
+                return;
+            }
+        }
+        let live = client.live(&mut objects, &mut meta);
+        let online = live.online;
+        {
+            let mut g = sh.lock().unwrap();
+            g.live = Some(live);
+            if g.stop {
+                return;
+            }
+        }
+        let wait = if online {
+            backoff = Duration::from_secs(2);
+            Duration::from_secs(2)
+        } else {
+            let w = backoff;
+            backoff = (backoff * 2).min(Duration::from_secs(30));
+            w
+        };
+        if sleep_or_stop(&sh, wait) {
+            return;
+        }
+    }
+}
+
+#[derive(Default)]
 struct Conn {
     host: String,
     /// Bambu: the open MQTT watch.
     watch: Option<bambu::Watch>,
     /// Anycubic LAN Mode: the open MQTT watch (status for `anycubic` routes, commands for any Anycubic printer).
     lan: Option<anycubic::Watch>,
+    /// Moonraker: the background poller.
+    moonraker: Option<MoonrakerWatch>,
     /// Whether the printer answers as an Anycubic in LAN Mode, and when that was last checked.
     lan_seen: Option<(Instant, bool)>,
-    objects: Option<moonraker::Objects>,
-    /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera (None until it answers).
-    lan_camera: Option<bool>,
+    /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera, and when checked.
+    lan_camera: Option<(Instant, bool)>,
     /// Cached Moonraker/Anycubic camera relay source for the current host.
     camera_src: Option<Arc<dyn camera::Source>>,
     /// Relay key last used for this printer's camera, for [`camera_health_now`].
     camera_key: Option<String>,
-    meta: Option<(String, Value)>,
     last: Option<(Instant, Live, String)>,
     thumb: Option<(String, Option<String>)>,
 }
@@ -138,25 +233,18 @@ fn read_one(w: &Watched) -> LiveEntry {
     let live = if w.route.kind == "bambu" {
         match bambu_target(w, &host) {
             Err(e) => Live::offline(e),
-            Ok(t) => {
-                bambu_watch(&mut c, t).live(Duration::from_secs(6))
-            }
+            Ok(t) => bambu_watch(&mut c, t).live(Duration::ZERO),
         }
     } else if w.route.kind == "anycubic" {
-        let mut live = lan_watch(&mut c, &host).live(Duration::from_secs(8));
+        let mut live = lan_watch(&mut c, &host).live(Duration::ZERO);
         // LAN Mode's own camera is a video stream SpoolBook can't show yet; with
         // Rinkhals on the printer, its Moonraker serves the camera instead.
         if live.online && !live.camera {
-            if c.lan_camera.is_none() {
-                c.lan_camera = moonraker::Client::new(&host).has_camera();
-            }
-            live.camera = c.lan_camera == Some(true);
+            live.camera = lan_camera_on(&mut c, &w.id, &host);
         }
         live
     } else {
-        let client = moonraker::Client::new(&host);
-        let Conn { objects, meta, .. } = &mut *c;
-        let mut live = client.live(objects, meta);
+        let mut live = moonraker_watch(&mut c, &host).live();
         if live.online {
             // Rinkhals on an Anycubic printer: with LAN Mode on as well, printing and
             // control go through the printer's own LAN Mode; else through Moonraker.
@@ -299,6 +387,34 @@ fn lan_watch<'a>(c: &'a mut Conn, host: &str) -> &'a anycubic::Watch {
         c.lan = Some(anycubic::Watch::start(host));
     }
     c.lan.as_ref().unwrap()
+}
+
+/// The Moonraker background poller for a printer, started (or restarted) as needed.
+fn moonraker_watch<'a>(c: &'a mut Conn, host: &str) -> &'a MoonrakerWatch {
+    if c.moonraker.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
+        c.moonraker = Some(MoonrakerWatch::start(host));
+    }
+    c.moonraker.as_ref().unwrap()
+}
+
+/// Whether Rinkhals' Moonraker lists a camera for an Anycubic LAN Mode printer.
+/// Checked in the background so `read_one` never blocks on a connect.
+fn lan_camera_on(c: &mut Conn, id: &str, host: &str) -> bool {
+    const AGAIN: Duration = Duration::from_secs(300);
+    let known = c.lan_camera.map(|(_, on)| on).unwrap_or(false);
+    if c.lan_camera.is_none_or(|(t, _)| t.elapsed() > AGAIN) {
+        c.lan_camera = Some((Instant::now(), known));
+        let (host, id) = (host.to_string(), id.to_string());
+        std::thread::spawn(move || {
+            let on = moonraker::Client::new(&host).has_camera().unwrap_or(false);
+            let c = conn(&id);
+            let mut c = c.lock().unwrap();
+            if c.host == host {
+                c.lan_camera = Some((Instant::now(), on));
+            }
+        });
+    }
+    known
 }
 
 /// Whether a printer answers as an Anycubic in LAN Mode. Checked in the background
@@ -1281,5 +1397,85 @@ mod tests {
         assert_eq!(super::ticket_downs_printer(&open_maint, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&resolved, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&other, "p1"), None);
+    }
+
+    #[test]
+    fn live_now_answers_under_200ms_when_printers_are_unreachable() {
+        use serde_json::json;
+        use spoolbook_core::library::{Library, RecordKind};
+        use spoolbook_core::store::FolderStore;
+        use std::time::{Duration, Instant};
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+
+        // Configure unreachable printers on a blackhole RFC 1918 address.
+        let printers = [
+            json!({
+                "id": "test-unreachable-moonraker",
+                "nickname": "Blackhole Moonraker",
+                "brand": "Anycubic",
+                "model": "Kobra S1",
+                "scrying": { "kind": "moonraker", "host": "10.255.255.1:7125" }
+            }),
+            json!({
+                "id": "test-unreachable-anycubic",
+                "nickname": "Blackhole Anycubic",
+                "brand": "Anycubic",
+                "model": "Kobra S1 Max",
+                "scrying": { "kind": "anycubic", "host": "10.255.255.1" }
+            }),
+            json!({
+                "id": "test-unreachable-bambu",
+                "nickname": "Blackhole Bambu",
+                "brand": "Bambu Lab",
+                "model": "A1",
+                "scrying": { "kind": "bambu", "host": "10.255.255.1", "serial": "01S00A000000001" }
+            }),
+        ];
+        for p in printers {
+            lib.save_record(RecordKind::Companion, p, None, None, "test-device").unwrap();
+        }
+
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let started = Instant::now();
+        let entries = super::live_now(&state).unwrap();
+        let elapsed = started.elapsed();
+
+        assert!(
+            elapsed < Duration::from_millis(200),
+            "live_now took {elapsed:?} for unreachable printers (limit 200ms)"
+        );
+        assert_eq!(entries.len(), 3);
+        for e in &entries {
+            assert!(!e.live.online, "{} should be offline", e.id);
+            assert_eq!(e.live.state, "offline");
+            assert!(e.live.problem.is_some(), "{} should carry a problem", e.id);
+        }
+
+        // Verify JSON shape expected by the UI / Hub.
+        let v = serde_json::to_value(&entries).unwrap();
+        let arr = v.as_array().unwrap();
+        assert_eq!(arr.len(), 3);
+        for item in arr {
+            assert!(item.get("id").and_then(|x| x.as_str()).is_some());
+            assert!(item.get("nickname").and_then(|x| x.as_str()).is_some());
+            assert!(item.get("kind").and_then(|x| x.as_str()).is_some());
+            assert!(item.get("at").and_then(|x| x.as_str()).is_some());
+            assert_eq!(item.pointer("/live/online"), Some(&json!(false)));
+            assert_eq!(item.pointer("/live/state"), Some(&json!("offline")));
+        }
+
+        // Clean up background watchers spawned by this test.
+        let mut map = super::conns().lock().unwrap();
+        for id in [
+            "test-unreachable-moonraker",
+            "test-unreachable-anycubic",
+            "test-unreachable-bambu",
+        ] {
+            map.remove(id);
+        }
     }
 }
