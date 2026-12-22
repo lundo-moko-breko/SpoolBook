@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1082,6 +1082,48 @@ export const api = {
     let bin = "";
     for (const b of bytes) bin += String.fromCharCode(b);
     return { data: btoa(bin), triangles: 12, thinned: false, size: [40, 25, 18] };
+  },
+  /** A .3mf project's plates, bed geometry, filaments, and object placements (desktop-only). */
+  async vaultProjectView(id: string, path: string, work = false): Promise<ProjectView> {
+    if (inTauri) {
+      const { invoke } = await import("@tauri-apps/api/core");
+      return invoke<ProjectView>("vault_project_view", { id, path, work });
+    }
+    if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
+    return {
+      bed: { width: 256, depth: 256, origin: [0, 0], shape: [[0, 0], [256, 0], [256, 256], [0, 256]] },
+      plates: [
+        { index: 1, name: "Main Body", offset: [0, 0] },
+        { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
+      ],
+      objects: [
+        { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
+        { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
+      ],
+      filaments: [
+        { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
+        { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
+      ],
+      slicer: "bambu-studio",
+      thinned: false,
+    };
+  },
+  /** One object's triangles in object space for the .3mf project viewer (desktop-only). */
+  async vaultProjectMesh(id: string, path: string, work = false, objectId: string, budget?: number): Promise<ProjectMesh> {
+    if (inTauri) {
+      const { invoke } = await import("@tauri-apps/api/core");
+      return invoke<ProjectMesh>("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
+    }
+    if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
+    const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
+    const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
+    const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
+    const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
+    const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
+    const bytes = new Uint8Array(new Float32Array(f).buffer);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return { data: btoa(bin), triangles: 12 };
   },
   /** A small drawn picture of one part. */
   async vaultPartThumb(id: string, path: string): Promise<string | null> {

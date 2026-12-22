@@ -3,6 +3,8 @@ import { api, inHub } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import ModelViewer from "../components/ModelViewer";
+import ProjectViewer from "../components/ProjectViewer";
+import { isProject3mf } from "../projectView";
 import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
 import { fileSource } from "../gcodeView/zip";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
@@ -932,7 +934,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
       )}
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
       {previewing && <GcodeViewer source={previewing} onClose={() => setPreviewing(null)} />}
-      {viewing && <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />}
+      {viewing && (desktop && isProject3mf(viewing.path) ? <ProjectViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} /> : <ModelViewer id={a.id} path={viewing.path} work={viewing.work} title={viewing.title} onClose={() => setViewing(null)} />)}
       {editParts && <EditParts a={a} parts={editParts} onClose={() => setEditParts(null)} onSaved={(r) => { setEditParts(null); props.onSaved(r); }} />}
       {slicing && (
         <SliceDialog
