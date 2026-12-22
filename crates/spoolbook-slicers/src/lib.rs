@@ -2282,7 +2282,7 @@ mod tests {
             for (id, label, kvs) in &recipes {
                 // Mirror `enchantValues` per-slicer override for Bambu Studio mouse-ears.
                 let resolved: Vec<(&str, &str)> = if slicer == "Bambu Studio" && *id == "mouse-ears" {
-                    vec![("brim_type", "painted"), ("brim_width", "5")]
+                    vec![("brim_type", "brim_ears"), ("brim_width", "5")]
                 } else {
                     kvs.clone()
                 };
@@ -2322,8 +2322,8 @@ mod tests {
                     assert!(
                         changes
                             .iter()
-                            .any(|c| c.key == "brim_type" && c.after == Some(json!("painted"))),
-                        "expected Bambu Studio mouse-ears to set brim_type=painted, got {changes:?}"
+                            .any(|c| c.key == "brim_type" && c.after == Some(json!("brim_ears"))),
+                        "expected Bambu Studio mouse-ears to set brim_type=brim_ears, got {changes:?}"
                     );
                 }
                 let summary: Vec<String> = changes

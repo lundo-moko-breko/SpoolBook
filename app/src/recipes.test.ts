@@ -49,7 +49,7 @@ describe("starter enchantments", () => {
     const ears = STARTER_RECIPES.find((r) => r.id === "mouse-ears");
     assert.ok(ears);
     assert.deepEqual(enchantValues(ears, undefined, undefined, "bambu-studio"), {
-      brim_type: "painted",
+      brim_type: "brim_ears",
       brim_width: "5",
     });
     assert.deepEqual(enchantValues(ears, undefined, undefined, "orcaslicer"), {
