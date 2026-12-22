@@ -1740,6 +1740,8 @@ export interface MediaItem {
   ended_at?: string | null;
   interval_secs?: number | null;
   gaps?: number | null;
+  video?: string | null;
+  video_size?: number | null;
 }
 
 export interface TimelapseFrameMeta {
@@ -1751,10 +1753,54 @@ export interface TimelapseFrameMeta {
   gain?: number;
 }
 
+export interface TimelapseExportMeta {
+  fps: number;
+  hold_secs: number;
+  trim_start: number;
+  trim_end: number;
+  align: boolean;
+  deflicker: boolean;
+  width: number;
+  height: number;
+  size_bytes: number;
+  exported_at: string;
+}
+
+export interface ExportOptions {
+  fps: 15 | 24 | 30;
+  hold_secs: 0 | 2 | 4;
+  trim_start: number;
+  trim_end?: number | null;
+  align: boolean;
+  deflicker: boolean;
+}
+
+export interface ExportJobStatus {
+  job: string;
+  state: "running" | "done" | "cancelled" | "failed";
+  frame: number;
+  total: number;
+  error?: string | null;
+  video_path?: string | null;
+  size_bytes?: number | null;
+}
+
+export interface MediaVideoInfo {
+  path: string;
+  size_bytes: number;
+  mime: string;
+  url?: string | null;
+}
+
 export interface MediaTimelapse {
   frames: string[];
   style_used?: string;
   meta?: TimelapseFrameMeta[];
+  video?: string | null;
+  video_size?: number | null;
+  export?: TimelapseExportMeta | null;
+  encoder_available?: boolean;
+  encoder_note?: string | null;
 }
 
 export interface MediaFilter {

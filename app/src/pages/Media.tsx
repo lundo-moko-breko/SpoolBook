@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../api";
+import { api, inHub } from "../api";
 import { useWorkshop } from "../workshop";
 import type { Artifact, MediaFilter, MediaItem, StoredRecord } from "../types";
 import type { PrintRecord } from "../prints";
 import { isRun } from "../printRuns";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
+import TimelapseExportDialog from "../components/TimelapseExportDialog";
 
 const PAGE_SIZE = 100;
 
@@ -67,8 +68,22 @@ export default function MediaPage(props: { focus?: string }) {
   const [err, setErr] = useState<string | null>(null);
   const [artifacts, setArtifacts] = useState<StoredRecord<Artifact>[]>([]);
   const [openItem, setOpenItem] = useState<MediaItem | null>(null);
+  const [exportItem, setExportItem] = useState<MediaItem | null>(null);
   const [openSrc, setOpenSrc] = useState<string | null>(null);
   const [focusHandled, setFocusHandled] = useState<string | undefined>(undefined);
+
+  const markVideoExported = (sidecarPath: string | null, videoPath: string, sizeBytes: number) => {
+    if (!sidecarPath) return;
+    setItems((prev) =>
+      prev.map((it) => (it.path === sidecarPath ? { ...it, video: videoPath, video_size: sizeBytes } : it)),
+    );
+    setOpenItem((prev) =>
+      prev && prev.path === sidecarPath ? { ...prev, video: videoPath, video_size: sizeBytes } : prev,
+    );
+    setExportItem((prev) =>
+      prev && prev.path === sidecarPath ? { ...prev, video: videoPath, video_size: sizeBytes } : prev,
+    );
+  };
 
   useEffect(() => {
     api.vaultList().then(setArtifacts).catch(() => {});
@@ -265,35 +280,73 @@ export default function MediaPage(props: { focus?: string }) {
               const isTl = item.kind === "timelapse";
               const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
               return (
-                <button
+                <div
                   key={item.path}
-                  type="button"
                   className={`media-card${isTl ? " media-card-tl" : ""}`}
-                  onClick={() => setOpenItem(item)}
                 >
-                  <div className="media-card-img">
-                    {thumbPath ? (
-                      <MediaThumb path={thumbPath} alt={mTitle || item.file || (isTl ? "Timelapse" : "Print picture")} />
-                    ) : (
-                      <div className="media-thumb-ph" aria-hidden="true" />
-                    )}
-                    {isTl && (
-                      <span className="tl-badge">
-                        ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
-                      </span>
-                    )}
-                    {item.favourite && (
-                      <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
-                    )}
-                    {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
-                  </div>
-                  <div className="media-card-meta">
-                    <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
-                    <div className="media-card-sub muted small">
-                      {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+                  <button
+                    type="button"
+                    className="media-card-open"
+                    onClick={() => setOpenItem(item)}
+                  >
+                    <div className="media-card-img">
+                      {thumbPath ? (
+                        <MediaThumb path={thumbPath} alt={mTitle || item.file || (isTl ? "Timelapse" : "Print picture")} />
+                      ) : (
+                        <div className="media-thumb-ph" aria-hidden="true" />
+                      )}
+                      {isTl && (
+                        <span className="tl-badge">
+                          ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                        </span>
+                      )}
+                      {isTl && item.video && (
+                        <span className="tl-video-badge">Video</span>
+                      )}
+                      {item.favourite && (
+                        <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
+                      )}
+                      {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
                     </div>
-                  </div>
-                </button>
+                    <div className="media-card-meta">
+                      <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
+                      <div className="media-card-sub muted small">
+                        {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+                      </div>
+                    </div>
+                  </button>
+                  {isTl && (!inHub || item.video) && (
+                    <div className="media-card-actions">
+                      {!inHub && (
+                        <button
+                          type="button"
+                          className="btn small-btn"
+                          onClick={() => setExportItem(item)}
+                        >
+                          {item.video ? "Re-export…" : "Export video…"}
+                        </button>
+                      )}
+                      {!inHub && item.video && (
+                        <button
+                          type="button"
+                          className="btn ghost small-btn"
+                          onClick={() => api.mediaReveal(item.video!).catch(() => {})}
+                        >
+                          Show
+                        </button>
+                      )}
+                      {inHub && item.video && (
+                        <a
+                          className="btn small-btn"
+                          href={api.mediaVideoDownloadUrl(item.video, true)}
+                          download
+                        >
+                          Download video
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -317,7 +370,17 @@ export default function MediaPage(props: { focus?: string }) {
           item={openItem}
           title={openModel?.title || openItem.file || "Timelapse"}
           subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+          onVideoExported={(vp, sz) => markVideoExported(openItem.path, vp, sz)}
           onClose={() => setOpenItem(null)}
+        />
+      )}
+
+      {exportItem && (
+        <TimelapseExportDialog
+          item={exportItem}
+          title={(exportItem.model_id ? artifactById.get(exportItem.model_id)?.title : null) || exportItem.file || "Timelapse"}
+          onVideoExported={(vp, sz) => markVideoExported(exportItem.path, vp, sz)}
+          onClose={() => setExportItem(null)}
         />
       )}
 

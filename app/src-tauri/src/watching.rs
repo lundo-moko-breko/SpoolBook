@@ -2089,6 +2089,7 @@ impl TimelapseTracker {
             first_frame: self.first_frame.clone(),
             last_frame: self.last_frame.clone(),
             frames: self.frame_meta.clone(),
+            export: None,
             reason: reason.map(String::from),
             reason_detail: detail,
         }

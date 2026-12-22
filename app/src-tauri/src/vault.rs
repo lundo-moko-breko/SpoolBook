@@ -594,7 +594,7 @@ fn open_with_system(p: &Path) -> CmdResult<()> {
     c.arg(p).spawn().map(|_| ()).map_err(|e| format!("Couldn't open {}: {e}", p.display()))
 }
 
-fn reveal(p: &Path) -> CmdResult<()> {
+pub(crate) fn reveal(p: &Path) -> CmdResult<()> {
     let r = if cfg!(target_os = "macos") {
         std::process::Command::new("open").arg("-R").arg(p).spawn()
     } else if cfg!(target_os = "windows") {

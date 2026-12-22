@@ -113,6 +113,8 @@ pub struct TimelapseSidecar {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub frames: Vec<TimelapseFrameMeta>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export: Option<crate::timelapse_export::TimelapseExportMeta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
@@ -126,6 +128,24 @@ pub struct MediaTimelapse {
     pub style_used: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub meta: Vec<TimelapseFrameMeta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video_size: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export: Option<crate::timelapse_export::TimelapseExportMeta>,
+    pub encoder_available: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encoder_note: Option<String>,
+}
+
+/// Read-only video metadata returned by `media_video` (safe for Hub & phones).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MediaVideoInfo {
+    pub path: String,
+    pub filename: String,
+    pub size: u64,
+    pub url: String,
 }
 
 /// Summary returned to the UI by `media_for_print`, `media_for_model`, and `media_list`.
@@ -163,6 +183,10 @@ pub struct MediaItem {
     pub interval_secs: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gaps: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video_size: Option<u64>,
 }
 
 /// Filter and paging arguments for `media_list`.
@@ -186,9 +210,13 @@ pub struct MediaFilter {
     pub page_size: Option<usize>,
 }
 
-/// Validates that `path` is a plain relative path under `media/` ending in `.jpg`.
-/// Accepts either `media/<comp>/<yyyy>/<file>.jpg` or a timelapse frame
-/// `media/<comp>/<yyyy>/<stamp>-timelapse/<frame>.jpg`.
+/// Validates that `path` is a plain relative path under `media/` ending in `.jpg` or
+/// an exported timelapse video `media/<comp>/<yyyy>/<stamp>-timelapse.m4v`.
+/// Accepts:
+/// - `media/<comp>/<yyyy>/<file>.jpg`
+/// - `media/<comp>/<yyyy>/<stamp>-timelapse/<frame>.jpg`
+/// - `media/<comp>/<yyyy>/<stamp>-timelapse.m4v`
+///
 /// Refuses absolute paths, `..`, `.`, backslashes, NUL bytes, colons, or empty segments.
 pub(crate) fn validate_media_path(path: &str) -> CmdResult<()> {
     if path.is_empty()
@@ -197,7 +225,6 @@ pub(crate) fn validate_media_path(path: &str) -> CmdResult<()> {
         || path.contains('\0')
         || path.contains(':')
         || !path.starts_with("media/")
-        || !path.ends_with(".jpg")
     {
         return Err("Invalid media path.".into());
     }
@@ -210,11 +237,41 @@ pub(crate) fn validate_media_path(path: &str) -> CmdResult<()> {
             return Err("Invalid media path.".into());
         }
     }
-    let valid_shape = parts.len() == 4 || (parts.len() == 5 && parts[3].ends_with("-timelapse"));
-    if !valid_shape {
-        return Err("Invalid media path.".into());
+    if path.ends_with(".jpg") {
+        let valid_shape = parts.len() == 4 || (parts.len() == 5 && parts[3].ends_with("-timelapse"));
+        if !valid_shape {
+            return Err("Invalid media path.".into());
+        }
+        return Ok(());
     }
-    Ok(())
+    if path.ends_with(".m4v") {
+        let suffix = "-timelapse.m4v";
+        let valid_shape = parts.len() == 4
+            && parts[3].ends_with(suffix)
+            && parts[3].len() > suffix.len()
+            && !parts[3].starts_with('.');
+        if !valid_shape {
+            return Err("Invalid media path.".into());
+        }
+        return Ok(());
+    }
+    Err("Invalid media path.".into())
+}
+
+/// Validates an exported timelapse `.m4v` path (`media/<comp>/<yyyy>/<stamp>-timelapse.m4v`).
+pub(crate) fn validate_media_video_path(path: &str) -> CmdResult<()> {
+    if !path.ends_with(".m4v") {
+        return Err("Invalid video path.".into());
+    }
+    validate_media_path(path)
+}
+
+/// Derives `media/<comp>/<yyyy>/<stamp>-timelapse.m4v` from a timelapse folder path.
+pub(crate) fn video_path_for_timelapse(folder: &str) -> CmdResult<String> {
+    validate_timelapse_folder(folder)?;
+    let video = format!("{folder}.m4v");
+    validate_media_video_path(&video)?;
+    Ok(video)
 }
 
 /// Validates a timelapse folder path (`media/<comp>/<yyyy>/<stamp>-timelapse`).
@@ -711,6 +768,7 @@ pub(crate) fn save_timelapse_missing_in(
         first_frame: None,
         last_frame: None,
         frames: Vec::new(),
+        export: None,
         reason: Some(reason.to_string()),
         reason_detail: reason_detail.filter(|s| !s.is_empty()),
     };
@@ -741,8 +799,23 @@ pub(crate) fn append_finished_frame_to_timelapse(
     save_timelapse_sidecar_in(lib, sidecar_path, &sidecar)
 }
 
-fn timelapse_item_from_sidecar(sc: TimelapseSidecar, model_id: Option<String>, include_reason: bool) -> MediaItem {
+fn timelapse_item_from_sidecar(
+    sc: TimelapseSidecar,
+    model_id: Option<String>,
+    include_reason: bool,
+    existing_videos: &HashSet<String>,
+) -> MediaItem {
     let has_frames = sc.frame_count > 0 && sc.folder.is_some();
+    let video = sc
+        .folder
+        .as_deref()
+        .and_then(|f| video_path_for_timelapse(f).ok())
+        .filter(|vp| existing_videos.contains(vp));
+    let video_size = if video.is_some() {
+        sc.export.as_ref().map(|e| e.size_bytes)
+    } else {
+        None
+    };
     MediaItem {
         path: if has_frames { sc.folder } else { None },
         kind: "timelapse".into(),
@@ -763,6 +836,8 @@ fn timelapse_item_from_sidecar(sc: TimelapseSidecar, model_id: Option<String>, i
         ended_at: sc.ended_at,
         interval_secs: sc.interval_secs,
         gaps: Some(sc.gaps),
+        video,
+        video_size,
     }
 }
 
@@ -842,6 +917,11 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
         return Ok(Vec::new());
     }
     let entries = lib.store().list("media").map_err(err)?;
+    let existing_videos: HashSet<String> = entries
+        .iter()
+        .filter(|e| e.path.ends_with("-timelapse.m4v"))
+        .map(|e| e.path.clone())
+        .collect();
     let mut print_val_cache: Option<Option<Value>> = None;
     let mut items = Vec::new();
     for entry in entries {
@@ -871,7 +951,7 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
                 continue;
             }
             let mid = sc.model_id.clone();
-            items.push(timelapse_item_from_sidecar(sc, mid, true));
+            items.push(timelapse_item_from_sidecar(sc, mid, true, &existing_videos));
             continue;
         }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
@@ -915,6 +995,8 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
                 ended_at: None,
                 interval_secs: None,
                 gaps: None,
+                video: None,
+                video_size: None,
             });
             continue;
         }
@@ -944,6 +1026,8 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
             ended_at: None,
             interval_secs: None,
             gaps: None,
+            video: None,
+            video_size: None,
         });
     }
     items.sort_by(|a, b| a.taken_at.cmp(&b.taken_at));
@@ -988,6 +1072,11 @@ pub(crate) fn for_model_in(
     let root = store_root.unwrap_or(root_fallback);
 
     let entries = lib.store().list("media").map_err(err)?;
+    let existing_videos: HashSet<String> = entries
+        .iter()
+        .filter(|e| e.path.ends_with("-timelapse.m4v"))
+        .map(|e| e.path.clone())
+        .collect();
     let mut items = Vec::new();
     for entry in entries {
         if !entry.path.ends_with(".json") {
@@ -1003,7 +1092,7 @@ pub(crate) fn for_model_in(
             if resolved_model.as_deref() != Some(model_id) {
                 continue;
             }
-            items.push(timelapse_item_from_sidecar(sc, resolved_model, false));
+            items.push(timelapse_item_from_sidecar(sc, resolved_model, false, &existing_videos));
             continue;
         }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
@@ -1042,6 +1131,8 @@ pub(crate) fn for_model_in(
             ended_at: None,
             interval_secs: None,
             gaps: None,
+            video: None,
+            video_size: None,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -1090,6 +1181,11 @@ pub(crate) fn list_in(
     let f_to = filter.to.as_deref().map(str::trim).filter(|s| !s.is_empty());
 
     let entries = lib.store().list("media").map_err(err)?;
+    let existing_videos: HashSet<String> = entries
+        .iter()
+        .filter(|e| e.path.ends_with("-timelapse.m4v"))
+        .map(|e| e.path.clone())
+        .collect();
     let mut items = Vec::new();
     for entry in entries {
         if !entry.path.ends_with(".json") {
@@ -1141,7 +1237,7 @@ pub(crate) fn list_in(
                     continue;
                 }
             }
-            items.push(timelapse_item_from_sidecar(sc, resolved_model, false));
+            items.push(timelapse_item_from_sidecar(sc, resolved_model, false, &existing_videos));
             continue;
         }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
@@ -1220,6 +1316,8 @@ pub(crate) fn list_in(
             ended_at: None,
             interval_secs: None,
             gaps: None,
+            video: None,
+            video_size: None,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -1278,6 +1376,13 @@ fn frame_key(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
+fn video_exists_in(lib: &Library, folder: &str) -> Option<String> {
+    let vp = video_path_for_timelapse(folder).ok()?;
+    let parent = folder.rsplit_once('/').map(|(p, _)| p).unwrap_or("media");
+    let entries = lib.store().list(parent).ok()?;
+    entries.into_iter().any(|e| e.path == vp).then_some(vp)
+}
+
 pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTimelapse> {
     let folder = path.trim_end_matches('/').trim_end_matches(".json");
     validate_timelapse_folder(folder)?;
@@ -1289,21 +1394,45 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         .collect();
     frames.sort();
     let sc_path = format!("{folder}.json");
-    let (style_used, meta) = lib
+    let (style_used, meta, export) = lib
         .store()
         .read(&sc_path)
         .ok()
         .flatten()
         .and_then(|b| serde_json::from_slice::<TimelapseSidecar>(&b).ok())
-        .map(|sc| (sc.style_used, sc.frames))
-        .unwrap_or((None, Vec::new()));
-    Ok(MediaTimelapse { frames, style_used, meta })
+        .map(|sc| (sc.style_used, sc.frames, sc.export))
+        .unwrap_or((None, Vec::new(), None));
+    let video = video_exists_in(lib, folder);
+    let video_size = if video.is_some() {
+        export.as_ref().map(|e| e.size_bytes)
+    } else {
+        None
+    };
+    let (encoder_available, encoder_note) = crate::timelapse_export::encoder_availability();
+    Ok(MediaTimelapse {
+        frames,
+        style_used,
+        meta,
+        video,
+        video_size,
+        export,
+        encoder_available,
+        encoder_note,
+    })
 }
 
 pub(crate) fn media_timelapse_now(state: &AppState, path: &str) -> CmdResult<MediaTimelapse> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library is open.")?;
-    media_timelapse_in(lib, path)
+    let mut tl = media_timelapse_in(lib, path)?;
+    if let (Some(vp), None) = (&tl.video, tl.video_size) {
+        if let Some(root) = state.settings.lock().unwrap().library_path.clone() {
+            if let Ok(md) = std::fs::metadata(Path::new(&root).join(vp)) {
+                tl.video_size = Some(md.len());
+            }
+        }
+    }
+    Ok(tl)
 }
 
 /// Runs translation alignment and deflicker analysis over all saved frames in `path`,
@@ -1362,11 +1491,7 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
             }
             sc.frames = merged;
             save_timelapse_sidecar_in(lib, &sc_path, &sc)?;
-            return Ok(MediaTimelapse {
-                frames,
-                style_used: sc.style_used,
-                meta: sc.frames,
-            });
+            return media_timelapse_in(lib, folder);
         }
     }
 
@@ -1385,13 +1510,73 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
             }
         })
         .collect();
-    Ok(MediaTimelapse { frames, style_used: None, meta })
+    let video = video_exists_in(lib, folder);
+    let (encoder_available, encoder_note) = crate::timelapse_export::encoder_availability();
+    Ok(MediaTimelapse {
+        frames,
+        style_used: None,
+        meta,
+        video,
+        video_size: None,
+        export: None,
+        encoder_available,
+        encoder_note,
+    })
 }
 
 pub(crate) fn media_timelapse_analyse_now(state: &AppState, path: &str) -> CmdResult<MediaTimelapse> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library is open.")?;
     analyse_timelapse_in(lib, path)
+}
+
+fn percent_encode_query(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+fn resolve_video_file(state: &AppState, path: &str) -> CmdResult<(std::path::PathBuf, u64, String)> {
+    validate_media_video_path(path)?;
+    let root = state
+        .settings
+        .lock()
+        .unwrap()
+        .library_path
+        .clone()
+        .ok_or("No library is open.")?;
+    let abs = Path::new(&root).join(path);
+    let md = std::fs::metadata(&abs).map_err(|_| "That video isn't there any more.".to_string())?;
+    if !md.is_file() {
+        return Err("That video isn't there any more.".into());
+    }
+    let filename = path.rsplit('/').next().unwrap_or("timelapse.m4v").to_string();
+    Ok((abs, md.len(), filename))
+}
+
+pub(crate) fn media_video_now(state: &AppState, path: &str) -> CmdResult<MediaVideoInfo> {
+    let (_, size, filename) = resolve_video_file(state, path)?;
+    Ok(MediaVideoInfo {
+        path: path.to_string(),
+        filename,
+        size,
+        url: format!("/api/media/video?path={}", percent_encode_query(path)),
+    })
+}
+
+pub(crate) fn media_video_where_now(state: &AppState, path: &str) -> CmdResult<Value> {
+    let (abs, size, filename) = resolve_video_file(state, path)?;
+    Ok(serde_json::json!({
+        "path": abs.to_string_lossy(),
+        "size": size,
+        "filename": filename,
+    }))
 }
 
 #[tauri::command]
@@ -1419,6 +1604,11 @@ pub fn media_timelapse(state: State<'_, AppState>, path: String) -> CmdResult<Me
     media_timelapse_now(&state, &path)
 }
 
+#[tauri::command]
+pub fn media_video(state: State<'_, AppState>, path: String) -> CmdResult<MediaVideoInfo> {
+    media_video_now(&state, &path)
+}
+
 /// Local-only Tauri command (not exposed through Hub dispatch) to run or re-run
 /// frame alignment and deflicker analysis on a saved timelapse.
 #[tauri::command]
@@ -1432,6 +1622,83 @@ pub async fn media_timelapse_analyse(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Local-only Tauri command (not exposed through Hub dispatch) to start exporting
+/// a timelapse to `.m4v` in the background. Returns the job id.
+#[tauri::command]
+pub fn media_timelapse_export(
+    state: State<'_, AppState>,
+    path: String,
+    options: Option<crate::timelapse_export::ExportOptions>,
+) -> CmdResult<String> {
+    let folder = path.trim_end_matches('/').trim_end_matches(".json").to_string();
+    validate_timelapse_folder(&folder)?;
+    let video_rel = video_path_for_timelapse(&folder)?;
+    let root_str = state
+        .settings
+        .lock()
+        .unwrap()
+        .library_path
+        .clone()
+        .ok_or("No library is open.")?;
+    let lib_root = std::path::PathBuf::from(&root_str);
+
+    let (frames_rel, frame_meta) = {
+        let lib = state.library.read().unwrap();
+        let lib = lib.as_ref().ok_or("No library is open.")?;
+        let tl = media_timelapse_in(lib, &folder)?;
+        (tl.frames, tl.meta)
+    };
+    let opts = options.unwrap_or_default();
+    let plan = crate::timelapse_export::validate_options(&opts, frames_rel.len())?;
+    let frame_paths: Vec<std::path::PathBuf> = frames_rel
+        .iter()
+        .map(|rel| lib_root.join(rel))
+        .collect();
+
+    crate::timelapse_export::start_export(crate::timelapse_export::ExportJobInput {
+        lib_root,
+        sidecar_rel: format!("{folder}.json"),
+        video_rel,
+        frame_paths,
+        frame_meta,
+        plan,
+    })
+}
+
+/// Local-only Tauri command to poll export progress.
+#[tauri::command]
+pub fn media_export_status(
+    job: String,
+) -> CmdResult<crate::timelapse_export::ExportJobStatus> {
+    crate::timelapse_export::export_status(&job)
+}
+
+/// Local-only Tauri command to cancel an in-flight export.
+#[tauri::command]
+pub fn media_export_cancel(
+    job: String,
+) -> CmdResult<crate::timelapse_export::ExportJobStatus> {
+    crate::timelapse_export::export_cancel(&job)
+}
+
+/// Local-only Tauri command to reveal a saved media file (e.g. exported `.m4v`) in Finder/Explorer.
+#[tauri::command]
+pub fn media_reveal(state: State<'_, AppState>, path: String) -> CmdResult<()> {
+    validate_media_path(&path)?;
+    let root = state
+        .settings
+        .lock()
+        .unwrap()
+        .library_path
+        .clone()
+        .ok_or("No library is open.")?;
+    let abs = Path::new(&root).join(&path);
+    if !abs.exists() {
+        return Err("That file isn't there any more.".into());
+    }
+    crate::vault::reveal(&abs)
 }
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
@@ -1482,6 +1749,22 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_timelapse_now(state, &a.path)?).map_err(err)
+        }
+        "media_video" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_video_now(state, &a.path)?).map_err(err)
+        }
+        "media_video_where" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            media_video_where_now(state, &a.path)
         }
         _ => Err(format!("Unknown command: {cmd}")),
     }
@@ -1626,15 +1909,26 @@ mod tests {
     fn media_picture_refuses_bad_paths() {
         assert!(validate_media_path("media/kobra/2026/20261221-120000-finished.jpg").is_ok());
         assert!(validate_media_path("media/kobra/2026/20261221-120000-timelapse/0001.jpg").is_ok());
+        assert!(validate_media_path("media/kobra/2026/20261221-120000-timelapse.m4v").is_ok());
+        assert!(validate_media_video_path("media/kobra/2026/20261221-120000-timelapse.m4v").is_ok());
+        assert!(validate_media_video_path("media/kobra/2026/20261221-120000-finished.jpg").is_err());
 
         for bad in [
             "",
             "/media/kobra/2026/a.jpg",
+            "/media/kobra/2026/20261221-120000-timelapse.m4v",
             "media/../secrets.jpg",
             "media/kobra/../../etc/passwd.jpg",
+            "media/kobra/2026/../20261221-120000-timelapse.m4v",
             "media/kobra/2026/20261221-120000-timelapse/../0001.jpg",
             "media/kobra/2026/not-tl/0001.jpg",
             "media/kobra/2026/20261221-120000-timelapse/0001.png",
+            "media/kobra/2026/20261221-120000-timelapse/0001.m4v",
+            "media/kobra/2026/20261221-120000-finished.m4v",
+            "media/kobra/2026/-timelapse.m4v",
+            "media/kobra/2026/.hidden-timelapse.m4v",
+            "media/kobra/2026/20261221-120000-timelapse.mp4",
+            "media/kobra/2026/20261221-120000-timelapse.mov",
             "media/./a.jpg",
             "media//a.jpg",
             "media\\kobra\\a.jpg",
@@ -1688,6 +1982,7 @@ mod tests {
                 TimelapseFrameMeta { file: "0001.jpg".into(), score: Some(0.0), ..Default::default() },
                 TimelapseFrameMeta { file: "0002.jpg".into(), score: Some(3.25), ..Default::default() },
             ],
+            export: None,
             reason: None,
             reason_detail: None,
         };

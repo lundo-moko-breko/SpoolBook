@@ -5236,3 +5236,219 @@ html.dock .lore-sheet-handle {
     justify-content: space-between;
   }
 }
+
+/* ---- Timelapse video export & Media card actions ---- */
+.media-card-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.media-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+.tl-video-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl-export-scrim {
+  z-index: 1200;
+}
+.tl-export-modal {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.tl-export-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0e11;
+  border-radius: 8px;
+  aspect-ratio: 16 / 9;
+  max-height: 240px;
+  overflow: hidden;
+}
+.tl-export-preview-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tl-trim-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tl-trim-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tl-trim-slider {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+.tl-trim-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  pointer-events: none;
+}
+.tl-trim-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--accent, #2563eb);
+}
+.tl-trim-input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tl-trim-input::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent, #2563eb);
+  border: 2px solid var(--card, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.tl-trim-input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent, #2563eb);
+  border: 2px solid var(--card, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.tl-export-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tl-export-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.tl-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-export-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.tl-export-summary {
+  line-height: 1.4;
+}
+.tl-export-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tl-export-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.tl-export-progress-fill {
+  height: 100%;
+  background: var(--accent, #2563eb);
+  transition: width 120ms linear;
+}
+.tl-export-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.tl-export-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-soft, rgba(127, 127, 127, 0.08));
+}
+.tl-export-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-export-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+@media (max-width: 480px) {
+  .tl-export-modal {
+    width: calc(100vw - 12px);
+    padding: 12px;
+    gap: 10px;
+  }
+  .tl-export-grid {
+    grid-template-columns: 1fr;
+  }
+  .tl-export-preview {
+    max-height: 180px;
+  }
+}

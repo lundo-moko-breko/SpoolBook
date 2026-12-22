@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, MediaTimelapse, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ExportJobStatus, ExportOptions, ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -242,6 +242,7 @@ const previewMedia: MediaItem[] = [
   { path: "media/kobra/2026/20261222-140000-timelapse.json", kind: "timelapse", role: "timelapse", taken_at: "2026-12-22T14:00:00Z", ended_at: "2026-12-22T14:30:00Z", status: "finished", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", frame_count: 90, first_frame: "media/kobra/2026/20261222-140000-timelapse/0001.jpg", last_frame: "media/kobra/2026/20261222-140000-timelapse/0090.jpg", interval_secs: 20, gaps: 0 },
   { path: "media/a1/2026/20261221-191500-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-21T19:15:00Z", status: "cancelled", plate: "Smooth PEI", companion: "bambu-a1", file: "Swing_Bin_plate_2.gcode.3mf", print_id: "pr-swing-2", model_id: "swing-bin", favourite: false },
 ];
+const previewExportJobs = new Map<string, { path: string; startedAt: number; total: number; cancelled: boolean }>();
 /** A placeholder picture for the browser preview. */
 function previewPicture(seed: string): string {
   let h = 0;
@@ -789,7 +790,13 @@ export const api = {
     if (remote) return call("media_timelapse", { path });
     const base = path.replace(/\.json$/i, "");
     const frames = Array.from({ length: 18 }, (_, i) => `${base}/${String(i + 1).padStart(4, "0")}.jpg`);
-    return { frames };
+    const existing = previewMedia.find((m) => m.path === path);
+    return {
+      frames,
+      video: existing?.video ?? null,
+      video_size: existing?.video_size ?? null,
+      encoder_available: true,
+    };
   },
   /** Runs frame alignment and deflicker analysis on a timelapse (local desktop only). */
   async mediaTimelapseAnalyse(path: string): Promise<MediaTimelapse> {
@@ -800,7 +807,71 @@ export const api = {
       frames: res.frames,
       style_used: res.style_used ?? "interval",
       meta: res.frames.map((f) => ({ file: f.split("/").pop() || f, dx: 0, dy: 0, gain: 1 })),
+      video: res.video ?? null,
+      video_size: res.video_size ?? null,
+      encoder_available: true,
     };
+  },
+  /** Starts a background `.m4v` video export for a timelapse (local desktop only). */
+  async mediaTimelapseExport(path: string, options: ExportOptions): Promise<string> {
+    if (inTauri) return call("media_timelapse_export", { path, options });
+    if (inHub) throw new Error("Exporting a timelapse video can only be done on the computer running SpoolBook.");
+    const id = `preview-exp-${Date.now()}`;
+    const end = options.trim_end ?? 17;
+    const total = Math.max(1, end - options.trim_start + 1) + options.hold_secs * options.fps;
+    previewExportJobs.set(id, { path, startedAt: Date.now(), total, cancelled: false });
+    return id;
+  },
+  /** Polls the status of a background timelapse export job (local desktop only). */
+  async mediaExportStatus(job: string): Promise<ExportJobStatus> {
+    if (inTauri) return call("media_export_status", { job });
+    if (inHub) throw new Error("Export status is only available on the computer running SpoolBook.");
+    const entry = previewExportJobs.get(job);
+    if (!entry) throw new Error("Export job not found.");
+    if (entry.cancelled) {
+      return { job, state: "cancelled", frame: 0, total: entry.total };
+    }
+    const elapsed = Date.now() - entry.startedAt;
+    const frac = Math.min(1, elapsed / 1400);
+    const frame = Math.round(entry.total * frac);
+    if (frac >= 1) {
+      const videoPath = entry.path.replace(/\.json$/i, ".m4v");
+      const sizeBytes = 1_842_000;
+      const item = previewMedia.find((m) => m.path === entry.path);
+      if (item) {
+        item.video = videoPath;
+        item.video_size = sizeBytes;
+      }
+      return { job, state: "done", frame: entry.total, total: entry.total, video_path: videoPath, size_bytes: sizeBytes };
+    }
+    return { job, state: "running", frame, total: entry.total };
+  },
+  /** Cancels a running timelapse export job (local desktop only). */
+  async mediaExportCancel(job: string): Promise<ExportJobStatus> {
+    if (inTauri) return call("media_export_cancel", { job });
+    if (inHub) throw new Error("Export cancel is only available on the computer running SpoolBook.");
+    const entry = previewExportJobs.get(job);
+    if (!entry) throw new Error("Export job not found.");
+    entry.cancelled = true;
+    return { job, state: "cancelled", frame: 0, total: entry.total };
+  },
+  /** Metadata for an exported timelapse `.m4v` video. */
+  async mediaVideo(path: string): Promise<MediaVideoInfo> {
+    if (remote) return call("media_video", { path });
+    return { path, size_bytes: 1_842_000, mime: "video/mp4" };
+  },
+  /** Reveals a library media file (such as an exported `.m4v`) in Finder / Explorer (desktop only). */
+  async mediaReveal(path: string): Promise<void> {
+    if (inTauri) return call("media_reveal", { path });
+    if (inHub) throw new Error("Opening the file location is only available on the computer running SpoolBook.");
+  },
+  /** Direct Hub streaming/download URL for an exported timelapse `.m4v` video. */
+  mediaVideoDownloadUrl(path: string, download = true): string {
+    const params = new URLSearchParams({ path });
+    if (download) params.set("download", "1");
+    const tok = hubToken();
+    if (tok) params.set("t", tok);
+    return `/api/media/video?${params.toString()}`;
   },
   /** The empty-plate picture for the plate on the printer now. */
   async watchPlate(id: string): Promise<{ key: string; name: string; picture: string | null }> {

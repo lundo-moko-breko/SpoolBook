@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, inHub } from "../api";
 import type { MediaItem, TimelapseFrameMeta } from "../types";
 import { portal } from "./portal";
+import TimelapseExportDialog from "./TimelapseExportDialog";
 
 const SPEEDS = [10, 15, 30] as const;
 type Speed = (typeof SPEEDS)[number];
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 
 /** Format a timelapse duration in seconds as m:ss. */
 export function timelapseDuration(frames?: number | null, fps = 15): string {
@@ -19,12 +21,18 @@ export default function TimelapsePlayer(props: {
   item: MediaItem;
   title?: string;
   subtitle?: string;
+  onVideoExported?: (videoPath: string, sizeBytes: number) => void;
   onClose: () => void;
 }) {
   const { item } = props;
   const [frames, setFrames] = useState<string[]>([]);
   const [meta, setMeta] = useState<TimelapseFrameMeta[]>([]);
   const [styleUsed, setStyleUsed] = useState<string | null>(null);
+  const [videoPath, setVideoPath] = useState<string | null>(item.video ?? null);
+  const [videoSize, setVideoSize] = useState<number | null>(item.video_size ?? null);
+  const [encoderAvailable, setEncoderAvailable] = useState<boolean>(true);
+  const [encoderNote, setEncoderNote] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [loadingList, setLoadingList] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
@@ -84,6 +92,10 @@ export default function TimelapsePlayer(props: {
         setFrames(res.frames);
         setMeta(res.meta ?? []);
         setStyleUsed(res.style_used ?? null);
+        setVideoPath(res.video ?? item.video ?? null);
+        setVideoSize(res.video_size ?? item.video_size ?? null);
+        setEncoderAvailable(res.encoder_available ?? true);
+        setEncoderNote(res.encoder_note ?? null);
         if (res.frames.length === 0) {
           setError(item.reason_detail || "No frames were saved for this timelapse.");
         }
@@ -230,6 +242,7 @@ export default function TimelapsePlayer(props: {
   // Keyboard shortcuts.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (exportOpen) return;
       if (e.key === "Escape" && !document.fullscreenElement) {
         props.onClose();
       } else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) {
@@ -245,7 +258,7 @@ export default function TimelapsePlayer(props: {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [props.onClose, frames.length, step]);
+  }, [props.onClose, frames.length, step, exportOpen]);
 
   const total = frames.length || item.frame_count || 0;
   const maxIdx = Math.max(0, frames.length - 1);
@@ -356,11 +369,48 @@ export default function TimelapsePlayer(props: {
                     {analysing ? "Analysing…" : hasAlign || hasGain ? "Re-analyse" : "Analyse"}
                   </button>
                 )}
+                {!inHub && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    disabled={!encoderAvailable}
+                    title={!encoderAvailable ? (encoderNote || "Install ffmpeg to export timelapse videos on Linux.") : "Export this timelapse as an H.264 .m4v video"}
+                    onClick={() => {
+                      setPlaying(false);
+                      setExportOpen(true);
+                    }}
+                  >
+                    {videoPath ? "Re-export…" : "Export video…"}
+                  </button>
+                )}
+                {!inHub && videoPath && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    onClick={() => {
+                      api.mediaReveal(videoPath).catch((e) => setAnalyseErr(String(e).replace(/^Error:\s*/, "")));
+                    }}
+                  >
+                    {isMac ? "Show in Finder" : "Show in folder"}
+                  </button>
+                )}
+                {inHub && videoPath && (
+                  <a
+                    className="btn small-btn"
+                    href={api.mediaVideoDownloadUrl(videoPath, true)}
+                    download
+                  >
+                    Download video
+                  </a>
+                )}
                 <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
                   {isFullscreen ? "Exit full screen" : "Full screen"}
                 </button>
               </div>
             </div>
+            {!inHub && !encoderAvailable && encoderNote && (
+              <div className="small muted">{encoderNote}</div>
+            )}
             {analyseErr && <div className="small warn-text">{analyseErr}</div>}
           </div>
         )}
@@ -371,6 +421,26 @@ export default function TimelapsePlayer(props: {
           </div>
         ) : null}
       </div>
+      {exportOpen && (
+        <TimelapseExportDialog
+          item={item}
+          title={props.title}
+          initialFrames={frames}
+          initialMeta={meta}
+          initialVideo={videoPath}
+          initialVideoSize={videoSize}
+          initialEncoderAvailable={encoderAvailable}
+          initialEncoderNote={encoderNote}
+          initialAlign={alignOn}
+          initialDeflicker={deflickerOn}
+          onVideoExported={(vp, sz) => {
+            setVideoPath(vp);
+            setVideoSize(sz);
+            props.onVideoExported?.(vp, sz);
+          }}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
     </div>,
   );
 }

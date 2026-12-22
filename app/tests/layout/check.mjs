@@ -76,9 +76,14 @@ const PAGES = [
   } },
   { name: "media-timelapse-player", nav: "Media", then: async (p) => {
     await p.waitForSelector(".media-card-tl");
-    await p.click(".media-card-tl >> nth=0");
+    await p.click(".media-card-tl .media-card-open >> nth=0");
     await p.waitForSelector(".tl-modal");
     await p.waitForSelector(".tl-controls");
+  } },
+  { name: "media-timelapse-export", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card-tl");
+    await p.click(".media-card-tl button:has-text('Export video') >> nth=0");
+    await p.waitForSelector(".tl-export-modal");
   } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
   { name: "vault-crop", nav: "Vault", then: async (p) => {

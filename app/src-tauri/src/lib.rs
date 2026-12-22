@@ -12,6 +12,7 @@ mod presets;
 mod slicers;
 mod slicing;
 mod timelapse;
+mod timelapse_export;
 mod vault;
 mod watchers;
 mod watching;
@@ -976,6 +977,11 @@ pub fn run() {
             media::media_list,
             media::media_timelapse,
             media::media_timelapse_analyse,
+            media::media_timelapse_export,
+            media::media_export_status,
+            media::media_export_cancel,
+            media::media_video,
+            media::media_reveal,
             media::media_picture,
             portals::portal_open,
             portals::portal_go,

@@ -56,7 +56,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -69,7 +69,7 @@ pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 /// writing (Lore notes and articles) stays on the people's own devices.
 pub const PRIVATE_RECORD_KINDS: &[&str] = &["note"];
 
-pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture"];
+pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video"];
 
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
@@ -553,6 +553,8 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/camera/{id}/stream", get(camera_stream))
         // A sliced file kept with a model, in pieces, for the G-code preview.
         .route("/api/sliced", get(sliced_bytes))
+        // An exported timelapse video (.m4v), streamed in chunks with Range support.
+        .route("/api/media/video", get(media_video_bytes))
         .route("/spoolbook-ca.crt", get(ca_cert))
         .route("/spoolbook-ca.mobileconfig", get(ca_profile))
         .fallback(get(asset))
@@ -786,6 +788,121 @@ pub(crate) async fn sliced_bytes(State(s): State<Arc<Shared>>, headers: HeaderMa
         Ok(Ok(r)) | Ok(Err(r)) => r,
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
+}
+
+#[derive(Deserialize)]
+pub(crate) struct MediaVideoQuery {
+    path: String,
+    #[serde(default)]
+    t: String,
+    #[serde(default)]
+    download: bool,
+}
+
+/// Streams an exported timelapse `.m4v` file in 64 KiB chunks with `Range` support
+/// so phones and tablets can play or download large videos without loading them into memory.
+pub(crate) async fn media_video_bytes(
+    State(s): State<Arc<Shared>>,
+    headers: HeaderMap,
+    axum::extract::Query(q): axum::extract::Query<MediaVideoQuery>,
+) -> Response {
+    let token = bearer(&headers).or_else(|| (!q.t.is_empty()).then_some(q.t.as_str()));
+    let Some(token) = token else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "media_video_bytes", None, "missing_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "media_video_bytes", None, "invalid_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if !matches!(device.kind.as_deref(), None | Some("viewer")) {
+        s.emit_denied(StatusCode::FORBIDDEN, "media_video_bytes", Some(&device), "device_kind_not_allowed");
+        return fail(StatusCode::FORBIDDEN, "That can only be done on a paired phone or tablet.");
+    }
+    let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok()).map(String::from);
+    let dispatch = s.dispatch.clone();
+    let req_path = q.path.clone();
+    let located = tokio::task::spawn_blocking(move || {
+        dispatch("media_video_where", json!({ "path": req_path }))
+    })
+    .await;
+    let at = match located {
+        Ok(Ok(v)) => v,
+        Ok(Err(e)) => return fail(StatusCode::BAD_REQUEST, &e),
+        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    };
+    let Some(fs_path) = at.get("path").and_then(Value::as_str).map(String::from) else {
+        return fail(StatusCode::NOT_FOUND, "That video isn't there.");
+    };
+    let filename = upload_name(
+        at.get("filename")
+            .and_then(Value::as_str)
+            .unwrap_or("timelapse.m4v"),
+    );
+    let mut file = match std::fs::File::open(&fs_path) {
+        Ok(f) => f,
+        Err(e) => return fail(StatusCode::NOT_FOUND, &format!("Couldn't open the video: {e}")),
+    };
+    let size = file.metadata().map(|m| m.len()).unwrap_or(0);
+    let (first, last, partial) = match range.as_deref() {
+        Some(r) => match byte_range(r, size) {
+            Some((a, b)) => (a, b, true),
+            None => {
+                return Response::builder()
+                    .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                    .header(header::CONTENT_RANGE, format!("bytes */{size}"))
+                    .body(Body::empty())
+                    .unwrap();
+            }
+        },
+        None => (0, size.saturating_sub(1), false),
+    };
+    let remaining = if size == 0 { 0 } else { last - first + 1 };
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(4);
+    tokio::task::spawn_blocking(move || {
+        use std::io::Seek;
+        if first > 0 {
+            if let Err(e) = file.seek(std::io::SeekFrom::Start(first)) {
+                let _ = tx.blocking_send(Err(e));
+                return;
+            }
+        }
+        let mut left = remaining;
+        let mut buf = vec![0u8; 64 * 1024];
+        while left > 0 {
+            let want = (left as usize).min(buf.len());
+            match file.read(&mut buf[..want]) {
+                Ok(0) => break,
+                Ok(n) => {
+                    left = left.saturating_sub(n as u64);
+                    if tx.blocking_send(Ok(buf[..n].to_vec())).is_err() {
+                        break;
+                    }
+                }
+                Err(e) => {
+                    let _ = tx.blocking_send(Err(e));
+                    break;
+                }
+            }
+        }
+    });
+    let disp = if q.download {
+        format!("attachment; filename=\"{filename}\"")
+    } else {
+        format!("inline; filename=\"{filename}\"")
+    };
+    let mut b = Response::builder()
+        .status(if partial { StatusCode::PARTIAL_CONTENT } else { StatusCode::OK })
+        .header(header::CONTENT_TYPE, "video/x-m4v")
+        .header(header::ACCEPT_RANGES, "bytes")
+        .header(header::CONTENT_LENGTH, remaining.to_string())
+        .header(header::CONTENT_DISPOSITION, disp)
+        .header(header::CACHE_CONTROL, "no-store");
+    if partial {
+        b = b.header(header::CONTENT_RANGE, format!("bytes {first}-{last}/{size}"));
+    }
+    b.body(Body::from_stream(ChunkStream(rx)))
+        .unwrap_or_else(|_| fail(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't stream the video."))
 }
 
 /// Big enough for a kit's zip; model files are rarely near it.
@@ -1087,6 +1204,101 @@ mod tests {
         assert_eq!(sliced_bytes(State(s.clone()), ask(&token, None), q("parts/secret.stl")).await.status(), StatusCode::BAD_REQUEST);
         assert_eq!(sliced_bytes(State(s.clone()), ask(&familiar, None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(sliced_bytes(State(s.clone()), ask("nope", None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::UNAUTHORIZED);
+        hub.stop();
+    }
+
+    #[tokio::test]
+    async fn serves_media_videos_streamed_and_ranged_and_guards_export_commands() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("20261222-140000-timelapse.m4v");
+        let payload: Vec<u8> = (0..=255u8).cycle().take(150_000).collect();
+        std::fs::write(&file, &payload).unwrap();
+        let at = file.to_string_lossy().into_owned();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| match cmd {
+            "media_video_where" if args["path"] == "media/kobra/2026/20261222-140000-timelapse.m4v" => {
+                Ok(json!({ "path": at, "size": 150_000, "filename": "20261222-140000-timelapse.m4v" }))
+            }
+            "media_video_where" => Err("Invalid video path.".into()),
+            "media_video" => Ok(json!({ "path": args["path"], "size": 150_000 })),
+            _ => Ok(Value::Null),
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(
+            Options {
+                port: 0,
+                data_dir: dir.path().into(),
+                library_name: "Test".into(),
+                library_id: "lib1".into(),
+                address: None,
+                bridge_port: None,
+            },
+            &ca,
+            dispatch,
+            assets,
+        )
+        .await
+        .unwrap();
+        let s = hub.shared.clone();
+        let (_, token) = s.devices.lock().unwrap().add("iPhone", None).unwrap();
+        let (_, familiar) = s.devices.lock().unwrap().add("Mini", Some("familiar")).unwrap();
+        let viewer_link = hub.add_viewer("TV").unwrap();
+        let viewer_tok = viewer_link.rsplit("t=").next().unwrap().to_string();
+
+        let mut ph = HeaderMap::new();
+        ph.insert(header::AUTHORIZATION, format!("Bearer {token}").parse().unwrap());
+        let mut vh = HeaderMap::new();
+        vh.insert(header::AUTHORIZATION, format!("Bearer {viewer_tok}").parse().unwrap());
+
+        // media_video is allowed for both phone and viewer; export/cancel/status/reveal stay computer-only.
+        assert_eq!(call(State(s.clone()), Path("media_video".into()), ph.clone(), Some(Json(json!({"path": "media/kobra/2026/20261222-140000-timelapse.m4v"})))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("media_video".into()), vh.clone(), Some(Json(json!({"path": "media/kobra/2026/20261222-140000-timelapse.m4v"})))).await.status(), StatusCode::OK);
+        for blocked in ["media_timelapse_export", "media_export_status", "media_export_cancel", "media_reveal"] {
+            assert_eq!(call(State(s.clone()), Path(blocked.into()), ph.clone(), None).await.status(), StatusCode::FORBIDDEN, "{blocked} must be blocked on Hub");
+            assert_eq!(call(State(s.clone()), Path(blocked.into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{blocked} must be blocked for viewer");
+        }
+
+        // Streamed full download via ?t= query token and download=1.
+        let q = axum::extract::Query(MediaVideoQuery {
+            path: "media/kobra/2026/20261222-140000-timelapse.m4v".into(),
+            t: token.clone(),
+            download: true,
+        });
+        let r = media_video_bytes(State(s.clone()), HeaderMap::new(), q).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        assert_eq!(r.headers()[header::CONTENT_TYPE], "video/x-m4v");
+        assert_eq!(r.headers()[header::ACCEPT_RANGES], "bytes");
+        assert!(r.headers()[header::CONTENT_DISPOSITION].to_str().unwrap().starts_with("attachment;"));
+        let body = axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap();
+        assert_eq!(body.as_ref(), payload.as_slice());
+
+        // Byte-range request.
+        let mut rh = ph.clone();
+        rh.insert(header::RANGE, "bytes=100-199".parse().unwrap());
+        let q = axum::extract::Query(MediaVideoQuery {
+            path: "media/kobra/2026/20261222-140000-timelapse.m4v".into(),
+            t: String::new(),
+            download: false,
+        });
+        let r = media_video_bytes(State(s.clone()), rh, q).await;
+        assert_eq!(r.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(r.headers()[header::CONTENT_RANGE], "bytes 100-199/150000");
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        assert_eq!(body.as_ref(), &payload[100..200]);
+
+        // Auth & role checks.
+        let q_bad = axum::extract::Query(MediaVideoQuery {
+            path: "media/kobra/2026/20261222-140000-timelapse.m4v".into(),
+            t: familiar,
+            download: false,
+        });
+        assert_eq!(media_video_bytes(State(s.clone()), HeaderMap::new(), q_bad).await.status(), StatusCode::FORBIDDEN);
+        let q_none = axum::extract::Query(MediaVideoQuery {
+            path: "media/kobra/2026/20261222-140000-timelapse.m4v".into(),
+            t: String::new(),
+            download: false,
+        });
+        assert_eq!(media_video_bytes(State(s.clone()), HeaderMap::new(), q_none).await.status(), StatusCode::UNAUTHORIZED);
         hub.stop();
     }
 
