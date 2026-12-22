@@ -82,6 +82,8 @@ const PAGES = [
   } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
   { name: "vault-crop", nav: "Vault", then: async (p) => {
+    const back = p.locator("button:has-text('‹ Vault')");
+    if (await back.isVisible().catch(() => false)) await back.click();
     await p.click(".vault-card:has-text('Swing Bin')");
     await p.waitForSelector(".vault-print-pics");
     await p.click(".vault-print-pics button:has-text('Use as model picture') >> nth=0");
