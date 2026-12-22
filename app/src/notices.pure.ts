@@ -17,6 +17,7 @@ export const NOTICE_KINDS: Record<NoticeKind, { label: string; icon: string }> =
   drying_done: { label: "Drying done", icon: "flask" },
   desiccant_due: { label: "Desiccant due", icon: "flask" },
   humidity: { label: "Humidity climbing", icon: "spire" },
+  sensor_relinked: { label: "Sensor re-linked", icon: "spire" },
   vault_review: { label: "Models to look at", icon: "vault" },
   watcher_problem: { label: "Watch folder problem", icon: "vault" },
   maintenance_due: { label: "Maintenance due", icon: "anvil" },

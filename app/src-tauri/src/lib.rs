@@ -120,6 +120,8 @@ pub(crate) struct AppState {
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
+    /// Latest Homebridge sensors fetched, for ambiguous ID re-link detection.
+    pub(crate) last_homebridge_sensors: Mutex<Vec<spoolbook_sensors::Sensor>>,
     /// The filament catalog with your own filaments on top, and the stamp of
     /// your reagent files it was built from. Rebuilding it reads thousands of
     /// Lore files, so a reload only does that when your filaments changed.
@@ -147,6 +149,7 @@ impl AppState {
             hub_stage: Mutex::new(None),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
+            last_homebridge_sensors: Mutex::new(Vec::new()),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
             #[cfg(desktop)]
@@ -887,6 +890,7 @@ pub fn run() {
                 hub_stage: Mutex::new(None),
                 sensor_poll: Mutex::new(None),
                 sensor_error: Mutex::new(None),
+                last_homebridge_sensors: Mutex::new(Vec::new()),
                 reagents_cache: Mutex::new(None),
                 forwarder,
                 #[cfg(desktop)]
@@ -1023,6 +1027,8 @@ pub fn run() {
             network::network_finds,
             sensors::familiar_forget,
             sensors::sensor_error,
+            sensors::sensor_relink_candidates,
+            sensors::sensor_relink_confirm,
             forward::forward_get,
             forward::forward_set,
             forward::forward_status,
@@ -1037,6 +1043,7 @@ pub fn run() {
             ble::ble_set_listening,
             ble::ble_heard,
             ble::ble_sensor_add,
+            ble::ble_sensor_link_radio,
             ble::ble_sensor_update,
             ble::ble_sensor_forget
         ])

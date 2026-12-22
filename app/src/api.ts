@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, RelinkPrompt, ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1272,6 +1272,23 @@ export const api = {
     }
     return out;
   },
+  /** Ambiguous Apple Home / Homebridge sensors that need confirmation to re-link. */
+  async sensorRelinkCandidates(): Promise<RelinkPrompt[]> {
+    if (remote && !inHub) return call("sensor_relink_candidates");
+    return [];
+  },
+  /** Confirms re-linking a silent Apple Home / Homebridge sensor to a new sensor ID. */
+  async sensorRelinkConfirm(oldId: string, newId: string, newName: string, maker?: string, model?: string): Promise<void> {
+    if (remote && !inHub) {
+      return call("sensor_relink_confirm", {
+        oldId,
+        newId,
+        newName,
+        maker: maker ?? null,
+        model: model ?? null,
+      });
+    }
+  },
   /** Familiars that have reported, with what they hear. */
   async familiarList(): Promise<FamiliarReport[]> {
     if (remote && !inHub) return call("familiar_list");
@@ -1718,15 +1735,30 @@ export const api = {
       listening: previewBleListening,
       running: previewBleListening,
       error: null,
-      heard: previewBleHeard.map((h) => ({ ...h, added: addedIds.has(h.id) })),
+      heard: previewBleHeard.map((h) => ({ ...h, added: addedIds.has(h.id), added_id: addedIds.has(h.id) ? h.id : null })),
       added: previewBleAdded.map((a) => ({ ...a })),
     };
   },
-  async bleSensorAdd(id: string, name: string, model?: string): Promise<BleSensorRecord> {
-    if (inTauri) return call("ble_sensor_add", { id, name, model: model ?? null });
+  async bleSensorAdd(
+    id: string,
+    name: string,
+    model?: string,
+    opts?: { radioId?: string; serial?: string; note?: string; separate?: boolean },
+  ): Promise<BleSensorRecord> {
+    if (inTauri) {
+      return call("ble_sensor_add", {
+        id,
+        name,
+        model: model ?? null,
+        radioId: opts?.radioId ?? null,
+        serial: opts?.serial ?? null,
+        note: opts?.note ?? null,
+        separate: opts?.separate ?? null,
+      });
+    }
     if (inHub) throw new Error("Bluetooth sensors are configured on the computer running SpoolBook.");
     const norm = id.startsWith("ble:") ? id : `ble:${id}`;
-    const live = previewBleHeard.find((h) => h.id === norm);
+    const live = previewBleHeard.find((h) => h.id === norm || (opts?.radioId && h.radio_id === opts.radioId));
     const existing = previewBleAdded.find((a) => a.id === norm);
     const rec: BleSensorRecord = {
       id: norm,
@@ -1734,17 +1766,45 @@ export const api = {
       model: model ?? live?.model ?? existing?.model,
       last_battery_pct: live?.battery_pct ?? existing?.last_battery_pct,
       last_heard: live?.last_heard ?? existing?.last_heard,
+      short_id: live?.short_id ?? existing?.short_id,
+      serial: opts?.serial?.trim() || existing?.serial,
+      note: opts?.note?.trim() || existing?.note,
     };
     previewBleAdded = [...previewBleAdded.filter((a) => a.id !== norm), rec];
     return { ...rec };
   },
-  async bleSensorUpdate(id: string, name: string): Promise<BleSensorRecord> {
-    if (inTauri) return call("ble_sensor_update", { id, name });
+  async bleSensorLinkRadio(sensorId: string, radioId: string): Promise<BleSensorRecord> {
+    if (inTauri) return call("ble_sensor_link_radio", { sensorId, radioId });
+    if (inHub) throw new Error("Bluetooth sensors are configured on the computer running SpoolBook.");
+    const existing = previewBleAdded.find((a) => a.id === sensorId);
+    if (!existing) throw new Error(`Bluetooth sensor not found: ${sensorId}`);
+    const rec: BleSensorRecord = { ...existing, radios: { ...(existing.radios ?? {}), preview: radioId } };
+    previewBleAdded = previewBleAdded.map((a) => (a.id === sensorId ? rec : a));
+    return { ...rec };
+  },
+  async bleSensorUpdate(
+    id: string,
+    name: string,
+    opts?: { serial?: string; note?: string },
+  ): Promise<BleSensorRecord> {
+    if (inTauri) {
+      return call("ble_sensor_update", {
+        id,
+        name,
+        serial: opts?.serial ?? null,
+        note: opts?.note ?? null,
+      });
+    }
     if (inHub) throw new Error("Bluetooth sensors are configured on the computer running SpoolBook.");
     const norm = id.startsWith("ble:") ? id : `ble:${id}`;
     const existing = previewBleAdded.find((a) => a.id === norm);
     if (!existing) throw new Error(`Bluetooth sensor not found: ${norm}`);
-    const rec: BleSensorRecord = { ...existing, name: name.trim() || existing.name };
+    const rec: BleSensorRecord = {
+      ...existing,
+      name: name.trim() || existing.name,
+      serial: opts?.serial !== undefined ? opts.serial.trim() || undefined : existing.serial,
+      note: opts?.note !== undefined ? opts.note.trim() || undefined : existing.note,
+    };
     previewBleAdded = previewBleAdded.map((a) => (a.id === norm ? rec : a));
     return { ...rec };
   },
@@ -1834,16 +1894,20 @@ let previewKeepAwake: KeepAwake = {
 let previewBleListening = true;
 let previewBleAdded: BleSensorRecord[] = [
   {
-    id: "ble:A4:C1:38:C0:A6:01",
+    id: "ble:govee:H5074:A601",
     name: "Dry Box 1",
     model: "Govee H5074",
+    short_id: "A601",
     last_battery_pct: 84,
     last_heard: new Date(Date.now() - 45_000).toISOString().replace(/\.\d+Z$/, "Z"),
   },
 ];
 const previewBleHeard: BleHeardSensor[] = [
   {
-    id: "ble:A4:C1:38:C0:A6:01",
+    id: "ble:govee:H5074:A601",
+    radio_id: "A4:C1:38:C0:A6:01",
+    stable_key: "ble:govee:H5074:A601",
+    short_id: "A601",
     name: "Govee_H5074_A601",
     model: "Govee H5074",
     temp_c: 21.4,
@@ -1852,9 +1916,13 @@ const previewBleHeard: BleHeardSensor[] = [
     rssi: -58,
     last_heard: new Date(Date.now() - 45_000).toISOString().replace(/\.\d+Z$/, "Z"),
     added: true,
+    added_id: "ble:govee:H5074:A601",
   },
   {
-    id: "ble:A4:C1:38:7B:42:19",
+    id: "ble:mac:A4:C1:38:7B:42:19",
+    radio_id: "A4:C1:38:7B:42:19",
+    stable_key: "ble:mac:A4:C1:38:7B:42:19",
+    short_id: "7B4219",
     name: "ATC_7B4219",
     model: "Xiaomi LYWSD03MMC",
     temp_c: 20.8,

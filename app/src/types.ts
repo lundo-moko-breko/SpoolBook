@@ -711,7 +711,7 @@ export interface Place {
   /** A site's street address, optional. */
   address?: string;
   /** A temperature/humidity sensor read for this location (Homebridge, Familiar, or Bluetooth). */
-  sensor?: { source: "homebridge" | "familiar" | "ble"; id: string; name: string };
+  sensor?: { source: "homebridge" | "familiar" | "ble"; id: string; name: string; maker?: string; model?: string };
   notes?: string;
   [k: string]: unknown;
 }
@@ -1828,7 +1828,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "sensor_relinked" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the
@@ -2099,10 +2099,19 @@ export interface BleSensorRecord {
   model?: string;
   last_battery_pct?: number;
   last_heard?: string;
+  radios?: Record<string, string>;
+  per_computer?: boolean;
+  aliases?: string[];
+  serial?: string;
+  note?: string;
+  short_id?: string;
 }
 
 export interface BleHeardSensor {
   id: string;
+  radio_id: string;
+  stable_key?: string | null;
+  short_id?: string | null;
   name?: string | null;
   model: string;
   temp_c?: number | null;
@@ -2111,6 +2120,9 @@ export interface BleHeardSensor {
   rssi?: number | null;
   last_heard: string;
   added: boolean;
+  added_id?: string | null;
+  clash_with_id?: string | null;
+  clash_with_name?: string | null;
 }
 
 export interface BleHeardResponse {
@@ -2119,4 +2131,14 @@ export interface BleHeardResponse {
   error?: string | null;
   heard: BleHeardSensor[];
   added: BleSensorRecord[];
+}
+
+/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Settings › Sensors). */
+export interface RelinkPrompt {
+  old_id: string;
+  old_name: string;
+  place_id: string;
+  place_name: string;
+  source: string;
+  candidates: SensorNow[];
 }

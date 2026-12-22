@@ -57,6 +57,135 @@ pub enum BleDecode {
     Unknown,
 }
 
+/// Stable cross-computer identity derived from a BLE advertisement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BleIdentity {
+    /// Canonical `ble:`-prefixed library ID, e.g. `ble:govee:H5074:A072`
+    /// or `ble:mac:A4:C1:38:11:22:33`.
+    pub id: String,
+    /// Short human-visible identifier matching the end of the Bluetooth name
+    /// (e.g. `A072` for Govee, `112233` for Xiaomi/ATC).
+    pub short_id: String,
+}
+
+/// Derives a stable cross-computer library ID from a BLE advertisement when a
+/// known maker pattern or embedded hardware MAC address is present.
+///
+/// Returns `None` when the advertisement has no stable identifier (callers
+/// should fall back to the per-computer radio ID and mark `per_computer: true`).
+pub fn stable_key(
+    name: Option<&str>,
+    service_data: &[(u16, &[u8])],
+    manufacturer: &[(u16, &[u8])],
+) -> Option<BleIdentity> {
+    // 1. Govee device names: Govee_H5074_A072, GVH5075_1234, GVH5102_C1B9, Govee_H5179_ABCD, etc.
+    if let Some(raw_name) = name {
+        if let Some((model, suffix)) = parse_govee_name(raw_name) {
+            return Some(BleIdentity {
+                id: format!("ble:govee:{model}:{suffix}"),
+                short_id: suffix,
+            });
+        }
+    }
+
+    // 2. Xiaomi / ATC on UUID 0x181A (pvvx 15B LE MAC, ATC1441 13B BE MAC).
+    for &(uuid, data) in service_data {
+        if uuid == UUID_ENV_SENSING {
+            let mac = match data.len() {
+                15 => Some([data[5], data[4], data[3], data[2], data[1], data[0]]),
+                13 => Some([data[0], data[1], data[2], data[3], data[4], data[5]]),
+                _ => None,
+            };
+            if let Some(id) = mac.and_then(mac_identity) {
+                return Some(id);
+            }
+        }
+    }
+
+    // 3. Xiaomi MiBeacon (0xFE95): bit 4 of frame_ctrl (0x0010) means MAC at bytes 5..11 (LE).
+    for &(uuid, data) in service_data {
+        if uuid == UUID_XIAOMI_MIBEACON && data.len() >= 11 {
+            let frame_ctrl = u16::from_le_bytes([data[0], data[1]]);
+            if (frame_ctrl & 0x0010) != 0 {
+                let mac = [data[10], data[9], data[8], data[7], data[6], data[5]];
+                if let Some(id) = mac_identity(mac) {
+                    return Some(id);
+                }
+            }
+        }
+    }
+
+    // 4. SwitchBot manufacturer data (0x0969) carries big-endian MAC in bytes 0..6.
+    let has_sb_svc = service_data.iter().any(|&(uuid, data)| {
+        uuid == UUID_SWITCHBOT
+            && !data.is_empty()
+            && matches!(data[0] & 0x7F, 0x54 | 0x74 | 0x69 | 0x49 | 0x77)
+    });
+    for &(cid, data) in manufacturer {
+        if cid == MFG_SWITCHBOT && ((has_sb_svc && data.len() >= 11) || data.len() == 12) {
+            let mac = [data[0], data[1], data[2], data[3], data[4], data[5]];
+            if let Some(id) = mac_identity(mac) {
+                return Some(id);
+            }
+        }
+    }
+
+    None
+}
+
+/// Extracts the short human-visible ID from a stable `ble:` key, if any.
+pub fn short_id_from_key(id: &str) -> Option<String> {
+    if let Some(rest) = id.strip_prefix("ble:govee:") {
+        let (_, suffix) = rest.split_once(':')?;
+        if suffix.len() == 4 && suffix.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Some(suffix.to_ascii_uppercase());
+        }
+    } else if let Some(mac) = id.strip_prefix("ble:mac:") {
+        let parts: Vec<&str> = mac.split(':').collect();
+        if parts.len() == 6 && parts.iter().all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_hexdigit())) {
+            return Some(format!("{}{}{}", parts[3], parts[4], parts[5]).to_ascii_uppercase());
+        }
+    }
+    None
+}
+
+fn parse_govee_name(raw: &str) -> Option<(String, String)> {
+    let trimmed = raw.trim();
+    let upper = trimmed.to_ascii_uppercase();
+    let after_prefix = upper
+        .strip_prefix("GOVEE_")
+        .or_else(|| upper.strip_prefix("GV"))?;
+    let (model, suffix) = after_prefix.split_once('_')?;
+    // Model: 'H' followed by 4 digits (e.g. H5074, H5075, H5102, H5179).
+    let model_bytes = model.as_bytes();
+    if model_bytes.len() != 5
+        || model_bytes[0] != b'H'
+        || !model_bytes[1..].iter().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    // Suffix: 4 hex characters (last 2 bytes of hardware MAC).
+    if suffix.len() != 4 || !suffix.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some((model.to_string(), suffix.to_string()))
+}
+
+fn mac_identity(mac: [u8; 6]) -> Option<BleIdentity> {
+    if mac == [0u8; 6] || mac == [0xFFu8; 6] {
+        return None;
+    }
+    let formatted = format!(
+        "{:02X}:{:02X}:{:02X}:{:02X}:{:02X}:{:02X}",
+        mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]
+    );
+    let short_id = format!("{:02X}{:02X}{:02X}", mac[3], mac[4], mac[5]);
+    Some(BleIdentity {
+        id: format!("ble:mac:{formatted}"),
+        short_id,
+    })
+}
+
 /// Decodes a BLE advertisement from a supported hygrometer.
 ///
 /// `service_data`: `(16-bit UUID, bytes)` pairs (payload after the 2-byte UUID).
@@ -1074,5 +1203,65 @@ mod tests {
             decode(Some("Random"), &[(0x1234, &[0xFF; 20])], &[(0x004C, &[0x02, 0x15])]),
             BleDecode::Unknown
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // Stable cross-computer keys
+    // -------------------------------------------------------------------------
+
+    #[test]
+    fn stable_key_govee_name_variants() {
+        let h5074 = stable_key(Some("Govee_H5074_a072"), &[], &[]).unwrap();
+        assert_eq!(h5074.id, "ble:govee:H5074:A072");
+        assert_eq!(h5074.short_id, "A072");
+
+        let h5075 = stable_key(Some("GVH5075_1234"), &[], &[]).unwrap();
+        assert_eq!(h5075.id, "ble:govee:H5075:1234");
+        assert_eq!(h5075.short_id, "1234");
+
+        let h5102 = stable_key(Some("GVH5102_c1b9"), &[], &[]).unwrap();
+        assert_eq!(h5102.id, "ble:govee:H5102:C1B9");
+        assert_eq!(h5102.short_id, "C1B9");
+
+        let h5179 = stable_key(Some("Govee_H5179_ABCD"), &[], &[]).unwrap();
+        assert_eq!(h5179.id, "ble:govee:H5179:ABCD");
+        assert_eq!(h5179.short_id, "ABCD");
+
+        // Invalid suffix (non-hex or wrong length) returns None.
+        assert_eq!(stable_key(Some("Govee_H5074_ZZZZ"), &[], &[]), None);
+        assert_eq!(stable_key(Some("Govee_H5074_A0"), &[], &[]), None);
+    }
+
+    #[test]
+    fn stable_key_xiaomi_pvvx_and_atc1441_mac() {
+        // pvvx 15-byte custom: MAC reversed in bytes 0..6 -> A4:C1:38:33:22:11
+        let pvvx = [
+            0x11, 0x22, 0x33, 0x38, 0xC1, 0xA4, 0x29, 0x09, 0xCC, 0x12, 0xA9, 0x0B, 88, 12, 0,
+        ];
+        let id = stable_key(Some("ATC_332211"), &[(0x181A, &pvvx)], &[]).unwrap();
+        assert_eq!(id.id, "ble:mac:A4:C1:38:33:22:11");
+        assert_eq!(id.short_id, "332211");
+
+        // ATC1441 13-byte: MAC big-endian in bytes 0..6 -> A4:C1:38:11:22:33
+        let atc = [
+            0xA4, 0xC1, 0x38, 0x11, 0x22, 0x33, 0x00, 0xD9, 39, 75, 0x0B, 0x9A, 0x05,
+        ];
+        let id2 = stable_key(None, &[(0x181A, &atc)], &[]).unwrap();
+        assert_eq!(id2.id, "ble:mac:A4:C1:38:11:22:33");
+        assert_eq!(id2.short_id, "112233");
+
+        // All-zero MAC is rejected.
+        let zeros = [0u8; 13];
+        assert_eq!(stable_key(None, &[(0x181A, &zeros)], &[]), None);
+    }
+
+    #[test]
+    fn stable_key_unknown_returns_none_and_short_id_helper_works() {
+        let bthome = [0x40, 0x02, 0xC4, 0x09, 0x03, 0xBF, 0x13];
+        assert_eq!(stable_key(Some("DIY-sensor"), &[(0xFCD2, &bthome)], &[]), None);
+
+        assert_eq!(short_id_from_key("ble:govee:H5074:A072").as_deref(), Some("A072"));
+        assert_eq!(short_id_from_key("ble:mac:A4:C1:38:11:22:33").as_deref(), Some("112233"));
+        assert_eq!(short_id_from_key("ble:11111111-2222-3333-4444-555555555555"), None);
     }
 }

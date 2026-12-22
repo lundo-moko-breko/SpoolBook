@@ -4965,3 +4965,71 @@ html.dock .lore-sheet-handle {
   min-width: 0;
   max-width: 100%;
 }
+
+/* Stable BLE IDs, search, edit form, clash & relink prompts */
+.ble-search-row {
+  margin-bottom: 10px;
+}
+.ble-search-row .search {
+  width: 100%;
+  max-width: 420px;
+}
+.ble-short-id {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink-2);
+  letter-spacing: 0.03em;
+}
+.ble-edit-form {
+  display: grid;
+  gap: 6px;
+  max-width: 380px;
+}
+.ble-edit-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+.ble-edit-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ble-row-clash {
+  border-color: var(--warn);
+}
+.ble-clash-prompt {
+  font-size: 0.85rem;
+  color: var(--warn);
+  margin-top: 2px;
+}
+.ble-relink-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 6%, var(--panel));
+  margin-bottom: 14px;
+}
+.ble-relink-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.ble-relink-prompt {
+  display: grid;
+  gap: 6px;
+}
+.ble-relink-head {
+  display: grid;
+  gap: 2px;
+}
