@@ -14,7 +14,7 @@ import type { Artifact, QueueChoices, StoredRecord } from "../types";
 import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
 import CloseX from "./CloseX";
-import { PlateCheckPanel } from "./CameraWatch";
+import { PlateCheckPanel, useWatch } from "./CameraWatch";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -30,6 +30,7 @@ const sameMaterial = (a?: string, b?: string) => {
 /** The last options used on each printer (this device). */
 interface PrintOpts {
   timelapse?: boolean;
+  spoolbookTimelapse?: boolean;
   ai?: boolean;
   level?: boolean;
   resonance?: boolean;
@@ -101,7 +102,12 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [map, setMap] = useState<Record<number, number>>({});
+  const watchStatus = useWatch();
+  const printerWatch = watchStatus?.printers.find((p) => p.id === entry.id);
+  const watchRunning = !!(watchStatus?.settings.on && printerWatch?.watch.on !== false);
+  const watchDefaultTl = !!printerWatch?.watch.timelapse_default;
   const [timelapse, setTimelapse] = useState(!!saved.timelapse);
+  const [spoolbookTimelapse, setSpoolbookTimelapse] = useState(saved.spoolbookTimelapse ?? watchDefaultTl);
   const [aiDetect, setAiDetect] = useState(!!saved.ai);
   const [level, setLevel] = useState(saved.level ?? true);
   const [resonance, setResonance] = useState(!!saved.resonance);
@@ -112,6 +118,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   useEffect(() => {
     const o = readOpts(targetId);
     setTimelapse(!!o.timelapse);
+    const pw = watchStatus?.printers.find((p) => p.id === targetId);
+    setSpoolbookTimelapse(o.spoolbookTimelapse ?? !!pw?.watch.timelapse_default);
     setAiDetect(!!o.ai);
     setLevel(o.level ?? true);
     setResonance(!!o.resonance);
@@ -285,7 +293,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         material: r.f.material || r.slot!.material || "PLA",
       }));
       const temp = dryTemp ?? dryTempFor(file.filaments[0]?.material);
-      writeOpts(entry.id, { timelapse, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
+      writeOpts(entry.id, { timelapse, spoolbookTimelapse: l.camera ? spoolbookTimelapse : undefined, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
       const plan: RunSlot[] = rows.map((r) => ({
         index: r.f.index,
         slot: r.slot!.index,
@@ -297,7 +305,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       }));
       const args: QueueChoices["args"] = {
         map: sm,
-        timelapse,
+        timelapse: (l.control === "bambu" || l.control === "anycubic") ? timelapse : false,
+        ...(l.camera ? { spoolbook_timelapse: watchRunning && spoolbookTimelapse } : {}),
         ai_detect: aiDetect,
         auto_leveling: level,
         vibration_compensation: resonance,
@@ -439,7 +448,23 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         )}
         {file && (
           <div className="start-options">
-            <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Timelapse</label>
+            {(l.control === "bambu" || l.control === "anycubic") ? (
+              <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Printer timelapse</label>
+            ) : (
+              <span className="small muted">This printer doesn't make its own timelapse over the network.</span>
+            )}
+            {l.camera && (
+              <label className="check" title={watchRunning ? "Records frames on the computer running camera watching while this print runs" : "Turn on Camera watch for this printer in Settings › Camera watch to record a SpoolBook timelapse"}>
+                <input
+                  type="checkbox"
+                  checked={watchRunning && spoolbookTimelapse}
+                  disabled={!watchRunning}
+                  onChange={(e) => setSpoolbookTimelapse(e.target.checked)}
+                />{" "}
+                SpoolBook timelapse
+                {!watchRunning && <span className="small muted"> (camera watching isn't running for this printer)</span>}
+              </label>
+            )}
             {!bambu && <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>}
           </div>
         )}

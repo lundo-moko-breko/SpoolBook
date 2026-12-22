@@ -4,6 +4,7 @@ import { useWorkshop } from "../workshop";
 import type { Artifact, MediaFilter, MediaItem, StoredRecord } from "../types";
 import type { PrintRecord } from "../prints";
 import { isRun } from "../printRuns";
+import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 
 const PAGE_SIZE = 100;
 
@@ -139,7 +140,7 @@ export default function MediaPage(props: { focus?: string }) {
   }, [props.focus, focusHandled, loading, items]);
 
   useEffect(() => {
-    if (!openItem?.path) {
+    if (!openItem?.path || openItem.kind === "timelapse") {
       setOpenSrc(null);
       return;
     }
@@ -261,24 +262,35 @@ export default function MediaPage(props: { focus?: string }) {
               const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
               const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
               const st = statusLabel(item.status);
+              const isTl = item.kind === "timelapse";
+              const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
               return (
                 <button
                   key={item.path}
                   type="button"
-                  className="media-card"
+                  className={`media-card${isTl ? " media-card-tl" : ""}`}
                   onClick={() => setOpenItem(item)}
                 >
                   <div className="media-card-img">
-                    <MediaThumb path={item.path} alt={mTitle || item.file || "Print picture"} />
+                    {thumbPath ? (
+                      <MediaThumb path={thumbPath} alt={mTitle || item.file || (isTl ? "Timelapse" : "Print picture")} />
+                    ) : (
+                      <div className="media-thumb-ph" aria-hidden="true" />
+                    )}
+                    {isTl && (
+                      <span className="tl-badge">
+                        ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                      </span>
+                    )}
                     {item.favourite && (
                       <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
                     )}
                     {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
                   </div>
                   <div className="media-card-meta">
-                    <div className="media-card-title">{mTitle || item.file || "Print picture"}</div>
+                    <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
                     <div className="media-card-sub muted small">
-                      {[pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+                      {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                 </button>
@@ -300,7 +312,16 @@ export default function MediaPage(props: { focus?: string }) {
         </>
       )}
 
-      {openItem && (
+      {openItem && openItem.kind === "timelapse" && (
+        <TimelapsePlayer
+          item={openItem}
+          title={openModel?.title || openItem.file || "Timelapse"}
+          subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+          onClose={() => setOpenItem(null)}
+        />
+      )}
+
+      {openItem && openItem.kind !== "timelapse" && (
         <div className="modal-scrim media-lightbox-scrim" role="dialog" aria-modal="true" aria-label="Print picture" onClick={() => setOpenItem(null)}>
           <div className="modal media-lightbox" onClick={(e) => e.stopPropagation()}>
             <div className="media-lightbox-head">

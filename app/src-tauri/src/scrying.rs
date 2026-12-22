@@ -879,6 +879,9 @@ pub struct StartArgs {
     /// You confirmed printing a file that doesn't say which printer it's for.
     #[serde(default)]
     pub allow_unknown: bool,
+    /// Record a SpoolBook timelapse for this job (written to `watching/jobs/<printer>.json`).
+    #[serde(default)]
+    pub spoolbook_timelapse: Option<bool>,
 }
 
 /// Refuses a file sliced for another printer model, and (unless you said so)
@@ -968,7 +971,16 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     check_fits(state, &a.id, &info, a.allow_nozzle, a.allow_unknown)?;
     let c = match control(state, &a.id)? {
         Control::Lan(c, host) => (c, host),
-        Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1)),
+        Control::Bambu(c, t) => {
+            if let Some(want) = a.spoolbook_timelapse {
+                crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
+            }
+            let res = bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1));
+            if res.is_err() && a.spoolbook_timelapse.is_some() {
+                crate::watching::clear_job_timelapse_request(state, &a.id);
+            }
+            return res;
+        }
         Control::Moonraker(_) => return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into()),
     };
     let (c, host) = c;
@@ -985,7 +997,18 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
     let mut c = c.lock().unwrap();
     let w = lan_watch(&mut c, &host);
-    let calibration_taken = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts)?;
+    if let Some(want) = a.spoolbook_timelapse {
+        crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
+    }
+    let calibration_taken = match anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts) {
+        Ok(v) => v,
+        Err(e) => {
+            if a.spoolbook_timelapse.is_some() {
+                crate::watching::clear_job_timelapse_request(state, &a.id);
+            }
+            return Err(e);
+        }
+    };
     let mut dry_problem = None;
     if let Some(d) = &a.dry {
         let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();

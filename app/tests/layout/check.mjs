@@ -58,6 +58,9 @@ const PAGES = [
     await p.click(".live-mini:has-text('H2D')");
     await p.click("button:has-text('Print a file')");
     await p.waitForSelector(".start-row");
+    const hasPrinterTl = await p.locator(".start-options:has-text('Printer timelapse')").count();
+    const hasSpoolbookTl = await p.locator(".start-options:has-text('SpoolBook timelapse')").count();
+    if (!hasPrinterTl || !hasSpoolbookTl) throw new Error("expected both Printer timelapse and SpoolBook timelapse checkboxes in Start print dialog");
   } },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
@@ -70,6 +73,12 @@ const PAGES = [
     await p.waitForSelector(".media-card");
     await p.click(".media-card >> nth=0");
     await p.waitForSelector(".media-lightbox");
+  } },
+  { name: "media-timelapse-player", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card-tl");
+    await p.click(".media-card-tl >> nth=0");
+    await p.waitForSelector(".tl-modal");
+    await p.waitForSelector(".tl-controls");
   } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
   { name: "vault-crop", nav: "Vault", then: async (p) => {

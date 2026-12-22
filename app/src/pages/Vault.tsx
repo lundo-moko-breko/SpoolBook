@@ -3,6 +3,7 @@ import { api, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
+import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 import { isRun } from "../printRuns";
 import ModelViewer from "../components/ModelViewer";
 import ProjectViewer from "../components/ProjectViewer";
@@ -1094,9 +1095,10 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
         const pics = list.filter((m) => !!m.path);
         setItems(pics);
         for (const m of pics) {
-          if (!m.path) continue;
+          const thumbPath = m.kind === "timelapse" ? (m.last_frame || m.first_frame || null) : m.path;
+          if (!m.path || !thumbPath) continue;
           try {
-            const u = await api.mediaPicture(m.path);
+            const u = await api.mediaPicture(thumbPath);
             if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
           } catch {
             /* best-effort */
@@ -1184,6 +1186,7 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
       <div className="vault-print-pics-grid">
         {items.map((item) => {
           if (!item.path) return null;
+          const isTl = item.kind === "timelapse";
           const url = urls[item.path];
           const meta = picMeta(item.path);
           const fav = meta?.favourite ?? !!item.favourite;
@@ -1194,15 +1197,20 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
                 type="button"
                 className="vault-print-pic-thumb"
                 onClick={() => setOpen(item)}
-                title="View print picture"
+                title={isTl ? "Play timelapse" : "View print picture"}
               >
-                {url ? <img src={url} alt={item.file || "Print picture"} loading="lazy" /> : <div className="media-thumb-ph" />}
+                {url ? <img src={url} alt={item.file || (isTl ? "Timelapse" : "Print picture")} loading="lazy" /> : <div className="media-thumb-ph" />}
+                {isTl && (
+                  <span className="tl-badge">
+                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                  </span>
+                )}
                 {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
               </button>
               <div className="vault-print-pic-meta small muted">
-                {[companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
+                {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
               </div>
-              {!wallLink && (
+              {!wallLink && !isTl && (
                 <div className="vault-print-pic-actions">
                   <button
                     type="button"
@@ -1230,7 +1238,16 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
         })}
       </div>
 
-      {open && open.path && (
+      {open && open.kind === "timelapse" && (
+        <TimelapsePlayer
+          item={open}
+          title={props.a.title}
+          subtitle={[companionName(open.companion), open.taken_at ? showWhen(open.taken_at) : "", statusText(open.status)].filter(Boolean).join(" · ")}
+          onClose={() => setOpen(null)}
+        />
+      )}
+
+      {open && open.path && open.kind !== "timelapse" && (
         <div className="modal-scrim media-lightbox-scrim" role="dialog" aria-modal="true" aria-label="Print picture" onClick={() => setOpen(null)}>
           <div className="modal media-lightbox" onClick={(e) => e.stopPropagation()}>
             <div className="media-lightbox-head">

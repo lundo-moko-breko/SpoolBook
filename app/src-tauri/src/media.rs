@@ -1,12 +1,14 @@
-//! Finished-print pictures, model linking, and gallery queries (M1 & M2).
+//! Finished-print pictures, timelapses, model linking, and gallery queries (M1, M2, Timelapse).
 //!
 //! Library files:
 //! - `media/<companion-id>/<yyyy>/<yyyymmdd-hhmmss>-finished.jpg`
 //! - `media/<companion-id>/<yyyy>/<yyyymmdd-hhmmss>-finished.json`
+//! - `media/<companion-id>/<yyyy>/<yyyymmdd-hhmmss>-timelapse/0001.jpg`
+//! - `media/<companion-id>/<yyyy>/<yyyymmdd-hhmmss>-timelapse.json`
 //!
-//! Print records (`prints/<yyyy>/<id>.json`) are never modified; each picture
-//! carries its own sidecar with `print_id` and `model_id`, filled at capture time
-//! when matched, or computed on read for older sidecars without rewriting them.
+//! Print records (`prints/<yyyy>/<id>.json`) are never modified; each picture or
+//! timelapse carries its own sidecar with `print_id` and `model_id`, filled at
+//! capture time when matched, or computed on read for older sidecars without rewriting them.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -23,6 +25,9 @@ use crate::{err, AppState, CmdResult};
 
 const MAX_LONG_EDGE: u32 = 1920;
 const JPEG_QUALITY: u8 = 85;
+pub(crate) const TIMELAPSE_MAX_WIDTH: u32 = 1280;
+pub(crate) const TIMELAPSE_JPEG_QUALITY: u8 = 75;
+pub(crate) const MIN_FREE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 /// Maximum difference between a print's `end` and a picture's `taken_at` when
 /// job IDs are not both available (10 minutes).
 const MATCH_WINDOW_SECS: i64 = 600;
@@ -56,6 +61,48 @@ pub struct MediaSidecar {
     pub reason_detail: Option<String>,
 }
 
+/// Sidecar JSON stored beside each SpoolBook timelapse folder (or alone when it could not start).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TimelapseSidecar {
+    pub schema: u32,
+    pub kind: String,
+    pub companion: String,
+    pub job: Option<String>,
+    pub file: Option<String>,
+    pub status: String,
+    pub started_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended_at: Option<String>,
+    pub print_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<String>,
+    /// Relative library folder path containing `0001.jpg ...`, or `null` if never started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    #[serde(default)]
+    pub frame_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interval_secs: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pacing: Option<String>,
+    #[serde(default)]
+    pub gaps: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_detail: Option<String>,
+}
+
+/// Response returned by `media_timelapse`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MediaTimelapse {
+    pub frames: Vec<String>,
+}
+
 /// Summary returned to the UI by `media_for_print`, `media_for_model`, and `media_list`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MediaItem {
@@ -79,6 +126,18 @@ pub struct MediaItem {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frame_count: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ended_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interval_secs: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gaps: Option<usize>,
 }
 
 /// Filter and paging arguments for `media_list`.
@@ -103,7 +162,9 @@ pub struct MediaFilter {
 }
 
 /// Validates that `path` is a plain relative path under `media/` ending in `.jpg`.
-/// Refuses absolute paths, `..`, `.`, backslashes, NUL bytes, or empty segments.
+/// Accepts either `media/<comp>/<yyyy>/<file>.jpg` or a timelapse frame
+/// `media/<comp>/<yyyy>/<stamp>-timelapse/<frame>.jpg`.
+/// Refuses absolute paths, `..`, `.`, backslashes, NUL bytes, colons, or empty segments.
 pub(crate) fn validate_media_path(path: &str) -> CmdResult<()> {
     if path.is_empty()
         || path.starts_with('/')
@@ -122,6 +183,33 @@ pub(crate) fn validate_media_path(path: &str) -> CmdResult<()> {
     for seg in &parts {
         if seg.is_empty() || *seg == "." || *seg == ".." {
             return Err("Invalid media path.".into());
+        }
+    }
+    let valid_shape = parts.len() == 4 || (parts.len() == 5 && parts[3].ends_with("-timelapse"));
+    if !valid_shape {
+        return Err("Invalid media path.".into());
+    }
+    Ok(())
+}
+
+/// Validates a timelapse folder path (`media/<comp>/<yyyy>/<stamp>-timelapse`).
+pub(crate) fn validate_timelapse_folder(path: &str) -> CmdResult<()> {
+    if path.is_empty()
+        || path.starts_with('/')
+        || path.contains('\\')
+        || path.contains('\0')
+        || path.contains(':')
+        || !path.starts_with("media/")
+    {
+        return Err("Invalid timelapse path.".into());
+    }
+    let parts: Vec<&str> = path.split('/').collect();
+    if parts.len() != 4 || parts[0] != "media" || !parts[3].ends_with("-timelapse") {
+        return Err("Invalid timelapse path.".into());
+    }
+    for seg in &parts {
+        if seg.is_empty() || *seg == "." || *seg == ".." {
+            return Err("Invalid timelapse path.".into());
         }
     }
     Ok(())
@@ -159,11 +247,8 @@ pub(crate) fn parse_rfc3339_secs(t: &str) -> Option<i64> {
     Some(days * 86400 + hms[0] * 3600 + hms[1] * 60 + hms[2])
 }
 
-/// Builds `(image_path, sidecar_path)` from `companion` and an RFC 3339 `taken_at` timestamp:
-/// `media/<companion>/<yyyy>/<yyyymmdd-hhmmss>-finished.{jpg,json}`.
-pub(crate) fn finished_paths(companion: &str, taken_at: &str) -> (String, String) {
-    let comp = safe_segment(companion);
-    let (year, stamp) = if taken_at.len() >= 19 && taken_at.as_bytes().get(10) == Some(&b'T') {
+fn timestamp_parts(taken_at: &str) -> (String, String) {
+    if taken_at.len() >= 19 && taken_at.as_bytes().get(10) == Some(&b'T') {
         let y = &taken_at[0..4];
         let m = &taken_at[5..7];
         let d = &taken_at[8..10];
@@ -173,9 +258,25 @@ pub(crate) fn finished_paths(companion: &str, taken_at: &str) -> (String, String
         (y.to_string(), format!("{y}{m}{d}-{hh}{mm}{ss}"))
     } else {
         ("unknown".into(), "00000000-000000".into())
-    };
+    }
+}
+
+/// Builds `(image_path, sidecar_path)` from `companion` and an RFC 3339 `taken_at` timestamp:
+/// `media/<companion>/<yyyy>/<yyyymmdd-hhmmss>-finished.{jpg,json}`.
+pub(crate) fn finished_paths(companion: &str, taken_at: &str) -> (String, String) {
+    let comp = safe_segment(companion);
+    let (year, stamp) = timestamp_parts(taken_at);
     let base = format!("media/{comp}/{year}/{stamp}-finished");
     (format!("{base}.jpg"), format!("{base}.json"))
+}
+
+/// Builds `(folder_path, sidecar_path)` for a SpoolBook timelapse:
+/// `media/<companion>/<yyyy>/<yyyymmdd-hhmmss>-timelapse` and `...-timelapse.json`.
+pub(crate) fn timelapse_paths(companion: &str, started_at: &str) -> (String, String) {
+    let comp = safe_segment(companion);
+    let (year, stamp) = timestamp_parts(started_at);
+    let folder = format!("media/{comp}/{year}/{stamp}-timelapse");
+    (folder.clone(), format!("{folder}.json"))
 }
 
 /// Resizes `bytes` if either dimension exceeds 1920 px and encodes as JPEG (~quality 85).
@@ -202,18 +303,82 @@ pub(crate) fn encode_jpeg_max_1920(bytes: &[u8]) -> CmdResult<Vec<u8>> {
     Ok(out)
 }
 
+/// Resizes `bytes` so width is at most 1280 px (preserving aspect ratio) and encodes as JPEG (~quality 75).
+pub(crate) fn encode_jpeg_max_1280(bytes: &[u8]) -> CmdResult<Vec<u8>> {
+    let img = spoolbook_watch::image::load_from_memory(bytes)
+        .map_err(|e| format!("Couldn't decode camera picture: {e}"))?;
+    let resized = if img.width() > TIMELAPSE_MAX_WIDTH {
+        let new_h = ((img.height() as u64 * TIMELAPSE_MAX_WIDTH as u64) / img.width() as u64).max(1) as u32;
+        img.resize_exact(
+            TIMELAPSE_MAX_WIDTH,
+            new_h,
+            spoolbook_watch::image::imageops::FilterType::Triangle,
+        )
+    } else {
+        img
+    };
+    let rgb = resized.to_rgb8();
+    let mut out = Vec::new();
+    let mut enc = spoolbook_watch::image::codecs::jpeg::JpegEncoder::new_with_quality(
+        &mut out,
+        TIMELAPSE_JPEG_QUALITY,
+    );
+    enc.encode_image(&rgb)
+        .map_err(|e| format!("Couldn't encode JPEG: {e}"))?;
+    Ok(out)
+}
+
+/// Returns true if `bytes_free` is at least 2 GB.
+pub(crate) fn has_enough_space(bytes_free: u64) -> bool {
+    bytes_free >= MIN_FREE_BYTES
+}
+
+/// Best-effort free disk space check for `path` (uses `df -k` on Unix; no new crates).
+pub(crate) fn available_space_bytes(path: &Path) -> Option<u64> {
+    #[cfg(unix)]
+    {
+        let out = std::process::Command::new("df")
+            .arg("-k")
+            .arg(path)
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let text = String::from_utf8_lossy(&out.stdout);
+        let line = text.lines().nth(1)?;
+        let cols: Vec<&str> = line.split_whitespace().collect();
+        let avail_kib: u64 = cols.get(3)?.parse().ok()?;
+        Some(avail_kib.saturating_mul(1024))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        None
+    }
+}
+
 /// Returns true if `sidecar` belongs to the print record `print_val`:
 /// - `companion` must match;
 /// - if both `sidecar.job` and `print.job` are known and non-empty, they must be equal;
 /// - otherwise, `print.end` must be within 10 minutes (600 s) of `sidecar.taken_at`.
 pub(crate) fn matches_print(sidecar: &MediaSidecar, print_val: &Value) -> bool {
+    matches_print_fields(&sidecar.companion, sidecar.job.as_deref(), &sidecar.taken_at, print_val)
+}
+
+pub(crate) fn matches_timelapse_print(sidecar: &TimelapseSidecar, print_val: &Value) -> bool {
+    let stamp = sidecar.ended_at.as_deref().unwrap_or(&sidecar.started_at);
+    matches_print_fields(&sidecar.companion, sidecar.job.as_deref(), stamp, print_val)
+}
+
+fn matches_print_fields(companion: &str, job: Option<&str>, stamp: &str, print_val: &Value) -> bool {
     let Some(p_comp) = print_val.get("companion").and_then(Value::as_str) else {
         return false;
     };
-    if p_comp != sidecar.companion {
+    if p_comp != companion {
         return false;
     }
-    let s_job = sidecar.job.as_deref().filter(|s| !s.is_empty());
+    let s_job = job.filter(|s| !s.is_empty());
     let p_job = print_val.get("job").and_then(Value::as_str).filter(|s| !s.is_empty());
     if let (Some(sj), Some(pj)) = (s_job, p_job) {
         return sj == pj;
@@ -221,7 +386,7 @@ pub(crate) fn matches_print(sidecar: &MediaSidecar, print_val: &Value) -> bool {
     let Some(p_end) = print_val.get("end").and_then(Value::as_str) else {
         return false;
     };
-    let (Some(taken_s), Some(end_s)) = (parse_rfc3339_secs(&sidecar.taken_at), parse_rfc3339_secs(p_end)) else {
+    let (Some(taken_s), Some(end_s)) = (parse_rfc3339_secs(stamp), parse_rfc3339_secs(p_end)) else {
         return false;
     };
     (taken_s - end_s).abs() <= MATCH_WINDOW_SECS
@@ -237,6 +402,13 @@ fn find_matching_print(lib: &Library, sidecar: &MediaSidecar) -> Option<Value> {
 fn find_matching_print_id(lib: &Library, sidecar: &MediaSidecar) -> Option<String> {
     find_matching_print(lib, sidecar)
         .and_then(|r| r.get("id").and_then(Value::as_str).map(String::from))
+}
+
+fn find_matching_timelapse_print_id(lib: &Library, sidecar: &TimelapseSidecar) -> Option<String> {
+    let (recs, _) = lib.list_records(RecordKind::Print).ok()?;
+    recs.into_iter()
+        .find(|r| matches_timelapse_print(sidecar, &r.record))
+        .and_then(|r| r.record.get("id").and_then(Value::as_str).map(String::from))
 }
 
 fn load_models(lib: &Library) -> Vec<Artifact> {
@@ -455,6 +627,138 @@ pub(crate) fn update_sidecar_plate(state: &AppState, sidecar_path: &str, plate: 
 /// Called when a `RecordKind::Print` record is saved: links any unlinked sidecars
 /// under `media/<companion>/` that match this print. Returns true if any sidecar
 /// already exists for this print.
+/// Writes one JPEG frame (`0001.jpg`, `0002.jpg`, ...) into a timelapse folder.
+pub(crate) fn save_timelapse_frame_in(
+    lib: &Library,
+    folder: &str,
+    index: usize,
+    jpeg: &[u8],
+) -> CmdResult<String> {
+    validate_timelapse_folder(folder)?;
+    let frame_path = format!("{folder}/{index:04}.jpg");
+    validate_media_path(&frame_path)?;
+    lib.store().write(&frame_path, jpeg, Expect::Any).map_err(err)?;
+    Ok(frame_path)
+}
+
+/// Writes or updates a timelapse sidecar JSON.
+pub(crate) fn save_timelapse_sidecar_in(
+    lib: &Library,
+    sidecar_path: &str,
+    sidecar: &TimelapseSidecar,
+) -> CmdResult<()> {
+    let json_bytes = to_pretty(sidecar).map_err(err)?;
+    lib.store().write(sidecar_path, &json_bytes, Expect::Any).map_err(err)?;
+    Ok(())
+}
+
+/// Writes a reason-only timelapse sidecar when a timelapse could not start.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn save_timelapse_missing_in(
+    lib: &Library,
+    companion: &str,
+    job: Option<String>,
+    file: Option<String>,
+    status: &str,
+    started_at: &str,
+    ended_at: Option<String>,
+    reason: &str,
+    reason_detail: Option<String>,
+) -> CmdResult<String> {
+    let (_, sidecar_path) = timelapse_paths(companion, started_at);
+    let mut sidecar = TimelapseSidecar {
+        schema: 1,
+        kind: "timelapse".into(),
+        companion: companion.to_string(),
+        job: job.filter(|s| !s.is_empty()),
+        file: file.filter(|s| !s.is_empty()),
+        status: normalize_status(status),
+        started_at: started_at.to_string(),
+        ended_at,
+        print_id: None,
+        model_id: None,
+        folder: None,
+        frame_count: 0,
+        interval_secs: None,
+        pacing: None,
+        gaps: 0,
+        first_frame: None,
+        last_frame: None,
+        reason: Some(reason.to_string()),
+        reason_detail: reason_detail.filter(|s| !s.is_empty()),
+    };
+    sidecar.print_id = find_matching_timelapse_print_id(lib, &sidecar);
+    save_timelapse_sidecar_in(lib, &sidecar_path, &sidecar)?;
+    Ok(sidecar_path)
+}
+
+/// Appends the finished-print picture as the last frame of an existing timelapse.
+pub(crate) fn append_finished_frame_to_timelapse(
+    state: &AppState,
+    folder: &str,
+    sidecar_path: &str,
+    raw_bytes: &[u8],
+) -> CmdResult<()> {
+    let jpeg = encode_jpeg_max_1280(raw_bytes)?;
+    let lib = state.library.read().unwrap();
+    let Some(lib) = lib.as_ref() else { return Ok(()) };
+    let Some(bytes) = lib.store().read(sidecar_path).ok().flatten() else { return Ok(()) };
+    let Ok(mut sidecar) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { return Ok(()) };
+    let next_idx = sidecar.frame_count + 1;
+    let frame_path = save_timelapse_frame_in(lib, folder, next_idx, &jpeg)?;
+    if sidecar.first_frame.is_none() {
+        sidecar.first_frame = Some(frame_path.clone());
+    }
+    sidecar.last_frame = Some(frame_path);
+    sidecar.frame_count = next_idx;
+    save_timelapse_sidecar_in(lib, sidecar_path, &sidecar)
+}
+
+fn timelapse_item_from_sidecar(sc: TimelapseSidecar, model_id: Option<String>, include_reason: bool) -> MediaItem {
+    let has_frames = sc.frame_count > 0 && sc.folder.is_some();
+    MediaItem {
+        path: if has_frames { sc.folder } else { None },
+        kind: "timelapse".into(),
+        role: "timelapse".into(),
+        taken_at: sc.started_at,
+        status: Some(sc.status),
+        plate: None,
+        companion: Some(sc.companion),
+        file: sc.file,
+        print_id: sc.print_id,
+        model_id,
+        favourite: false,
+        reason: if include_reason { sc.reason } else { None },
+        reason_detail: if include_reason { sc.reason_detail } else { None },
+        frame_count: Some(sc.frame_count),
+        first_frame: sc.first_frame,
+        last_frame: sc.last_frame,
+        ended_at: sc.ended_at,
+        interval_secs: sc.interval_secs,
+        gaps: Some(sc.gaps),
+    }
+}
+
+fn resolve_timelapse_model_id(
+    sidecar: &TimelapseSidecar,
+    store_root: &Path,
+    models: &[Artifact],
+    prints_by_id: &HashMap<String, Value>,
+) -> Option<String> {
+    if let Some(id) = sidecar.model_id.as_deref().filter(|s| !s.is_empty()) {
+        return Some(id.to_string());
+    }
+    let file = sidecar.file.as_deref().filter(|s| !s.is_empty()).or_else(|| {
+        sidecar
+            .print_id
+            .as_deref()
+            .and_then(|pid| prints_by_id.get(pid))
+            .and_then(|p| p.get("file").and_then(Value::as_str))
+            .filter(|s| !s.is_empty())
+    });
+    match_model_id(store_root, models, file, Some(&sidecar.companion))
+}
+
 pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
     let Some(print_id) = print_val.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()) else {
         return false;
@@ -470,6 +774,22 @@ pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
                 continue;
             }
             let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+            if entry.path.ends_with("-timelapse.json") {
+                let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
+                if sc.print_id.as_deref() == Some(print_id) {
+                    found = true;
+                    continue;
+                }
+                if sc.print_id.is_some() {
+                    continue;
+                }
+                if matches_timelapse_print(&sc, print_val) {
+                    found = true;
+                    sc.print_id = Some(print_id.to_string());
+                    let _ = save_timelapse_sidecar_in(lib, &entry.path, &sc);
+                }
+                continue;
+            }
             let Ok(mut sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
             if sidecar.print_id.as_deref() == Some(print_id) {
                 found = true;
@@ -502,6 +822,31 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
             continue;
         }
         let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        if entry.path.ends_with("-timelapse.json") {
+            let Ok(sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
+            let matched = if sc.print_id.as_deref() == Some(print_id) {
+                true
+            } else if sc.print_id.is_none() {
+                let pval = print_val_cache.get_or_insert_with(|| {
+                    lib.list_records(RecordKind::Print)
+                        .ok()
+                        .and_then(|(recs, _)| {
+                            recs.into_iter()
+                                .find(|r| r.record.get("id").and_then(Value::as_str) == Some(print_id))
+                                .map(|r| r.record)
+                        })
+                });
+                pval.as_ref().is_some_and(|pv| matches_timelapse_print(&sc, pv))
+            } else {
+                false
+            };
+            if !matched {
+                continue;
+            }
+            let mid = sc.model_id.clone();
+            items.push(timelapse_item_from_sidecar(sc, mid, true));
+            continue;
+        }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
         let matched = if sidecar.print_id.as_deref() == Some(print_id) {
             true
@@ -537,6 +882,12 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
                 favourite: false,
                 reason: sidecar.reason,
                 reason_detail: sidecar.reason_detail,
+                frame_count: None,
+                first_frame: None,
+                last_frame: None,
+                ended_at: None,
+                interval_secs: None,
+                gaps: None,
             });
             continue;
         }
@@ -560,6 +911,12 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
             favourite: false,
             reason: None,
             reason_detail: None,
+            frame_count: None,
+            first_frame: None,
+            last_frame: None,
+            ended_at: None,
+            interval_secs: None,
+            gaps: None,
         });
     }
     items.sort_by(|a, b| a.taken_at.cmp(&b.taken_at));
@@ -610,6 +967,18 @@ pub(crate) fn for_model_in(
             continue;
         }
         let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        if entry.path.ends_with("-timelapse.json") {
+            let Ok(sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
+            if sc.frame_count == 0 || sc.folder.is_none() {
+                continue;
+            }
+            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            if resolved_model.as_deref() != Some(model_id) {
+                continue;
+            }
+            items.push(timelapse_item_from_sidecar(sc, resolved_model, false));
+            continue;
+        }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
         if sidecar.reason.is_some() && sidecar.picture.is_none() {
             continue;
@@ -640,6 +1009,12 @@ pub(crate) fn for_model_in(
             favourite,
             reason: None,
             reason_detail: None,
+            frame_count: None,
+            first_frame: None,
+            last_frame: None,
+            ended_at: None,
+            interval_secs: None,
+            gaps: None,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -694,6 +1069,54 @@ pub(crate) fn list_in(
             continue;
         }
         let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        if entry.path.ends_with("-timelapse.json") {
+            let Ok(sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
+            if sc.frame_count == 0 || sc.folder.is_none() || filter.favourites_only {
+                continue;
+            }
+            if let Some(p) = f_printer {
+                if sc.companion != p {
+                    continue;
+                }
+            }
+            if let Some(st) = f_status {
+                if sc.status != st {
+                    continue;
+                }
+            }
+            let day = &sc.started_at[..sc.started_at.len().min(10)];
+            if let Some(from) = f_from {
+                let cmp = if from.len() <= 10 { day } else { sc.started_at.as_str() };
+                if cmp < from {
+                    continue;
+                }
+            }
+            if let Some(to) = f_to {
+                let cmp = if to.len() <= 10 { day } else { sc.started_at.as_str() };
+                if cmp > to {
+                    continue;
+                }
+            }
+            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            if let Some(q) = &f_model {
+                let id_hit = resolved_model
+                    .as_deref()
+                    .is_some_and(|id| id.to_ascii_lowercase().contains(q));
+                let title_hit = resolved_model
+                    .as_deref()
+                    .and_then(|id| model_titles.get(id))
+                    .is_some_and(|t| t.contains(q));
+                let file_hit = sc
+                    .file
+                    .as_deref()
+                    .is_some_and(|f| f.to_ascii_lowercase().contains(q));
+                if !id_hit && !title_hit && !file_hit {
+                    continue;
+                }
+            }
+            items.push(timelapse_item_from_sidecar(sc, resolved_model, false));
+            continue;
+        }
         let Ok(sidecar) = serde_json::from_slice::<MediaSidecar>(&bytes) else { continue };
         // Reason-only sidecars (no picture) never show in the Media Gallery.
         if sidecar.reason.is_some() && sidecar.picture.is_none() {
@@ -764,6 +1187,12 @@ pub(crate) fn list_in(
             favourite,
             reason: None,
             reason_detail: None,
+            frame_count: None,
+            first_frame: None,
+            last_frame: None,
+            ended_at: None,
+            interval_secs: None,
+            gaps: None,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -818,6 +1247,25 @@ pub(crate) fn media_picture_now(state: &AppState, path: &str) -> CmdResult<Strin
     picture_in(lib, path)
 }
 
+pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTimelapse> {
+    let folder = path.trim_end_matches('/').trim_end_matches(".json");
+    validate_timelapse_folder(folder)?;
+    let entries = lib.store().list(folder).map_err(err)?;
+    let mut frames: Vec<String> = entries
+        .into_iter()
+        .map(|e| e.path)
+        .filter(|p| p.ends_with(".jpg") && validate_media_path(p).is_ok())
+        .collect();
+    frames.sort();
+    Ok(MediaTimelapse { frames })
+}
+
+pub(crate) fn media_timelapse_now(state: &AppState, path: &str) -> CmdResult<MediaTimelapse> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("No library is open.")?;
+    media_timelapse_in(lib, path)
+}
+
 #[tauri::command]
 pub fn media_for_print(state: State<'_, AppState>, print_id: String) -> CmdResult<Vec<MediaItem>> {
     media_for_print_now(&state, &print_id)
@@ -836,6 +1284,11 @@ pub fn media_list(state: State<'_, AppState>, filter: Option<MediaFilter>) -> Cm
 #[tauri::command]
 pub fn media_picture(state: State<'_, AppState>, path: String) -> CmdResult<String> {
     media_picture_now(&state, &path)
+}
+
+#[tauri::command]
+pub fn media_timelapse(state: State<'_, AppState>, path: String) -> CmdResult<MediaTimelapse> {
+    media_timelapse_now(&state, &path)
 }
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
@@ -878,6 +1331,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_picture_now(state, &a.path)?).map_err(err)
+        }
+        "media_timelapse" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_now(state, &a.path)?).map_err(err)
         }
         _ => Err(format!("Unknown command: {cmd}")),
     }
@@ -1021,12 +1482,16 @@ mod tests {
     #[test]
     fn media_picture_refuses_bad_paths() {
         assert!(validate_media_path("media/kobra/2026/20261221-120000-finished.jpg").is_ok());
+        assert!(validate_media_path("media/kobra/2026/20261221-120000-timelapse/0001.jpg").is_ok());
 
         for bad in [
             "",
             "/media/kobra/2026/a.jpg",
             "media/../secrets.jpg",
             "media/kobra/../../etc/passwd.jpg",
+            "media/kobra/2026/20261221-120000-timelapse/../0001.jpg",
+            "media/kobra/2026/not-tl/0001.jpg",
+            "media/kobra/2026/20261221-120000-timelapse/0001.png",
             "media/./a.jpg",
             "media//a.jpg",
             "media\\kobra\\a.jpg",
@@ -1039,6 +1504,58 @@ mod tests {
         ] {
             assert!(validate_media_path(bad).is_err(), "should reject {bad:?}");
         }
+    }
+
+    #[test]
+    fn timelapse_sidecar_frames_space_and_encode_1280() {
+        let (_dir, lib) = temp_lib();
+        assert!(!has_enough_space(MIN_FREE_BYTES - 1));
+        assert!(has_enough_space(MIN_FREE_BYTES));
+
+        let big = tiny_png(1920, 1080);
+        let jpg = encode_jpeg_max_1280(&big).unwrap();
+        let decoded = spoolbook_watch::image::load_from_memory(&jpg).unwrap();
+        assert_eq!(decoded.width(), 1280);
+        assert_eq!(decoded.height(), 720);
+
+        let (folder, sc_path) = timelapse_paths("kobra", "2026-12-22T14:00:00Z");
+        assert_eq!(folder, "media/kobra/2026/20261222-140000-timelapse");
+        let f2 = save_timelapse_frame_in(&lib, &folder, 2, &jpg).unwrap();
+        let f1 = save_timelapse_frame_in(&lib, &folder, 1, &jpg).unwrap();
+        let sc = TimelapseSidecar {
+            schema: 1,
+            kind: "timelapse".into(),
+            companion: "kobra".into(),
+            job: Some("77".into()),
+            file: Some("benchy.gcode".into()),
+            status: "complete".into(),
+            started_at: "2026-12-22T14:00:00Z".into(),
+            ended_at: Some("2026-12-22T14:30:00Z".into()),
+            print_id: Some("kobra-77".into()),
+            model_id: None,
+            folder: Some(folder.clone()),
+            frame_count: 2,
+            interval_secs: Some(20),
+            pacing: Some("interval".into()),
+            gaps: 1,
+            first_frame: Some(f1.clone()),
+            last_frame: Some(f2.clone()),
+            reason: None,
+            reason_detail: None,
+        };
+        save_timelapse_sidecar_in(&lib, &sc_path, &sc).unwrap();
+        let back: TimelapseSidecar = serde_json::from_slice(&lib.store().read(&sc_path).unwrap().unwrap()).unwrap();
+        assert_eq!(back, sc);
+
+        let tl = media_timelapse_in(&lib, &folder).unwrap();
+        assert_eq!(tl.frames, vec![f1, f2]);
+        assert!(media_timelapse_in(&lib, "media/../etc").is_err());
+
+        let items = for_print_in(&lib, "kobra-77").unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].kind, "timelapse");
+        assert_eq!(items[0].frame_count, Some(2));
+        assert_eq!(items[0].gaps, Some(1));
     }
 
     #[test]

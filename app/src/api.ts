@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, MediaTimelapse, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -239,6 +239,7 @@ let previewArtifacts: Artifact[] = [
 ];
 const previewMedia: MediaItem[] = [
   { path: "media/kobra/2026/20261222-143000-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-22T14:30:00Z", status: "finished", plate: "Textured PEI", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", favourite: true },
+  { path: "media/kobra/2026/20261222-140000-timelapse.json", kind: "timelapse", role: "timelapse", taken_at: "2026-12-22T14:00:00Z", ended_at: "2026-12-22T14:30:00Z", status: "finished", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", frame_count: 90, first_frame: "media/kobra/2026/20261222-140000-timelapse/0001.jpg", last_frame: "media/kobra/2026/20261222-140000-timelapse/0090.jpg", interval_secs: 20, gaps: 0 },
   { path: "media/a1/2026/20261221-191500-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-21T19:15:00Z", status: "cancelled", plate: "Smooth PEI", companion: "bambu-a1", file: "Swing_Bin_plate_2.gcode.3mf", print_id: "pr-swing-2", model_id: "swing-bin", favourite: false },
 ];
 /** A placeholder picture for the browser preview. */
@@ -703,9 +704,9 @@ export const api = {
     return previewWatch;
   },
   /** A printer's own choices: watched or not, sensitivity (null = the default), Pause when sure. */
-  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null }): Promise<WatchStatus> {
+  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null }): Promise<WatchStatus> {
     if (remote) return wcall("watch_printer", a);
-    if (a.area !== undefined || a.finished_wait_secs !== undefined) {
+    if (a.area !== undefined || a.finished_wait_secs !== undefined || a.timelapse_default !== undefined || a.timelapse_every_secs !== undefined) {
       previewWatch = {
         ...previewWatch,
         printers: previewWatch.printers.map((p) =>
@@ -716,6 +717,8 @@ export const api = {
                   ...p.watch,
                   ...(a.area !== undefined ? { area: a.area ?? undefined } : {}),
                   ...(a.finished_wait_secs !== undefined ? { finished_wait_secs: a.finished_wait_secs ?? undefined } : {}),
+                  ...(a.timelapse_default !== undefined ? { timelapse_default: a.timelapse_default } : {}),
+                  ...(a.timelapse_every_secs !== undefined ? { timelapse_every_secs: a.timelapse_every_secs ?? undefined } : {}),
                 },
               }
             : p,
@@ -779,6 +782,13 @@ export const api = {
   async mediaPicture(path: string): Promise<string> {
     if (remote) return call("media_picture", { path });
     return previewPicture(path);
+  },
+  /** Lists the frame paths in a recorded SpoolBook timelapse. */
+  async mediaTimelapse(path: string): Promise<MediaTimelapse> {
+    if (remote) return call("media_timelapse", { path });
+    const base = path.replace(/\.json$/i, "");
+    const frames = Array.from({ length: 18 }, (_, i) => `${base}/${String(i + 1).padStart(4, "0")}.jpg`);
+    return { frames };
   },
   /** The empty-plate picture for the plate on the printer now. */
   async watchPlate(id: string): Promise<{ key: string; name: string; picture: string | null }> {
@@ -1251,7 +1261,7 @@ export const api = {
     };
   },
   /** Hands the file to the printer and starts it with the chosen slots (desktop). */
-  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
+  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
     if (remote && !inHub) return call("printer_print_start", { args });
     if (inHub) throw new Error("Start prints from the computer running the Hub for now.");
     return true;

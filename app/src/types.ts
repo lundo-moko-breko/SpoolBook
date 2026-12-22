@@ -1190,7 +1190,7 @@ export interface SlicedFilament {
 /** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
 export interface QueueChoices {
   /** The start command's arguments, without the file (it's the queued one). */
-  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
+  args: { map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
   /** The job name and the print record's plan, for taking filament off the spools afterwards. */
   name: string;
   plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
@@ -1685,8 +1685,9 @@ export interface WatchTest {
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number };
   default_finished_wait_secs?: number;
+  default_timelapse_every_secs?: number;
   state: WatchPrinterState;
   plate: { key: string; name: string; has_picture: boolean };
 }
@@ -1729,6 +1730,16 @@ export interface MediaItem {
   print_id?: string | null;
   model_id?: string | null;
   favourite?: boolean;
+  frame_count?: number | null;
+  first_frame?: string | null;
+  last_frame?: string | null;
+  ended_at?: string | null;
+  interval_secs?: number | null;
+  gaps?: number | null;
+}
+
+export interface MediaTimelapse {
+  frames: string[];
 }
 
 export interface MediaFilter {

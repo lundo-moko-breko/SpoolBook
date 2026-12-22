@@ -1,0 +1,279 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api } from "../api";
+import type { MediaItem } from "../types";
+import { portal } from "./portal";
+
+const SPEEDS = [10, 15, 30] as const;
+type Speed = (typeof SPEEDS)[number];
+
+/** Format a timelapse duration in seconds as m:ss. */
+export function timelapseDuration(frames?: number | null, fps = 15): string {
+  const n = Math.max(0, frames ?? 0);
+  const secs = Math.round(n / fps);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+export default function TimelapsePlayer(props: {
+  item: MediaItem;
+  title?: string;
+  subtitle?: string;
+  onClose: () => void;
+}) {
+  const { item } = props;
+  const [frames, setFrames] = useState<string[]>([]);
+  const [loadingList, setLoadingList] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [fps, setFps] = useState<Speed>(15);
+  const [loop, setLoop] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState<string | null>(null);
+
+  const cacheRef = useRef<Map<string, string>>(new Map());
+  const inflightRef = useRef<Set<string>>(new Set());
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  const loadFrame = useCallback(async (path: string): Promise<string | null> => {
+    const cached = cacheRef.current.get(path);
+    if (cached) return cached;
+    if (inflightRef.current.has(path)) return null;
+    inflightRef.current.add(path);
+    try {
+      const url = await api.mediaPicture(path);
+      cacheRef.current.set(path, url);
+      return url;
+    } catch {
+      return null;
+    } finally {
+      inflightRef.current.delete(path);
+    }
+  }, []);
+
+  // Fetch the frame list for this timelapse.
+  useEffect(() => {
+    let dead = false;
+    cacheRef.current.clear();
+    inflightRef.current.clear();
+    setFrames([]);
+    setIndex(0);
+    setPlaying(false);
+    setCurrentSrc(null);
+    setError(null);
+    if (!item.path) {
+      setLoadingList(false);
+      setError("No timelapse file is linked to this print.");
+      return;
+    }
+    setLoadingList(true);
+    api
+      .mediaTimelapse(item.path)
+      .then((res) => {
+        if (dead) return;
+        setFrames(res.frames);
+        if (res.frames.length === 0) {
+          setError(item.reason_detail || "No frames were saved for this timelapse.");
+        }
+      })
+      .catch((e) => {
+        if (!dead) setError(String(e).replace(/^Error:\s*/, ""));
+      })
+      .finally(() => {
+        if (!dead) setLoadingList(false);
+      });
+    return () => {
+      dead = true;
+    };
+  }, [item.path, item.reason_detail]);
+
+  // Load current frame and progressively preload a small window ahead.
+  useEffect(() => {
+    if (!frames.length) return;
+    let dead = false;
+    const path = frames[index];
+    const cached = cacheRef.current.get(path);
+    if (cached) {
+      setCurrentSrc(cached);
+    } else {
+      loadFrame(path).then((url) => {
+        if (!dead && url) setCurrentSrc(url);
+      });
+    }
+    for (let offset = 1; offset <= 4; offset++) {
+      const nextIdx = index + offset;
+      if (nextIdx < frames.length) {
+        void loadFrame(frames[nextIdx]);
+      } else if (loop && frames.length > 0) {
+        void loadFrame(frames[nextIdx % frames.length]);
+      }
+    }
+    return () => {
+      dead = true;
+    };
+  }, [frames, index, loop, loadFrame]);
+
+  // Advance frames while playing.
+  useEffect(() => {
+    if (!playing || frames.length <= 1) return;
+    const ms = Math.max(16, Math.round(1000 / fps));
+    const t = window.setInterval(() => {
+      setIndex((i) => {
+        if (i + 1 < frames.length) return i + 1;
+        if (loop) return 0;
+        setPlaying(false);
+        return i;
+      });
+    }, ms);
+    return () => window.clearInterval(t);
+  }, [playing, fps, loop, frames.length]);
+
+  // Fullscreen state listener.
+  useEffect(() => {
+    const onFs = () => setIsFullscreen(document.fullscreenElement === boxRef.current);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement === boxRef.current) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      boxRef.current?.requestFullscreen?.().catch(() => {});
+    }
+  };
+
+  const step = useCallback(
+    (delta: number) => {
+      if (!frames.length) return;
+      setPlaying(false);
+      setIndex((i) => {
+        const next = i + delta;
+        if (next < 0) return loop ? frames.length - 1 : 0;
+        if (next >= frames.length) return loop ? 0 : frames.length - 1;
+        return next;
+      });
+    },
+    [frames.length, loop],
+  );
+
+  // Keyboard shortcuts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) {
+        props.onClose();
+      } else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) {
+        e.preventDefault();
+        if (frames.length > 1) setPlaying((p) => !p);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        step(1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [props.onClose, frames.length, step]);
+
+  const total = frames.length || item.frame_count || 0;
+  const maxIdx = Math.max(0, frames.length - 1);
+
+  return portal(
+    <div className="modal-scrim tl-scrim" role="dialog" aria-modal="true" aria-label="Timelapse player" onClick={props.onClose}>
+      <div className="modal tl-modal" ref={boxRef} onClick={(e) => e.stopPropagation()}>
+        <div className="tl-head">
+          <div className="tl-title-wrap">
+            <h3>{props.title || item.file || "Timelapse"}</h3>
+            <p className="muted small">
+              {[props.subtitle, total ? `${total} frame${total === 1 ? "" : "s"}` : "", total ? `${timelapseDuration(total, fps)} at ${fps} fps` : ""].filter(Boolean).join(" · ")}
+            </p>
+          </div>
+          <button type="button" className="btn ghost small" onClick={props.onClose} aria-label="Close">×</button>
+        </div>
+
+        <div className="tl-stage">
+          {loadingList ? (
+            <div className="muted small">Loading timelapse…</div>
+          ) : error ? (
+            <div className="notice small">{error}</div>
+          ) : currentSrc ? (
+            <img src={currentSrc} alt={`Timelapse frame ${index + 1} of ${frames.length}`} />
+          ) : (
+            <div className="muted small">Loading frame…</div>
+          )}
+        </div>
+
+        {frames.length > 0 && (
+          <div className="tl-controls">
+            <div className="tl-scrub-row">
+              <input
+                type="range"
+                className="tl-scrub"
+                aria-label="Timelapse position"
+                min={0}
+                max={maxIdx}
+                value={Math.min(index, maxIdx)}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setIndex(Number(e.target.value));
+                }}
+              />
+              <span className="tl-counter small muted">
+                {index + 1} / {frames.length}
+              </span>
+            </div>
+
+            <div className="tl-btn-row">
+              <div className="tl-transport">
+                <button type="button" className="btn small-btn" onClick={() => step(-1)} aria-label="Previous frame" title="Previous frame (←)">
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="btn primary small-btn tl-play"
+                  disabled={frames.length <= 1}
+                  onClick={() => {
+                    if (!playing && index >= maxIdx) setIndex(0);
+                    setPlaying((p) => !p);
+                  }}
+                >
+                  {playing ? "Pause" : "Play"}
+                </button>
+                <button type="button" className="btn small-btn" onClick={() => step(1)} aria-label="Next frame" title="Next frame (→)">
+                  ›
+                </button>
+              </div>
+
+              <div className="tl-opts">
+                <label className="small muted tl-speed">
+                  Speed{" "}
+                  <select aria-label="Playback speed" value={fps} onChange={(e) => setFps(Number(e.target.value) as Speed)}>
+                    {SPEEDS.map((s) => (
+                      <option key={s} value={s}>{s} fps</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="check small">
+                  <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
+                  Loop
+                </label>
+                <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
+                  {isFullscreen ? "Exit full screen" : "Full screen"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {item.gaps ? (
+          <div className="muted small tl-gaps">
+            Note: {item.gaps} missed frame{item.gaps === 1 ? "" : "s"} while the camera was unavailable.
+          </div>
+        ) : null}
+      </div>
+    </div>,
+  );
+}
