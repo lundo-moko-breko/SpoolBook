@@ -181,7 +181,7 @@ fn check_keychain_from_probe(probe: KeychainProbe) -> PermissionCheck {
             id: "keychain",
             label: "Keychain".into(),
             state: "ok",
-            detail: "SpoolBook read its saved key from the macOS Keychain.".into(),
+            detail: "SpoolBook's saved keys are in the macOS Keychain. This page only checks they're there; it doesn't open them.".into(),
             fix: Some(
                 "If macOS asks for Keychain access again after a new build, choose Always Allow so it stops prompting.".into(),
             ),
@@ -201,7 +201,7 @@ fn check_keychain_from_probe(probe: KeychainProbe) -> PermissionCheck {
             id: "keychain",
             label: "Keychain".into(),
             state: "blocked",
-            detail: format!("Couldn't read SpoolBook's saved key from the Keychain ({reason})."),
+            detail: format!("Couldn't look up SpoolBook's saved keys in the Keychain ({reason})."),
             fix: Some(
                 "Unlock your login keychain and choose Always Allow when macOS asks whether SpoolBook may use its key.".into(),
             ),
@@ -210,19 +210,35 @@ fn check_keychain_from_probe(probe: KeychainProbe) -> PermissionCheck {
     }
 }
 
-/// Read-only probe of existing SpoolBook keychain items. Never writes or creates entries.
+/// Looks for SpoolBook's keychain items by their attributes only. It never
+/// asks for a secret, so macOS shows no keychain prompt and no key (such as
+/// the Hub's CA key) is loaded into memory just to fill in this page.
+#[cfg(target_os = "macos")]
 fn probe_keychain_readonly(accounts: &[String]) -> KeychainProbe {
+    use security_framework::item::{ItemClass, ItemSearchOptions, Limit};
     for account in accounts {
-        let entry = match keyring::Entry::new(KEYCHAIN_SERVICE, account) {
-            Ok(e) => e,
-            Err(e) => return KeychainProbe::Blocked(e.to_string()),
-        };
-        match entry.get_password() {
-            Ok(_) => return KeychainProbe::Ok,
-            Err(keyring::Error::NoEntry) => continue,
+        let found = ItemSearchOptions::new()
+            .class(ItemClass::generic_password())
+            .service(KEYCHAIN_SERVICE)
+            .account(account)
+            .load_attributes(true)
+            .limit(Limit::Max(1))
+            .search();
+        match found {
+            Ok(items) if !items.is_empty() => return KeychainProbe::Ok,
+            Ok(_) => continue,
+            // errSecItemNotFound
+            Err(e) if e.code() == -25300 => continue,
             Err(e) => return KeychainProbe::Blocked(e.to_string()),
         }
     }
+    KeychainProbe::NoEntry
+}
+
+/// Elsewhere there's no prompt to explain, and reading secrets just to show
+/// a status isn't worth it: report that nothing needs checking.
+#[cfg(not(target_os = "macos"))]
+fn probe_keychain_readonly(_accounts: &[String]) -> KeychainProbe {
     KeychainProbe::NoEntry
 }
 
