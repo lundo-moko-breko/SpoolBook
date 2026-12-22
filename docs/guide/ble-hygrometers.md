@@ -51,3 +51,5 @@ To listen passively for nearby sensors and see decoded readings (or inspect raw 
 cargo run -p spoolbook-cli -- sensors ble-scan --seconds 30
 cargo run -p spoolbook-cli -- sensors ble-scan --seconds 30 --all
 ```
+
+On macOS, the Bluetooth permission prompt names the app that started the command (Terminal, iTerm, and so on). Allow Bluetooth for that terminal app in **System Settings → Privacy & Security → Bluetooth**; you can't approve a command-line scan from SpoolBook itself.
