@@ -365,6 +365,8 @@ mod tests {
             sensor_error: Mutex::new(None),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(Forwarder::open(&state_dir, dests)),
+            #[cfg(desktop)]
+            keep_awake: Mutex::new(crate::keep_awake::KeepAwakeController::new_platform(false)),
         };
         (dir, state)
     }
