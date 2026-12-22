@@ -16,6 +16,19 @@ import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 import { useLoreContext } from "../loreContext";
+import VaultTree from "../components/VaultTree";
+import {
+  buildVaultTree,
+  collectBranchKeys,
+  loadVaultTreeState,
+  modelsUnder,
+  RECENT_LIMIT,
+  recentlyAddedIds,
+  serializeVaultTreeState,
+  treeTrail,
+  VAULT_TREE_STORAGE_KEY,
+  type VaultTreeShortcut,
+} from "../vaultTree.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -55,11 +68,20 @@ export default function VaultPage(props: { focus?: string | null }) {
   const ws = useWorkshop();
   const [store, setStore] = useState<VaultStore | null>(null);
   const [list, setList] = useState<StoredRecord<Artifact>[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
+  const [treeState, setTreeState] = useState(() => {
+    try {
+      return loadVaultTreeState(window.localStorage.getItem(VAULT_TREE_STORAGE_KEY));
+    } catch {
+      return loadVaultTreeState(null);
+    }
+  });
+  const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
   const closeModel = useCallback(() => setOpenId(null), []);
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
@@ -86,6 +108,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       const [s, l] = await Promise.all([api.vaultStore(), api.vaultList()]);
       setStore(s);
       setList(l.sort((a, b) => a.record.title.localeCompare(b.record.title)));
+      setLoaded(true);
       setError(null);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -125,17 +148,88 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
 
   const cats = store?.categories ?? [];
+  const models = useMemo(() => list.map((r) => r.record), [list]);
   const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].filter((t) => t !== REVIEW_TAG).sort(), [list]);
   const toReview = useMemo(() => list.filter((r) => (r.record.tags ?? []).includes(REVIEW_TAG)).length, [list]);
+  const treeNodes = useMemo(() => {
+    const catName = (folder: string) => cats.find((c) => c.folder === folder)?.name ?? folder;
+    const subName = (catFolder: string, subFolder: string) =>
+      cats.find((c) => c.folder === catFolder)?.subs.find((s) => s.folder === subFolder)?.name ?? subFolder;
+    return buildVaultTree(models, catName, subName);
+  }, [models, cats]);
+  const validBranchKeys = useMemo(() => collectBranchKeys(treeNodes), [treeNodes]);
+  const expandedSet = useMemo(() => new Set(treeState.expanded), [treeState.expanded]);
+
+  // Persist per-device tree state.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VAULT_TREE_STORAGE_KEY, serializeVaultTreeState(treeState));
+    } catch {
+      // Ignore storage errors (private mode / quota).
+    }
+  }, [treeState]);
+
+  // Silently drop any remembered branch or review shortcut that no longer exists.
+  useEffect(() => {
+    if (!loaded) return;
+    const staleSelected = treeState.selected !== null && !validBranchKeys.has(treeState.selected);
+    const staleReview = !treeState.selected && treeState.shortcut === "review" && toReview === 0;
+    const nextExpanded = treeState.expanded.filter((k) => validBranchKeys.has(k));
+    const expandedChanged = nextExpanded.length !== treeState.expanded.length;
+    if (!staleSelected && !staleReview && !expandedChanged) return;
+    setTreeState((prev) => ({
+      ...prev,
+      selected: staleSelected ? null : prev.selected,
+      shortcut: staleReview ? "all" : prev.shortcut,
+      expanded: expandedChanged ? nextExpanded : prev.expanded,
+    }));
+  }, [loaded, validBranchKeys, toReview, treeState.selected, treeState.shortcut, treeState.expanded]);
+
+  const activeBranch = treeState.selected && validBranchKeys.has(treeState.selected) ? treeState.selected : null;
+  const activeShortcut: VaultTreeShortcut = activeBranch
+    ? "all"
+    : treeState.shortcut === "review" && toReview === 0
+      ? "all"
+      : treeState.shortcut;
+  const branchIds = useMemo(() => (activeBranch ? modelsUnder(treeNodes, activeBranch) : null), [treeNodes, activeBranch]);
+  const recentIds = useMemo(() => (activeShortcut === "recent" ? recentlyAddedIds(models, RECENT_LIMIT) : null), [models, activeShortcut]);
+  const breadcrumb = useMemo(() => (activeBranch ? treeTrail(treeNodes, activeBranch) : []), [treeNodes, activeBranch]);
+
+  const toggleExpand = useCallback((key: string) => {
+    setTreeState((prev) => {
+      const has = prev.expanded.includes(key);
+      return {
+        ...prev,
+        expanded: has ? prev.expanded.filter((k) => k !== key) : [...prev.expanded, key],
+      };
+    });
+  }, []);
+  const selectBranch = useCallback((key: string) => {
+    setTreeState((prev) => ({ ...prev, selected: key, shortcut: "all" }));
+  }, []);
+  const selectShortcut = useCallback((shortcut: VaultTreeShortcut) => {
+    setTreeState((prev) => ({ ...prev, selected: null, shortcut }));
+  }, []);
+  const clearTreeFilter = useCallback(() => {
+    setTreeState((prev) => ({ ...prev, selected: null, shortcut: "all" }));
+  }, []);
+
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return list.filter(({ record: a }) => {
+    const filtered = list.filter(({ record: a }) => {
+      if (branchIds && !branchIds.has(a.id)) return false;
+      if (activeShortcut === "review" && !(a.tags ?? []).includes(REVIEW_TAG)) return false;
+      if (recentIds && !recentIds.has(a.id)) return false;
       if (cat && a.category !== cat) return false;
       if (tag && !(a.tags ?? []).includes(tag)) return false;
       const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [list, q, cat, tag]);
+    if (activeShortcut === "recent") {
+      return [...filtered].sort((a, b) => (b.record.created_at ?? "").localeCompare(a.record.created_at ?? ""));
+    }
+    return filtered;
+  }, [list, q, cat, tag, branchIds, activeShortcut, recentIds]);
   const open = list.find((r) => r.record.id === openId);
   useBack(open ? closeModel : null);
 
@@ -163,6 +257,23 @@ export default function VaultPage(props: { focus?: string | null }) {
     <>
       <div className="page-head">
         <h1>Vault</h1>
+        <button
+          type="button"
+          className={`btn vault-tree-toggle-desk${treeState.open ? " active" : ""}`}
+          aria-pressed={treeState.open}
+          onClick={() => setTreeState((prev) => ({ ...prev, open: !prev.open }))}
+          title={treeState.open ? "Hide folders panel" : "Show folders panel"}
+        >
+          Folders
+        </button>
+        <button
+          type="button"
+          className="btn vault-tree-toggle-mob"
+          aria-expanded={mobileTreeOpen}
+          onClick={() => setMobileTreeOpen(true)}
+        >
+          Folders
+        </button>
         <input className="search" type="search" placeholder="Search models, parts, tags" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Vault" />
         {cats.length > 0 && (
           <select className="area-filter" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>
@@ -195,8 +306,25 @@ export default function VaultPage(props: { focus?: string | null }) {
         </label>
       </div>
       {localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
-      <div className="grid-wrap vault-wrap">
-        {error && <div className="notice error">{error}</div>}
+      <div className="vault-layout">
+        <VaultTree
+          nodes={treeNodes}
+          totalCount={list.length}
+          reviewCount={toReview}
+          recentCount={Math.min(RECENT_LIMIT, list.length)}
+          expanded={expandedSet}
+          selected={activeBranch}
+          shortcut={activeShortcut}
+          desktopOpen={treeState.open}
+          mobileOpen={mobileTreeOpen}
+          onToggleExpand={toggleExpand}
+          onSelectBranch={selectBranch}
+          onSelectShortcut={selectShortcut}
+          onOpenModel={(id) => setOpenId(id)}
+          onCloseMobile={() => setMobileTreeOpen(false)}
+        />
+        <div className="grid-wrap vault-wrap vault-main">
+          {error && <div className="notice error">{error}</div>}
         {store && !store.ready && (
           <div className="notice">
             {store.problem}{" "}
@@ -245,9 +373,42 @@ export default function VaultPage(props: { focus?: string | null }) {
             ))}
           </div>
         )}
+        {(breadcrumb.length > 0 || activeShortcut !== "all") && (
+          <div className="vault-tree-crumb" aria-label="Active folder filter">
+            {breadcrumb.length > 0 ? (
+              <span className="vault-tree-crumb-path">
+                {breadcrumb.map((node, i) => (
+                  <span key={node.key} className="vault-tree-crumb-seg">
+                    {i > 0 && <span className="vault-tree-crumb-sep" aria-hidden="true">›</span>}
+                    {i < breadcrumb.length - 1 ? (
+                      <button type="button" className="linkish" onClick={() => selectBranch(node.key)}>
+                        {node.label}
+                      </button>
+                    ) : (
+                      <span className="vault-tree-crumb-cur">{node.label}</span>
+                    )}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="vault-tree-crumb-cur">
+                {activeShortcut === "review" ? "Incoming review" : "Recently added"}
+              </span>
+            )}
+            <button
+              type="button"
+              className="vault-tree-crumb-clear"
+              onClick={clearTreeFilter}
+              aria-label="Clear folder filter"
+              title="Clear folder filter"
+            >
+              ×
+            </button>
+          </div>
+        )}
         {list.length > 0 && shown.length === 0 && (
           <div className="muted small">
-            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); }}>Show all</button>
+            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); clearTreeFilter(); }}>Show all</button>
           </div>
         )}
         <div className="vault-grid">
@@ -267,8 +428,9 @@ export default function VaultPage(props: { focus?: string | null }) {
             </button>
           ))}
         </div>
+        </div>
       </div>
-      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />}
+      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel
           store={store}
