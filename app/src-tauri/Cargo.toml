@@ -35,6 +35,10 @@ serde.workspace = true
 serde_json.workspace = true
 
 # The named pipe OrcaSlicer sends slicing progress to (it only does on Linux).
+[target.'cfg(target_os = "macos")'.dependencies]
+# Keychain lookups by attributes only (no secret read, no prompt) for Settings › This computer.
+security-framework = "3"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
 

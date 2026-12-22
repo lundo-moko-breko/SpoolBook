@@ -364,6 +364,21 @@ pub(crate) fn live_one(state: &AppState, id: &str) -> Option<Live> {
     Some(read_one(&w).live)
 }
 
+/// Read-only snapshot of what scrying last saw for each printer in this session,
+/// without triggering any new network connects: `(host, online, problem)`.
+#[cfg(desktop)]
+pub(crate) fn cached_observations() -> Vec<(Option<String>, bool, Option<String>)> {
+    let map = conns().lock().unwrap();
+    map.values()
+        .filter_map(|c| {
+            let c = c.lock().ok()?;
+            let (_, live, _) = c.last.as_ref()?;
+            let host = (!c.host.trim().is_empty()).then(|| c.host.clone());
+            Some((host, live.online, live.problem.clone()))
+        })
+        .collect()
+}
+
 pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
     let list = watched(state)?;
     let out: Vec<LiveEntry> = std::thread::scope(|s| {

@@ -12,6 +12,7 @@ import { inHub, onComputer } from "../api";
 import { NetworkSettingsCard } from "../components/NetworkFinds";
 import HubSettings from "../components/HubSettings";
 import LogForwardingSettings from "../components/LogForwardingSettings";
+import OsPermissions from "../components/OsPermissions";
 import SlicerSettings from "../components/SlicerSettings";
 import LibraryTab from "./Library";
 import type { Status } from "../types";
@@ -23,10 +24,11 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "integrations" | "sensors" | "cameras";
+export type SettingsTab = "general" | "computer" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "integrations" | "sensors" | "cameras";
 
 const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
   { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
+  { id: "computer", label: "This computer", scope: "computer", blurb: "What this computer's system lets SpoolBook do, and how to fix it." },
   { id: "workflow", label: "Workflow", scope: "both", blurb: "What this library keeps track of (weighing, labels, drying), and how this device behaves." },
   { id: "slicers", label: "Slicers", scope: "computer", blurb: "Where the slicers are on this computer." },
   { id: "library", label: "Library", scope: "library", blurb: "The library's name and folder, how you keep track, and where its filament data comes from." },
@@ -44,7 +46,7 @@ const TAB_KEY = "spoolbook.settingsTab";
 export default function SettingsPage(props: { tab?: string; onChanged: (s: Status) => Promise<void> }) {
   const ws = useWorkshop();
   // A phone or tablet only has its own settings: the rest is the computer's.
-  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" : (t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
+  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
   const saved = (() => {
     try {
       return localStorage.getItem(TAB_KEY) ?? "";
@@ -86,6 +88,7 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
           <span className="small muted">{cur.blurb}{cur.scope === "library" ? " Saved in the library, so every computer that uses it agrees." : ""}</span>
         </div>
         {tab === "general" && <GeneralTab />}
+        {tab === "computer" && <OsPermissions />}
         {tab === "workflow" && <WorkflowSettings />}
         {tab === "slicers" && <SlicerSettings />}
         {tab === "library" && <LibraryTab onChanged={props.onChanged} />}

@@ -1376,6 +1376,19 @@ pub fn plate_watch_now(id: &str) -> Option<PlateWatch> {
     mem().lock().unwrap().printers.get(id).and_then(|p| p.plate.watch.clone())
 }
 
+/// Whether camera-watch is turned on and assigned to run on this computer.
+#[cfg(desktop)]
+pub(crate) fn camera_watch_runs_here(state: &AppState) -> bool {
+    let Ok((s, _)) = load_settings(state) else {
+        return false;
+    };
+    if !s.on {
+        return false;
+    }
+    let device = crate::vault::device(state);
+    runner_device(state, &s).as_deref() == Some(device.as_str())
+}
+
 #[tauri::command]
 pub fn printer_plate_watch(app: tauri::AppHandle, id: String) -> Option<PlateWatch> {
     let _ = app;
