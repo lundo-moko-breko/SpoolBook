@@ -65,9 +65,15 @@ fn agent() -> ureq::Agent {
 pub fn discover(host: &str) -> Result<Discovery, String> {
     let (h, _) = split_host(host, INFO_PORT);
     let url = format!("http://{h}:{INFO_PORT}/info");
-    let body = agent().get(&url).call().map_err(|e| match e {
-        ureq::Error::Status(c, _) => format!("The printer answered {c} on port {INFO_PORT}: not an Anycubic printer in LAN Mode?"),
-        _ => "The printer isn't answering on its LAN Mode port. Is it on, and is this the right address?".to_string(),
+    let started = Instant::now();
+    let body = agent().get(&url).call().map_err(|e| {
+        if let Some(msg) = crate::net::ureq_connect_problem(&h, &e, started.elapsed()) {
+            return msg;
+        }
+        match e {
+            ureq::Error::Status(c, _) => format!("The printer answered {c} on port {INFO_PORT}: not an Anycubic printer in LAN Mode?"),
+            _ => "The printer isn't answering on its LAN Mode port. Is it on, and is this the right address?".to_string(),
+        }
     })?;
     let text = body.into_string().map_err(|e| e.to_string())?;
     parse_discovery(&serde_json::from_str(&text).map_err(|_| "The printer's answer wasn't readable (an older Anycubic model?).".to_string())?)
@@ -145,7 +151,13 @@ pub fn handshake(host: &str) -> Result<(Discovery, Session), String> {
     let did = random(32, b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
     let sep = if d.ctrl_url.contains('?') { '&' } else { '?' };
     let url = format!("{}{sep}ts={ts}&nonce={nonce}&sign={}&did={did}", d.ctrl_url, sign(&d.token, ts, &nonce));
-    let text = agent().post(&url).call().map_err(|_| "The printer didn't answer the LAN Mode login.".to_string())?.into_string().map_err(|e| e.to_string())?;
+    let started = Instant::now();
+    let text = agent()
+        .post(&url)
+        .call()
+        .map_err(|e| crate::net::ureq_connect_problem(&url, &e, started.elapsed()).unwrap_or_else(|| "The printer didn't answer the LAN Mode login.".to_string()))?
+        .into_string()
+        .map_err(|e| e.to_string())?;
     let v: Value = serde_json::from_str(&text).map_err(|_| "The printer's login answer wasn't readable.".to_string())?;
     let session = parse_control(&v, &d, host)?;
     Ok((d, session))
@@ -198,7 +210,9 @@ impl ServerCertVerifier for AnyCert {
 
 fn tls(host: &str, port: u16) -> Result<Tls, String> {
     let addr = (host, port).to_socket_addrs().map_err(|_| "That address can't be found on the network.".to_string())?.next().ok_or("That address can't be found on the network.")?;
-    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500)).map_err(|_| "The printer's LAN Mode connection isn't answering.".to_string())?;
+    let started = Instant::now();
+    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500))
+        .map_err(|e| crate::net::connect_problem_for(addr.ip(), &e, started.elapsed(), "The printer's LAN Mode connection isn't answering."))?;
     tcp.set_read_timeout(Some(Duration::from_millis(400))).ok();
     tcp.set_write_timeout(Some(Duration::from_secs(5))).ok();
     let cfg = ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))

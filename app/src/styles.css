@@ -4409,3 +4409,124 @@ html.dock .lore-sheet-handle {
     width: 100%;
   }
 }
+
+/* Settings › Integrations › Log forwarding (Lore L8) */
+.fwd-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 780px;
+}
+.fwd-settings h2 {
+  margin-top: 8px;
+}
+.fwd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fwd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fwd-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fwd-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fwd-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fwd-on {
+  background: color-mix(in srgb, var(--good) 16%, transparent);
+  color: var(--good);
+  font-weight: 600;
+}
+.fwd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  overflow-wrap: anywhere;
+}
+.fwd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: 8px;
+}
+.fwd-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.fwd-stat b {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fwd-err {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  border-radius: 8px;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.fwd-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fwd-tls-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--line);
+  background: var(--panel-2);
+}
+.fwd-tls-box input:disabled,
+.fwd-tls-box textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.fwd-cert-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fwd-cert-pick { align-self: flex-start; cursor: pointer; }
+.fwd-cats {
+  margin-top: 2px;
+}
+.fwd-cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.fwd-cat-grid .check,
+.fwd-enable-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 599px) {
+  .fwd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fwd-stat-wide {
+    grid-column: 1 / -1;
+  }
+}

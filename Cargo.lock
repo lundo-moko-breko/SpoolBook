@@ -4553,6 +4553,7 @@ name = "spoolbook-app"
 version = "0.3.0"
 dependencies = [
  "base64 0.22.1",
+ "chrono",
  "gethostname",
  "keyring",
  "libc",
@@ -4561,6 +4562,7 @@ dependencies = [
  "serde_json",
  "spoolbook-core",
  "spoolbook-discovery",
+ "spoolbook-forward",
  "spoolbook-hub",
  "spoolbook-scrying",
  "spoolbook-sensors",
@@ -4631,12 +4633,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "spoolbook-forward"
+version = "0.3.0"
+dependencies = [
+ "chrono",
+ "gethostname",
+ "rcgen",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "webpki-roots 1.0.12",
+]
+
+[[package]]
 name = "spoolbook-hub"
 version = "0.3.0"
 dependencies = [
  "axum",
  "axum-server",
  "base64 0.22.1",
+ "chrono",
  "futures-core",
  "gethostname",
  "getrandom 0.2.17",
@@ -4649,6 +4666,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "spoolbook-core",
+ "spoolbook-forward",
  "tempfile",
  "time",
  "tokio",

@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1565,4 +1565,76 @@ export const api = {
     const picked = await open({ directory: true, multiple: false, title: "Choose your SpoolBook library folder" });
     return typeof picked === "string" ? picked : null;
   },
+
+  // ---- Log forwarding (Lore L8, desktop-only) ----
+  async forwardGet(): Promise<ForwardDestination[]> {
+    if (inTauri) return call("forward_get");
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    return previewForwardDests.map((d) => ({ ...d, categories: [...d.categories] }));
+  },
+  async forwardSet(destinations: ForwardDestination[]): Promise<ForwardDestination[]> {
+    if (inTauri) return call("forward_set", { destinations });
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    for (const d of destinations) {
+      if (d.transport === "tls" && d.enabled) {
+        throw new Error("TLS forwarding is coming in the next update and cannot be enabled yet.");
+      }
+    }
+    previewForwardDests = destinations.map((d) => ({ ...d, categories: [...d.categories] }));
+    for (const d of previewForwardDests) {
+      if (!previewForwardStats.has(d.id)) {
+        previewForwardStats.set(d.id, { id: d.id, queued: 0, sent: 0, dropped: 0, last_ok_at: null, last_error: null });
+      }
+    }
+    return previewForwardDests.map((d) => ({ ...d, categories: [...d.categories] }));
+  },
+  async forwardStatus(): Promise<ForwardDestStatus[]> {
+    if (inTauri) return call("forward_status");
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    return previewForwardDests.map(
+      (d) =>
+        previewForwardStats.get(d.id) ?? {
+          id: d.id,
+          queued: 0,
+          sent: 0,
+          dropped: 0,
+          last_ok_at: null,
+          last_error: null,
+        },
+    );
+  },
+  async forwardSetClientIdentity(id: string, pem: string): Promise<string> {
+    if (inTauri) return call("forward_set_client_identity", { id, pem });
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    if (!pem.includes("CERTIFICATE") || !pem.includes("PRIVATE KEY")) throw new Error("The PEM needs both a certificate and its private key.");
+    return id;
+  },
+  async forwardClearClientIdentity(id: string): Promise<void> {
+    if (inTauri) return call("forward_clear_client_identity", { id });
+  },
+  async forwardTest(id: string): Promise<void> {
+    if (inTauri) return call("forward_test", { id });
+    if (inHub) throw new Error("Log forwarding is configured on the desktop app.");
+    const dest = previewForwardDests.find((d) => d.id === id);
+    if (!dest) throw new Error(`Destination not found: ${id}`);
+    const prev = previewForwardStats.get(id) ?? { id, queued: 0, sent: 0, dropped: 0, last_ok_at: null, last_error: null };
+    previewForwardStats.set(id, { ...prev, sent: prev.sent + 1, last_ok_at: new Date().toISOString(), last_error: null });
+  },
 };
+
+let previewForwardDests: ForwardDestination[] = [
+  {
+    id: "homelab-syslog",
+    name: "Homelab syslog",
+    enabled: true,
+    host: "127.0.0.1",
+    port: 5514,
+    transport: "udp",
+    format: "rfc5424",
+    min_severity: "info",
+    categories: ["alert", "ticket", "maintenance", "print", "audit"],
+  },
+];
+const previewForwardStats = new Map<string, ForwardDestStatus>([
+  ["homelab-syslog", { id: "homelab-syslog", queued: 0, sent: 14, dropped: 0, last_ok_at: new Date(Date.now() - 120_000).toISOString(), last_error: null }],
+]);

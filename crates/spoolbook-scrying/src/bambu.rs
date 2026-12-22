@@ -176,7 +176,9 @@ fn tls_config(pin: Option<&str>) -> Result<(Arc<ClientConfig>, SeenPin), String>
 
 fn tcp_to(host: &str, port: u16, timeout: Duration) -> Result<TcpStream, String> {
     let addr = (host, port).to_socket_addrs().map_err(|_| "That address can't be found on the network.".to_string())?.next().ok_or("That address can't be found on the network.")?;
-    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500)).map_err(|_| "The printer isn't answering. Is it on, and is this the right address?".to_string())?;
+    let started = Instant::now();
+    let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500))
+        .map_err(|e| crate::net::connect_problem_for(addr.ip(), &e, started.elapsed(), crate::net::DEFAULT_CONNECT_PROBLEM))?;
     tcp.set_read_timeout(Some(timeout)).ok();
     tcp.set_write_timeout(Some(Duration::from_secs(10))).ok();
     Ok(tcp)
