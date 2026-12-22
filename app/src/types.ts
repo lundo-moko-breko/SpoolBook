@@ -1760,6 +1760,7 @@ export interface TimelapseExportMeta {
   trim_end: number;
   align: boolean;
   deflicker: boolean;
+  target_secs?: number | null;
   width: number;
   height: number;
   size_bytes: number;
@@ -1773,6 +1774,7 @@ export interface ExportOptions {
   trim_end?: number | null;
   align: boolean;
   deflicker: boolean;
+  target_secs?: number | null;
 }
 
 export interface ExportJobStatus {

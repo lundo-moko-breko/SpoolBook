@@ -5452,3 +5452,15 @@ html.dock .lore-sheet-handle {
     max-height: 180px;
   }
 }
+.tl-speed-len {
+  white-space: nowrap;
+}
+.tl-len-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-len-custom input {
+  width: 64px;
+  padding: 3px 6px;
+}

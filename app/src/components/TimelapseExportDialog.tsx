@@ -5,6 +5,8 @@ import { portal } from "./portal";
 
 const FPS_OPTIONS: readonly (15 | 24 | 30)[] = [15, 24, 30];
 const HOLD_OPTIONS: readonly (0 | 2 | 4)[] = [0, 2, 4];
+const LENGTH_PRESETS: readonly (15 | 30 | 60)[] = [15, 30, 60];
+type LengthMode = "all" | 15 | 30 | 60 | "custom";
 
 function formatBytes(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "";
@@ -45,6 +47,8 @@ export default function TimelapseExportDialog(props: {
 
   const [fps, setFps] = useState<15 | 24 | 30>(24);
   const [holdSecs, setHoldSecs] = useState<0 | 2 | 4>(2);
+  const [lengthMode, setLengthMode] = useState<LengthMode>("all");
+  const [customSecs, setCustomSecs] = useState<string>("20");
   const [align, setAlign] = useState(props.initialAlign ?? true);
   const [deflicker, setDeflicker] = useState(props.initialDeflicker ?? true);
   const [trimStart, setTrimStart] = useState(0);
@@ -105,6 +109,16 @@ export default function TimelapseExportDialog(props: {
           }
           if (res.export.hold_secs === 0 || res.export.hold_secs === 2 || res.export.hold_secs === 4) {
             setHoldSecs(res.export.hold_secs);
+          }
+          if (res.export.target_secs && res.export.target_secs > 0) {
+            if (res.export.target_secs === 15 || res.export.target_secs === 30 || res.export.target_secs === 60) {
+              setLengthMode(res.export.target_secs);
+            } else {
+              setLengthMode("custom");
+              setCustomSecs(String(res.export.target_secs));
+            }
+          } else {
+            setLengthMode("all");
           }
           setAlign(res.export.align);
           setDeflicker(res.export.deflicker);
@@ -217,8 +231,28 @@ export default function TimelapseExportDialog(props: {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [props.onClose]);
 
+  const resolvedTargetSecs: number | null = useMemo(() => {
+    if (lengthMode === "all") return null;
+    if (typeof lengthMode === "number") return lengthMode;
+    const parsed = Number(customSecs);
+    return Number.isFinite(parsed) && parsed >= 1 && parsed <= 3600 ? parsed : null;
+  }, [lengthMode, customSecs]);
+
+  const customInvalid = lengthMode === "custom" && resolvedTargetSecs === null;
+
+  const maxIdx = Math.max(0, frames.length - 1);
+  const selectedFrames = frames.length > 0 ? Math.max(1, trimEnd - trimStart + 1) : 0;
+  const bodyOutFrames =
+    selectedFrames === 0
+      ? 0
+      : resolvedTargetSecs !== null
+        ? Math.max(1, Math.round(resolvedTargetSecs * fps))
+        : selectedFrames;
+  const holdFrames = holdSecs * fps;
+  const totalOutFrames = bodyOutFrames + holdFrames;
+
   const startExport = useCallback(async () => {
-    if (!item.path || frames.length === 0) return;
+    if (!item.path || frames.length === 0 || customInvalid) return;
     setExportErr(null);
     setRevealErr(null);
     setStarting(true);
@@ -229,12 +263,11 @@ export default function TimelapseExportDialog(props: {
       trim_end: trimEnd,
       align,
       deflicker,
+      target_secs: resolvedTargetSecs,
     };
     try {
       const jobId = await api.mediaTimelapseExport(item.path, opts);
-      const selected = Math.max(1, trimEnd - trimStart + 1);
-      const total = selected + holdSecs * fps;
-      setJob({ job: jobId, state: "running", frame: 0, total });
+      setJob({ job: jobId, state: "running", frame: 0, total: totalOutFrames });
       stopPolling();
       pollRef.current = window.setInterval(async () => {
         try {
@@ -260,7 +293,21 @@ export default function TimelapseExportDialog(props: {
     } finally {
       setStarting(false);
     }
-  }, [item.path, frames.length, fps, holdSecs, trimStart, trimEnd, align, deflicker, stopPolling, props.onVideoExported]);
+  }, [
+    item.path,
+    frames.length,
+    customInvalid,
+    fps,
+    holdSecs,
+    trimStart,
+    trimEnd,
+    align,
+    deflicker,
+    resolvedTargetSecs,
+    totalOutFrames,
+    stopPolling,
+    props.onVideoExported,
+  ]);
 
   const cancelExport = useCallback(async () => {
     if (!job || job.state !== "running") return;
@@ -283,10 +330,6 @@ export default function TimelapseExportDialog(props: {
     }
   }, [videoPath]);
 
-  const maxIdx = Math.max(0, frames.length - 1);
-  const selectedFrames = frames.length > 0 ? Math.max(1, trimEnd - trimStart + 1) : 0;
-  const holdFrames = holdSecs * fps;
-  const totalOutFrames = selectedFrames + holdFrames;
   const isRunning = starting || job?.state === "running";
   const pct = job && job.total > 0 ? Math.min(100, Math.round((job.frame / job.total) * 100)) : 0;
   const rangeLeftPct = maxIdx > 0 ? (trimStart / maxIdx) * 100 : 0;
@@ -409,6 +452,57 @@ export default function TimelapseExportDialog(props: {
               </div>
             </div>
 
+            <div className="tl-export-field">
+              <span className="small muted">Length</span>
+              <div className="tl-seg" role="group" aria-label="Export length">
+                <button
+                  type="button"
+                  className={`btn small-btn${lengthMode === "all" ? " primary" : ""}`}
+                  disabled={isRunning}
+                  onClick={() => setLengthMode("all")}
+                >
+                  All frames
+                </button>
+                {LENGTH_PRESETS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={`btn small-btn${lengthMode === v ? " primary" : ""}`}
+                    disabled={isRunning}
+                    onClick={() => setLengthMode(v)}
+                  >
+                    {v} s
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={`btn small-btn${lengthMode === "custom" ? " primary" : ""}`}
+                  disabled={isRunning}
+                  onClick={() => setLengthMode("custom")}
+                >
+                  Custom
+                </button>
+                {lengthMode === "custom" && (
+                  <label className="tl-len-custom small muted">
+                    <input
+                      type="number"
+                      aria-label="Custom length in seconds"
+                      min={1}
+                      max={3600}
+                      step={1}
+                      value={customSecs}
+                      disabled={isRunning}
+                      onChange={(e) => setCustomSecs(e.target.value)}
+                    />
+                    <span>s</span>
+                  </label>
+                )}
+              </div>
+              {customInvalid && (
+                <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
+              )}
+            </div>
+
             <div className="tl-export-checks">
               <label className="check small">
                 <input
@@ -431,8 +525,9 @@ export default function TimelapseExportDialog(props: {
             </div>
 
             <div className="tl-export-summary muted small">
-              Output: {formatDuration(totalOutFrames, fps)} at {fps} fps ({totalOutFrames} frames
-              {holdSecs > 0 ? ` incl. ${holdSecs}s end hold` : ""}) · H.264 .m4v (up to 1080p)
+              Output: {formatDuration(totalOutFrames, fps)} at {fps} fps ({totalOutFrames} output frames
+              {resolvedTargetSecs !== null ? ` sampled from ${selectedFrames} source frames` : ""}
+              {holdSecs > 0 ? `, incl. ${holdSecs}s end hold` : ""}) · H.264 .m4v (up to 1080p)
             </div>
 
             {!encoderAvailable && (
@@ -497,7 +592,7 @@ export default function TimelapseExportDialog(props: {
                     <button
                       type="button"
                       className="btn primary small"
-                      disabled={!encoderAvailable || frames.length === 0}
+                      disabled={!encoderAvailable || frames.length === 0 || customInvalid}
                       onClick={startExport}
                     >
                       {videoPath ? "Re-export video" : "Export .m4v"}

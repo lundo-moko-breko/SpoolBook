@@ -41,7 +41,7 @@ fn default_true() -> bool {
 }
 
 /// User-selected options for exporting a timelapse to `.m4v`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ExportOptions {
     #[serde(default = "default_fps")]
     pub fps: u32,
@@ -55,6 +55,9 @@ pub struct ExportOptions {
     pub align: bool,
     #[serde(default = "default_true")]
     pub deflicker: bool,
+    /// Optional target duration in seconds (excluding end hold). `None` = use all trimmed frames.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_secs: Option<f64>,
 }
 
 impl Default for ExportOptions {
@@ -66,12 +69,13 @@ impl Default for ExportOptions {
             trim_end: None,
             align: true,
             deflicker: true,
+            target_secs: None,
         }
     }
 }
 
 /// Validated export plan derived from [`ExportOptions`] and the timelapse's frame count.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ValidatedExport {
     pub fps: u32,
     pub hold_secs: u32,
@@ -79,13 +83,16 @@ pub struct ValidatedExport {
     pub trim_end: usize,
     pub align: bool,
     pub deflicker: bool,
+    pub target_secs: Option<f64>,
     pub selected_frames: usize,
+    /// Indices into the trimmed slice `0..selected_frames` to encode (before end hold).
+    pub frame_indices: Vec<usize>,
     pub hold_frames: usize,
     pub total_frames: usize,
 }
 
 /// Export metadata persisted in the timelapse sidecar (`...-timelapse.json`).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TimelapseExportMeta {
     pub fps: u32,
     pub hold_secs: u32,
@@ -93,6 +100,8 @@ pub struct TimelapseExportMeta {
     pub trim_end: usize,
     pub align: bool,
     pub deflicker: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_secs: Option<f64>,
     pub width: u32,
     pub height: u32,
     pub size_bytes: u64,
@@ -115,7 +124,40 @@ pub struct ExportJobStatus {
     pub size_bytes: Option<u64>,
 }
 
-/// Validates export options and computes trim & hold frame counts.
+/// Picks frame indices (`0..n_frames`) to fit `target_s` seconds at `fps`.
+///
+/// Keeps the video's frame rate by evenly dropping frames when `target_count < n_frames` or
+/// repeating them when `target_count > n_frames`. The first (`0`) and last (`n_frames - 1`)
+/// frames are always kept when `target_count >= 2`.
+pub fn pick_frames(n_frames: usize, fps: u32, target_s: f64) -> Vec<usize> {
+    if n_frames == 0 || fps == 0 || !target_s.is_finite() || target_s <= 0.0 {
+        return Vec::new();
+    }
+    let target_count = ((target_s * (fps as f64)).round() as isize).max(1) as usize;
+    if n_frames == 1 {
+        return vec![0; target_count];
+    }
+    if target_count == 1 {
+        return vec![0];
+    }
+    let last = n_frames - 1;
+    let denom = (target_count - 1) as f64;
+    (0..target_count)
+        .map(|i| {
+            if i == 0 {
+                0
+            } else if i == target_count - 1 {
+                last
+            } else {
+                (((i as f64) * (last as f64)) / denom)
+                    .round()
+                    .clamp(0.0, last as f64) as usize
+            }
+        })
+        .collect()
+}
+
+/// Validates export options and computes trim, fit-to-length, and hold frame counts.
 pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<ValidatedExport, String> {
     if frame_count == 0 {
         return Err("This timelapse has no frames to export.".into());
@@ -125,6 +167,11 @@ pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<Vali
     }
     if !ALLOWED_HOLD_SECS.contains(&opts.hold_secs) {
         return Err(format!("Hold duration must be 0, 2, or 4 seconds (got {}).", opts.hold_secs));
+    }
+    if let Some(target_s) = opts.target_secs {
+        if !target_s.is_finite() || !(1.0..=3600.0).contains(&target_s) {
+            return Err("Target length must be between 1 and 3600 seconds.".into());
+        }
     }
     let trim_end = opts.trim_end.unwrap_or(frame_count - 1);
     if opts.trim_start >= frame_count {
@@ -137,8 +184,12 @@ pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<Vali
         return Err("Trim start must be before or equal to trim end.".into());
     }
     let selected_frames = trim_end - opts.trim_start + 1;
+    let frame_indices = match opts.target_secs {
+        Some(target_s) => pick_frames(selected_frames, opts.fps, target_s),
+        None => (0..selected_frames).collect(),
+    };
     let hold_frames = (opts.hold_secs as usize) * (opts.fps as usize);
-    let total_frames = selected_frames + hold_frames;
+    let total_frames = frame_indices.len() + hold_frames;
     Ok(ValidatedExport {
         fps: opts.fps,
         hold_secs: opts.hold_secs,
@@ -146,7 +197,9 @@ pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<Vali
         trim_end,
         align: opts.align,
         deflicker: opts.deflicker,
+        target_secs: opts.target_secs,
         selected_frames,
+        frame_indices,
         hold_frames,
         total_frames,
     })
@@ -532,6 +585,7 @@ fn update_sidecar_export(
         trim_end: input.plan.trim_end,
         align: input.plan.align,
         deflicker: input.plan.deflicker,
+        target_secs: input.plan.target_secs,
         width,
         height,
         size_bytes,
@@ -614,8 +668,14 @@ fn run_export(
     let (out_w, out_h) = output_dimensions(src_w, src_h);
     let bitrate = target_bitrate(out_w, out_h);
 
+    let picked_paths: Vec<PathBuf> = input
+        .plan
+        .frame_indices
+        .iter()
+        .map(|&i| slice[i].clone())
+        .collect();
     let (corrs, max_dx, max_dy) = build_corrections(
-        slice,
+        &picked_paths,
         &input.frame_meta,
         input.plan.align,
         input.plan.deflicker,
@@ -636,7 +696,7 @@ fn run_export(
 
     let encode_res = encode_platform(
         &tmp,
-        slice,
+        &picked_paths,
         first_img,
         &corrs,
         crop_scale,
@@ -1342,6 +1402,7 @@ mod tests {
             trim_end: Some(19),
             align: true,
             deflicker: false,
+            target_secs: None,
         };
         let plan2 = validate_options(&trimmed, 100).unwrap();
         assert_eq!(plan2.selected_frames, 10);
@@ -1355,6 +1416,7 @@ mod tests {
             trim_end: Some(5),
             align: false,
             deflicker: false,
+            target_secs: None,
         };
         let plan3 = validate_options(&zero_hold, 10).unwrap();
         assert_eq!(plan3.selected_frames, 1);
@@ -1473,5 +1535,40 @@ mod tests {
         let bytes = std::fs::read(&out_m4v).unwrap();
         assert!(bytes.len() > 256, "m4v too small: {}", bytes.len());
         assert_eq!(&bytes[4..8], b"ftyp", "expected MP4/M4V ftyp box at bytes 4..8");
+    }
+
+    #[test]
+    fn pick_frames_shorter_longer_and_exact() {
+        // Exact: 300 frames at 15 fps = 20 s -> 1:1 0..300
+        let exact = pick_frames(300, 15, 20.0);
+        assert_eq!(exact, (0..300).collect::<Vec<_>>());
+
+        // Shorter target: 100 frames fit to 2 s at 15 fps -> 30 frames, evenly dropped, first & last kept
+        let shorter = pick_frames(100, 15, 2.0);
+        assert_eq!(shorter.len(), 30);
+        assert_eq!(shorter.first().copied(), Some(0));
+        assert_eq!(shorter.last().copied(), Some(99));
+        assert!(shorter.windows(2).all(|w| w[0] <= w[1]));
+
+        // Longer target: 10 frames fit to 2 s at 15 fps -> 30 frames, evenly repeated, first & last kept
+        let longer = pick_frames(10, 15, 2.0);
+        assert_eq!(longer.len(), 30);
+        assert_eq!(longer.first().copied(), Some(0));
+        assert_eq!(longer.last().copied(), Some(9));
+        assert!(longer.windows(2).all(|w| w[0] <= w[1]));
+        // Every source frame appears at least once when stretching
+        for idx in 0..10 {
+            assert!(longer.contains(&idx), "missing source frame {idx}");
+        }
+
+        // Validation rejects invalid target_secs and computes total_frames with target_secs
+        let def = ExportOptions::default();
+        assert!(validate_options(&ExportOptions { target_secs: Some(0.0), ..def.clone() }, 100).is_err());
+        assert!(validate_options(&ExportOptions { target_secs: Some(-5.0), ..def.clone() }, 100).is_err());
+        assert!(validate_options(&ExportOptions { target_secs: Some(f64::NAN), ..def.clone() }, 100).is_err());
+        let plan = validate_options(&ExportOptions { fps: 24, hold_secs: 2, target_secs: Some(15.0), ..def }, 100).unwrap();
+        assert_eq!(plan.frame_indices.len(), 360);
+        assert_eq!(plan.hold_frames, 48);
+        assert_eq!(plan.total_frames, 408);
     }
 }

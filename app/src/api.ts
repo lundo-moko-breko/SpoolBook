@@ -818,7 +818,9 @@ export const api = {
     if (inHub) throw new Error("Exporting a timelapse video can only be done on the computer running SpoolBook.");
     const id = `preview-exp-${Date.now()}`;
     const end = options.trim_end ?? 17;
-    const total = Math.max(1, end - options.trim_start + 1) + options.hold_secs * options.fps;
+    const selected = Math.max(1, end - options.trim_start + 1);
+    const bodyFrames = options.target_secs ? Math.max(1, Math.round(options.target_secs * options.fps)) : selected;
+    const total = bodyFrames + options.hold_secs * options.fps;
     previewExportJobs.set(id, { path, startedAt: Date.now(), total, cancelled: false });
     return id;
   },

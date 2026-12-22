@@ -4,9 +4,28 @@ import type { MediaItem, TimelapseFrameMeta } from "../types";
 import { portal } from "./portal";
 import TimelapseExportDialog from "./TimelapseExportDialog";
 
-const SPEEDS = [10, 15, 30] as const;
+const SPEEDS = [5, 10, 15, 30, 60] as const;
 type Speed = (typeof SPEEDS)[number];
+const SPEED_STORAGE_KEY = "spoolbook.timelapse.fps";
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+
+function loadSavedSpeed(): Speed {
+  try {
+    const raw = Number(localStorage.getItem(SPEED_STORAGE_KEY));
+    if ((SPEEDS as readonly number[]).includes(raw)) return raw as Speed;
+  } catch {
+    /* storage unavailable */
+  }
+  return 15;
+}
+
+function formatApproxLength(frames: number, fps: number): string {
+  const secs = Math.max(1, Math.round(frames / Math.max(1, fps)));
+  if (secs < 60) return `about ${secs} s`;
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return s === 0 ? `about ${m} m` : `about ${m} m ${s} s`;
+}
 
 /** Format a timelapse duration in seconds as m:ss. */
 export function timelapseDuration(frames?: number | null, fps = 15): string {
@@ -37,7 +56,7 @@ export default function TimelapsePlayer(props: {
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [fps, setFps] = useState<Speed>(15);
+  const [fps, setFps] = useState<Speed>(loadSavedSpeed);
   const [loop, setLoop] = useState(true);
   const [alignOn, setAlignOn] = useState(true);
   const [deflickerOn, setDeflickerOn] = useState(true);
@@ -340,11 +359,24 @@ export default function TimelapsePlayer(props: {
               <div className="tl-opts">
                 <label className="small muted tl-speed">
                   Speed{" "}
-                  <select aria-label="Playback speed" value={fps} onChange={(e) => setFps(Number(e.target.value) as Speed)}>
+                  <select
+                    aria-label="Playback speed"
+                    value={fps}
+                    onChange={(e) => {
+                      const next = Number(e.target.value) as Speed;
+                      setFps(next);
+                      try {
+                        localStorage.setItem(SPEED_STORAGE_KEY, String(next));
+                      } catch {
+                        /* ignore */
+                      }
+                    }}
+                  >
                     {SPEEDS.map((s) => (
                       <option key={s} value={s}>{s} fps</option>
                     ))}
                   </select>
+                  {total > 0 && <span className="tl-speed-len">({formatApproxLength(total, fps)})</span>}
                 </label>
                 <label className="check small">
                   <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
