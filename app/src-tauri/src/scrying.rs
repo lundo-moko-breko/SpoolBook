@@ -960,6 +960,36 @@ fn check_not_down(state: &AppState, id: &str) -> CmdResult<()> {
     Ok(())
 }
 
+/// True when a start error can happen *after* the print command was already sent
+/// (e.g. confirmation timeout, or dryer failed after print started), so the printer
+/// may still begin printing and we must keep the pending timelapse request.
+pub(crate) fn is_post_send_start_error(err: &str) -> bool {
+    if err.starts_with("The file is on the printer") || err.starts_with("The print started") {
+        return true;
+    }
+    let lower = err.to_ascii_lowercase();
+    let is_timeout = lower.contains("timed out") || lower.contains("timeout") || lower.contains("didn't answer");
+    let is_pre_send = lower.starts_with("couldn't connect")
+        || lower.starts_with("couldn't send the file")
+        || lower.starts_with("couldn't upload")
+        || lower.starts_with("couldn't log in")
+        || lower.starts_with("couldn't read");
+    is_timeout && !is_pre_send
+}
+
+/// Clears `watching/jobs/<printer>.json` only on pre-send start failures.
+/// Post-send errors keep the request so the watcher still records the timelapse if the print starts.
+pub(crate) fn finalize_start_timelapse_request(state: &AppState, id: &str, want: Option<bool>, res: &CmdResult<bool>) {
+    if want.is_none() {
+        return;
+    }
+    if let Err(e) = res {
+        if !is_post_send_start_error(e) {
+            crate::watching::clear_job_timelapse_request(state, id);
+        }
+    }
+}
+
 /// Hands the file to the printer and starts it with the chosen slots.
 pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     check_not_down(state, &a.id)?;
@@ -976,9 +1006,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
                 crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
             }
             let res = bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1));
-            if res.is_err() && a.spoolbook_timelapse.is_some() {
-                crate::watching::clear_job_timelapse_request(state, &a.id);
-            }
+            finalize_start_timelapse_request(state, &a.id, a.spoolbook_timelapse, &res);
             return res;
         }
         Control::Moonraker(_) => return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into()),
@@ -1000,12 +1028,12 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     if let Some(want) = a.spoolbook_timelapse {
         crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
     }
-    let calibration_taken = match anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts) {
+    let start_res = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts);
+    let calibration_taken = match start_res {
         Ok(v) => v,
         Err(e) => {
-            if a.spoolbook_timelapse.is_some() {
-                crate::watching::clear_job_timelapse_request(state, &a.id);
-            }
+            let err_res: CmdResult<bool> = Err(e.clone());
+            finalize_start_timelapse_request(state, &a.id, a.spoolbook_timelapse, &err_res);
             return Err(e);
         }
     };
@@ -1515,5 +1543,43 @@ mod tests {
         ] {
             map.remove(id);
         }
+    }
+
+    #[test]
+    fn timelapse_request_kept_on_post_send_timeout_and_cleared_on_pre_send_failure() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let path = crate::watching::job_request_path("bambu-a1");
+
+        // 1. Post-send confirmation timeout keeps the timelapse request.
+        crate::watching::write_job_timelapse_request(&state, "bambu-a1", true, Some("benchy.gcode.3mf".into()));
+        let post_err: crate::CmdResult<bool> = Err("The file is on the printer, but it didn't start the print: timed out.".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &post_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_some(),
+            "post-send timeout must keep watching/jobs/<printer>.json"
+        );
+
+        // 2. Dryer failure after print started also keeps the request.
+        let dryer_err: crate::CmdResult<bool> = Err("The print started, but the dryer didn't: busy".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &dryer_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_some(),
+            "post-start dryer error must keep watching/jobs/<printer>.json"
+        );
+
+        // 3. Pre-send upload/validation failure clears the request.
+        let pre_err: crate::CmdResult<bool> = Err("Couldn't send the file to the printer: timed out.".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &pre_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_none(),
+            "pre-send upload error must clear watching/jobs/<printer>.json"
+        );
     }
 }

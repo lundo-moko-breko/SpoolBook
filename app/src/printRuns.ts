@@ -41,6 +41,8 @@ export interface RunFields {
   seen_printing?: boolean;
   /** The filament has been taken off the spools. */
   settled?: boolean;
+  /** Non-fatal start warning (e.g. confirmation timeout after sending print command). */
+  start_warning?: string;
 }
 
 /** What a spool keeps about each print that took filament from it. */
@@ -53,7 +55,7 @@ export interface SpoolUse {
 export const isRun = (r: PrintRecord): r is PrintRecord & RunFields => r.source === "spoolbook" && Array.isArray((r as { plan?: unknown }).plan);
 
 /** Saves the record of a print just started. */
-export async function recordStart(companion: string, file: string, plan: RunSlot[], planned_g?: number): Promise<string> {
+export async function recordStart(companion: string, file: string, plan: RunSlot[], planned_g?: number, start_warning?: string): Promise<string> {
   const start = new Date().toISOString();
   const id = slugify(`${companion}-${start.replace(/[:.]/g, "-")}`);
   const rec: PrintRecord & RunFields = {
@@ -65,6 +67,7 @@ export async function recordStart(companion: string, file: string, plan: RunSlot
     source: "spoolbook",
     plan,
     ...(planned_g ? { planned_g: Math.round(planned_g * 10) / 10 } : {}),
+    ...(start_warning ? { start_warning } : {}),
   };
   await api.saveRecord("print", rec);
   return id;

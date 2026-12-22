@@ -1805,6 +1805,23 @@ export interface MediaTimelapse {
   encoder_note?: string | null;
 }
 
+export interface LiveTimelapseStatus {
+  printer: string;
+  state: "recording" | "waiting_first_layer" | "stopped" | "failed" | "off";
+  frame_count: number;
+  style_used?: string | null;
+  pacing?: string | null;
+  interval_secs?: number | null;
+  last_frame?: string | null;
+  sidecar_path?: string | null;
+  folder?: string | null;
+  started_at?: string | null;
+  reason?: string | null;
+  reason_detail?: string | null;
+  can_start: boolean;
+  cannot_start_reason?: string | null;
+}
+
 export interface MediaFilter {
   printer?: string | null;
   model?: string | null;

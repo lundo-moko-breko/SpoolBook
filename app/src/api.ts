@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ExportJobStatus, ExportOptions, ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ExportJobStatus, ExportOptions, ForwardDestination, ForwardDestStatus, KeepAwake, LiveTimelapseStatus, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -243,6 +243,7 @@ const previewMedia: MediaItem[] = [
   { path: "media/a1/2026/20261221-191500-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-21T19:15:00Z", status: "cancelled", plate: "Smooth PEI", companion: "bambu-a1", file: "Swing_Bin_plate_2.gcode.3mf", print_id: "pr-swing-2", model_id: "swing-bin", favourite: false },
 ];
 const previewExportJobs = new Map<string, { path: string; startedAt: number; total: number; cancelled: boolean }>();
+const previewLiveTimelapse = new Map<string, LiveTimelapseStatus>();
 /** A placeholder picture for the browser preview. */
 function previewPicture(seed: string): string {
   let h = 0;
@@ -874,6 +875,38 @@ export const api = {
     const tok = hubToken();
     if (tok) params.set("t", tok);
     return `/api/media/video?${params.toString()}`;
+  },
+  /** Live timelapse recording status for a printer. */
+  async mediaTimelapseLive(printer: string): Promise<LiveTimelapseStatus> {
+    if (remote) return call("media_timelapse_live", { printer });
+    const cur = previewLiveTimelapse.get(printer);
+    if (cur) return cur;
+    const base: LiveTimelapseStatus = {
+      printer,
+      state: "recording",
+      frame_count: 18,
+      style_used: "steady",
+      pacing: "steady",
+      interval_secs: 20,
+      last_frame: "media/kobra/2026/20261222-140000-timelapse/0018.jpg",
+      sidecar_path: "media/kobra/2026/20261222-140000-timelapse.json",
+      folder: "media/kobra/2026/20261222-140000-timelapse",
+      started_at: new Date(Date.now() - 18 * 20_000).toISOString(),
+      can_start: true,
+    };
+    previewLiveTimelapse.set(printer, base);
+    return base;
+  },
+  /** Starts or stops SpoolBook timelapse recording for an active print. */
+  async mediaTimelapseControl(printer: string, action: "start" | "stop"): Promise<LiveTimelapseStatus> {
+    if (remote) return call("media_timelapse_control", { printer, action });
+    const prev = await this.mediaTimelapseLive(printer);
+    const next: LiveTimelapseStatus =
+      action === "stop"
+        ? { ...prev, state: "stopped", can_start: true }
+        : { ...prev, state: "recording", frame_count: Math.max(prev.frame_count, 1), can_start: true, reason: null, reason_detail: null };
+    previewLiveTimelapse.set(printer, next);
+    return next;
   },
   /** The empty-plate picture for the plate on the printer now. */
   async watchPlate(id: string): Promise<{ key: string; name: string; picture: string | null }> {

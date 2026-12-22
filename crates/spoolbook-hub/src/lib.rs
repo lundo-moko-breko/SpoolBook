@@ -56,7 +56,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_timelapse_live", "media_timelapse_control", "media_picture", "media_video"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -69,7 +69,7 @@ pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 /// writing (Lore notes and articles) stays on the people's own devices.
 pub const PRIVATE_RECORD_KINDS: &[&str] = &["note"];
 
-pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video"];
+pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_timelapse_live", "media_picture", "media_video"];
 
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
@@ -1250,9 +1250,15 @@ mod tests {
         let mut vh = HeaderMap::new();
         vh.insert(header::AUTHORIZATION, format!("Bearer {viewer_tok}").parse().unwrap());
 
-        // media_video is allowed for both phone and viewer; export/cancel/status/reveal stay computer-only.
+        // media_video and media_timelapse_live are allowed for both phone and viewer;
+        // media_timelapse_control is allowed for phone (200) and denied for viewer (403);
+        // export/cancel/status/reveal stay computer-only.
         assert_eq!(call(State(s.clone()), Path("media_video".into()), ph.clone(), Some(Json(json!({"path": "media/kobra/2026/20261222-140000-timelapse.m4v"})))).await.status(), StatusCode::OK);
         assert_eq!(call(State(s.clone()), Path("media_video".into()), vh.clone(), Some(Json(json!({"path": "media/kobra/2026/20261222-140000-timelapse.m4v"})))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("media_timelapse_live".into()), ph.clone(), Some(Json(json!({"printer": "kobra"})))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("media_timelapse_live".into()), vh.clone(), Some(Json(json!({"printer": "kobra"})))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("media_timelapse_control".into()), ph.clone(), Some(Json(json!({"printer": "kobra", "action": "start"})))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("media_timelapse_control".into()), vh.clone(), Some(Json(json!({"printer": "kobra", "action": "start"})))).await.status(), StatusCode::FORBIDDEN);
         for blocked in ["media_timelapse_export", "media_export_status", "media_export_cancel", "media_reveal"] {
             assert_eq!(call(State(s.clone()), Path(blocked.into()), ph.clone(), None).await.status(), StatusCode::FORBIDDEN, "{blocked} must be blocked on Hub");
             assert_eq!(call(State(s.clone()), Path(blocked.into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{blocked} must be blocked for viewer");

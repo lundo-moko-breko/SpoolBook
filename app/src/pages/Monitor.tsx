@@ -3,7 +3,8 @@ import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, PrinterJob } from "../types";
+import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob } from "../types";
+import TimelapsePlayer from "../components/TimelapsePlayer";
 import { useWorkshop, type Workshop } from "../workshop";
 import SpoolDetail from "../components/SpoolDetail";
 import { left } from "../components/LoadedSpools";
@@ -638,6 +639,46 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
   const [jobBusy, setJobBusy] = useState(false);
   const [jobNote, setJobNote] = useState<string | null>(null);
+  const [tl, setTl] = useState<LiveTimelapseStatus | null>(null);
+  const [tlThumb, setTlThumb] = useState<string | null>(null);
+  const [tlBusy, setTlBusy] = useState(false);
+  const [tlError, setTlError] = useState<string | null>(null);
+  const [tlPlayerOpen, setTlPlayerOpen] = useState(false);
+  const loadTl = async () => {
+    const s = await api.mediaTimelapseLive(entry.id).catch(() => null);
+    setTl(s);
+  };
+  usePoll(loadTl, 4000, busy, [entry.id]);
+  useEffect(() => {
+    if (!busy) {
+      setTl(null);
+      setTlThumb(null);
+      setTlError(null);
+      setTlPlayerOpen(false);
+    }
+  }, [busy, entry.id]);
+  useEffect(() => {
+    const path = tl?.last_frame;
+    if (!path) {
+      setTlThumb(null);
+      return;
+    }
+    let stop = false;
+    api.mediaPicture(path).then((u) => !stop && setTlThumb(u)).catch(() => {});
+    return () => { stop = true; };
+  }, [tl?.last_frame]);
+  const controlTimelapse = async (action: "start" | "stop") => {
+    setTlBusy(true);
+    setTlError(null);
+    try {
+      const next = await api.mediaTimelapseControl(entry.id, action);
+      setTl(next);
+    } catch (e) {
+      setTlError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setTlBusy(false);
+    }
+  };
   useEffect(() => setAsk(null), [l.state]);
   const runJob = async (action: "pause" | "resume" | "stop") => {
     setJobBusy(true);
@@ -832,6 +873,87 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                 {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
               </div>
             )}
+            {busy && tl && (() => {
+              const modeLabel = tl.style_used === "steady"
+                ? "steady (per layer)"
+                : tl.style_used === "interval_fallback"
+                ? "interval (no layer info)"
+                : tl.pacing === "layer"
+                ? "per layer"
+                : tl.interval_secs
+                ? `every ${tl.interval_secs} s`
+                : "interval";
+              const reasonText = tl.reason_detail || (
+                tl.reason === "no_camera" ? "no camera"
+                : tl.reason === "low_space" ? "low disk space"
+                : tl.reason === "camera_failed" ? "camera couldn't be read"
+                : tl.reason ?? "couldn't start"
+              );
+              const frameLabel = `${tl.frame_count} ${tl.frame_count === 1 ? "frame" : "frames"}`;
+              let statusText: string;
+              if (tl.state === "recording") {
+                statusText = `Recording · ${frameLabel} · ${modeLabel}`;
+              } else if (tl.state === "waiting_first_layer") {
+                statusText = "Waiting for first layer";
+              } else if (tl.state === "stopped") {
+                statusText = tl.frame_count > 0 ? `Stopped · ${frameLabel}` : "Stopped";
+              } else if (tl.state === "failed") {
+                statusText = `Couldn't start: ${reasonText}`;
+              } else {
+                statusText = "Off";
+              }
+              const isRec = tl.state === "recording" || tl.state === "waiting_first_layer";
+              const canPreview = tl.frame_count > 0 && !!tl.sidecar_path;
+              return (
+                <div className="mon-tl-row small">
+                  {tlThumb && (
+                    <button
+                      type="button"
+                      className="mon-tl-thumb"
+                      disabled={!canPreview}
+                      onClick={() => canPreview && setTlPlayerOpen(true)}
+                      title={canPreview ? "Open timelapse so far" : undefined}
+                    >
+                      <img src={tlThumb} alt="Latest timelapse frame" />
+                    </button>
+                  )}
+                  <div className="mon-tl-info">
+                    <div><b>Timelapse:</b> {statusText}</div>
+                    {!isRec && !tl.can_start && tl.cannot_start_reason && (
+                      <div className="muted">{tl.cannot_start_reason}</div>
+                    )}
+                    {tlError && <div className="bad-text">{tlError}</div>}
+                  </div>
+                  <div className="mon-tl-actions">
+                    {canPreview && !tlThumb && (
+                      <button type="button" className="btn small-btn" onClick={() => setTlPlayerOpen(true)}>
+                        Watch
+                      </button>
+                    )}
+                    {!wallLink && (isRec ? (
+                      <button
+                        type="button"
+                        className="btn small-btn"
+                        disabled={tlBusy}
+                        onClick={() => controlTimelapse("stop")}
+                      >
+                        {tlBusy ? "Stopping…" : "Stop recording"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn small-btn"
+                        disabled={tlBusy || !tl.can_start}
+                        title={!tl.can_start ? (tl.cannot_start_reason ?? undefined) : "Start recording a timelapse for this print"}
+                        onClick={() => controlTimelapse("start")}
+                      >
+                        {tlBusy ? "Starting…" : "Start recording"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>,
           <span className="muted">{[st.head, l.file ? fileName(l.file) : ""].filter(Boolean).join(" · ")}</span>,
         );
@@ -1082,6 +1204,25 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
         {spoolOpen && <SpoolDetail id={spoolOpen} onClose={() => setSpoolOpen(null)} />}
+        {tlPlayerOpen && tl && (tl.folder || tl.sidecar_path) && (
+          <TimelapsePlayer
+            item={{
+              kind: "timelapse",
+              role: "timelapse",
+              path: tl.folder ?? tl.sidecar_path ?? null,
+              companion: entry.id,
+              file: l.file,
+              status: tl.state === "stopped" ? "stopped" : "recording",
+              taken_at: tl.started_at ?? new Date().toISOString(),
+              frame_count: tl.frame_count,
+              interval_secs: tl.interval_secs ?? undefined,
+              last_frame: tl.last_frame ?? undefined,
+            }}
+            title={l.file ? fileName(l.file) : entry.nickname}
+            subtitle={`${entry.nickname} · ${tl.frame_count} ${tl.frame_count === 1 ? "frame" : "frames"} so far`}
+            onClose={() => setTlPlayerOpen(false)}
+          />
+        )}
         {rightIds.map(section)}
         {!arranging && <button className="btn small-btn mon-arrange-btn" onClick={() => setArranging(true)}>Arrange…</button>}
       </div>

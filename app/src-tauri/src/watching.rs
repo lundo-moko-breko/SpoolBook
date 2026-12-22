@@ -1935,15 +1935,19 @@ pub async fn watch(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
 
 pub(crate) const TIMELAPSE_FRAME_CAP: usize = 6000;
 pub(crate) const TIMELAPSE_MIN_LAYER_GAP_SECS: i64 = 5;
+pub(crate) const JOB_REQUEST_TTL_SECS: i64 = 30 * 60;
 pub(crate) const BURST_MAX_FRAMES: usize = 10;
 pub(crate) const BURST_MAX_DURATION: Duration = Duration::from_secs(8);
 pub(crate) const BURST_MIN_GAP: Duration = Duration::from_millis(400);
 
-/// Written by `scrying::print_start_now` / `queue_start_now` to `watching/jobs/<printer>.json`
-/// so a separate watching computer knows whether the next job wants a SpoolBook timelapse.
+/// Written by `scrying::print_start_now` / `queue_start_now` or `timelapse_control` to
+/// `watching/jobs/<printer>.json` so a separate watching computer knows whether the job
+/// wants a SpoolBook timelapse or was stopped mid-print.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct JobTimelapseRequest {
     pub want_timelapse: bool,
+    #[serde(default)]
+    pub stop_requested: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
     pub at: String,
@@ -1953,9 +1957,19 @@ pub(crate) fn job_request_path(id: &str) -> String {
     format!("watching/jobs/{}.json", safe_key(id))
 }
 
+pub(crate) fn is_job_request_stale(req: &JobTimelapseRequest, now_secs: i64) -> bool {
+    crate::media::parse_rfc3339_secs(&req.at)
+        .is_some_and(|at_s| now_secs.saturating_sub(at_s) >= JOB_REQUEST_TTL_SECS)
+}
+
 pub(crate) fn write_job_timelapse_request(state: &AppState, id: &str, want: bool, file: Option<String>) {
-    let req = JobTimelapseRequest { want_timelapse: want, file, at: now_rfc3339() };
+    let req = JobTimelapseRequest { want_timelapse: want, stop_requested: false, file, at: now_rfc3339() };
     let _ = write_json(state, &job_request_path(id), &req);
+}
+
+pub(crate) fn write_job_timelapse_control(state: &AppState, id: &str, want: bool, stop_requested: bool) -> CmdResult<()> {
+    let req = JobTimelapseRequest { want_timelapse: want, stop_requested, file: None, at: now_rfc3339() };
+    write_json(state, &job_request_path(id), &req)
 }
 
 pub(crate) fn clear_job_timelapse_request(state: &AppState, id: &str) {
@@ -1963,6 +1977,192 @@ pub(crate) fn clear_job_timelapse_request(state: &AppState, id: &str) {
     let lib = state.library.read().unwrap();
     if let Some(lib) = lib.as_ref() {
         let _ = lib.store().remove(&path, Expect::Any);
+    }
+}
+
+/// Live timelapse status snapshot written by the watching computer to `watching/timelapse/<printer>.json`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct LiveTimelapseSnapshot {
+    pub printer: String,
+    /// `"recording"`, `"waiting_first_layer"`, `"stopped"`, `"failed"`, or `"off"`.
+    pub state: String,
+    #[serde(default)]
+    pub frame_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_used: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pacing: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interval_secs: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidecar_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub started_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_detail: Option<String>,
+    pub updated_at: String,
+}
+
+/// Returned to the Print Monitor UI by `media_timelapse_live` / `media_timelapse_control`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct LiveTimelapseStatus {
+    pub printer: String,
+    pub state: String,
+    pub frame_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style_used: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pacing: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interval_secs: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_frame: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidecar_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub started_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason_detail: Option<String>,
+    pub can_start: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cannot_start_reason: Option<String>,
+}
+
+pub(crate) fn live_timelapse_path(id: &str) -> String {
+    format!("watching/timelapse/{}.json", safe_key(id))
+}
+
+fn clear_live_timelapse_snapshot(state: &AppState, id: &str) {
+    let path = live_timelapse_path(id);
+    let lib = state.library.read().unwrap();
+    if let Some(lib) = lib.as_ref() {
+        let _ = lib.store().remove(&path, Expect::Any);
+    }
+}
+
+fn printer_has_camera(state: &AppState, id: &str) -> bool {
+    if let Some(live) = crate::scrying::live_one(state, id) {
+        return live.camera;
+    }
+    if let Some(st) = read_json::<PrinterState>(state, &state_path(id)) {
+        if st.state == "no_camera" {
+            return false;
+        }
+    }
+    true
+}
+
+fn has_enough_timelapse_space(state: &AppState) -> bool {
+    let lib_path = state.settings.lock().unwrap().library_path.clone();
+    lib_path
+        .as_deref()
+        .map(std::path::Path::new)
+        .and_then(crate::media::available_space_bytes)
+        .map(crate::media::has_enough_space)
+        .unwrap_or(true)
+}
+
+fn start_eligibility(state: &AppState, id: &str) -> (bool, Option<String>) {
+    if !printer_has_camera(state, id) {
+        return (false, Some("This printer has no camera SpoolBook can read.".into()));
+    }
+    if !has_enough_timelapse_space(state) {
+        return (false, Some("Less than 2 GB free in the library folder.".into()));
+    }
+    (true, None)
+}
+
+pub(crate) fn timelapse_live_status(state: &AppState, id: &str) -> CmdResult<LiveTimelapseStatus> {
+    let (can_start, cannot_start_reason) = start_eligibility(state, id);
+    let snap: Option<LiveTimelapseSnapshot> = read_json(state, &live_timelapse_path(id));
+    let req: Option<JobTimelapseRequest> = read_json(state, &job_request_path(id));
+    let stop_pending = req.as_ref().is_some_and(|r| r.stop_requested);
+    if let Some(s) = snap {
+        let effective_state = if stop_pending && matches!(s.state.as_str(), "recording" | "waiting_first_layer") {
+            "stopped".to_string()
+        } else {
+            s.state
+        };
+        return Ok(LiveTimelapseStatus {
+            printer: id.to_string(),
+            state: effective_state,
+            frame_count: s.frame_count,
+            style_used: s.style_used,
+            pacing: s.pacing,
+            interval_secs: s.interval_secs,
+            last_frame: s.last_frame,
+            sidecar_path: s.sidecar_path,
+            folder: s.folder,
+            started_at: s.started_at,
+            reason: s.reason,
+            reason_detail: s.reason_detail,
+            can_start,
+            cannot_start_reason,
+        });
+    }
+    let state_str = if stop_pending { "stopped" } else { "off" };
+    Ok(LiveTimelapseStatus {
+        printer: id.to_string(),
+        state: state_str.into(),
+        frame_count: 0,
+        style_used: None,
+        pacing: None,
+        interval_secs: None,
+        last_frame: None,
+        sidecar_path: None,
+        folder: None,
+        started_at: None,
+        reason: None,
+        reason_detail: None,
+        can_start,
+        cannot_start_reason,
+    })
+}
+
+pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> CmdResult<LiveTimelapseStatus> {
+    match action {
+        "start" => {
+            let (can_start, reason) = start_eligibility(state, id);
+            if !can_start {
+                return Err(reason.unwrap_or_else(|| "Can't start timelapse recording.".into()));
+            }
+            write_job_timelapse_control(state, id, true, false)?;
+            let existing: Option<LiveTimelapseSnapshot> = read_json(state, &live_timelapse_path(id));
+            if !existing.as_ref().is_some_and(|s| matches!(s.state.as_str(), "recording" | "waiting_first_layer")) {
+                let snap = LiveTimelapseSnapshot {
+                    printer: id.to_string(),
+                    state: "recording".into(),
+                    frame_count: 0,
+                    style_used: None,
+                    pacing: None,
+                    interval_secs: None,
+                    last_frame: None,
+                    sidecar_path: None,
+                    folder: None,
+                    started_at: Some(now_rfc3339()),
+                    reason: None,
+                    reason_detail: None,
+                    updated_at: now_rfc3339(),
+                };
+                let _ = write_json(state, &live_timelapse_path(id), &snap);
+            }
+            timelapse_live_status(state, id)
+        }
+        "stop" => {
+            write_job_timelapse_control(state, id, false, true)?;
+            timelapse_live_status(state, id)
+        }
+        _ => Err("Unknown timelapse action.".into()),
     }
 }
 
@@ -1977,6 +2177,8 @@ pub(crate) struct TimelapseLive {
     pub interval_secs: u32,
     pub style: String,
     pub wants_timelapse: bool,
+    pub stop_requested: bool,
+    pub request_at: Option<String>,
     pub enough_space: bool,
 }
 
@@ -2001,6 +2203,11 @@ pub(crate) enum TimelapseAction {
 pub(crate) struct TimelapseTracker {
     pub recording: bool,
     pub refused: bool,
+    pub waiting_first_layer: bool,
+    pub stopped_by_user: bool,
+    pub was_printing: bool,
+    pub last_req_at: Option<String>,
+    pub last_fail: Option<(&'static str, Option<String>)>,
     pub companion: String,
     pub folder: String,
     pub sidecar_path: String,
@@ -2095,22 +2302,98 @@ impl TimelapseTracker {
         }
     }
 
+    pub fn snapshot(&self, companion: &str, now_iso: &str) -> LiveTimelapseSnapshot {
+        let (state, reason, reason_detail) = if self.recording {
+            ("recording".to_string(), None, None)
+        } else if self.waiting_first_layer {
+            ("waiting_first_layer".to_string(), None, None)
+        } else if self.stopped_by_user {
+            ("stopped".to_string(), None, None)
+        } else if let Some((r, d)) = &self.last_fail {
+            ("failed".to_string(), Some((*r).to_string()), d.clone())
+        } else {
+            ("off".to_string(), None, None)
+        };
+        LiveTimelapseSnapshot {
+            printer: companion.to_string(),
+            state,
+            frame_count: self.frame_count,
+            style_used: if self.style_used.is_empty() { None } else { Some(self.style_used.clone()) },
+            pacing: if self.pacing.is_empty() { None } else { Some(self.pacing.clone()) },
+            interval_secs: if self.interval_secs > 0 { Some(self.interval_secs) } else { None },
+            last_frame: self.last_frame.clone(),
+            sidecar_path: if self.sidecar_path.is_empty() { None } else { Some(self.sidecar_path.clone()) },
+            folder: if self.folder.is_empty() { None } else { Some(self.folder.clone()) },
+            started_at: if self.started_at.is_empty() { None } else { Some(self.started_at.clone()) },
+            reason,
+            reason_detail,
+            updated_at: now_iso.to_string(),
+        }
+    }
+
+    fn finish_stopped(&mut self, now_iso: &str) -> TimelapseAction {
+        let sidecar_path = self.sidecar_path.clone();
+        let sc = self.build_sidecar("stopped", Some(now_iso.to_string()), None, None);
+        if self.frame_count > 0 {
+            self.last_completed = Some((self.folder.clone(), sidecar_path.clone()));
+        }
+        self.recording = false;
+        self.waiting_first_layer = false;
+        self.stopped_by_user = true;
+        self.recent_grays.clear();
+        self.kept_ys.clear();
+        TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc) }
+    }
+
     pub fn step(&mut self, companion: &str, live: &TimelapseLive, now_secs: i64, now_iso: &str) -> TimelapseAction {
         if !live.online {
             return TimelapseAction::None;
         }
         if live.state == "paused" {
+            self.was_printing = true;
+            if live.stop_requested {
+                self.stopped_by_user = true;
+                self.last_req_at = live.request_at.clone();
+                if self.recording && !self.burst_in_flight {
+                    return self.finish_stopped(now_iso);
+                }
+            }
             // Pause: no frames captured, keep recording state intact.
             return TimelapseAction::None;
         }
         if live.state == "printing" {
+            self.was_printing = true;
+            let fresh_start = live.wants_timelapse
+                && !live.stop_requested
+                && live.request_at.is_some()
+                && live.request_at != self.last_req_at;
+            if fresh_start {
+                self.stopped_by_user = false;
+                self.refused = false;
+                self.last_fail = None;
+                self.last_req_at = live.request_at.clone();
+            }
+            if live.stop_requested {
+                self.stopped_by_user = true;
+                self.waiting_first_layer = false;
+                self.last_req_at = live.request_at.clone();
+                if self.recording {
+                    if self.burst_in_flight {
+                        return TimelapseAction::None;
+                    }
+                    return self.finish_stopped(now_iso);
+                }
+                return TimelapseAction::None;
+            }
             let want_steady = live.style == "steady";
             if !self.recording {
-                if self.refused || !live.wants_timelapse {
+                if self.stopped_by_user || self.refused || !live.wants_timelapse {
                     return TimelapseAction::None;
                 }
                 if !live.has_camera {
                     self.refused = true;
+                    self.waiting_first_layer = false;
+                    self.last_fail = Some(("no_camera", None));
                     return TimelapseAction::StartFailed {
                         started_at: now_iso.to_string(),
                         reason: "no_camera",
@@ -2119,14 +2402,23 @@ impl TimelapseTracker {
                 }
                 if !live.enough_space {
                     self.refused = true;
+                    self.waiting_first_layer = false;
+                    let detail = Some("Less than 2 GB free in the library folder.".into());
+                    self.last_fail = Some(("low_space", detail.clone()));
                     return TimelapseAction::StartFailed {
                         started_at: now_iso.to_string(),
                         reason: "low_space",
-                        detail: Some("Less than 2 GB free in the library folder.".into()),
+                        detail,
                     };
+                }
+                if want_steady && live.layer == Some(0) {
+                    self.waiting_first_layer = true;
+                    return TimelapseAction::None;
                 }
                 let (folder, sidecar_path) = crate::media::timelapse_paths(companion, now_iso);
                 self.recording = true;
+                self.waiting_first_layer = false;
+                self.last_fail = None;
                 self.companion = companion.to_string();
                 self.folder = folder.clone();
                 self.sidecar_path = sidecar_path.clone();
@@ -2274,6 +2566,11 @@ impl TimelapseTracker {
         }
 
         // Print ended / cancelled / error / idle.
+        self.was_printing = false;
+        self.waiting_first_layer = false;
+        self.stopped_by_user = false;
+        self.last_req_at = None;
+        self.last_fail = None;
         if self.recording {
             let status = outcome_from_live(&live.state, None);
             let reason = if self.frame_count == 0 { Some("camera_failed") } else { None };
@@ -2349,6 +2646,7 @@ fn spawn_steady_burst(
         }
 
         let now_s = now_unix_secs();
+        let now_iso = now_rfc3339();
         let picked = crate::timelapse::pick_burst_frame(&candidates, reference.as_ref(), &kept_ys);
         let saved = picked.and_then(|(best_idx, score)| {
             let jpeg = crate::media::encode_jpeg_max_1280(&raw_frames[best_idx]).ok()?;
@@ -2362,14 +2660,14 @@ fn spawn_steady_burst(
             Some((frame_path, score, winner_gray, winner_y))
         });
 
-        let write_sc = {
+        let (write_sc, snap) = {
             let mut m = mem().lock().unwrap();
             let p = m.printers.entry(id.clone()).or_default();
             p.timelapse.burst_in_flight = false;
-            match saved {
+            let sc = match saved {
                 Some((frame_path, score, winner_gray, winner_y)) => {
                     p.timelapse.record_capture_ok(frame_path, now_s, layer, Some(score), Some(winner_gray), winner_y);
-                    if is_first || index.is_multiple_of(5) {
+                    if is_first || index <= 3 || index.is_multiple_of(5) {
                         Some(p.timelapse.build_sidecar("recording", None, None, None))
                     } else {
                         None
@@ -2379,7 +2677,8 @@ fn spawn_steady_burst(
                     p.timelapse.record_capture_gap(now_s, layer);
                     None
                 }
-            }
+            };
+            (sc, p.timelapse.snapshot(&id, &now_iso))
         };
         if let Some(sc) = write_sc {
             let lib = state.library.read().unwrap();
@@ -2387,6 +2686,7 @@ fn spawn_steady_burst(
                 let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
             }
         }
+        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
     });
 }
 
@@ -2400,18 +2700,23 @@ fn step_timelapse(
     timelapse_default: bool,
     style: &str,
 ) {
-    let req: Option<JobTimelapseRequest> = read_json(state, &job_request_path(id));
-    let wants = req.as_ref().map(|r| r.want_timelapse).unwrap_or(timelapse_default);
-    let lib_path = state.settings.lock().unwrap().library_path.clone();
-    let enough_space = lib_path
-        .as_deref()
-        .map(std::path::Path::new)
-        .and_then(crate::media::available_space_bytes)
-        .map(crate::media::has_enough_space)
-        .unwrap_or(true);
-
     let now_s = now_unix_secs();
     let now_iso = now_rfc3339();
+    let active = live.online && matches!(live.state.as_str(), "printing" | "paused");
+    let req: Option<JobTimelapseRequest> = read_json(state, &job_request_path(id));
+    if !active {
+        if let Some(ref r) = req {
+            if is_job_request_stale(r, now_s) {
+                clear_job_timelapse_request(state, id);
+            }
+        }
+    }
+    let active_req = req.as_ref().filter(|r| active || !is_job_request_stale(r, now_s));
+    let wants = active_req.map(|r| r.want_timelapse).unwrap_or(timelapse_default);
+    let stop_requested = active_req.is_some_and(|r| r.stop_requested);
+    let request_at = active_req.map(|r| r.at.clone());
+    let enough_space = has_enough_timelapse_space(state);
+
     let tl_live = TimelapseLive {
         online: live.online,
         state: live.state.clone(),
@@ -2422,13 +2727,17 @@ fn step_timelapse(
         interval_secs,
         style: style.to_string(),
         wants_timelapse: wants,
+        stop_requested,
+        request_at,
         enough_space,
     };
 
-    let action = {
+    let (was_printing_before, action) = {
         let mut m = mem().lock().unwrap();
         let p = m.printers.entry(id.to_string()).or_default();
-        p.timelapse.step(id, &tl_live, now_s, &now_iso)
+        let was_p = p.timelapse.was_printing;
+        let act = p.timelapse.step(id, &tl_live, now_s, &now_iso);
+        (was_p, act)
     };
 
     match action {
@@ -2482,7 +2791,7 @@ fn step_timelapse(
                                 p.timelapse.record_capture_ok(frame_path, now_s, live.layer, None, None, None);
                                 p.timelapse.build_sidecar("recording", None, None, None)
                             };
-                            if is_first || index.is_multiple_of(5) {
+                            if is_first || index <= 3 || index.is_multiple_of(5) {
                                 let lib = state.library.read().unwrap();
                                 if let Some(lib) = lib.as_ref() {
                                     let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
@@ -2520,9 +2829,21 @@ fn step_timelapse(
         }
     }
 
-    // Clear the per-job request file once the print has ended.
-    if live.online && matches!(live.state.as_str(), "complete" | "cancelled" | "idle" | "error") && req.is_some() {
-        clear_job_timelapse_request(state, id);
+    if active {
+        let snap = {
+            let m = mem().lock().unwrap();
+            m.printers.get(id).map(|p| p.timelapse.snapshot(id, &now_iso))
+        };
+        if let Some(snap) = snap {
+            let _ = write_json(state, &live_timelapse_path(id), &snap);
+        }
+    } else if live.online && matches!(live.state.as_str(), "complete" | "cancelled" | "idle" | "error") {
+        clear_live_timelapse_snapshot(state, id);
+        // Clear the per-job request file only once a print actually ran and ended
+        // (keep fresh pre-start requests while the printer is still transitioning from idle).
+        if was_printing_before && req.is_some() {
+            clear_job_timelapse_request(state, id);
+        }
     }
 }
 
@@ -2982,6 +3303,7 @@ mod tests {
             style: "interval".into(),
             wants_timelapse: true,
             enough_space: true,
+            ..Default::default()
         };
 
         // First tick starts recording and captures frame 1.
@@ -3038,6 +3360,7 @@ mod tests {
             style: "interval".into(),
             wants_timelapse: true,
             enough_space: true,
+            ..Default::default()
         };
         assert!(matches!(tr.step("a1", &l, 100, "2026-12-22T10:00:00Z"), TimelapseAction::Capture { index: 1, .. }));
         tr.record_capture_ok("f1.jpg".into(), 100, Some(1), None, None, None);
@@ -3068,6 +3391,7 @@ mod tests {
             style: "steady".into(),
             wants_timelapse: true,
             enough_space: true,
+            ..Default::default()
         };
         match tr.step("a1", &l, 100, "2026-12-22T10:00:00Z") {
             TimelapseAction::CaptureBurst { index, is_first, reference, .. } => {
@@ -3119,6 +3443,7 @@ mod tests {
             style: "steady".into(),
             wants_timelapse: true,
             enough_space: true,
+            ..Default::default()
         };
         assert!(matches!(tr_fb.step("ender", &l_fb, 100, "2026-12-22T10:00:00Z"), TimelapseAction::Capture { index: 1, .. }));
         tr_fb.record_capture_ok("f1.jpg".into(), 100, None, None, None, None);
@@ -3146,6 +3471,7 @@ mod tests {
             style: "interval".into(),
             wants_timelapse: true,
             enough_space: false,
+            ..Default::default()
         };
         match tr.step("a1", &l, 100, "2026-12-22T10:00:00Z") {
             TimelapseAction::StartFailed { reason, .. } => assert_eq!(reason, "low_space"),
@@ -3166,5 +3492,129 @@ mod tests {
             other => panic!("expected Finish frame_cap, got {other:?}"),
         }
         assert!(!tr2.recording);
+    }
+
+    #[test]
+    fn stale_job_request_expires_after_30_minutes() {
+        let req = JobTimelapseRequest {
+            want_timelapse: true,
+            stop_requested: false,
+            file: Some("benchy.3mf".into()),
+            at: "2026-12-22T10:00:00Z".into(),
+        };
+        let at_s = crate::media::parse_rfc3339_secs(&req.at).unwrap();
+        assert!(!is_job_request_stale(&req, at_s + JOB_REQUEST_TTL_SECS - 1));
+        assert!(is_job_request_stale(&req, at_s + JOB_REQUEST_TTL_SECS));
+        assert!(is_job_request_stale(&req, at_s + JOB_REQUEST_TTL_SECS + 120));
+    }
+
+    #[test]
+    fn timelapse_mid_print_start_stop_keeps_frames_and_does_not_restart() {
+        let mut tr = TimelapseTracker::default();
+        // Print starts with timelapse off.
+        let mut l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            job_id: Some("j10".into()),
+            file: Some("part.gcode".into()),
+            layer: Some(5),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            wants_timelapse: false,
+            stop_requested: false,
+            request_at: None,
+            enough_space: true,
+        };
+        assert_eq!(tr.step("kobra", &l, 100, "2026-12-22T10:00:00Z"), TimelapseAction::None);
+        assert!(!tr.recording);
+        assert_eq!(tr.snapshot("kobra", "2026-12-22T10:00:00Z").state, "off");
+
+        // User presses Start mid-print -> recording begins immediately.
+        l.wants_timelapse = true;
+        l.request_at = Some("2026-12-22T10:01:00Z".into());
+        match tr.step("kobra", &l, 160, "2026-12-22T10:01:00Z") {
+            TimelapseAction::Capture { index: 1, is_first: true, .. } => {}
+            other => panic!("expected Capture 1 on mid-print start, got {other:?}"),
+        }
+        tr.record_capture_ok("media/kobra/2026/tl/0001.jpg".into(), 160, Some(5), None, None, None);
+        assert_eq!(tr.snapshot("kobra", "2026-12-22T10:01:00Z").state, "recording");
+        assert_eq!(tr.snapshot("kobra", "2026-12-22T10:01:00Z").frame_count, 1);
+
+        // User presses Stop -> finishes with status == "stopped" and keeps frames.
+        l.wants_timelapse = false;
+        l.stop_requested = true;
+        l.request_at = Some("2026-12-22T10:02:00Z".into());
+        match tr.step("kobra", &l, 220, "2026-12-22T10:02:00Z") {
+            TimelapseAction::Finish { sidecar, .. } => {
+                assert_eq!(sidecar.status, "stopped");
+                assert_eq!(sidecar.frame_count, 1);
+                assert_eq!(sidecar.last_frame.as_deref(), Some("media/kobra/2026/tl/0001.jpg"));
+            }
+            other => panic!("expected Finish stopped, got {other:?}"),
+        }
+        assert!(!tr.recording);
+        assert_eq!(tr.snapshot("kobra", "2026-12-22T10:02:00Z").state, "stopped");
+
+        // Next tick while still printing (even if default is on): does NOT restart.
+        l.wants_timelapse = true;
+        l.stop_requested = false;
+        l.layer = Some(6);
+        assert_eq!(tr.step("kobra", &l, 240, "2026-12-22T10:02:20Z"), TimelapseAction::None);
+        assert!(!tr.recording);
+
+        // Pressing Start again with a fresh request_at restarts cleanly.
+        l.request_at = Some("2026-12-22T10:03:00Z".into());
+        assert!(matches!(tr.step("kobra", &l, 280, "2026-12-22T10:03:00Z"), TimelapseAction::Capture { index: 1, is_first: true, .. }));
+    }
+
+    #[test]
+    fn timelapse_control_refuses_start_without_camera() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = spoolbook_core::library::Library::open_or_create(
+            Box::new(spoolbook_core::store::FolderStore::new(&lib_dir)),
+            "Test",
+        )
+        .unwrap();
+        let mut settings = crate::Settings::default();
+        settings.library_path = Some(lib_dir.to_string_lossy().into());
+        settings.device_id = "test-dev".into();
+        let state = AppState {
+            settings: Mutex::new(settings),
+            library: std::sync::RwLock::new(Some(lib)),
+            lore_dir: dir.path().join("lore"),
+            settings_path: dir.path().join("settings.json"),
+            index_dir: dir.path().join("index"),
+            hub: Mutex::new(None),
+            hub_error: Mutex::new(None),
+            hub_stage: Mutex::new(None),
+            sensor_poll: Mutex::new(None),
+            sensor_error: Mutex::new(None),
+            reagents_cache: Mutex::new(None),
+            forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir.path().join("data"), vec![])),
+            #[cfg(desktop)]
+            keep_awake: Mutex::new(crate::keep_awake::KeepAwakeController::new_platform(false)),
+        };
+        write_json(
+            &state,
+            &state_path("nocam"),
+            &PrinterState {
+                printer: "nocam".into(),
+                at: now_rfc3339(),
+                state: "no_camera".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        let st = timelapse_live_status(&state, "nocam").unwrap();
+        assert!(!st.can_start);
+        assert!(st.cannot_start_reason.as_deref().unwrap_or("").to_lowercase().contains("camera"));
+
+        let err = timelapse_control(&state, "nocam", "start").unwrap_err();
+        assert!(err.to_lowercase().contains("camera"), "{err}");
+        assert!(read_json::<JobTimelapseRequest>(&state, &job_request_path("nocam")).is_none());
     }
 }

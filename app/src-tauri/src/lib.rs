@@ -976,6 +976,8 @@ pub fn run() {
             media::media_for_model,
             media::media_list,
             media::media_timelapse,
+            media::media_timelapse_live,
+            media::media_timelapse_control,
             media::media_timelapse_analyse,
             media::media_timelapse_export,
             media::media_export_status,

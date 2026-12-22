@@ -1683,6 +1683,25 @@ pub fn media_export_cancel(
     crate::timelapse_export::export_cancel(&job)
 }
 
+/// Live timelapse status for a printer (read-only; Hub + Viewer allowed).
+#[tauri::command]
+pub fn media_timelapse_live(
+    state: State<'_, AppState>,
+    printer: String,
+) -> CmdResult<crate::watching::LiveTimelapseStatus> {
+    crate::watching::timelapse_live_status(&state, &printer)
+}
+
+/// Start or stop timelapse recording for a printing printer (Hub allowed, Viewer denied).
+#[tauri::command]
+pub fn media_timelapse_control(
+    state: State<'_, AppState>,
+    printer: String,
+    action: String,
+) -> CmdResult<crate::watching::LiveTimelapseStatus> {
+    crate::watching::timelapse_control(&state, &printer, &action)
+}
+
 /// Local-only Tauri command to reveal a saved media file (e.g. exported `.m4v`) in Finder/Explorer.
 #[tauri::command]
 pub fn media_reveal(state: State<'_, AppState>, path: String) -> CmdResult<()> {
@@ -1749,6 +1768,23 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_timelapse_now(state, &a.path)?).map_err(err)
+        }
+        "media_timelapse_live" => {
+            #[derive(Deserialize)]
+            struct Args {
+                printer: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(crate::watching::timelapse_live_status(state, &a.printer)?).map_err(err)
+        }
+        "media_timelapse_control" => {
+            #[derive(Deserialize)]
+            struct Args {
+                printer: String,
+                action: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(crate::watching::timelapse_control(state, &a.printer, &a.action)?).map_err(err)
         }
         "media_video" => {
             #[derive(Deserialize)]

@@ -37,6 +37,8 @@ export interface PrintRecord {
   source?: "printer" | "manual" | "spoolbook";
   /** The printer's own job id. */
   job?: string;
+  /** Non-fatal start warning (e.g. confirmation timeout after sending print command). */
+  start_warning?: string;
   [k: string]: unknown;
 }
 

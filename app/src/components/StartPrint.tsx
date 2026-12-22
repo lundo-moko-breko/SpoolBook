@@ -331,16 +331,25 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         return;
       }
       let note = "";
+      let startWarning: string | undefined;
       try {
         const choices = { id: entry.id, ...args };
         const tookAll = pending ? await api.queueStart({ ...choices, job: pending.job }) : await api.printerPrintStart({ ...choices, path: path! });
         if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
       } catch (e) {
         const m = String(e).replace(/^Error: /, "");
-        if (!m.startsWith("The print started")) throw e;
-        note = ` ${m}`;
+        if (m.startsWith("The print started")) {
+          note = ` ${m}`;
+          startWarning = m;
+        } else {
+          const lower = m.toLowerCase();
+          if (lower.startsWith("the file is on the printer") || lower.includes("didn't confirm") || lower.includes("timed out") || lower.includes("timeout")) {
+            await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g, m).catch(() => {});
+          }
+          throw e;
+        }
       }
-      await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
+      await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g, startWarning).catch(() => {});
       props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}${kept}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}${kept}`);
       props.onClose();
       // Sent: show it printing. A failed send stays here with its message.
