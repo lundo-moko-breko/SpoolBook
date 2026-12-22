@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Fragment } from "react";
 import {
   hours,
@@ -24,13 +24,14 @@ import {
   type ReasonGroup,
   type Verdict,
 } from "../prints";
-import type { StoredRecord } from "../types";
+import type { MediaItem, StoredRecord, WatchAlert } from "../types";
+import { api } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useLoreContext } from "../loreContext";
 import { useWorkshop } from "../workshop";
 import { useWatch } from "../components/CameraWatch";
-import type { WatchAlert } from "../types";
+import ZoomView from "../components/ZoomView";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -65,6 +66,11 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [cause, setCause] = useState("");
   const [fixesOnly, setFixesOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [mediaByPrint, setMediaByPrint] = useState<Record<string, MediaItem[]>>({});
+  const [picUrl, setPicUrl] = useState<Record<string, string>>({});
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const askedPrints = useRef<Set<string>>(new Set());
+  const askedPics = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (props.focus !== undefined) setPrinter(props.focus ?? "");
@@ -104,7 +110,13 @@ export default function PrintsPage(props: { focus?: string | null }) {
     }
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => void refresh(true), [ws.status?.library?.id]);
+  useEffect(() => {
+    askedPrints.current.clear();
+    askedPics.current.clear();
+    setMediaByPrint({});
+    setPicUrl({});
+    void refresh(true);
+  }, [ws.status?.library?.id]);
 
   const companion = (id: string) => ws.companions.find((c) => c.record.id === id)?.record;
   const rooms = useMemo(() => {
@@ -130,6 +142,45 @@ export default function PrintsPage(props: { focus?: string | null }) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prints, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
+
+  // Load finished-print pictures lazily for the visible rows.
+  useEffect(() => {
+    let alive = true;
+    const todo = shown.map((p) => p.record.id).filter((id) => !askedPrints.current.has(id));
+    if (!todo.length) return;
+    for (const id of todo) askedPrints.current.add(id);
+    void (async () => {
+      const found: [string, MediaItem[]][] = [];
+      for (const id of todo) {
+        try {
+          const items = await api.mediaForPrint(id);
+          if (items.length) found.push([id, items]);
+        } catch {
+          /* best-effort */
+        }
+      }
+      if (!alive || !found.length) return;
+      setMediaByPrint((prev) => {
+        const next = { ...prev };
+        for (const [id, items] of found) next[id] = items;
+        return next;
+      });
+      const paths = found.flatMap(([, items]) => items.map((m) => m.path)).filter((p) => !askedPics.current.has(p));
+      for (const path of paths) askedPics.current.add(path);
+      for (const path of paths) {
+        try {
+          const url = await api.mediaPicture(path);
+          if (!alive) return;
+          setPicUrl((prev) => ({ ...prev, [path]: url }));
+        } catch {
+          /* best-effort */
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [shown]);
 
   /** An earlier print of the same file that still waits on a fix. */
   const lastTime = (p: PrintRec) =>
@@ -253,10 +304,31 @@ export default function PrintsPage(props: { focus?: string | null }) {
                 const r = p.record;
                 const prev = lastTime(p);
                 const isOpen = open === p.path;
+                const pics = mediaByPrint[r.id] ?? [];
+                const firstPic = pics[0];
+                const thumbUrl = firstPic ? picUrl[firstPic.path] : undefined;
                 return (
                   <Fragment key={p.path}>
                     <tr className={isOpen ? "sel" : ""} onClick={() => setOpen(isOpen ? null : p.path)}>
-                      <td className="nowrap">{showWhen(r.start)}</td>
+                      <td className="nowrap">
+                        <div className="prints-start-cell">
+                          <span>{showWhen(r.start)}</span>
+                          {thumbUrl && (
+                            <button
+                              type="button"
+                              className="prints-thumb-btn"
+                              title="View finished-print picture"
+                              aria-label={`View finished-print picture for ${r.file}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setZoom({ src: thumbUrl, alt: `${r.file} — finished print` });
+                              }}
+                            >
+                              <img className="prints-thumb" src={thumbUrl} alt="" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
                       <td>{companion(r.companion)?.nickname ?? r.companion}</td>
                       <td className="prints-file" title={r.file}>
                         {r.file}
@@ -283,7 +355,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
                     {isOpen && (
                       <tr className="prints-detail-row">
                         <td colSpan={7}>
-                          <PrintDetail p={p} groups={groups} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
                         </td>
                       </tr>
                     )}
@@ -310,6 +382,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
           Times show in this device's time zone. A print's record is kept in your library under prints/, so it stays after the printer forgets it.
         </div>
       </div>
+      {zoom && <ZoomView src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
     </>
   );
 }
@@ -334,6 +407,9 @@ function Votes(props: { p: PrintRec; judge: (p: PrintRec, v: Verdict) => void })
 function PrintDetail(props: {
   p: PrintRec;
   groups: ReasonGroup[];
+  media: MediaItem[];
+  picUrl: Record<string, string>;
+  onZoom: (src: string, alt: string) => void;
   toggle: (key: string) => void;
   change: (patch: Parameters<typeof updatePrint>[1]) => void;
   judge: (p: PrintRec, v: Verdict) => void;
@@ -342,8 +418,24 @@ function PrintDetail(props: {
   const r = props.p.record;
   const [note, setNote] = useState(r.note ?? "");
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
+  const readyPics = props.media.map((m) => ({ item: m, url: props.picUrl[m.path] })).filter((x): x is { item: MediaItem; url: string } => !!x.url);
   return (
     <div className="prints-detail">
+      {readyPics.length > 0 && (
+        <div className="prints-detail-pics">
+          {readyPics.map(({ item, url }) => (
+            <button
+              key={item.path}
+              type="button"
+              className="prints-detail-pic"
+              title="Click to open full size"
+              onClick={() => props.onZoom(url, `${r.file} — finished print`)}
+            >
+              <img src={url} alt={`${r.file} — finished print`} />
+            </button>
+          ))}
+        </div>
+      )}
       <div className="small muted">
         The printer says <b>{STATUS_LABEL[r.status]}</b>. Your verdict is yours alone: a print can finish perfectly and still be wrong.
       </div>

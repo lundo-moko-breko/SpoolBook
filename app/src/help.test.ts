@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { filterHelpTopics, HELP_TOPICS } from "./help.ts";
 
-test("HELP_TOPICS contains the seven starter topics with unique ids", () => {
-  assert.equal(HELP_TOPICS.length, 7);
+test("HELP_TOPICS contains the starter topics with unique ids", () => {
+  assert.equal(HELP_TOPICS.length, 8);
   const ids = new Set(HELP_TOPICS.map((t) => t.id));
   assert.equal(ids.size, HELP_TOPICS.length);
   for (const t of HELP_TOPICS) {
@@ -46,6 +46,10 @@ test("filterHelpTopics matches case-insensitively across title, body, and tags",
   // Keep awake
   const awake = filterHelpTopics(HELP_TOPICS, "keep awake sleep hub");
   assert.deepEqual(awake.map((t) => t.id), ["keep-awake"]);
+
+  // Print log finished-print picture
+  const printLog = filterHelpTopics(HELP_TOPICS, "finished-print picture");
+  assert.deepEqual(printLog.map((t) => t.id), ["print-log"]);
 });
 
 test("filterHelpTopics returns empty array when nothing matches", () => {

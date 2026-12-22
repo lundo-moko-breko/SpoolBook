@@ -1658,7 +1658,7 @@ export interface WatchRunner {
 }
 
 export interface WatchStatus {
-  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean };
+  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean; finished_picture?: boolean };
   runner: WatchRunner | null;
   model: { id: string; size: number; credit: string; license: string };
   device: string;
@@ -1666,6 +1666,15 @@ export interface WatchStatus {
   runs_on?: string | null;
   hub: { device: string; name: string } | null;
   printers: WatchPrinter[];
+}
+
+export interface MediaItem {
+  path: string;
+  kind: string;
+  role: string;
+  taken_at: string;
+  status?: string | null;
+  plate?: string | null;
 }
 
 export interface PlateCheck {
