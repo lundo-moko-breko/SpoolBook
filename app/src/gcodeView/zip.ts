@@ -3,7 +3,7 @@
  * the file first, then only the entries asked for. A phone reading a 200 MB
  * sliced file from the Hub fetches the directory and the one plate it shows,
  * never the whole file. Deflated entries go through the browser's own
- * DecompressionStream.
+ * DecompressionStream, or fflate where it has none for zips.
  */
 
 /** Something that can hand out pieces of a file. */
@@ -99,12 +99,26 @@ async function dataAt(src: RangeSource, e: ZipEntry): Promise<number> {
   return e.headerOffset + 30 + u16(hd, 26) + u16(hd, 28);
 }
 
-function canInflate(): boolean {
+/** Unpacks zip data. Web views before Safari 16.4 (macOS Monterey) can't do it themselves. */
+async function inflater(): Promise<ReadableWritablePair<Uint8Array, Uint8Array>> {
   try {
-    new DecompressionStream("deflate-raw");
-    return true;
+    return new DecompressionStream("deflate-raw") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>;
   } catch {
-    return false;
+    const { Inflate } = await import("fflate");
+    const inflate = new Inflate();
+    return new TransformStream<Uint8Array, Uint8Array>({
+      start(ctl) {
+        inflate.ondata = (chunk) => {
+          if (chunk.length) ctl.enqueue(chunk);
+        };
+      },
+      transform(chunk) {
+        inflate.push(chunk);
+      },
+      flush() {
+        inflate.push(new Uint8Array(0), true);
+      },
+    });
   }
 }
 
@@ -114,7 +128,6 @@ function canInflate(): boolean {
  */
 export async function entryStream(src: RangeSource, e: ZipEntry, opts: { piece?: number; onRead?: (done: number, total: number) => void; signal?: AbortSignal } = {}): Promise<ReadableStream<Uint8Array>> {
   if (e.method !== 0 && e.method !== 8) throw new Error(`${e.name} is packed in a way the preview can't unpack.`);
-  if (e.method === 8 && !canInflate()) throw new Error("This browser can't unpack zip files. Update it, or preview the file on the computer.");
   const start = await dataAt(src, e);
   const piece = opts.piece ?? 4 * 1024 * 1024;
   let at = 0;
@@ -135,7 +148,7 @@ export async function entryStream(src: RangeSource, e: ZipEntry, opts: { piece?:
       ctl.enqueue(b);
     },
   });
-  return e.method === 8 ? raw.pipeThrough(new DecompressionStream("deflate-raw") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>) : raw;
+  return e.method === 8 ? raw.pipeThrough(await inflater()) : raw;
 }
 
 /** A small entry, whole. */

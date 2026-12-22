@@ -1212,7 +1212,7 @@ The **Hub** is the Sanctum's first version (§7), built on the same core.
 - **One Hub per library**, enforced by a lock in the library. Starting a second offers to connect to the first, or to move the Hub here. An app in Folder mode that sees a Hub for any library offers to connect.
 - **Storage per library:** direct, cache with write-through, or cache with write-behind (for S3). The Hub shows both locations and how far behind the remote is. Storage types follow §3b.
 - A Hub can serve several libraries, and an app can connect to libraries on more than one Hub.
-- **Builds:** universal macOS (Intel and Apple silicon; the desktop app needs macOS 10.15+), Windows, Linux; later Docker and Raspberry Pi images.
+- **Builds:** universal macOS (Intel and Apple silicon; the desktop app needs macOS 11+), Windows, Linux; later Docker and Raspberry Pi images.
 - **Later:** moving a Hub to another machine, invite links with roles, requests to another person's Hub (e.g. a client submitting a print job), and remote access through the full Sanctum.
 
 ### Phasing

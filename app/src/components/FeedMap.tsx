@@ -5,6 +5,7 @@
 // While it feeds the line flows and the spool turns; when a nozzle changes
 // filament its old line pulls back to the spool before the new one runs up.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { mixedColor } from "../colorMix";
 
 export interface FeedGroup {
   key: string;
@@ -35,7 +36,7 @@ export interface FeedNozzle {
 const heatOf = (c?: number, target?: number) => (c === undefined || c < 50 ? 0 : Math.max(0, Math.min(1, (c - 50) / ((target && target > 60 ? target : 250) - 50))));
 /** Cold grey, warm orange, red at printing heat. */
 const heatColor = (h: number) =>
-  h <= 0 ? undefined : h < 0.5 ? `color-mix(in srgb, #f08a24 ${Math.round(h * 200)}%, var(--panel-2))` : `color-mix(in srgb, #e0301e ${Math.round((h - 0.5) * 200)}%, #f08a24)`;
+  h <= 0 ? undefined : h < 0.5 ? mixedColor(`color-mix(in srgb, #f08a24 ${Math.round(h * 200)}%, var(--panel-2))`) : mixedColor(`color-mix(in srgb, #e0301e ${Math.round((h - 0.5) * 200)}%, #f08a24)`);
 
 interface Geom {
   w: number;

@@ -5,9 +5,12 @@ import "./styles.css";
 import { applyAppearance, loadAppearance } from "./theme";
 import { closeTopDialog, macStyle } from "./components/CloseX";
 import { watchDock } from "./dock";
+import { fillInColorMix } from "./colorMix";
 
 // Before the first paint, so the chosen theme doesn't flash.
 applyAppearance(loadAppearance());
+// Older Macs can't mix colors in CSS; the app is still usable if this fails.
+fillInColorMix().catch(() => {});
 // Also before it: touch screens get the bottom dock instead of the sidebar.
 watchDock();
 
