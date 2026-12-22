@@ -19,6 +19,9 @@ jobs:
         os: [macos-14, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    env:
+      # opencascade-sys's bundled CMake files ask for an old minimum that new CMake refuses.
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     defaults:
       run:
         shell: bash
