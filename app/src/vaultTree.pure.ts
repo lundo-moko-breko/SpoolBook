@@ -1,11 +1,22 @@
 import type { Artifact } from "./types";
 
+export type TreeNodeLevel = "ownership" | "owner" | "category" | "subcategory";
+
 export interface TreeNode {
   key: string;
   label: string;
   count: number;
   children: TreeNode[];
   modelId?: string;
+  level?: TreeNodeLevel;
+  raw?: string;
+}
+
+export interface BranchFields {
+  ownership?: string;
+  owner?: string;
+  category?: string;
+  subcategory?: string;
 }
 
 export type VaultTreeShortcut = "all" | "review" | "recent";
@@ -18,6 +29,7 @@ export interface VaultTreeState {
 }
 
 export const VAULT_TREE_STORAGE_KEY = "spoolbook.vault.tree";
+export const VAULT_MOVE_SKIP_CONFIRM_KEY = "spoolbook.vault.move.skipConfirm";
 export const RECENT_LIMIT = 20;
 
 const NO_OWNER_KEY = "_none";
@@ -54,6 +66,8 @@ function ownershipInfo(raw: string | undefined): OwnershipInfo {
 interface MutableBranch {
   key: string;
   label: string;
+  level: TreeNodeLevel;
+  raw: string;
   order?: number;
   branches: Map<string, MutableBranch>;
   models: TreeNode[];
@@ -63,11 +77,13 @@ function getOrCreateBranch(
   map: Map<string, MutableBranch>,
   key: string,
   label: string,
+  level: TreeNodeLevel,
+  raw: string,
   order?: number,
 ): MutableBranch {
   let b = map.get(key);
   if (!b) {
-    b = { key, label, order, branches: new Map(), models: [] };
+    b = { key, label, level, raw, order, branches: new Map(), models: [] };
     map.set(key, b);
   }
   return b;
@@ -93,6 +109,8 @@ function finalizeBranch(b: MutableBranch): TreeNode {
     label: b.label,
     count,
     children,
+    level: b.level,
+    raw: b.raw,
   };
 }
 
@@ -111,7 +129,7 @@ export function buildVaultTree(
 
   for (const a of models) {
     const own = ownershipInfo(a.ownership);
-    const root = getOrCreateBranch(roots, own.key, own.label, own.order);
+    const root = getOrCreateBranch(roots, own.key, own.label, "ownership", own.key, own.order);
 
     let cursor = root;
     if (own.hasOwner) {
@@ -119,19 +137,19 @@ export function buildVaultTree(
       const ownerSeg = rawOwner ? keySeg(rawOwner) : NO_OWNER_KEY;
       const ownerLabel = rawOwner || NO_OWNER_LABEL;
       const ownerOrder = rawOwner ? 0 : 1;
-      cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${ownerSeg}`, ownerLabel, ownerOrder);
+      cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${ownerSeg}`, ownerLabel, "owner", rawOwner, ownerOrder);
     }
 
     const rawCat = (a.category ?? "").trim();
     const catSeg = rawCat ? keySeg(rawCat) : UNCATEGORIZED_KEY;
     const catLabel = rawCat ? catName(rawCat) || rawCat : UNCATEGORIZED_LABEL;
-    cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${catSeg}`, catLabel, rawCat ? 0 : 1);
+    cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${catSeg}`, catLabel, "category", rawCat, rawCat ? 0 : 1);
 
     const rawSub = (a.subcategory ?? "").trim();
     if (rawSub) {
       const subSeg = keySeg(rawSub);
       const subLabel = (subName ? subName(rawCat, rawSub) : "") || rawSub;
-      cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${subSeg}`, subLabel, 0);
+      cursor = getOrCreateBranch(cursor.branches, `${cursor.key}/${subSeg}`, subLabel, "subcategory", rawSub, 0);
     }
 
     cursor.models.push({
@@ -249,3 +267,80 @@ export function serializeVaultTreeState(state: VaultTreeState): string {
     shortcut: state.shortcut,
   });
 }
+
+/**
+ * Map a tree branch key to the `vault_update` fields that move a model into it.
+ * Returns `null` for shortcuts, model leaves, or unknown keys.
+ */
+export function fieldsForBranch(nodes: TreeNode[], key: string): BranchFields | null {
+  if (!key) return null;
+  const trail = treeTrail(nodes, key);
+  if (trail.length === 0) return null;
+  const target = trail[trail.length - 1];
+  if (target.modelId) return null;
+
+  const fields: BranchFields = {};
+  for (let i = 0; i < trail.length; i++) {
+    const node = trail[i];
+    const level = node.level ?? (i === 0 ? "ownership" : undefined);
+    if (level === "ownership") {
+      const own = ownershipInfo(node.raw ?? node.key);
+      fields.ownership = own.key;
+      if (!own.hasOwner) fields.owner = "";
+    } else if (level === "owner") {
+      fields.owner = node.raw ?? "";
+    } else if (level === "category") {
+      fields.category = node.raw ?? "";
+      fields.subcategory = "";
+    } else if (level === "subcategory") {
+      fields.subcategory = node.raw ?? "";
+    }
+  }
+  return fields;
+}
+
+/** True when applying `fields` would keep `model` in its current tree location. */
+export function sameLocation(model: Artifact, fields: BranchFields): boolean {
+  const curOwn = ownershipInfo(model.ownership);
+  const nextOwn = fields.ownership !== undefined ? ownershipInfo(fields.ownership) : curOwn;
+  if (fields.ownership !== undefined && nextOwn.key !== curOwn.key) return false;
+
+  if (fields.owner !== undefined && nextOwn.hasOwner) {
+    const curOwner = (model.owner ?? "").trim().toLowerCase();
+    const nextOwner = fields.owner.trim().toLowerCase();
+    if (nextOwner !== curOwner) return false;
+  }
+
+  if (fields.category !== undefined) {
+    const curCat = (model.category ?? "").trim().toLowerCase();
+    const nextCat = fields.category.trim().toLowerCase();
+    if (nextCat !== curCat) return false;
+  }
+
+  if (fields.subcategory !== undefined) {
+    const curSub = (model.subcategory ?? "").trim().toLowerCase();
+    const nextSub = fields.subcategory.trim().toLowerCase();
+    if (nextSub !== curSub) return false;
+  }
+
+  return true;
+}
+
+/** Human-readable breadcrumb path for a branch, e.g. "Personal › Home and decor › Organization". */
+export function branchPathLabel(nodes: TreeNode[], key: string): string {
+  return treeTrail(nodes, key)
+    .filter((n) => !n.modelId)
+    .map((n) => n.label)
+    .join(" › ");
+}
+
+/** Capture a model's current location fields so an Undo call can restore them. */
+export function locationFieldsOf(model: Artifact): Required<BranchFields> {
+  return {
+    ownership: ownershipInfo(model.ownership).key,
+    owner: (model.owner ?? "").trim(),
+    category: (model.category ?? "").trim(),
+    subcategory: (model.subcategory ?? "").trim(),
+  };
+}
+

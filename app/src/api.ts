@@ -772,12 +772,27 @@ export const api = {
     if (remote) return vcall("vault_revision", { id, path, branch, notes });
     throw new Error("Revisions need the desktop app.");
   },
-  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; category: string; subcategory: string; cover: string; parts: VaultPart[] }>): Promise<StoredRecord<Artifact>> {
+  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; ownership: string; owner: string; category: string; subcategory: string; cover: string; parts: VaultPart[] }>): Promise<StoredRecord<Artifact>> {
     if (remote) return vcall("vault_update", { id, ...changes });
-    const a = previewArtifacts.find((x) => x.id === id)!;
-    Object.assign(a, changes);
+    const a = previewArtifacts.find((x) => x.id === id);
+    if (!a) throw new Error(`No model ${id} in the Vault.`);
+    const { ownership, owner, category, subcategory, ...rest } = changes;
+    Object.assign(a, rest);
+    if (ownership !== undefined) a.ownership = ownership;
+    if (owner !== undefined) a.owner = owner.trim() ? owner.trim() : undefined;
+    if (category !== undefined) a.category = category;
+    if (subcategory !== undefined) a.subcategory = subcategory.trim() ? subcategory.trim() : undefined;
+    if (ownership !== undefined || owner !== undefined || category !== undefined || subcategory !== undefined) {
+      const slug = a.folder.split("/").pop() || a.id;
+      const ownSeg = a.ownership || "personal";
+      const hasOwner = ownSeg === "for-sale" || ownSeg === "client-owned" || ownSeg === "client";
+      const ownerSeg = hasOwner && a.owner ? a.owner.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
+      const catSeg = a.category || "other";
+      const subSeg = a.subcategory || "";
+      a.folder = [ownSeg, ownerSeg, catSeg, subSeg, slug].filter(Boolean).join("/");
+    }
     if (changes.url !== undefined || changes.designer !== undefined || changes.license !== undefined) a.source = { ...a.source, url: changes.url ?? a.source.url, designer: changes.designer ?? a.source.designer, license: changes.license ?? a.source.license };
-    return { path: `artifacts/${id}.json`, version: "v", record: a };
+    return { path: `artifacts/${id}.json`, version: "v", record: { ...a } };
   },
   /** A picture of the model (its grid picture when no path), as a data URL. */
   async vaultImage(id: string, path?: string): Promise<string | null> {

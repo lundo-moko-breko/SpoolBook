@@ -75,6 +75,16 @@ const PAGES = [
     await p.waitForSelector(".vault-tree-panel");
   } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
+  { name: "vault-move-picker", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('Move to…')");
+    await p.waitForSelector(".vault-move-picker");
+  } },
+  { name: "vault-move-confirm", nav: "Vault", then: async (p) => {
+    await p.click("button:has-text('Move to…')");
+    await p.waitForSelector(".vault-move-picker");
+    await p.click(".vault-move-pick:not(:disabled) >> nth=0");
+    await p.waitForSelector(".vault-move-confirm");
+  } },
   { name: "vault-kit", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Dragon Kit')");

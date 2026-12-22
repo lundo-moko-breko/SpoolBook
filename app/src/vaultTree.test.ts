@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Artifact } from "./types.ts";
 import {
+  branchPathLabel,
   buildVaultTree,
   collectBranchKeys,
+  fieldsForBranch,
   loadVaultTreeState,
+  locationFieldsOf,
   modelsUnder,
   recentlyAddedIds,
+  sameLocation,
   serializeVaultTreeState,
   treeTrail,
 } from "./vaultTree.pure.ts";
@@ -152,3 +156,100 @@ test("loadVaultTreeState / serializeVaultTreeState round-trip and tolerate corru
   assert.deepEqual(loadVaultTreeState("not-json"), { open: true, expanded: [], selected: null, shortcut: "all" });
   assert.deepEqual(loadVaultTreeState(null), { open: true, expanded: [], selected: null, shortcut: "all" });
 });
+
+test("fieldsForBranch maps every tree level and rejects shortcuts, model leaves, and unknown keys", () => {
+  const models: Artifact[] = [
+    makeModel({ id: "m1", title: "Desk Tray", ownership: "personal", category: "home-and-decor", subcategory: "organization" }),
+    makeModel({ id: "m2", title: "Loose Part", ownership: "personal", category: "" }),
+    makeModel({ id: "m3", title: "Shop Lamp", ownership: "for-sale", owner: "Etsy Shop", category: "home-and-decor", subcategory: "organization" }),
+    makeModel({ id: "m4", title: "Unassigned Item", ownership: "for-sale", category: "tools-and-parts" }),
+    makeModel({ id: "m5", title: "Client Bracket", ownership: "client-owned", owner: "Acme Corp", category: "tools-and-parts", subcategory: "brackets" }),
+  ];
+  const tree = buildVaultTree(models, catName, subName);
+
+  // Ownership level
+  assert.deepEqual(fieldsForBranch(tree, "personal"), { ownership: "personal", owner: "" });
+  assert.deepEqual(fieldsForBranch(tree, "for-sale"), { ownership: "for-sale" });
+  assert.deepEqual(fieldsForBranch(tree, "client-owned"), { ownership: "client-owned" });
+
+  // Owner level (preserves original casing, and _none clears owner to "")
+  assert.deepEqual(fieldsForBranch(tree, "for-sale/etsy shop"), { ownership: "for-sale", owner: "Etsy Shop" });
+  assert.deepEqual(fieldsForBranch(tree, "for-sale/_none"), { ownership: "for-sale", owner: "" });
+  assert.deepEqual(fieldsForBranch(tree, "client-owned/acme corp"), { ownership: "client-owned", owner: "Acme Corp" });
+
+  // Category level (clears subcategory to "")
+  assert.deepEqual(fieldsForBranch(tree, "personal/home-and-decor"), {
+    ownership: "personal",
+    owner: "",
+    category: "home-and-decor",
+    subcategory: "",
+  });
+  assert.deepEqual(fieldsForBranch(tree, "for-sale/etsy shop/home-and-decor"), {
+    ownership: "for-sale",
+    owner: "Etsy Shop",
+    category: "home-and-decor",
+    subcategory: "",
+  });
+  assert.deepEqual(fieldsForBranch(tree, "personal/_uncategorized"), {
+    ownership: "personal",
+    owner: "",
+    category: "",
+    subcategory: "",
+  });
+
+  // Subcategory level
+  assert.deepEqual(fieldsForBranch(tree, "personal/home-and-decor/organization"), {
+    ownership: "personal",
+    owner: "",
+    category: "home-and-decor",
+    subcategory: "organization",
+  });
+  assert.deepEqual(fieldsForBranch(tree, "client-owned/acme corp/tools-and-parts/brackets"), {
+    ownership: "client-owned",
+    owner: "Acme Corp",
+    category: "tools-and-parts",
+    subcategory: "brackets",
+  });
+
+  // Shortcuts, model leaves, empty and unknown keys return null
+  assert.equal(fieldsForBranch(tree, "all"), null);
+  assert.equal(fieldsForBranch(tree, "review"), null);
+  assert.equal(fieldsForBranch(tree, "recent"), null);
+  assert.equal(fieldsForBranch(tree, "personal/home-and-decor/organization/model:m1"), null);
+  assert.equal(fieldsForBranch(tree, "does/not/exist"), null);
+  assert.equal(fieldsForBranch(tree, ""), null);
+
+  // Branch path labels
+  assert.equal(branchPathLabel(tree, "personal/home-and-decor/organization"), "Personal › Home and decor › Organization");
+  assert.equal(branchPathLabel(tree, "for-sale/etsy shop"), "For sale › Etsy Shop");
+});
+
+test("sameLocation detects no-op drops at every level and distinguishes real moves", () => {
+  const mPersonal = makeModel({ id: "m1", title: "Tray", ownership: "personal", category: "home-and-decor", subcategory: "organization" });
+  const mNoSub = makeModel({ id: "m2", title: "Hook", ownership: "personal", category: "home-and-decor" });
+  const mShop = makeModel({ id: "m3", title: "Lamp", ownership: "for-sale", owner: "Etsy Shop", category: "home-and-decor" });
+  const mNoOwner = makeModel({ id: "m4", title: "Widget", ownership: "for-sale", category: "tools-and-parts" });
+
+  // Same location
+  assert.equal(sameLocation(mPersonal, { ownership: "personal", owner: "" }), true);
+  assert.equal(sameLocation(mPersonal, { ownership: "personal", owner: "", category: "home-and-decor", subcategory: "organization" }), true);
+  assert.equal(sameLocation(mNoSub, { ownership: "personal", owner: "", category: "home-and-decor", subcategory: "" }), true);
+  assert.equal(sameLocation(mShop, { ownership: "for-sale", owner: "Etsy Shop" }), true);
+  assert.equal(sameLocation(mNoOwner, { ownership: "for-sale", owner: "" }), true);
+
+  // Different location (dropping a subcategorized model onto its parent category clears subcategory -> real move)
+  assert.equal(sameLocation(mPersonal, { ownership: "personal", owner: "", category: "home-and-decor", subcategory: "" }), false);
+  assert.equal(sameLocation(mPersonal, { ownership: "for-sale" }), false);
+  assert.equal(sameLocation(mShop, { ownership: "for-sale", owner: "" }), false);
+  assert.equal(sameLocation(mShop, { ownership: "for-sale", owner: "Other Shop" }), false);
+  assert.equal(sameLocation(mNoSub, { ownership: "personal", owner: "", category: "tools-and-parts", subcategory: "" }), false);
+
+  // locationFieldsOf captures undo snapshot
+  assert.deepEqual(locationFieldsOf(mShop), {
+    ownership: "for-sale",
+    owner: "Etsy Shop",
+    category: "home-and-decor",
+    subcategory: "",
+  });
+});
+
