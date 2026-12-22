@@ -9,3 +9,6 @@ ios/SpoolBook.xcodeproj/
 ios/build/
 familiar/mac/build/
 familiar/mac/*.xcodeproj/
+
+# STEP converter builds fetched by scripts/fetch-step-helper.sh
+app/src-tauri/binaries/

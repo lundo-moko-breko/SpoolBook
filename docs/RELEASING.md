@@ -111,3 +111,14 @@ Sign with Azure Trusted Signing or an OV code-signing certificate, set through
 Until then Windows builds are unsigned, and SmartScreen warns on first run.
 Windows text reading (`Windows.Media.Ocr`) should be checked unpackaged and as
 an MSIX install.
+
+## The STEP converter
+
+SpoolBook ships a separate program, `spoolbook-step` (`crates/spoolbook-step`,
+OpenCascade), inside the app. The **STEP helper** workflow builds it for every
+platform when its source changes (first build about 30 minutes, then cached) and
+the Release workflow builds it before the installers. `scripts/release-mac.sh`
+downloads the universal Mac build with `scripts/fetch-step-helper.sh` and Tauri
+signs it with the app. Builds made with plain `tauri build` (no
+`--config src-tauri/tauri.step.conf.json`) leave it out, and SpoolBook then says
+the STEP converter is missing when a STEP part needs a mesh.

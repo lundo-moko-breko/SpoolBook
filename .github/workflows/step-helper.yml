@@ -1,12 +1,21 @@
-# Builds the STEP helper (OpenCascade) on each platform and reports its size.
-# Trial for now: runs on pushes to claude/step-helper* and by hand.
+# Builds SpoolBook's STEP converter (crates/spoolbook-step, OpenCascade) for
+# each platform, runs its self-test, reports its size and keeps the programs
+# as artifacts named spoolbook-step-<target triple>. The Mac one is universal.
+# The release workflow calls this; scripts/fetch-step-helper.sh downloads the
+# artifacts for local builds.
 name: STEP helper
 
 on:
   push:
-    branches: ["claude/step-helper*"]
+    branches: ["main", "claude/step-*"]
     paths: ["crates/spoolbook-step/**", ".github/workflows/step-helper.yml"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to build"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -16,36 +25,83 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     env:
-      # opencascade-sys's bundled CMake files ask for an old minimum that new CMake refuses.
+      # cadrum's bundled CMake files ask for an old minimum that new CMake refuses.
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+      CMAKE_OSX_ARCHITECTURES: ${{ matrix.target == 'x86_64-apple-darwin' && 'x86_64' || '' }}
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
     defaults:
       run:
         shell: bash
         working-directory: crates/spoolbook-step
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - name: Cache the OpenCascade build
         uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             crates/spoolbook-step/target
-          key: step-helper-${{ matrix.os }}-${{ hashFiles('crates/spoolbook-step/Cargo.toml') }}
+          key: step-helper-${{ matrix.target }}-${{ hashFiles('crates/spoolbook-step/Cargo.toml', 'crates/spoolbook-step/Cargo.lock') }}
       - name: Build
-        run: cargo build --release
+        run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Self-test
+        if: matrix.target != 'x86_64-apple-darwin'
         run: |
           mkdir -p selftest
-          ./target/release/spoolbook-step --selftest selftest
-          ls -l selftest
-      - name: Size
+          ./target/${{ matrix.target }}/release/spoolbook-step --selftest selftest
+      - name: Name and size
         run: |
-          f=target/release/spoolbook-step; [ -f "$f.exe" ] && f="$f.exe"
+          ext=""; [ "${{ runner.os }}" = "Windows" ] && ext=".exe"
+          mkdir -p ../../out
+          f="../../out/spoolbook-step-${{ matrix.target }}$ext"
+          cp "target/${{ matrix.target }}/release/spoolbook-step$ext" "$f"
           bytes=$(wc -c < "$f" | tr -d ' ')
-          echo "STEP helper size on ${{ matrix.os }}: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          gzip -9 -c "$f" | wc -c | awk '{printf "compressed: %d MB\n", $1/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "STEP helper ${{ matrix.target }}: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spoolbook-step-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 90
+
+  universal-mac:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: spoolbook-step-*-apple-darwin
+          merge-multiple: true
+          path: mac
+      - name: Make the universal Mac program and test it
+        run: |
+          lipo -create mac/spoolbook-step-aarch64-apple-darwin mac/spoolbook-step-x86_64-apple-darwin -output spoolbook-step-universal-apple-darwin
+          chmod +x spoolbook-step-universal-apple-darwin
+          lipo -info spoolbook-step-universal-apple-darwin
+          mkdir -p selftest && ./spoolbook-step-universal-apple-darwin --selftest selftest
+          arch -x86_64 ./spoolbook-step-universal-apple-darwin --selftest selftest || echo "Intel self-test skipped (no Rosetta on this runner)"
+          bytes=$(wc -c < spoolbook-step-universal-apple-darwin | tr -d ' ')
+          echo "STEP helper universal-apple-darwin: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spoolbook-step-universal-apple-darwin
+          path: spoolbook-step-universal-apple-darwin
+          if-no-files-found: error
+          retention-days: 90

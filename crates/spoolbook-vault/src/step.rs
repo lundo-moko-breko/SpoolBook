@@ -121,7 +121,8 @@ fn current_target_triple() -> Option<&'static str> {
 
 /// Looks for `spoolbook-step` inside `dir`: first the plain binary name
 /// (`spoolbook-step` or `spoolbook-step.exe`), then the Tauri dev sidecar name
-/// `spoolbook-step-<target-triple>` (and finally any `spoolbook-step-*` file in `dir`).
+/// `spoolbook-step-<target-triple>`. Nothing else, so a stray file next to the
+/// app is never run.
 pub fn find_helper_in(dir: &Path) -> Option<PathBuf> {
     let ext = if cfg!(windows) { ".exe" } else { "" };
     let plain = dir.join(format!("{HELPER_NAME}{ext}"));
@@ -134,21 +135,7 @@ pub fn find_helper_in(dir: &Path) -> Option<PathBuf> {
             return Some(suffixed);
         }
     }
-    let prefix = format!("{HELPER_NAME}-");
-    let mut matches: Vec<PathBuf> = fs::read_dir(dir)
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.is_file()
-                && p.file_name()
-                    .and_then(|n| n.to_str())
-                    .map(|n| n.starts_with(&prefix) && (ext.is_empty() || n.ends_with(ext)))
-                    .unwrap_or(false)
-        })
-        .collect();
-    matches.sort();
-    matches.into_iter().next()
+    None
 }
 
 /// Locates the bundled `spoolbook-step` helper next to the current executable.
