@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1620,6 +1620,17 @@ export const api = {
     const prev = previewForwardStats.get(id) ?? { id, queued: 0, sent: 0, dropped: 0, last_ok_at: null, last_error: null };
     previewForwardStats.set(id, { ...prev, sent: prev.sent + 1, last_ok_at: new Date().toISOString(), last_error: null });
   },
+
+  // ---- OS permissions and checks (desktop-only) ----
+  async osPermissions(): Promise<PermissionGroup[]> {
+    if (inTauri) return call("os_permissions");
+    if (inHub) throw new Error("System permissions are only checked on the computer running SpoolBook.");
+    return previewOsPermissions;
+  },
+  async osOpenSettings(id: string): Promise<void> {
+    if (inTauri) return call("os_open_settings", { id });
+    if (inHub) throw new Error("System settings can only be opened on the computer running SpoolBook.");
+  },
 };
 
 let previewForwardDests: ForwardDestination[] = [
@@ -1638,3 +1649,55 @@ let previewForwardDests: ForwardDestination[] = [
 const previewForwardStats = new Map<string, ForwardDestStatus>([
   ["homelab-syslog", { id: "homelab-syslog", queued: 0, sent: 14, dropped: 0, last_ok_at: new Date(Date.now() - 120_000).toISOString(), last_error: null }],
 ]);
+
+const previewOsPermissions: PermissionGroup[] = [
+  {
+    id: "app",
+    label: "SpoolBook app",
+    kind: "app",
+    installed: true,
+    running: true,
+    checks: [
+      {
+        id: "local_network",
+        label: "Local Network",
+        state: "ok",
+        detail: "SpoolBook can reach 2 printers on your local network.",
+        fix: null,
+        settings_url: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork",
+      },
+      {
+        id: "keychain",
+        label: "Keychain",
+        state: "ok",
+        detail: "Found 2 SpoolBook keychain items without prompting.",
+        fix: "If macOS asks for your keychain password repeatedly after a new build, choose Always Allow so it stops asking.",
+        settings_url: null,
+      },
+      {
+        id: "notifications",
+        label: "Notifications",
+        state: "unknown",
+        detail: "SpoolBook does not trigger a permission prompt during this check. Check System Settings to see if desktop alerts are allowed.",
+        fix: "Open System Settings › Notifications › SpoolBook to allow alerts.",
+        settings_url: "x-apple.systempreferences:com.apple.Notifications-Settings.extension",
+      },
+      {
+        id: "camera",
+        label: "Camera",
+        state: "not_needed",
+        detail: "Camera permission is not needed unless camera watch or a local USB camera is set up on this computer.",
+        fix: null,
+        settings_url: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera",
+      },
+      {
+        id: "login_item",
+        label: "Open at login",
+        state: "not_needed",
+        detail: "Open at login is not enabled for SpoolBook.",
+        fix: "Manage login items in System Settings › General › Login Items & Extensions.",
+        settings_url: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension",
+      },
+    ],
+  },
+];

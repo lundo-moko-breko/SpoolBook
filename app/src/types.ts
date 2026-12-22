@@ -1893,3 +1893,32 @@ export interface ForwardDestStatus {
   last_ok_at: string | null;
   last_error: string | null;
 }
+
+// ---- OS permissions and checks (Settings › This computer, desktop-only) -----
+
+export type PermissionState = "ok" | "blocked" | "unknown" | "not_needed";
+
+export interface PermissionCheck {
+  id: string;
+  label: string;
+  state: PermissionState;
+  detail: string;
+  fix?: string | null;
+  settings_url?: string | null;
+}
+
+export type PermissionGroupKind =
+  | "app"
+  | "launch_agent"
+  | "launch_daemon"
+  | "windows_service"
+  | "systemd_unit";
+
+export interface PermissionGroup {
+  id: string;
+  label: string;
+  kind: PermissionGroupKind;
+  installed: boolean;
+  running?: boolean | null;
+  checks: PermissionCheck[];
+}

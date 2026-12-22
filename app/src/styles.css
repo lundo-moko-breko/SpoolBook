@@ -4530,3 +4530,166 @@ html.dock .lore-sheet-handle {
     grid-column: 1 / -1;
   }
 }
+
+/* Settings › This computer (OS permissions and checks) */
+.os-perm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 780px;
+}
+.os-perm-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.os-perm-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.os-perm-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.os-perm-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.os-perm-group-title h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.os-perm-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.os-perm-status.running {
+  background: color-mix(in srgb, var(--good) 16%, transparent);
+  color: var(--good);
+}
+.os-perm-list {
+  display: flex;
+  flex-direction: column;
+}
+.os-perm-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.os-perm-row:first-child {
+  padding-top: 2px;
+}
+.os-perm-row:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+.os-perm-row-main {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.os-perm-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.os-perm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ink-3);
+}
+.os-perm-dot.state-ok {
+  background: var(--good);
+}
+.os-perm-dot.state-blocked {
+  background: var(--bad);
+}
+.os-perm-dot.state-unknown {
+  background: var(--warn);
+}
+.os-perm-dot.state-not_needed {
+  background: var(--ink-3);
+}
+.os-perm-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.os-perm-state {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.os-perm-state.state-ok {
+  background: color-mix(in srgb, var(--good) 16%, transparent);
+  color: var(--good);
+}
+.os-perm-state.state-blocked {
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  color: var(--bad);
+}
+.os-perm-state.state-unknown {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+.os-perm-state.state-not_needed {
+  background: var(--panel-2);
+  color: var(--ink-3);
+}
+.os-perm-detail {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.os-perm-fix {
+  margin: 0;
+  color: var(--ink-3);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.os-perm-row.state-blocked .os-perm-fix {
+  color: var(--bad);
+}
+.os-perm-row-action {
+  flex: none;
+  padding-top: 2px;
+}
+@media (max-width: 599px) {
+  .os-perm-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .os-perm-row-action {
+    padding-top: 0;
+  }
+  .os-perm-row-action .btn {
+    width: 100%;
+  }
+}

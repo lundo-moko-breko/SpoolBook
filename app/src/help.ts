@@ -107,6 +107,14 @@ export const HELP_TOPICS: HelpTopic[] = [
       "Log forwarding is configured per computer and stays off until you turn it on there.",
     tags: ["syslog", "siem", "logs", "forwarding", "audit", "integrations", "settings"],
   },
+  {
+    id: "os-permissions",
+    title: "Checking this computer's permissions and system settings",
+    body:
+      "Open Settings › This computer on the Mac, Windows, or Linux machine running SpoolBook to see what the operating system lets SpoolBook do—including Local Network access, Keychain entries, Notifications, Camera, Open at login, firewall ports, and installed background helpers.\n\n" +
+      "Each check shows whether it is working or needs attention, explains how to fix it, and gives an Open settings button where the system provides a direct link. This tab is only shown on the computer itself, not on a paired phone.",
+    tags: ["this computer", "permissions", "os", "system settings", "local network", "keychain", "notifications", "camera", "firewall", "familiar", "login"],
+  },
 ];
 
 /** Case-insensitive search across title, body, and tags. */

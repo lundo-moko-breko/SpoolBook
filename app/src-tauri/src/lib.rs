@@ -16,6 +16,19 @@ mod watching;
 mod portals;
 #[cfg(desktop)]
 mod window_state;
+#[cfg(desktop)]
+mod os_permissions;
+#[cfg(not(desktop))]
+mod os_permissions {
+    #[tauri::command]
+    pub fn os_permissions() -> Vec<()> {
+        Vec::new()
+    }
+    #[tauri::command]
+    pub fn os_open_settings(_id: String) -> Result<(), String> {
+        Err("System permissions are only available on desktop.".into())
+    }
+}
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -103,6 +116,7 @@ impl AppState {
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             reagents_cache: Mutex::new(None),
+            forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
         }
     }
 }
@@ -948,7 +962,9 @@ pub fn run() {
             forward::forward_status,
             forward::forward_test,
             forward::forward_set_client_identity,
-            forward::forward_clear_client_identity
+            forward::forward_clear_client_identity,
+            os_permissions::os_permissions,
+            os_permissions::os_open_settings
         ])
         .run(tauri::generate_context!())
         .expect("error while running SpoolBook");

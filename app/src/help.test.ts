@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { filterHelpTopics, HELP_TOPICS } from "./help.ts";
 
-test("HELP_TOPICS contains the five starter topics with unique ids", () => {
-  assert.equal(HELP_TOPICS.length, 5);
+test("HELP_TOPICS contains the six starter topics with unique ids", () => {
+  assert.equal(HELP_TOPICS.length, 6);
   const ids = new Set(HELP_TOPICS.map((t) => t.id));
   assert.equal(ids.size, HELP_TOPICS.length);
   for (const t of HELP_TOPICS) {
@@ -37,6 +37,10 @@ test("filterHelpTopics matches case-insensitively across title, body, and tags",
   // Phone + Hub
   const phone = filterHelpTopics(HELP_TOPICS, "iphone hub");
   assert.deepEqual(phone.map((t) => t.id), ["phone-and-hub"]);
+
+  // OS permissions / This computer
+  const perms = filterHelpTopics(HELP_TOPICS, "this computer keychain");
+  assert.deepEqual(perms.map((t) => t.id), ["os-permissions"]);
 });
 
 test("filterHelpTopics returns empty array when nothing matches", () => {
