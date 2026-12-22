@@ -58,3 +58,63 @@ export const PRESETS_HELP: Record<string, PanelHelp> = {
     ],
   },
 };
+
+export type HelpTopic = {
+  id: string;
+  title: string;
+  body: string; /* plain text, \n\n = paragraph */
+  tags?: string[];
+};
+
+export const HELP_TOPICS: HelpTopic[] = [
+  {
+    id: "what-lore-is",
+    title: "What Lore is",
+    body:
+      "Lore is your workshop logbook. It gathers your print log, open and past alerts, printer tickets, maintenance reminders, private notes, and reports in one place.\n\n" +
+      "It also holds the Sources, Filaments, and Printers catalogs, plus this Help tab whenever you need a quick answer.",
+    tags: ["lore", "logbook", "prints", "alerts", "tickets", "maintenance", "notes", "reports", "sources"],
+  },
+  {
+    id: "wizard-icon-lore-drawer",
+    title: "The wizard icon and the Lore drawer",
+    body:
+      "Clicking the wizard icon in the top bar opens the Lore drawer for whatever printer, filament, or page you are looking at. You can also open or close the drawer from anywhere with ⌘L (or Ctrl+L on Windows and Linux).\n\n" +
+      "To see every alert across the whole workshop, click All notifications in the drawer to jump straight to Lore › Alerts.",
+    tags: ["wizard", "icon", "bell", "drawer", "sidebar", "shortcut", "cmd+l", "all notifications", "alerts"],
+  },
+  {
+    id: "macos-local-network",
+    title: "Printers show \"Can't reach it\" or \"macOS is blocking SpoolBook\"",
+    body:
+      "macOS needs Local Network permission before SpoolBook can talk to printers on your network. Open System Settings › Privacy & Security › Local Network, turn SpoolBook on, and reopen SpoolBook.\n\n" +
+      "On macOS 27.2 and later, if the list has stale SpoolBook entries, remove them with the − button, then reopen SpoolBook and click Allow when macOS asks again.",
+    tags: ["printers", "offline", "can't reach it", "macos", "local network", "privacy", "permission", "blocked", "27.2", "lan"],
+  },
+  {
+    id: "phone-and-hub",
+    title: "Using SpoolBook on your phone",
+    body:
+      "Your phone connects to the Hub running inside SpoolBook on your Mac rather than talking to printers directly. Pair your phone from Settings › Devices › Sharing so it shares the same library.\n\n" +
+      "The Mac running the Hub needs to stay on and be able to reach your printers for live status, cameras, and updates to come through.",
+    tags: ["phone", "mobile", "iphone", "android", "hub", "pair", "pairing", "sync", "devices", "sharing"],
+  },
+  {
+    id: "syslog-siem",
+    title: "Sending logs to a syslog or SIEM server",
+    body:
+      "SpoolBook can forward alerts, tickets, maintenance events, prints, and Hub audit logs to a syslog server or SIEM. Open Settings › Integrations on the computer running SpoolBook to set the destination host, port, and transport.\n\n" +
+      "Log forwarding is configured per computer and stays off until you turn it on there.",
+    tags: ["syslog", "siem", "logs", "forwarding", "audit", "integrations", "settings"],
+  },
+];
+
+/** Case-insensitive search across title, body, and tags. */
+export function filterHelpTopics(topics: readonly HelpTopic[], query: string): HelpTopic[] {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [...topics];
+  return topics.filter((t) => {
+    const hay = `${t.title}\n${t.body}\n${(t.tags ?? []).join(" ")}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}

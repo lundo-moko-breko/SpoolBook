@@ -11,12 +11,21 @@ import MaintenanceTab from "../components/lore/Maintenance";
 import NotesTab from "../components/lore/Notes";
 import ReportsTab from "../components/lore/Reports";
 import LoreSources from "../components/lore/Sources";
+import HelpTab from "../components/lore/Help";
 
-export type LoreTab = "filaments" | "printers" | "prints" | "alerts" | "tickets" | "maintenance" | "notes" | "reports" | "sources";
+export type LoreTab =
+  | "prints"
+  | "alerts"
+  | "tickets"
+  | "maintenance"
+  | "notes"
+  | "reports"
+  | "sources"
+  | "filaments"
+  | "printers"
+  | "help";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
-  { id: "filaments", label: "Filaments" },
-  { id: "printers", label: "Printers" },
   { id: "prints", label: "Print log" },
   { id: "alerts", label: "Alerts" },
   { id: "tickets", label: "Tickets" },
@@ -24,6 +33,9 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "notes", label: "Notes" },
   { id: "reports", label: "Reports" },
   { id: "sources", label: "Sources" },
+  { id: "filaments", label: "Filaments" },
+  { id: "printers", label: "Printers" },
+  { id: "help", label: "Help" },
 ];
 
 /** Old top-level page ids that now open a tab inside Lore. */
@@ -51,7 +63,7 @@ export function savedLoreTab(): LoreTab {
   } catch {
     /* private mode */
   }
-  return "filaments";
+  return "prints";
 }
 
 export function saveLoreTab(tab: LoreTab): void {
@@ -62,7 +74,7 @@ export function saveLoreTab(tab: LoreTab): void {
   }
 }
 
-/** Lore shell: one area with tabs for Filaments, Printers, Print log, Alerts, Tickets, Maintenance, Notes, Reports, and Sources. */
+/** Lore shell: one area with tabs for Print log, Alerts, Tickets, Maintenance, Notes, Reports, Sources, Filaments, Printers, and Help. */
 export default function LorePage(props: { tab: LoreTab; focus?: string; onTabChange: (tab: LoreTab) => void }) {
   const ws = useWorkshop();
   const openAlerts = openNotices(ws.notices).length;
@@ -94,8 +106,6 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
           ))}
         </div>
       </div>
-      {tab === "filaments" && <ReagentsPage focus={focus} />}
-      {tab === "printers" && <PrintersPage focus={focus} />}
       {tab === "prints" && <PrintsPage focus={focus} />}
       {tab === "alerts" && <NoticesPage focus={focus} />}
       {tab === "tickets" && <TicketsTab focus={focus} />}
@@ -103,6 +113,9 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "notes" && <NotesTab focus={focus} />}
       {tab === "reports" && <ReportsTab focus={focus} />}
       {tab === "sources" && <LoreSources />}
+      {tab === "filaments" && <ReagentsPage focus={focus} />}
+      {tab === "printers" && <PrintersPage focus={focus} />}
+      {tab === "help" && <HelpTab />}
     </>
   );
 }
